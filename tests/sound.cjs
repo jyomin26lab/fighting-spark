@@ -86,7 +86,9 @@ assert.notDeepEqual(voices('ko'),voices('win'));
 assert.notDeepEqual(voices('ult'),voices('ready'));
 // Chaque prise existe et sert ; chaque élément garde sa propre voix ; la direction change la hauteur.
 const used=new Set(),names=new Map([...api.soundBank].map(([name,buffer])=>[buffer,name]));
-assert.equal(names.size,137);
+assert.equal(names.size,149);
+// READY, SET, GO! : la voix de l'annonceur sur le signal.
+for(const [type,key] of [['count','ready'],['count','set'],['start','go']]){const b=ctx.sources.length;assert.equal(voices(type,0,1,key).length,2,key);for(const v of ctx.sources.slice(b))used.add(names.get(v.buffer))}
 // Spark Rebirth : chaque étape a son son.
 for(const key of ['break','form','build','ready','release','end']){const b=ctx.sources.length;assert(voices('rebirth',5,1,key).length,key);for(const v of ctx.sources.slice(b))used.add(names.get(v.buffer))}
 // Zoom de KO : couches superposées sur la même horloge, bus dédié, souffle panoramique, annonce seulement pour une sortie du cadre.

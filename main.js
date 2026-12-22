@@ -5,10 +5,12 @@ const yn=x=>x?'Oui':'Non',wrap=(v,n)=>(v+n)%n;
 let suppressConfirm=false,resultStart=0,moveIndex=0,infoStart=0,pauseHeld=false,rules=false,helpFrom='home';
 let ficheSeat=0,ficheId=0,ficheRival=1,ficheOrigin=null;
 // slow : un pas de duel tous les n passages (0 : vitesse normale).
+// Début de match : entrées des deux athlètes, puis READY, SET, GO! sur les derniers pas. Les commandes répondent dès le GO.
+const countdown=110,calls={105:['count','ready'],62:['count','set'],30:['start','go']};
 let score=[0,0],slow=0,slowTick=0,storedInput=null,drill=null;
 const slows=[0,2,4,10],speedName=()=>Math.round(100/(slow||1))+' %';
 function optionsRows(){
- return [['Musique',cfg.music*10+' %'],['Effets',cfg.fx*10+' %'],['Vibrations',yn(cfg.rumble)],['Secousses',yn(cfg.shake)],['Flashs réduits',yn(!cfg.flash)],['Zone morte',cfg.dead+' %'],['Niveau du CPU',levels[cfg.level]],['Commandes'],['Traînées de mouvement',yn(cfg.trails)],['Graphismes',retro.PRESETS[retro.S.preset]?.[0]??'CUSTOM'],['Filtre CRT',yn(retro.S.crt)],['Zoom de KO',ko.presetName()],['Ressenti',feelPresets[feelName].name],['Stick droit au sol',cfg.cstick?'Directionnels':'Smashs'],['Cinématiques d’ultime',yn(cfg.films)],['Retour']];
+ return [['Musique',cfg.music*10+' %'],['Effets',cfg.fx*10+' %'],['Vibrations',yn(cfg.rumble)],['Secousses',yn(cfg.shake)],['Flashs réduits',yn(!cfg.flash)],['Zone morte',cfg.dead+' %'],['Niveau du CPU',levels[cfg.level]],['Commandes'],['Traînées de mouvement',yn(cfg.trails)],['Graphismes',retro.PRESETS[retro.S.preset]?.[0]??'CUSTOM'],['Filtre CRT',yn(retro.S.crt)],['Zoom de KO',ko.presetName()],['Ressenti',feelPresets[feelName].name],['Stick droit au sol',cfg.cstick?'Directionnels':'Smashs'],['Cinématiques',yn(cfg.films)],['Retour']];
 }
 function bindRows(){return [['Périphérique',['Clavier 1','Clavier 2','Manettes'][bank]],...bindNames.map((s,i)=>[s,keyName(cfg.binds[bank][i])]),['Réinitialiser'],['Retour']]}
 function pauseRows(){
@@ -28,7 +30,8 @@ function choose(){turn=0;score=[0,0];drill=null;go('select')}
 function startGame(){
  ids.forEach(fitBody);
  game=new Duel(ids,arena,mode,cfg.level,{...sportRules(cfg,arena),seed:32181+(score[0]+score[1])*127});
- resetCamera();ko.reset();film.stop();tape=new InstantReplay();intro=mode===2?0:100;outro=0;slow=0;drill=null;
+ resetCamera();ko.reset();film.stop();tape=new InstantReplay();// La revanche va droit au compte à rebours.
+ intro=mode===2?0:countdown+(score[0]+score[1]?0:film.opening(game));outro=0;slow=0;drill=null;
  ids.forEach(getPortrait);ids.forEach(getCloseUp);
  ids.forEach((id,i)=>{for(let k=0;k<4;k++)ghostModel(k,i,id);rebirthView.seat(i).root.visible=false;if(id===7)getShark(i)});film.warm(game);go('fight');
 }
@@ -239,7 +242,8 @@ function addEffect(e,age=0,list=fx){list.push({...e,age,size:clamp(e.power*.08,.
 function fightStep(inputs){
  if(mode===2&&viewerHolds())return false;
  if(intro>0){
-  if(--intro%30===0&&intro>0)sound(intro===30?'start':'count');
+  if(intro>countdown){intro=film.enter(inputs.some(u=>u&&actions.some(k=>u.pressed?.[k])));return false}
+  const call=calls[--intro];if(call)sound(call[0],0,1,call[1]);
   if(intro>=30)return false;
  }
  // Cinématique d'ultime : la prise s'achève hors champ, puis le duel attend ; le coup final est joué à la dernière image.

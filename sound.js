@@ -87,8 +87,8 @@ const {audioOn,sound,music,duck}=(()=>{
   switch(type){
    case 'menu':return [['menu',.4]];
    case 'go':return screenId==='results'?[]:[['valider',.55,screenId==='pause'?.85:1.1]];
-   case 'count':return [['compte',.7,1.15]];
-   case 'start':return [['debut',.95]];
+   case 'count':return [['compte',.5,1.15],...(key?[['voix_'+key,1]]:[])];
+   case 'start':return [['debut',.8],...(key?[['voix_'+key,1]]:[])];
    case 'ready':return [['pret',.5]];
    case 'sudden':return [['mort_subite',.85]];
    case 'win':return [['victoire',.85]];

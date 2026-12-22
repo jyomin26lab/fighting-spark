@@ -2,8 +2,8 @@
 // Cinématiques d'ultime : elles partent pour les neuf athlètes, rendent le coup final une seule fois, et ne changent rien au duel.
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const read=f=>fs.readFileSync(__dirname+'/../'+f+'.js','utf8');
-const {Duel,film,cfg,roster,sounds}=new Function("const cfg={films:true},duck=()=>{},sound=()=>{},THREE={PerspectiveCamera:class{},Vector3:class{}};\n"+
- ['moves','silhouettes-data','collisions','chutes','renaissance','duel','cinematiques','sounds-data'].map(read).join('\n')+';return {Duel,film,cfg,roster,sounds:samples}')();
+const {Duel,film,cfg,roster,sounds,open}=new Function("let intro=0,game=null;const countdown=110,cfg={films:true},duck=()=>{},sound=()=>{},THREE={PerspectiveCamera:class{},Vector3:class{}};\n"+
+ ['moves','silhouettes-data','collisions','chutes','renaissance','duel','cinematiques','sounds-data'].map(read).join('\n')+';return {Duel,film,cfg,roster,sounds:samples,open:{start(g){game=g;intro=countdown+film.opening(g)},step(skip){intro=film.enter(skip)},get left(){return intro-countdown}}}')();
 const u=key=>({x:0,y:0,[key]:true});
 // Même ordre que fightStep (main.js) : cinématique, puis pas de duel, puis événements montrés ou retenus.
 function play(id,by,films){
@@ -30,6 +30,17 @@ for(const {id,name} of roster)for(const by of [0,1]){
  assert(film.reels[id].shots.length>=3,name+' : plans');
 }
 for(const reel of film.reels)for(const [at,key] of reel.cues){assert(sounds[key],'son absent : '+key);assert(at<reel.shots.reduce((n,[l])=>n+l,0),'son après la fin : '+key)}
+// Entrées : chacune a la même longueur à trois pas près, J1 puis J2, une pression passe à la suivante, et l'option les coupe.
+for(const reel of film.entrances){
+ const l=reel.shots.reduce((n,[l])=>n+l,0);assert(reel.alias&&reel.shots.length===3&&l>=110&&l<=130,'durée '+l);
+ for(const [at,key] of reel.cues){assert(sounds[key],'son absent : '+key);assert(at<l,'son après la fin : '+key)}
+}
+{const g=new Duel([4,8],0,0),first=film.length(4,film.entrances),both=first+film.length(8,film.entrances);
+ cfg.films=true;open.start(g);assert.equal(open.left,both);assert(film.on);
+ for(let i=0;i<both;i++){assert(film.on);open.step(false)}assert.equal(open.left,0);assert(!film.on,'le compte à rebours suit les deux entrées');
+ open.start(g);open.step(false);open.step(true);assert.equal(open.left,both-first,'première entrée passée');open.step(true);assert.equal(open.left,0,'seconde entrée passée');
+ cfg.films=false;open.start(g);assert.equal(open.left,0);assert(!film.on);cfg.films=true}
+console.log('Neuf entrées, enchaînement, passage et option OK');
 console.log('Neuf cinématiques des deux côtés, duel identique, sons présents OK');
 // Prise rompue en pleine cinématique, ou match terminé : retour immédiat au duel, rien ne reste bloqué.
 for(const fn of [(g,by)=>{g.ps[by].hold=null;g.ps[1-by].held=false;g.ps[1-by].heldBy=null},g=>{g.winner=0}]){

@@ -161,6 +161,19 @@ SOUNDS = {
     "voix_fault": ("", 0, .2),
     "voix_goal": ("", 0, .2),
     "voix_dunk": ("", 0, .2),
+    # Début de match : compte à rebours et nom de chaque athlète pendant son entrée.
+    "voix_ready": ("", 0, .2),
+    "voix_set": ("", 0, .2),
+    "voix_go": ("", 0, .2),
+    "voix_nael": ("", 0, .2),
+    "voix_aya": ("", 0, .2),
+    "voix_teo": ("", 0, .2),
+    "voix_malo": ("", 0, .2),
+    "voix_yara": ("", 0, .2),
+    "voix_lin": ("", 0, .2),
+    "voix_arun": ("", 0, .2),
+    "voix_mako": ("", 0, .2),
+    "voix_ewan": ("", 0, .2),
 }
 HUMS = {"charge_boucle", "renait_souffle"}
 LOOPS = {name for name in SOUNDS if name.startswith("amb_") or name in HUMS}
@@ -177,7 +190,19 @@ VOICES = {"ko_annonce": (ANNOUNCER, "FIGHTING... SPARK !!!"),
           "voix_game": (ANNOUNCER, "GAME!!!"),
           "voix_fault": (ANNOUNCER, "SECOND SERVICE!"),
           "voix_goal": (ANNOUNCER, "GOAL!!!"),
-          "voix_dunk": (ANNOUNCER, "SLAM DUNK!!!")}
+          "voix_dunk": (ANNOUNCER, "SLAM DUNK!!!"),
+          "voix_ready": (ANNOUNCER, "READY?"),
+          "voix_set": (ANNOUNCER, "SET!"),
+          "voix_go": (ANNOUNCER, "GO!!!"),
+          "voix_nael": (ANNOUNCER, "Naël !"),
+          "voix_aya": (ANNOUNCER, "AYA!!"),
+          "voix_teo": (ANNOUNCER, "TAY-O!!"),
+          "voix_malo": (ANNOUNCER, "Malo !"),
+          "voix_yara": (ANNOUNCER, "YARA!!"),
+          "voix_lin": (ANNOUNCER, "LIN!!"),
+          "voix_arun": (ANNOUNCER, "A-ROON!!"),
+          "voix_mako": (ANNOUNCER, "Mako !"),
+          "voix_ewan": (ANNOUNCER, "Éwane !")}
 
 
 def record(name):

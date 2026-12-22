@@ -82,6 +82,9 @@ if(height===720){
  await key('KeyR');await key('Escape')
 }
 await key('Enter')
+// Entrées : deux pressions les passent, puis READY, SET, GO! mène au duel.
+assert(await run('film.on&&intro>countdown'));await snap('entree');await key('KeyJ');await key('KeyJ')
+assert(await run('!film.on&&intro>0&&intro<=countdown'),'entrées non passées');await snap('ready')
 await run('intro=0')
 await send('Input.dispatchKeyEvent',{type:'keyDown',key:'d',code:'KeyD'})
 await wait(250);await send('Input.dispatchKeyEvent',{type:'keyUp',key:'d',code:'KeyD'})

@@ -256,10 +256,13 @@ function hud(g,t){
   label(g.sudden?'DUEL FINAL':!g.limit?'∞':timeLabel(secs),800,58,46,paper,'center',171,'big');
  }
  if(intro>0){
-  const n=Math.min(3,Math.floor((intro-1)/30));
-  const size=92+30*((intro-1)%30)/30;
-  label(n||'GO !',804,333,size,ink,'center',600,'big');
-  label(n||'GO !',800,328,size,paper,'center',600,'big');
+  const [word,k,col]=intro>105?['',0]:intro>62?['READY',105-intro,paper]:intro>30?['SET',62-intro,'#ffd23f']:['GO!',30-intro,fire],go=intro<=30;
+  if(word){
+   const s=(go?1.1+k*.008:1)*(1+.7*Math.max(0,1-k/7)**2),w=go?430:word.length*92+130;
+   c.save();c.translate(800,218);c.rotate(-.05);c.scale(s,s);c.globalAlpha=Math.min(1,(k+1)/3,go?intro/9:1);
+   track(-w/2+20,-74,w,150,ink);track(-w/2+4,82,w,10,col);
+   label(word,7,9,150,'#000000','center',700,'big');label(word,0,2,150,col,'center',700,'big');c.restore();
+  }
  }
  // Échange de tennis en cours : sa longueur, donc la vitesse des projections.
  if(g.rally>1&&g.clock-g.rallyAt<180)label('ÉCHANGE ×'+g.rally+'  •  +'+Math.round(8*Math.min(g.rally,6))+' %',800,150,30,colors[g.rallyBy]||paper,'center',600,'big');
@@ -341,7 +344,7 @@ function drawScreen(t,advance){
  if(['fight','pause','end','replay'].includes(screenId)){
   const g=screenId==='replay'?tape.at():game;
   const reel=film.on&&(screenId==='fight'||screenId==='pause');
-  if(reel)film.draw();else fightScene(g,g.clock/60,screenId==='pause'?0:advance);
+  if(reel)film.draw();else fightScene(g,(g.clock-Math.max(0,intro-30))/60,screenId==='pause'?0:advance);
   // Pendant le fond du zoom de KO, l'affichage s'efface : seuls les combattants et l'impact restent.
   if(!reel){effects(g);if(screenId==='replay'||ko.veil()<.5)hud(g,t);if(screenId!=='replay')ko.overlay()}
   if(screenId==='pause')panel('PAUSE',pauseRows());
