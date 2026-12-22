@@ -1,0 +1,177 @@
+import {spawn} from 'node:child_process'
+import {once} from 'node:events'
+import fs from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import assert from 'node:assert/strict'
+const wait=ms=>new Promise(r=>setTimeout(r,ms))
+const dir=fs.mkdtempSync(join(tmpdir(),'hc-'))
+const proc=spawn(process.env.CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless=new','--remote-debugging-port=0','--user-data-dir='+dir,'--disable-crash-reporter','--no-first-run','--disable-background-networking','--enable-unsafe-swiftshader','--disable-extensions','about:blank'],{windowsHide:true})
+const height=+process.argv[2]||720,width=height*16/9;
+const path='artifacts/'+height+'p-'
+const logs=[]
+const log=console.log.bind(console)
+console.log=(...args)=>{log(...args);logs.push(args)}
+let ws
+const timeout=setTimeout(()=>{proc.kill();process.exit(2)},80000)
+try{
+const endpoint=await new Promise((ok,no)=>{proc.on('exit',code=>no(Error('Chrome '+code)));proc.on('error',no);proc.stderr.on('data',data=>{const endpoint=String(data).match(/ws:\/\/[^\s]+/);if(endpoint)ok(endpoint[0])})})
+ws=new WebSocket(endpoint);await once(ws,'open')
+const pending=new Map(),errors=[];let seq=0,sessionId
+ws.onmessage=({data})=>{
+ const r=JSON.parse(data);if(r.method==='Runtime.exceptionThrown'){errors.push(r.params.exceptionDetails.exception?.description);console.log(errors.at(-1))}
+ if(pending.has(r.id)){pending.get(r.id)(r);pending.delete(r.id)}
+}
+function send(method,params={}){return new Promise((res,rej)=>{const id=++seq;pending.set(id,r=>r.error?rej(Error(r.error.message)):res(r.result));ws.send(JSON.stringify({id,method,params,sessionId}))})}
+const target=(await send('Target.getTargets')).targetInfos.find(t=>t.type==='page')
+sessionId=(await send('Target.attachToTarget',{targetId:target.targetId,flatten:true})).sessionId
+await send('Runtime.enable');await send('Page.enable')
+await send('Emulation.setDeviceMetricsOverride',{width,height,mobile:false,deviceScaleFactor:1})
+async function run(expression){const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception.description);return r.result.value}
+const url=new URL(process.argv[3]==='dist'?'../dist/FIGHTING-SPARK.html':'../index.html',import.meta.url).href
+// Isoler la page de test des périphériques physiques éventuellement utilisés en parallèle.
+await send('Page.addScriptToEvaluateOnNewDocument',{source:'navigator.getGamepads=()=>[]'})
+await send('Page.navigate',{url});await wait(850)
+async function snap(key){
+ await wait(180)
+ const buf=Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64')
+ fs.writeFileSync(path+key+'.png',buf)
+ console.log(key,buf.length,await run('[screenId,frames,document.querySelector("#error").textContent]'))
+}
+async function key(code){for(const type of ['keyDown','keyUp'])await send('Input.dispatchKeyEvent',{type,code,key:code});await wait(235)}
+await snap('accueil')
+if(height===720){
+ await key('KeyJ');await snap('guide');await key('ArrowRight');await snap('commandes');await key('Escape')
+}
+await key('Enter');await snap('selection')
+if(height===720){
+ await key('KeyJ');await key('ArrowDown');await snap('coups')
+ const previews=await run(`(()=>{
+  if(!info||moveIndex!==1)throw Error('Fiche fermée')
+  const hero=ficheId,foe=ficheRival,choice=moveIndex;
+  let shown=0,contacts=0
+  for(const f of roster)for(const [i,key] of slots.entries()){
+   ficheId=f.id;ficheRival=(f.id+1)%roster.length;moveIndex=i;c=bg
+   for(const frame of [12,25,48,81]){
+    previewMove(infoStart+(frame+.1)/40)
+    if(frame===12&&demo.g.ps[0].act?.key!==key)throw Error(f.name+' '+key)
+    if(demo.g.ps.some(p=>!Number.isFinite(p.x+p.y)))throw Error('Coordonnées')
+   }
+   if(demo.g.ps.some(p=>p.lives!==3))throw Error('Sortie de la démo '+f.name+' '+key)
+   if(demo.g.ps[1].hp>0)contacts++
+   shown++
+  }
+  ficheId=hero;ficheRival=foe;moveIndex=choice;c=ctx;demo=null
+  return [shown,contacts]
+ })()`)
+ assert.deepEqual(previews,[45,44]);console.log('Fiches et contacts',previews)
+ await key('Escape')
+}
+// Dans la grille, chaque case s'atteint aux flèches et la dernière ligne aussi.
+assert.deepEqual(await run('roster.map((_,i)=>[gridStep(i,-1),gridStep(i,1)])'),[[6,3],[7,4],[8,5],[0,6],[1,7],[2,8],[3,0],[4,1],[5,2]])
+await key('ArrowUp');assert.equal(await run('ids[0]'),6);await snap('selection-arun')
+await key('ArrowRight');assert.equal(await run('ids[0]'),7);await snap('selection-mako')
+await key('ArrowRight');assert.equal(await run('ids[0]'),8);await snap('selection-ewan')
+await key('ArrowRight');assert.equal(await run('ids[0]'),0)
+await key('Enter');await key('Enter');await snap('arene')
+if(height===720){
+ // Lignes du Toit : taille, vies, durée, retour.
+ await key('KeyJ');await key('ArrowRight');await key('ArrowDown');await key('ArrowRight');await key('ArrowDown');await key('ArrowLeft');await snap('regles')
+ assert.deepEqual(await run('[rules,cfg.size,cfg.stocks,cfg.minutes,ruleRows().map(r=>r[2]).join()]'),[true,3,4,3,'size,stocks,minutes,'])
+ await key('KeyR');await key('Escape')
+}
+await key('Enter')
+await run('intro=0')
+await send('Input.dispatchKeyEvent',{type:'keyDown',key:'d',code:'KeyD'})
+await wait(250);await send('Input.dispatchKeyEvent',{type:'keyUp',key:'d',code:'KeyD'})
+await key('KeyK');await snap('combat')
+const pre=await run('[performance.now(),frames,game.frame]')
+await wait(3100)
+const post=await run('[performance.now(),frames,game.frame]')
+console.log('fps, simulation/s, ms',...(post.slice(1).map((v,i)=>1000*(v-pre[i+1])/(post[0]-pre[0]))),post[0]-pre[0])
+await key('Escape');assert.equal(await run('screenId'),'pause');await snap('pause');await key('Escape')
+await run('game.time=35;game.ps[0].hp=150;game.ps[1].hp=0')
+await wait(2100);await snap('victoire');assert.equal(await run('screenId'),'results')
+await key('Enter');assert.equal(await run('screenId'),'fight')
+console.log('Revanche',await run('[game.ps.map(p=>[p.lives,p.hp,p.meter,p.ball]),ac?.state]'))
+console.log('Render',await run('(()=>{let gl=renderer.getContext();return [gl.getParameter(gl.getExtension("WEBGL_debug_renderer_info").UNMASKED_RENDERER_WEBGL),renderer.info.render]})()'))
+// Reproduire les entrées du scénario avec la simulation normale.
+// Entrées rejouées pas à pas : le zoom de KO, qui fait attendre le duel, décalerait le scénario.
+await run(`ko.set('preset',0);mode=0;game.mode=0;intro=0;suppressConfirm=false;devices=[-1,-2];Object.assign(game.ps[0],{face:-1,x:1.75,hp:126,lives:1});Object.assign(game.ps[1],{face:1,x:-2.04});
+window.realSample=sample;window.k=0;
+sample=()=>{const i=k++,u=(x=0,y=0,key)=>({x,y,[key]:true});
+ return {inputs:[!i?u(0,0,'special'):i>books[0].special.prep+5&&game.ps[0].x>-1.1?u(-1):u(),i===books[0].special.prep+18?u(0,-1,'guard'):i===54?u(0,0,'special'):u()],nav:[]}}
+`)
+for(const i of [10,30,64,75,99,113]){
+ await run('new Promise(ok=>{function poll(){if(k>='+i+')ok(1);else requestAnimationFrame(poll)}poll()})')
+ if(height===720)fs.writeFileSync(path+'action-'+i+'.jpg',Buffer.from((await send('Page.captureScreenshot',{format:'jpeg',quality:92})).data,'base64'))
+}
+await run('sample=window.realSample;1');await wait(1300)
+console.log('Manche 2',await run('[screenId,game.tech,game.winner]'));await run("ko.set('preset',3);1")
+assert.equal(await run('game.tech'),'Pivot arrière')
+await key('KeyJ');assert.equal(await run('screenId'),'replay')
+await key('Enter');assert(await run('tape.paused'))
+const index=await run('tape.index')
+await key('ArrowRight');assert.equal(await run('tape.index'),index+1)
+await run('tape.seek(66);restoreFx();1')
+await snap('ralenti');await key('KeyJ');assert.equal(await run('tape.speed'),1)
+await key('Escape');await key('ArrowUp')
+assert.deepEqual(await run('[screenId,cursor,game.winner]'),['results',0,1])
+await key('Enter')
+assert.equal(await run('game.ps.every(p=>!p.hp&&!p.ball&&!p.meter&&p.lives===3)'),true)
+await run('intro=0;game.ps[1].lives=1;game.ps[1].x=14.9;game.ps[1].vx=.45;game.ps[1].stun=9')
+await wait(1280);assert.equal(await run('screenId'),'results');assert.equal(await run('game.winner'),0)
+console.log('3 manches, 2 revanches OK')
+if(height===720){
+ await key('Escape');await key('ArrowUp');await key('Enter');await key('ArrowRight')
+ assert.equal(await run('screenId'),'options');await snap('options')
+ await send('Page.reload');await wait(880);assert.equal(await run('cfg.music'),5)
+ // Pilotes simulés, sans toucher au système.
+ await run(`window.fake=[0,1].map(index=>({index,axes:[0,0,0,0],buttons:Array.from({length:16},()=>({pressed:false}))}));navigator.getGamepads=()=>fake;1`)
+ async function tap(i,b){await run('fake['+i+'].buttons['+b+'].pressed=true');await wait(95);await run('fake['+i+'].buttons['+b+'].pressed=false');await wait(120)}
+ await tap(0,12);await tap(0,0);await tap(0,0);await tap(1,0);await tap(0,15);await tap(0,0)
+ assert.deepEqual(await run('[screenId,devices,arena]'),['fight',[0,1],1])
+ await run('intro=0;window.stashed=fake.pop();1');await wait(180)
+ assert.deepEqual(await run('[screenId,missing]'),['pause',true])
+ await run('fake.push(stashed)');await tap(0,0)
+ assert.deepEqual(await run('[screenId,missing]'),['fight',false])
+ await tap(1,0);assert(await run('game.ps[1].y>0&&game.ps[0].y===0'))
+ await snap('cour')
+ console.log('Options, deux manettes simulées, reconnexion OK')
+ await run('go("home",2);1');await key('Enter');await key('Enter');await key('Enter');await key('Enter')
+ await key('Escape');await key('ArrowDown');await key('ArrowDown');await key('ArrowRight');await key('ArrowDown');await key('Enter')
+ assert.deepEqual(await run('[screenId,game.mode,game.ps[1].hp,game.ps[0].meter]'),['pause',2,10,100])
+ console.log('Entraînement OK')
+ await key('ArrowDown');await key('ArrowDown');await key('Enter');await key('Escape')
+ assert(await run('game.boxes&&screenId==="fight"'))
+ await snap('entrainement')
+ await key('KeyT');assert(await run('slow'));await key('KeyT')
+ await key('KeyR');assert.deepEqual(await run('[game.ps[1].hp,game.ps[0].meter]'),[10,0])
+ await key('Escape');await snap('pause-libre');for(let j=0;j<6;j++)await key('ArrowUp');await key('Enter')
+ assert(await run('drill!==null'));await snap('defi')
+ await run(`window.storedSample=sample;practice();drill.tick=0;
+ sample=()=>{const i=drill.tick;return {nav:[],inputs:[i===26?{x:0,y:-1,guard:true}:i===54?{x:0,y:0,special:true}:{x:0,y:0},null]}}`)
+ await wait(3000);assert(await run('drill.wins===1'))
+ await snap('pivot');await run('sample=window.storedSample;1')
+ await key('Escape');await key('ArrowDown');await key('ArrowDown');await key('Enter')
+ assert(await run('!drill&&game.boxes&&game.ps[1].hp===10'))
+ console.log('Défi et restauration OK')
+ await run('go("options",7);1')
+ await key('Enter');await key('ArrowDown');await snap('touches');await key('Enter');await key('KeyF')
+ assert.equal(await run('cfg.binds[0][0]'),'KeyF')
+ await send('Page.reload');await wait(850)
+ assert.equal(await run('cfg.binds[0][0]'),'KeyF')
+ console.log('Réaffectation persistante OK')
+ // Zoom de KO forcé dans le vrai rendu : gel, libération, retour au jeu sans erreur.
+ await run(`go('fight');ids=[6,1];mode=2;startGame();Object.assign(game.ps[0],{x:-.5,face:1});Object.assign(game.ps[1],{x:.65});ko.arm();
+ window.keepSample=sample;window.k=0;sample=()=>({inputs:[k++===0?{x:0,y:0,heavy:true}:{x:0,y:0},null],nav:[]});1`)
+ const until=(test,ms)=>run(`new Promise(ok=>{const end=performance.now()+${ms};(function poll(){if(${test})ok(true);else if(performance.now()>end)ok(false);else requestAnimationFrame(poll)})()})`)
+ assert(await until('ko.phase()==="DRAMATIC_FREEZE"',3000),'le coup forcé n’a pas lancé la séquence')
+ await snap('ko-gel');assert(await run('ko.veil()===1&&!stages.some?.(s=>s?.root.visible)'))
+ assert(await until('ko.phase()==="IDLE"',8000),'la séquence ne rend pas la main')
+ await run('sample=window.keepSample;1');assert(await run('ko.rate()===1&&cam.userData.lookX!==undefined'))
+ console.log('Zoom de KO OK')
+}
+assert.equal(await run('document.querySelector("#error").textContent'),'');assert.deepEqual(errors,[])
+fs.writeFileSync(path+'tests.json',JSON.stringify(logs,null,2))
+} finally{ws?.close();proc.kill();clearTimeout(timeout)}

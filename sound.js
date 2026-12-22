@@ -1,0 +1,283 @@
+'use strict';
+// Un seul contexte, créé au premier geste. Trois sorties permettent de couper
+// le terrain en pause tout en gardant les sons de navigation accessibles.
+let ac=null;
+// Les prises sont décodées dès le chargement : le premier clic s'entend déjà.
+const soundBank=new Map(),songBank=new Map();
+const decode=(bank,name,data)=>new window.OfflineAudioContext(2,1,48000).decodeAudioData(Uint8Array.from(atob(data),ch=>ch.charCodeAt()).buffer)
+ .then(buffer=>bank.set(name,buffer),()=>{});
+const soundsReady=window.OfflineAudioContext?Promise.all([
+ ...Object.entries(samples).map(([name,data])=>decode(soundBank,name,data)),
+ ...Object.entries(songs).map(([name,{data}])=>decode(songBank,name,data))
+]):Promise.resolve();
+const {audioOn,sound,music,duck}=(()=>{
+ const voices=new Set();
+ // ko : couches du zoom de KO, qui passent au-dessus du reste du mixage.
+ const level={music:0,match:0,ui:0,ko:0};
+ let channels,song=null,duckUntil=0,unavailable=false,koUntil=0,koGain=1,ambGain=1;
+ const volume=v=>Math.min(1,Math.max(0,Number(v)||0)/10);
+ function stopGroup(group){
+  for(const src of voices){
+   if(!group||src.channel===group){
+    src.stop();
+    voices.delete(src);
+   }
+  }
+ }
+ function syncMix(){
+  const hidden=document.hidden;
+  const paused=screenId==='pause'||(screenId==='replay'&&tape.paused);
+  // Le thème du menu attend la fin du jingle de victoire.
+  const silence=hidden||paused||screenId==='end'||(screenId==='fight'&&intro>30)||(screenId==='results'&&ac.currentTime<duckUntil);
+  const effects=hidden?0:volume(cfg.fx);
+  // Zoom de KO : musique, ambiance et autres bruitages s'effacent (attaque ~25 ms), puis reviennent (~400 ms).
+  const ko=ac.currentTime<koUntil;
+  const tune=silence?0:volume(cfg.music)*(ac.currentTime<duckUntil?.33:1)*(ko?koGain:1);
+  function set(k,v){
+   if(level[k]===v)return;
+   const rising=(k==='music'||k==='match')&&level[k]&&v>level[k];
+   level[k]=v;
+   channels[k].gain.setTargetAtTime(v,ac.currentTime,rising?.12:.009);
+   if(v===0)stopGroup(k);
+  }
+  set('music',tune);
+  set('match',paused?0:effects*(ko?.45:1));
+  set('ko',paused?0:effects);
+  set('ui',effects);
+  if(amb){const g=.32*(ko?ambGain:1);if(amb.level!==g){amb.env.gain.setTargetAtTime(g,ac.currentTime,g<amb.level?.009:.13);amb.level=g}}
+ }
+ function audioOn(){
+  if(unavailable||document.hidden||!window.AudioContext)return;
+  if(!ac){
+   try{
+    ac=new window.AudioContext({latencyHint:'interactive'});
+    const master=ac.createDynamicsCompressor();
+    master.threshold.value=-12;master.ratio.value=5;master.attack.value=.003;master.release.value=.14;
+    // Les pics superposés d'un coup final sont arrondis au lieu de saturer la sortie.
+    const soft=ac.createWaveShaper();
+    soft.curve=Float32Array.from({length:1025},(_,i)=>{const x=i/512-1,a=Math.abs(x);return a<.6?x:Math.sign(x)*(.6+.38*Math.tanh((a-.6)/.38))});
+    master.connect(soft);soft.connect(ac.destination);
+    channels={};
+    for(const k of Object.keys(level)){
+     const bus=channels[k]=ac.createGain();
+     bus.gain.value=0;bus.connect(master);
+    }
+    document.addEventListener('visibilitychange',()=>{
+     syncMix();
+     if(document.hidden)stopGroup();
+    });
+    syncMix();
+   }catch{
+    unavailable=true;
+    if(ac)ac.close().catch(()=>{});
+    ac=null;return;
+   }
+  }
+  if(ac.state==='suspended'||ac.state==='interrupted')ac.resume().catch(()=>{});
+ }
+
+ // Chaque événement empile des prises ElevenLabs : [nom, volume, vitesse, retard].
+ // Un coup raté ne déclenche jamais le corps du choc.
+ const elements=['foudre','eau','vent','roche','feu','ombre','esprit','abysse','gravite'];
+ const signals={ready:.34,ult:1,finish:.8,ko:.8,sudden:.9,win:3.2,start:.5,quake:.46,slam:.3,bolt:.4,detonate:.6,barrage:.5,geyser:.4,pot:.45};
+ const pace=[1.12,1,1.18,.84,1.06,1.26,.96,1.02,.9];
+ function mixFor(type,id,n,key,feel){
+  const el=elements[id]||elements[0],force=Math.min(1,Math.max(0,n)/24);
+  const tilt=key==='specialU'?1.16:key==='specialD'?.86:key==='specialF'?1.07:key==='follow'?1.12:1;
+  switch(type){
+   case 'menu':return [['menu',.4]];
+   case 'go':return screenId==='results'?[]:[['valider',.55,screenId==='pause'?.85:1.1]];
+   case 'count':return [['compte',.7,1.15]];
+   case 'start':return [['debut',.95]];
+   case 'ready':return [['pret',.5]];
+   case 'sudden':return [['mort_subite',.85]];
+   case 'win':return [['victoire',.85]];
+   case 'cast':return [[el+'_appel',.5,tilt],...(key==='special'&&[2,3,6,8].includes(id)?[['charge',.2]]:[])];
+   // L'éclat métallique retombe en basse quand le temps repart.
+   case 'ult':return [['regard',.9,1.5],['aura',.6],[el+'_appel',.5,.8,.12]];
+   case 'warp':return id===5?[['teleport',.4,.8],['fumee',.55,1.25,.02]]:[['teleport',.55,1.2],['foudre_choc',.4,1.35,.03]];
+   case 'bolt':return [['eclair_ciel',.95],['foudre_choc',.6,.85,.02],['lourd',.4,.8,.02]];
+   case 'swap':return [['fumee',.9],['ombre_choc',.5,1.2,.04]];
+   case 'reflect':return [['renvoi',.95],['eau_choc',.6,1.1]];
+   case 'volley':return [['volee',.55+.12*n,.88+.12*n],['frappe_ballon',.7]];
+   case 'surge':return [['eau_choc',.5+.12*n,1.1-.1*n],['eau_appel',.5,1.2]];
+   case 'shatter':return [['armure',.95],['garde',.5,.75]];
+   case 'barrage':return [['rafale',.85,1.2-.1*n],['esprit_choc',.45+.1*n,.9,.06+.07*n]];
+   case 'splash':return [['plongee',n>2?1:.85,n>2?.78:1]];
+   case 'geyser':return [['geyser',Math.min(1,.5+.13*n),1.2-.09*n],['plongee',.5,.85],...(n>2?[['lourd',.4,.75]]:[])];
+   case 'stroke':return key==='specialU'?[['plongee',.75,1+.1*n],['souffle_lourd',.35,1.2]]:[['abysse_appel',.3,1.1+.2*n]];
+   case 'flag':return n?[['drapeau',.85],['gravite_appel',.45,.8,.08]]:[['garde',.6,1.2],['drapeau',.3,1.4]];
+   case 'pot':return [['implosion',.7+.1*n,1.2-.13*n],['reception',.5,1.6],...(n>2?[['final',.6,.9,.1]]:[])];
+   case 'plunge':return [['gravite_appel',.7,1.4],['souffle_lourd',.4,.8]];
+   case 'bubble':return [['plongee',.4,1.5],['abysse_appel',.5,1.3]];
+   case 'trap':return [['abysse_choc',.8,1.2],['plongee',.5,.75]];
+   case 'pop':return [['plongee',.7,1.45]];
+   case 'gain':return id===7?[['plongee',.35,1.35]]:id===3?[['roche_appel',.5,1.2]]:id===6?[['esprit_appel',.42,1.35]]:[['eau_appel',.4,1.45],['pret',.13,1.5]];
+   case 'quake':return [['seisme',.95,1.1-.07*n],['lourd',.6,.7],['roche_choc',.6,.8,.06]];
+   case 'rhythm':return [['enchaine',.65,.84+.16*n],['feu_appel',.5,.9+.12*n]];
+   case 'seal':return [['sceau',.5+.1*n,.84+.12*n]];
+   case 'detonate':return [['rupture',.7+.1*n,1.12-.1*n],['ombre_choc',.6,.8],...(n>1?[['final',.5,1.1,.08]]:[])];
+   case 'jump':return [['saut',.4]];
+   case 'dodge':return [['esquive',.6]];
+   // Smash chargé : départ, pleine puissance, libération ; le maintien est une boucle à part (holding).
+   case 'charge':return [['charge_debut',.6,pace[id]],[el+'_appel',.3,1.25]];
+   case 'full':return [['charge_pleine',.9,.94+.12*pace[id]-.06],['pret',.16,1.4]];
+   case 'release':return [['charge_lache',.35+.65*n,1.2-.3*n],[el+'_appel',.2+.35*n,1.2-.2*n,.02],...(n>=.99?[['souffle_lourd',.5,.75]]:[])];
+   case 'fizzle':return [['charge_debut',.35,.6]];
+   case 'swish':return key==='ult'?[[el+'_ultime',1],['souffle_lourd',.6]]:
+    key.startsWith('special')||key==='follow'?[['souffle_lourd',.4,1.2*tilt],[el+'_appel',.25,1.35]]:
+    key.startsWith('heavy')||key==='dash'?[['souffle_lourd',.5,pace[id]]]:[['souffle',.45,pace[id]]];
+   case 'grip':return [['saisie',.75],...(id===1?[['eau_appel',.3,1.3]]:[])];
+   case 'turn':return id===0||id===2?[['crisse',.2,id?1.15:1]]:[['pas',.3,1.3]];
+   case 'dribble':return [['rebond',.28,id===2?1.3:1]];
+   case 'bounce':return [['rebond',id===8?.3:.55,id===8?1.9:id===2?1.25:1]];
+   case 'pass':return id===8?[['swing',.95],['gravite_appel',.35,1.2]]:id===2?[['frappe_ballon',.9],['vent_appel',.45,1.2]]:[['rebond',.6,1.15],['foudre_appel',.4,1.1]];
+   case 'catch':return [['reception',.65]];
+   // Corps au sol : mat, puis de plus en plus grave ; le plus fort fait craquer le terrain.
+   case 'slam':return [[['reception',.8,.7],['pas',.5,.6]],[['lourd',.7,.72],['reception',.7,.6,.02]],[['seisme',.8,1],['lourd',.8,.6],['roche_choc',.55,.8,.05]]][Math.min(2,n)];
+   case 'land':return n>1?[['reception',.7,.8],['pas',.6,.75]]:[['pas',id===3?.65:.35,id===3?.72:1.05]];
+   case 'block':return [['garde',.75]];
+   case 'clash':return [['choc',.95]];
+   case 'break':return [['garde_brisee',1],['lourd',.5,.9]];
+   case 'combo':
+    if(id===6&&key==='ult')return [['genou',.7],['lourd',.25,1.3]];
+    if(id===7&&key==='ult')return [['morsure',1]];
+   // Sans genou, une touche de combo sonne comme un coup.
+   case 'hit':
+    if(feel){
+     // La famille donne le timbre, l'intensité donne la force ; plus c'est fort, plus c'est grave.
+     const k=feel.intensite,f=feel.famille,pitch={leger:1.15,lourd:.88,special:1,critique:.8}[f];
+     // Dans une attaque à plusieurs impacts, chaque impact sonne un ton plus haut que le précédent : la montée se fait entendre.
+     const rise=1+.06*((feel.impact||1)-1);
+     if(f==='leger')return [['leger',.45+.5*k,pitch*pace[id]*rise],[el+'_choc',.16+.5*k,1.2*tilt*rise,.004]];
+     return [['lourd',.5+.5*k,pitch*(1.1-.25*k)],...(id===8&&(key==='specialF'||key?.startsWith('heavy'))?[['swing',.7,.9]]:[]),[el+'_choc',.4+.5*k,(1.12-.25*k)*tilt,.004],...(f==='critique'?[['final',.55,1.05]]:[]),
+      // Smash chargé : craquement et basses proportionnels à la charge. À la pointe, un éclat sec en plus.
+      ...(feel.charge>0?[['ko_crac',.25+.45*feel.charge,1.1],['ko_choc',.12+.4*feel.charge,1.25-.25*feel.charge,.006]]:[]),...(feel.pointe?[['ko_crac',.5,1.35],['charge_pleine',.28,1.5,.02]]:[])];
+    }
+    return n<9?
+    [['leger',.5+force,1.12*pace[id]],[el+'_choc',.16+.5*force,1.2*tilt,.004]]:
+    [['lourd',.55+.45*force,1.14-.3*force],...(id===8&&(key==='specialF'||key?.startsWith('heavy'))?[['swing',.7,.9]]:[]),[el+'_choc',.4+.5*force,(1.12-.25*force)*tilt,.004]];
+   case 'finish':return [...(id===7?[['morsure',1,.85]]:id===8?[['swing',1,.85]]:[]),['final',1],['lourd',.8,.82],[el+'_choc',.8,.85,.01]];
+   case 'ko':return [['ko',1],['final',.5,.92]];
+   // Zoom de KO : prises ElevenLabs superposées sur la même horloge (craquement, explosion, décharge, résonance).
+   // Le bajiquan de Lin descend d'un cran : l'impact le plus grave du jeu. n donne le côté de l'éjection.
+   case 'finImpact':{const v=ko.S.volume,low=id===5?.84:1;return [['ko_crac',v],['ko_choc',v,low],['ko_foudre',.7*v,1,.015],['ko_resonance',.85*v,low,.04],[el+'_choc',.5*v,.78*low,.008]]}
+   case 'finCritical':{const v=ko.S.volume;return [['ko_crac',.75*v,1.12],['lourd',.75*v,.82],['ko_foudre',.45*v,1.2,.02]]}
+   case 'finRelease':{const v=ko.S.volume;return [['ko_depart',v,1,0,n],['ko_choc',.4*v,1.3,.01],[el+'_appel',.35*v,.9,.03]]}
+   // Une sortie du cadre s'annonce ; un but, un panier ou un smash ont déjà leur bandeau et leur son.
+   case 'finConfirm':return key==='ko'?[['ko_annonce',ko.S.volume,1,.3],['foule',.9*ko.S.volume,1,.1]]:[['foule',.6*ko.S.volume,1,.1]];
+   // Arènes : objectifs, surfaces et public.
+   case 'goal':return [['but',1],['foule',.95],['final',.45,.92]];
+   case 'dunk':return [['panier',1],['foule',.95],['final',.45,.92]];
+   case 'ringout':return [['ko',.85],['foule',.8]];
+   case 'post':case 'rim':return [['poteau',Math.min(1,.35+n*.7),type==='rim'?1.25:1]];
+   case 'board':return [['poteau',.6,.75],['lourd',.35,1.2]];
+   case 'net':return [['filet',Math.min(1,.4+n*.6)]];
+   // Un même choc sonne selon le terrain : grillage de la cage, public de la roda, cloisons de papier du dojo.
+   case 'wallhit':case 'splat':{const look=game?.map?.look;return look==='octogone'?[['grillage',.9],['lourd',.45,.85]]:look==='roda'?[['foule',.45,1.1],['lourd',.35,.9]]:[['lourd',.55,.85],['fissure',.3]]}
+   case 'crack':return game?.map?.look==='tatami'?[['papier',.5,1.2]]:[['fissure',Math.min(1,.4+.15*n),1.15-.08*n]];
+   case 'wallbreak':return game?.map?.look==='tatami'?[['papier',1],['foule',.3]]:[['mur_brise',1],['foule',.6],['lourd',.5,.7]];
+   case 'spike':return [['smash',1],['foule',.9],['final',.4,.95]];
+   case 'rally':return [['balle',Math.min(1,.55+.07*n),1+.04*Math.min(n,6)]];
+   case 'roda':return [['berimbau',Math.min(1,.45+.1*n)]];
+   case 'ramp':return [['skate',Math.min(1,.4+n)]];
+   case 'spring':return [['ressort',Math.min(1,.3+n),1.15-.3*Math.min(n,.6)]];
+   case 'rope':return [['corde',Math.min(1,.35+n*.8)]];
+   case 'ropebreak':return [['corde',1,.7],['mur_brise',.45,1.4]];
+   case 'walljump':return [['saut',.45,1.1],['pas',.4,.9]];
+   case 'rebuild':return [['armure',.5,.8]];
+  }
+  return [];
+ }
+ function sound(type,id=0,n=1,key='',feel=null){
+  if(!ac||document.hidden||ac.state==='closed')return;
+  const bus=type==='go'||type==='menu'||type==='win'?'ui':type.startsWith('fin')?'ko':'match';
+  const now=ac.currentTime;
+  if(signals[type]&&cfg.fx)duckUntil=Math.max(duckUntil,now+signals[type]);
+  syncMix();
+  if(!level[bus])return;
+  for(const [name,volume,speed=1,delay=0,pan=0] of mixFor(type,id,n,key,feel)){
+   const buffer=soundBank.get(name);
+   if(!buffer||voices.size>=38)continue;
+   const src=ac.createBufferSource(),env=ac.createGain();
+   src.buffer=buffer;src.playbackRate.value=speed*(.96+Math.random()*.08);
+   // Panoramique : le souffle traverse l'image vers le côté de l'éjection.
+   const out=pan&&ac.createStereoPanner?ac.createStereoPanner():null;
+   if(out){out.pan.setValueAtTime(-pan*.35,now+delay);out.pan.linearRampToValueAtTime(pan*.9,now+delay+.5);env.connect(out);out.connect(channels[bus])}else env.connect(channels[bus]);
+   src.connect(env);env.gain.value=volume*.72;
+   src.channel=bus;voices.add(src);
+   src.onended=()=>{voices.delete(src);src.disconnect();env.disconnect();out?.disconnect()};
+   src.start(now+delay);src.stop(now+delay+buffer.duration/src.playbackRate.value+.01);
+  }
+ }
+ // Ambiance de l'arène (public, salle, chantier) sous le thème, en boucle sans le fondu de fin.
+ let amb=null;
+ function ambience(look){
+  const name=look&&soundBank.has('amb_'+look)?'amb_'+look:null;
+  if(amb&&(amb.name!==name||!level.match)){amb.env.gain.setTargetAtTime(0,ac.currentTime,.2);amb.src.stop(ac.currentTime+1);amb=null}
+  if(amb||!name||!level.match||ac.state!=='running')return;
+  const buffer=soundBank.get(name),src=ac.createBufferSource(),env=ac.createGain();
+  src.buffer=buffer;src.loop=true;src.loopStart=.2;src.loopEnd=buffer.duration-.55;
+  src.connect(env);env.connect(channels.match);env.gain.value=.32;src.onended=()=>{src.disconnect();env.disconnect()};
+  src.start(ac.currentTime);amb={name,src,env,level:.32};
+ }
+ // Bourdonnement de charge, une boucle au plus par combattant : il monte et bat avec la charge, puis se tait au pas où elle s'arrête.
+ const hums=[null,null];
+ function holding(on){
+  for(const i of [0,1]){
+   const p=on&&game.ps[i],a=p?.act,live=a?.charging&&a.loadAt&&level.match&&ac.state==='running';
+   let hum=hums[i];
+   if(hum&&!live){hum.env.gain.setTargetAtTime(0,ac.currentTime,.008);hum.src.stop(ac.currentTime+.04);hum=hums[i]=null}
+   if(!live)continue;
+   const k=a.charge/60,full=k>=1;
+   if(!hum){
+    const buffer=soundBank.get('charge_boucle');if(!buffer)continue;
+    const src=ac.createBufferSource(),env=ac.createGain();
+    src.buffer=buffer;src.loop=true;src.channel='match';env.gain.value=0;src.connect(env);env.connect(channels.match);
+    voices.add(src);src.onended=()=>{voices.delete(src);src.disconnect();env.disconnect()};
+    src.start(ac.currentTime,a.held%40/20);hum=hums[i]={src,env};
+   }
+   hum.src.playbackRate.setTargetAtTime(pace[p.id]*(full?1.5:.75+.65*k),ac.currentTime,.03);
+   hum.env.gain.setTargetAtTime((.1+.26*k)*(1-(full?.22:.4*k)*(.5+.5*Math.sin(a.held*(full?.17:.25+.3*k)))),ac.currentTime,.02);
+  }
+ }
+ function stopSong(){
+  if(!song)return;
+  song.env.gain.setTargetAtTime(0,ac.currentTime,.06);song.src.stop(ac.currentTime+.4);song=null;
+ }
+ // Chaque thème joue son ouverture, puis tourne entre les points trouvés par sons/musique.py.
+ function music(){
+  if(!ac||ac.state==='closed')return;
+  syncMix();
+  // En pause, le thème du combat continue en silence.
+  const playing=screenId==='fight'||screenId==='replay';
+  holding(playing);
+  if(screenId==='pause')return;
+  const name=playing?(game.stage%2?'cour':'toit'):'menu';
+  ambience(playing&&game.map?.look);
+  if(song&&(song.name!==name||screenId==='fight'&&intro>30))stopSong();
+  if(ac.state!=='running'||!level.music)return;
+  if(!song){
+   const buffer=songBank.get(name);
+   if(!buffer)return;
+   const src=ac.createBufferSource(),env=ac.createGain();
+   src.buffer=buffer;src.loop=true;src.loopStart=songs[name].start;src.loopEnd=songs[name].end;
+   src.channel='music';src.connect(env);env.connect(channels.music);
+   src.onended=()=>{src.disconnect();env.disconnect()};
+   src.start(ac.currentTime);song={name,src,env};
+  }
+  // La dernière vie accélère le thème ; l'entraînement le laisse en retrait.
+  const training=playing&&game.mode===2;
+  const rate=playing&&!training&&game.ps.some(p=>p.lives===1)?1.06:1,gain=training?.6:1;
+  if(song.rate!==rate)song.src.playbackRate.setTargetAtTime(song.rate=rate,ac.currentTime,.15);
+  if(song.gain!==gain)song.env.gain.setValueAtTime(song.gain=gain,ac.currentTime);
+ }
+ // Baisse de la musique, de l'ambiance (aux trois quarts) et des bruitages pendant le zoom de KO.
+ function duck(seconds,db){
+  if(!ac)return;
+  koUntil=ac.currentTime+seconds;koGain=10**(-db/20);ambGain=10**(-db*.75/20);syncMix();
+ }
+ return {audioOn,sound,music,duck};
+})();
+
+

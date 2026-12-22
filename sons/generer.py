@@ -1,0 +1,220 @@
+# Bruitages ElevenLabs du jeu. python sons/generer.py enregistre les sons manquants dans sons/originaux
+# (supprimer un fichier pour le refaire), les rogne, les égalise et écrit ../sounds-data.js.
+import base64, json, os, subprocess, sys, urllib.error, urllib.request
+from concurrent.futures import ThreadPoolExecutor
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+RAW = os.path.join(HERE, "originaux")
+RATE = 48000
+NO = ", no music, no voice"
+# nom: (description, secondes, attaque). L'attaque est la part du pic où le son doit commencer :
+# haute pour un choc qui tombe sur l'image, basse pour un souffle qui monte.
+SOUNDS = {
+    # Corps
+    "leger": ("quick snappy anime fight punch, tight crisp smack, single hit", .5, .3),
+    "lourd": ("brutal heavy anime fight punch, deep meaty body impact with a cracking bass thump, single hit", .8, .3),
+    "final": ("devastating shonen anime finishing blow, colossal explosive impact, sub bass boom, shockwave and debris tail, single hit", 2.2, .25),
+    "souffle": ("fast martial arts strike cutting the air, single sharp swish", .5, .06),
+    "souffle_lourd": ("huge powerful kick cutting the air, single low heavy whoosh", .6, .06),
+    "esquive": ("anime fast sidestep, very quick airy swish, single", .5, .06),
+    "saut": ("light athletic jump takeoff, soft cloth flutter and air, single", .5, .06),
+    "pas": ("sneakers landing on a wooden gym floor, single soft dry thud", .5, .25),
+    "crisse": ("one short basketball sneaker squeak on a polished gym floor", .5, .1),
+    "saisie": ("judo kimono sleeve grabbed hard and yanked, sharp heavy cloth snap, single", .5, .6),
+    "garde": ("anime forearm guard blocking a strong blow, solid dry thud with a short energy ping, single hit", .6, .3),
+    "garde_brisee": ("anime energy shield shattering into pieces, thick glass burst with bass hit, single", 1.1, .25),
+    "choc": ("two anime fists colliding at full power, sharp clash and expanding shockwave, single hit", 1, .3),
+    "ko": ("anime fighter launched out of the arena, huge blast explosion and energy beam shooting to the sky", 2.2, .2),
+    # Énergie commune
+    "charge": ("anime ki energy charging up, rising electric hum, short", 1, .05),
+    # Charge des smashs : départ, maintien en boucle (hauteur et volume suivis par sound.js), pleine puissance, libération.
+    "charge_debut": ("fighting game smash attack charge start, tight percussive energy click then a very short rising electric hum, single", .6, .15),
+    "charge_boucle": ("sustained anime ki energy charging hum, steady vibrating electric drone with a gentle regular pulse, constant pitch and volume, seamless loop", 6, 0),
+    "charge_pleine": ("energy fully charged confirmation, one bright high crystalline ping with a short shimmering electric tail, single", .9, .2),
+    "charge_lache": ("massive charged energy released in one blow, explosive pressure burst whoosh with deep air displacement, single", 1.1, .12),
+    "aura": ("shonen anime power up, aura exploding around a fighter, roaring energy flames burst", 2, .15),
+    "regard": ("anime ultimate technique cut-in, sharp metallic glint shing followed by a deep bass drop", 1.5, .2),
+    "pret": ("energy gauge completely full, bright rising power surge with a shining ping", 1, .08),
+    "teleport": ("anime instant transmission teleport, ultra short electronic zip vanish", .5, .1),
+    "fumee": ("ninja smoke bomb, soft explosive puff and vanish, single", .8, .25),
+    # Ballon
+    "rebond": ("one single basketball bounce on a wooden gym floor, dry thump", .5, .3),
+    "frappe_ballon": ("powerful soccer kick, boot striking a leather football hard, single hit", .7, .3),
+    "reception": ("basketball caught firmly with both hands, short leather slap, single", .5, .3),
+    # Éléments : appel, impact, ultime
+    "foudre_appel": ("electric sparks crackling around a fist, short arcing buzz burst", .7, .1),
+    "foudre_choc": ("lightning punch impact, violent electric crack and zap, single hit", .9, .3),
+    "foudre_ultime": ("massive thunderbolt striking the ground right next to you, deafening crack and rolling thunder", 2.6, .25),
+    "eau_appel": ("magical water swirling fast around a fighter, short liquid whoosh", .8, .08),
+    "eau_choc": ("powerful wave slamming into a body, heavy wet splash impact, single hit", 1, .25),
+    "eau_ultime": ("giant whirlpool tsunami crashing down, enormous water explosion", 2.6, .12),
+    "vent_appel": ("sharp blade of wind gathering, short rising whistling gust", .7, .08),
+    "vent_choc": ("razor wind slash hitting a target, slicing air burst impact, single hit", .8, .25),
+    "vent_ultime": ("cyclone shot, roaring tornado blasting past at full speed", 2.6, .12),
+    "roche_appel": ("stones lifting from the ground and grinding together, short rumble", .8, .3),
+    "roche_choc": ("boulder smashing into a body, heavy stone crack with crumbling debris, single hit", 1, .3),
+    "roche_ultime": ("massive rock avalanche rumbling and crashing at full force", 2.6, .12),
+    "feu_appel": ("flames igniting in one quick burst, short fiery whoosh", .7, .1),
+    "feu_choc": ("fire kick impact, explosive flame burst on a body, single hit", .9, .3),
+    "feu_ultime": ("spinning inferno, huge roaring fire tornado explosion", 2.6, .12),
+    "ombre_appel": ("dark shadow energy gathering, short eerie reversed whoosh", .8, .5),
+    "ombre_choc": ("dark energy palm strike, muffled deep impact with a ghostly shimmer, single hit", .9, .3),
+    "ombre_ultime": ("total silence broken by one single devastating dark energy strike, deep void implosion then boom", 2.4, .25),
+    "esprit_appel": ("ancient temple spirit awakening, small bronze bell shimmer with a short rising ghostly whoosh", .8, .1),
+    "esprit_choc": ("spirit fist impact, hard body blow with a bright bronze gong resonance, single hit", .9, .3),
+    "esprit_ultime": ("giant temple guardian spirit appearing, enormous gong strike and roaring golden energy burst", 2.6, .15),
+    "abysse_appel": ("deep ocean energy gathering, low underwater rumble with one eerie sonar ping, short", .8, .1),
+    "abysse_choc": ("heavy blow landing underwater, dull deep pressure thump with a burst of bubbles, single hit", .9, .3),
+    "abysse_ultime": ("giant prehistoric shark breaching out of the ocean, monstrous deep roar and colossal water eruption", 2.6, .12),
+    "gravite_appel": ("gravity bending around a fighter, short deep warping hum sinking in pitch, sci-fi", .8, .1),
+    "gravite_choc": ("gravity punch impact, dense low crushing thump with a metallic space ring, single hit", .9, .3),
+    "gravite_ultime": ("black hole opening in deep space, enormous low suction swelling then one colossal blast", 2.6, .15),
+    # Mécaniques propres
+    "eclair_ciel": ("single lightning bolt dropping from the sky on a target, instant crack", 1.2, .3),
+    "renvoi": ("water barrier deflecting a projectile, quick splash with a bright resonant ping, single", .8, .2),
+    "volee": ("anime super soccer volley, explosive ball strike with rising wind whoosh, single hit", .9, .3),
+    "seisme": ("ground splitting open, rocks erupting through the floor, short violent earthquake", 1.8, .2),
+    "armure": ("stone armor cracking and falling apart, single crunchy break", .9, .6),
+    "enchaine": ("capoeira berimbau string hit with a quick burst of fire, single accent", .7, .2),
+    "sceau": ("magic ninja seal stamped on a body, dark bell lock with low thump, single", .9, .25),
+    "rupture": ("dark magic seals detonating, glassy shatter and violent purple energy explosion", 1.6, .25),
+    "genou": ("muay thai knee strike driven into the ribs, deep dull body thud with a short breath of air, single hit", .6, .3),
+    "rafale": ("machine gun rush of many fast heavy punches landing on a body one after another, dense continuous flurry of thuds", 1, .2),
+    "plongee": ("swimmer diving head first into a pool, one clean sharp splash with bubbles, single", .9, .25),
+    "geyser": ("geyser erupting from the ground, violent pressurised water jet shooting up, short", 1.2, .15),
+    "morsure": ("giant shark bites down hard, wet crunching teeth, heavy jaw slam with deep booming impact tail", 1.2, .3),
+    "swing": ("professional golfer hits a long drive, crisp loud metallic crack of the driver on the ball, single hit", .7, .4),
+    "drapeau": ("metal pole stabbed hard into the ground, solid thunk with a short vibrating ring and a flag snapping in the wind", .9, .4),
+    "implosion": ("small black hole implodes, short violent reverse suction then a deep heavy boom", 1.5, .25),
+    # Arènes : objectifs, surfaces, public
+    "but": ("football stadium goal, fighter slamming into the goal net, huge crowd roar erupting with an air horn blast", 2.6, .2),
+    "panier": ("basketball slam dunk, rim rattling hard and net swish, arena crowd exploding in cheers", 2.2, .25),
+    "poteau": ("body crashing into a metal goal post, loud resonant metallic clang, single hit", .9, .35),
+    "filet": ("body thrown into a tight rope net, soft elastic net stretch and snap back, single", .7, .3),
+    "fissure": ("concrete wall cracking under a heavy impact, sharp crunchy crack with falling grit, single", .8, .35),
+    "mur_brise": ("massive concrete and steel wall exploding into pieces, huge crumbling crash with debris raining down", 2.2, .25),
+    "corde": ("wrestling ring ropes stretched hard by a body, deep elastic creak and taut twang, single", .8, .3),
+    "foule": ("sports arena crowd gasping then cheering loudly for a big hit, short burst", 1.6, .2),
+    "smash": ("volleyball spike, hard hand slap on the ball then a body slamming into sand, short referee whistle", 1.2, .3),
+    "balle": ("tennis ball struck hard by a racket, crisp hollow pop, single hit", .5, .4),
+    "berimbau": ("capoeira berimbau twang with pandeiro jingle and rhythmic hand claps, short phrase", 1.6, .2),
+    "skate": ("skateboard grinding on the metal coping at the top of a ramp, then wheels rolling away, short", 1, .3),
+    "ressort": ("big trampoline bounce, deep springy boing with metal springs creaking, single", .8, .3),
+    "grillage": ("body slammed into a chain link fence cage, loud metallic rattle and shake, single", .9, .3),
+    "papier": ("body crashing through a japanese paper sliding door, paper tearing and thin wooden frame snapping", 1.1, .3),
+    # Ambiances d'arène, jouées en boucle sous la musique
+    "amb_stade": ("night football stadium ambience, huge distant crowd murmur, chanting and drums far away, steady", 12, 0),
+    "amb_salle": ("indoor basketball arena ambience, crowd chatter, sneakers squeaking in the distance, steady", 12, 0),
+    "amb_chantier": ("empty industrial warehouse ambience, low wind through metal, distant clanks, steady", 12, 0),
+    "amb_ring": ("big fight night arena ambience, large crowd buzzing and whistling, steady", 12, 0),
+    "amb_finale": ("high altitude floating platform ambience, soft cosmic wind and low shimmering hum, steady", 12, 0),
+    "amb_plage": ("beach ambience, gentle ocean waves, distant seagulls and a small cheering crowd, steady", 12, 0),
+    "amb_tennis": ("outdoor tennis stadium ambience, polite crowd murmur, distant ball pops, light wind, steady", 12, 0),
+    "amb_skate": ("outdoor skatepark ambience, skateboard wheels rolling on concrete, distant city traffic, steady", 12, 0),
+    "amb_glace": ("ice hockey arena ambience, crowd murmur echoing in a cold rink, skates scraping ice far away, steady", 12, 0),
+    "amb_octogone": ("mixed martial arts fight night arena ambience, dense crowd buzzing and shouting, steady", 12, 0),
+    "amb_tatami": ("quiet traditional japanese dojo ambience, wooden floor creaks, soft wind chime and distant birds, steady", 12, 0),
+    "amb_roda": ("capoeira circle at night in a town square, berimbau and pandeiro rhythm with hand claps, steady", 12, 0),
+    "amb_piscine": ("indoor swimming pool ambience, water lapping, echoing hall, distant splashes, steady", 12, 0),
+    "amb_parkour": ("city rooftop ambience at dusk, strong wind, distant traffic and far away sirens, steady", 12, 0),
+    "amb_trampo": ("gymnastics hall ambience, echoing room, trampoline springs creaking in the distance, small crowd, steady", 12, 0),
+    # Interface et déroulé
+    "menu": ("short crisp wooden click, japanese wood block, single", .5, .3),
+    "valider": ("punchy taiko drum rim tap, game menu confirm, single", .5, .3),
+    "compte": ("single dry taiko drum hit", .8, .3),
+    "debut": ("fight start, two japanese wooden clappers then one giant taiko hit", 1.4, .2),
+    "mort_subite": ("dramatic japanese tension sting, deep gong and taiko roll, single", 2.4, .15),
+    "victoire": ("short triumphant shonen anime victory jingle, bright brass and taiko drums, ends cleanly", 3.5, .1),
+    # Zoom de KO : couches jouées ensemble sur la même horloge audio (sound.js, finImpact), puis libération et annonce.
+    "ko_crac": ("ultra short dry cracking snap, steel and glass breaking at once, sharp metallic transient, single", .5, .5),
+    "ko_choc": ("colossal explosion impact, punchy deep sub bass boom dropping in pitch, tight and powerful, single hit", 1.6, .3),
+    "ko_foudre": ("violent high voltage electric discharge, crackling arc, sizzling sparks and buzzing static, short burst", 1.4, .25),
+    "ko_resonance": ("dark ominous metallic resonance after a massive impact, giant steel bell ring with low drone and long reverb tail", 3.2, .15),
+    "ko_depart": ("body launched like a rocket at extreme speed, violent jet whoosh passing by with rising pitch and air tearing", 1.3, .08),
+    "ko_annonce": ("", 0, .2),
+}
+LOOPS = {name for name in SOUNDS if name.startswith("amb_") or name == "charge_boucle"}
+# Voix d'annonce (synthèse vocale ElevenLabs) : identifiant de voix et texte.
+VOICES = {"ko_annonce": ("3Tp5mYhT9wrfnry9pzvV", "FIGHTING... SPARK !!!")}
+
+
+def record(name):
+    path = os.path.join(RAW, name + ".mp3")
+    if os.path.exists(path):
+        return
+    prompt, seconds, _ = SOUNDS[name]
+    if name in VOICES:
+        voice, text = VOICES[name]
+        body = json.dumps({"text": text, "model_id": "eleven_multilingual_v2",
+                           "voice_settings": {"stability": .3, "similarity_boost": .8, "style": .9, "use_speaker_boost": True}}).encode()
+        url = "https://api.elevenlabs.io/v1/text-to-speech/" + voice
+    else:
+        if name != "victoire":
+            prompt += NO
+        body = json.dumps({"text": prompt, "duration_seconds": seconds, "prompt_influence": .6}).encode()
+        url = "https://api.elevenlabs.io/v1/sound-generation"
+    req = urllib.request.Request(url, body, {"xi-api-key": os.environ["ELEVENLABS_API_KEY"], "Content-Type": "application/json"})
+    try:
+        data = urllib.request.urlopen(req, timeout=90).read()
+    except urllib.error.HTTPError as e:
+        sys.exit(f"{name}: {e.code} {e.read()[:300]}")
+    with open(path, "wb") as f:
+        f.write(data)
+    print("enregistré", name)
+
+
+def highpass(x, cut):
+    f = np.fft.rfftfreq(len(x), 1 / RATE)
+    return np.fft.irfft(np.fft.rfft(x, axis=0) * (f ** 2 / (f ** 2 + cut ** 2))[:, None], len(x), axis=0).astype(np.float32)
+
+
+def prepare(name):
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(RAW, name + ".mp3"), "-f", "f32le", "-ac", "2", "-ar", str(RATE), "-"],
+                         capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, np.float32).reshape(-1, 2).copy()
+    # Les graves extrêmes mangent le volume sans s'entendre sur un ordinateur portable.
+    air = name.endswith("_appel") or name in ("souffle", "souffle_lourd", "esquive", "saut", "fumee")
+    x = highpass(np.concatenate([x, np.zeros((RATE // 10, 2), np.float32)]), 220 if air else 70)
+    level = np.abs(x).max(1)
+    peak = level.max()
+    start = max(0, int(np.argmax(level > SOUNDS[name][2] * peak)) - 120)
+    end = len(level) - int(np.argmax(level[::-1] > .012 * peak))
+    # Les ambiances bouclent : ni coupe ni fondu long, seulement de quoi éviter un clic.
+    if name in LOOPS:
+        start, end = 0, len(level)
+    x = x[start:end]
+    if name == "charge_boucle":  # la fin fondue dans le début : la boucle ne s'entend pas
+        n = RATE // 2
+        w = np.linspace(0, 1, n, dtype=np.float32)[:, None]
+        body = x[n:-n - RATE // 10].copy()
+        body[-n:] = body[-n:] * (1 - w) ** .5 + x[:n] * w ** .5
+        x = body
+    tail = 1 if name == "charge_boucle" else 480 if name in LOOPS else min(len(x) // 3, 3600)
+    if name != "charge_boucle":
+        x[:48] *= np.linspace(0, 1, 48)[:, None]
+    x[-tail:] *= np.linspace(1, 0, tail)[:, None] ** 2 if tail > 1 else 1
+    # Même force perçue partout : on égalise les 50 ms les plus fortes de la bande que l'oreille entend.
+    n = 2400
+    heard = (highpass(x, 300) ** 2).mean(1)
+    power = np.convolve(heard, np.ones(n) / n, "valid" if len(x) > n else "same").max() ** .5
+    x *= min(.22 / power, 2.4 / np.abs(x).max())
+    x = np.tanh(x * .95) * .95
+    ogg = subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ac", "2", "-ar", str(RATE), "-i", "-", "-c:a", "libopus", "-b:a", "80k", "-f", "ogg", "-"],
+                         input=x.astype(np.float32).tobytes(), capture_output=True, check=True).stdout
+    return name, ogg, len(x) / RATE, (start / RATE)
+
+
+if __name__ == "__main__":
+    os.makedirs(RAW, exist_ok=True)
+    # Quatre enregistrements à la fois : l'abonnement ElevenLabs en refuse au-delà de six.
+    with ThreadPoolExecutor(4) as pool:
+        list(pool.map(record, SOUNDS))
+        done = list(pool.map(prepare, SOUNDS))
+    for name, ogg, seconds, cut in done:
+        assert seconds > .03, name  # le craquement du zoom de KO dure 50 ms
+        print(f"{name:15} {seconds:5.2f} s  coupe {cut:4.2f}  {len(ogg) // 1024} Ko")
+    with open(os.path.join(HERE, "..", "sounds-data.js"), "w", encoding="utf-8", newline="\n") as f:
+        f.write("'use strict';\n// Fichier produit par sons/generer.py : bruitages ElevenLabs en Ogg Opus.\nconst samples={\n")
+        f.write(",\n".join(f" {name}:'{base64.b64encode(ogg).decode()}'" for name, ogg, *_ in done) + "\n};\n")
+    print(sum(len(d[1]) for d in done) // 1024, "Ko,", len(done), "sons")

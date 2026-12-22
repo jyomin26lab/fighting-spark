@@ -1,0 +1,243 @@
+'use strict';
+// Rendu rétro : la scène 3D est rendue en basse définition (sommets aimantés à la grille de pixels), ses couleurs sont
+// réduites avec un tramage ordonné, puis l'image est agrandie et passe dans un téléviseur cathodique simulé.
+// Passe 1 (définition interne) : couleurs + tramage. Passe 2 (définition de l'écran) : agrandissement + CRT + interface.
+const retro=(()=>{
+ const T=THREE,KEY='hors-cadre-gfx';
+ const RES=[[320,240],[426,240],[512,384],[640,480],[854,480],[0,0]];
+ // Chaque réglage : clé, libellé, groupe (g = graphismes, c = CRT), puis liste de choix ou [min, max, pas].
+ const FIELDS=[
+  ['res','Résolution interne','g',['320 × 240','426 × 240','512 × 384','640 × 480','854 × 480','Native']],
+  ['scale','Échelle de rendu','g',[50,100,10],'%'],
+  ['pixel','Pixellisation','g',['Douce','Nette']],
+  ['snap','Tremblement des sommets','g',[0,10,1]],
+  ['texture','Filtrage des textures','g',['Pixels','Lissé']],
+  ['depth','Couleurs','g',['RGB555','RGB565','Palette rétro','Modernes']],
+  ['dither','Tramage Bayer 4 × 4','g',[0,10,1]],
+  ['fog','Brouillard de distance','g',[0,10,1]],
+  ['shadow','Ombres','g',['Aucune','Rondes','Polygonales']],
+  ['light','Intensité lumineuse','g',[50,150,10],'%'],
+  ['crt','Filtre CRT','c',['Non','Oui']],
+  ['power','Intensité du CRT','c',[0,10,1]],
+  ['scan','Lignes de balayage','c',[0,10,1]],
+  ['sharp','Netteté des lignes','c',[0,10,1]],
+  ['mask','Masque de phosphore','c',['Grille','Masque d’ombre','Fentes']],
+  ['maskPower','Force du masque','c',[0,10,1]],
+  ['curve','Courbure de l’écran','c',[0,10,1]],
+  ['corner','Coins arrondis','c',[0,10,1]],
+  ['chroma','Aberration chromatique','c',[0,10,1]],
+  ['bleed','Bavure des couleurs','c',[0,10,1]],
+  ['noise','Bruit analogique','c',[0,10,1]],
+  ['wobble','Distorsion analogique','c',[0,10,1]],
+  ['glow','Halo des phosphores','c',[0,10,1]],
+  ['vignette','Vignettage','c',[0,10,1]],
+  ['bright','Luminosité','c',[50,150,5],'%'],
+  ['contrast','Contraste','c',[50,150,5],'%'],
+  ['sat','Saturation','c',[0,200,10],'%'],
+  ['persist','Rémanence','c',[0,10,1]],
+  ['ui','CRT sur l’interface','c',['Non','Oui']]
+ ];
+ const crtOff={crt:0,power:0,scan:0,sharp:5,mask:0,maskPower:0,curve:0,corner:0,chroma:0,bleed:0,noise:0,wobble:0,glow:0,vignette:0,bright:100,contrast:100,sat:100,persist:0,ui:0};
+ // Les noms décrivent une direction artistique de chaque époque.
+ const PRESETS=[
+  ['RAW POLYGON',{res:5,scale:100,pixel:1,snap:0,texture:1,depth:3,dither:0,fog:0,shadow:1,light:100,...crtOff}],
+  ['PS1 CLASSIC',{res:0,scale:100,pixel:1,snap:6,texture:0,depth:0,dither:7,fog:3,shadow:2,light:100,crt:1,power:7,scan:6,sharp:4,mask:1,maskPower:4,curve:4,corner:4,chroma:3,bleed:5,noise:2,wobble:0,glow:3,vignette:5,bright:105,contrast:105,sat:100,persist:0,ui:0}],
+  ['N64 ERA',{res:0,scale:100,pixel:0,snap:1,texture:1,depth:0,dither:3,fog:6,shadow:1,light:110,crt:1,power:4,scan:3,sharp:3,mask:0,maskPower:2,curve:2,corner:3,chroma:1,bleed:4,noise:1,wobble:0,glow:4,vignette:4,bright:105,contrast:100,sat:125,persist:0,ui:0}],
+  ['DREAMCAST',{res:3,scale:100,pixel:1,snap:0,texture:0,depth:1,dither:2,fog:2,shadow:2,light:115,crt:1,power:4,scan:3,sharp:5,mask:0,maskPower:2,curve:2,corner:2,chroma:1,bleed:1,noise:1,wobble:0,glow:3,vignette:3,bright:105,contrast:110,sat:120,persist:0,ui:0}],
+  ['GAMECUBE ERA',{res:4,scale:100,pixel:1,snap:0,texture:1,depth:3,dither:0,fog:3,shadow:1,light:110,crt:1,power:2,scan:2,sharp:6,mask:0,maskPower:1,curve:1,corner:2,chroma:1,bleed:1,noise:0,wobble:0,glow:2,vignette:3,bright:100,contrast:105,sat:110,persist:0,ui:0}],
+  ['RETRO HYBRID',{res:4,scale:100,pixel:1,snap:1,texture:0,depth:1,dither:3,fog:3,shadow:2,light:100,crt:1,power:7,scan:5,sharp:5,mask:0,maskPower:3,curve:3,corner:3,chroma:2,bleed:3,noise:1,wobble:0,glow:3,vignette:4,bright:105,contrast:105,sat:110,persist:0,ui:0}]
+ ];
+ const DEFAULT=5;
+ const fresh=()=>({preset:DEFAULT,...PRESETS[DEFAULT][1]});
+ // Lecture validée : une valeur hors bornes ou d'un mauvais type reprend celle du préréglage par défaut.
+ function read(){
+  const out=fresh();let saved;
+  try{saved=JSON.parse(localStorage.getItem(KEY))}catch{}
+  if(!saved||typeof saved!=='object')return out;
+  if(Number.isInteger(saved.preset)&&saved.preset>=0&&saved.preset<=PRESETS.length)out.preset=saved.preset;
+  for(const [k,,,range] of FIELDS){
+   const v=saved[k],ok=Array.isArray(range)&&typeof range[0]==='string'?Number.isInteger(v)&&v>=0&&v<range.length:Number.isFinite(v)&&v>=range[0]&&v<=range[1];
+   if(ok)out[k]=v;
+  }
+  return out;
+ }
+ const S=read();
+ const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+
+ // Sommets aimantés : la position projetée est arrondie à la grille de pixels internes (amplitude réglable).
+ // Toutes les matières standard de Three passent par project_vertex ; les shaders d'effets ne sont pas touchés.
+ const grid={value:new T.Vector2(0,0)};
+ T.Material.prototype.onBeforeCompile=function(shader){
+  if(!shader.vertexShader.includes('#include <project_vertex>'))return;
+  shader.uniforms.retroGrid=grid;
+  shader.vertexShader='uniform vec2 retroGrid;\n'+shader.vertexShader.replace('#include <project_vertex>',
+   '#include <project_vertex>\n\tif(retroGrid.x>0.){vec2 g=gl_Position.xy/gl_Position.w;gl_Position.xy=floor(g*retroGrid+.5)/retroGrid*gl_Position.w;}');
+ };
+
+ // La scène est rendue en lumière linéaire (demi-flottants, sans bandes dans les ombres) ; la passe 1 la convertit en sRGB
+ // avant de réduire les couleurs, comme le faisaient les consoles sur le signal affiché.
+ const lowTarget=new T.WebGLRenderTarget(16,16,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthBuffer:true,type:T.HalfFloatType});
+ const quantTarget=new T.WebGLRenderTarget(16,16,{minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:false});
+ const trail=[0,1].map(()=>new T.WebGLRenderTarget(16,16,{depthBuffer:false}));
+ const quad=new T.Mesh(new T.PlaneGeometry(2,2)),post=new T.Scene(),flat=new T.OrthographicCamera(-1,1,1,-1,0,1);
+ post.add(quad);quad.frustumCulled=false;
+ const vert='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
+ // Palette rétro de 32 teintes (violets et roses des références, peaux, primaires) pour le mode « Palette rétro ».
+ const palette=['0d0a14','1b1530','2e2250','4a2f7a','6b3fa0','9a52c8','c77dff','f0b8ff','3b0f2a','6e1747','a8215e','e03a7a','ff7aa8','ffc2d6',
+  '5a2a14','8a4a2a','c07a4f','f0b48a','ffe0c2','7a1010','d02a1a','ff6a2a','ffb42a','ffe66a','0e3a5a','1e6ab0','4ab0f0','9ee6ff','145a32','2fa45a','8ee07a','ffffff']
+  .map(h=>new T.Color('#'+h));
+ const quantize=new T.ShaderMaterial({vertexShader:vert,uniforms:{tScene:{value:lowTarget.texture},uRes:{value:new T.Vector2()},uDepth:{value:1},uDither:{value:0},uPal:{value:palette}},
+  fragmentShader:`precision highp float;varying vec2 vUv;uniform sampler2D tScene;uniform vec2 uRes;uniform int uDepth;uniform float uDither;uniform vec3 uPal[32];
+   float b2(vec2 a){a=floor(a);return fract(dot(a,vec2(.5,a.y*.75)));}
+   float bayer(vec2 a){return b2(.5*a)*.25+b2(a);}
+   void main(){
+    vec4 c=texture2D(tScene,vUv);
+    c.rgb=mix(c.rgb*12.92,1.055*pow(max(c.rgb,vec3(.0031308)),vec3(1./2.4))-.055,step(vec3(.0031308),c.rgb));
+    float d=bayer(floor(vUv*uRes))-.5;
+    if(uDepth==2){
+     vec3 q=c.rgb+d*uDither*.14,best=uPal[0];float bd=1e9;
+     for(int i=0;i<32;i++){vec3 e=(q-uPal[i])*vec3(.8,1.,.6);float k=dot(e,e);if(k<bd){bd=k;best=uPal[i];}}
+     c.rgb=best;
+    }else if(uDepth<2){
+     vec3 l=uDepth==0?vec3(31.):vec3(31.,63.,31.);
+     c.rgb=floor(clamp(c.rgb+d*uDither*1.4/l,0.,1.)*l+.5)/l;
+    }else c.rgb=clamp(c.rgb+d*uDither/64.,0.,1.);
+    gl_FragColor=c;
+   }`,depthTest:false,depthWrite:false});
+ // L'interface est lue telle qu'affichée (valeurs sRGB), comme l'image de la passe 1.
+ const ui=new T.CanvasTexture(front);ui.minFilter=ui.magFilter=T.LinearFilter;ui.generateMipmaps=false;
+ // Décor imprimé de certains écrans (sélection, résultats) : le CRT étant opaque, il passe dans le même téléviseur.
+ const back=new T.CanvasTexture(document.getElementById('back'));back.minFilter=back.magFilter=T.LinearFilter;back.generateMipmaps=false;
+ const crt=new T.ShaderMaterial({vertexShader:vert,uniforms:{
+   tQuant:{value:quantTarget.texture},tPrev:{value:trail[0].texture},tUI:{value:ui},tBack:{value:back},uBack:{value:0},uRes:{value:new T.Vector2()},uOut:{value:new T.Vector2()},uTime:{value:0},
+   uPixel:{value:1},uOn:{value:1},uScan:{value:0},uSharp:{value:0},uMask:{value:0},uMaskType:{value:0},uCurve:{value:0},uCorner:{value:0},uChroma:{value:0},
+   uBleed:{value:0},uNoise:{value:0},uWobble:{value:0},uGlow:{value:0},uVignette:{value:0},uBright:{value:1},uContrast:{value:1},uSat:{value:1},uPersist:{value:0},uUI:{value:0}},
+  fragmentShader:`precision highp float;varying vec2 vUv;uniform sampler2D tQuant,tPrev,tUI,tBack;uniform float uBack;uniform vec2 uRes,uOut;uniform float uTime,uPixel,uOn,uScan,uSharp,uMask,uMaskType,
+   uCurve,uCorner,uChroma,uBleed,uNoise,uWobble,uGlow,uVignette,uBright,uContrast,uSat,uPersist,uUI;
+   vec2 warp(vec2 uv){vec2 c=uv*2.-1.;c*=1.+uCurve*.018*c.yx*c.yx;return c*.5+.5;}
+   vec4 pix(vec2 uv){vec2 p=uv*uRes;return texture2D(tQuant,uPixel>.5?(floor(p)+.5)/uRes:uv);}
+   float luma(vec3 c){return dot(c,vec3(.299,.587,.114));}
+   float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+   void main(){
+    vec2 uv=warp(vUv);
+    // Distorsion analogique : lignes très légèrement décalées, lentement.
+    uv.x+=uWobble*.0012*sin(uv.y*uRes.y*.35+uTime*3.)*sin(uTime*.7+uv.y*7.);
+    // Bord arrondi de la dalle : hors de l'écran, noir.
+    vec2 e=min(uv,1.-uv)*uOut/uOut.y;float r=uCorner*.012,edge=0.;
+    if(r>0.){vec2 q=max(vec2(r)-e,0.);edge=length(q)-r;}else edge=-min(e.x,e.y);
+    if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.||edge>0.){gl_FragColor=vec4(0.,0.,0.,uOn);return;}
+    vec2 px=1./uRes,off=(uv-.5)*dot(uv-.5,uv-.5)*uChroma*.05;
+    vec4 base=pix(uv);
+    vec3 col=vec3(pix(uv+off).r,base.g,pix(uv-off).b);
+    // Signal composite : la luminance reste nette, la couleur bave horizontalement.
+    if(uBleed>0.){vec3 b=(pix(uv-vec2(px.x*1.5,0.)).rgb+col+pix(uv+vec2(px.x*1.5,0.)).rgb)/3.;col=mix(col,vec3(luma(col))+b-vec3(luma(b)),uBleed);}
+    float a=base.a;
+    if(uBack>.5){vec4 b=texture2D(tBack,uv);col=mix(b.rgb,col,a);a=max(a,b.a);}
+    // Interface composée avant le filtre quand on le demande : le CRT s'applique alors à toute l'image.
+    if(uUI>.5){vec4 u=texture2D(tUI,vec2(uv.x,uv.y));col=mix(col,u.rgb,u.a);a=max(a,u.a);}
+    // Halo des phosphores : les hautes lumières débordent un peu sur leurs voisines.
+    if(uGlow>0.){vec3 g=(pix(uv+vec2(px.x*2.,0.)).rgb+pix(uv-vec2(px.x*2.,0.)).rgb+pix(uv+vec2(0.,px.y*2.)).rgb+pix(uv-vec2(0.,px.y*2.)).rgb)*.25;col+=max(g-.55,0.)*uGlow;}
+    float y=luma(col);
+    if(uScan>0.){
+     // Une ligne de balayage par ligne interne (une sur deux en définition native) ; un faisceau clair s'élargit.
+     float lines=uRes.y>600.?uRes.y*.5:uRes.y,f=fract(uv.y*lines)-.5,w=(2.+uSharp*7.)*(1.-.45*y);
+     col*=mix(1.,.62+.85*exp(-f*f*4.*w),uScan);
+    }
+    if(uMask>0.){
+     vec2 s=gl_FragCoord.xy;float i=mod(floor(s.x),3.);
+     if(uMaskType>.5&&uMaskType<1.5)i=mod(floor(s.x)+floor(s.y)*1.5,3.);
+     vec3 m=vec3(i<.5?1.:.55,i>.5&&i<1.5?1.:.55,i>1.5?1.:.55);
+     if(uMaskType>1.5&&mod(floor(s.y)+2.*mod(floor(s.x/3.),2.),4.)<1.)m*=.7;
+     col*=mix(vec3(1.),m*1.35,uMask);
+    }
+    col=(col-.5)*uContrast+.5;col*=uBright;col=mix(vec3(luma(col)),col,uSat);
+    if(uVignette>0.){vec2 v=uv*(1.-uv);col*=mix(1.,pow(clamp(v.x*v.y*15.,0.,1.),.22),uVignette);}
+    if(uNoise>0.)col+=(hash(gl_FragCoord.xy+fract(uTime*7.31)*91.)-.5)*uNoise*.08;
+    if(uPersist>0.)col=max(col,texture2D(tPrev,vUv).rgb*uPersist);
+    gl_FragColor=vec4(clamp(col,0.,1.),max(a,uOn));
+   }`,depthTest:false,depthWrite:false,transparent:true});
+ const copy=new T.ShaderMaterial({vertexShader:vert,uniforms:{map:{value:null}},depthTest:false,depthWrite:false,
+  fragmentShader:'precision highp float;varying vec2 vUv;uniform sampler2D map;void main(){gl_FragColor=texture2D(map,vUv);}'});
+ let active=false,drawn=false,ping=0,frame=0,uiShown=null;
+
+ function sizes(){
+  const [w,h]=RES[S.res],k=S.scale/100;
+  return w?[Math.max(64,Math.round(w*k)),Math.max(48,Math.round(h*k))]:[Math.round(surface.width*k),Math.round(surface.height*k)];
+ }
+ // Le rendu direct (RAW POLYGON à 100 %) évite toute passe : l'image est exactement celle d'avant.
+ const bypass=()=>!S.crt&&S.res===5&&S.scale===100&&S.depth===3&&!S.dither&&!S.snap;
+ function begin(){active=!bypass();drawn=false;api.backdrop=false;if(active){const [w,h]=sizes();if(lowTarget.width!==w||lowTarget.height!==h){lowTarget.setSize(w,h);quantTarget.setSize(w,h)}}}
+ // Remplace renderer.render pour tout ce qui s'affiche à l'écran. Les captures (portraits) restent directes.
+ function present(scene,camera){
+  if(!active){grid.value.set(0,0);renderer.render(scene,camera);return}
+  const [w,h]=[lowTarget.width,lowTarget.height],q=S.snap*.5;
+  grid.value.set(q?w/(2*q):0,q?h/(2*q):0);
+  const sc=renderer.getScissorTest(),box=new T.Vector4();
+  renderer.setRenderTarget(lowTarget);
+  if(!drawn){lowTarget.scissorTest=false;renderer.setRenderTarget(lowTarget);renderer.clear();drawn=true}
+  if(sc){renderer.getScissor(box);const kx=w/surface.width,ky=h/surface.height;lowTarget.scissor.set(box.x*kx,box.y*ky,box.z*kx,box.w*ky);lowTarget.scissorTest=true;renderer.setRenderTarget(lowTarget)}
+  renderer.render(scene,camera);
+  lowTarget.scissorTest=false;renderer.setRenderTarget(null);grid.value.set(0,0);
+ }
+ function end(t){
+  const withUI=!!(S.crt&&S.ui);
+  if(uiShown!==withUI){front.style.opacity=withUI?0:'';uiShown=withUI}
+  if(!active)return;
+  // Hors de draw() (atelier, captures), present() redevient un rendu direct.
+  active=false;
+  if(!drawn&&!withUI)return;
+  if(withUI)surface.style.visibility='visible';
+  if(!drawn){renderer.setRenderTarget(lowTarget);renderer.clear();}
+  const [w,h]=[lowTarget.width,lowTarget.height],k=S.crt?S.power/10:0,u=crt.uniforms;
+  quantize.uniforms.uRes.value.set(w,h);quantize.uniforms.uDepth.value=S.depth;quantize.uniforms.uDither.value=S.dither/10;
+  quad.material=quantize;renderer.setRenderTarget(quantTarget);renderer.render(post,flat);
+  if(withUI)ui.needsUpdate=true;
+  const withBack=!!(S.crt&&api.backdrop);if(withBack)back.needsUpdate=true;u.uBack.value=withBack?1:0;
+  u.uRes.value.set(w,h);u.uOut.value.set(surface.width,surface.height);u.uTime.value=t;u.uPixel.value=S.pixel;u.uOn.value=S.crt;
+  u.uScan.value=k*S.scan/10;u.uSharp.value=S.sharp/10;u.uMask.value=k*S.maskPower/10;u.uMaskType.value=S.mask;u.uCurve.value=S.crt?S.curve:0;
+  u.uCorner.value=S.crt?S.corner:0;u.uChroma.value=k*S.chroma/10;u.uBleed.value=k*S.bleed/10;u.uNoise.value=k*S.noise/10;u.uWobble.value=k*S.wobble;
+  u.uGlow.value=k*S.glow/10*1.6;u.uVignette.value=k*S.vignette/10;u.uBright.value=S.bright/100;u.uContrast.value=S.contrast/100;u.uSat.value=S.sat/100;
+  u.uPersist.value=S.crt?S.persist/10*.6:0;u.uUI.value=withUI?1:0;
+  // Zoom de KO : aberration, ondulation et halo poussés le temps du gel et de la libération (nuls avec « Flashs réduits »).
+  if(typeof ko!=='undefined'&&screenId!=='replay'){const q=ko.kick();u.uChroma.value+=q.chroma;u.uWobble.value+=q.wobble;u.uGlow.value+=q.glow}
+  quad.material=crt;
+  if(u.uPersist.value>0){
+   // Rémanence : l'image précédente s'éteint lentement. Deux cibles en alternance, puis copie à l'écran.
+   for(const r of trail)if(r.width!==surface.width||r.height!==surface.height)r.setSize(surface.width,surface.height);
+   u.tPrev.value=trail[ping].texture;ping^=1;renderer.setRenderTarget(trail[ping]);renderer.render(post,flat);
+   copy.uniforms.map.value=trail[ping].texture;quad.material=copy;renderer.setRenderTarget(null);renderer.render(post,flat);
+  }else{renderer.setRenderTarget(null);renderer.render(post,flat)}
+  frame++;
+ }
+ // Position d'un clic dans l'image affichée → position dans l'interface d'origine (la courbure déplace l'image).
+ function unwarp(x,y){
+  if(!(S.crt&&S.ui&&S.curve))return [x,y];
+  let cx=x*2-1,cy=y*2-1;const k=S.curve*.018;
+  return [(cx*(1+k*cy*cy))*.5+.5,(cy*(1+k*cx*cx))*.5+.5];
+ }
+ // Réglages appliqués à la scène : lumières, brouillard, filtrage des textures, ombres.
+ const lights=[];
+ function scene(){
+  if(!lights.length)world.traverse(o=>{if(o.isLight)lights.push([o,o.intensity])});
+  for(const [o,i] of lights)o.intensity=i*S.light/100;
+  const filter=S.texture?T.LinearFilter:T.NearestFilter;
+  world.traverse(o=>{const m=o.material;if(!m||!m.map||m.map===ui)return;
+   if(m.map.magFilter!==filter){m.map.magFilter=filter;m.map.minFilter=S.texture?T.LinearMipmapLinearFilter:T.NearestFilter;m.map.needsUpdate=true}});
+ }
+ function fog(color){
+  // Brouillard coloré : la caméra est à 35 unités des combattants (jamais voilés), le panorama à 51 (voilé de 25 % à 83 %).
+  if(!S.fog){world.fog=null;return}
+  if(!world.fog)world.fog=new T.Fog(color,36,60);
+  world.fog.color.set(color);world.fog.near=36;world.fog.far=36+180/S.fog;
+ }
+ function set(key,value){
+  S[key]=value;
+  if(key==='preset'){if(value<PRESETS.length)Object.assign(S,PRESETS[value][1])}
+  else S.preset=PRESETS.length;
+  store();scene();
+ }
+ function reset(){Object.assign(S,fresh());store();scene()}
+ const api={S,FIELDS,PRESETS,begin,present,end,unwarp,scene,fog,set,reset,backdrop:false,get frames(){return frame}};
+ return api;
+})();
+const present=retro.present;

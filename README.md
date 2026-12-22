@@ -1,0 +1,145 @@
+# FIGHTING SPARK
+
+Ouvre **dist/FIGHTING-SPARK.html** dans Chrome ou Edge sur PC. Ce seul fichier suffit. Le jeu fonctionne hors ligne avec WebGL 2. F11 passe en plein écran. Pour jouer depuis les sources, ouvre index.html en gardant ses fichiers voisins.
+
+**Premier match** — Appuie quatre fois sur Entrée pour lancer Naël contre Aya sur le Toit. Les flèches changent le choix, Entrée ou A valide, Échap ou B revient. Sur la sélection, J ou X affiche les spéciaux et R ou Y change la difficulté du CPU. Valide les deux athlètes l’un après l’autre. En fin de partie, Entrée ou A lance la revanche.
+
+## Nouveautés de la version 18
+
+Le stick et le bouton d’attaque suffisent pour smasher. La charge se voit, s’entend et se ressent.
+
+- **Smash au stick** — Pousse vite une direction et presse **attaque** : smash avant, haut ou bas. Incline doucement, ou garde la direction, puis attaque : coup directionnel. Les deux gestes n’ont pas besoin de tomber sur la même image. Au clavier, une touche tout juste pressée compte comme une impulsion.
+- **Charge** — Garde le bouton : la puissance monte pendant une seconde, jusqu’à ×1,4 de dégâts, puis se tient deux secondes de plus. Relâche pour frapper. Un coup reçu interrompt tout.
+- **Énergie visible** — Une étoile grossit sur le membre qui va frapper, l’énergie y converge, le sol tremble, des arcs apparaissent, puis un signal annonce la charge pleine. Chaque discipline a ses couleurs et sa signature. Un athlète personnalisé y mêle les siennes.
+- **27 poses de charge** — Une par smash et par athlète : appuis bas, membre armé, souffle et tremblement. [Les neuf charges avant en image](captures/charges-des-smashs.png).
+- **Trois zones** — Collé à toi, l’adversaire prend ×0,85. À bonne distance, ×1. Du bout du geste, ×1,1, avec un son et un éclat à part.
+- **Commandes mémorisées** — Saut, attaque, smash, garde, saisie ou esquive pressés juste avant la fin d’un geste partent dès que possible, une seule fois. Depuis la garde : saut, saisie, smash haut et spécial haut.
+- **Stick droit** — Options › Stick droit au sol : smashs (défaut) ou coups directionnels.
+- **Voir ses commandes** — En entraînement, active « Zones de contact » puis presse **F7** : stick, seuils, impulsion, mémoire, raison d’un refus et chiffres du smash. Les seuils se règlent en direct dans « Commandes et smashs ».
+
+ORIGINAL garde les anciennes commandes.
+
+## Nouveautés de la version 17
+
+Ce qui touche à l’écran touche dans le jeu. Les zones de coups et de vulnérabilité suivent maintenant le corps de chaque athlète, image par image.
+
+- **Coups plus généreux** — Le bras, la jambe et la crosse frappent sur toute leur longueur, pas seulement au bout. Un coup rapide ne traverse plus sa cible.
+- **Corps réels** — Accroupi, allongé, en roue ou en vol, l’athlète est touché là où on le voit. Un poing passe au-dessus d’un adversaire au sol.
+- **Jabs sur place** — L’attaquant ne glisse plus. Les deux premiers coups gardent la cible à portée, le troisième la projette.
+- **Réactions** — Tressaillement, chancellement, recul lourd, culbute ou mise au sol selon la force. Un impact violent fait rebondir.
+- **Au sol** — Sur le dos ou sur le ventre. **Haut** te relève, **gauche ou droite** te fait rouler, une **attaque** frappe des deux côtés. Chaque athlète se relève à sa manière.
+- **Rattrapage** — Projeté, presse la **garde** juste avant le sol, un mur ou un plafond. Ajoute gauche ou droite pour rouler. Trop tôt, tu t’écrases.
+- **Vue des collisions** — En entraînement, active « Zones de contact » dans la pause. Le panneau montre chaque zone en couleur, ralentit, avance image par image (F8 pause, F9 image suivante, F10 lancer le coup) et règle les tailles. Tes réglages sont enregistrés dans CUSTOM.
+
+ORIGINAL garde les règles d’avant.
+
+## Nouveautés de la version 16
+
+Le ressenti est refait : sauts plus suspendus, élan conservé, attaques lisibles, projections qui partent vite puis se posent. Le temps du jeu n’est pas ralenti et les commandes répondent toujours au pas suivant.
+
+- **Options › Ressenti** — ULTIMATE FEEL (défaut), ORIGINAL (le jeu d’avant, à l’identique), FAST & TECHNICAL, BALANCED, FLOATY ou CUSTOM.
+- **Éditeur de ressenti** — Ajoute `#feel` à la fin de l’adresse du jeu. Tous les réglages agissent en direct : sol, gravité, saut, sommet, chute, contrôle aérien, élan, rythme des coups, impacts, animation, caméra, identité de chaque athlète et chacun de ses coups aériens. Il compare l’origine et l’actuel, trace la vitesse, la gravité et les trajectoires de saut, et enregistre tes propres réglages.
+
+## Nouveautés de la version 9
+
+Chaque athlète remonte à sa façon avec **haut + spécial**. Sans direction, il part devant lui, ou vers le terrain s’il est au-dessus du vide.
+
+- **Naël** — Une diagonale, puis l’éclair se brise : vers le haut, ou du côté de ton stick.
+- **Aya** — Une longue vague, basse et rapide, qui saisit au passage.
+- **Téo** — L’arc-en-ciel : il lève le ballon par-dessus sa tête, prend appui dessus en plein vol, puis finit en salto.
+- **Malo** — Tout droit, plus haut que tous. Son météore s’incline au stick.
+- **Yara** — Au ras du sol, puis la vrille se redresse à la verticale.
+- **Lin** — Il frappe, disparaît et surgit là où pointe ton stick.
+- **Arun** — Une diagonale à 45°. S’il touche, il rebondit en arrière.
+- **Mako** — Elle nage dans l’air : chaque brassée suit ton stick.
+- **Ewan** — Un petit bond, puis un vol plané plus long.
+
+## Nouveautés de la version 8
+
+- **Atterrissages** — Toucher le sol coupe une attaque aérienne. Frappe juste avant d’atterrir : tu récupères plus vite et tu peux enchaîner. Trop tard, le coup ne sort pas.
+- **Dévier son vol** — Touché, garde le stick incliné pendant l’arrêt de l’impact. Ta trajectoire tourne de 12° au plus. Vers le haut et le centre, tu survis plus longtemps à un coup latéral.
+- **Recul régulier** — Après un coup en l’air, ta vitesse baisse en douceur. Lutte avec le stick pour freiner.
+
+## Nouveautés de la version 7
+
+- **Garde plus juste** — Un coup paré fige le défenseur un court instant. Après un Direct, l’attaquant garde une chance de se défendre. Après une puissante, la riposte reste gagnante.
+- **Coups plongeants** — Leur vitesse augmente maintenant avec les dégâts, sans plafond.
+- **Même règle pour les deux joueurs** — Quand deux actions partent au même instant, le numéro de joueur ne change plus rien. L’ultime d’Aya projette toujours derrière elle.
+
+## Nouveautés de la version 6
+
+- **Ewan, golf** — Neuvième athlète. Bas + K plante un trou noir qui attire l’adversaire. Chaque balle rentrée le fait imploser plus fort, et la troisième l’effondre. K lobe une balle qui tombe à pic si tu rappuies, côté + K tire tout droit.
+
+## Nouveautés de la version 5
+
+- **Mako, natation** — Huitième athlète. Maintiens K : elle nage sous le sol, seul son aileron dépasse, et ses bulles d’air renforcent le geyser de sortie. Elle enferme aussi sa cible dans une bulle et invoque un mégalodon.
+- **Effets vers la gauche** — Les croissants de frappe de tous les athlètes s’affichent maintenant dans les deux sens.
+- **CPU** — Il ne se jette presque plus dans le vide en attaquant près du bord.
+
+## Nouveautés de la version 4
+
+- **Arun, muay-thaï** — Septième athlète. Il attrape la nuque avec K, puis chaque pression place un genou et éveille une paire de bras d’esprit. Le spécial suivant frappe avec tous ses bras.
+- **Sélection** — La grille passe à trois colonnes pour accueillir les prochaines disciplines.
+
+## Nouveautés de la version 3
+
+- **Une mécanique par athlète** — Chacun a sa ressource, visible en trois losanges au-dessus de son pourcentage et sur son corps : balise de foudre, gouttes, niveau du ballon, rochers, maillons de flamme, sceaux, bras d’esprit, bulles d’air, taille du trou noir. Les quarante-cinq techniques sont différentes.
+- **Liste des coups** — J ou X à la sélection ou en pause. Chaque fiche nomme l’archétype, explique la mécanique, donne le type de chaque coup, son effet et un conseil, avec une démonstration animée. La même liste se lit dans [TECHNIQUES.md](TECHNIQUES.md).
+- **Effets d’anime** — Auras, éclairs, tornades, images rémanentes, onomatopées japonaises, images d’impact et bandeau d’ultime avec arrêt du temps. Le nom de chaque technique s’affiche au lancement.
+- **Bruitages** — Les effets sonores sont remplacés par 72 prises ElevenLabs : chaque élément a son appel, son impact et son ultime.
+- **Musique** — Trois thèmes ElevenLabs : menus, Toit et Cour. Ils tournent en boucle sans coupure, accélèrent à la dernière vie et se taisent pendant la pause.
+
+## Modes et confort
+
+- **Guide intégré** — J ou X depuis l’accueil, ou « Guide de jeu » en pause. Les flèches permettent de passer des principes du duel aux commandes actuelles.
+- **Fiches animées** — J ou X sur la sélection. Parcours les cinq gestes avec les flèches. La démonstration utilise les deux athlètes choisis et tourne au ralenti. Les durées de préparation, d’action et de reprise sont données en images à la vitesse du combat.
+- **Règles** — J ou X sur le choix du terrain. Sélectionne une à cinq vies et 2, 3, 5 ou 8 minutes, ou joue sans limite de temps. R ou Y restaure les valeurs par défaut.
+- **Défi du pivot** — Choisis Entraînement, lance une session, puis ouvre la pause. Le défi te confie Aya. À l’entrée du repère dans la zone jaune, esquive avec bas + garde. Relâche tout, puis presse le spécial seul à la sortie de l’esquive. En quittant le défi, tu retrouves ta session.
+- **Entraînement libre** — T ou le bouton Vue alterne entre vitesse normale et demi-vitesse. R ou LB replace les athlètes. Un raccourci réaffecté au combat est désactivé. Les mêmes fonctions restent accessibles depuis la pause.
+- **Revoir le final** — À la victoire, choisis cette ligne ou presse J ou X. Revois les quatre dernières secondes conservées en mémoire. Entrée ou A met en pause et relance. Gauche et droite avancent ou reculent de 30 images en lecture, d’une seule en pause. J ou X change la vitesse, R ou Y reprend depuis le début et Échap ou B ferme le ralenti.
+- **Zoom de KO** — Quand le moteur prévoit qu’un coup sort l’adversaire pour de bon et finit le match, le temps s’arrête sur l’impact : gros plan, fond d’explosion, éclairs, puis libération et projection. Un coup très probable sans être certain donne un ralenti court. Options › Zoom de KO choisit OFF, LÉGER, ARCADE, CINÉMA (défaut) ou EXTRÊME. « Flashs réduits » retire l’image d’impact et la distorsion, « Secousses » à Non retire l’orbite de la caméra. Ajoute `#ko` à l’adresse pour régler la séquence en direct, voir les trajectoires prévues et forcer la séquence au prochain coup.
+- Les revanches conservent le score de série jusqu’à la prochaine sélection. Les options permettent de désactiver les traînées, les secousses et les vibrations, et de réduire les flashs.
+
+## Commandes par défaut
+
+| Action | AZERTY | Manette type Xbox | Clavier 2 |
+|---|---|---|---|
+| Déplacement | Z Q S D ou flèches | Stick gauche ou croix | Flèches |
+| Saut | Espace | A | Pavé 0 |
+| Rapide ou aérienne | J | X | Pavé 1 |
+| Spécial | K | B | Pavé 2 |
+| Smash | direction vive + J | stick poussé vite + X, ou stick droit | direction vive + Pavé 1 |
+| Puissante (même smash, sans impulsion) | L | Y | Pavé 3 |
+| Garde, direction pour esquiver | Maj gauche | RT | Ctrl droit |
+| Saisir, puis choisir une direction | U | LT | Pavé 4 |
+| Ultime | I | RB | Pavé 5 |
+| Pause | Échap | Menu | Entrée |
+
+En duel local, le périphérique qui valide le mode joue J1. Active les manettes avant de choisir le mode. Le jeu affecte à J2 la manette libre ou le clavier disponible. Sans manette, utilise ZQSD pour J1 et les flèches pour J2. Certains claviers limitent les frappes simultanées. Deux manettes évitent cette contrainte. Les boutons de combat se changent dans Options → Commandes. Les réglages sont conservés dans le navigateur pour le fichier courant.
+
+## Gagner le duel
+
+Par défaut, chaque joueur dispose de trois vies et le duel dure cinq minutes. Le pourcentage augmente la distance d’éjection. Il faut sortir du cadre pour perdre une vie. Au temps, le nombre de vies prime, puis le plus faible pourcentage. Une égalité parfaite déclenche un dernier duel à 120 %.
+
+- Tapote le saut pour sauter bas, maintiens pour sauter haut, puis saute encore en vol. Appuie vers le bas pour traverser une plateforme fine ou accélérer ta chute. Dirige-toi vers le terrain au rebord. **Haut + K** permet une remontée par séquence aérienne. Les deux traits sous le repère du joueur indiquent la disponibilité du double saut et du spécial haut.
+- Enchaîne J sans direction. Essaie les directions, la course et les coups en vol. Une direction vive avec J donne un smash : garde J pour le charger jusqu’à une seconde. Le stick droit lance un smash au sol ou un coup aérien.
+- La saisie traverse la garde. Esquive pour éviter une prise ou un ultime. Surveille la jauge sous le portrait. À 100, déclenche l’ultime manuellement.
+- En entraînement, ouvre la pause pour changer le mannequin, ses dégâts, remplir les jauges, rétablir les positions et voir les zones de contact.
+
+## Neuf exercices
+
+1. **Naël, la balise** — Lance le ballon avec K au repos. Quand il passe près de l’adversaire, presse bas + K : tu apparais dessus et la foudre y tombe. Un K sans direction le rappelle.
+2. **Aya, le courant** — Bloque ou esquive de justesse pour remplir tes trois gouttes, puis lance une projection. Côté + K envoie une vague qui ramène la cible devant toi.
+3. **Téo, la volée** — Tire avec le spécial seul (le stick choisit l’effet : haut enroulé, bas trivela, arrière flottant), puis frappe le ballon en l’air pour monter jusqu’au niveau 3. Bas + spécial au bon moment amortit le coup reçu et le renvoie plus fort.
+4. **Malo, la carapace** — Cours pour amasser des rochers, ou maintiens K et encaisse un petit coup. Haut + K puis K retombe en météore. Bas + K consume les rochers dans une faille plus longue.
+5. **Yara, la cadence** — Touche avec K, puis côté + K, puis haut + K sans attendre. La flamme vire au bleu au troisième maillon.
+6. **Lin, les sceaux** — Pose trois sceaux avec K, puis brise-les avec côté + K. Bas + K au moment d’être touché te place dans le dos de l’attaquant.
+7. **Arun, les huit bras** — Attrape la cible avec K, presse K trois fois pour trois genoux, puis rattrape-la avec côté + K : tes six bras d’esprit frappent aussi.
+8. **Mako, l’apnée** — Lance une bulle avec bas + K. Dès qu’elle se referme, maintiens K pour plonger, nage sous la cible et relâche : le geyser frappe plus fort si tu retiens ton souffle.
+9. **Ewan, trois trous** — Plante le drapeau avec bas + K, recule, puis rentre trois balles avec côté + K. Garde la cible près du trou : elle est aspirée à chaque implosion.
+
+[Les quarante-cinq techniques](TECHNIQUES.md) · [Six ultimes en images](artifacts/ultimes-v3.jpg) · [Arun en images](artifacts/arun.jpg) · [Mako en images](artifacts/mako.jpg) · [Ewan en images](artifacts/ewan.jpg) · [Code et extensions](CONCEPTION.md) · [Relevé de tests de la version 2](artifacts/final-evidence.md)
+
+## Crédits
+
+Jeu, modèles articulés, animation procédurale, terrains, effets réalisés pour FIGHTING SPARK. Bruitages et musiques générés avec ElevenLabs. Illustration originale de Naël générée avec OpenAI ImageGen. Deux références locales de basket et rugby consultées, les autres directions proviennent du descriptif. Les images de référence ne sont pas redistribuées. Three.js r169 est inclus sous [licence MIT](vendor/three.LICENSE). Impact et Bahnschrift sont utilisés lorsqu’ils sont présents sur le système.

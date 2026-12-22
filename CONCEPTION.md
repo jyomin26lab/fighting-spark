@@ -1,0 +1,98 @@
+# Développer FIGHTING SPARK
+
+Ouvre index.html pour essayer les modifications. Depuis ce dossier, avec Node 26 et Chrome pour les contrôles du rendu, sans installer de paquet supplémentaire, exécute les commandes suivantes.
+
+```powershell
+node tests/duel.cjs
+node tests/collisions.cjs
+node tests/equite.cjs
+node tests/input.cjs
+node tests/commandes.cjs
+node tests/smashs.cjs
+node tests/poses.cjs
+node tests/replay.cjs
+node tests/balance.cjs --json
+node tests/guide.cjs
+node tests/sound.cjs --browser
+node build.mjs
+node tests/browser.mjs 720 dist
+node tests/browser.mjs 1080 dist
+node tests/browser.mjs 900
+```
+
+Le test du navigateur utilise un profil temporaire et le protocole de débogage local de Chrome. La variable CHROME peut désigner un exécutable différent. Le fichier autonome est produit automatiquement à partir de la même base. Modifie uniquement les sources avant de relancer la construction.
+
+tests/equite.cjs rejoue chaque affiche en échangeant les joueurs. Dans duel.js, toute étape où un athlète peut modifier l’autre passe par both : les deux partent du même instant, puis leurs effets se cumulent.
+
+## Organisation
+
+- moves.js définit le registre des athlètes, les attaques et les données de collision des arènes.
+- input.js normalise les deux claviers logiques et les manettes. Les directions positives sont droite et haut.
+- duel.js traite les commandes, les pas de simulation, les collisions, les projectiles, les événements et les décisions du CPU. Les coordonnées sont en unités du monde par pas. Le rendu peut tourner à sa propre cadence.
+- athletes.js articule les volumes. arenas.js dessine les deux environnements et anime les détails de fond. camera.js projette les coordonnées et mémorise les modèles et les portraits. Dans la sélection, previewMove pilote un duel indépendant avec des entrées prédéfinies à 40 pas par seconde.
+- ui.js et screens.js composent les écrans. vfx.js dessine les effets dans la scène avec un seul maillage instancié, déduit de l’âge des événements. effects.js ajoute les traits d’encre, les onomatopées et le bandeau d’ultime. replay.js conserve un tampon circulaire de 240 instantanés et les relit indépendamment de la simulation. sound.js mélange les bruitages de sounds-data.js et les thèmes de music-data.js. main.js gère les modes, l’horloge et la distribution des événements.
+
+## Collisions, réactions et chutes
+
+Actifs avec `feel.volumes`, `feel.steady` et `feel.knockdown` ; ORIGINAL les met à 0 et garde ses rectangles.
+
+- **silhouettes-data.js** — Quinze points du corps par pose et par athlète, relevés sur les vrais modèles. Après tout changement de pose, de morphologie ou de fiche de coup : `node silhouettes.cjs` (moins d’une seconde). tests/collisions.cjs échoue si le relevé est périmé. Un athlète modifié dans `#morpho` est relevé de nouveau au début du duel (`fitBody`).
+- **collisions.js** — `hurtVolumes` (corps), `hitVolumes` (coup : cœur, membres, pointe), `sweptVolumes` (trajet entre deux pas), `strikeContact` (contact retenu), `solidBody` et `pushApart` (poussée). Tout se passe dans le plan X/Y : la profondeur ne fait jamais rater un coup. Le registre `a.got` garantit un seul impact par phase, quel que soit le nombre de volumes.
+- **chutes.js** — `react` choisit le niveau 1 à 4, `groundImpact` lit la vitesse perpendiculaire au sol (amorti, chute, rebond, extrême), puis relevées et rattrapages. `traits` (moves.js) porte les propriétés par coup : trip, tumble, bounce, noTech, downed, grounded, airborne.
+- **Déplacement des coups** — `movementModes` et `movementOf` (moves.js).
+- **volumes.js** — Vue des collisions de l’entraînement et ses réglages.
+- **Tolérance** — `hitPad`, `hitReach`, `contactMargin` et un multiplicateur par famille (`jabZ`, `tiltZ`, `airZ`…), en unités du monde, dans `feelFields`.
+
+## Commandes et smashs
+
+Actifs avec `feel.flick`, `feel.chargeHold` et `feel.smashEdit` ; ORIGINAL les met à 0.
+
+- **input.js** — `sample()` lit le périphérique à chaque pas. `recordInput` garde 30 images par périphérique (`readLog(d, recul)`) et y reconnaît l’impulsion : `flick` porte sa direction, son âge et un numéro, et ne sert qu’une fois. `stale` empêche une image en retard de faire expirer l’impulsion.
+- **duel.js** — Chaque action a sa mémoire et sa durée. `blocker(p)` dit pourquoi un athlète ne peut pas agir, `freeAt(a)` donne la première image libre d’un geste, `smashState(a)` l’état du smash. Un jab de moins de trois pas devient un smash si l’impulsion arrive juste après.
+- **Charge** — `a.charge` (0 à 60) règle tout : dégâts, effets, son, vibration, gel, secousse. `a.held` compte aussi le maintien. Événements : `charge`, `full`, `release`, et `fizzle` si elle est interrompue.
+- **Poses** — `chargePoses[id][coup]` dans athletes.js. `part` nomme la pièce qui porte l’étoile.
+- **Effets** — `charge(g,p)` dans vfx.js : sept couches communes, puis la signature de la discipline.
+- **Zones** — `smashEdits` (moves.js) règle chaque smash à part. `smashZone` (collisions.js) rend une seule zone par impact.
+- **Contrôle** — tests/commandes.cjs part d’une manette ou d’un clavier simulés, à 30, 60 et 144 images par seconde. tests/smashs.cjs essaie les 27 smashs contre des cibles collées, lointaines, en l’air, accroupies ou personnalisées.
+
+## Ressenti
+
+Tout est dans `feelFields`, à la fin de moves.js : une ligne par réglage, avec sa valeur d’origine. `feelPresets` ne contient que les écarts, `feelProfiles` l’identité de chaque athlète, `feelAerials` celle de ses coups aériens. `applyFeel()` recalcule les corps et les durées depuis les fiches d’origine, jamais depuis le réglage précédent.
+
+- **Hauteur et durée séparées** — Le moteur garde ses impulsions et étire le temps vertical (`bodies[id].rise` et `fall`) : un saut, un ressort ou une remontée atteint la même hauteur, plus lentement. `weight` ne sert plus qu’aux coups reçus.
+- **Projections** — `launchPace` ralentit ensemble déplacement, gravité, recul et étourdissement. Le chemin et la distance ne changent pas.
+- **Animations** — `shown` étire l’image dans chaque phase, sans déplacer le contact. `gesture` ramène la progression à celle du geste d’origine : une pose à repères fixes (roue, swing) reste calée sur l’impact.
+- **Contrôle** — `node tests/ressenti.cjs` rejoue 137 700 pas avec ORIGINAL et exige l’ancien résultat au pas près, puis mesure quinze situations avant et après. Un changement volontaire des règles du duel modifie cette empreinte : remplace-la alors dans le test. `node tests/mesure-feel.cjs floaty` affiche le tableau d’un autre préréglage.
+
+## Bruitages et musiques
+
+`python sons/generer.py` enregistre les prises manquantes avec ElevenLabs (variable ELEVENLABS_API_KEY), les rogne, les égalise et réécrit sounds-data.js. Supprime un fichier de sons/originaux pour le refaire. La table de mixage est dans mixFor (sound.js).
+
+`python sons/musique.py` fait de même pour les trois thèmes : il cherche les deux endroits les plus ressemblants du morceau, fond la couture et écrit music-data.js avec les points de boucle. LOUDNESS règle leur force face aux coups.
+
+## Exemple d’ajout à partir de Lin
+
+1. Dans roster, ajoute une ligne après Ewan avec un identifiant stable par position. Fournis le nom, la discipline, le conseil, la vitesse, le poids, la portée et les cinq noms de techniques. Son ressenti se règle dans feelProfiles et feelAerials ; sans ligne, il prend les valeurs communes.
+2. Dans specials, copie la ligne de Lin. L’ordre est neutre, côté, haut, bas, ultime. Chaque entrée reçoit le nom, la préparation, les pas actifs, la récupération, les dégâts, l’angle en degrés, la force de base, sa croissance par point de dégâts, le centre local X et Y du rectangle, sa largeur, sa hauteur et le type de comportement. Le coude de Lin commence après deux pas, frappe pendant quatre et récupère en dix. Les événements de pose découlent de ces durées. Ajuste aussi le multiplicateur de dégâts de movesFor.
+3. Dans Duel.action, complète les valeurs de vitesse latérale et d’impulsion verticale. Isole la nouvelle mécanique avec son identifiant. Le pas de Lin illustre un impact dont la force décroît dans connect. Sa seconde pression passe par control puis follow. Une prise se résout dans carry, une balle dans projectile.
+4. Ajoute la silhouette, les appuis et les poses dans makeAthlete. Contrôle les deux tenues et le cadrage des portraits. Ajoute l’archétype, la mécanique et les cinq fiches dans moveGuide (techniques.js), sa palette dans vfx.js (avant la flamme bleue et la poussière), sa teinte dans ghostTint (camera.js), son emblème dans techniqueEmblem (screens.js), sa ressource dans hud (ui.js), ses sons dans sons/generer.py, et vérifie la distance de départ des démonstrations dans prepareDemo. La grille de selectView tient douze athlètes ; au-delà, réduis ses cases.
+5. Étends les essais de contact, de charge, de retour et d’esquive. Vérifie les deux bords et les collisions en miroir avant de rendre le nouvel athlète sélectionnable.
+
+## Ordre proposé pour les prochaines disciplines
+
+Ces pistes de conception restent hors des menus.
+
+| Rang | Discipline | Mécanique à essayer | Réponse adverse |
+|---|---|---|---|
+| 1 | Boxe anglaise | Direct après esquive de tête | Retarder le second coup |
+| 2 | Karaté | Contre au premier pas adverse | Feinter l’entrée puis saisir |
+| 3 | Taekwondo | Deuxième coup de pied en suspension | Passer sous la première jambe |
+| 4 | Lutte | Changement de niveau vers une saisie | Saut court et attaque basse |
+| 5 | Savate | Chassé à distance de chaussure | Entrer pendant le réarmement |
+| 6 | Tennis | Renvoi d’un projectile en rythme | Varier la hauteur du rebond |
+| 7 | Volley | Passe verticale puis smash | Occuper le point de chute |
+| 8 | Sepak takraw | Retourné qui redirige une balle haute | Punir la réception |
+| 9 | Gouren | Déséquilibre suivi d’une projection de veste | Changer de côté avant le verrouillage |
+| 10 | Pencak silat | Balayage depuis une garde basse | Rester hors de portée puis plonger |
+| 11 | Dambe | Main avant qui prépare le poing arrière | Déborder le côté exposé |
+| 12 | Kalaripayattu | Bond à trajectoire choisie au départ | Attendre au point d’arrivée |

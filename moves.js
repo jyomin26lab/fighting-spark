@@ -1,0 +1,406 @@
+'use strict';
+const roster = [
+ ['Naël','Basket','Son ballon est une balise : il s’y téléporte.',.206,1,1,'Ballon-balise','Casse-chevilles','Éclair ascendant','Relais éclair','Dunk du tonnerre'],
+ ['Aya','Judo','Elle stocke ta force et te la rend en projection.',.175,1.03,.93,'Pivot arrière','Contre-courant','Prise de manche','Ressac','Maelström'],
+ ['Téo','Football','Chaque reprise rend son ballon plus violent.',.234,.96,1.07,'Maître de l’effet','Ruée elastico','Arc-en-ciel','Contrôle parfait','Tir cyclone'],
+ ['Malo','Rugby','Il court, des rochers le protègent.',.158,1.22,1.03,'Roc vivant','Plaquage','Météore','Faille','Avalanche'],
+ ['Yara','Capoeira','Elle enchaîne ses spéciaux sans s’arrêter.',.202,.94,1.12,'Talon ardent','Roue de feu','Vrille ardente','Negativa','Roda infernale'],
+ ['Lin','Bajiquan','Il pose jusqu’à trois sceaux, puis les brise.',.189,1.02,.92,'Sceau du coude','Percée d’ombre','Ascension spectrale','Substitution','Poing du silence'],
+ ['Arun','Muay-thaï','Son souffle de tigre éveille six bras d’esprit.',.19,1.09,1.04,'Souffle du tigre','Ruée ardente','Genou céleste','Garde de fer','Rafale d’Asura'],
+ ['Mako','Natation','Elle nage sous le sol et surgit sous tes pieds.',.204,1,1.05,'Immersion','Virage culbute','Papillon','Bulle-prison','Mégalodon'],
+ ['Ewan','Golf','Il creuse un trou noir et y rentre ses balles.',.18,1.03,1.14,'Coup lobé','Drive','Sortie de bunker','Trou noir','Trou en un']
+].map(([name,sport,tip,speed,weight,reach,...names],id)=>({name,sport,tip,speed,weight,reach,names,id}));
+// Durées en pas, coordonnées relatives aux pieds. Angle positif vers le haut.
+function move(name,prep,active,recovery,damage,angle,base,growth,x,y,w,h,kind='strike'){
+ return {name,prep,active,recovery,damage,angle,base,growth,zone:{x,y,w,h},kind};
+}
+const common={
+ jab:move('Direct',3,3,7,3,10,.065,.0004,.83,1.32,1.42,.84),
+ jab2:move('Relance',3,4,8,4,16,.077,.0005,.93,1.23,1.62,1),
+ jab3:move('Finale',5,4,15,7,31,.18,.002,1,1.25,1.84,1),
+ side:move('Frappe latérale',6,5,13,8,29,.17,.0022,1.07,1.1,1.92,1.1),
+ up:move('Montante',5,6,13,8,82,.24,.0022,.38,2.1,1.65,1.95),
+ down:move('Fauchage',5,5,12,7,22,.15,.002,1,.43,1.94,.8),
+ dash:move('Percée',7,7,17,10,33,.21,.0022,1,1.16,1.94,1.4),
+ air:move('Rotation',4,10,12,6,42,.16,.0019,0,1.1,3.3,1.85),
+ airF:move('Volée avant',7,6,15,10,36,.19,.0025,1.15,1.17,2,1.25),
+ airB:move('Revers',5,5,16,11,26,.21,.0026,-1.03,1.37,1.98,1.12),
+ airU:move('Ciel ouvert',5,7,13,8,84,.26,.0026,0,2.25,1.7,1.65),
+ airD:move('Plongeon',9,7,19,12,-71,.22,.0024,.21,.04,1.53,1.66),
+ heavy:move('Choc frontal',13,5,28,15,31,.25,.0029,1.15,1.14,2.37,1.55),
+ heavyU:move('Élévation',12,6,25,14,86,.32,.003,.13,2.05,2.45,2.45),
+ heavyD:move('Rase-motte',11,7,26,13,24,.23,.0027,0,.54,4.14,1.16),
+ grab:move('Saisie',5,4,23,0,0,0,0,.8,1.16,1.24,1.36,'grab'),
+ throw:move('Projection',0,1,17,11,30,.19,.003,0,0,0,0,'pose'),
+ dodge:move('Esquive',2,14,11,0,0,0,0,0,0,0,0,'pose'),
+ ball:move('Rebond',0,1,0,8,39,.15,.0016,0,0,.44,.44,'ball')
+};
+const specials=[
+ [move('Passe',7,1,6,0,0,0,0,0,0,0,0,'shot'),move('Croisé',4,9,13,7,34,.16,.0019,.44,1,1.58,1.52),move('Détente',4,13,18,10,73,.23,.0022,.44,2,1.44,2.1),move('Relais éclair',2,6,9,0,0,0,0,0,0,0,0,'pose'),move('Dunk',20,10,10,27,-55,.36,.0034,.86,1.37,2.24,2.6,'capture')],
+ [move('Pivot',5,5,25,12,29,.21,.0032,.76,1.18,1.32,1.6,'grab'),move('Courant',9,1,23,5,24,.1,.0004,0,0,0,0,'wave'),move('Manche',4,14,16,9,64,.25,.0024,.52,1.88,1.56,2,'grab'),move('Ressac',2,10,21,12,35,.23,.0026,0,0,0,0,'counter'),move('Pivot',18,8,10,28,32,.38,.0036,.85,1.22,2.86,2.52,'capture')],
+ // Téo, d'après sa fiche (references/teo.jpg) : tir à effet, elastico à 4 touches, double appui sur le ballon, contre qui renvoie la force reçue.
+ [move('Tir',7,1,4,0,0,0,0,0,0,0,0,'shot'),{...move('Elastico',6,16,15,12,34,.22,.0025,.8,.6,1.5,1.2),multi:{type:'Elastico',hits:[[0,2,{link:1}],[4,2,{link:1}],[8,2,{link:1}],[12,6]]}},
+  {...move('Arc-en-ciel',4,16,17,11,78,.25,.0023,.35,1.95,1.7,2.2),multi:{type:'Arc-en-ciel',hits:[[0,4,{link:1}],[9,7]]}},move('Contrôle parfait',3,14,20,8,32,.24,.0024,0,0,0,0,'counter'),move('Volée',22,12,10,26,38,.38,.0038,2.4,1.75,5.1,2.65)],
+ [move('Charge',9,8,21,12,24,.21,.0026,1,1.22,1.76,1.53),move('Plaquage',9,12,32,13,22,.21,.0024,.85,1.02,1.68,1.9,'grab'),move('Touche',5,13,22,11,76,.23,.0024,.1,2.11,1.9,1.93),move('Faille',2,25,14,10,69,.19,.00225,0,0,0,0,'pose'),move('Essai',19,14,11,29,17,.25,.0037,.96,1.08,1.9,1.91,'capture')],
+ [move('Talon',6,10,16,8,36,.19,.0025,0,1.15,4.34,1.7),move('Roue',5,15,18,10,47,.205,.0025,.54,1.19,2.73,2.24),{...move('Vrille',4,15,17,11,76,.27,.0021,.23,1.67,1.81,2.64),multi:{type:'Ascendante',hits:[[0,3],[5,3],[10,5]]}},move('Esquive',2,14,16,0,0,0,0,0,0,0,0,'pose'),move('Roda',17,12,10,25,42,.42,.0036,0,1.09,5.77,2.43,'capture')],
+ [move('Coude',2,4,10,9,24,.21,.0021,.68,1.29,1.12,.87),move('Épaule',7,6,24,12,28,.26,.00265,.81,1.19,1.47,1.44),move('Ascension spectrale',3,13,15,9,79,.24,.0022,.6,1.48,1.48,2.4),move('Retrait',1,10,14,0,0,0,0,0,0,0,0,'pose'),move('Onde',15,5,12,32,32,.34,.0039,.73,1.24,1.46,1.3)],
+ [move('Souffle du tigre',10,1,22,7,32,.15,.0017,0,0,0,0,'wave'),{...move('Ruée ardente',7,13,19,12,40,.215,.0026,.62,1.3,1.46,1.7),multi:{type:'Ruée',hits:[[0,2],[4,2],[9,8]]}},move('Genou céleste',4,13,17,9,76,.23,.0023,.45,1.9,1.5,2.2),move('Garde de fer',3,14,20,8,12,.26,.0003,0,0,0,0,'counter'),move('Asura',19,9,11,27,34,.36,.0035,.9,1.2,2.4,2.3,'capture')],
+ [move('Immersion',7,1,6,0,0,0,0,0,0,0,0,'pose'),move('Virage',7,11,20,10,30,.21,.0026,.7,1.1,1.7,1.2),move('Papillon',4,11,17,7,74,.21,.0021,.3,1.8,2.3,2.1),move('Bulle',9,1,12,4,30,.1,.0005,0,0,0,0,'bubble'),move('Mégalodon',22,8,16,28,62,.32,.0033,0,1.9,2.5,4,'capture')],
+ [move('Lob',6,1,12,0,0,0,0,0,0,0,0,'shot'),move('Drive',10,4,19,11,33,.21,.0026,1.1,.95,2,1.6),move('Bunker',5,12,15,9,74,.23,.0022,.2,.9,2.5,2.4),move('Trou noir',9,3,12,0,0,0,0,0,0,0,0,'pose'),move('Trou en un',20,6,16,28,38,.35,.0035,1.2,1.2,2.7,2.6,'capture')]
+];
+const slots=['special','specialF','specialU','specialD','ult'];
+// Coups normaux de Téo, d'après sa fiche. Valeurs finales (déjà à sa portée et à son échelle de dégâts).
+const teo={
+ jab:move('Droit',3,3,7,3,12,.065,.0004,.85,.7,1.3,.8),
+ jab2:move('Gauche',3,4,8,4,18,.077,.0005,.92,.85,1.45,.9),
+ jab3:move('Volée',5,4,15,8,30,.18,.002,1.1,1.25,1.75,1),
+ side:move('Extérieur du pied',4,4,12,7,6,.21,.0019,1.08,.6,1.75,.9),
+ up:move('Sombrero',5,9,13,8,88,.22,.0021,.3,1.95,1.6,1.9),
+ down:{...move('Tacle glissé',6,9,16,8,20,.17,.002,1.1,.3,1.9,.6),carry:[.24]},
+ dash:move('Feinte de corps',9,7,17,10,30,.21,.0022,.85,1.35,1.5,1.3),
+ heavy:move('Frappe tonnerre',14,5,28,16,32,.27,.0032,1,.8,1.9,1.3),
+ heavyU:move('Volée fusée',12,10,24,15,86,.3,.003,.55,1.05,1.6,1.4),
+ heavyD:move('Double tacle tournant',11,12,24,14,16,.24,.0028,1.05,.4,2.2,.9),
+ air:move('Tour du monde',4,14,12,7,40,.17,.002,.55,.75,1.6,1.3),
+ airF:move('Volée aérienne',6,6,16,11,38,.22,.0027,1.2,1.2,1.9,1.2),
+ airB:move('Scorpion',6,5,17,12,26,.21,.0026,-1.05,1.55,1.9,1.2),
+ airU:move('Tête puissante',4,6,13,8,88,.24,.0024,.1,2.45,1.2,1),
+ airD:move('Retourné météore',8,7,19,12,-72,.22,.0024,.3,.25,1.4,1.5)
+};
+// Attaques à plusieurs impacts, par athlète. Chaque impact : [pas depuis le début de la phase active, dégâts, réglages].
+// Le dernier impact est le finisher : il garde l'angle et la puissance du coup, sauf angle/base/growth donnés.
+// Réglages d'un impact : link (0 à 1, force de la liaison vers le prochain impact, 0,8 par défaut), y (zone surélevée),
+// free (l'étourdissement se termine n pas avant l'impact suivant : on peut parer). Réglages du coup : active (nouvelle
+// phase active, prise sur la récupération pour garder la durée totale), carry ([vx, vy] de l'attaquant pendant la phase active).
+// Les dégâts intermédiaires sont ceux d'un athlète d'échelle 1 ; le finisher reçoit le reste : la somme vaut exactement le coup d'origine.
+const multi=[
+ {dash:{type:'Ruée',active:12,carry:[.22],hits:[[0,2],[4,2],[8,6]]},
+  airD:{type:'Météore',active:9,hits:[[0,2,{link:1}],[3,2,{link:1}],[6,8,{angle:-75}]]}},
+ {side:{type:'Double',active:8,hits:[[0,2,{link:1}],[5,6]]}},
+ // Téo, d'après sa fiche : sombrero à 2 contacts, pointe puis volée, balayage devant puis derrière, tour du monde × 4 + frappe.
+ {up:{type:'Sombrero',hits:[[0,3,{link:1}],[5,5,{y:.3}]]},
+  heavyU:{type:'Volée fusée',hits:[[0,4,{link:1}],[5,11,{zone:{x:.3,y:2.25,w:1.5,h:1.7}}]]},
+  heavyD:{type:'Tournoyante',hits:[[0,4,{link:1}],[6,10,{zone:{x:-1.05,y:.4,w:2.2,h:.9}}]]},
+  air:{type:'Tour du monde',hits:[[0,1],[3,1],[6,1],[9,1],[12,3]]}},
+ {heavy:{type:'Double',active:8,hits:[[0,3,{link:1}],[4,12]]}},
+ {heavyD:{type:'Tournoyante',active:12,hits:[[0,3],[4,3],[8,7]]},
+  air:{type:'Tournoyante',hits:[[0,2],[4,2],[8,2]]}},
+ {heavy:{type:'Retardée',active:16,hits:[[0,10,{link:.4,free:5}],[13,5,{angle:40}]]},
+  airF:{type:'Triple',active:8,hits:[[0,2],[3,3],[6,5]]}},
+ // Arun, d'après sa fiche : coudes tournants en l'air, double balayage au sol (devant puis derrière).
+ {air:{type:'Tournoyante',hits:[[0,1],[3,2],[7,3]]},
+  heavyD:{type:'Tournoyante',active:10,hits:[[0,4,{link:1}],[6,10]]}},
+ {air:{type:'Rafale',active:12,hits:[[0,1],[2,1],[4,1],[6,1],[9,2]]},
+  airD:{type:'Vrille',active:12,carry:[.08,-.14],hits:[[0,2,{link:1}],[3,2,{link:1}],[6,2,{link:1}],[9,6,{angle:55,base:.15,growth:.0017}]]}},
+ {heavyD:{type:'Aspirante',active:12,hits:[[0,2,{link:1}],[3,2,{link:1}],[6,2,{link:1}],[9,7]]}}
+];
+function impacts(m,spec,scale){
+ const active=spec.active||m.active;
+ const l=spec.hits.map(([at,d,{y,...o}={}],i,all)=>({at,damage:Math.max(1,Math.round(d*scale)),link:.8,...o,fin:i===all.length-1,
+  ...(y?{zone:{...m.zone,y:m.zone.y+y}}:{})}));
+ l.at(-1).damage=Math.max(1,m.damage-l.slice(0,-1).reduce((s,h)=>s+h.damage,0));
+ return {...m,type:spec.type,active,recovery:Math.max(6,m.recovery-(active-m.active)),carry:spec.carry,impacts:l};
+}
+// Attaque de relevée de chaque discipline : lente à partir, elle balaie bas, devant et derrière, puis laisse une vraie ouverture.
+const wakes=[
+ [28,2.7,move('Détente au sol',15,6,23,7,52,.2,.0014,0,.55,3.3,1)],        // Basket : explosif
+ [28,3.1,move('Ciseaux ukemi',17,6,22,6,40,.19,.0014,0,.45,3,.9)],          // Judo : la meilleure roulade
+ [27,2.8,move('Tacle de relevée',14,7,24,7,28,.19,.0015,0,.35,3.4,.7)],     // Football : tacle rasant
+ [32,2.3,move('Poussée de mêlée',18,6,22,9,34,.23,.0017,0,.6,3.1,1.1)],     // Rugby : lourd et lent
+ [29,3,move('Rasteira',15,9,21,6,24,.18,.0013,0,.35,3.5,.7)],               // Capoeira : balayage tournant
+ [27,2.2,move('Épaule montante',13,5,25,8,48,.22,.0015,0,.6,2.7,1.1)],      // Bajiquan : impulsion du corps
+ [25,2.5,move('Cercle du tibia',14,6,23,7,36,.2,.0015,0,.5,3.2,.9)],        // Muay-thaï : relevée la plus vive
+ [29,2.9,move('Coup de palmes',16,7,21,7,44,.19,.0014,0,.55,3.3,1)],        // Natation : ondulation
+ [30,2.4,move('Balayage du fer',17,6,23,7,30,.2,.0014,0,.4,3.7,.8)]         // Golf : allonge du club
+];
+// D'où vient l'élan d'un coup. STATIONARY reste sur ses appuis, SMALL_STEP avance d'un pas court, les autres gardent leur course.
+// slide : part de la vitesse perdue par pas au sol, step : petite poussée au contact.
+const movementModes={STATIONARY:{slide:.36,step:0},SMALL_STEP:{slide:.24,step:.03},CUSTOM:{slide:.2,step:.02},MOMENTUM_BASED:{},LUNGE:{},FORWARD_ADVANCE:{},AERIAL_DRIFT:{},DASH:{}};
+const movementOf=k=>k.startsWith('jab')?'STATIONARY':/^(side|up|down|getup)$/.test(k)?'SMALL_STEP':k==='dash'?'MOMENTUM_BASED':k.startsWith('heavy')?'CUSTOM':k.startsWith('air')?'AERIAL_DRIFT':k==='dodge'?'DASH':k==='specialF'||k==='ult'?'LUNGE':k==='special'||k==='follow'?'FORWARD_ADVANCE':'CUSTOM';
+// Propriétés d'impact. trip : fait tomber même à 0 % (1 sur le dos, -1 sur le ventre), tumble : culbute assurée, bounce : écrase au sol
+// et fait rebondir (tout coup vers le bas), noTech : ne se rattrape pas. downed, grounded, airborne à false : ne touche pas cette cible.
+const traits=[
+ {},
+ {down:{trip:1},throw:{tumble:true},special:{tumble:true},specialU:{tumble:true}},
+ {down:{trip:1},heavyD:{tumble:true}},
+ {dash:{tumble:true},specialF:{tumble:true}},
+ {down:{trip:-1},follow:{trip:-1},getup:{trip:-1}},
+ {heavy:{tumble:true}},
+ {specialU:{tumble:true}},
+ {heavyD:{tumble:true}},
+ {down:{trip:1}}
+];
+const traitsOf=(id,key,m)=>({bounce:m.angle<0,downed:m.kind==='strike'||m.kind==='ball'||key==='ult',...traits[id]?.[key]});
+function movesFor(f){
+ const out={};
+ for(const [key,m] of Object.entries(common)){
+  const scale=[1,.98,1.04,1.17,.95,1.08,1.04,1.07,1.04][f.id]??1;
+  out[key]={...m,damage:Math.round(m.damage*scale),zone:{...m.zone,x:m.zone.x*f.reach,w:m.zone.w*f.reach}};
+ }
+ slots.forEach((key,i)=>{const m={...specials[f.id][i],name:f.names[i],key};out[key]=m.multi?impacts(m,m.multi,1):m});
+ if(f.id===2)Object.assign(out,teo);
+ const scale=[1,.98,1.04,1.17,.95,1.08,1.04,1.07,1.04][f.id]??1;
+ for(const [key,spec] of Object.entries(multi[f.id]||{}))out[key]=impacts(out[key],spec,scale);
+ // Le dernier coup de la série prend la forme d'un geste propre au sport.
+ const finish=[
+  ['Revers de manche',7,32],['Coup de hanche',7,56],['Volée',8,30],
+  ['Épaule basse',9,23],['Meia-lua',7,40],['Coude court',8,30],['Coude tranchant',8,36],['Double paume',7,30],['Revers du fer',8,34]
+ ][f.id];
+ if(finish)Object.assign(out.jab3,{name:finish[0],damage:finish[1],angle:finish[2]});
+ // Réglages lus par le moteur : élan du spécial avant, portée utile de l'ultime pour l'ordinateur, élan des coups qui foncent.
+ // Un nouvel athlète n'a besoin que de ces champs (sinon 0 et 2 par défaut), pas d'une ligne dans duel.js.
+ out.specialF.dash=[.37,-.03,.2,.23,.23,.07,.24,.3,0][f.id]??0;
+ out.ult.range=[4.5,3.2,6.5,2.4,1.9,1.4,2,6,2.4][f.id]??2;
+ if(f.id===0||f.id===3)out.ult.dash=f.id===3?.31:.25;
+ if(f.id===2){
+  out.ball=move('Tir à effet',0,1,0,12,36,.2,.0024,0,0,.44,.44,'ball');
+  // Projections de la fiche (18-21). Le rebond au sol ne se rattrape pas : il prolonge le combo.
+  out.throws={fwd:{name:'Penalty',damage:12,angle:12,base:.26,growth:.0029},back:{name:'Roulette',damage:10,angle:30,base:.22,growth:.0027},
+   up:{name:'Sombrero lancé',damage:8,angle:88,base:.19,growth:.0016},down:{name:'Rebond au sol',damage:7,angle:-80,base:.2,growth:.0012,bounce:true}};
+ }
+ // La foudre du relais et la retombée du colosse ont leurs propres valeurs.
+ if(f.id===0)out.bolt=move('Foudre du relais',0,6,0,8,80,.22,.0021,0,1.5,2.3,3.4,'ball');
+ if(f.id===3)out.follow=move('Retombée',3,44,17,13,-58,.22,.0026,.15,.85,1.95,1.8);
+ if(f.id===4)out.follow=move('Balayage',4,7,20,11,29,.19,.0025,.95,.42,2.15,.85);
+ if(f.id===5)out.follow={...move('Retour',4,5,19,10,32,.238,.0023,.73,1.12,1.48,1),dash:.285};
+ if(f.id===8){
+  out.ball=move('Balle stellaire',0,1,0,7,38,.16,.002,0,0,.44,.44,'ball');
+  out.well={...move('Implosion',0,6,0,6,74,.2,.0026,0,1.3,2.2,2.2,'ball'),key:'well'};
+ }
+ // Relevées et rattrapages : [total neutre, distance de roulade, attaque]. Intouchables pendant la phase active seulement.
+ {const [rise,roll,hit]=wakes[f.id]||wakes[0];
+  out.rise=move('Relevée',2,rise-10,8,0,0,0,0,0,0,0,0,'pose');out.riseroll={...move('Roulade de relevée',2,18,13,0,0,0,0,0,0,0,0,'pose'),dash:roll/18};
+  out.tech=move('Rattrapage',1,18,6,0,0,0,0,0,0,0,0,'pose');out.techroll={...move('Rattrapage roulé',1,20,12,0,0,0,0,0,0,0,0,'pose'),dash:roll*1.05/20};out.getup=hit;}
+ // Arun porte les noms de sa fiche de coups.
+ if(f.id===6)Object.entries({jab:'Direct',jab2:'Croisé',jab3:'Coude',side:'Teep repoussant',up:'Coude montant',down:'Low kick',dash:'Genou chargé',
+  heavy:'Roundhouse du tigre',heavyU:'Genou du tigre',heavyD:'Tempête balayante',air:'Coudes tournants',airF:'Genou volant',airB:'Talon retourné',
+  airU:'Coup de pied au ciel',airD:'Coude météore'}).forEach(([k,n])=>out[k].name=n);
+ if(f.id===7)out.follow=move('Geyser',2,9,17,9,78,.25,.0027,0,1.5,2,3.2);
+ return out;
+}
+const books=roster.map(movesFor);
+// Arènes. Le terrain (sol, plateformes, objectifs) ne dépend pas de la taille choisie : seule la place autour change.
+// out : espace horizontal entre le bout du sol et la limite d'élimination ; air : hauteur de la limite haute ;
+// under : profondeur de la limite basse. SMALL redonne les anciennes limites (±15, 11,5, −6).
+// launch : les coups puissants gagnent en éjection à haut pourcentage pour que les grands espaces ne rallongent
+// pas trop les duels (tests/balance.cjs : LARGE sans compensation +50 % de durée, avec ×1,2 environ +35 %).
+const arenaSizes=[
+ {name:'SMALL',out:1,air:1,under:1,launch:1,view:34},
+ {name:'MEDIUM',out:1.5,air:1.5,under:1.35,launch:1.1,view:42},
+ {name:'LARGE',out:2,air:2,under:1.7,launch:1.2,view:50},
+ {name:'EXTRA LARGE',out:2.6,air:2.6,under:2,launch:1.3,view:56},
+ {name:'PERSO',out:2,air:2,under:1.7,launch:1.2,view:50}];
+// Objectifs et surfaces, décrits par des valeurs : un nouveau terrain n'ajoute aucune exception dans le moteur.
+// goals : bouche du but à ±mouth, profondeur, hauteur de la barre. hoops : cerceau à ±x, hauteur y, demi-largeur r.
+// walls : murs aux bords du sol, résistance hp. ropes : cordes aux bords, raideur k, amortissement, étirement maximal,
+// vitesse au-delà de laquelle le corps passe par-dessus ; le tapis dépasse les cordes de plus que l'étirement.
+// apron : sol extérieur [demi-largeur, hauteur].
+const stageDefs=[
+ {name:'Le Toit',look:'toit',edge:9,shelves:[[-6.8,-2.2,2.65],[2,6.4,3.55]],out:6,air:11.5,under:6},
+ {name:'La Cour',look:'cour',edge:10,shelves:[[-3,3,3.8]],out:5,air:11.5,under:6},
+ {name:'Final Arena',look:'finale',edge:9.5,shelves:[],out:6,air:11.5,under:6},
+ {name:'Football Stadium',look:'stade',edge:13.5,shelves:[],out:5,air:11.5,under:6,goals:{mouth:11,depth:2.5,height:3.6}},
+ {name:'Basketball Court',look:'salle',edge:12,shelves:[],out:5,air:12,under:6,hoops:{x:9.2,y:5.4,r:1}},
+ {name:'Breakable Arena',look:'chantier',edge:12,shelves:[],out:6,air:11.5,under:6,walls:{height:10,hp:100}},
+ {name:'Grand Fighting Ring',look:'ring',edge:12.8,shelves:[[-10.4,-9.6,2.05],[9.6,10.4,2.05]],out:5,air:11.5,under:6,apron:[18,-2.6],
+  ropes:{x:10,height:1.75,k:.1,damping:.06,stretch:2.4,over:.8,rebound:1.2}},
+ // Plateformes : [gauche, droite, hauteur, pleine, ressort]. Un ressort renvoie vers le haut une part de la vitesse de chute.
+ {name:'Volleyball Beach',look:'plage',edge:12,shelves:[],out:5,air:12,under:6,net:{height:2.4,spike:true}},
+ {name:'Tennis Court',look:'tennis',edge:12.5,shelves:[],out:5,air:11.5,under:6,net:{height:1.1},rally:true},
+ {name:'Skatepark',look:'skate',edge:13,shelves:[[-3,3,3.4]],out:5,air:12,under:6,ramps:{width:3.4,height:3.6}},
+ {name:'Ice Hockey Stadium',look:'glace',edge:13,shelves:[],out:5,air:11.5,under:6,grip:.22,boards:1.5,goals:{mouth:10,depth:1.4,height:2.2,e:.6}},
+ {name:'MMA Octagon',look:'octogone',edge:11,shelves:[],out:5,air:11.5,under:6,walls:{height:6.5,e:.55}},
+ {name:'Judo Dojo',look:'tatami',edge:11,shelves:[[-2.5,2.5,3.6]],out:6,air:11.5,under:6,walls:{height:5,hp:45,e:.35,splat:.6,instant:1}},
+ {name:'Capoeira Roda',look:'roda',edge:10,shelves:[],out:6,air:11.5,under:6,walls:{height:2.2,e:.9},roda:true},
+ {name:'Swimming Pool',look:'piscine',edge:8,shelves:[[-10.6,-8,1.3,0,.95],[8,10.6,1.3,0,.95]],out:5,air:11.5,under:6,water:-1.4,floats:[[-15,-12.4,-.9],[12.4,15,-.9]]},
+ {name:'Parkour Rooftops',look:'parkour',edge:7,shelves:[[-13.5,-10,-1.4,1],[10,13.5,1.2,1]],out:5,air:14,under:6,facades:[[-7,-1,0],[7,1,0],[-10,1,-1.4],[10,-1,1.2]]},
+ {name:'Trampoline Arena',look:'trampo',edge:11,shelves:[[-6.5,-2.5,3.6,0,.85],[2.5,6.5,3.6,0,.85]],out:6,air:12,under:6,spring:.85}];
+// Réglages d'arène enregistrés par l'éditeur (#arene) : utilisés seulement avec la taille PERSO.
+let arenaCustom={};
+if(typeof document!=='undefined')try{const v=JSON.parse(localStorage.getItem('hors-cadre-arenes'));if(v&&typeof v==='object'&&!Array.isArray(v))arenaCustom=v}catch{}
+function makeMap(stage,size=2){
+ const z=arenaSizes[size]||arenaSizes[2],d={...stageDefs[stage],...(size===4?arenaCustom[stage]:null)};
+ // Les limites partent du sol le plus éloigné : ring, toits voisins, plateformes flottantes.
+ const reach=Math.max(d.apron?d.apron[0]:d.edge,...[...d.shelves,...(d.floats||[])].flatMap(s=>[-s[0],s[1]]));
+ const blast={left:-reach-d.out*z.out,right:reach+d.out*z.out,top:d.air*z.air,bottom:-d.under*z.under};
+ // La caméra reste dans les limites d'élimination, sans montrer plus de 2 unités au-delà.
+ return {...d,size,launch:d.launch??z.launch,blast,view:{left:blast.left-2,right:blast.right+2,top:blast.top+2,bottom:blast.bottom-1,min:17.5,max:d.viewMax??z.view},
+  ground:d.apron?[[-reach,-d.edge,d.apron[1],1],[d.edge,reach,d.apron[1],1]]:[]};
+}
+// Sol principal (plein), plateformes (traversables) et sol extérieur (plein) : [gauche, droite, hauteur, plein].
+const floorsOf=m=>[[-m.edge,m.edge,0,1,m.spring||0],...m.shelves,...(m.ground||[])];
+const maps=stageDefs.map((_,i)=>makeMap(i));
+const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
+const toward=(a,b,d)=>a+clamp(b-a,-d,d);
+const neutral=()=>({x:0,y:0});
+function player(id,i,lives=3){
+ return {id,i,x:i?4:-4,y:0,vx:0,vy:0,rx:0,ry:0,face:i?-1:1,ground:true,coyote:0,groundTime:0,jumps:1,upUsed:false,roll:false,ledge:0,ledgeLock:0,protectedEdge:false,inv:0,stun:0,shield:100,guard:false,block:0,lag:0,flung:0,act:null,hold:null,held:false,mark:0,seals:0,flow:0,rocks:0,arms:0,air:3,breath:0,deep:null,bubble:null,bubbled:0,dry:0,hole:null,glide:0,gliding:false,links:null,callout:null,rhythm:0,wave:null,quake:null,bolt:null,hp:0,meter:0,lives,ball:null,bonus:false,cross:0,combo:0,chain:0,buf:{},prev:{},last:'',lastFrame:-999,impact:0,landedHit:0,brain:0,ai:neutral(),anim:'idle',phase:0,contact:0,land:0,run:0,drop:0,jumping:false,
+  // Réactions et chutes (chutes.js). Tout champ écrit par un coup doit exister dès le départ : both() compare avant et après.
+  crouch:false,reaction:null,reactMax:12,reactOn:1,hitLevel:0,struck:null,tumble:false,spin:0,bounced:0,trapdoor:false,noTech:false,tripped:false,speedHit:0,knock:0,down:null,
+  // Commandes : dernière impulsion consommée, attente avant de descendre d'une plateforme, dernière commande perdue et pourquoi.
+  cmd:{flick:0,sink:0,lost:'',why:'',at:0}};
+}
+// RESSENTI (game feel). Une seule table pour tout ce qui règle le poids et le rythme : le moteur, la caméra, l'animation et
+// l'éditeur (#feel) la lisent. La valeur donnée ici est celle du jeu d'origine : le préréglage ORIGINAL rejoue l'ancien
+// moteur au pas près (tests/ressenti.cjs). Vitesses en unités par pas de 1/60 s, durées en pas, « × » = part de l'origine.
+// [groupe, [clé, libellé, origine, min, max, pas]...]
+const families={jab:'Jab',tilt:'Directionnel',dash:'En course',smash:'Puissante',air:'Aérien',special:'Spécial'};
+const curveNames={smash:'puissante',air:'aérienne',base:'autres coups'},curveParts=['préparation','armement','accélération','contact','prolongement','suite','retour'];
+const growths={jab:'Jab',tilt:'Directionnel',dash:'En course',smash:'Puissante',air:'Aérien',special:'Spécial',multi:'Plusieurs impacts',grab:'Saisie',ball:'Projectile'};
+const feelFields=[
+ ['Sol',['walk','Marche ×',1,.5,1.5,.01],['dash','Départ de course ×',1,.5,1.5,.01],['run','Course ×',1,.5,1.5,.01],['runRamp','Montée en vitesse (pas)',0,0,24,1],
+  ['groundAccel','Accélération ×',1,.3,2,.01],['groundDecel','Freinage ×',1,.3,2,.01],['turn','Demi-tour ×',1,.3,2,.01],['attackSlide','Frottement pendant un coup',.21,.02,.4,.01]],
+ ['Saut',['jumpHeight','Hauteur du saut ×',1,.6,1.6,.01],['hopHeight','Hauteur du petit saut ×',1,.6,1.8,.01],['doubleHeight','Hauteur du double saut ×',1,.6,1.6,.01],
+  ['rise','Temps de montée ×',1,.7,1.8,.01],['fall','Temps de chute ×',1,.7,1.8,.01],['hopCut','Coupure du petit saut (par pas)',1,.02,1,.01],['squat','Flexion avant saut (pas)',0,0,6,1]],
+ ['Sommet du saut',['apexGravity','Gravité au sommet ×',1,.2,1,.01],['apexZone','Zone du sommet (vitesse)',.11,.03,.3,.01],['apexHang','Suspension maximale (pas)',16,0,60,1],['apexControl','Contrôle au sommet ×',1,1,2,.01]],
+ ['Chute',['fallMax','Vitesse de chute maximale',.57,.25,.9,.01],['fastFall','Chute rapide',.42,.3,1.1,.01],['fastPull','Tirage de la chute rapide (par pas)',9,.03,9,.01],['release','Retour au plafond de chute (par pas)',9,.005,9,.005]],
+ ['Contrôle aérien',['airSpeed','Vitesse aérienne ×',.86,.4,1.3,.01],['airAccel','Accélération',.014,.003,.05,.0005],['airTurn','Inversion',.014,.003,.05,.0005],
+  ['airFriction','Frottement, stick relâché',.014,.001,.04,.0005],['airKeep','Perte de l’élan en trop',.014,.001,.04,.0005]],
+ ['Élan',['runJump','Course → saut ×',1,.4,1.1,.01],['dashJump','Départ → saut ×',1,.4,1.1,.01],['doubleTurn','Double saut à contre-sens ×',.43,0,1,.01],
+  ['landKeep','Atterrissage ×',1,.3,1,.01],['landSlide','Freinage de la réception',.042,.005,.1,.001],['dodgeKeep','Fin d’esquive, par pas ×',.74,.5,.98,.01],['specialKeep','Fin d’un spécial qui fonce ×',.29,.05,1,.01]],
+ ['Coups aériens',['aerials','Réglages propres à chaque coup (0/1)',0,0,1,1],['aerialSpeed','Vitesse pendant un coup (0 = la sienne)',.143,0,.25,.001],['aerialControl','Contrôle pendant un coup ×',.5,.1,1.5,.01]],
+ ['Rythme des coups',['attackSpeed','Vitesse des attaques ×',1,.5,1.6,.01],['startup','Démarrage ×',1,.5,2,.01],['activity','Phase active ×',1,.5,2,.01],['recovery','Récupération ×',1,.5,2,.01],['landLag','Réception d’un aérien ×',1,.2,2,.01]],
+ ['Rythme par famille',...Object.entries(families).flatMap(([k,n])=>[[k+'P',n+' : démarrage ×',1,.5,2.5,.01],[k+'A',n+' : actif ×',1,.5,2,.01],[k+'R',n+' : récupération ×',1,.5,2,.01]])],
+ ['Impact et projection',['hitstop','Arrêt sur impact ×',1,0,2,.01],['multiStop','Arrêt maximal d’un impact intermédiaire',18,1,18,1],['hitstun','Étourdissement ×',1,.5,1.6,.01],['knockback','Éjection ×',1,.5,1.6,.01],
+  ['decay','Perte de vitesse du recul ×',1,.3,2,.01],['launchStart','Allure au départ de la projection',1,.5,1,.01],['launchEnd','Allure en fin de projection',1,.4,1,.01]],
+ ['Zones de coup',['volumes','Zones qui suivent le corps (0/1)',0,0,1,1],['hitScale','Rayon des zones de frappe ×',1,.5,2,.01],['hitPad','Marge ajoutée au rayon',0,0,.3,.005],['hitReach','Allonge ajoutée au membre',0,0,.5,.01],
+  ['hitX','Couverture horizontale ×',1,.5,1.6,.01],['hitY','Couverture verticale ×',1,.5,1.6,.01],['contactMargin','Tolérance de contact',0,0,.25,.005],['hurtScale','Rayon des zones vulnérables ×',1,.5,1.6,.01]],
+ ['Zones d’un smash',['tipDamage','Dégâts à la pointe ×',1.2,1,1.5,.01],['closeDamage','Dégâts corps à corps ×',1,.5,1,.01],['smashEdit','Réglages propres à chaque smash (0/1)',0,0,1,1]],
+ ['Zones par famille',...Object.entries(growths).map(([k,n])=>[k+'Z',n+' ×',1,.6,1.8,.01])],
+ ['Corps à corps',['push','Poussée entre les corps (par pas)',0,0,.15,.005],['steady','Coups sur place (0/1)',0,0,1,1],['pushback','Recul au sol d’un coup léger ×',1,.1,1.5,.05],['staggerAt','Puissance qui déséquilibre',.12,.05,.4,.01],['heavyAt','Puissance qui décolle du sol',.2,.05,.6,.01]],
+ ['Chutes et relevées',['knockdown','Culbutes et mises au sol (0/1)',0,0,1,1],['tumbleAt','Puissance qui fait culbuter',.4,.15,1.2,.01],['softLand','Impact amorti sur les pieds (vitesse)',.17,0,.6,.01],['bounceAt','Impact qui fait rebondir (vitesse)',.4,.1,1,.01],
+  ['slamAt','Impact extrême (vitesse)',.62,.2,1.5,.01],['groundBounce','Restitution du rebond',.8,.1,.9,.01],['bounces','Rebonds au sol, au plus',1,0,3,1],['downMin','Temps minimal au sol (pas)',14,1,60,1],['downMax','Relevée automatique (pas)',90,20,240,1],
+  ['locks','Coups de verrouillage au sol, au plus',2,0,4,1],['wakeInv','Intouchable en se relevant ×',1,0,1.5,.05],['rollLength','Longueur des roulades ×',1,.3,2,.05]],
+ ['Rattrapage',['techWindow','Fenêtre de rattrapage (pas)',8,2,30,1],['techLockout','Verrou après un essai (pas)',24,0,90,1],['techInv','Intouchable après rattrapage (pas)',20,0,40,1],['techMax','Impact maximal rattrapable (vitesse)',9,.2,9,.05]],
+ ['Animation',['remap','Force des courbes de vitesse',0,0,1.5,.05],['blend','Durée des transitions de pose ×',1,1,3,.05],['landing','Amorti de la réception',0,0,1.5,.05]],
+ ...Object.entries(curveNames).map(([k,n])=>['Courbe : '+n,...curveParts.map((p,i)=>[k+'V'+i,p+' ×',{smash:[.75,.65,1.6,.5,1.15,.85,.9],air:[.85,.8,1.35,.75,1,.75,.9],base:[.85,.85,1.3,.7,1.1,.9,1]}[k][i],.2,2.5,.05])]),
+ ['Commandes',['flick','Smash au stick + attaque (0/1)',0,0,1,1],['tiltAt','Seuil des directionnels',.25,.1,.6,.01],['smashAt','Seuil du smash',.8,.5,1,.01],['flickFrom','Départ de l’impulsion, au plus',.3,.05,.6,.01],
+  ['flickFrames','Durée de l’impulsion, au plus (pas)',4,1,8,1],['smashWindow','Impulsion puis attaque (pas)',5,1,10,1],['preSmash','Attaque puis impulsion (pas)',2,0,4,1],['stickReset','Réarmement du stick',.35,.1,.7,.01],['sector','Secteur horizontal (degrés)',50,30,70,1]],
+ ['Mémoire des commandes (pas)',['bufJump','Saut',5,1,15,1],['bufAttack','Attaque',5,1,15,1],['bufSmash','Smash',5,1,15,1],['bufSpecial','Spécial et ultime',5,1,15,1],['bufGuard','Garde et esquive',5,1,15,1],['bufGrab','Saisie',5,1,15,1],
+  ['faf','Fin de geste libre (part du retour)',0,0,.5,.01]],
+ ['Charge des smashs',['chargeAt','Pose de charge (part de la préparation)',0,0,.9,.01],['chargeHold','Maintien après la charge pleine (pas)',0,0,240,5]],
+ ['Identité',['identity','Différences entre athlètes ×',0,0,1.5,.05]],
+ ['Caméra',['camPan','Lissage du suivi',.86,.5,.98,.01],['camIn','Lissage du zoom avant',.93,.5,.99,.01],['camOut','Lissage du zoom arrière',.74,.4,.98,.01],['camDead','Zone morte ×',1,0,4,.05],
+  ['camLead','Anticipation d’une projection (pas)',10,0,30,1],['camHead','Espace au-dessus de la tête',3.55,2.5,6,.05],['camZoom','Coup de zoom à l’impact ×',1,0,2,.05],['camShake','Secousses ×',1,0,2,.05]]
+];
+const feelKeys=Object.fromEntries(feelFields.flatMap(([,...rows])=>rows.map(r=>[r[0],r])));
+const feelOriginal=Object.fromEntries(Object.entries(feelKeys).map(([k,r])=>[k,r[2]]));
+// Socle commun aux préréglages remaniés : élan gardé, coups aériens réglés un par un, courbes d'animation, caméra souple.
+const reworked={runRamp:10,groundAccel:.72,groundDecel:.74,turn:1.08,attackSlide:.15,hopCut:.1,apexZone:.12,fastPull:.14,release:.03,airTurn:.0175,airFriction:.0085,airKeep:.004,
+ runJump:.95,dashJump:.95,doubleTurn:.25,landKeep:.92,landSlide:.028,dodgeKeep:.84,specialKeep:.42,aerials:1,aerialSpeed:0,aerialControl:.85,
+ volumes:1,hitPad:.05,hitReach:.14,contactMargin:.03,jabZ:1.28,tiltZ:1.22,dashZ:1.2,smashZ:1.3,tipDamage:1.1,closeDamage:.85,smashEdit:1,airZ:1.28,specialZ:1.2,multiZ:1.25,grabZ:1.15,ballZ:1.1,
+ push:.05,steady:1,pushback:.5,knockdown:1,groundBounce:.5,techWindow:14,techLockout:36,
+ multiStop:3,remap:1,blend:1.7,landing:1,flick:1,bufJump:8,bufAttack:7,bufSmash:8,bufSpecial:7,bufGuard:6,bufGrab:7,faf:.12,chargeAt:.45,chargeHold:120,identity:1,camPan:.9,camIn:.95,camOut:.84,camDead:1.3,camLead:14,camHead:4.1,camZoom:.9,camShake:.9};
+const feelPresets={
+ original:{name:'ORIGINAL',set:{}},
+ fast:{name:'FAST & TECHNICAL',set:{...reworked,run:1.02,groundAccel:.95,groundDecel:.95,turn:1.2,runRamp:6,hopHeight:.86,rise:.94,fall:.94,apexGravity:.9,apexHang:6,fallMax:.6,fastFall:.78,fastPull:.25,
+  airSpeed:.9,airAccel:.016,airTurn:.02,airFriction:.011,tiltP:1.1,airP:1.1,smashP:1.1,tiltR:.95,smashR:.95,jabR:.95,launchEnd:.9,landLag:.8,blend:1.3,camPan:.88}},
+ balanced:{name:'BALANCED',set:{...reworked,run:.93,dash:.95,walk:.95,hopHeight:.86,rise:1.08,fall:1.09,apexGravity:.75,apexHang:12,fallMax:.55,fastFall:.7,airSpeed:.84,airAccel:.0135,
+  tiltP:1.35,tiltR:1.1,dashP:1.2,dashR:1.05,smashP:1.25,smashR:1.08,airP:1.25,airA:1.15,airR:1.05,specialP:1.15,hitstop:1.05,launchStart:.97,launchEnd:.82,landLag:.9}},
+ floaty:{name:'FLOATY',set:{...reworked,walk:.9,dash:.88,run:.84,rise:1.27,fall:1.32,hopHeight:.88,apexGravity:.5,apexHang:26,apexControl:1.4,fallMax:.5,fastFall:.66,airSpeed:.84,airAccel:.013,airFriction:.006,airKeep:.003,
+  doubleTurn:.35,landKeep:.95,aerialControl:1,tiltP:1.65,tiltA:1.1,tiltR:1.2,dashP:1.45,dashA:1.1,dashR:1.15,smashP:1.6,smashA:1.1,smashR:1.2,airP:1.6,airA:1.4,airR:1.2,jabR:1.15,specialP:1.45,specialR:1.08,
+  hitstop:1.15,launchStart:.9,launchEnd:.64,landLag:.85,camPan:.91}},
+ ultimate:{name:'ULTIMATE FEEL',set:{...reworked,walk:.93,dash:.92,run:.88,rise:1.15,fall:1.17,hopHeight:.86,apexGravity:.62,apexControl:1.25,fallMax:.52,fastFall:.68,airSpeed:.8,airAccel:.0125,
+  tiltP:1.5,tiltA:1.1,tiltR:1.15,dashP:1.35,dashA:1.05,dashR:1.1,smashP:1.45,smashA:1.1,smashR:1.15,airP:1.45,airA:1.25,airR:1.12,jabR:1.1,specialP:1.3,specialR:1.05,
+  hitstop:1.1,launchStart:.95,launchEnd:.74,landLag:.9}},
+ custom:{name:'CUSTOM',set:{}}
+};
+// Identité physique de chaque discipline, en multiplicateurs du préréglage. Le poids (roster) ne sert plus qu'aux coups reçus :
+// hauteur, durée de montée et de chute, vitesse et agilité se règlent ici séparément.
+// power équilibre les victoires entre athlètes (tests/balance.cjs) : c'est le réglage qui pèse le plus, sans toucher au rythme.
+const profileFields=[['height','Détente'],['rise','Temps de montée'],['fall','Temps de chute'],['hang','Suspension au sommet'],['fallMax','Vitesse de chute maximale'],['airSpeed','Vitesse aérienne'],['airAccel','Agilité aérienne'],
+ ['airKeep','Conservation de l’élan'],['run','Vitesse au sol'],['accel','Accélération au sol'],['decel','Freinage au sol'],['turn','Demi-tour'],['prep','Démarrage des coups'],['recovery','Récupération des coups'],['power','Force d’éjection']];
+// Smashs repris un par un, là où la mesure montrait un manque (coup qui passe sous une cible en l'air, bras court) et pas ailleurs.
+// l : allonge du membre, up : hauteur couverte au-dessus de la zone, active : pas actifs en plus, r : rayon.
+const smashEdits=[
+ {heavyD:{active:1}},                                                    // Naël : le ballon écrasé reste au sol un instant de plus
+ {heavy:{up:.35},heavyU:{active:1}},                                     // Aya : projection à hauteur de poitrine, passait sous un petit saut
+ {heavy:{up:.35,l:.12}},                                                 // Téo : la frappe monte avec la jambe
+ {heavyU:{active:1},heavyD:{active:2}},                                  // Malo : masse lente, présente plus longtemps
+ {heavyU:{l:.1}},                                                        // Yara : déjà la plus large
+ {heavy:{l:.22,up:.25},heavyU:{up:.55,active:1},heavyD:{l:.12}},         // Lin : frappes d'épaule et de coude, les plus courtes du jeu
+ {heavy:{up:.3},heavyU:{l:.1}},                                           // Arun : le tibia passe au-dessus de la tête
+ {heavy:{up:.3},heavyU:{active:1}},                                      // Mako
+ {}                                                                      // Ewan : le club couvre déjà tout
+];
+const feelProfiles=[
+ {height:1.08,rise:1.04,fall:1.05,hang:1.5,airSpeed:1.04,airAccel:1.12,power:1.03},                                // Basket : détente, suspension
+ {rise:.98,fall:.96,hang:.8,airSpeed:.98,airAccel:.88,run:1,accel:.85,decel:1.15,recovery:1.03,power:1.06},            // Judo : stable, inertie
+ {rise:.98,fall:.97,airSpeed:1.05,airAccel:1.08,airKeep:1.3,accel:1.05,decel:1.1,turn:1.8,power:0.92},                 // Football : vitesse gardée, volte-face vive
+ {height:1.16,rise:1.06,fall:1.04,hang:.8,fallMax:1.08,airSpeed:1.04,airAccel:.9,accel:.88,decel:.85,prep:1.05,power:1}, // Rugby : lourd à éjecter, mais bonne détente
+ {rise:1.02,fall:1.05,hang:1.3,fallMax:.92,airSpeed:1.03,airAccel:1.18,airKeep:1.6,decel:.88,power:0.89},           // Capoeira : légère, rotations longues
+ {height:.96,rise:.95,fall:.92,hang:.6,fallMax:1.08,airSpeed:.95,airAccel:.85,accel:1.45,decel:1.2,turn:1.1,prep:.95,power:0.97}, // Bajiquan : bas, explosif au sol, frappe courte et sèche
+ {height:1.04,rise:1.03,fall:1.03,prep:.92,recovery:.96,power:1.1},                                                  // Muay-thaï : équilibré, frappes vives
+ {rise:1.02,fall:1.04,hang:1.1,fallMax:.96,airAccel:1.05,airKeep:1.35,decel:.9,power:1.09},                            // Natation : ondulation
+ {rise:1.03,fall:1.07,hang:1.2,fallMax:.88,airAccel:.94,recovery:1.03,power:0.95}                                       // Golf : sa propre gravité
+];
+// Coups aériens : gravité, part de l'élan gardée au départ (x, y), contrôle, plafond de chute, poussée en avant au contact,
+// réception, suspension (pas, une seule fois par envol : aucun vol possible). Les écarts par athlète suivent l'idée du coup.
+const aerialFields=[['g','Gravité ×',0,2.5,.05],['x','Élan horizontal gardé ×',0,1.2,.01],['y','Élan vertical gardé ×',0,1.2,.01],['ctl','Contrôle ×',0,1.5,.05],['fall','Plafond de chute ×',.4,2,.05],
+ ['push','Poussée au contact',-.1,.15,.005],['lag','Réception ×',.2,2,.05],['stall','Suspension (pas)',0,14,1]];
+const aerialBase={
+ air:{g:.92,x:.97,y:1,ctl:1,fall:1,push:0,lag:.9,stall:0},airF:{g:.95,x:.97,y:1,ctl:.95,fall:1,push:.015,lag:1,stall:0},airB:{g:.95,x:.97,y:1,ctl:1,fall:1,push:0,lag:1,stall:0},
+ airU:{g:.92,x:.97,y:1,ctl:1,fall:1,push:0,lag:.9,stall:0},airD:{g:1,x:.95,y:.9,ctl:.7,fall:1.1,push:0,lag:1.15,stall:0}};
+const feelAerials=[
+ {airD:{stall:8,g:1.5,fall:1.5},airF:{g:.85}},          // le dunk : suspendu, puis la chute voulue
+ {airF:{stall:5,x:.9},airU:{stall:3}},                  // la prise se lit avant la projection
+ {airD:{stall:9,y:.8},airB:{stall:5}},                  // le retourné et le scorpion
+ {airD:{fall:1.35,g:1.2},air:{lag:1.05}},
+ {air:{stall:5,g:.75,ctl:1.15,lag:.75},airB:{g:.85}},   // la rotation prolongée
+ {airF:{push:.03,ctl:.8},air:{ctl:.85}},
+ {airF:{stall:6,push:.04},airU:{g:.88}},                // le genou volant
+ {air:{g:.85},airD:{ctl:.5}},
+ {air:{g:.8},airD:{stall:4}}
+];
+const feel={...feelOriginal},bodies=[],moveFrames=books.map(b=>Object.fromEntries(Object.entries(b).filter(([,m])=>m?.prep!=null).map(([k,m])=>[k,{prep:m.prep,active:m.active,recovery:m.recovery,at:m.impacts?.map(h=>h.at)}])));
+// Réglages de l'éditeur : valeurs du préréglage CUSTOM et retouches par athlète. Les autres préréglages restent intacts.
+let feelName='ultimate',feelCustom={set:{...feelPresets.ultimate.set},profiles:{},aerials:{},hits:{}};
+const familyOf=k=>/^jab/.test(k)?'jab':/^(side|up|down)$/.test(k)?'tilt':k==='dash'?'dash':/^heavy/.test(k)?'smash':/^air/.test(k)?'air':/^(special|follow)/.test(k)?'special':null;
+// Hauteur et durée d'un saut se choisissent séparément : g = 2h/t², v = 2h/t.
+const jumpPhysics=(height,apex)=>({gravity:2*height/apex**2,velocity:2*height/apex});
+const profileOf=id=>({...feelProfiles[id],...(feelName==='custom'?feelCustom.profiles[id]:null)});
+const aerialOf=(id,key)=>({...aerialBase[key],...feelAerials[id]?.[key],...(feelName==='custom'?feelCustom.aerials[id]?.[key]:null)});
+// Recalcule les corps et la frame data d'après la table. Sans effet de bord : tout repart des valeurs d'origine.
+function applyFeel(){
+ roster.forEach((f,id)=>{
+  const P=profileOf(id),k=n=>1+((P[n]??1)-1)*feel.identity,base=.415/Math.sqrt(f.weight),tall=Math.sqrt(feel.jumpHeight*k('height'));
+  // Le saut d'origine : v = base, g = .018 × poids. Le moteur garde ces unités et étire le temps vertical : une impulsion
+  // quelconque (saut, remontée, ressort, trampoline) atteint donc la même hauteur, plus lentement.
+  const accel=f.id===2?.023:.042;
+  bodies[id]={power:k('power'),jump:base*tall,double:base*Math.sqrt(feel.doubleHeight*k('height')),hop:.205*Math.sqrt(feel.hopHeight),
+   rise:tall/(feel.rise*k('rise')),fall:tall/(feel.fall*k('fall')),hang:feel.apexHang*k('hang'),fallMax:feel.fallMax*k('fallMax'),
+   air:f.speed*feel.airSpeed*k('airSpeed'),airAccel:feel.airAccel*k('airAccel'),airTurn:feel.airTurn*k('airAccel'),airFriction:feel.airFriction/k('airKeep'),airKeep:feel.airKeep/k('airKeep'),
+   walk:f.speed*(.64*feel.walk)*k('run'),dash:f.speed*(.64*feel.dash)*k('run'),run:f.speed*feel.run*k('run'),
+   accel:accel*feel.groundAccel*k('accel'),decel:accel*feel.groundDecel*k('decel'),turn:accel*feel.turn*k('turn')};
+  for(const [key,o] of Object.entries(moveFrames[id])){
+   const m=books[id][key],c=familyOf(key);if(!c)continue;
+   // Un contre, une esquive ou une remontée doit partir tout de suite : son démarrage ne s'allonge pas.
+   const quick=c==='special'&&(key==='specialU'||key==='follow'||['pose','counter'].includes(m.kind)),n=(v,...r)=>Math.max(1,Math.round(r.reduce((a,b)=>a*b,v)/feel.attackSpeed));
+   m.prep=n(o.prep,feel.startup,quick?1:feel[c+'P'],quick?1:k('prep'));m.recovery=n(o.recovery,feel.recovery,feel[c+'R'],k('recovery'));m.active=n(o.active,feel.activity,feel[c+'A'])+(feel.smashEdit&&smashEdits[id]?.[key]?.active||0);
+   // Les impacts suivent la phase active : la pose, la zone et le son restent sur le même pas.
+   m.impacts?.forEach((h,i)=>h.at=Math.round(o.at[i]*m.active/o.active));
+   if(c==='air')m.air=feel.aerials?aerialOf(id,key):null;
+  }
+ });
+}
+function setFeel(name){
+ feelName=feelPresets[name]?name:'ultimate';
+ Object.assign(feel,feelOriginal,feelName==='custom'?feelCustom.set:feelPresets[feelName].set);applyFeel();
+}
+// Les valeurs relues du navigateur sont bornées : un fichier abîmé ne peut pas casser le moteur.
+function readFeel(v){
+ const num=(n,lo,hi)=>Number.isFinite(n)?clamp(n,lo,hi):null,pick=(o,rows)=>Object.fromEntries(rows.map(([k,lo,hi])=>[k,num(o?.[k],lo,hi)]).filter(([,n])=>n!==null));
+ // Un réglage ajouté depuis l'enregistrement prend sa valeur d'ULTIMATE FEEL, pas celle du moteur d'origine.
+ return {set:{...feelPresets.ultimate.set,...pick(v?.set,Object.values(feelKeys).map(r=>[r[0],r[3],r[4]]))},
+  profiles:Object.fromEntries(roster.map(f=>[f.id,pick(v?.profiles?.[f.id],profileFields.map(([k])=>[k,.4,2.5]))])),
+  aerials:Object.fromEntries(roster.map(f=>[f.id,Object.fromEntries(Object.keys(aerialBase).map(k=>[k,pick(v?.aerials?.[f.id]?.[k],aerialFields.map(([n,,lo,hi])=>[n,lo,hi]))]))])),
+  // Retouches d'une zone de frappe : rayon, décalage vers l'avant et vers le haut.
+  hits:Object.fromEntries(roster.map(f=>[f.id,Object.fromEntries(Object.keys(books[f.id]).map(k=>[k,pick(v?.hits?.[f.id]?.[k],hitEdits.map(([n,,lo,hi])=>[n,lo,hi]))]).filter(([,o])=>Object.keys(o).length))]))};
+}
+const hitEdits=[['r','Rayon ×',.3,2.5,.05,1],['x','Décalage avant',-1,1.5,.05,0],['y','Décalage haut',-1,1.5,.05,0],['l','Allonge en plus',0,1,.02,0],['up','Hauteur en plus',0,1.5,.05,0]];
+// Les clés de réglages gardent l'ancien nom du jeu : les changer effacerait les réglages des joueurs.
+const feelStore='hors-cadre-feel';
+function saveFeel(){try{const old=JSON.parse(localStorage.getItem(feelStore))||{};localStorage.setItem(feelStore,JSON.stringify({...old,preset:feelName,custom:feelCustom}))}catch{}}
+let feelStart='ultimate';
+if(typeof document!=='undefined')try{const v=JSON.parse(localStorage.getItem(feelStore));if(v?.custom)feelCustom=readFeel(v.custom);if(typeof v?.preset==='string')feelStart=v.preset}catch{}
+setFeel(feelStart);
