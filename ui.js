@@ -147,11 +147,11 @@ function hud(g,t){
  if(g.boxes||typeof areneDebug!=='undefined'&&areneDebug&&g.match)matchOverlay(g);
  if(g.boxes&&screenId==='fight')viewerOverlay(g);
  for(const p of g.ps){
-  const [x,y]=project(p.x,p.y+2.94),col=colors[p.i];
+  const phase=p.reborn&&rebirthPhase(p),[x,y]=project(p.x,p.y+(phase?3.55:2.94)),col=colors[p.i];
   const other=g.ps[1-p.i],nearby=Math.abs(p.x-other.x)<1.02&&Math.abs(p.y-other.y)<.62;
   const offset=nearby?(p.x===other.x?(p.i?1:-1):Math.sign(p.x-other.x))*34:p.hold?-p.face*65:0;
   const sx=clamp(x+offset,53,1547),sy=clamp(y,45,696);
-  const departed=(g.exit&&g.winner!==p.i||drill?.result==='Pivot réussi !'&&p.i===1)&&screenId!=='replay';
+  const departed=phase?.name==='DISINTEGRATION'||(g.exit&&g.winner!==p.i||drill?.result==='Pivot réussi !'&&p.i===1)&&screenId!=='replay';
   if(!departed&&!g.cine){
   box(sx-28,sy-19,56,31,ink,6);label('J'+(p.i+1),sx,sy-2,21,col,'center');
   poly([sx-8,sy+11,sx+8,sy+11,clamp(x,sx-20,sx+20),sy+(y<35?-32:22)],ink);
@@ -161,12 +161,17 @@ function hud(g,t){
   }
   if(p.inv)border(sx-29,sy-20,58,33,3,paper,6);
   if(p.bonus){disk(sx+39,sy-3,10,ink);label('↔',sx+39,sy-3,16,paper,'center')}
-  if(!p.ground&&!p.ledge&&!p.held){
+  if(!p.ground&&!p.ledge&&!p.held&&!phase){
    const left=sx-20;
    for(let j=0;j<2;j++)box(left+j*22,sy+22,18,5,(j===0?p.jumps:!p.upUsed)?paper:'#17182172',2);
   }
   if(p.guard||p.act?.charging){
    box(sx-45,sy-33,90,8,ink);box(sx-45,sy-33,90*(p.guard?p.shield/100:p.act.charge/60),8,col);
+  }
+  // Spark Rebirth : suspension restante, puis protection restante. Le joueur voit ce que coûte l'attente.
+  if(phase?.name==='REBIRTH_HOVER'||p.protect){
+   const col2=phase?col:paper;box(sx-45,sy-33,90,8,ink);box(sx-45,sy-33,90*(phase?1-phase.k:p.protect/p.protectMax),8,col2);
+   if(phase&&(g.mode!==1||!p.i)&&screenId==='fight'){const [hx,hy]=project(p.x,p.y-.75);track(hx-112,hy,226,50,ink);label('← →  BOUGE     ↓  REVIENS',hx,hy+16,18,paper,'center',204);label('PROTECTION '+(protectionFor(p.reborn.wait)/60).toFixed(1).replace('.',',')+' S',hx,hy+37,17,col,'center',204)}
   }
   if(p.bubbled){
    // Le temps qui reste dans la bulle fond plus vite quand on martèle.

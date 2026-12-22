@@ -26,7 +26,7 @@ function clearWorld(){
 function actor(p,t,x,y,scale=1,alt=false,rot=0){
  const k=[p.id,p.i,alt].join('/');
  if(!models.has(k)){const obj=makeAthlete(p.id,alt);models.set(k,obj);world.add(obj.root)}
- const obj=models.get(k);obj.root.visible=true;obj.root.position.set(x,y,p.i?.05:0);
+ const obj=models.get(k);rebirthView.whole(obj);obj.root.visible=true;obj.root.position.set(x,y,p.i?.05:0);
  obj.root.rotation.y=rot;obj.root.scale.setScalar(scale);obj.pose(p,t);return obj;
 }
 function getPortrait(id){
@@ -95,7 +95,7 @@ function remember(g){
 function ghostModel(k,i,id){
  const name='ghost'+k+'/'+i+'/'+id;
  if(!models.has(name)){
-  const obj=makeAthlete(id),flat=new THREE.MeshBasicMaterial({color:ghostTint[id],transparent:true,opacity:.5-.12*k,toneMapped:false});
+  const obj=makeAthlete(id),flat=obj.flat=new THREE.MeshBasicMaterial({color:ghostTint[id],transparent:true,opacity:.5-.12*k,toneMapped:false,wireframe:!k,depthWrite:!!k});
   obj.root.traverse(m=>{if(m.isMesh)m.material=flat});obj.root.visible=false;models.set(name,obj);world.add(obj.root);
  }
  return models.get(name);
@@ -104,7 +104,7 @@ function ghosts(g){
  if(!cfg.trails)return;
  for(const p of g.ps){
   const key=p.hold?.key||p.act?.key||'',fast=Math.hypot(p.vx,p.vy)>.19;
-  const rush=key==='ult'||key==='dash'||key==='follow'||key==='dodge'||key.startsWith('special')&&fast||p.stun&&Math.hypot(p.vx,p.vy)>.3;
+  const rush=key==='ult'||key==='dash'||key==='follow'||key==='dodge'||key.startsWith('special')&&fast||p.stun&&Math.hypot(p.vx,p.vy)>.3||p.protect>0&&fast;
   if(!rush||p.held)continue;
   for(let k=1;k<=3;k++){
    const past=screenId==='replay'?tape.index>=k*3&&tape.at(tape.index-k*3):pastFrames.at(-1-k*3);
@@ -155,7 +155,7 @@ function fightScene(g,t,advance){
  const V=g.map.view||{left:-17,right:17,top:13.5,bottom:-7,min:17.5,max:34};
  // Caméra prédictive : un corps projeté compte aussi là où il sera dans quelques pas, sans dépasser les limites du cadre.
  const ahead=g.ps.filter(p=>p.stun&&(p.flung||Math.hypot(p.vx,p.vy)>.3)).map(p=>({x:clamp(p.x+p.vx*feel.camLead,V.left,V.right),y:clamp(p.y+p.vy*feel.camLead,V.bottom,V.top)}));
- const points=g.ps.flatMap(p=>[p,p.ball,p.wave].filter(Boolean)).concat(ahead,g.match?matchView.frame(g):[]),near=g.match?.camps?Math.max(V.min,27):V.min;
+ const points=g.ps.flatMap(p=>p.reborn?[rebirthView.focus(p,g.ps[1-p.i])]:[p,p.ball,p.wave].filter(Boolean)).concat(ahead,g.match?matchView.frame(g):[]),near=g.match?.camps?Math.max(V.min,27):V.min;
  const min=Math.min(...points.map(p=>p.x)),max=Math.max(...points.map(p=>p.x));
  const high=Math.max(...points.map(p=>p.y)),low=Math.min(...points.map(p=>p.y));
  // Cadre resserré à courte portée, élargi avant que l'un des deux corps ne le quitte.
@@ -219,6 +219,7 @@ function fightScene(g,t,advance){
    }
    continue;
   }
+  if(p.reborn){rebirthView.body(p,t,p.i===1&&a.id===b.id);continue}
   actor(p,final?t+elapsed/60:t,p.x,p.y,1,p.i===1&&a.id===b.id).glow(...vfx.glow(p));
   const floor=floorsOf(g.map).filter(([l,r,y])=>p.x>=l&&p.x<=r&&p.y>=y).pop();
   if(floor&&retro.S.shadow){const m=shadows[p.i];m.visible=true;m.geometry=shadowShapes[retro.S.shadow-1];m.position.set(p.x,floor[2]+.018,0);m.scale.set(p.deep?1.9:.85,p.deep?.8:1.12,1);m.material.opacity=.41/(1+(p.y-floor[2])*.35)}

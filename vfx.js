@@ -257,7 +257,7 @@ o*=E.x;if(o.a<.004&&max(o.r,max(o.g,o.b))<.004)discard;gl_FragColor=o;}`
  }
  const glowOf=p=>{const a=p.act;return !a?.loadAt||!a.held||a.t>=a.m.prep+a.m.active?0:.3+.7*a.charge/60};
  // Lumière que le corps renvoie pendant la charge, et jusqu'à la fin de la frappe.
- function glow(p){const k=glowOf(p),pulse=p.act?.held>60?.85+.15*sin(p.act.held*.17):1;return [k?palettes[hotOf(p)][2]:0,k*pulse]}
+ function glow(p){if(p.reborn||p.protect)return rebirthView.glow(p,clock,palettes[hotOf(p)]);const k=glowOf(p),pulse=p.act?.held>60?.85+.15*sin(p.act.held*.17):1;return [k?palettes[hotOf(p)][2]:0,k*pulse]}
  // Les effets suivent la taille du corps, athlète personnalisé compris.
  const build=p=>clamp(morphology.get(p.id).height,.75,1.2);
  function charge(g,p){
@@ -323,6 +323,8 @@ o*=E.x;if(o.a<.004&&max(o.r,max(o.g,o.b))<.004)discard;gl_FragColor=o;}`
  }
 
  function fighter(g,p,q){
+  if(p.reborn||p.protect)rebirthView.draw(g,p,{quad,gather,arc,stone,part:n=>limb(g,p,n),pal:hotOf(p),floor:(x,y)=>ground(g,x,y)},{GLOW,SHARD,ORB,STREAK,STAR,RING,SPIRAL,SLASH,AURA,TORNADO,BUBBLE,CIRCLE});
+  if(p.reborn)return;
   const {id,x,y,face:f}=p,a=p.act,h=p.hold,key=h?.key||a?.key||'',ult=key==='ult'||a?.releaseKey==='ult',pal=flameOf(p),t=g.clock;
   const on=a&&!a.charging&&a.t>=a.m.prep&&a.t<a.m.prep+a.m.active,u=on?(a.t-a.m.prep)/a.m.active:0;
   const prep=a&&!a.charging&&a.t<a.m.prep?a.t/a.m.prep:0;
@@ -549,6 +551,7 @@ o*=E.x;if(o.a<.004&&max(o.r,max(o.g,o.b))<.004)discard;gl_FragColor=o;}`
   // Frappe de ballon : l'impact d'un coup, à la mesure de la balle, aux couleurs de l'athlète.
   if(e.type==='touch')return event(g,{...e,type:'hit',source:e.id,dir:Math.sign(e.vx)||e.dir,famille:e.perfect||e.smash?'critique':e.force>.55?'lourd':'leger',intensite:Math.max(.15,e.set?.25:e.force)});
   if(knocks.has(e.type))return event(g,{...e,type:'hit',famille:e.type==='wallbreak'||e.power>.6?'lourd':'special',intensite:Math.min(1,e.type==='wallbreak'?1:e.power)});
+  if(e.type==='rebirth')return rebirthView.event(g,e,{quad,sparks,debris,pal:hotOf(g.ps[e.i]),floor:(x,y)=>ground(g,x,y)},{GLOW,STAR,RING});
   const k=e.type,t=e.age/fxLife,x=e.x,y=e.y,s=e.age<0?0:t;
   const hurt=k==='hit'||k==='finish'||k==='ko'||k==='combo',src=e.source??(hurt?g.ps[1-e.i].id:e.id);
   const foe=g.ps.find(p=>p.id===src)||g.ps[e.i],pal=src===4&&foe?flameOf(foe):src,seed=(x*7.3+y*3.1+e.power*1.7)%13+13|0,dir=e.dir||1;

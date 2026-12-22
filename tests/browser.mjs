@@ -13,7 +13,7 @@ const logs=[]
 const log=console.log.bind(console)
 console.log=(...args)=>{log(...args);logs.push(args)}
 let ws
-const timeout=setTimeout(()=>{proc.kill();process.exit(2)},80000)
+const timeout=setTimeout(()=>{proc.kill();process.exit(2)},100000)
 try{
 const endpoint=await new Promise((ok,no)=>{proc.on('exit',code=>no(Error('Chrome '+code)));proc.on('error',no);proc.stderr.on('data',data=>{const endpoint=String(data).match(/ws:\/\/[^\s]+/);if(endpoint)ok(endpoint[0])})})
 ws=new WebSocket(endpoint);await once(ws,'open')
@@ -172,6 +172,27 @@ if(height===720){
  assert(await until('ko.phase()==="IDLE"',8000),'la séquence ne rend pas la main')
  await run('sample=window.keepSample;1');assert(await run('ko.rate()===1&&cam.userData.lookX!==undefined'))
  console.log('Zoom de KO OK')
+ // Spark Rebirth dans le vrai rendu : la pause fige la suspension, la matière d'origine revient, rien ne s'accumule d'une vie à l'autre.
+ await run(`go('fight');ids=[2,0];mode=2;startGame();intro=0;window.keepSample=sample;window.push={x:0,y:0};sample=()=>({inputs:[push,null],nav:[]});
+ window.fall=()=>{const p=game.ps[0];p.lives=3;p.inv=0;p.x=0;p.y=game.map.blast.bottom-.1};1`)
+ const counts=[]
+ for(let j=0;j<3;j++){
+  await run('push={x:0,y:0};fall();1')
+  assert(await until('game.ps[0].reborn&&rebirthPhase(game.ps[0]).name==="BODY_RECONSTRUCTION"',3000),'pas de reconstruction')
+  assert(await until('rebirthPhase(game.ps[0]).name==="REBIRTH_HOVER"',3000),'pas de suspension')
+  if(!j){
+   await snap('renaissance');await run('go("pause");1');const held=await run('game.ps[0].reborn.wait');await wait(300)
+   assert.equal(await run('game.ps[0].reborn.wait'),held,'la pause ne fige pas la suspension');await run('go("fight");1')
+  }
+  await run('push={x:0,y:-1};1');assert(await until('!game.ps[0].reborn&&game.ps[0].protect>0',1500),'pas de départ')
+  // Protection entière une fois, écourtée ensuite : seul le ménage compte aux tours suivants.
+  await run('push={x:0,y:0};'+(j?'game.ps[0].protect=6;':'')+'1');assert(await until('!game.ps[0].protect&&!game.ps[0].inv',4000),'protection sans fin');await wait(400)
+  assert(await run(`[...models.values()].every(o=>{let ok=true;o.root.traverse(m=>{if(m.material?.userData?.U)ok=false});return ok})&&![0,1].some(i=>rebirthView.seat(i).root.visible)`),'matière ou noyau restés en place')
+  counts.push(await run('[renderer.info.memory.geometries,renderer.info.memory.textures,renderer.info.programs.length].join()'))
+ }
+ assert.equal(counts[1],counts[2],'des objets s’accumulent : '+counts.join(' / '))
+ await run('sample=window.keepSample;1')
+ console.log('Spark Rebirth OK')
 }
 assert.equal(await run('document.querySelector("#error").textContent'),'');assert.deepEqual(errors,[])
 fs.writeFileSync(path+'tests.json',JSON.stringify(logs,null,2))

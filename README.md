@@ -8,6 +8,17 @@ Ouvre **dist/FIGHTING-SPARK.html** dans Chrome ou Edge sur PC. Ce seul fichier s
 
 Quand un ultime touche, une cinématique propre à l’athlète joue avant le coup final : orage et dunk pour Naël, grande vague pour Aya, stade et ballon-cyclone pour Téo, avalanche pour Malo, soleil et feu pour Yara, lune rouge pour Lin, temple pour Arun, abysses pour Mako, espace pour Ewan. Les dégâts et la trajectoire ne changent pas. Options › Cinématiques d’ultime les coupe.
 
+## Nouveautés de la version 20 : Spark Rebirth
+
+Perdre une vie ne te fait plus réapparaître d’un coup. Ton corps se brise en triangles, ton Spark se rassemble au-dessus du terrain et te reconstruit, puis tu choisis quand redescendre.
+
+- **Bouger** — **Gauche / droite** déplace ton Spark sur 40 % du terrain. Au volley et au tennis, tu restes dans ton camp.
+- **Revenir** — **Bas** te laisse tomber, **saut** te relance vers le haut, **attaque**, **spécial** et **esquive** partent aussitôt. Sans commande, tu reviens au bout de 3 secondes.
+- **Protection** — Rien ne te touche pendant la reconstruction. Après ton départ, tu restes invincible 2 secondes si tu pars tout de suite, 1 seconde si tu attends jusqu’au bout. La barre au-dessus de ta tête montre ce qu’il reste.
+- **Neuf renaissances** — Cerceau et parquet pour Naël, courants d’eau pour Aya, ballon électrique pour Téo, terre pour Malo, vent et roue pour Yara, rochers pour Lin, flammes pour Arun, abysses pour Mako, orbites pour Ewan. Un athlète personnalisé renaît en fragments multicolores.
+- **Quand** — À chaque vie perdue s’il t’en reste une. La dernière vie met fin au duel. Les matchs aux points gardent leur retour rapide.
+- **Réglages** — Durées, hauteur, protection et nombre de fragments se règlent en direct dans `#feel`. « Flashs réduits » supprime la pulsation et garde la lueur.
+
 ## Nouveautés de la version 19 : de vrais matchs
 
 Sur la plage et le court, on joue maintenant au volley et au tennis. Au stade et au gymnase, un ballon entre en jeu si tu le veux. Tout se règle sur le choix du terrain avec **J ou X** (Règles).

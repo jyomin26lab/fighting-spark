@@ -5,7 +5,7 @@ const fs=require('node:fs'),path=require('node:path');
 global.window=global;require('./vendor/three.js');require('./athletes.js');
 function bakeAll(){
  const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8');
- const L=new Function(['moves','collisions','chutes','duel'].map(n=>read(n+'.js')).join('\n')+'\nreturn {bakeBody,roster,feel}')();
+ const L=new Function(['moves','collisions','chutes','renaissance','duel'].map(n=>read(n+'.js')).join('\n')+'\nreturn {bakeBody,roster,feel}')();
  global.feel=L.feel;
  return L.roster.map(f=>L.bakeBody(f.id,makeAthlete(f.id,false)));
 }

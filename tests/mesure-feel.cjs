@@ -1,7 +1,7 @@
 'use strict';
 // node tests/mesure-feel.cjs [préréglage, ultimate par défaut] — tableau avant / après, mesuré dans le moteur.
 const fs=require('node:fs'),name=process.argv[2]||'ultimate';
-const {roster,feelMeasure,feelTempo,withFeel,families}=new Function(['moves','silhouettes-data','collisions','chutes','duel','ressenti'].map(x=>fs.readFileSync(__dirname+'/../'+x+'.js','utf8')).join('\n')+';return {roster,feelMeasure,feelTempo,withFeel,families}')();
+const {roster,feelMeasure,feelTempo,withFeel,families}=new Function(['moves','silhouettes-data','collisions','chutes','renaissance','duel','ressenti'].map(x=>fs.readFileSync(__dirname+'/../'+x+'.js','utf8')).join('\n')+';return {roster,feelMeasure,feelTempo,withFeel,families}')();
 const rows={};
 for(const {id,name:who} of roster){
  const [old,now]=['original',name].map(p=>withFeel(p,()=>feelMeasure(id)));

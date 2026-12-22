@@ -4,7 +4,7 @@
 const fs=require('node:fs');
 const assert=require('node:assert/strict');
 const read=f=>fs.readFileSync(__dirname+'/../'+f,'utf8');
-const {Duel,predictKO,maps}=new Function(['moves','silhouettes-data','collisions','chutes','duel'].map(n=>read(n+'.js')).join('\n')+';return {Duel,predictKO,maps}')();
+const {Duel,predictKO,maps}=new Function(['moves','silhouettes-data','collisions','chutes','renaissance','duel'].map(n=>read(n+'.js')).join('\n')+';return {Duel,predictKO,maps}')();
 
 // 1. Matchs CPU sur toutes les arènes : aucune fuite d'état, et chaque « inévitable » est confirmé par la vraie physique.
 const snap=g=>JSON.stringify([g.frame,g.clock,g.stop,g.winner,g.ps.map(p=>[p.x,p.y,p.vx,p.vy,p.hp,p.stun,p.hitlag,p.lives,p.flung])]);

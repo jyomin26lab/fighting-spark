@@ -30,7 +30,7 @@ function startGame(){
  game=new Duel(ids,arena,mode,cfg.level,{...sportRules(cfg,arena),seed:32181+(score[0]+score[1])*127});
  resetCamera();ko.reset();film.stop();tape=new InstantReplay();intro=mode===2?0:100;outro=0;slow=0;drill=null;
  ids.forEach(getPortrait);ids.forEach(getCloseUp);
- ids.forEach((id,i)=>{for(let k=1;k<4;k++)ghostModel(k,i,id);if(id===7)getShark(i)});film.warm(game);go('fight');
+ ids.forEach((id,i)=>{for(let k=0;k<4;k++)ghostModel(k,i,id);rebirthView.seat(i).root.visible=false;if(id===7)getShark(i)});film.warm(game);go('fight');
 }
 function pauseGame(){if(screenId==='fight')go('pause')}
 function openTechniques(d){
@@ -228,7 +228,7 @@ front.onclick=e=>{
  const r=front.getBoundingClientRect(),x=retro.unwarp((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)[0]*1600;
  nav(z.cmd||(z.adjustable&&x>950&&x<1280?'left':'ok'),-1);
 };
-const visualEvents=new Set(['cast','charge','full','release','fizzle','warp','reflect','quake','slam','seal','detonate','rhythm','hit','finish','combo','block','break','ko','catch','bounce','clash','turn','land','jump','dodge','grip','ult','volley','bolt','swap','surge','shatter','gain','barrage','splash','geyser','stroke','flag','pot','plunge','pass','bubble','trap','pop','touch','point','goal','dunk','ringout','spike','wallbreak','splat','wallhit','post','rim','board','rope','ropebreak']);
+const visualEvents=new Set(['cast','rebirth','charge','full','release','fizzle','warp','reflect','quake','slam','seal','detonate','rhythm','hit','finish','combo','block','break','ko','catch','bounce','clash','turn','land','jump','dodge','grip','ult','volley','bolt','swap','surge','shatter','gain','barrage','splash','geyser','stroke','flag','pot','plunge','pass','bubble','trap','pop','touch','point','goal','dunk','ringout','spike','wallbreak','splat','wallhit','post','rim','board','rope','ropebreak']);
 function playCue(g,e){
  const who=e.source??(['hit','finish','combo'].includes(e.type)?g.ids[1-e.i]:e.id);
  sound(e.type,who,e.power,e.key,e.intensite==null&&e.type!=='touch'&&e.type!=='call'?null:e);

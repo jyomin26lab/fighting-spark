@@ -848,6 +848,14 @@ const chargePoses=[
         feet[0].set(.132,.31,-.158); feet[1].x=-.139;
         y-=.291;x=-.187;lean=.079;
         headTilt=.315;
+      } else if(a==='rebirth'){
+        // Suspendu à son Spark : corps redressé, pieds dans le vide, tête penchée. La garde de sa discipline s'entrouvre à peine ou s'ouvre en grand.
+        const breath=sin(t*2.2),open=lin?.3:muay?.32:judo?.42:.58,built=p.reborn?rebirthPhase(p):{name:'',k:1};
+        x=0;y+=.06+.02*breath;lean=.03+.02*breath;headTilt=.17;
+        for(let i=0;i<2;i++)hands[i].lerp(V(i?-.46:.7,1.2+.045*breath,i?.5:-.46),open);
+        feet[0].set(.15,.33+.03*breath,-.17);feet[1].set(-.17,.19-.02*breath,.17);toeLift=[-.8,-1];
+        // Yara se recompose dans une roue.
+        if(roda&&built.name==='BODY_RECONSTRUCTION')roll=-TAU*(1-smooth(built.k));
       } else if(a==='crouch'){
         // Accroupi, garde haute : tout le corps passe sous les coups hauts.
         if(foot){y-=.36;lean=.42;feet[0].set(.6,.42,-.14);feet[1].set(-.5,.119,.24);hands[0].set(.55,.8,-.25);hands[1].set(.05,.72,.33)}

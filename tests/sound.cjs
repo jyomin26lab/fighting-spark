@@ -86,7 +86,9 @@ assert.notDeepEqual(voices('ko'),voices('win'));
 assert.notDeepEqual(voices('ult'),voices('ready'));
 // Chaque prise existe et sert ; chaque élément garde sa propre voix ; la direction change la hauteur.
 const used=new Set(),names=new Map([...api.soundBank].map(([name,buffer])=>[buffer,name]));
-assert.equal(names.size,130);
+assert.equal(names.size,137);
+// Spark Rebirth : chaque étape a son son.
+for(const key of ['break','form','build','ready','release','end']){const b=ctx.sources.length;assert(voices('rebirth',5,1,key).length,key);for(const v of ctx.sources.slice(b))used.add(names.get(v.buffer))}
 // Zoom de KO : couches superposées sur la même horloge, bus dédié, souffle panoramique, annonce seulement pour une sortie du cadre.
 {const at=ctx.currentTime,begin=ctx.sources.length;api.sound('finImpact',5);const layers=ctx.sources.slice(begin);
  assert.equal(layers.length,5);assert(layers.every(v=>v.channel==='ko'&&v.begin>=at&&v.begin<=at+.05));
@@ -108,7 +110,7 @@ for(const key of cues)for(let i=0;i<9;i++)for(const n of [1,3,24])for(const move
 for(const [,cues] of require('node:fs').readFileSync(__dirname+'/../cinematiques.js','utf8').matchAll(/cues:(\[\[.*?\]\])/g))for(const [,key] of cues.matchAll(/'(\w+)'/g)){
  const b=ctx.sources.length;api.sound('finFilm',0,1,[key,1]);const l=ctx.sources.slice(b);assert(l.length===1&&l[0].channel==='ko',key);used.add(names.get(l[0].buffer));ctx.advance(3)}
 // Les ambiances d'arène (amb_*) et le maintien d'une charge tournent en boucle, hors des événements.
-assert.deepEqual([...names.values()].filter(name=>!used.has(name)&&!name.startsWith('amb_')&&name!=='charge_boucle'),[]);
+assert.deepEqual([...names.values()].filter(name=>!used.has(name)&&!name.startsWith('amb_')&&!['charge_boucle','renait_souffle'].includes(name)),[]);
 const signatures=new Set();
 for(let i=0;i<9;i++){
  const start=ctx.sources.length;
@@ -155,7 +157,10 @@ delete api.game.map;
 {const hums=()=>ctx.sources.filter(a=>a.loop&&a.end===undefined&&a.buffer===api.soundBank.get('charge_boucle')),p=api.game.ps[0];
  const load=charge=>{p.id??=0;p.act={charging:true,loadAt:9,charge,held:charge};api.music();return hums()};
  api.scene('fight');const low=load(5);assert.equal(low.length,1);const at=low[0].playbackRate.value,high=load(55);assert.equal(high.length,1,'jamais deux boucles');assert.equal(high[0],low[0]);assert(high[0].playbackRate.value>at);
- api.scene('pause');api.music();assert.equal(hums().length,0);api.scene('fight');assert.equal(load(60).length,1);p.act=null;api.music();assert.equal(hums().length,0);}
+ api.scene('pause');api.music();assert.equal(hums().length,0);api.scene('fight');assert.equal(load(60).length,1);p.act=null;api.music();assert.equal(hums().length,0);
+ // Suspension : son propre souffle, coupé au départ.
+ const calm=()=>ctx.sources.filter(a=>a.loop&&a.end===undefined&&a.buffer===api.soundBank.get('renait_souffle')).length;
+ p.reborn={wait:5};api.music();assert.equal(calm(),1);api.music();assert.equal(calm(),1);p.reborn=null;api.music();assert.equal(calm(),0);}
 assert(theme('fight',0,false,true).rate>1);assert(theme('fight',0,true).gain<1);
 const before=theme('fight').src;api.scene('fight',60);assert.equal(played().length,0);
 assert.notEqual(theme('fight').src,before,'la revanche relance le thème');

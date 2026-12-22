@@ -14,6 +14,7 @@ node tests/poses.cjs
 node tests/replay.cjs
 node tests/balance.cjs --json
 node tests/guide.cjs
+node tests/renaissance.cjs
 node tests/sound.cjs --browser
 node build.mjs
 node tests/browser.mjs 720 dist
@@ -52,6 +53,15 @@ Actifs avec `feel.volumes`, `feel.steady` et `feel.knockdown` ; ORIGINAL les met
 - **match.js** — Affichage seul : ballon, ombre, point de chute, traînée, tableau, annonces, vue de contrôle.
 - **Contrôle** — `node --test tests/sport.cjs`. Équilibre mesuré entre ordinateurs, niveau difficile : 37 à 63 % des points au volley, 35 à 65 % au tennis.
 - **Limite** — Le moteur n’accepte que deux combattants : pas de 2 contre 2.
+
+## Spark Rebirth
+
+Actif avec `feel.rebirth` ; ORIGINAL le met à 0. Réglages : groupes « Spark Rebirth » de `feelFields`.
+
+- **renaissance.js** — Règles. `startRebirth` crée le joueur neuf à son point de retour et garde l’ancien, figé, dans `p.reborn.fall`. `rebirthPhase(p)` déduit l’étape de `p.reborn.t`, `respawnState(p)` donne son nom complet. `p.protect` compte la protection et tient `p.inv`. `rebirthCpu` et `rebirthRespect` pilotent l’ordinateur.
+- **renaissance-vue.js** — Image. `broken` remplace la matière du corps pendant la brisure et la reconstruction : le nuanceur déplace chaque fragment dans le monde, puis `whole` rend la matière d’origine avant chaque dessin. Les géométries reçoivent deux attributs (`shard`, `rank`), leurs sommets ne changent pas. `seat(i)` garde un noyau par joueur, réutilisé. `draw` porte la signature de chaque discipline.
+- **Caméra** — `focus` glisse de l’adversaire au Spark ; les fragments ne comptent jamais.
+- **Contrôle** — tests/renaissance.cjs (phases, protection, frappes, prises, 17 arènes, neuf athlètes, retours simultanés) et tests/browser.mjs (pause, matières rendues, aucun objet accumulé).
 
 ## Cinématiques d’ultime
 

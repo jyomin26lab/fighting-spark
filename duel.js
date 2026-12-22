@@ -45,6 +45,7 @@ function smashState(a){
  return a.charging?a.charge>=60?'FULL_CHARGE':a.held<8?'CHARGE_START':'CHARGING':a.t<prep?a.held?'RELEASE':'STARTUP':after<0?'ACTIVE':after<recovery*.4?'FOLLOW_THROUGH':'RECOVERY';
 }
 function cpu(g,p,q){
+ if(p.reborn)return rebirthCpu(g,p,q);
  // La cible tient debout sur un sol hors du terrain (plongeoir, plateforme flottante, toit voisin) : le terrain s'étend jusqu'à elle.
  // shortcut: pas de plan de parcours, l'ordinateur marche ou saute droit vers ce sol ; à revoir s'il se perd sur ces terrains.
  const chase=(q.ground||g.map.water!=null&&q.y<=g.map.water+.3)&&!q.stun&&Math.abs(q.x)>g.map.edge+.3&&p.x*q.x>=0&&q.y>-.5-(g.map.water?2:0);
@@ -81,6 +82,7 @@ function cpu(g,p,q){
   return u;
  }
  if(p.hold)return {x:Math.sign(p.x)||p.face,y:0};
+ const wait=(q.reborn||q.protect)&&rebirthRespect(g,p,q);if(wait)return wait;
  // Ewan dose son lob pour tomber sur la cible, ou sur le trou si elle est auprès.
  const well=p.hole&&Math.abs(q.x-p.hole.x)<2.2+.4*p.hole.n&&Math.abs(q.y-p.hole.y)<2?p.hole:null;
  // Il charge ses smashs selon son niveau, puis relâche.
@@ -122,7 +124,7 @@ function cpu(g,p,q){
  }else if(q.deep&&dist<2.4&&r<level*.36&&p.ground&&!p.act){
   // Contre un aileron : un coup bas, ou la garde avant le geyser.
   if(r<level*.2){p.face=dir;u.y=-1;u.light=true}else u.guard=true;
- }else if((threat||ball)&&r<level*.24&&!p.act&&p.shield>24){
+ }else if((threat||ball)&&!p.protect&&r<level*.24&&!p.act&&p.shield>24){
   if(threat&&(p.id===1||p.id===2||p.id===6)&&q.act.m.kind==='strike'&&r<.28){u.y=-1;u.special=true}
   else if(p.id===3&&p.ground&&r<.16){u.y=-1;u.special=true}
   else {u.guard=true;if(threat&&q.act.m.kind!=='strike')u.y=-1;else if(r<.11)u.x=-dir}
@@ -269,7 +271,7 @@ class Duel{
   p.act={key,m,t:0,charging:charge&&!loadAt,charge:0,hit:false,armored:false,loadAt,held:0};p.cmd.sink=p.squat=0;p.guard=false;p.jumping=false;p.run=0;
   if(m.air&&!p.ground){p.vx*=m.air.x;p.vy*=m.air.y}
   if(key!=='dodge'){
-   p.inv=0;
+   if(feel.protectDrop)p.protect=0;p.inv=p.protect;
    if(p.i===0)this.lastMove={name:m.name,prep:m.prep,active:m.active,recovery:m.recovery,at:this.clock};
   }
   if(key.startsWith('special')||key==='follow'){p.callout={name:m.name,at:this.clock};this.emit('cast',p)}
@@ -303,7 +305,7 @@ class Duel{
    if(b.jump||u.x*p.face>.4||u.y>.5){
     p.x=p.face*(-edge+.48);p.y=0;p.ledge=0;p.ground=true;p.ledgeLock=35;
    }else if(u.y<-.5||u.x*p.face<-.4||!--p.ledge){
-    p.ledge=0;p.ledgeLock=36;p.inv=0;
+    p.ledge=0;p.ledgeLock=36;p.inv=p.protect;
    }else return;
   }
   // Yara enchaîne chaque spécial une fois par série. Sa flamme monte à chaque maillon.
@@ -738,7 +740,7 @@ class Duel{
   [p.vx,p.vy]=[p.vx*c-p.vy*s,p.vx*s+p.vy*c];[p.rx,p.ry]=[p.vx,p.vy];p.flung=1;
  }
  physics(p){
-  if(p.held||p.ledge||p.still)return;
+  if(p.held||p.ledge||p.still||p.reborn)return;
   if(p.flung===2)this.influence(p);
   p.lastX=p.x;p.lastY=p.y;
   const e=this.map.edge, last=p.y,pace=this.launchPace(p),lift=pace*this.climbPace(p);p.fly=p.stun&&p.flung?(p.fly||0)+1:0;p.lift=lift;p.pull=0;
@@ -1412,7 +1414,7 @@ class Duel{
  }
  check(){
   // Un but ou un panier laisse voir le corps dans le filet pendant le ralenti, puis la réapparition suit.
-  const dead=this.ps.filter(p=>this.out(p)||p.kod&&!this.stop&&!p.netted),points=this.rules.win===1;
+  const dead=this.ps.filter(p=>!p.reborn&&(this.out(p)||p.kod&&!this.stop&&!p.netted)),points=this.rules.win===1;
   for(const p of dead){
    if(!p.kod)this.emit('ko',p,1,p.x,p.y);
    // En partie aux points, sortir du cadre ne coûte rien : seuls les buts et paniers marquent.
@@ -1428,6 +1430,8 @@ class Duel{
   for(const p of dead){
    if(!p.lives){this.winner=1-p.i;this.tech=p.kod?this.lastScore:this.clock-p.lastFrame<150&&p.last||'Sortie du cadre';this.exit={x:p.x,y:p.y,side:p.kod||this.out(p)};return}
    const r=player(p.id,p.i,p.lives);
+   // Aux points, aucune vie ne se perd : le terrain garde son retour rapide.
+   if(feel.rebirth&&!points){startRebirth(this,p,r,dead.length>1);this.ps[p.i]=r;continue}
    // Après un but ou un panier, les deux reprennent au centre.
    const q=this.ps[1-p.i];
    if((p.kod==='goal'||p.kod==='dunk')&&!dead.includes(q))Object.assign(q,{x:q.i?2:-2,y:5.7,vx:0,vy:0,rx:0,ry:0,ground:false,act:null,stun:0,flung:0,tumble:false,down:null,reaction:null,ledge:0,deep:null,guard:false,inv:105,buf:{}});
@@ -1459,7 +1463,10 @@ class Duel{
     const pace=this.launchPace(p);p.beat=(p.beat||0)+pace;
     if(p.beat>=1){p.beat--;if(!--p.stun){p.beat=0;if(pace!==1){const up=pace/this.climbPace(p);p.vx*=pace;p.rx*=pace;p.vy*=up;p.ry*=up}}}
    }
-   for(const k of ['block','lag','inv','sursis','techWin','techLock','chain','land','ledgeLock','drop','coyote','impact','landedHit','rhythm','mark','dry','ropeBoost','netted'])if(p[k])p[k]--;
+   for(const k of ['block','lag','inv','sursis','techWin','techLock','chain','land','ledgeLock','drop','coyote','impact','landedHit','rhythm','mark','dry','ropeBoost','netted','protect'])if(p[k])p[k]--;
+   if(p.protect>p.inv)p.inv=p.protect;
+   if(p.protectMax&&!p.protect){p.protectMax=0;this.emit('rebirth',p,1,p.x,p.y+1.1,{key:'end'})}
+   if(p.reborn&&!rebirthTick(this,p))continue;
    if(p.bubbled&&!--p.bubbled)this.emit('pop',p,1,p.x,p.y+1.1,{source:7});
    if(p.id===7&&!p.deep&&p.air<3&&++p.breath>=110){p.breath=0;p.air++}
    if(!p.guard)p.shield=Math.min(100,p.shield+.42);

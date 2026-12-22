@@ -3,7 +3,7 @@
 // Exécution locale avec Node, sans WebGL. Option --json pour comparer deux réglages.
 const fs = require('node:fs')
 const assert = require('node:assert/strict')
-const source = ['moves','silhouettes-data','collisions','chutes','duel'].map(name =>
+const source = ['moves','silhouettes-data','collisions','chutes','renaissance','duel'].map(name =>
   fs.readFileSync(__dirname + '/../' + name + '.js', 'utf8')
 ).join('\n')
 const { Duel, cpu, roster, books, neutral } =

@@ -19,7 +19,7 @@ class InstantReplay {
    events:g.events.slice(),feedback:g.feedback,rules:g.rules,points:g.points.slice(),goalBanner:g.goalBanner,match:g.match&&{...g.match,ball:{...g.match.ball},marks:g.match.marks.slice()},
    // État des murs, cordes, filets et cercles à cet instant : quelques objets, copiés pour le ralenti.
    env:Object.fromEntries(Object.entries(g.env).map(([k,v])=>[k,Array.isArray(v)?v.map(o=>({...o,...(Array.isArray(o.s)?{s:o.s.slice()}:{})})):v])),ps:g.ps.map(p=>({
-    ...p,act:p.act&&{...p.act},hold:p.hold&&{...p.hold},down:p.down&&{...p.down},ball:p.ball&&{...p.ball},
+    ...p,act:p.act&&{...p.act},hold:p.hold&&{...p.hold},down:p.down&&{...p.down},reborn:p.reborn&&{...p.reborn},ball:p.ball&&{...p.ball},
     wave:p.wave&&{...p.wave},quake:p.quake&&{...p.quake},bolt:p.bolt&&{...p.bolt},
     deep:p.deep&&{...p.deep},bubble:p.bubble&&{...p.bubble},hole:p.hole&&{...p.hole},
     buf:undefined,u:undefined,prev:undefined,ai:undefined

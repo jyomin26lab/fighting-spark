@@ -239,7 +239,7 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 const toward=(a,b,d)=>a+clamp(b-a,-d,d);
 const neutral=()=>({x:0,y:0});
 function player(id,i,lives=3){
- return {id,i,x:i?4:-4,y:0,vx:0,vy:0,rx:0,ry:0,face:i?-1:1,ground:true,coyote:0,groundTime:0,jumps:1,upUsed:false,roll:false,ledge:0,ledgeLock:0,protectedEdge:false,inv:0,stun:0,shield:100,guard:false,block:0,lag:0,flung:0,act:null,hold:null,held:false,mark:0,seals:0,flow:0,rocks:0,arms:0,air:3,breath:0,deep:null,bubble:null,bubbled:0,dry:0,hole:null,glide:0,gliding:false,links:null,callout:null,rhythm:0,wave:null,quake:null,bolt:null,hp:0,meter:0,lives,ball:null,bonus:false,cross:0,combo:0,chain:0,buf:{},prev:{},last:'',lastFrame:-999,impact:0,landedHit:0,brain:0,ai:neutral(),anim:'idle',phase:0,contact:0,land:0,run:0,drop:0,jumping:false,
+ return {id,i,x:i?4:-4,y:0,vx:0,vy:0,rx:0,ry:0,face:i?-1:1,ground:true,coyote:0,groundTime:0,jumps:1,upUsed:false,roll:false,ledge:0,ledgeLock:0,protectedEdge:false,inv:0,stun:0,shield:100,guard:false,block:0,lag:0,flung:0,act:null,hold:null,held:false,mark:0,seals:0,flow:0,rocks:0,arms:0,air:3,breath:0,deep:null,bubble:null,bubbled:0,dry:0,hole:null,glide:0,gliding:false,links:null,callout:null,rhythm:0,wave:null,quake:null,bolt:null,hp:0,meter:0,lives,ball:null,bonus:false,cross:0,combo:0,chain:0,reborn:null,protect:0,protectMax:0,buf:{},prev:{},last:'',lastFrame:-999,impact:0,landedHit:0,brain:0,ai:neutral(),anim:'idle',phase:0,contact:0,land:0,run:0,drop:0,jumping:false,
   // Réactions et chutes (chutes.js). Tout champ écrit par un coup doit exister dès le départ : both() compare avant et après.
   crouch:false,reaction:null,reactMax:12,reactOn:1,hitLevel:0,struck:null,tumble:false,spin:0,bounced:0,trapdoor:false,noTech:false,tripped:false,speedHit:0,knock:0,down:null,
   // Commandes : dernière impulsion consommée, attente avant de descendre d'une plateforme, dernière commande perdue et pourquoi.
@@ -284,6 +284,11 @@ const feelFields=[
  ['Mémoire des commandes (pas)',['bufJump','Saut',5,1,15,1],['bufAttack','Attaque',5,1,15,1],['bufSmash','Smash',5,1,15,1],['bufSpecial','Spécial et ultime',5,1,15,1],['bufGuard','Garde et esquive',5,1,15,1],['bufGrab','Saisie',5,1,15,1],
   ['faf','Fin de geste libre (part du retour)',0,0,.5,.01]],
  ['Charge des smashs',['chargeAt','Pose de charge (part de la préparation)',0,0,.9,.01],['chargeHold','Maintien après la charge pleine (pas)',0,0,240,5]],
+ ['Spark Rebirth',['rebirth','Renaissance après une vie perdue (0/1)',0,0,1,1],['breakTime','Désintégration (pas)',27,0,90,1],['orbWait','Attente avant le noyau (pas)',0,0,120,1],['orbTime','Formation du noyau (pas)',33,0,120,1],['buildTime','Reconstruction (pas)',48,0,150,1],
+  ['hoverMax','Suspension maximale (pas)',180,30,600,10],['outAuto','Départ automatique (0/1)',1,0,1,1],['protectMax','Protection la plus longue (pas)',120,0,300,5],['protectMin','Protection la plus courte (pas)',60,0,300,5],['protectDrop','Attaquer coupe la protection (0/1)',0,0,1,1],
+  ['spawnHeight','Hauteur (athlètes)',3,1.5,5,.1],['hoverMove','Déplacement permis (0/1)',1,0,1,1],['hoverRange','Zone de déplacement (part du terrain)',.4,0,.8,.01],['hoverSpeed','Vitesse du noyau',.075,.02,.2,.005],
+  ['outJump','Partir en sautant (0/1)',1,0,1,1],['outAttack','Partir en attaquant (0/1)',1,0,1,1],['outSpecial','Partir en spécial (0/1)',1,0,1,1]],
+ ['Spark Rebirth : image',['shards','Fragments d’énergie',80,0,160,5],['orbiters','Fragments en orbite',24,0,60,1],['orbRings','Anneaux',3,0,5,1],['orbGlow','Lueur ×',1.5,0,3,.1],['hoverSway','Balancement (unités)',.08,0,.3,.01],['hoverRate','Rythme du balancement',2.5,.5,6,.1]],
  ['Identité',['identity','Différences entre athlètes ×',0,0,1.5,.05]],
  ['Caméra',['camPan','Lissage du suivi',.86,.5,.98,.01],['camIn','Lissage du zoom avant',.93,.5,.99,.01],['camOut','Lissage du zoom arrière',.74,.4,.98,.01],['camDead','Zone morte ×',1,0,4,.05],
   ['camLead','Anticipation d’une projection (pas)',10,0,30,1],['camHead','Espace au-dessus de la tête',3.55,2.5,6,.05],['camZoom','Coup de zoom à l’impact ×',1,0,2,.05],['camShake','Secousses ×',1,0,2,.05]]
@@ -295,7 +300,7 @@ const reworked={runRamp:10,groundAccel:.72,groundDecel:.74,turn:1.08,attackSlide
  runJump:.95,dashJump:.95,doubleTurn:.25,landKeep:.92,landSlide:.028,dodgeKeep:.84,specialKeep:.42,aerials:1,aerialSpeed:0,aerialControl:.85,
  volumes:1,hitPad:.05,hitReach:.14,contactMargin:.03,jabZ:1.28,tiltZ:1.22,dashZ:1.2,smashZ:1.3,tipDamage:1.1,closeDamage:.85,smashEdit:1,airZ:1.28,specialZ:1.2,multiZ:1.25,grabZ:1.15,ballZ:1.1,
  push:.05,steady:1,pushback:.5,knockdown:1,groundBounce:.5,techWindow:14,techLockout:36,
- multiStop:3,remap:1,blend:1.7,landing:1,flick:1,bufJump:8,bufAttack:7,bufSmash:8,bufSpecial:7,bufGuard:6,bufGrab:7,faf:.12,chargeAt:.45,chargeHold:120,identity:1,camPan:.9,camIn:.95,camOut:.84,camDead:1.3,camLead:14,camHead:4.1,camZoom:.9,camShake:.9};
+ multiStop:3,remap:1,blend:1.7,landing:1,flick:1,bufJump:8,bufAttack:7,bufSmash:8,bufSpecial:7,bufGuard:6,bufGrab:7,faf:.12,chargeAt:.45,chargeHold:120,identity:1,rebirth:1,camPan:.9,camIn:.95,camOut:.84,camDead:1.3,camLead:14,camHead:4.1,camZoom:.9,camShake:.9};
 const feelPresets={
  original:{name:'ORIGINAL',set:{}},
  fast:{name:'FAST & TECHNICAL',set:{...reworked,run:1.02,groundAccel:.95,groundDecel:.95,turn:1.2,runRamp:6,hopHeight:.86,rise:.94,fall:.94,apexGravity:.9,apexHang:6,fallMax:.6,fastFall:.78,fastPull:.25,

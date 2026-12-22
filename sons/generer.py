@@ -33,6 +33,14 @@ SOUNDS = {
     "charge_boucle": ("sustained anime ki energy charging hum, steady vibrating electric drone with a gentle regular pulse, constant pitch and volume, seamless loop", 6, 0),
     "charge_pleine": ("energy fully charged confirmation, one bright high crystalline ping with a short shimmering electric tail, single", .9, .2),
     "charge_lache": ("massive charged energy released in one blow, explosive pressure burst whoosh with deep air displacement, single", 1.1, .12),
+    # Spark Rebirth : désintégration, noyau, reconstruction, corps retrouvé, suspension en boucle, départ, fin de protection.
+    "renait_brise": ("early 2000s arcade fighting game character shattering into crystal polygons, sharp energetic crack then glassy shards scattering and fading, single", 1, .15),
+    "renait_orbe": ("retro arcade energy orb forming, ascending synth sweep with a small crystalline chime and a soft electric hum, single", .9, .05),
+    "renait_corps": ("retro videogame body assembling from polygons, quick rising sequence of small digital clicks and synth notes building power, ascending", 1, .05),
+    "renait_pret": ("short bright arcade synth confirmation chord, clean luminous resolution, energy locked in place, single", .7, .15),
+    "renait_souffle": ("quiet floating energy hum, soft warm synth drone with a slow gentle pulse, constant pitch and volume, seamless loop", 6, 0),
+    "renait_lache": ("energy released, short airy whoosh with a crystalline sparkle burst, single", .7, .1),
+    "renait_fin": ("tiny energy shield dissolving, soft short descending shimmer, very discreet, single", .5, .08),
     "aura": ("shonen anime power up, aura exploding around a fighter, roaring energy flames burst", 2, .15),
     "regard": ("anime ultimate technique cut-in, sharp metallic glint shing followed by a deep bass drop", 1.5, .2),
     "pret": ("energy gauge completely full, bright rising power surge with a shining ping", 1, .08),
@@ -154,7 +162,8 @@ SOUNDS = {
     "voix_goal": ("", 0, .2),
     "voix_dunk": ("", 0, .2),
 }
-LOOPS = {name for name in SOUNDS if name.startswith("amb_") or name == "charge_boucle"}
+HUMS = {"charge_boucle", "renait_souffle"}
+LOOPS = {name for name in SOUNDS if name.startswith("amb_") or name in HUMS}
 # Voix d'annonce (synthèse vocale ElevenLabs) : identifiant de voix et texte.
 ANNOUNCER = "3Tp5mYhT9wrfnry9pzvV"
 VOICES = {"ko_annonce": (ANNOUNCER, "FIGHTING... SPARK !!!"),
@@ -216,14 +225,14 @@ def prepare(name):
     if name in LOOPS:
         start, end = 0, len(level)
     x = x[start:end]
-    if name == "charge_boucle":  # la fin fondue dans le début : la boucle ne s'entend pas
+    if name in HUMS:  # la fin fondue dans le début : la boucle ne s'entend pas
         n = RATE // 2
         w = np.linspace(0, 1, n, dtype=np.float32)[:, None]
         body = x[n:-n - RATE // 10].copy()
         body[-n:] = body[-n:] * (1 - w) ** .5 + x[:n] * w ** .5
         x = body
-    tail = 1 if name == "charge_boucle" else 480 if name in LOOPS else min(len(x) // 3, 3600)
-    if name != "charge_boucle":
+    tail = 1 if name in HUMS else 480 if name in LOOPS else min(len(x) // 3, 3600)
+    if name not in HUMS:
         x[:48] *= np.linspace(0, 1, 48)[:, None]
     x[-tail:] *= np.linspace(1, 0, tail)[:, None] ** 2 if tail > 1 else 1
     # Même force perçue partout : on égalise les 50 ms les plus fortes de la bande que l'oreille entend.

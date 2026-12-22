@@ -1,6 +1,6 @@
 // Terrains de sport : sols et plateformes à toute vitesse, cages, paniers, matchs de volley et de tennis.
 const fs=require('fs'),assert=require('assert/strict'),{test}=require('node:test');
-const L=new Function(['moves','silhouettes-data','collisions','chutes','sport','duel'].map(f=>fs.readFileSync(__dirname+'/../'+f+'.js','utf8')).join('\n')
+const L=new Function(['moves','silhouettes-data','collisions','chutes','renaissance','sport','duel'].map(f=>fs.readFileSync(__dirname+'/../'+f+'.js','utf8')).join('\n')
  +';return {Duel,maps,makeMap,floorsOf,player,sports,sportBase,newPoint,placeBall,playBall,ballPath,flight,courtSide,bodyHalf,sportRules,openCpu,arenaCustom,stageDefs,books,roster}')();
 const {Duel,floorsOf,sports,ballPath,playBall,courtSide,bodyHalf}=L,none=()=>[{x:0,y:0},{x:0,y:0}],ground={ground:false,act:null,stun:0,coyote:0};
 const duel=(stage,ids=[0,1],rules={},mode=0)=>new Duel(ids,stage,mode,1,{seed:7,...rules});

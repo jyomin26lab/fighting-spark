@@ -195,6 +195,8 @@ const {audioOn,sound,music,duck}=(()=>{
    case 'rope':return [['corde',Math.min(1,.35+n*.8)]];
    case 'ropebreak':return [['corde',1,.7],['mur_brise',.45,1.4]];
    case 'walljump':return [['saut',.45,1.1],['pas',.4,.9]];
+   // Spark Rebirth : un son par étape, chacun à la hauteur de l'athlète. Assez bas pour rester supportables à chaque vie.
+   case 'rebirth':return {break:[['renait_brise',.6,pace[id]]],form:[['renait_orbe',.5,pace[id]]],build:[['renait_corps',.55]],ready:[['renait_pret',.55]],release:[['renait_lache',.6,pace[id]]],end:[['renait_fin',.3]]}[key]||[];
    case 'rebuild':return [['armure',.5,.8]];
   }
   return [];
@@ -235,18 +237,20 @@ const {audioOn,sound,music,duck}=(()=>{
  const hums=[null,null];
  function holding(on){
   for(const i of [0,1]){
-   const p=on&&game.ps[i],a=p?.act,live=a?.charging&&a.loadAt&&level.match&&ac.state==='running';
+   const p=on&&game.ps[i],a=p?.act,spark=p?.reborn&&p.reborn.wait>0,live=(spark||a?.charging&&a.loadAt)&&level.match&&ac.state==='running',name=spark?'renait_souffle':'charge_boucle';
    let hum=hums[i];
-   if(hum&&!live){hum.env.gain.setTargetAtTime(0,ac.currentTime,.008);hum.src.stop(ac.currentTime+.04);hum=hums[i]=null}
+   if(hum&&(!live||hum.name!==name)){hum.env.gain.setTargetAtTime(0,ac.currentTime,.008);hum.src.stop(ac.currentTime+.04);hum=hums[i]=null}
    if(!live)continue;
-   const k=a.charge/60,full=k>=1;
    if(!hum){
-    const buffer=soundBank.get('charge_boucle');if(!buffer)continue;
+    const buffer=soundBank.get(name);if(!buffer)continue;
     const src=ac.createBufferSource(),env=ac.createGain();
     src.buffer=buffer;src.loop=true;src.channel='match';env.gain.value=0;src.connect(env);env.connect(channels.match);
     voices.add(src);src.onended=()=>{voices.delete(src);src.disconnect();env.disconnect()};
-    src.start(ac.currentTime,a.held%40/20);hum=hums[i]={src,env};
+    src.start(ac.currentTime,spark?0:a.held%40/20);hum=hums[i]={src,env,name};
    }
+   // Suspension : un souffle discret qui respire.
+   if(spark){hum.src.playbackRate.setTargetAtTime(pace[p.id],ac.currentTime,.03);hum.env.gain.setTargetAtTime(.13+.05*Math.sin(p.reborn.wait*.1),ac.currentTime,.03);continue}
+   const k=a.charge/60,full=k>=1;
    hum.src.playbackRate.setTargetAtTime(pace[p.id]*(full?1.5:.75+.65*k),ac.currentTime,.03);
    hum.env.gain.setTargetAtTime((.1+.26*k)*(1-(full?.22:.4*k)*(.5+.5*Math.sin(a.held*(full?.17:.25+.3*k)))),ac.currentTime,.02);
   }

@@ -28,11 +28,11 @@ function skeletonAt(id,key,f){
  return out;
 }
 // Posture en cours, d'après l'état du moteur au moment du test. Le rendu lit la même (Duel.pose).
-const animOf=p=>p.held?'held':p.hold?'throw':p.down?'lying':p.tumble&&!p.act?'tumble':p.stun?p.reaction&&p.ground?p.reaction:'hurt':p.deep?'deep':p.ledge?'ledge':p.act?p.act.key:p.guard?'guard':
+const animOf=p=>p.reborn?'rebirth':p.held?'held':p.hold?'throw':p.down?'lying':p.tumble&&!p.act?'tumble':p.stun?p.reaction&&p.ground?p.reaction:'hurt':p.deep?'deep':p.ledge?'ledge':p.act?p.act.key:p.guard?'guard':
  !p.ground?p.vy>0?'jump':'fall':Math.abs(p.vx)>.035&&!p.lag?'run':p.crouch?'crouch':'idle';
 const gestureOf=(p,t=p.act.t)=>{const a=p.act;return a.charging?.16:Duel.prototype.gesture(p,Duel.prototype.shown({t,m:a.m,key:a.key}))};
 function bodyAt(p,f){
- const anim=animOf(p);
+ const anim=p.reborn?'fall':animOf(p);
  if(anim==='lying')return skeletonAt(p.id,p.down.side,0);
  if(anim==='tumble')return spun(skeletonAt(p.id,'tumble',0),p.spin||0,1.152*shapeOf(p.id).h);
  if(p.act&&anim===p.act.key)return skeletonAt(p.id,anim==='dodge'&&!p.ground?'dodgeAir':anim+(p.act.back&&anim.endsWith('roll')?'B':'')+(p.act.side==='prone'&&['rise','riseroll','getup'].includes(anim)?'P':''),f??gestureOf(p));
@@ -134,7 +134,7 @@ function reaches(box,q,vx=0,vy=0){
 }
 // POUSSÉE DES CORPS. Deux athlètes au contact s'écartent en douceur. Celui qui attaque ne bouge pas : son coup garde sa portée.
 const pushWidth=p=>shapeOf(p.id).r.torso*.95;
-const solidBody=p=>!(p.held||p.hold||p.ledge||p.deep||p.down||p.bubbled||p.kod||p.tumble||p.act&&(['dodge','riseroll','techroll'].includes(p.act.key)||p.act.key==='ult'||active(p.act)&&movementOf(p.act.key)==='LUNGE'));
+const solidBody=p=>!(p.reborn||p.held||p.hold||p.ledge||p.deep||p.down||p.bubbled||p.kod||p.tumble||p.act&&(['dodge','riseroll','techroll'].includes(p.act.key)||p.act.key==='ult'||active(p.act)&&movementOf(p.act.key)==='LUNGE'));
 function pushApart(g){
  const [a,b]=g.ps;
  if(!feel.push||!solidBody(a)||!solidBody(b)||Math.abs(a.y-b.y)>1.3)return;
