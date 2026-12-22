@@ -8,7 +8,7 @@ let ficheSeat=0,ficheId=0,ficheRival=1,ficheOrigin=null;
 let score=[0,0],slow=0,slowTick=0,storedInput=null,drill=null;
 const slows=[0,2,4,10],speedName=()=>Math.round(100/(slow||1))+' %';
 function optionsRows(){
- return [['Musique',cfg.music*10+' %'],['Effets',cfg.fx*10+' %'],['Vibrations',yn(cfg.rumble)],['Secousses',yn(cfg.shake)],['Flashs réduits',yn(!cfg.flash)],['Zone morte',cfg.dead+' %'],['Niveau du CPU',levels[cfg.level]],['Commandes'],['Traînées de mouvement',yn(cfg.trails)],['Graphismes',retro.PRESETS[retro.S.preset]?.[0]??'CUSTOM'],['Filtre CRT',yn(retro.S.crt)],['Zoom de KO',ko.presetName()],['Ressenti',feelPresets[feelName].name],['Stick droit au sol',cfg.cstick?'Directionnels':'Smashs'],['Retour']];
+ return [['Musique',cfg.music*10+' %'],['Effets',cfg.fx*10+' %'],['Vibrations',yn(cfg.rumble)],['Secousses',yn(cfg.shake)],['Flashs réduits',yn(!cfg.flash)],['Zone morte',cfg.dead+' %'],['Niveau du CPU',levels[cfg.level]],['Commandes'],['Traînées de mouvement',yn(cfg.trails)],['Graphismes',retro.PRESETS[retro.S.preset]?.[0]??'CUSTOM'],['Filtre CRT',yn(retro.S.crt)],['Zoom de KO',ko.presetName()],['Ressenti',feelPresets[feelName].name],['Stick droit au sol',cfg.cstick?'Directionnels':'Smashs'],['Cinématiques d’ultime',yn(cfg.films)],['Retour']];
 }
 function bindRows(){return [['Périphérique',['Clavier 1','Clavier 2','Manettes'][bank]],...bindNames.map((s,i)=>[s,keyName(cfg.binds[bank][i])]),['Réinitialiser'],['Retour']]}
 function pauseRows(){
@@ -28,9 +28,9 @@ function choose(){turn=0;score=[0,0];drill=null;go('select')}
 function startGame(){
  ids.forEach(fitBody);
  game=new Duel(ids,arena,mode,cfg.level,{...cfg,seed:32181+(score[0]+score[1])*127});
- resetCamera();ko.reset();tape=new InstantReplay();intro=mode===2?0:100;outro=0;slow=0;drill=null;
+ resetCamera();ko.reset();film.stop();tape=new InstantReplay();intro=mode===2?0:100;outro=0;slow=0;drill=null;
  ids.forEach(getPortrait);ids.forEach(getCloseUp);
- ids.forEach((id,i)=>{for(let k=1;k<4;k++)ghostModel(k,i,id);if(id===7)getShark(i)});go('fight');
+ ids.forEach((id,i)=>{for(let k=1;k<4;k++)ghostModel(k,i,id);if(id===7)getShark(i)});film.warm(game);go('fight');
 }
 function pauseGame(){if(screenId==='fight')go('pause')}
 function openTechniques(d){
@@ -164,10 +164,11 @@ function nav(cmd,d=lastDevice){
    if(cursor===7&&ok)practice();
   }
  }else if(screenId==='options'){
-  if(back||ok&&cursor===14){go(pausedOption?'pause':'home',pausedOption?0:4);return}
+  if(back||ok&&cursor===15){go(pausedOption?'pause':'home',pausedOption?0:4);return}
   if((ok||horizontal)&&cursor===11){ko.set('preset',wrap((ko.S.preset>=ko.PRESETS.length?(step>0?-1:0):ko.S.preset)+step,ko.PRESETS.length));sound('menu');return}
   if((ok||horizontal)&&cursor===12){const l=Object.keys(feelPresets);setFeel(l[wrap(l.indexOf(feelName)+step,l.length)]);saveFeel();sound('menu');return}
   if((ok||horizontal)&&cursor===13){cfg.cstick^=1;save();sound('menu');return}
+  if((ok||horizontal)&&cursor===14){cfg.films=!cfg.films;save();sound('menu');return}
   if(ok&&cursor===7){go('bind');return}
   if(ok&&cursor===9){go('graphics');return}
   if(ok&&cursor===10){go('crt');return}
@@ -230,6 +231,10 @@ function fightStep(inputs){
   if(--intro%30===0&&intro>0)sound(intro===30?'start':'count');
   if(intro>=30)return false;
  }
+ // Cinématique d'ultime : la prise s'achève hors champ, puis le duel attend ; le coup final est joué à la dernière image.
+ const reel=film.step();
+ if(reel==='wait')return false;
+ if(reel&&reel!=='run'){showEvents(reel);return true}
  // Zoom de KO : pendant le gel, le duel attend (son propre arrêt sur l'impact s'écoule d'abord), la présentation continue.
  // La direction choisie par la cible reste celle du premier pas de gel : le gel n'offre aucun temps de réaction en plus.
  const held=ko.step(game),s=ko.seq;
@@ -255,7 +260,16 @@ function fightStep(inputs){
  game.tick(inputs);
  if(drill)judgeDrill();
  if(game.ps.some((p,i)=>old[i]<100&&p.meter>=100))sound('ready');
- for(const e of game.events){
+ if(!film.take(game))showEvents(game.events);
+ // La manette gronde avec la charge, puis bat doucement une fois pleine.
+ for(const {i,act:a} of game.ps)if(a?.charging&&a.loadAt&&a.held%(a.charge<60?6:20)===0)vibrate(i,1+9*a.charge/60,100);
+ tape.record(game);
+ if(game.winner!==-1){score[game.winner]++;screenId='end';outro=50}
+ return true;
+}
+// Tout ce qu'un pas de duel donne à voir, à entendre et à sentir.
+function showEvents(events){
+ for(const e of events){
   ko.event(game,e);
   playCue(game,e);
   if(visualEvents.has(e.type))addEffect(e);
@@ -267,11 +281,6 @@ function fightStep(inputs){
    trauma=Math.max(trauma,e.type==='finish'||e.type==='ko'||e.type==='goal'||e.type==='dunk'||e.type==='spike'||e.type==='wallbreak'?.34:e.type==='quake'||e.type==='detonate'||e.type==='barrage'||e.type==='geyser'||e.type==='pot'?.24:Math.min(.18,e.power*.009));vibrate(e.i,e.type==='ko'?25:e.power);
   }
  }
- // La manette gronde avec la charge, puis bat doucement une fois pleine.
- for(const {i,act:a} of game.ps)if(a?.charging&&a.loadAt&&a.held%(a.charge<60?6:20)===0)vibrate(i,1+9*a.charge/60,100);
- tape.record(game);
- if(game.winner!==-1){score[game.winner]++;screenId='end';outro=50}
- return true;
 }
 function tick(){
  viewerSync();

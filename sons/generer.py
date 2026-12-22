@@ -132,6 +132,12 @@ SOUNDS = {
     "ko_foudre": ("violent high voltage electric discharge, crackling arc, sizzling sparks and buzzing static, short burst", 1.4, .25),
     "ko_resonance": ("dark ominous metallic resonance after a massive impact, giant steel bell ring with low drone and long reverb tail", 3.2, .15),
     "ko_depart": ("body launched like a rocket at extreme speed, violent jet whoosh passing by with rising pitch and air tearing", 1.3, .08),
+    # Cinématiques d'ultime (cinematiques.js).
+    "cine_entree": ("cinematic anime ultimate attack opening, huge reversed cymbal swell snapping into one deep taiko and sub bass hit", 2, .3),
+    "coeur": ("two slow deep human heartbeats alone in complete silence, close and heavy", 1.8, .3),
+    "tigre": ("giant ghostly tiger roaring at full power, monstrous deep feline roar with a golden shimmering tail", 1.8, .15),
+    "profondeurs": ("deep underwater pressure, slow dark ocean rumble with muffled bubbles, ominous, something huge passing by", 2.6, .1),
+    "cosmos": ("floating in deep space, slow glassy shimmering drone with a soft low gravitational hum, ethereal", 2.6, .1),
     "ko_annonce": ("", 0, .2),
 }
 LOOPS = {name for name in SOUNDS if name.startswith("amb_") or name == "charge_boucle"}

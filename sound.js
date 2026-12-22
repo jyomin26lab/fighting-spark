@@ -162,6 +162,7 @@ const {audioOn,sound,music,duck}=(()=>{
    // Zoom de KO : prises ElevenLabs superposées sur la même horloge (craquement, explosion, décharge, résonance).
    // Le bajiquan de Lin descend d'un cran : l'impact le plus grave du jeu. n donne le côté de l'éjection.
    case 'finImpact':{const v=ko.S.volume,low=id===5?.84:1;return [['ko_crac',v],['ko_choc',v,low],['ko_foudre',.7*v,1,.015],['ko_resonance',.85*v,low,.04],[el+'_choc',.5*v,.78*low,.008]]}
+   case 'finFilm':return [key];
    case 'finCritical':{const v=ko.S.volume;return [['ko_crac',.75*v,1.12],['lourd',.75*v,.82],['ko_foudre',.45*v,1.2,.02]]}
    case 'finRelease':{const v=ko.S.volume;return [['ko_depart',v,1,0,n],['ko_choc',.4*v,1.3,.01],[el+'_appel',.35*v,.9,.03]]}
    // Une sortie du cadre s'annonce ; un but, un panier ou un smash ont déjà leur bandeau et leur son.

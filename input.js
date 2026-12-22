@@ -2,7 +2,7 @@
 const bindNames=['Gauche','Droite','Haut','Bas','Saut','Attaque','Spécial','Puissante','Garde','Saisie','Ultime','Pause'];
 const fields=['left','right','up','down','jump','light','special','heavy','guard','grab','ult','pause'];
 const defaults=()=>({
- music:4,fx:7,shake:true,rumble:true,flash:true,trails:true,dead:15,cstick:0,level:1,stocks:3,minutes:5,size:2,win:0,target:5,walls:0,ropes:0,
+ music:4,fx:7,shake:true,rumble:true,flash:true,trails:true,films:true,dead:15,cstick:0,level:1,stocks:3,minutes:5,size:2,win:0,target:5,walls:0,ropes:0,
  binds:[['KeyA','KeyD','KeyW','KeyS','Space','KeyJ','KeyK','KeyL','ShiftLeft','KeyU','KeyI','Escape'],
  ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Numpad0','Numpad1','Numpad2','Numpad3','ControlRight','Numpad4','Numpad5','Enter'],
  [14,15,12,13,0,2,1,3,7,6,5,9]]});
@@ -33,7 +33,7 @@ function readSettings(){
  }
  // Ancienne zone morte par défaut, trop large pour lire une impulsion.
  if(stored.cstick===undefined&&out.dead===20)out.dead=15;
- for(const name of ['flash','rumble','shake','trails'])if(typeof stored[name]==='boolean')out[name]=stored[name];
+ for(const name of ['flash','rumble','shake','trails','films'])if(typeof stored[name]==='boolean')out[name]=stored[name];
  if([2,3,5,8,0].includes(stored.minutes))out.minutes=stored.minutes;
  if([1,3,5,10].includes(stored.target))out.target=stored.target;
  const taken=new Set();

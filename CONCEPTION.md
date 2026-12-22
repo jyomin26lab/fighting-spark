@@ -4,6 +4,7 @@ Ouvre index.html pour essayer les modifications. Depuis ce dossier, avec Node 26
 
 ```powershell
 node tests/duel.cjs
+node tests/cinematiques.cjs
 node tests/collisions.cjs
 node tests/equite.cjs
 node tests/input.cjs
@@ -42,6 +43,12 @@ Actifs avec `feel.volumes`, `feel.steady` et `feel.knockdown` ; ORIGINAL les met
 - **Déplacement des coups** — `movementModes` et `movementOf` (moves.js).
 - **volumes.js** — Vue des collisions de l’entraînement et ses réglages.
 - **Tolérance** — `hitPad`, `hitReach`, `contactMargin` et un multiplicateur par famille (`jabZ`, `tiltZ`, `airZ`…), en unités du monde, dans `feelFields`.
+
+## Cinématiques d’ultime
+
+- **cinematiques.js** — Module `film`. `reels[id]` décrit chaque film : plans `[durée, fonction]` et sons `[pas, prise, volume]`. `take(g)` retient le coup final pendant le film, `step()` le rend à `showEvents` (main.js). Le duel n’est jamais modifié.
+- **decors.js** — Les neuf décors en GLSL, dessinés par le mode SCENE de vfx.js.
+- **Contrôle** — `node tests/cinematiques.cjs` : même duel avec et sans film, coup final joué une fois, prise rompue.
 
 ## Commandes et smashs
 

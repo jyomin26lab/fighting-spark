@@ -330,9 +330,10 @@ function drawScreen(t,advance){
  if(screenId==='arena')arenaView(t);
  if(['fight','pause','end','replay'].includes(screenId)){
   const g=screenId==='replay'?tape.at():game;
-  fightScene(g,g.clock/60,screenId==='pause'?0:advance);
+  const reel=film.on&&(screenId==='fight'||screenId==='pause');
+  if(reel)film.draw();else fightScene(g,g.clock/60,screenId==='pause'?0:advance);
   // Pendant le fond du zoom de KO, l'affichage s'efface : seuls les combattants et l'impact restent.
-  effects(g);if(screenId==='replay'||ko.veil()<.5)hud(g,t);if(screenId!=='replay')ko.overlay();
+  if(!reel){effects(g);if(screenId==='replay'||ko.veil()<.5)hud(g,t);if(screenId!=='replay')ko.overlay()}
   if(screenId==='pause')panel('PAUSE',pauseRows());
  }
  if(screenId==='results')scoreboard(t);

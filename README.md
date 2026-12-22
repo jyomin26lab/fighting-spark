@@ -4,6 +4,10 @@ Ouvre **dist/FIGHTING-SPARK.html** dans Chrome ou Edge sur PC. Ce seul fichier s
 
 **Premier match** — Appuie quatre fois sur Entrée pour lancer Naël contre Aya sur le Toit. Les flèches changent le choix, Entrée ou A valide, Échap ou B revient. Sur la sélection, J ou X affiche les spéciaux et R ou Y change la difficulté du CPU. Valide les deux athlètes l’un après l’autre. En fin de partie, Entrée ou A lance la revanche.
 
+## Cinématiques d’ultime
+
+Quand un ultime touche, une cinématique propre à l’athlète joue avant le coup final : orage et dunk pour Naël, grande vague pour Aya, stade et ballon-cyclone pour Téo, avalanche pour Malo, soleil et feu pour Yara, lune rouge pour Lin, temple pour Arun, abysses pour Mako, espace pour Ewan. Les dégâts et la trajectoire ne changent pas. Options › Cinématiques d’ultime les coupe.
+
 ## Nouveautés de la version 18
 
 Le stick et le bouton d’attaque suffisent pour smasher. La charge se voit, s’entend et se ressent.
