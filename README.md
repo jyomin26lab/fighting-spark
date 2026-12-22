@@ -8,6 +8,18 @@ Ouvre **dist/FIGHTING-SPARK.html** dans Chrome ou Edge sur PC. Ce seul fichier s
 
 Quand un ultime touche, une cinématique propre à l’athlète joue avant le coup final : orage et dunk pour Naël, grande vague pour Aya, stade et ballon-cyclone pour Téo, avalanche pour Malo, soleil et feu pour Yara, lune rouge pour Lin, temple pour Arun, abysses pour Mako, espace pour Ewan. Les dégâts et la trajectoire ne changent pas. Options › Cinématiques d’ultime les coupe.
 
+## Nouveautés de la version 19 : de vrais matchs
+
+Sur la plage et le court, on joue maintenant au volley et au tennis. Au stade et au gymnase, un ballon entre en jeu si tu le veux. Tout se règle sur le choix du terrain avec **J ou X** (Règles).
+
+- **Volleyball** — Chacun son camp, trois touches, le ballon ne doit pas tomber chez toi. **J** sans direction, ou **haut + J** : passe pour toi. Saute puis **avant + J** : smash. Saute au filet quand l’adversaire smashe : contre.
+- **Tennis** — Un seul rebond, une seule frappe, une balle qui accélère à chaque échange. **Côté + J** : lifté. **Bas + J** : coupé. **Haut + J** : lob. En l’air, **avant + J** : smash. Frapper au bon instant, bien au centre, donne un retour **parfait**, plus rapide.
+- **Dans les deux** — Personne ne peut passer dans le camp adverse, et on ne se blesse pas : seule la balle compte. Le stick pendant la frappe oriente le coup. Garder le smash chargé donne plus de force. Celui qui perd le point ne perd rien d’autre.
+- **Règles d’un match** — 5, 11, 15 points ou un nombre au choix, avec ou sans deux points d’écart. « Mode : Combat » rend le duel classique sur ces terrains.
+- **Football et basketball** — Cages et paniers bien plus grands. On marque en y envoyant l’adversaire, comme avant, ou avec le ballon (« Ballon en jeu »). Un corps arrête le ballon : place-toi devant ta cage. Le panier ne compte que par le haut.
+- **Plateformes** — On ne passe plus à travers le bord d’une plateforme, même lancé très vite, ni sous un terrain. Les planches de Breakable Arena cèdent et reviennent. Les décors qui ne portent pas sont dans la brume.
+- **Voir et régler** — Entraînement › Zones de contact montre cages, cercles, filet, camps et trajectoire de la balle. L’éditeur `#arene` ajoute les curseurs du terrain et de la balle.
+
 ## Nouveautés de la version 18
 
 Le stick et le bouton d’attaque suffisent pour smasher. La charge se voit, s’entend et se ressent.
@@ -122,6 +134,8 @@ Chaque athlète remonte à sa façon avec **haut + spécial**. Sans direction, i
 En duel local, le périphérique qui valide le mode joue J1. Active les manettes avant de choisir le mode. Le jeu affecte à J2 la manette libre ou le clavier disponible. Sans manette, utilise ZQSD pour J1 et les flèches pour J2. Certains claviers limitent les frappes simultanées. Deux manettes évitent cette contrainte. Les boutons de combat se changent dans Options → Commandes. Les réglages sont conservés dans le navigateur pour le fichier courant.
 
 ## Gagner le duel
+
+Au volley et au tennis, le premier au nombre de points choisi gagne. Partout ailleurs :
 
 Par défaut, chaque joueur dispose de trois vies et le duel dure cinq minutes. Le pourcentage augmente la distance d’éjection. Il faut sortir du cadre pour perdre une vie. Au temps, le nombre de vies prime, puis le plus faible pourcentage. Une égalité parfaite déclenche un dernier duel à 120 %.
 

@@ -34,7 +34,8 @@ const attacks=['light','tilt','smash','heavy','stick'];
 // comptent pour haut ou bas : l'autre servait à courir.
 const upright=({x,y})=>y!==0&&(Math.abs(y)===Math.abs(x)||Math.abs(y)>=Math.abs(x)*(feel.flick?Math.tan(feel.sector*Math.PI/180):1));
 // Premier pas où un coup rend la main : la fin du geste continue à l'écran, mais n'importe quelle commande peut l'interrompre.
-const freeAt=a=>a.m.prep+a.m.active+(familyOf(a.key)&&familyOf(a.key)!=='special'?Math.round(a.m.recovery*(1-feel.faf)):a.m.recovery);
+// Match à deux camps : qui a touché la balle retrouve ses appuis plus tôt, l'échange continue.
+const freeAt=a=>a.m.prep+a.m.active+(a.sport==='camp'?Math.round(a.m.recovery*.35):familyOf(a.key)&&familyOf(a.key)!=='special'?Math.round(a.m.recovery*(1-feel.faf)):a.m.recovery);
 // Pourquoi une commande n'est pas partie (vue des commandes, à l'entraînement).
 const blocker=p=>p.held?'saisi':p.down?'au sol':p.stun?'étourdi':p.hold?'projection en cours':p.act?'coup en cours : '+p.act.m.name:p.block?'choc de garde':p.lag?'réception':p.guard?'en garde':p.ledge?'au rebord':'indisponible ici';
 // Étapes d'un smash, déduites de son avancée : le son, les effets et la vue des commandes lisent la même.
@@ -159,9 +160,9 @@ function cpu(g,p,q){
   else {u.light=true;u.x=r>.8?dir:0;u.y=q.y-p.y>1?1:q.y<p.y-.4||r>.93?-1:0}
  }
  if(p.x*u.x>0&&Math.abs(p.x)>edge-1.05)u.x=0;
- // Les ultimes qui foncent (Naël, Malo) ne partent pas vers le vide.
+ // Les ultimes qui foncent (Naël, Malo) ne partent pas vers le vide : un coup normal à la place, sinon il restait figé au bord, jauge pleine.
  // shortcut: l'élan est compté sur la phase active seulement, à revoir si un ultime glisse au-delà.
- if(u.ult&&Math.abs(p.x+p.face*(books[p.id].ult.dash||0)*books[p.id].ult.active)>edge)u.ult=false;
+ if(u.ult&&Math.abs(p.x+p.face*(books[p.id].ult.dash||0)*books[p.id].ult.active)>edge){u.ult=false;u.light=true}
  if(p.id===3&&!p.ground&&Math.abs(p.x)>edge-3.2&&!u.y)u.special=false;
  // Pas de spécial bas en l'air au ras du vide : il tomberait avec.
  if(feel.steady&&!p.ground&&u.y<0&&Math.abs(p.x)>edge-1.6)u.special=false;
@@ -171,15 +172,19 @@ function cpu(g,p,q){
 // Surfaces de l'arène, construites d'après sa description. Propriétés : e restitution, keep part de la vitesse tangentielle
 // gardée, hp résistance (cassable), splat vitesse qui colle au mur, instant vitesse qui le brise d'un coup,
 // tech rattrapage permis, jump saut mural permis, net filet mou, body rayon du corps pour un objet fin (cerceau).
-// shortcut: pas de sol cassable ni de mode endurance ; à ajouter avec un terrain qui en a besoin.
+// Types de surface. Pleine : bloc avec dessus, flancs et dessous (blocks, d'après floorsOf). Traversable : simple dessus (shelves).
+// Cassable : traversable tant qu'elle tient (planks). Décor : jamais ici, donc aucune collision (stades.js l'estompe au loin).
 function arenaParts(m){
- const env={walls:[],ropes:[],posts:[],ceilings:[],goals:[],hoops:[],ramps:[],floats:[],water:m.water??null},sides=[-1,1];
+ const env={walls:[],ropes:[],posts:[],ceilings:[],goals:[],hoops:[],ramps:[],floats:[],planks:[],blocks:[],water:m.water??null},sides=[-1,1];
+ if(m.planks){m.shelves=[...m.shelves];for(const [l,r,y,hp] of m.planks){const s=[l,r,y,0,0,0];m.shelves.push(s);env.planks.push({s,hp,max:hp,level:0,timer:0})}}
  // Sans points de vie, un mur ne casse pas (cage, roda).
  if(m.walls)for(const s of sides)env.walls.push({x:s*m.edge,n:-s,bottom:-1,top:m.walls.height,e:m.walls.e??.6,keep:.85,hp:m.walls.hp,max:m.walls.hp,
   splat:m.walls.splat??.75,instant:m.walls.instant??1.35,tech:true,jump:true,broken:false,timer:0,level:0,kind:'wallhit'});
  // Filet central : une face par côté, la bande du haut renvoie comme un poteau.
  if(m.net){for(const n of sides)env.walls.push({x:n*.06,n,bottom:-1,top:m.net.height,e:.35,keep:.6,net:true});env.posts.push({x:0,y:m.net.height,r:.06,e:.5,keep:.9,kind:'net'})}
  // Bandes de la patinoire : basses, très élastiques, on les franchit en sautant.
+ // Match : les joueurs s'arrêtent au bord du sol, la balle sort dans le public.
+ if(m.match?.half)for(const s of sides)env.walls.push({x:s*m.edge,n:-s,bottom:-1,top:60,e:.1,keep:.9,kind:'fence'});
  if(m.boards)for(const s of sides)env.walls.push({x:s*m.edge,n:-s,bottom:-1,top:m.boards,e:.75,keep:.95,kind:'board'});
  // Façades des immeubles : on s'y rattrape et on y rebondit (saut mural) pour franchir les vides.
  for(const [x,n,top] of m.facades||[])env.walls.push({x,n,bottom:-40,top:top-.05,e:.4,keep:.85,tech:true,jump:true});
@@ -193,7 +198,7 @@ function arenaParts(m){
    env.goals.push({s,mouth:g.mouth,depth:g.depth,height:g.height,bulge:0,at:1});
    env.walls.push({x:s*(g.mouth+g.depth),n:-s,bottom:-1,top:g.height,e:.15,keep:.5,net:true});
    env.ceilings.push({l:s>0?g.mouth:-g.mouth-g.depth,r:s>0?g.mouth+g.depth:-g.mouth,y:g.height,e:.5});
-   env.posts.push({x:s*g.mouth,y:g.height,r:.14,e:g.e??.75,keep:.9,kind:'post'});
+   env.posts.push({x:s*g.mouth,y:g.height,r:g.wide?.2:.14,e:g.e??.75,keep:.9,kind:'post'});
    // Le toit du but se traverse par en dessous et porte un combattant par au-dessus.
    m.shelves.push(s>0?[g.mouth,g.mouth+g.depth,g.height+.12]:[-g.mouth-g.depth,-g.mouth,g.height+.12]);
   }
@@ -203,30 +208,40 @@ function arenaParts(m){
   for(const s of sides){
    const board=s*(h.x+h.r+.2);
    env.hoops.push({s,x:s*h.x,y:h.y,r:h.r,shake:0});
-   for(const k of [-1,1])env.posts.push({x:s*h.x+k*h.r,y:h.y,r:.08,e:h.e??.5,keep:.9,body:.15,kind:'rim'});
+   for(const k of [-1,1])env.posts.push({x:s*h.x+k*h.r,y:h.y,r:.11,e:h.e??.5,keep:.9,body:.15,kind:'rim'});
    // Panneau plein des deux côtés : deux faces opposées.
-   env.walls.push({x:board,n:-s,bottom:h.y-.5,top:h.y+2.1,e:.7,keep:.9,kind:'board'},{x:board+s*.12,n:s,bottom:h.y-.5,top:h.y+2.1,e:.7,keep:.9,kind:'board'});
+   for(const [x,n] of [[board,-s],[board+s*.12,s]])env.walls.push({x,n,bottom:h.y-h.low,top:h.y+h.up,e:.7,keep:.9,kind:'board'});
   }
  }
  if(m.ropes)for(const s of sides)env.ropes.push({...m.ropes,x:s*m.ropes.x,n:-s,pull:0,at:1,broken:false});
- // Flanc du ring : depuis le sol extérieur, on remonte en sautant, pas en passant dessous.
- if(m.apron)for(const s of sides)env.walls.push({x:s*m.edge,n:s,bottom:m.apron[1]-1,top:-.05,e:.3,keep:.8});
+ const solids=floorsOf(m).filter(f=>f[3]);
+ for(const [l,r,y] of solids){
+  env.blocks.push({l,r,top:y,bottom:m.tip?-.9:-60,tip:m.tip});
+  for(const n of sides){
+   // Flanc : jusqu'au sol plein voisin s'il est plus bas, sinon jusqu'au vide. Les façades ont déjà le leur.
+   const x=n<0?l:r,near=solids.find(f=>f[2]!==y&&Math.abs((n<0?f[1]:f[0])-x)<.01);
+   if(near&&near[2]>=y||(m.facades||[]).some(f=>f[0]===x))continue;
+   env.walls.push({x,n,bottom:near?near[2]-1:m.tip?-.9:-60,top:y-.05,e:.3,keep:.8});
+  }
+ }
  return env;
 }
 class Duel{
  constructor(ids=[0,1],stage=0,mode=1,level=1,rules={}){
-  this.ids=ids.slice();this.stage=stage;this.map=makeMap(stage,rules.size??2);this.mode=mode;this.level=level;
+  this.ids=ids.slice();this.stage=stage;this.map=makeMap(stage,rules.size??2,rules.sport);this.mode=mode;this.level=level;
   // Règles de l'arène : win 0 vies, 1 points (seuls les buts et paniers comptent) ; walls 0 définitifs, 1 rebâtis après 10 s,
   // 2 rebâtis à chaque sortie ; ropes 0 rebond, 1 sortie du ring éliminatoire, 2 cordes cassables.
   // Sans but, panier ni ring, une partie aux points ne pourrait jamais finir : elle se joue aux vies.
   this.rules={win:this.map.goals||this.map.hoops||this.map.ropes||this.map.net?.spike?rules.win??0:0,target:rules.target??5,walls:rules.walls??0,ropes:rules.ropes??0};this.points=[0,0];this.env=arenaParts(this.map);this.rally=0;this.rallyBy=-1;this.rallyAt=-999;
-  this.limit=rules.minutes??5;this.stocks=rules.stocks??3;
+  // Match de ballon : toujours aux points, et sans chronomètre quand un filet sépare les camps.
+  if(this.map.match)Object.assign(this.rules,{win:1,sport:1,two:rules.two??0});
+  this.limit=this.map.match?.half?0:rules.minutes??5;this.stocks=rules.stocks??3;
   this.frame=0;this.clock=0;this.cine=null;this.seed=rules.seed??32181;this.time=this.limit*3600;this.stop=0;this.winner=-1;this.sudden=false;
   this.stats=[0,1].map(()=>({hits:0,damage:0,blocks:0,best:0,streak:0,lastHit:-999}));
-  this.dummy=0;this.percent=0;this.boxes=false;this.events=[];this.reset();
+  this.dummy=0;this.percent=0;this.boxes=false;this.events=[];this.match=null;this.reset();
  }
  rand(){return (this.seed=Math.imul(this.seed,1664525)+1013904223>>>0)/4294967296}
- reset(){this.ps=this.ids.map((id,i)=>player(id,i,this.stocks));this.ps[1].hp=this.percent;this.feedback=null;this.lastMove=null;this.cine=null;this.stop=0;this.events.length=0}
+ reset(){this.ps=this.ids.map((id,i)=>player(id,i,this.stocks));this.ps[1].hp=this.percent;this.feedback=null;this.lastMove=null;this.cine=null;this.stop=0;this.events.length=0;if(this.map.match){newMatch(this);newPoint(this)}}
  emit(type,p,power=1,x=p.x,y=p.y+1,details){
   this.events.push({type,x,y,power,i:p.i,id:p.id,dir:p.face,key:p.act?.key||p.hold?.key,...details});
  }
@@ -427,9 +442,14 @@ class Duel{
   if(p.stun||p.hold?.key==='ult'||a&&(a.fly||k==='dodge'||k==='ult'||k==='follow'||k==='specialU'&&a.t<a.m.prep+a.m.active))return 1;
   const B=bodies[p.id];return B.fall+(B.rise-B.fall)*smooth((p.vy/feel.apexZone+1)/2);
  }
+ // Avec un filet, il n'y a pas d'adversaire à atteindre : les pouvoirs qui cherchent une cible visent la balle, dans leur camp.
+ target(p,far=false){
+  const q=this.ps[1-p.i],m=this.match;if(!m?.camps)return q;
+  const s=courtSide(p);return {...q,x:far?999:s*clamp(m.ball.x*s,.9,m.half),y:far?0:Math.max(0,m.ball.y-1.1),inv:0,held:false,ledge:0,hole:null,act:null};
+ }
  action(p){
   const a=p.act;if(!a||p.still)return;
-  const {key:k,m,t}=a, u=p.u,q=this.ps[1-p.i];
+  const {key:k,m,t}=a, u=p.u,q=this.target(p);
   // Smash : la préparation mène à la pose de charge, qui se tient tant que la commande est tenue ; le relâcher joue la suite du geste.
   if(a.loadAt&&t===a.loadAt&&!a.held&&u[a.src]){a.charging=true;this.emit('charge',p)}
   if(a.charging){
@@ -734,34 +754,10 @@ class Duel{
   const top=this.map.blast.top;if(!p.stun&&p.vy>0&&p.y>top-3.4)p.vy=Math.min(p.vy,Math.max(0,(top-2.15-p.y)*.18));
   p.y+=p.vy*lift;
   const was=p.ground;p.ground=false;
-  for(const [l,r,y,solid,spring] of floorsOf(this.map)){
-   if(p.x<l||p.x>r||p.vy>0||last<y-.001||p.y>y||(!solid&&p.drop))continue;
-   // Trampoline, plongeoir : une chute rapide repart vers le haut. Garder la flèche bas amortit, sauf étourdi.
-   if(spring&&p.vy<-.12&&(p.stun||p.u.y>-.5)){p.y=y;p.vy*=-spring;p.ry*=-spring;p.jumps=1;p.upUsed=false;this.emit('spring',p,p.vy,p.x,y);break}
-   if(feel.knockdown&&!was&&(p.stun||p.tumble)){
-    p.touch=1+!!p.meteor;p.meteor=false;
-    if(groundImpact(this,p,y))break;
-   }else if(p.stun&&!was){
-    p.touch=1+!!p.meteor;p.meteor=false;
-    // Seule une chute rapide se rattrape ou rebondit : un jab qui soulève à peine garde la cible étourdie.
-    // Rattrapé : l'étourdissement s'arrête et la cible se relève, brièvement intouchable.
-    if(p.vy<-.1&&p.techWin){p.stun=p.techWin=p.flung=p.rx=p.ry=p.vx=0;p.inv=Math.max(p.inv,20);this.emit('dodge',p,1,p.x,y)}
-    // Sinon, elle rebondit en gardant 80 % de l'élan.
-    else if(p.vy<-.1){p.y=y;p.vy*=-.8;p.ry*=-.8;p.vx*=.8;p.rx*=.8;this.emit('land',p,2,p.x,y);break}
-   }
-   if(!was){
-    // Atterrir coupe une attaque aérienne. Plus elle est lourde, plus la réception est longue.
-    if(p.act?.key.startsWith('air')){const a=p.act,{m,t}=a,l=m.impacts;p.lag=Math.min(Math.round((m.damage+2)*feel.landLag*(m.air?m.air.lag:1)),m.prep+m.active+m.recovery-1-t);
-     // Un aérien à plusieurs impacts qui a déjà touché frappe son finisher en se posant, si la cible est encore dans la zone.
-     // Le contact est résolu avec celui de l'adversaire, dans resolveContacts, pour ne pas dépendre de l'ordre des joueurs.
-     if(l&&a.got?.length&&!a.got.includes(l.length-1)&&active(a)){a.t=m.prep+l.at(-1).at;a.landed=true}else p.act=null}
-    // Réception : plus la chute est rapide, plus le corps plie longtemps. Seul un coup aérien (lag) retient les commandes.
-    p.fell=-p.vy*lift;p.land=Math.max(feel.landing?Math.round(6+12*p.fell*feel.landing):7,p.lag);p.landMax=p.land;p.vx*=feel.landKeep;this.emit('land',p,1,p.x,y,{fell:p.fell})}
-   p.ground=true;p.y=y;p.vy=p.rx=p.ry=p.hang=0;p.jumps=1;p.upUsed=p.roll=p.jumping=p.gliding=p.fast=p.stalled=false;p.cross=p.glide=0;p.bounces=0;
-   if(p.stun)p.vx*=1-.12*(this.map.grip||1);
-   break;
-  }
-  this.environment(p);
+  const landed=this.touchdown(p,last,was),{x,y}=p;
+  this.environment(p);if(this.match)keepSide(this,p);
+  // Un mur ou un poteau vient de replacer le corps : le sol est revérifié, sinon il se retrouvait dessous et tombait à travers.
+  if(landed)p.y=Math.max(p.y,y);else if(p.x!==x||p.y!==y)this.touchdown(p,last,was);
   if(p.tumble){if(p.ground)p.tumble=false;else p.spin=(p.spin||0)+Math.sign(p.spin||1)*clamp(.06+.34*Math.hypot(p.vx,p.vy),.08,.26)*pace}
   if(p.ground){
    p.coyote=0;
@@ -775,6 +771,65 @@ class Duel{
    p.act=null;p.tumble=false;p.inv=p.protectedEdge?0:26;p.protectedEdge=true;p.upUsed=p.roll=p.fast=p.stalled=false;p.hang=0;p.jumps=1;p.cross=0;
    this.emit('grip',p);
   }
+ }
+ // Contact avec un sol pendant ce pas. Vrai si le corps s'est posé ou a rebondi.
+ touchdown(p,last,was){
+  for(const f of floorsOf(this.map)){
+   const [l,r,y,solid,spring]=f;
+   if(p.vy>0||last<y-.001||p.y>y||(!solid&&p.drop))continue;
+   if(p.x<l||p.x>r){
+    // Un corps rapide peut finir au-delà du bord alors qu'il a croisé la surface : c'est l'endroit du croisement qui compte.
+    const cross=last>y+.001?p.lastX+(p.x-p.lastX)*(last-y)/(last-p.y):NaN;
+    if(!(cross>=l&&cross<=r))continue;
+    p.x=clamp(p.x,l,r);
+   }
+   if(this.env.planks.length&&!was&&this.crack(p,f)){p.vy*=.6;p.ry*=.6;continue}
+   // Trampoline, plongeoir : une chute rapide repart vers le haut. Garder la flèche bas amortit, sauf étourdi.
+   if(spring&&p.vy<-.12&&(p.stun||p.u.y>-.5)){p.y=y;p.vy*=-spring;p.ry*=-spring;p.jumps=1;p.upUsed=false;this.emit('spring',p,p.vy,p.x,y);return true}
+   if(feel.knockdown&&!was&&(p.stun||p.tumble)){
+    p.touch=1+!!p.meteor;p.meteor=false;
+    if(groundImpact(this,p,y))return true;
+   }else if(p.stun&&!was){
+    p.touch=1+!!p.meteor;p.meteor=false;
+    // Seule une chute rapide se rattrape ou rebondit : un jab qui soulève à peine garde la cible étourdie.
+    // Rattrapé : l'étourdissement s'arrête et la cible se relève, brièvement intouchable.
+    if(p.vy<-.1&&p.techWin){p.stun=p.techWin=p.flung=p.rx=p.ry=p.vx=0;p.inv=Math.max(p.inv,20);this.emit('dodge',p,1,p.x,y)}
+    // Sinon, elle rebondit en gardant 80 % de l'élan.
+    else if(p.vy<-.1){p.y=y;p.vy*=-.8;p.ry*=-.8;p.vx*=.8;p.rx*=.8;this.emit('land',p,2,p.x,y);return true}
+   }
+   if(!was){
+    // Atterrir coupe une attaque aérienne. Plus elle est lourde, plus la réception est longue.
+    if(p.act?.key.startsWith('air')){const a=p.act,{m,t}=a,l=m.impacts;p.lag=Math.min(Math.round((m.damage+2)*feel.landLag*(m.air?m.air.lag:1)),m.prep+m.active+m.recovery-1-t);
+     // Un aérien à plusieurs impacts qui a déjà touché frappe son finisher en se posant, si la cible est encore dans la zone.
+     // Le contact est résolu avec celui de l'adversaire, dans resolveContacts, pour ne pas dépendre de l'ordre des joueurs.
+     if(l&&a.got?.length&&!a.got.includes(l.length-1)&&active(a)){a.t=m.prep+l.at(-1).at;a.landed=true}else p.act=null}
+    // Réception : plus la chute est rapide, plus le corps plie longtemps. Seul un coup aérien (lag) retient les commandes.
+    p.fell=-p.vy*p.lift;p.land=Math.max(feel.landing?Math.round(6+12*p.fell*feel.landing):7,p.lag);p.landMax=p.land;p.vx*=feel.landKeep;this.emit('land',p,1,p.x,y,{fell:p.fell})}
+   p.ground=true;p.y=y;p.vy=p.rx=p.ry=p.hang=0;p.jumps=1;p.upUsed=p.roll=p.jumping=p.gliding=p.fast=p.stalled=false;p.cross=p.glide=0;p.bounces=0;
+   if(p.stun)p.vx*=1-.12*(this.map.grip||1);
+   return true;
+  }
+  return false;
+ }
+ // Plateforme cassable : un corps projeté l'abîme selon sa vitesse et son poids. Vrai si elle cède : il passe à travers.
+ crack(p,f){
+  const k=this.env.planks.find(k=>k.s===f),v=-p.vy;
+  if(!k||!p.stun||v<.2)return false;
+  k.hp-=v*roster[p.id].weight*60;k.level=k.hp<=0?4:Math.min(3,1+Math.floor((1-k.hp/k.max)*3));
+  if(k.hp>0){this.emit('crack',p,k.level,p.x,f[2]);return false}
+  f[5]=1;k.timer=0;this.stop=Math.max(this.stop,6);this.emit('wallbreak',p,v,p.x,f[2]);return true;
+ }
+ // Bloc plein : ses flancs repoussent comme des murs (env.walls). Ici, le corps qui a glissé du bord ou qui s'est téléporté dedans en ressort.
+ block(p,b,r){
+  if(this.out(p)||p.y+.1>=b.top-.05||p.y+2.1<=b.bottom||p.x<=b.l-r||p.x>=b.r+r)return;
+  if(b.tip){
+   // Dessous en pointe de l'île flottante : on glisse le long de la pente.
+   const under=b.bottom-b.tip*(1-Math.min(1,Math.abs(p.x)/b.r));
+   if(p.lastY+1.1<under+.5){if(p.y+2.1>under){p.y=under-2.1;this.bounce(p,0,-1,p.stun?.3:0,1)}return}
+  }
+  const left=p.x-b.l+r,right=b.r+r-p.x,out=Math.min(left,right);
+  if(out>1.6){p.y=b.top;p.vy=Math.min(p.vy,0);return}
+  p.x+=(left<right?-1:1)*Math.min(out,.12);
  }
  // Gravité. Un corps étourdi suit la gravité de son poids, sans aucune aide ; sinon elle s'allège en douceur au sommet du saut
  // (budget de pas limité, rendu au sol ou par un saut) et chaque coup aérien peut la régler.
@@ -835,6 +890,12 @@ class Duel{
    if(b.effect==='knuckle'&&b.age<40)b.vy=.05*Math.cos(b.age*.33);
    b.x+=b.vx;b.vy-=p.id===2?{normal:.0015,curve:.013,trivela:b.age<24?-.004:.007,knuckle:b.age<40?0:.007}[b.effect]??.007:b.plunge?0:golf&&!b.lob&&!b.reflected?.003:.011;b.y+=b.vy;
   }
+  // Cages : le filet arrête les projectiles, les poteaux les renvoient. Ils ne marquent jamais.
+  for(const z of this.env.goals){
+   const d=z.s*b.x;if(b.y>z.height+.1||z.s*b.vx<=0)continue;
+   if(d>z.mouth+z.depth-.25){b.x=z.s*(z.mouth+z.depth-.25);z.bulge=Math.max(z.bulge,.7);z.at=b.y;b.vx*=-.2;this.emit('net',p,.4,b.x,b.y)}
+   else if(b.y>z.height-.3&&d>z.mouth-.3&&d-z.s*b.vx<=z.mouth-.3){b.vx*=-.7;this.emit('post',p,.3,b.x,b.y)}
+  }
   for(const [l,r,y] of floorsOf(this.map)){
    if(b.x<l||b.x>r||b.y>y+.21||b.y-b.vy<y+.21||b.vy>=0)continue;
    b.y=y+.21;b.bounces++;b.vy=b.bounces===1?.217:.09;b.vx*=.48;
@@ -886,6 +947,7 @@ class Duel{
  }
  // Photographier les contacts avant de changer une pose.
  contactOf(p,q){
+  if(this.match?.camps)return;
   const a=p.act;
   if(!active(a)||q.inv||q.held||p.held||q.hold)return;
   const {m,key}=a;
@@ -1173,6 +1235,7 @@ class Duel{
  environment(p){
   if(p.held||p.ledge||p.deep)return;
   const E=this.env,r=p.id===3?.59:.45;
+  if(!p.ground)for(const b of E.blocks)this.block(p,b,r);
   for(const w of E.walls)if(!w.broken)this.wall(p,w,r);
   for(const c of E.ropes)this.rope(p,c);
   for(const o of E.posts)this.post(p,o,o.body??r);
@@ -1299,11 +1362,13 @@ class Duel{
  goal(p,z,r){
   // But : le corps entier a passé la ligne, sous la barre, pendant une projection. Entrer en marchant ne compte pas.
   // Passage de la ligne pendant ce pas : être frappé alors qu'on est déjà dans la cage ne marque pas.
-  if(z.s*p.x-r>z.mouth&&z.s*p.lastX-r<=z.mouth&&p.y+2.1<z.height+.25&&p.stun&&!p.kod&&p.launchedBy!=null){z.bulge=1;z.at=p.y+1;this.score(p,'goal',1)}
+  if(z.s*p.x-r>z.mouth&&z.s*p.lastX-r<=z.mouth&&p.y+2.1<z.height+.25&&p.stun&&!p.kod&&p.launchedBy!=null){z.bulge=Math.min(2.2,1+1.5*Math.hypot(p.vx,p.vy));z.at=p.y+1;this.score(p,'goal',1)}
  }
  hoop(p,h){
   const c=p.y+1.1,l=p.lastY+1.1;
-  if(!(l>=h.y&&c<h.y&&Math.abs(p.x-h.x)<h.r-.12))return;
+  if(!(l>=h.y&&c<h.y))return;
+  // Position au moment exact où le corps croise le cercle : un corps très rapide ne manque pas le panier.
+  if(Math.abs(p.lastX+(p.x-p.lastX)*(l-h.y)/(l-c)-h.x)>=h.r-.12)return;
   h.shake=1;
   // Panier : traversée de haut en bas pendant une projection. 3 points de loin, 1 de plus sur un coup plongeant.
   if(p.stun&&!p.kod&&p.launchedBy!=null)this.score(p,'dunk',2+(Math.abs(p.launchX-h.x)>8)+(p.meteor?1:0)+(p.thrown?1:0));
@@ -1314,13 +1379,16 @@ class Duel{
   const by=this.clock-(p.launchedAt??-1e9)<240&&p.launchedBy!==p.i?p.launchedBy:-1;
   this.lastScore={goal:'But !',dunk:'Slam dunk',ringout:'Sortie du ring',spike:'Smash'}[kind];
   if(this.rules.win===1&&by>=0)this.points[by]+=points;
-  p.kod=kind;p.vx*=.2;p.vy*=.2;p.rx=p.ry=0;this.stop=Math.max(this.stop,kind==='ringout'?6:16);
-  this.goalBanner={text:{goal:'BUT !',dunk:'SLAM DUNK !',ringout:'RING OUT !',spike:'SMASH !'}[kind],by,points:this.rules.win===1&&by>=0?points:0,at:this.clock};
+  // But, panier : le corps finit sa course dans le filet avant la remise en jeu.
+  const deep=kind==='goal'||kind==='dunk';p.kod=kind;p.netted=deep?34:0;if(deep)p.stun=Math.max(p.stun,40);
+  p.vx*=kind==='goal'?.5:.2;p.vy*=.2;p.rx=p.ry=0;this.stop=Math.max(this.stop,kind==='ringout'?6:16);
+  this.goalBanner={text:{goal:'GOAL !',dunk:'SLAM DUNK !',ringout:'RING OUT !',spike:'SMASH !'}[kind],by,points:this.rules.win===1&&by>=0?points:0,at:this.clock};
   this.emit(kind,p,points,p.x,p.y+1.1,{by,points:this.points.slice()});
  }
  arenaTick(){
   const E=this.env;
   for(const w of E.walls)if(w.broken&&this.rules.walls===1&&++w.timer>600)this.rebuild(w);
+  for(const k of E.planks)if(k.s[5]&&this.rules.walls===1&&++k.timer>600)this.replank(k);
   for(const c of E.ropes)c.pull*=.8;
   for(const z of E.goals)z.bulge*=.92;
   for(const h of E.hoops)h.shake*=.9;
@@ -1332,7 +1400,11 @@ class Duel{
   if(this.ps.some(p=>Math.abs(p.x-w.x)<.8))return;
   Object.assign(w,{broken:false,hp:w.max,level:0,timer:0});this.emit('rebuild',this.ps[0],1,w.x,2);
  }
- out(p){const b=this.map.blast;return p.x<b.left?'left':p.x>b.right?'right':p.y<b.bottom?'bottom':p.y>b.top?'top':''}
+ replank(k){
+  const [l,r,y]=k.s;if(this.ps.some(p=>p.x>l-.6&&p.x<r+.6&&p.y<y+.1&&p.y>y-2.3))return;
+  k.s[5]=0;Object.assign(k,{hp:k.max,level:0,timer:0});this.emit('rebuild',this.ps[0],1,(l+r)/2,y);
+ }
+ out(p){const b=this.map.blast;return this.match?.camps?'':p.x<b.left?'left':p.x>b.right?'right':p.y<b.bottom?'bottom':p.y>b.top?'top':''}
  suddenDeath(){
   this.sudden=true;this.reset();
   for(const p of this.ps){p.hp=120;p.lives=1}
@@ -1340,22 +1412,25 @@ class Duel{
  }
  check(){
   // Un but ou un panier laisse voir le corps dans le filet pendant le ralenti, puis la réapparition suit.
-  const dead=this.ps.filter(p=>this.out(p)||p.kod&&!this.stop),points=this.rules.win===1;
+  const dead=this.ps.filter(p=>this.out(p)||p.kod&&!this.stop&&!p.netted),points=this.rules.win===1;
   for(const p of dead){
    if(!p.kod)this.emit('ko',p,1,p.x,p.y);
    // En partie aux points, sortir du cadre ne coûte rien : seuls les buts et paniers marquent.
    if(this.mode!==2&&!points)p.lives--;
    const q=this.ps[1-p.i];q.hold=null;q.held=false;q.mark=q.seals=0;
   }
-  if(dead.length&&this.rules.walls===2)for(const w of this.env.walls)if(w.hp!=null&&w.broken)this.rebuild(w);
+  if(dead.length&&this.rules.walls===2){for(const w of this.env.walls)if(w.hp!=null&&w.broken)this.rebuild(w);for(const k of this.env.planks)if(k.s[5])this.replank(k)}
   if(this.ps.every(p=>!p.lives)){this.suddenDeath();return}
   const lead=this.points[0]-this.points[1];
-  if(points&&this.mode!==2&&(Math.max(...this.points)>=this.rules.target||this.sudden&&lead)){
+  if(points&&this.mode!==2&&!this.match?.wait&&((this.match?matchWon(this):Math.max(...this.points)>=this.rules.target)||this.sudden&&lead)){
    const w=lead>0?0:1;this.winner=w;this.tech=this.lastScore||'Au score';const p=this.ps[1-w];this.exit={x:p.x,y:p.y,side:p.kod||this.out(p)};return;
   }
   for(const p of dead){
    if(!p.lives){this.winner=1-p.i;this.tech=p.kod?this.lastScore:this.clock-p.lastFrame<150&&p.last||'Sortie du cadre';this.exit={x:p.x,y:p.y,side:p.kod||this.out(p)};return}
    const r=player(p.id,p.i,p.lives);
+   // Après un but ou un panier, les deux reprennent au centre.
+   const q=this.ps[1-p.i];
+   if((p.kod==='goal'||p.kod==='dunk')&&!dead.includes(q))Object.assign(q,{x:q.i?2:-2,y:5.7,vx:0,vy:0,rx:0,ry:0,ground:false,act:null,stun:0,flung:0,tumble:false,down:null,reaction:null,ledge:0,deep:null,guard:false,inv:105,buf:{}});
    Object.assign(r,{x:p.i?2:-2,y:5.7,ground:false,inv:105,meter:p.meter*.5,hp:this.mode===2&&p.i?this.percent:0});this.ps[p.i]=r;
   }
   if(this.limit&&this.time<=0&&!this.sudden&&this.mode!==2){
@@ -1370,7 +1445,7 @@ class Duel{
   if(this.limit&&this.mode!==2&&!this.sudden)this.time--;
   for(const p of this.ps){
    const q=this.ps[1-p.i];
-   const u=inputs[p.i]||(p.i&&(this.mode===1||this.dummy===3)?cpu(this,p,q):p.i&&this.dummy===1?{x:0,y:0,guard:true}:p.i&&this.dummy===2?{x:0,y:0,jump:this.frame%60===1}:neutral());
+   const u=inputs[p.i]||(p.i&&(this.mode===1||this.dummy===3)?(this.match?this.match.camps?sportCpu:openCpu:cpu)(this,p,q):p.i&&this.dummy===1?{x:0,y:0,guard:true}:p.i&&this.dummy===2?{x:0,y:0,jump:this.frame%60===1}:neutral());
    p.wasX=p.prev.x||0;p.downTap=u.y<-.5&&!(p.prev.y<-.5);this.input(p,u);
   }
   if(this.cine&&++this.cine.t>superFreeze+8)this.cine=null;
@@ -1384,7 +1459,7 @@ class Duel{
     const pace=this.launchPace(p);p.beat=(p.beat||0)+pace;
     if(p.beat>=1){p.beat--;if(!--p.stun){p.beat=0;if(pace!==1){const up=pace/this.climbPace(p);p.vx*=pace;p.rx*=pace;p.vy*=up;p.ry*=up}}}
    }
-   for(const k of ['block','lag','inv','sursis','techWin','techLock','chain','land','ledgeLock','drop','coyote','impact','landedHit','rhythm','mark','dry','ropeBoost'])if(p[k])p[k]--;
+   for(const k of ['block','lag','inv','sursis','techWin','techLock','chain','land','ledgeLock','drop','coyote','impact','landedHit','rhythm','mark','dry','ropeBoost','netted'])if(p[k])p[k]--;
    if(p.bubbled&&!--p.bubbled)this.emit('pop',p,1,p.x,p.y+1.1,{source:7});
    if(p.id===7&&!p.deep&&p.air<3&&++p.breath>=110){p.breath=0;p.air++}
    if(!p.guard)p.shield=Math.min(100,p.shield+.42);
@@ -1395,10 +1470,11 @@ class Duel{
   for(const p of this.ps)this.physics(p);
   pushApart(this);
   for(const p of this.ps)this.carry(p,this.ps[1-p.i]);
-  this.resolveContacts();
+  if(!this.match?.camps)this.resolveContacts();
   for(const p of this.ps)if(p.act?.landed)p.act=null;
-  const launch=p=>{const q=this.ps[1-p.i];this.projectile(p,q);this.fields(p,q)};
+  const launch=p=>{const q=this.target(p,true);this.projectile(p,q);this.fields(p,q)};
   if(this.ps.some(p=>p.ball||p.wave||p.quake||p.bolt||p.bubble||p.hole)){this.remote=true;this.both(launch);this.remote=false}
+  if(this.match){for(const p of this.ps)keepSide(this,p);matchTick(this)}
   for(const p of this.ps){
    // Charge interrompue (coup, saisie, sortie) : un seul endroit pour toutes les causes. Un smash relâché garde la même action.
    const held=p.loading;

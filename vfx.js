@@ -543,9 +543,11 @@ o*=E.x;if(o.a<.004&&max(o.r,max(o.g,o.b))<.004)discard;gl_FragColor=o;}`
  }
  // Arènes : un but, un panier ou une sortie du ring explosent comme un coup final aux couleurs de l'attaquant ;
  // murs, poteaux, cercles et cordes réutilisent l'impact d'un coup selon la vitesse du choc.
- const finale=new Set(['goal','dunk','ringout','spike']),knocks=new Set(['wallbreak','splat','wallhit','post','rim','board','rope','ropebreak']);
+ const finale=new Set(['goal','dunk','ringout','spike','point']),knocks=new Set(['wallbreak','splat','wallhit','post','rim','board','rope','ropebreak']);
  function event(g,e){
   if(finale.has(e.type))return event(g,{...e,type:'finish'});
+  // Frappe de ballon : l'impact d'un coup, à la mesure de la balle, aux couleurs de l'athlète.
+  if(e.type==='touch')return event(g,{...e,type:'hit',source:e.id,dir:Math.sign(e.vx)||e.dir,famille:e.perfect||e.smash?'critique':e.force>.55?'lourd':'leger',intensite:Math.max(.15,e.set?.25:e.force)});
   if(knocks.has(e.type))return event(g,{...e,type:'hit',famille:e.type==='wallbreak'||e.power>.6?'lourd':'special',intensite:Math.min(1,e.type==='wallbreak'?1:e.power)});
   const k=e.type,t=e.age/fxLife,x=e.x,y=e.y,s=e.age<0?0:t;
   const hurt=k==='hit'||k==='finish'||k==='ko'||k==='combo',src=e.source??(hurt?g.ps[1-e.i].id:e.id);

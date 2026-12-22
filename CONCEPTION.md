@@ -44,6 +44,15 @@ Actifs avec `feel.volumes`, `feel.steady` et `feel.knockdown` ; ORIGINAL les met
 - **volumes.js** — Vue des collisions de l’entraînement et ses réglages.
 - **Tolérance** — `hitPad`, `hitReach`, `contactMargin` et un multiplicateur par famille (`jabZ`, `tiltZ`, `airZ`…), en unités du monde, dans `feelFields`.
 
+## Terrains, plateformes et matchs de ballon
+
+- **Surfaces** — `arenaParts` (duel.js) construit les surfaces : `blocks` (pleines : dessus, flancs, dessous), `shelves` (traversables), `planks` (cassables). Le reste n’est que décor. L’atterrissage est calculé à l’endroit où le corps franchit la surface, pas à l’arrivée, et le sol est vérifié en dernier, après murs et poteaux.
+- **Terrain et règles séparés** — moves.js (`stageDefs`, champ `match`) donne les dimensions. sport.js donne les règles. `sportRules(cfg,stage)` décide ; sans règle de sport, `g.match` n’existe pas et le combat est inchangé.
+- **sport.js** — `sports` (physique de chaque balle), `shotTable` (angle, vitesse, effet par coup), `styles` (jeu de chaque athlète, dans l’ordre du registre ; un athlète sans fiche joue avec le tableau), `moveBall`, `playBall`, `matchTick`, `ballPath` (trajectoire prévue), `sportCpu` et `openCpu` (ordinateur). Il lit la même trajectoire et presse les mêmes boutons qu’un joueur.
+- **match.js** — Affichage seul : ballon, ombre, point de chute, traînée, tableau, annonces, vue de contrôle.
+- **Contrôle** — `node --test tests/sport.cjs`. Équilibre mesuré entre ordinateurs, niveau difficile : 37 à 63 % des points au volley, 35 à 65 % au tennis.
+- **Limite** — Le moteur n’accepte que deux combattants : pas de 2 contre 2.
+
 ## Cinématiques d’ultime
 
 - **cinematiques.js** — Module `film`. `reels[id]` décrit chaque film : plans `[durée, fonction]` et sons `[pas, prise, volume]`. `take(g)` retient le coup final pendant le film, `step()` le rend à `showEvents` (main.js). Le duel n’est jamais modifié.

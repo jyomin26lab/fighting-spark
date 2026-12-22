@@ -191,24 +191,27 @@ const arenaSizes=[
  {name:'EXTRA LARGE',out:2.6,air:2.6,under:2,launch:1.3,view:56},
  {name:'PERSO',out:2,air:2,under:1.7,launch:1.2,view:50}];
 // Objectifs et surfaces, décrits par des valeurs : un nouveau terrain n'ajoute aucune exception dans le moteur.
-// goals : bouche du but à ±mouth, profondeur, hauteur de la barre. hoops : cerceau à ±x, hauteur y, demi-largeur r.
+// goals : bouche du but à ±mouth, profondeur, hauteur de la barre, demi-ouverture wide. hoops : cerceau à ±x, hauteur y,
+// demi-largeur r, panneau de low sous le cercle à up au-dessus, longueur du filet net.
 // walls : murs aux bords du sol, résistance hp. ropes : cordes aux bords, raideur k, amortissement, étirement maximal,
 // vitesse au-delà de laquelle le corps passe par-dessus ; le tapis dépasse les cordes de plus que l'étirement.
-// apron : sol extérieur [demi-largeur, hauteur].
+// apron : sol extérieur [demi-largeur, hauteur]. planks : planches cassables [gauche, droite, hauteur, résistance].
+// match : jeu de ballon de ce terrain (sport.js). half : longueur d'un camp, edge : bord du sol, net : hauteur du filet.
+// tip : île flottante, dessous en pointe de cette profondeur (sinon le bloc descend jusqu'au vide).
 const stageDefs=[
  {name:'Le Toit',look:'toit',edge:9,shelves:[[-6.8,-2.2,2.65],[2,6.4,3.55]],out:6,air:11.5,under:6},
  {name:'La Cour',look:'cour',edge:10,shelves:[[-3,3,3.8]],out:5,air:11.5,under:6},
- {name:'Final Arena',look:'finale',edge:9.5,shelves:[],out:6,air:11.5,under:6},
- {name:'Football Stadium',look:'stade',edge:13.5,shelves:[],out:5,air:11.5,under:6,goals:{mouth:11,depth:2.5,height:3.6}},
- {name:'Basketball Court',look:'salle',edge:12,shelves:[],out:5,air:12,under:6,hoops:{x:9.2,y:5.4,r:1}},
- {name:'Breakable Arena',look:'chantier',edge:12,shelves:[],out:6,air:11.5,under:6,walls:{height:10,hp:100}},
+ {name:'Final Arena',look:'finale',edge:9.5,tip:4.7,shelves:[],out:6,air:11.5,under:6},
+ {name:'Football Stadium',look:'stade',edge:17.5,shelves:[],out:5,air:11.5,under:6,goals:{mouth:13,depth:4.5,height:6.6,wide:2.4},match:{kind:'foot'}},
+ {name:'Basketball Court',look:'salle',edge:15,shelves:[],out:5,air:12,under:6,hoops:{x:10.4,y:5.6,r:2.1,low:.8,up:3.6,net:2},match:{kind:'basket'}},
+ {name:'Breakable Arena',look:'chantier',edge:12,planks:[[-7,-3.4,3.2,45],[3.4,7,3.2,45]],shelves:[],out:6,air:11.5,under:6,walls:{height:10,hp:100}},
  {name:'Grand Fighting Ring',look:'ring',edge:12.8,shelves:[[-10.4,-9.6,2.05],[9.6,10.4,2.05]],out:5,air:11.5,under:6,apron:[18,-2.6],
   ropes:{x:10,height:1.75,k:.1,damping:.06,stretch:2.4,over:.8,rebound:1.2}},
  // Plateformes : [gauche, droite, hauteur, pleine, ressort]. Un ressort renvoie vers le haut une part de la vitesse de chute.
- {name:'Volleyball Beach',look:'plage',edge:12,shelves:[],out:5,air:12,under:6,net:{height:2.4,spike:true}},
- {name:'Tennis Court',look:'tennis',edge:12.5,shelves:[],out:5,air:11.5,under:6,net:{height:1.1},rally:true},
+ {name:'Volleyball Beach',look:'plage',edge:12,shelves:[],out:5,air:12,under:6,net:{height:2.4,spike:true},match:{kind:'volley',half:11.5,edge:16,net:2.9}},
+ {name:'Tennis Court',look:'tennis',edge:12.5,shelves:[],out:5,air:11.5,under:6,net:{height:1.1},rally:true,match:{kind:'tennis',half:13.5,edge:19,net:1.25}},
  {name:'Skatepark',look:'skate',edge:13,shelves:[[-3,3,3.4]],out:5,air:12,under:6,ramps:{width:3.4,height:3.6}},
- {name:'Ice Hockey Stadium',look:'glace',edge:13,shelves:[],out:5,air:11.5,under:6,grip:.22,boards:1.5,goals:{mouth:10,depth:1.4,height:2.2,e:.6}},
+ {name:'Ice Hockey Stadium',look:'glace',edge:13,shelves:[],out:5,air:11.5,under:6,grip:.22,boards:1.5,goals:{mouth:10,depth:1.4,height:2.9,e:.6}},
  {name:'MMA Octagon',look:'octogone',edge:11,shelves:[],out:5,air:11.5,under:6,walls:{height:6.5,e:.55}},
  {name:'Judo Dojo',look:'tatami',edge:11,shelves:[[-2.5,2.5,3.6]],out:6,air:11.5,under:6,walls:{height:5,hp:45,e:.35,splat:.6,instant:1}},
  {name:'Capoeira Roda',look:'roda',edge:10,shelves:[],out:6,air:11.5,under:6,walls:{height:2.2,e:.9},roda:true},
@@ -218,8 +221,10 @@ const stageDefs=[
 // Réglages d'arène enregistrés par l'éditeur (#arene) : utilisés seulement avec la taille PERSO.
 let arenaCustom={};
 if(typeof document!=='undefined')try{const v=JSON.parse(localStorage.getItem('hors-cadre-arenes'));if(v&&typeof v==='object'&&!Array.isArray(v))arenaCustom=v}catch{}
-function makeMap(stage,size=2){
+function makeMap(stage,size=2,sport=false){
  const z=arenaSizes[size]||arenaSizes[2],d={...stageDefs[stage],...(size===4?arenaCustom[stage]:null)};
+ // Match : le sol se prolonge derrière les lignes, sans vide ; le filet n'arrête que la balle.
+ if(!sport)d.match=null;else if(d.match?.half)Object.assign(d,{edge:d.match.edge,shelves:[],net:null,rally:false});
  // Les limites partent du sol le plus éloigné : ring, toits voisins, plateformes flottantes.
  const reach=Math.max(d.apron?d.apron[0]:d.edge,...[...d.shelves,...(d.floats||[])].flatMap(s=>[-s[0],s[1]]));
  const blast={left:-reach-d.out*z.out,right:reach+d.out*z.out,top:d.air*z.air,bottom:-d.under*z.under};
@@ -227,8 +232,8 @@ function makeMap(stage,size=2){
  return {...d,size,launch:d.launch??z.launch,blast,view:{left:blast.left-2,right:blast.right+2,top:blast.top+2,bottom:blast.bottom-1,min:17.5,max:d.viewMax??z.view},
   ground:d.apron?[[-reach,-d.edge,d.apron[1],1],[d.edge,reach,d.apron[1],1]]:[]};
 }
-// Sol principal (plein), plateformes (traversables) et sol extérieur (plein) : [gauche, droite, hauteur, plein].
-const floorsOf=m=>[[-m.edge,m.edge,0,1,m.spring||0],...m.shelves,...(m.ground||[])];
+// Sol principal (plein), plateformes (traversables) et sol extérieur (plein) : [gauche, droite, hauteur, plein, ressort, cassé].
+const floorsOf=m=>[[-m.edge,m.edge,0,1,m.spring||0],...m.shelves.filter(s=>!s[5]),...(m.ground||[])];
 const maps=stageDefs.map((_,i)=>makeMap(i));
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 const toward=(a,b,d)=>a+clamp(b-a,-d,d);

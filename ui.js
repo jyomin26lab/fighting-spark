@@ -126,24 +126,25 @@ function selectView(t){
 
 }
 function arenaView(t){
- clearWorld();positionCamera(0,2.4,26);stageFor(rules?arena:cursor,t);present(world,cam);
+ clearWorld();positionCamera(0,2.4,26);{const id=rules?arena:cursor;stageFor(id,t,null,sportOn(cfg,id)?makeMap(id,2,true):maps[id])};present(world,cam);
  if(rules){
   panel('RÈGLES',ruleRows());
   return;
  }
  box(0,0,1600,138,ink);title('ARÈNE',75,28,246,73);
  label(roster[ids[0]].name+'    /    '+roster[ids[1]].name,1520,74,34,paper,'right',730,'big');
- label(mode===2?'Session libre':ruleSummary(),1520,116,22,paper,'right',730);
+ label(mode===2&&!sportOn(cfg,cursor)?'Session libre':ruleSummary(),1520,116,22,paper,'right',730);
  // Ce que le terrain change au combat, sous l'aperçu.
  const m=stageDefs[cursor];box(60,560,1480,48,'#141421d0',8);label(arenaPitch(m),800,585,24,paper,'center',1440);
  box(0,618,1600,282,ink);
  // 17 arènes : trois rangées de six.
  maps.forEach((m,i)=>menuItem(m.name,i,24+259*(i%6),630+Math.floor(i/6)*62,248,52,true));
- directions([['← →','✚','Arène'],['Entrée','A','Combattre'],...(mode===2?[]:[['J','X','Règles']]),navHelp[2]]);
+ directions([['← →','✚','Arène'],['Entrée','A','Combattre'],...(mode===2&&!stageDefs[cursor].match?[]:[['J','X','Règles']]),navHelp[2]]);
 }
 function hud(g,t){
  if(typeof areneDebug!=='undefined'&&areneDebug&&g.env)areneOverlay(g);
  if(typeof feelDebug!=='undefined'&&feelDebug)feelOverlay(g);
+ if(g.boxes||typeof areneDebug!=='undefined'&&areneDebug&&g.match)matchOverlay(g);
  if(g.boxes&&screenId==='fight')viewerOverlay(g);
  for(const p of g.ps){
   const [x,y]=project(p.x,p.y+2.94),col=colors[p.i];
@@ -216,9 +217,11 @@ function hud(g,t){
   portrait(p.id,pos+2,744,108,!!p.i);
   label(roster[p.id].name.toUpperCase(),pos+137,772,32,paper,'left',133,'big');
   label(mode===1&&p.i?'CPU':'J'+(p.i+1),pos+269,775,21,col,'right');
-  label(p.hp+'%',pos+453,787,71,p.hp>=100?'#ff7754':paper,'right',163,'big');
+  if(g.match?.camps)label(g.points[p.i],pos+453,787,71,paper,'right',163,'big');
+  else label(p.hp+'%',pos+453,787,71,p.hp>=100?'#ff7754':paper,'right',163,'big');
   // Aux points : le score remplace les vies, qui ne se perdent pas.
-  if(g.mode!==2&&g.rules?.win===1)label(g.points[p.i]+' / '+g.rules.target+' PTS',pos+145,808,22,col,'left',160,'big');
+  if(g.match?.camps)matchTouches(g,p,pos+140,808);
+  else if(g.mode!==2&&g.rules?.win===1)label(g.points[p.i]+' / '+g.rules.target+' PTS',pos+145,808,22,col,'left',160,'big');
   else if(g.mode!==2)for(let i=0;i<(g.sudden?1:g.stocks);i++)disk(pos+145+i*24,808,8,i<p.lives?col:'#474653');
   else label('∞',pos+161,808,34,paper,'center');
   track(pos+132,829,316,10,'#44444b');if(p.meter)track(pos+132,829,3.16*p.meter,10,p.meter>=100?paper:col);
@@ -239,8 +242,10 @@ function hud(g,t){
   if(p.meter>=100){track(pos+313,695,169,44,col);label('★  ULTIME',pos+390,718,24,ink,'center',145,'big')}
  }
  if(screenId==='replay'){replayBar();return}
+ if(g.match)matchCalls(g);
  if(g.mode===2)trainingHud(g);
- else {
+ if(g.match?.camps)matchBoard(g);
+ else if(g.mode!==2){
   const secs=Math.max(0,Math.ceil(g.time/60));
   track(705,22,209,66,secs<=10&&g.limit&&!g.sudden?red:ink);
   label(g.sudden?'DUEL FINAL':!g.limit?'∞':timeLabel(secs),800,58,46,paper,'center',171,'big');

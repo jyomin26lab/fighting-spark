@@ -50,6 +50,7 @@
 
   // Panoramas : 64 × 40 mètres peints en 480 × 300 texels.
   function panorama(look){
+    const haze=looks[look].sky[1]
     return paintSheet(480,300,64,40,0,4,({g,rng,rect,circle,poly,line,fade})=>{
       const W=32,stars=n=>{for(let i=0;i<n;i++)rect(rng()<.2?'#fff6d0':'#c8c8ff99',rng()*64-W,6+rng()*18,.06,.06)}
       const tiers=(cols,y0,y1,dark)=>{
@@ -167,6 +168,8 @@
         for(const x of [-12,0,12]){g.save();g.globalAlpha=.16;poly('#fffbe8',x-.4,16,x+.4,16,x+3.5,-2,x-3.5,-2);g.restore()}
         rect('#05050a',-W,14,64,8)
       }
+      // Sous le terrain, il n'y a que le vide : les sols peints au loin se fondent dans la brume, sinon on croit pouvoir s'y poser.
+      if(look!=='finale')rect(fade(-1.4,-4.2,haze+'00',haze+'e8',haze),-W,-16,64,14.6)
     })
   }
 
@@ -219,7 +222,7 @@
   }
 
   // Sol peint vu de dessus : largeur w, profondeur 5, comme les deux arènes d'origine.
-  function floorPaint(look,w){
+  function floorPaint(look,w,map){
     return paintSheet(Math.round(w*12),64,w,5,0,0,({g,rng,rect,line,circle,poly})=>{
       const h=w/2
       if(look==='finale'){
@@ -227,9 +230,9 @@
         line('#7af0ff',.07,-h+.3,2.2,h-.3,2.2,h-.3,-2.2,-h+.3,-2.2,-h+.3,2.2);circle('#7af0ff22',0,0,1.6);line('#7af0ff88',.05,0,-2.5,0,2.5)
       }else if(look==='stade'){
         for(let x=-h;x<h;x+=1.5)rect(Math.floor((x+h)/1.5)%2?'#3f8a3a':'#4a9a42',x,-2.5,1.5,5)
-        const wl='#f2f6ee';line(wl,.09,-11,-2.2,11,-2.2,11,2.2,-11,2.2,-11,-2.2);line(wl,.09,0,-2.2,0,2.2)
+        const wl='#f2f6ee';const gx=map.goals.mouth;line(wl,.09,-gx,-2.2,gx,-2.2,gx,2.2,-gx,2.2,-gx,-2.2);line(wl,.09,0,-2.2,0,2.2)
         g.beginPath();g.arc(0,0,1.8,0,2*PI);g.lineWidth=.09;g.strokeStyle=wl;g.stroke();circle(wl,0,0,.12)
-        for(const s of [-1,1]){line(wl,.09,s*11,-1.6,s*8.4,-1.6,s*8.4,1.6,s*11,1.6);circle(wl,s*9.2,0,.1)}
+        for(const s of [-1,1]){line(wl,.09,s*gx,-1.7,s*(gx-3.4),-1.7,s*(gx-3.4),1.7,s*gx,1.7);circle(wl,s*(gx-2.3),0,.1)}
         for(let i=0;i<3000;i++)rect('#2a6a2a55',rng()*w-h,rng()*5-2.5,.03,.08)
       }else if(look==='salle'){
         for(let x=-h;x<h;x+=.5)for(let y=-2.5;y<2.5;y+=1.25)rect(rng()<.5?'#d8a060':'#e0aa6a',x,y+(Math.floor(x*2)%2)*.6,.48,1.24)
@@ -242,11 +245,11 @@
         for(let x=-h;x<h;x+=.8)rect(Math.floor((x+h)/.8)%2?'#f2b630':'#2a2420',x,2.1,.8,.3)
       }else if(look==='plage'){
         rect('#e8cc8a',-h,-2.5,w,5);for(let i=0;i<2500;i++)rect(rng()<.5?'#d8b876':'#f4dca0',rng()*w-h,rng()*5-2.5,.05,.05)
-        line('#2f6fd8',.12,-9,-2.1,9,-2.1,9,2.1,-9,2.1,-9,-2.1);line('#2f6fd8',.12,0,-2.1,0,2.1)
+        const q=map.match?.half||9;line('#2f6fd8',.14,-q,-2.1,q,-2.1,q,2.1,-q,2.1,-q,-2.1);line('#2f6fd8',.12,0,-2.1,0,2.1)
       }else if(look==='tennis'){
-        rect('#3a7a4a',-h,-2.5,w,5);rect('#2a5a9a',-11,-2.2,22,4.4)
-        const wl='#f4f4ee';line(wl,.08,-11,-2.2,11,-2.2,11,2.2,-11,2.2,-11,-2.2);line(wl,.08,-11,-1.6,11,-1.6);line(wl,.08,-11,1.6,11,1.6)
-        line(wl,.08,-6,-1.6,-6,1.6);line(wl,.08,6,-1.6,6,1.6);line(wl,.08,-6,0,6,0)
+        const q=map.match?.half||11,v=q*6/11;rect('#3a7a4a',-h,-2.5,w,5);rect('#2a5a9a',-q,-2.2,2*q,4.4)
+        const wl='#f4f4ee';line(wl,.08,-q,-2.2,q,-2.2,q,2.2,-q,2.2,-q,-2.2);line(wl,.08,-q,-1.6,q,-1.6);line(wl,.08,-q,1.6,q,1.6)
+        line(wl,.08,-v,-1.6,-v,1.6);line(wl,.08,v,-1.6,v,1.6);line(wl,.08,-v,0,v,0)
       }else if(look==='skate'){
         rect('#9a9aa0',-h,-2.5,w,5);for(let x=-h;x<h;x+=2.5)line('#7a7a82',.04,x,-2.5,x,2.5)
         for(let i=0;i<30;i++){let x=rng()*w-h,y=rng()*5-2.5;const p=[x,y];for(let k=0;k<3;k++)p.push(x+=rng()*.8-.4,y+=rng()*.6-.3);line('#6a6a72',.03,...p)}
@@ -281,12 +284,14 @@
   }
 
   window.makeArena = function(id,map){
+    // Description neuve : le moteur ajoute ses propres plateformes (toits de but, bouées) à celle du duel en cours.
+    map=makeMap(id,map.size,!!map.match)
     const look=map.look,L=looks[look],root=new T.Group(),M=mesher(),edge=map.edge,env=arenaParts({...map,shelves:[...map.shelves]})
     root.name=map.name
     const pano=new T.Mesh(new T.PlaneGeometry(64,40),new T.MeshBasicMaterial({map:panorama(look),toneMapped:false}))
     pano.position.set(0,4-16*Math.tan(PI/20),-16);root.add(pano)
     function mural(tex,w,d,z){const p=new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshBasicMaterial({map:tex,toneMapped:false}));p.rotation.x=-PI/2;p.position.set(0,0,z);root.add(p);return p}
-    const tex=floorPaint(look,2*edge);tex.anisotropy=4
+    const tex=floorPaint(look,2*edge,map);tex.anisotropy=4
     const parts={},crowdRows=[]
     let ring=null,walls=null,goals=null,hoops=null,debris=null,spots=null
     if(look==='finale'){
@@ -320,18 +325,21 @@
         M.block(front,0,0,1.45,2*edge,1.2,5,top,front)
         // Immeuble sous le toit principal, fenêtres éclairées au hasard.
         if(look==='parkour')building(0,2*edge,-1.2)
-        else M.block('#0a0a10',0,-1.2,1.3,2*edge+.2,14,4.6)
-        if(['stade','salle','tennis','glace'].includes(look)){
+        // Le reste du bloc est plein lui aussi : une teinte sombre du terrain, pas un vide noir.
+        else{const deep='#'+new T.Color(front).multiplyScalar(.3).getHexString();M.block(deep,0,-1.2,1.44,2*edge,60,4.98,deep,deep)}
+        if(['stade','salle','tennis','glace'].includes(look)||map.match?.half){
           // Panneaux publicitaires fictifs derrière le terrain.
           const ads=['TURBO','POLY COLA','ARCADE 2000','NEON FIZZ','KO RADIO','PIXEL BANK']
           const can=document.createElement('canvas');can.width=512;can.height=32;const c=can.getContext('2d')
           ads.forEach((a,i)=>{c.fillStyle=['#d8402f','#2f6fd8','#f2c230','#7a3fc0','#e8edf5','#ff8a2a'][i];c.fillRect(i*86,0,86,32);c.fillStyle=i===4?'#14141c':'#f8f8f0';c.font='bold 15px monospace';c.textAlign='center';c.fillText(a,i*86+43,21)})
           const t=new T.CanvasTexture(can);t.colorSpace=T.SRGBColorSpace;t.wrapS=T.RepeatWrapping;t.repeat.x=2*edge/24
           const board=new T.Mesh(new T.PlaneGeometry(2*edge+6,.7),new T.MeshBasicMaterial({map:t,color:'#9a9a9a',toneMapped:false}));board.position.set(0,.35,-3.8);root.add(board);parts.ads=t
-          crowdRows.push({x0:-edge-10,x1:edge+10,y:.9,z:-7.5,levels:8,count:300})
+          crowdRows.push({x0:-edge-10,x1:edge+10,y:.9,z:-7.5,levels:8,count:look==='plage'?420:300})
+          // La plage n'a pas de tribunes en fond : gradins de bois pour le match.
+          if(look==='plage')for(let l=0;l<8;l++)M.block(l%2?'#8a5f3a':'#7a5230',0,.72+.5*l,-7.2-.55*l,2*edge+22,l?.5:3,.6,'#a87848')
         }
         if(look==='octogone')crowdRows.push({x0:-edge-12,x1:edge+12,y:-.6,z:-6,levels:7,count:280})
-        if(look==='plage')crowdRows.push({x0:-edge-8,x1:edge+8,y:-.4,z:-6.5,levels:2,count:60})
+        if(look==='plage'&&!map.match)crowdRows.push({x0:-edge-8,x1:edge+8,y:-.4,z:-6.5,levels:2,count:60})
         if(look==='piscine')crowdRows.push({x0:-24,x1:24,y:1.2,z:-8,levels:5,count:160})
         if(look==='trampo')crowdRows.push({x0:-edge-8,x1:edge+8,y:.4,z:-6,levels:3,count:110})
       }
@@ -349,6 +357,12 @@
       else if(spring){M.block('#1f4fb8',x,h,1.5,w,.22,3.4,'#1a1a22');for(const k of [l+.3,r-.3])M.block('#2a2a34',k,h-.22,1.2,.14,h-.22,.14);for(const k of [l+.3,r-.3])M.block('#2a2a34',k,h-.22,-1.6,.14,h-.22,.14)}
       else{M.block(look==='tatami'?'#6a4426':'#7a7a84',x,h,1.2,w,.34,2.6,look==='tatami'?'#8a5a32':'#9a9aa4');for(const k of [l+.4,r-.4])M.block(look==='tatami'?'#4a2e18':'#5a5a62',k,h-.34,.2,.3,h-.34,.3)}
     }
+    // Planches cassables : bois et bande de danger, plus sombres à chaque choc, absentes une fois brisées.
+    const planks=env.planks.map(k=>{
+      const [l,r,h]=k.s,x=(l+r)/2,m=mesher();m.block('#a8743e',x,h,1.2,r-l,.3,2.6,'#c8935a')
+      for(let i=0;i<Math.round((r-l)/.6);i++)m.block(i%2?'#f2b630':'#2a2420',l+.3+i*.6,h-.04,1.21,.58,.12,.02)
+      const o=m.mesh('Planche cassable');root.add(o);return {k,o}
+    })
     // Filet central (volley, tennis) : poteaux, mailles et bande blanche.
     if(map.net){
       const H=map.net.height,net=lines(60,'#f4f4ee',.55);root.add(net.m)
@@ -356,6 +370,23 @@
       for(let y=.15;y<=H;y+=.25)net.seg(0,y,-2.1,0,y,2.1)
       for(let z=-2.1;z<=2.1;z+=.3)net.seg(0,.05,z,0,H,z)
       net.done();M.block('#f8f8f4',0,H+.06,2.1,.1,.14,4.2)
+    }
+    // Match : filet plus épais (il se voit par la tranche), poteaux rembourrés, chaise d'arbitre, et de hauts filets de fond là où les joueurs s'arrêtent.
+    let court=null
+    if(map.match?.half){
+      const H=map.match.net,net=lines(180,'#f4f4ee',.8),end=lines(150,'#dfe8f0',.3),pad=look==='tennis'?'#2a4a3a':'#2f6fd8';root.add(net.m,end.m)
+      for(const z of [2.1,-2.1]){M.block(pad,0,H+.12,z+.12,.24,H+.12,.24,'#f8f8f4');M.block('#d8402f',0,.35,z+.13,.34,.35,.3)}
+      for(const s of [-1,1]){
+        for(const z of [1.4,-3.5])M.block('#8a8f9c',s*(edge+.1),13,z,.14,13,.14)
+        for(let y=1;y<=13;y+=1)end.seg(s*(edge+.1),y,1.4,s*(edge+.1),y,-3.5)
+        for(let z=1.4;z>=-3.5;z-=.7)end.seg(s*(edge+.1),0,z,s*(edge+.1),13,z)
+        // Bancs des équipes, derrière les lignes.
+        M.block(s<0?'#fa5530':'#51cbd7',s*(map.match.half*.62),.55,-3,3.4,.16,.5);for(const k of [-1.4,1.4])M.block('#3a3a48',s*map.match.half*.62+k,.4,-3.1,.14,.4,.3)
+      }
+      end.done()
+      M.block('#e8e4d8',-.05,H+1.5,-3,1,.16,.8);M.block('#e8e4d8',-.05,H+2.5,-3.6,1,1,.14);for(const k of [-.45,.35])M.block('#b8b4a8',k,H+1.4,-3.05,.12,H+1.4,.12);for(let y=.5;y<H+1;y+=.6)M.block('#b8b4a8',-.05,y,-3.04,.8,.08,.06)
+      M.block('#2a2a3a',-.05,H+2.3,-3.1,.55,.8,.4);M.block('#e0b088',-.05,H+2.75,-3.1,.36,.4,.34)
+      court={H,net}
     }
     // Rampes en quart de lune : surface courbe, flanc, mur arrière et barre de coping.
     if(map.ramps)for(const s of [-1,1]){
@@ -404,10 +435,12 @@
       const pc=look==='glace'?'#d82f3a':'#f8f8f4'
       goals=env.goals.map(z=>{
         const s=z.s,x0=s*z.mouth,x1=s*(z.mouth+z.depth),H=z.height
-        for(const zz of [1.2,-1.2]){M.block(pc,x0,H+.07,zz+.07,.14,H+.07,.14);M.block('#d8d8d4',x1,H,zz+.05,.1,H,.1)}
-        M.block(pc,x0,H+.07,1.27,.14,.14,2.54);M.block('#d8d8d4',(x0+x1)/2,H,1.25,Math.abs(x1-x0),.08,.1);M.block('#d8d8d4',(x0+x1)/2,H,-1.15,Math.abs(x1-x0),.08,.1)
-        const net=lines(120,'#f4f4ee',.75),side=lines(40,'#f4f4ee',.28);root.add(net.m,side.m)
-        return {z,net,side,x0,x1,H}
+        // Ouverture : le grand but occupe presque toute la profondeur du terrain (de z=1,35 à z=-3,45).
+        const w=map.goals.wide,front=w?1.35:1.2,back=w?1.35-2*w:-1.2,b=w?.24:.14
+        for(const zz of [front,back]){M.block(pc,x0,H+b/2,zz+b/2,b,H+b/2,b);M.block('#d8d8d4',x1,H,zz+.05,.1,H,.1)}
+        M.block(pc,x0,H+b/2,front+b/2,b,b,front-back+b);for(const zz of [front,back])M.block('#d8d8d4',(x0+x1)/2,H,zz+.05,Math.abs(x1-x0),.08,.1)
+        const net=lines(420,'#f4f4ee',.75),side=lines(120,'#f4f4ee',.28);root.add(net.m,side.m)
+        return {z,net,side,x0,x1,H,front,back}
       })
     }
     // Paniers : poteau, bras, panneau transparent, cercle et filet qui tremble.
@@ -415,14 +448,15 @@
       hoops=env.hoops.map(h=>{
         // h.x porte déjà le côté (±) : le panneau est au-delà du cercle, vers le bord.
         const s=h.s,bx=s*(Math.abs(h.x)+h.r+.2)+s*.06
-        M.block('#2a2a34',s*(edge-.3),h.y+2.6,-1.6,.3,h.y+2.6,.3);M.block('#2a2a34',(s*(edge-.3)+bx)/2,h.y+2.4,-1.45,Math.abs(s*(edge-.3)-bx),.2,.2)
+        const {up,low}=map.hoops,tall=up+low
+        M.block('#2a2a34',s*(edge-.5),h.y+up+.4,-2.4,.4,h.y+up+.4,.4);M.block('#2a2a34',(s*(edge-.5)+bx)/2,h.y+up-.4,-2.2,Math.abs(s*(edge-.5)-bx),.3,.3)
         // Vu par la tranche, le panneau devient la barre « │ » du schéma : un liseré blanc et orange bien lisible.
-        M.block('#f4f0e4',bx,h.y+2.1,1,.26,2.6,2,'#f4f0e4','#d8d4c8');M.block('#e0682a',bx,h.y+2.1,1.01,.08,2.6,.02)
-        const glass=new T.Mesh(new T.PlaneGeometry(2,2.6),new T.MeshBasicMaterial({color:'#cfe8ff',transparent:true,opacity:.22,side:T.DoubleSide,depthWrite:false,toneMapped:false}))
-        glass.rotation.y=PI/2;glass.position.set(bx,h.y+.8,0);root.add(glass)
-        const rim=new T.Mesh(new T.TorusGeometry(h.r,.07,4,12),new T.MeshBasicMaterial({color:'#ff6a1a',toneMapped:false}));rim.rotation.x=PI/2;rim.position.set(h.x,h.y,0);root.add(rim)
+        M.block('#f4f0e4',bx,h.y+up,1.4,.3,tall,3.6,'#f4f0e4','#d8d4c8');M.block('#e0682a',bx,h.y+up,1.41,.1,tall,.02)
+        const glass=new T.Mesh(new T.PlaneGeometry(3.6,tall),new T.MeshBasicMaterial({color:'#cfe8ff',transparent:true,opacity:.22,side:T.DoubleSide,depthWrite:false,toneMapped:false}))
+        glass.rotation.y=PI/2;glass.position.set(bx,h.y+(up-low)/2,-.4);root.add(glass)
+        const rim=new T.Mesh(new T.TorusGeometry(h.r,.12,5,18),new T.MeshBasicMaterial({color:'#ff6a1a',toneMapped:false}));rim.rotation.x=PI/2;rim.position.set(h.x,h.y,0);root.add(rim)
         M.block('#ff6a1a',s*(Math.abs(h.x)+h.r+.12),h.y+.05,.08,.3,.1,.16)
-        const net=lines(48,'#f4f4ee',.8);root.add(net.m)
+        const net=lines(100,'#f4f4ee',.8);root.add(net.m)
         return {h,net,rim}
       })
     }
@@ -469,11 +503,12 @@
     const people=L.crowd&&crowdRows.length?crowd(root,L.crowd,crowdRows,new T.Color(L.sky[1])):null
     const board=L.crowd&&look!=='roda'?screen(root,0,look==='ring'?14:12.5,-12,9,{stade:'#f2c230',salle:'#ff8a2a',ring:'#d82f3a',glace:'#2f5fd8',octogone:'#d82f3a',plage:'#2fb8d8'}[look]||'#f2c230'):null
     let flash=0,flashLabel=''
-    const cheers={goal:1,dunk:1,ringout:.9,wallbreak:.8,ko:.8,finish:.6,splat:.4,ropebreak:.7,spike:1,rally:.4,roda:.6,ramp:.3,splash:.25,spring:.12}
+    const cheers={point:1,goal:1,dunk:1,ringout:.9,wallbreak:.8,ko:.8,finish:.6,splat:.4,ropebreak:.7,spike:1,rally:.4,roda:.6,ramp:.3,splash:.25,spring:.12}
     function update(t,g){
       const E=g?.env&&g.map.look===look?g.env:env
       if(g)for(const e of g.events){
-        if(cheers[e.type]){people?.cheer(cheers[e.type]);roda?.cheer(cheers[e.type]);if(['goal','dunk','ringout','spike'].includes(e.type)){flash=96;flashLabel={goal:'BUT !',dunk:'DUNK !',ringout:'DEHORS',spike:'SMASH'}[e.type]}}
+        if(e.type==='call'&&e.call!=='service'){flash=96;flashLabel=callText[e.call].replace(/ !$/,'').replace('MATCH POINT','MATCH PT')}
+        if(cheers[e.type]){people?.cheer(cheers[e.type]);roda?.cheer(cheers[e.type]);if(['goal','dunk','ringout','spike'].includes(e.type)){flash=96;flashLabel={goal:'GOAL !',dunk:'DUNK !',ringout:'DEHORS',spike:'SMASH'}[e.type]}}
         if(e.type==='wallbreak'&&debris)for(let i=0;i<20;i++)debris.bits.push({x:e.x+Math.random()*.6-.3,y:e.y+Math.random()*3-1.5,z:Math.random()*2-.5,vx:Math.sign(e.x)*(.05+Math.random()*.2),vy:Math.random()*.25,vz:Math.random()*.1-.02,r:Math.random()*6,life:110})
       }
       if(flash>0)flash--
@@ -483,22 +518,36 @@
       if(board){const f=flash>0?Object.assign(new Number(flash),{label:flashLabel}):0;board.update(g,f)}
       if(parts.shards)parts.shards.forEach((o,i)=>{o.rotation.y=t*.4+i;o.position.y+=Math.sin(t*.7+i)*.004})
       if(parts.ads)parts.ads.offset.x=(t*.03)%1
-      if(goals)goals.forEach(({z,net,side,x0,x1,H},i)=>{
+      if(court){
+        // Filet central : la toile ondule quand le ballon la touche.
+        const {H,net}=court,k=g?.match?.shake||0,wave=(y,z)=>Math.sin(t*22+y*2+z)*.3*k*Math.sin(Math.min(1,y/H)*PI*.8),n=Math.round(H/.28)
+        for(const x of [-.07,.07]){
+          for(let i=1;i<=n;i++)net.seg(x+wave(H*i/n,2),H*i/n,2,x+wave(H*i/n,-2),H*i/n,-2)
+          for(let z=-2;z<=2;z+=.5)for(let i=0;i<4;i++)net.seg(x+wave(H*i/4,z),H*i/4,z,x+wave(H*(i+1)/4,z),H*(i+1)/4,z)
+        }
+        net.done()
+      }
+      if(goals)goals.forEach(({z,net,side,x0,x1,H,front,back},i)=>{
         // Filet : poche creusée là où le corps est entré, qui se résorbe.
         const live=E.goals[i]||z,b=live.bulge||0,at=live.at||1,s=z.s
-        const push=(y,zz)=>s*b*1.1*Math.max(0,1-Math.abs(y-at)/2)*Math.max(0,1-Math.abs(zz)/1.4)
-        for(let k=0;k<=8;k++){const y=H*k/8;net.seg(x1+push(y,-1.2),y,-1.2,x1+push(y,0),y,0);net.seg(x1+push(y,0),y,0,x1+push(y,1.2),y,1.2)}
-        for(let k=0;k<=8;k++){const zz=-1.2+2.4*k/8;for(let j=0;j<6;j++){const y=H*j/6,y2=H*(j+1)/6;net.seg(x1+push(y,zz),y,zz,x1+push(y2,zz),y2,zz)}}
-        for(let k=0;k<=6;k++){const x=x0+(x1-x0)*k/6;net.seg(x,H,-1.2,x,H,1.2)}
-        for(let k=0;k<=4;k++){const y=H*k/4;side.seg(x0,y,1.2,x1+push(y,1.2),y,1.2);side.seg(x0,y,-1.2,x1+push(y,-1.2),y,-1.2)}
+        const R=Math.max(2,H*.42),zm=map.goals.wide?0:(front+back)/2,span=(front-back)/2+.2
+        const push=(y,zz)=>s*b*1.1*Math.max(0,1-Math.abs(y-at)/R)**1.3*Math.max(0,1-Math.abs(zz-zm)/(span+Math.abs(zm-(front+back)/2)))
+        // Mailles régulières : leur nombre suit la taille de la cage.
+        const rows=Math.max(8,Math.round(H/.6)),cols=Math.max(8,Math.round((front-back)/.55)),zs=k=>back+(front-back)*k/cols
+        for(let k=0;k<=rows;k++){const y=H*k/rows;for(let j=0;j<cols;j++)net.seg(x1+push(y,zs(j)),y,zs(j),x1+push(y,zs(j+1)),y,zs(j+1))}
+        for(let k=0;k<=cols;k++)for(let j=0;j<rows;j++){const y=H*j/rows,y2=H*(j+1)/rows;net.seg(x1+push(y,zs(k)),y,zs(k),x1+push(y2,zs(k)),y2,zs(k))}
+        const deep=Math.max(6,Math.round(Math.abs(x1-x0)/.6)),tall=Math.max(4,Math.round(H/.8))
+        for(let k=0;k<=deep;k++){const x=x0+(x1-x0)*k/deep;net.seg(x,H,back,x,H,front);side.seg(x,0,back,x,H,back)}
+        for(let k=0;k<=tall;k++){const y=H*k/tall;for(const zz of [front,back])side.seg(x0,y,zz,x1+push(y,zz),y,zz)}
         net.done();side.done()
       })
       if(hoops)hoops.forEach(({h,net,rim},i)=>{
         const live=E.hoops[i]||h,k=live.shake||0,sw=Math.sin(t*30)*.25*k
-        rim.position.y=h.y-k*.08
-        for(let j=0;j<12;j++){const a=j/12*2*PI,b=(j+1)/12*2*PI,top=[h.x+Math.cos(a)*h.r,rim.position.y,Math.sin(a)*h.r],bot=[h.x+Math.cos(a)*h.r*.55+sw,h.y-1.1-k*.3,Math.sin(a)*h.r*.55]
-          net.seg(...top,...bot);net.seg(...bot,h.x+Math.cos(b)*h.r*.55+sw,h.y-1.1-k*.3,Math.sin(b)*h.r*.55)
-          if(j%2===0)net.seg(h.x+Math.cos(a)*h.r*.78+sw*.5,h.y-.55,Math.sin(a)*h.r*.78,h.x+Math.cos(b)*h.r*.78+sw*.5,h.y-.55,Math.sin(b)*h.r*.78)}
+        // Le cercle plie vers le bas et vers le terrain, puis revient en vibrant.
+        rim.position.y=h.y-k*.32;rim.rotation.y=-h.s*k*.16*Math.cos(t*26)
+        // Mailles en losange sur trois anneaux ; le filet s'allonge et se gonfle au passage du corps.
+        const at=(j,ring)=>{const a=(j+(ring%2)/2)/16*2*PI,u=ring/3,w=h.r*(1-.42*u+k*.18*Math.sin(u*PI));return [h.x+Math.cos(a)*w+sw*u,rim.position.y-u*(map.hoops.net+k*.7),Math.sin(a)*w]}
+        for(let ring=0;ring<3;ring++)for(let j=0;j<16;j++){net.seg(...at(j,ring),...at(j,ring+1));net.seg(...at(j+(ring%2?1:0),ring),...at(j-(ring%2?0:1),ring+1))}
         net.done()
       })
       if(walls)walls.forEach((v,i)=>{
@@ -507,6 +556,7 @@
         // Vibration du mur critique.
         v.body.position.x=lv===3?Math.sin(t*50)*.02:0
       })
+      planks.forEach(({k,o},i)=>{const live=E.planks?.[i]||k;o.visible=!live.s[5];o.material.color.setScalar(1-.17*live.level)})
       if(debris){
         const d=debris;d.bits=d.bits.filter(b=>b.life-->0);d.mesh.count=Math.min(60,d.bits.length)
         d.bits.slice(0,60).forEach((b,i)=>{b.vy-=.012;b.x+=b.vx;b.y=Math.max(-.2,b.y+b.vy);b.z+=b.vz;b.r+=.2;d.e.set(b.r,b.r*.7,0);d.q.setFromEuler(d.e);d.v.set(b.x,b.y,b.z);d.m.compose(d.v,d.q,d.one);d.mesh.setMatrixAt(i,d.m)})

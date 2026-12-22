@@ -168,8 +168,17 @@ const {audioOn,sound,music,duck}=(()=>{
    // Une sortie du cadre s'annonce ; un but, un panier ou un smash ont déjà leur bandeau et leur son.
    case 'finConfirm':return key==='ko'?[['ko_annonce',ko.S.volume,1,.3],['foule',.9*ko.S.volume,1,.1]]:[['foule',.6*ko.S.volume,1,.1]];
    // Arènes : objectifs, surfaces et public.
-   case 'goal':return [['but',1],['foule',.95],['final',.45,.92]];
-   case 'dunk':return [['panier',1],['foule',.95],['final',.45,.92]];
+   case 'goal':return [['but',1],['foule',.95],['final',.45,.92],['voix_goal',1,1,.12]];
+   case 'dunk':return [['panier',1],['foule',.95],['final',.45,.92],...(key==='PANIER !'?[]:[['voix_dunk',1,1,.12]])];
+   // Matchs de ballon. feel est l'événement complet : passe, frappe, smash ou retour parfait ; plus c'est fort, plus c'est grave.
+   case 'touch':{
+    const kind=game?.match?.kind,k=feel?.force||0,pitch=1.18-.3*k;
+    if(feel?.set)return [['manchette',.9],['frappe_ballon',.25,1.3]];
+    return [kind==='tennis'?['balle',.7+.3*k,pitch]:kind==='basket'?['rebond',.9,.8]:['frappe_ballon',.6+.4*k,pitch],...(k>.5?[['volee',.7*k,pitch]]:[]),...(feel?.smash?[['smash',.8],['lourd',.5,.8]]:[]),...(feel?.block?[['garde',.6]]:[]),...(feel?.perfect?[['charge_pleine',.45,1.25]]:[])];
+   }
+   case 'ballbounce':return [[game?.match?.kind==='tennis'?'balle':game?.match?.kind==='volley'?'reception':'rebond',.25+.4*n,game?.match?.kind==='tennis'?.7:1]];
+   case 'point':return [['foule',.8],['sifflet',.5],['final',.35,.95]];
+   case 'call':return feel?.call==='service'?[['sifflet',.45,1.1],['voix_service',.8,1,.1]]:[['voix_'+(feel?.call||'point'),1,1,['point','game'].includes(feel?.call)?.18:0],...(feel?.call==='game'?[['foule',1]]:[])];
    case 'ringout':return [['ko',.85],['foule',.8]];
    case 'post':case 'rim':return [['poteau',Math.min(1,.35+n*.7),type==='rim'?1.25:1]];
    case 'board':return [['poteau',.6,.75],['lourd',.35,1.2]];

@@ -8,14 +8,18 @@ function areneEditor(){
  areneDebug=true;
  // Clé (chemin), libellé, minimum, maximum, pas. Un groupe n'apparaît que si l'arène possède l'objet.
  const fields=[
-  [null,'Terrain et espace',[['edge','Demi-largeur du sol',6,16,.1],['out','Espace extérieur (côtés)',3,10,.1],['air','Hauteur de la limite haute',8,20,.1],
+  [null,'Terrain et espace',[['edge','Demi-largeur du sol',6,20,.1],['out','Espace extérieur (côtés)',3,10,.1],['air','Hauteur de la limite haute',8,20,.1],
    ['under','Profondeur de la limite basse',4,10,.1],['launch','Éjection à haut pourcentage ×',1,1.5,.01],['viewMax','Recul maximal de la caméra',30,70,1]]],
-  ['goals','Cages',[['goals.mouth','Ligne de but (x)',6,15,.1],['goals.depth','Profondeur',1.5,4,.1],['goals.height','Hauteur de la barre',2.6,5,.1],['goals.e','Rebond des poteaux',0,1,.05]]],
-  ['hoops','Paniers',[['hoops.x','Position du cercle (x)',6,12,.1],['hoops.y','Hauteur du cercle',3.5,9,.1],['hoops.r','Rayon du cercle',.8,1.6,.05],['hoops.e','Rebond du cercle',0,1,.05]]],
+  ['goals','Cages',[['goals.mouth','Ligne de but (x)',6,16,.1],['goals.depth','Profondeur',1.5,6,.1],['goals.height','Hauteur de la barre',2.2,9,.1],['goals.e','Rebond des poteaux',0,1,.05]]],
+  ['hoops','Paniers',[['hoops.x','Position du cercle (x)',6,12,.1],['hoops.y','Hauteur du cercle',3.5,9,.1],['hoops.r','Rayon du cercle',.8,3,.05],['hoops.low','Panneau sous le cercle',.3,2,.1],['hoops.up','Panneau au-dessus',1,5,.1],['hoops.net','Longueur du filet',.8,3,.1],['hoops.e','Rebond du cercle',0,1,.05]]],
   ['walls','Murs cassables',[['walls.height','Hauteur',4,16,.5],['walls.hp','Résistance',20,400,5],['walls.e','Rebond',.1,1,.05]]],
   ['ropes','Cordes',[['ropes.x','Position (x)',7,12,.1],['ropes.k','Raideur',.03,.25,.005],['ropes.damping','Amortissement',0,.2,.005],['ropes.stretch','Étirement maximal',.8,2.8,.05],
    ['ropes.over','Vitesse de passage par-dessus',.4,1.6,.02],['ropes.rebound','Renvoi ×',1,1.6,.02]]],
   ['net','Filet',[['net.height','Hauteur du filet',.6,4,.05]]],
+  // Matchs de ballon : le terrain, puis le ballon (profil de sport.js). La hauteur du filet et la barrière des camps sont indépendantes.
+  ['match.half','Terrain de match',[['match.half','Longueur d’un camp',7,18,.1],['match.edge','Fond du terrain (x)',9,24,.1],['match.net','Hauteur du filet du match',.6,5,.05]]],
+  ['match','Ballon de match',[['ball.radius','Rayon',.2,1.1,.01],['ball.gravity','Gravité',.002,.025,.0005],['ball.maxSpeed','Vitesse maximale',.3,1.4,.01],['ball.e','Rebond',.1,.95,.01],['ball.power','Puissance des frappes ×',.2,1.6,.01],
+   ['ball.magnus','Courbure de l’effet',0,.08,.001],['ball.drag','Freinage de l’air',0,.02,.001],['ball.touches','Touches autorisées',1,6,1],['ball.bounces','Rebonds permis',0,3,1],['ball.pace','Accélération par échange',0,.1,.005],['ball.paceMax','Accélération maximale ×',1,2.5,.05]]],
   ['ramps','Rampes',[['ramps.width','Largeur',2,6,.1],['ramps.height','Hauteur',1.5,6,.1]]],
   ['grip','Glace',[['grip','Adhérence du sol',.05,1,.01]]],
   ['boards','Bandes',[['boards','Hauteur des bandes',.5,4,.1]]],
@@ -30,25 +34,26 @@ function areneEditor(){
  const get=(o,k)=>k.split('.').reduce((v,p)=>v?.[p],o);
  function set(k,v){
   const cur=structuredClone(arenaCustom[stage]||{}),[a,b]=k.split('.');
-  if(b)cur[a]={...stageDefs[stage][a],...cur[a],[b]:v};else cur[a]=v;
+  if(b)cur[a]={...stageDefs[stage][a],...cur[a],[b]:+v.toFixed(4)};else cur[a]=v;
   arenaCustom[stage]=cur;store();
  }
  function store(){try{localStorage.setItem('hors-cadre-arenes',JSON.stringify(arenaCustom))}catch{}}
  // Relance un entraînement sur l'arène, en taille PERSO, sans enregistrer ce choix dans les réglages.
- function play(){arena=stage;mode=2;cfg.size=4;startGame()}
+ function play(){arena=stage;mode=2;cfg.size=4;cfg.sport=cfg.ballon=1;startGame()}
  function render(){
   const d={...stageDefs[stage],...arenaCustom[stage]},m=makeMap(stage,4);
   panel.innerHTML='<b style="font-size:15px">Éditeur d’arène</b><br><select data-k="stage" style="width:100%;margin:6px 0">'+stageDefs.map((s,i)=>`<option value="${i}" ${i===stage?'selected':''}>${s.name}</option>`).join('')+'</select>'
    +`<div style="opacity:.75;margin-bottom:6px">Limites : ${m.blast.left.toFixed(1)} → ${m.blast.right.toFixed(1)} · haut ${m.blast.top.toFixed(1)} · bas ${m.blast.bottom.toFixed(1)}</div>`;
   for(const [need,title,rows] of fields){
-   if(need&&!d[need])continue;
+   if(need&&!get(d,need))continue;
    const h=document.createElement('div');h.innerHTML=`<div style="margin:10px 0 4px;color:#ffb56a;font-weight:600">${title}</div>`;panel.append(h);
    for(const [k,label,lo,hi,step] of rows){
+    if(k.startsWith('ball.')&&sportBase[d.match.kind][k.slice(5)]===undefined)continue;  // au football et au basket : ni touches ni rebonds comptés
     // Valeur par défaut du moteur quand l'arène ne la précise pas (duel.js, arenaParts).
-    const v=get(d,k)??{launch:m.launch,viewMax:m.view.max,'goals.e':.75,'hoops.e':.5,'walls.e':.6}[k]??lo,row=document.createElement('label');
+    const v=get(d,k)??(k.startsWith('ball.')?sportBase[d.match.kind][k.slice(5)]:undefined)??{launch:m.launch,viewMax:m.view.max,'goals.e':.75,'hoops.e':.5,'walls.e':.6}[k]??lo,row=document.createElement('label');
     row.style.cssText='display:block;margin:3px 0';
-    row.innerHTML=`${label} <span style="float:right">${(+v).toFixed(step<.1?2:1)}</span><input type="range" min="${lo}" max="${hi}" step="${step}" value="${v}" style="width:100%">`;
-    row.querySelector('input').oninput=e=>{const n=clamp(+e.target.value,lo,hi);set(k,n);row.querySelector('span').textContent=n.toFixed(step<.1?2:1)};
+    row.innerHTML=`${label} <span style="float:right">${(+v).toFixed(step<.01?4:step<.1?2:1)}</span><input type="range" min="${lo}" max="${hi}" step="${step}" value="${v}" style="width:100%">`;
+    row.querySelector('input').oninput=e=>{const n=clamp(+e.target.value,lo,hi);set(k,n);row.querySelector('span').textContent=n.toFixed(step<.01?4:step<.1?2:1)};
     row.querySelector('input').onchange=()=>{play();render()};
     panel.append(row);
    }

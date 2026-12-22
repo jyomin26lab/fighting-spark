@@ -21,7 +21,7 @@ for(const {id} of roster)for(const side of [-1,1]){
  const g=new Duel([id,1],0,0),p=g.ps[0];
  Object.assign(p,{x:10*side,y:-2,ground:false,jumps:0,face:-side});
  g.tick([u(-side*.65,1,'special')]);assert(p.upUsed);
- for(let i=0;i<76;i++)g.tick([u(i<39?-side:0)]);
+ for(let i=0;i<84;i++)g.tick([u(i<39?-side:0)]);
  assert(!p.upUsed&&p.ground&&p.lives===3)
 }
 console.log('Retours OK')

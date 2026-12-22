@@ -76,16 +76,16 @@ const L=makeMap(0,2).blast;assert(L.top/11.5>=2&&(L.right-9)/6>=1.75&&L.bottom/-
  const S=stage('Football Stadium');
  const g=new Duel([3,1],S,0,1,{win:1,target:2}),b=g.ps[1];b.x=9;b.y=.5;fling(g,b,.6,.05,0);run(g,20,()=>g.points[0]);
  assert.deepEqual(g.points,[1,0],'but');assert(g.events.some(e=>e.type==='goal')||b.kod==='goal');
- run(g,40);assert.deepEqual(g.points,[1,0],'compté une seule fois');assert(g.ps[1]!==b,'réapparition');
- const inside=new Duel([3,1],S,0,1,{win:1}),n=inside.ps[1];n.x=12.5;n.lastX=12.5;fling(inside,n,.3,.05,0);run(inside,20);assert.deepEqual(inside.points,[0,0],'déjà dans la cage');
- const w=new Duel([3,1],S,0,1,{win:1}),c=w.ps[1];c.x=10;for(let i=0;i<60;i++)w.tick([idle(),{x:1,y:0}]);assert.deepEqual(w.points,[0,0],'entrée volontaire');
+ run(g,80);assert.deepEqual(g.points,[1,0],'compté une seule fois');assert(g.ps[1]!==b,'réapparition');
+ const inside=new Duel([3,1],S,0,1,{win:1}),n=inside.ps[1];n.x=14.5;n.lastX=14.5;fling(inside,n,.3,.05,0);run(inside,20);assert.deepEqual(inside.points,[0,0],'déjà dans la cage');
+ const w=new Duel([3,1],S,0,1,{win:1}),c=w.ps[1];c.x=12;for(let i=0;i<60;i++)w.tick([idle(),{x:1,y:0}]);assert.deepEqual(w.points,[0,0],'entrée volontaire');
  const ball=new Duel([1,3],S,0,1,{win:1}),t=ball.ps[0];t.x=8;t.face=1;
  for(let i=0;i<80;i++)ball.tick([i?idle():{x:0,y:0,special:true},idle()]);assert.deepEqual(ball.points,[0,0],'le ballon ne marque pas');
  // Au-dessus de la barre : rebond sur le toit du but, pas de but.
- const hi=new Duel([3,1],S,0,1,{win:1}),h=hi.ps[1];h.x=9;h.y=4.2;fling(hi,h,.5,0,0);run(hi,20);assert.deepEqual(hi.points,[0,0],'au-dessus de la barre');
+ const hi=new Duel([3,1],S,0,1,{win:1}),h=hi.ps[1];h.x=11;h.y=7.2;fling(hi,h,.5,0,0);run(hi,20);assert.deepEqual(hi.points,[0,0],'au-dessus de la barre');
  // Partie gagnée au score, mode vies : un but coûte une vie.
- b.x=0;const f=new Duel([3,1],S,0,1,{win:1,target:1}),q=f.ps[1];q.x=9;q.y=.5;fling(f,q,.6,.05,0);run(f,40);assert.equal(f.winner,0,'but en or');
- const k=new Duel([3,1],S,2-1),r=k.ps[1];r.x=9;r.y=.5;fling(k,r,.6,.05,0);run(k,40);assert.equal(k.ps[1].lives,2,'but = vie perdue');
+ b.x=0;const f=new Duel([3,1],S,0,1,{win:1,target:1}),q=f.ps[1];q.x=9;q.y=.5;fling(f,q,.6,.05,0);run(f,80);assert.equal(f.winner,0,'but en or');
+ const k=new Duel([3,1],S,2-1),r=k.ps[1];r.x=9;r.y=.5;fling(k,r,.6,.05,0);run(k,80);assert.equal(k.ps[1].lives,2,'but = vie perdue');
  console.log('Buts OK');
 }
 

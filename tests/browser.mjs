@@ -32,6 +32,7 @@ const url=new URL(process.argv[3]==='dist'?'../dist/FIGHTING-SPARK.html':'../ind
 // Isoler la page de test des périphériques physiques éventuellement utilisés en parallèle.
 await send('Page.addScriptToEvaluateOnNewDocument',{source:'navigator.getGamepads=()=>[]'})
 await send('Page.navigate',{url});await wait(850)
+for(let i=0;i<80&&!await run('typeof screenId!=="undefined"');i++)await wait(100)
 async function snap(key){
  await wait(180)
  const buf=Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64')

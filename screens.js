@@ -158,10 +158,17 @@ function timeLabel(seconds){
  return Math.floor(seconds/60)+' : '+String(seconds%60).padStart(2,'0');
 }
 function ruleSummary(){
- const m=stageDefs[cursor],points=cfg.win&&(m.goals||m.hoops||m.ropes);
+ const m=stageDefs[cursor],r=sportRules(cfg,cursor);
+ if(r.sport&&m.match.half)return sports[m.match.kind].name+'    /    '+(mode===2?'Session libre':r.target+(r.target===1?' point':' points')+(r.two?', deux d’écart':''));
+ const points=r.sport||cfg.win&&(m.goals||m.hoops||m.ropes);
  return arenaSizes[cfg.size].name+'    /    '+(points?cfg.target+(cfg.target===1?' point':' points'):cfg.stocks+(cfg.stocks===1?' vie':' vies'))+'    /    '+(cfg.minutes?cfg.minutes+' min':'Sans limite');
 }
 function arenaPitch(m){
+ if(sportOn(cfg,stageDefs.indexOf(m)))return {
+  volley:'Match : chacun son camp, trois touches, le ballon ne doit pas tomber chez vous. Saut + attaque vers l’avant : smash.',
+  tennis:'Match : un seul renvoi, un rebond permis. Bas : slice, haut : lob, saut + attaque : volée. Tapez au dernier moment : retour parfait.',
+  foot:'Un ballon entre en jeu : frappez-le dans la cage adverse, ou envoyez-y l’adversaire.',
+  basket:'Un ballon entre en jeu : faites-le passer dans le cercle par le haut, ou claquez-y l’adversaire.'}[m.match.kind];
  const pitch={
   plage:'Smashez par-dessus le filet : un coup plongeant qui le fait toucher le sable d’en face marque.',
   tennis:'Chaque renvoi allonge l’échange : les projections accélèrent, jusqu’à +48 %.',
@@ -191,7 +198,7 @@ function scoreboard(t){
  label(who(winner.i)+'    /    '+roster[id].name.toUpperCase(),157,391,43,paper,'left',260,'big');
  label(game.tech,782,390,25,paper,'right',345);
  const stats=game.stats[winner.i];
- label(stats.damage+' % infligés     •     '+stats.hits+' impacts     •     '+timeLabel(Math.floor(game.frame/60)),128,465,24,ink,'left',648);
+ label((game.match?.camps?game.points.join(' – ')+'     •     '+stats.hits+' frappes     •     '+game.match.perfects[winner.i]+' parfaites':stats.damage+' % infligés     •     '+stats.hits+' impacts')+'     •     '+timeLabel(Math.floor(game.frame/60)),128,465,24,ink,'left',648);
  ['Revanche','Revoir le final','Changer de combattant','Accueil'].forEach((s,i)=>menuItem(s,i,133,510+i*65,567,61));
  directions([navHelp[0],navHelp[1],['J','X','Ralenti']]);
  track(1112,827,410,52,ink);
@@ -203,7 +210,7 @@ function replayBar(){
  g.ps.forEach((p,i)=>{
   const x=i?1196:74;
   track(x+14,709,328,62,ink);label(roster[p.id].name.toUpperCase(),x+30,742,31,colors[i],'left',145,'big');
-  label(p.hp+' %',x+307,743,40,paper,'right',130,'big');
+  label(g.match?.camps?g.points[p.i]:p.hp+' %',x+307,743,40,paper,'right',130,'big');
  });
  if(g.feedback&&g.clock-g.feedback.at<42){
   track(601,709,416,62,ink);

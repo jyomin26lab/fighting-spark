@@ -32,7 +32,10 @@ function actor(p,t,x,y,scale=1,alt=false,rot=0){
 function getPortrait(id){
  if(portraits[id])return portraits[id];
  clearWorld();const p=player(id,0);p.anim='poster';
- actor(p,1,0,0,1,false,-.37);positionCamera(.31,id===1?1.69:1.83,1.80,0);
+ actor(p,1,0,0,1,false,-.37);
+ // Cadré sur la tête, où que la pose et la morphologie la placent.
+ world.updateMatrixWorld(true);const at=new THREE.Vector3().setFromMatrixPosition(models.get(id+'/0/false').root.getObjectByName('visage').matrixWorld);
+ positionCamera(at.x+.02,at.y-.04,1.95,0);
  renderer.render(world,cam);
  const c=document.createElement('canvas');c.width=c.height=256;
  c.getContext('2d').drawImage(surface,(surface.width-surface.height)/2,0,surface.height,surface.height,0,0,256,256);
@@ -59,9 +62,9 @@ function backdrop([top,bottom]){
  geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
  const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false}));m.position.z=-40;return m;
 }
-function stageFor(id,t,g){
+function stageFor(id,t,g,map=g?.map||maps[id]){
  // Une arène PERSO réglée dans l'éditeur se reconstruit quand ses réglages changent.
- const map=g?.map||maps[id],key=id+(map.size===4?JSON.stringify(arenaCustom[id]||{}):'');
+ const key=id+(map.match?'match':'')+(map.size===4?JSON.stringify(arenaCustom[id]||{}):'');
  if(!stages[key]){
   const s=stages[key]=id<2?makeStage(id):makeArena(id,map);
   s.back=backdrop(s.sky);s.root.add(s.back);s.panoY=s.pano.position.y;s.panoW=s.pano.geometry.parameters.width;
@@ -85,7 +88,7 @@ const shadows=[0,1].map(()=>{
 const ghostTint=[0x3f7dff,0x2fc6ff,0x39e0a0,0xd9772c,0xff5a2e,0x8a3df0,0xff3f9d,0xff6f62,0xe8a53a],pastFrames=[];
 function remember(g){
  if(pastFrames.at(-1)?.clock===g.clock)return;
- pastFrames.push({clock:g.clock,ps:g.ps.map(p=>({...p,act:p.act&&{...p.act},hold:p.hold&&{...p.hold}}))});
+ pastFrames.push({clock:g.clock,ps:g.ps.map(p=>({...p,act:p.act&&{...p.act},hold:p.hold&&{...p.hold}})),match:g.match&&{ball:{...g.match.ball}}});
  if(pastFrames.length>10)pastFrames.shift();
 }
 // Préparées au lancement du duel : les construire en plein combat figeait une image.
@@ -120,7 +123,7 @@ function inkWorld(hit){
  const skin=models.get([...models.keys()].find(k=>!k.startsWith('ghost'))).skin;
  skin.color.set(level?0:0xffffff);skin.emissive.set(level===2?0xffffff:0);
  for(const shark of sharks.values())shark.ink(level);
- for(const stage of stages)stage?.root.traverse(o=>{
+ for(const stage of Object.values(stages))stage.root.traverse(o=>{
   if(!o.isMesh)return;
   // Teinte d'origine rangée sur la matière, partagée entre plusieurs volumes.
   const {color,userData}=o.material;userData.tint??=color.getHex();color.set(level?0x0d0812:userData.tint);
@@ -152,14 +155,14 @@ function fightScene(g,t,advance){
  const V=g.map.view||{left:-17,right:17,top:13.5,bottom:-7,min:17.5,max:34};
  // Caméra prédictive : un corps projeté compte aussi là où il sera dans quelques pas, sans dépasser les limites du cadre.
  const ahead=g.ps.filter(p=>p.stun&&(p.flung||Math.hypot(p.vx,p.vy)>.3)).map(p=>({x:clamp(p.x+p.vx*feel.camLead,V.left,V.right),y:clamp(p.y+p.vy*feel.camLead,V.bottom,V.top)}));
- const points=g.ps.flatMap(p=>[p,p.ball,p.wave].filter(Boolean)).concat(ahead);
+ const points=g.ps.flatMap(p=>[p,p.ball,p.wave].filter(Boolean)).concat(ahead,g.match?matchView.frame(g):[]),near=g.match?.camps?Math.max(V.min,27):V.min;
  const min=Math.min(...points.map(p=>p.x)),max=Math.max(...points.map(p=>p.x));
  const high=Math.max(...points.map(p=>p.y)),low=Math.min(...points.map(p=>p.y));
  // Cadre resserré à courte portée, élargi avant que l'un des deux corps ne le quitte.
  const gap=Math.abs(a.x-b.x);
  const top=high+feel.camHead,bottom=Math.min(low-1.6,-.65);
  // La largeur maximale de l'arène garde chaque combattant lisible (au moins 60 pixels de haut en 900 p).
- const width=clamp(Math.max(V.min+Math.min(gap,9)*.54,max-min+5.25,(top-bottom)*2.12),V.min,V.max);
+ const width=clamp(Math.max(near+Math.min(gap,9)*.54,max-min+5.25,(top-bottom)*2.12),near,V.max);
  const w=screenId==='replay'&&tape.paused?1:1-Math.pow(width>span?feel.camOut:feel.camIn,advance);
  const pan=screenId==='replay'&&tape.paused?1:1-Math.pow(feel.camPan,advance);
  span+=(width-span)*w;
@@ -221,7 +224,7 @@ function fightScene(g,t,advance){
   if(floor&&retro.S.shadow){const m=shadows[p.i];m.visible=true;m.geometry=shadowShapes[retro.S.shadow-1];m.position.set(p.x,floor[2]+.018,0);m.scale.set(p.deep?1.9:.85,p.deep?.8:1.12,1);m.material.opacity=.41/(1+(p.y-floor[2])*.35)}
   drawBall(p,t);drawShark(p);
  }
- if(screenId!=='pause')remember(g);ghosts(g);
+ if(screenId!=='pause')remember(g);ghosts(g);matchView.draw(g);
  inkWorld(vfx.draw(g,fx,tilt,false,yaw));
  present(world,cam);
 }

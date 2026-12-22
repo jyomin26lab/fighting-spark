@@ -86,7 +86,7 @@ assert.notDeepEqual(voices('ko'),voices('win'));
 assert.notDeepEqual(voices('ult'),voices('ready'));
 // Chaque prise existe et sert ; chaque élément garde sa propre voix ; la direction change la hauteur.
 const used=new Set(),names=new Map([...api.soundBank].map(([name,buffer])=>[buffer,name]));
-assert.equal(names.size,117);
+assert.equal(names.size,130);
 // Zoom de KO : couches superposées sur la même horloge, bus dédié, souffle panoramique, annonce seulement pour une sortie du cadre.
 {const at=ctx.currentTime,begin=ctx.sources.length;api.sound('finImpact',5);const layers=ctx.sources.slice(begin);
  assert.equal(layers.length,5);assert(layers.every(v=>v.channel==='ko'&&v.begin>=at&&v.begin<=at+.05));
@@ -96,6 +96,10 @@ assert.equal(names.size,117);
 // Les chocs contre la cage, la roda et les cloisons de papier changent de son selon le terrain.
 for(const look of ['octogone','roda','tatami']){api.game.map={look};for(const key of ['wallhit','crack','wallbreak']){const begin=ctx.sources.length;voices(key);for(const a of ctx.sources.slice(begin))used.add(names.get(a.buffer))}}
 delete api.game.map;
+// Matchs de ballon : passe, frappe, smash, contre, retour parfait sur chaque terrain ; annonces parlées.
+for(const kind of ['volley','tennis','basket','foot']){api.game.match={kind};for(const [type,e] of [['touch',{set:1,force:.3}],['touch',{force:.9,smash:1}],['touch',{force:.6,block:1,perfect:1}],['ballbounce',null],['point',null],...['service','match','perfect','smash','block','out','point','game','fault'].map(call=>['call',{call}])]){
+ const b=ctx.sources.length;api.sound(type,0,1,'side',e);const l=ctx.sources.slice(b);assert(l.length,kind+' '+type);for(const v of l)used.add(names.get(v.buffer));ctx.advance(3)}}
+delete api.game.match;
 for(const key of cues)for(let i=0;i<9;i++)for(const n of [1,3,24])for(const move of ['','special','heavy','ult']){
  const begin=ctx.sources.length;voices(key,i,n,move);
  for(const a of ctx.sources.slice(begin))used.add(names.get(a.buffer));

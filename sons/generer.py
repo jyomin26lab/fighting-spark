@@ -139,10 +139,36 @@ SOUNDS = {
     "profondeurs": ("deep underwater pressure, slow dark ocean rumble with muffled bubbles, ominous, something huge passing by", 2.6, .1),
     "cosmos": ("floating in deep space, slow glassy shimmering drone with a soft low gravitational hum, ethereal", 2.6, .1),
     "ko_annonce": ("", 0, .2),
+    # Matchs de ballon : frappes propres, sifflet et annonces (les textes sont dans VOICES).
+    "manchette": ("volleyball forearm pass, single soft leather bump on skin, dry", .5, .3),
+    "sifflet": ("sports referee whistle, one sharp short blast", .6, .2),
+    "voix_service": ("", 0, .2),
+    "voix_perfect": ("", 0, .2),
+    "voix_smash": ("", 0, .2),
+    "voix_block": ("", 0, .2),
+    "voix_out": ("", 0, .2),
+    "voix_point": ("", 0, .2),
+    "voix_match": ("", 0, .2),
+    "voix_game": ("", 0, .2),
+    "voix_fault": ("", 0, .2),
+    "voix_goal": ("", 0, .2),
+    "voix_dunk": ("", 0, .2),
 }
 LOOPS = {name for name in SOUNDS if name.startswith("amb_") or name == "charge_boucle"}
 # Voix d'annonce (synthèse vocale ElevenLabs) : identifiant de voix et texte.
-VOICES = {"ko_annonce": ("3Tp5mYhT9wrfnry9pzvV", "FIGHTING... SPARK !!!")}
+ANNOUNCER = "3Tp5mYhT9wrfnry9pzvV"
+VOICES = {"ko_annonce": (ANNOUNCER, "FIGHTING... SPARK !!!"),
+          "voix_service": (ANNOUNCER, "SERVICE!"),
+          "voix_perfect": (ANNOUNCER, "PERFECT!!"),
+          "voix_smash": (ANNOUNCER, "SMASH!!!"),
+          "voix_block": (ANNOUNCER, "BLOCK!!"),
+          "voix_out": (ANNOUNCER, "OUT!"),
+          "voix_point": (ANNOUNCER, "POINT!!"),
+          "voix_match": (ANNOUNCER, "MATCH POINT!!"),
+          "voix_game": (ANNOUNCER, "GAME!!!"),
+          "voix_fault": (ANNOUNCER, "SECOND SERVICE!"),
+          "voix_goal": (ANNOUNCER, "GOAL!!!"),
+          "voix_dunk": (ANNOUNCER, "SLAM DUNK!!!")}
 
 
 def record(name):

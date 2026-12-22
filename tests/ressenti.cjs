@@ -7,6 +7,7 @@ const {Duel,cpu,maps,roster,books,feel,feelMeasure,feelLab,feelInput:u,feelJump,
 const both=fn=>[withFeel('original',fn),withFeel('ultimate',fn)];
 const near=(a,b,k,what)=>assert(Math.abs(a/b-1)<=k,what+' : '+a+' au lieu de '+b);
 
+// Empreinte refaite avec les blocs pleins, les cages et les paniers agrandis : les combats ne s'écartent de l'ancienne qu'aux bords et aux objectifs.
 // 1. Empreinte de 137 700 pas joués par l'ancien moteur : position, vitesse, dégâts et animation des deux combattants.
 {
  setFeel('original');let h=2166136261,steps=0;
@@ -18,7 +19,7 @@ const near=(a,b,k,what)=>assert(Math.abs(a/b-1)<=k,what+' : '+a+' au lieu de '+b
    for(const p of g.ps)add([p.x,p.y,p.vx,p.vy,p.hp,p.stun,p.lag,p.land,p.meter,p.anim,p.phase,p.contact,p.act?.t].map(n).join());
   }
  }
- assert.equal(h.toString(16)+' '+steps,'2f07d58f 137700','ORIGINAL ne reproduit plus le jeu de départ');console.log('ORIGINAL identique au jeu de départ,',steps,'pas');
+ assert.equal(h.toString(16)+' '+steps,'cdbcdb6a 137700','ORIGINAL ne reproduit plus le jeu de départ');console.log('ORIGINAL identique au jeu de départ,',steps,'pas');
 }
 // 2. Sauts et déplacements des neuf athlètes, avant et après, sans leur force d'éjection (réglage d'équilibre).
 for(const {id,name} of roster){
