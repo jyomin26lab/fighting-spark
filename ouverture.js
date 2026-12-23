@@ -4,7 +4,7 @@
 const opening=(()=>{
  const T=THREE,{sin,cos,exp,min,max,abs,PI,sqrt}=Math;
  // Instants clés, partagés avec le montage du son (sons/ouverture.py).
- const AT={born:.35,squeeze:2.45,fall:3,slow:5.85,touch:6.5,wave:6.85,orbit:8,suck:10.95,hush:11.3,blast:11.5,logo:12.5,one:13.1,two:13.6,glint:14.05,pulse:14.73,menu:15,end:15.85};
+ const AT={born:.35,squeeze:2.45,fall:3,slow:5.85,touch:6.5,wave:6.85,orbit:8,suck:10.95,hush:11.3,blast:11.5,logo:12.5,one:13.1,two:13.6,glint:14.05,pulse:14.73,menu:15};
  const R=10,lerp=(a,b,k)=>a+(b-a)*k,sm=(a,b,x)=>{const k=clamp((x-a)/(b-a),0,1);return k*k*(3-2*k)},out=(a,b,x)=>1-(1-clamp((x-a)/(b-a),0,1))**3,V=(x,y,z)=>new T.Vector3(x,y,z);
  const TONES={blanc:[1,.95,.85],orange:[1,.4,.06],rouge:[1,.08,.07],violet:[.55,.14,1],vert:[.1,1,.3],bleu:[.08,.36,1]};
  const COLORS=Object.values(TONES);
@@ -294,22 +294,35 @@ const opening=(()=>{
  }
 
  // ── Déroulé
+ const logoScale=1600/(2*DIST*Math.tan(PI/9)*16/9)/100;
  const GRADE={tone:3,expo:1,contrast:1.06,sat:1.12,temp:0,vig:.3,blur:0,ao:0,bloom:.75};
  let on=false,t=-1,clock=0,last=0,held=0,push={chroma:0,wobble:0,glow:0},jobs=[],busy=false,sounding=false,asked=false;
  function build(){seed=7;kit={scene:new T.Scene(),trash:[],glint:{value:-20}};}
+ // Une tâche par image : la scène du film.
+ const prepare=()=>[build,skyDome,spark,trail,earth,blast,logo,()=>retro.hidden(()=>{
+    busy=true;renderer.setRenderTarget(retro.target());renderer.compileAsync(kit.scene,eye).catch(()=>{}).then(()=>{busy=false});renderer.setRenderTarget(null)}),
+   ()=>retro.hidden(()=>{for(const at of [2,7.5,11.8,13.8]){shot(at);compose(at);present(kit.scene,eye)}})];
  function begin(){
   on=true;t=-1;held=0;sounding=asked=false;
-  // Le noir du début sert à tout préparer, une tâche par image : la scène du film, puis les portraits de la sélection.
-  jobs=[build,skyDome,spark,trail,earth,blast,logo,()=>retro.hidden(()=>{
-    busy=true;renderer.setRenderTarget(retro.target());renderer.compileAsync(kit.scene,eye).catch(()=>{}).then(()=>{busy=false});renderer.setRenderTarget(null)}),
-   ()=>retro.hidden(()=>{for(const at of [2,7.5,11.8,13.8]){shot(at);compose(at);present(kit.scene,eye)}}),...roster.map(f=>()=>getPortrait(f.id)),()=>{const z=zones;homeBack(0);drawLogo(800,450,1);zones=z;c.clearRect(0,0,1600,900)}];
+  // Le noir du début sert aussi à préparer les portraits de la sélection et le menu.
+  jobs=[...prepare(),...roster.map(f=>()=>getPortrait(f.id)),()=>{const z=zones;homeMenu(0,9);drawLogo(800,450,1);zones=z;c.clearRect(0,0,1600,900)},
+   ()=>{parade.load(0);parade.load(1)},
+   // Les matières du combat, puis une question à la carte graphique : Firefox n'y répond qu'une fois prêt, et le film ne part pas sur une image figée.
+   compileShaders,()=>renderer.getContext().getError()];
   audioOn();
  }
  // Le navigateur garde le son muet jusqu'au premier geste : PRESS A BUTTON l'attend sur fond noir. Ce geste lance le film, le suivant le passe.
- function press(){if(!on)return;if(t>0)leave();else asked=true}
- function leave(){
-  if(!on)return;on=false;reelSound.stop();screenId='home';cursor=1;front.style.cursor='default';
-  for(const x of kit?.trash||[])x.dispose();kit=null;jobs=[];renderer.renderLists.dispose();compileShaders();
+ function press(){if(!on)return;if(t>0)leave(true);else asked=true}
+ function leave(skipped){
+  if(!on)return;on=false;if(skipped)reelSound.stop();screenId='home';cursor=1;front.style.cursor='default';arrive(skipped?'passe':'film');
+  left=skipped?-9:performance.now()/1000;
+ }
+ // Le dernier plan du film reste sous l'accueil le temps du fondu, puis sa mémoire est rendue. Rend vrai tant qu'il dure.
+ let left=-9;
+ function after(now){
+  if(!kit||busy)return false;const age=now-left;
+  if(age<1.4){lighting.studio();lighting.cinema({grade:GRADE});compose(AT.menu+.2+age);present(kit.scene,eye);return true}
+  for(const x of kit.trash)x.dispose();kit=null;jobs=[];renderer.renderLists.dispose();return false;
  }
  function advance(now){
   const dt=clamp(now-last,0,.1);last=now;
@@ -325,20 +338,19 @@ const opening=(()=>{
  }
  function render(now){
   advance(now);front.style.cursor='none';
-  if(t>=AT.end){leave();return false}
+  if(t>=AT.menu+.12){leave();return true}
   lighting.studio();lighting.cinema({grade:GRADE});
-  if(t<0||!kit){c.fillStyle='#000';c.fillRect(0,0,1600,900);return true}
-  shot(t);push=compose(t);present(kit.scene,eye);
-  if(t<.3){c.globalAlpha=(1-t/.3)*(asked?1:.65+.35*sin(now*3));label('PRESS A BUTTON',800,450,64,paper,'center',1500,'big');c.globalAlpha=1}
-  // Le logo du menu prend la place exacte du volume, puis glisse jusqu'à la sienne pendant que le menu se lève.
+  // Pendant la préparation, noir et titre : un appui dès cet instant est retenu.
+  if(t<0||!kit){c.fillStyle='#000';c.fillRect(0,0,1600,900)}else{shot(t);push=compose(t);present(kit.scene,eye)}
+  // Clignotement franc, comme un écran titre de console ; fixe quand les flashs sont réduits.
+  if(t<.3&&(!cfg.flash||(asked?now*9%1<.6:now*.95%1<.68))){c.globalAlpha=Math.min(1,1-t/.3);pressStart(800,450);c.globalAlpha=1}
   if(t>=AT.menu){
-   const k=sm(AT.menu+.1,AT.end-.08,t),show=sm(AT.menu,AT.menu+.12,t),s=1600/(2*DIST*Math.tan(PI/9)*16/9)/100;
-   if(k){c.globalAlpha=k;const z=zones;homeBack(now);c.globalAlpha=1;zones=z}
-   c.globalAlpha=show;drawLogo(lerp(800,logoSpot.x,k),lerp(450,logoSpot.y,k),lerp(s,logoSpot.s,k));c.globalAlpha=1;
+   // Le logo du menu prend la place exacte du volume ; la suite se joue dans homeMenu (ui.js).
+   c.globalAlpha=(t-AT.menu)/.12;drawLogo(800,450,logoScale);c.globalAlpha=1;
   }
   return true;
  }
- return {AT,begin,render,press,get on(){return on},get t(){return t},kick:()=>push,
+ return {AT,begin,render,press,after,logoScale,get on(){return on},get t(){return t},kick:()=>push,
   // Pour les captures et les tests : une image précise, sans horloge.
   still(at){while(jobs.length)jobs.shift()();lighting.studio();lighting.cinema({grade:GRADE});shot(at);push=compose(at);present(kit.scene,eye)}};
 })();

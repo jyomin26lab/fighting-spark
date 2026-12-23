@@ -42,7 +42,7 @@ function pauseRows(){
 function go(s,i=0){
  if(s==='fight'){suppressConfirm=true;lockMenuButtons();storedInput=null}
  if(s==='results')resultStart=performance.now()/1000;
- cursor=i;screenId=s;info=false;capture=null;rules=false;sound('go');
+ cursor=i;screenId=s;screenAt=performance.now()/1000;if(s==='home'){homeAt=screenAt;homeFrom=''}info=false;capture=null;rules=false;sound('go');
 }
 function choose(){turn=0;score=[0,0];drill=null;go('select')}
 function setupMatch(){
@@ -62,7 +62,7 @@ function matchJobs(){
   ...ids.map((id,i)=>['RENAISSANCE',()=>{rebirthView.seat(i).root.visible=false;if(id===7)getShark(i)}]),
   ['LUMIÈRE',()=>{lighting.prepare('studio');lighting.prepare(lookOf(game.stage))}],
   ['ARÈNE',off(()=>{clearWorld();positionCamera(0,2.5,24);stageFor(game.stage,0,game);present(world,cam)})],
-  ['SONS ET MUSIQUE',()=>soundsReady,true],['EFFETS SPÉCIAUX',compileShaders,true],
+  ['SONS ET MUSIQUE',()=>soundsReady,true],['EFFETS SPÉCIAUX',()=>Promise.all([compileShaders(),compileFilms()]),true],
   ...film.warm(game).map(fn=>['CINÉMATIQUES',off(fn)]),
   ['ENTRÉE EN SCÈNE',off(()=>{fightScene(game,0,1);resetCamera()})]
  ];

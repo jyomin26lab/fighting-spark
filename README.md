@@ -8,7 +8,7 @@ Pour jouer hors ligne, télécharge puis ouvre **dist/FIGHTING-SPARK.html** dans
 
 ## Ouverture
 
-Au lancement, « PRESS A BUTTON » attend sur fond noir. Une touche, un clic ou un bouton lance un film de quinze secondes : la naissance du Spark, puis le logo qui laisse place au menu. Un second appui le passe. **Options › Jeu › Intro au lancement** le retire. Il suit les volumes, les secousses et les flashs réduits.
+Au lancement, « PRESS A BUTTON » attend sur fond noir. Une touche, un clic ou un bouton lance un film de quinze secondes : la naissance du Spark, puis le logo rejoint le menu, où les neuf athlètes dessinés défilent un par un. Un second appui le passe. **Options › Jeu › Intro au lancement** le retire. Il suit les volumes, les secousses et les flashs réduits.
 
 ## Sur téléphone
 

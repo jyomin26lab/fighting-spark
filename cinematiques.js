@@ -520,12 +520,12 @@ const film=(()=>{
   const s=seq||entry(),{id,by}=s,T=max(0,min(s.t,s.end-1)),{shots}=(s.enter?entrances:reels)[id];let t=T,k=0;
   while(t>=shots[k][0])t-=shots[k++][0];
   F={T,t,id,by,plate:s.enter&&k===shots.length-1,enter:s.enter,pal:id,e:0,shake:0,flash:0,black:0,jaws:0,words:[]};
-  clearWorld();used.clear();const fog=world.fog;world.fog=null;
-  vfx.film(T/60,(q,st,modes)=>{quad=q;stone=st;M=modes;q(M.SCENE,0,0,0,1,1,id,T/60);shots[k][1](t);return F.e});
+  clearWorld();used.clear();retro.fog();
+  vfx.film(T/60,(q,st,modes)=>{quad=q;stone=st;M=modes;shots[k][1](t);return F.e},id);
   // Lumière principale du côté de l'objectif, contre-jour coloré en face.
   lighting.cinema({eye,tint:vfx.palettes[id][2],dim:id===5||id===7?.62:.95});
   present(world,lens);
-  world.fog=fog;for(const o of used){o.root.rotation.set(0,0,0);o.root.rotation.order='XYZ';o.glow(0,0)}
+  for(const o of used){o.root.rotation.set(0,0,0);o.root.rotation.order='XYZ';o.glow(0,0)}
   overlay(T);
  }
  // Calque 2D : bandes de cinéma, mâchoires, éclat, onomatopées.

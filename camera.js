@@ -281,7 +281,7 @@ function displayAthletes(ids,t,result=false){
   if(result&&id===1&&game.tech==='Pivot arrière'&&t-resultStart<.5){
    p.anim='throw';p.phase=.73+(t-resultStart)*.4;p.contact=1;
   }
-  actor(p,t,result?1.12:i?1.91:-1.91,result?-.55:.046,result?1.36:1.04,
+  actor(p,t,result?1.12:i?1.91:-1.91,result?-.2:.046,result?1:1.04,
    result?game.winner===1&&game.ids[0]===game.ids[1]:i===1&&ids[0]===id,(i?1:-1)*.19);
  });
  present(world,cam)

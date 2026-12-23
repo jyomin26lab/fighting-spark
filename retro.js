@@ -272,6 +272,8 @@ const retro=(()=>{
   // Brouillard coloré : la caméra est à 35 unités des combattants (jamais voilés), le panorama à 51 (voilé de 25 % à 83 %).
   if(!S.fog){world.fog=null;return}
   if(!world.fog)world.fog=new T.Fog(color,36,60);
+  // Sans couleur, la brume recule à l'infini : l'enlever ferait recompiler toutes les matières.
+  if(!color){world.fog.near=1e8;world.fog.far=1e9;return}
   world.fog.color.set(color);world.fog.near=36;world.fog.far=36+180/S.fog;
  }
  function set(key,value){

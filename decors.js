@@ -1,5 +1,5 @@
 'use strict';
-// Décors des cinématiques d'ultime (cinematiques.js), un par athlète, inclus dans le shader d'effets (vfx.js, mode SCENE).
+// Décors des cinématiques d'ultime (cinematiques.js), un par athlète, dans une matière à part (`sky`, vfx.js).
 // Tout se calcule depuis le rayon de vue V : ciel selon la direction, sol selon le point touché en y = 0. La caméra peut donc
 // tourner et avancer librement. t : secondes de cinématique ; e : réglage propre au décor (éclair, vague, poussière, surface…).
 const filmScenes=`

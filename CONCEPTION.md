@@ -49,16 +49,18 @@ ouverture.js calcule tout le film dans le moteur, en 3D, à partir du seul temps
 
 - **Minutage** : `AT` (ouverture.js) et les listes de sons/ouverture.py portent les mêmes instants. Changer l’un oblige à changer l’autre, puis à lancer `python sons/ouverture.py`, qui réécrit ouverture-son.js. L’image suit l’horloge du son.
 - **PRESS A BUTTON** : l’attente n’est pas décorative. Les navigateurs coupent le son avant le premier geste. Sans son après ce geste, le film part muet.
+- **L’accueil prolonge le film** : `opening.after` garde sa dernière image le temps du fondu vers le ciel peint, `homeMenu` (ui.js) pose le logo puis les lignes une à une. À droite, les athlètes **dessinés** défilent un par un (defile.js) : glissade, souffle, élan, geste, sortie. Le fond reste calme : ni planète ni décor derrière les menus. Un nouvel athlète demande ses deux dessins, attente et geste, dans accueil/athletes-data.js.
+- **Images dessinées** (accueil/) : le ciel des menus, les athlètes du défilé et la planche d’icônes, faits avec Codex. Elles sont intégrées en texte dans des fichiers `-data.js` : lue comme un fichier, une image est refusée par WebGL hors d’un serveur.
 - **Voir un instant** : `opening.still(11.6)` dans la console, pendant l’ouverture. Une adresse avec `#…` (par exemple `#menu`) saute le film.
-- **Préparation** : `jobs` fait une tâche par image pendant le noir (scène, matières, portraits, menu). Les matières du combat ne se compilent qu’en quittant le film : lancées avant, elles figeaient Firefox huit secondes.
-- **Fin** : `leave()` libère tout ce qui passe par `kit.trash`. Toute nouvelle géométrie passe par `add`, toute matière par `shader`.
+- **Préparation** : `jobs` fait une tâche par image pendant le noir (scène, matières, portraits, menu). Les matières du combat s’y compilent en dernier, et la carte graphique doit répondre avant que le son parte : le film ne commence jamais figé. PRESS A BUTTON est déjà affiché et retient l’appui.
+- **Fin** : `after()` libère toute la mémoire du film une fois le fondu fini. Toute nouvelle géométrie passe par `add`, toute matière par `shader`.
 - **Contrôle** : la partie « Ouverture » de tests/browser.mjs (1080) vérifie le départ au premier geste, l’accord du son et de l’image, l’arrivée au menu, la mémoire rendue, le passage et l’option.
 
 ## Organisation
 
 - moves.js définit le registre des athlètes, les attaques et les données de collision des arènes.
 - input.js normalise les deux claviers logiques et les manettes. Les directions positives sont droite et haut.
-- tactile.js dessine une manette à l’écran et l’ajoute à `extraPads` : menus et duel la lisent par `pads()`, comme une vraie. Elle s’efface quand un clavier ou une manette sert. Ses icônes (`icons`, une forme et une couleur par action) s’écrivent aussi dans les textes, par `iconChar`.
+- tactile.js dessine une manette à l’écran et l’ajoute à `extraPads` : menus et duel la lisent par `pads()`, comme une vraie. Elle s’efface quand un clavier ou une manette sert. Ses icônes (`iconNames`, dans l’ordre de la planche accueil/icones-data.js ; une forme et une couleur par action) s’écrivent aussi dans les textes, par `iconChar`.
 - duel.js traite les commandes, les pas de simulation, les collisions, les projectiles, les événements et les décisions du CPU. Les coordonnées sont en unités du monde par pas. Le rendu peut tourner à sa propre cadence.
 - athletes.js articule les volumes. arenas.js dessine les deux environnements et anime les détails de fond. camera.js projette les coordonnées et mémorise les modèles et les portraits. Dans la sélection, previewMove pilote un duel indépendant avec des entrées prédéfinies à 40 pas par seconde.
 - ui.js et screens.js composent les écrans. vfx.js dessine les effets dans la scène avec un seul maillage instancié, déduit de l’âge des événements. effects.js ajoute les traits d’encre, les onomatopées et le gros plan d’ultime, sans aucun mot. replay.js conserve un tampon circulaire de 240 instantanés et les relit indépendamment de la simulation. sound.js mélange les bruitages de sounds-data.js et les thèmes de music-data.js. main.js gère les modes, l’horloge et la distribution des événements.
@@ -98,7 +100,7 @@ Actif avec `feel.rebirth` ; ORIGINAL le met à 0. Réglages : groupes « Spark R
 - **chargement.js** — En haut, la simulation pure : `newJuggle`, `juggle` (une pression), `stepJuggle` (un pas de 60 Hz), réglages dans `juggleKinds` et `juggleRules`. En dessous, le module `loading` : `init`, `step`, `draw`, `press`, `join`, `dispose`, puis `overlay` et `curtain` pour les éclats sur les premières images du match.
 - **Étapes** — `matchJobs` (main.js) rend la liste `[nom, fonction, à attendre]`. `loading` en fait autant qu’il en tient dans 8 ms par image. Le pourcentage compte les étapes finies. Une étape en panne est passée ; une attente s’arrête après 30 secondes.
 - **launch et startGame** — `launch` passe par l’écran de chargement. `startGame` prépare tout d’un coup : revanche, outils de réglage, tests. `prepared` retient les matchs déjà prêts.
-- **Matières** — `compileShaders` (vfx.js) compile en arrière-plan dès l’accueil, pour la cible du rendu rétro. Three.js fabrique une version par cible : compiler sans cible ne servait à rien et gelait le premier match. Une étape qui dessine passe par `retro.hidden`, pour la même raison.
+- **Matières** — `compileShaders` (vfx.js) compile en arrière-plan pendant l’ouverture, pour la cible du rendu rétro ; `compileFilms` prépare les décors de cinématique pendant le chargement du match. Ces décors ont leur propre matière (`vfx.sky`) : fondus dans celle des effets, ils bloquaient Firefox sept secondes. Une matière refusée ne lève pas d’erreur, elle disparaît : browser.mjs le vérifie ; `fightReady` dit quand c’est fini. Pour cacher la brume, appeler `retro.fog()` sans couleur : mettre `world.fog` à null ferait tout recompiler. Three.js fabrique une version par cible : compiler sans cible ne servait à rien et gelait le premier match. Une étape qui dessine passe par `retro.hidden`, pour la même raison.
 - **Nouvel objet** — Une ligne dans `juggleKinds`, une forme dans `forms`, une prise dans `juggles` (sound.js). `rare` le range parmi les objets absurdes.
 - **Contrôle** — `node tests/chargement.cjs` (12 objets, quatre fréquences d’affichage, étapes en panne ou bloquées, limites de temps) ; tests/browser.mjs joue l’écran au clavier et à la manette simulée.
 
@@ -119,7 +121,7 @@ Le décor peint et la lumière sont indépendants : la peinture reste devant la 
 
 - **cinematiques.js** — Module `film`. `reels[id]` décrit chaque film : plans `[durée, fonction]` et sons `[pas, prise, volume]`. `take(g)` retient le coup final pendant le film, `step()` le rend à `showEvents` (main.js). Le duel n’est jamais modifié.
 - **Entrées** — `entrances[id]` s’écrit comme `reels` : quatre à six plans `[durée, fonction, sons]`, sons datés depuis le début du plan, le dernier porte le nom et la discipline (`plate`). `cam` fait passer la caméra par des clés (pas, angle, rayon, hauteur, cible, focale, roulis), `act` enchaîne les gestes décrits par `stand`, `say` sous-titre la réplique `dit_*`. Leur place se déduit de `intro` (main.js), qui décompte les entrées puis `countdown`, le temps de READY, SET, GO! ; `intro=0` saute tout.
-- **decors.js** — Les neuf décors en GLSL, dessinés par le mode SCENE de vfx.js.
+- **decors.js** — Les neuf décors en GLSL, dessinés par `vfx.sky`.
 - **Contrôle** — `node tests/cinematiques.cjs` : même duel avec et sans film, coup final joué une fois, prise rompue.
 
 ## Commandes et smashs

@@ -209,7 +209,7 @@ const loading=(()=>{
  }
  function scene(t){
   const s=L.juggle,V=L.view,n=s.count,hot=n>=20&&n<50,big=L.size,shake=cfg.shake&&L.burst>13?.05*(L.burst-13)/12:0;
-  clearWorld();V.root.visible=true;world.fog=null;positionCamera(Math.cos(t*145)*shake,(G-450)/U+Math.sin(t*112)*shake,1600/U,0);
+  clearWorld();V.root.visible=true;retro.fog();positionCamera(Math.cos(t*145)*shake,(G-450)/U+Math.sin(t*112)*shake,1600/U,0);
   // Étirement en vol, écrasement au choc, volume constant. L'objet s'écrase sur son point d'appui.
   const k=clamp(1+s.squash+Math.min(.16,Math.abs(s.vy)*.6),.55,1.4),r=s.r*big;
   V.ball.position.set(s.x,s.y+s.r*k,0);V.ball.scale.set(r/Math.sqrt(k),r*k,r/Math.sqrt(k));
@@ -235,12 +235,12 @@ const loading=(()=>{
   // Décor et compteur passent derrière l'objet et dans le même téléviseur que lui.
   c=bg;retro.backdrop=true;printed();
   if(dark)box(0,0,1600,900,r?'#2e2250':'#1b1530');
-  if(n>=15)rays(t,r?['#e03a7a','#1e6ab0','#ff6a2a'][Math.floor(L.age/(cfg.flash?12:60))%3]:dark?'#4a2f7a66':'#c4282855',n>=50?18:12);
-  else{c.save();c.translate(800,420);c.rotate(-.35);for(const q of [330,372,470,512]){c.lineWidth=q===372?46:3;c.strokeStyle='#c4282855';c.beginPath();c.ellipse(0,0,q*1.4,q,0,0,7);c.stroke()}c.restore()}
-  box(0,646,1600,96,dark?'#4a1420':red);for(let i=-2;i<14;i++)poly([i*140+60,742,i*140+90,742,i*118+190,646,i*118+168,646],'#00000022');
+  if(n>=15)rays(t,r?['#e03a7a','#1e6ab0','#ff6a2a'][Math.floor(L.age/(cfg.flash?12:60))%3]:dark?'#4a2f7a66':'#a765ff30',n>=50?18:12);
+  else{c.save();c.translate(800,420);c.rotate(-.35);for(const q of [330,372,470,512]){c.lineWidth=q===372?46:3;c.strokeStyle='#a765ff30';c.beginPath();c.ellipse(0,0,q*1.4,q,0,0,7);c.stroke()}c.restore()}
+  box(0,646,1600,96,dark?'#4a1420':'#3a1766');for(let i=-2;i<14;i++)poly([i*140+60,742,i*140+90,742,i*118+190,646,i*118+168,646],'#00000022');
   box(0,640,1600,7,paper);box(0,738,1600,162,ink);
   const high=clamp(s.y/4,0,1);octagon(800+s.x*U,G+7,s.r*U*(1.1-.62*high)*Math.min(3,L.size),15*(1.1-.62*high),'rgba(20,8,20,'+(.62-.34*high)+')');
-  const size=290*(1+.16*L.pop);big(String(n).padStart(3,'0'),800,378,size,dark?'#ffb42a':paper,dark?red:'#b3201c');
+  const size=290*(1+.16*L.pop);big(String(n).padStart(3,'0'),800,378,size,dark?'#ffb42a':paper,dark?red:'#ff4f97');
   c=ctx;scene(t);
   // Record à battre : l'étoile et le nombre, dorés dès qu'il tombe.
   if(L.record){const col=L.beaten?'#ffe66a':paper;star(1406,66,17,col);outlined(L.record,1436,64,50,col)}

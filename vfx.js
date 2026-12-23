@@ -5,7 +5,7 @@
 const fxLife=34;
 const vfx=(()=>{
  const {sin,cos,PI,abs,min,max,hypot,atan2,floor,sqrt,round}=Math,TAU=PI*2,MAX=1400;
- const AURA=0,BURST=1,RING=2,STREAK=3,BOLT=4,SLASH=5,TORNADO=6,SPIRAL=7,SMOKE=8,BEAM=9,CIRCLE=10,GLOW=11,DOMAIN=12,FRAME=13,ORB=14,CRACK=15,BUBBLE=16,JAW=17,HOLE=18,TIGER=19,KOBURST=20,SEG=21,STAR=22,SHARD=23,SCENE=24;
+ const AURA=0,BURST=1,RING=2,STREAK=3,BOLT=4,SLASH=5,TORNADO=6,SPIRAL=7,SMOKE=8,BEAM=9,CIRCLE=10,GLOW=11,DOMAIN=12,FRAME=13,ORB=14,CRACK=15,BUBBLE=16,JAW=17,HOLE=18,TIGER=19,KOBURST=20,SEG=21,STAR=22,SHARD=23;
  // Ombre, corps, lumière, point chaud. Un élément par athlète, puis la flamme bleue et la poussière.
  const palettes=[
   ['#12205e','#2f6bff','#ffd92e','#fffde0'],['#0b2a66','#1583e0','#4be6ff','#f2ffff'],
@@ -25,29 +25,27 @@ const vfx=(()=>{
   // Charge d'un athlète aux couleurs personnalisées, une par combattant (hotOf).
   ['#000000','#000000','#000000','#ffffff'],['#000000','#000000','#000000','#ffffff']
  ],BLUE=9,DUST=10,HOT=11,CUSTOM=20;
- const vertex=`attribute vec4 iA,iB,iC;varying vec2 p,S,E;varying vec4 D;varying vec3 V;uniform float B;
+ const vertex=`attribute vec4 iA,iB,iC;varying vec2 p,S,E;varying vec4 D;uniform float B;
 void main(){p=uv*2.-1.;S=iB.xy;D=vec4(iB.zw,iC.xy);E=iC.zw;
 float c=cos(iA.w),s=sin(iA.w);vec2 q=position.xy*iB.xy;
-vec2 o=vec2(c*q.x-s*q.y,s*q.x+c*q.y);V=vec3(0);
-if(iB.z>23.5){ // décor de cinématique : plein écran, le rayon de vue retrouve le ciel et le sol
- vec2 k=position.xy*2.;V=vec3(k.x/projectionMatrix[0][0],k.y/projectionMatrix[1][1],-1.)*mat3(viewMatrix);gl_Position=vec4(k,.99999,1.);
-}else if(B>.5){ // caméra libre des cinématiques : l'effet fait face à l'objectif, une hauteur négative le couche au sol
+vec2 o=vec2(c*q.x-s*q.y,s*q.x+c*q.y);
+if(B>.5){ // caméra libre des cinématiques : l'effet fait face à l'objectif, une hauteur négative le couche au sol
  vec4 v=viewMatrix*vec4(iA.xyz+(iB.y<0.?vec3(o.x,0.,o.y):vec3(0)),1.);if(iB.y>0.)v.xy+=o;gl_Position=projectionMatrix*v;
 }else gl_Position=projectionMatrix*viewMatrix*vec4(iA.xyz+vec3(o,0.),1.);}`;
- const fragment=`precision highp float;varying vec2 p,S,E;varying vec4 D;varying vec3 V;uniform vec3 C[${palettes.length*4}];uniform float T;
+ const tools=`uniform vec3 C[${palettes.length*4}];uniform float T;
 float H(vec2 v){v=fract(v*vec2(123.34,345.45));v+=dot(v,v+34.345);return fract(v.x*v.y);}
 float N(vec2 v){vec2 i=floor(v),f=fract(v);f=f*f*(3.-2.*f);
 return mix(mix(H(i),H(i+vec2(1,0)),f.x),mix(H(i+vec2(0,1)),H(i+vec2(1,1)),f.x),f.y);}
 float F(vec2 v){return N(v)*.54+N(v*2.07+17.)*.3+N(v*4.3+5.)*.16;}
 vec3 K(int i){return C[int(D.y+.5)*4+i];}
-float st(float a,float w){return smoothstep(-w,w,a);}
+float st(float a,float w){return smoothstep(-w,w,a);}`;
+ const fragment=`precision highp float;varying vec2 p,S,E;varying vec4 D;${tools}
 // Quatre aplats francs, comme une cellule d'animation.
 vec4 cel(float h){float w=max(fwidth(h),.002),a=st(h,w);vec3 c=K(0);
 c=mix(c,K(1),st(h-.09,w));c=mix(c,K(2),st(h-.3,w));c=mix(c,K(3),st(h-.58,w));return vec4(c*a,a);}
 float ease(float t){return 1.-pow(max(0.,1.-t),3.);}
 // Étoile polygonale : k rayons de longueur aléatoire, reliés en lignes droites (sans couture à l'arrière).
 float star(float a,float k,float sd){float u=(a*TAU_+.5)*k,i=floor(u);return mix(H(vec2(mod(i,k),sd)),H(vec2(mod(i+1.,k),sd)),fract(u));}
-${filmScenes}
 void main(){
 int m=int(D.x+.5);float t=D.z,s=D.w*17.31,y=p.y*.5+.5,r=length(p),a=atan(p.y,p.x+1e-5);
 vec2 dir=p/max(r,1e-4);vec4 o=vec4(0);float add=0.;
@@ -108,7 +106,6 @@ if(m==0){ // aura en langues de feu
  col=mix(col,K(1),exp(-q*.42)*.85);
  float l=st(n-.69,.02)*smoothstep(3.4,8.,q+(N(dir*40.+s)-.5)*3.);
  col=mix(col,mix(K(2),K(3),step(.8,n)),l);o=vec4(col,1.)*.97;
-}else if(m==24){o=vec4(scene(t,E.y),1.);
 }else if(m==20){ // zoom de KO : explosion dessinée derrière les combattants, pointes plus longues vers l'éjection (+x)
  // t : secondes de présentation (la simulation est gelée). Le dessin change 12 fois par seconde, comme une animation à la main.
  float q=r*S.x*.5,f=floor(t*12.),fw=max(dir.x,0.);
@@ -190,6 +187,14 @@ o*=E.x;if(o.a<.004&&max(o.r,max(o.g,o.b))<.004)discard;gl_FragColor=o;}`
   blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,
   uniforms:{T:{value:0},B:{value:0},C:{value:palettes.flat().map(c=>{const n=parseInt(c.slice(1),16);return new THREE.Vector3((n>>16)/255,(n>>8&255)/255,(n&255)/255)})}}});
  const mesh=new THREE.Mesh(geo,material);mesh.frustumCulled=false;mesh.renderOrder=5;world.add(mesh);
+ // Décor de cinématique (decors.js), plein écran : le rayon de vue V retrouve le ciel et le sol. D : athlète, temps, réglage du décor.
+ // Matière à part, rejointe au premier match : fondue dans celle des effets, elle bloquait Firefox sept secondes au lancement.
+ const scenery=new THREE.ShaderMaterial({transparent:true,depthWrite:false,toneMapped:false,uniforms:{C:material.uniforms.C,D:{value:new THREE.Vector4()}},
+  vertexShader:'varying vec3 V;varying vec2 p;void main(){vec2 k=position.xy*2.;p=k;V=vec3(k.x/projectionMatrix[0][0],k.y/projectionMatrix[1][1],-1.)*mat3(viewMatrix);gl_Position=vec4(k,.99999,1.);}',
+  fragmentShader:`precision highp float;varying vec3 V;varying vec2 p;uniform vec4 D;${tools}
+${filmScenes}
+void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
+ const sky=new THREE.Mesh(new THREE.PlaneGeometry(1,1),scenery);sky.frustumCulled=false;sky.renderOrder=4.9;
  // Éclats de pierre en volume, à facettes comme les athlètes.
  const stones=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1),new THREE.MeshStandardMaterial({roughness:.95,flatShading:true}),90);
  stones.frustumCulled=false;stones.setColorAt(0,new THREE.Color());world.add(stones);
@@ -772,25 +777,29 @@ o*=E.x;if(o.a<.004&&max(o.r,max(o.g,o.b))<.004)discard;gl_FragColor=o;}`
   flush();return hit;
  }
  // Cinématiques d'ultime (cinematiques.js) : même maillage, caméra libre, rien ne vient de l'état du duel.
- function film(seconds,paint){
+ function film(seconds,paint,id=-1){
   n=rocks=slope=skew=0;material.uniforms.B.value=1;material.uniforms.T.value=seconds;mesh.visible=stones.visible=true;
-  const mood=paint(quad,stone,{AURA,BURST,RING,STREAK,BOLT,SLASH,TORNADO,SPIRAL,SMOKE,BEAM,CIRCLE,GLOW,ORB,CRACK,BUBBLE,JAW,HOLE,TIGER,SEG,STAR,SHARD,SCENE});data[2].setW(0,mood);flush();
+  const mood=paint(quad,stone,{AURA,BURST,RING,STREAK,BOLT,SLASH,TORNADO,SPIRAL,SMOKE,BEAM,CIRCLE,GLOW,ORB,CRACK,BUBBLE,JAW,HOLE,TIGER,SEG,STAR,SHARD});flush();
+  if(id>=0){world.add(sky);sky.visible=true;scenery.uniforms.D.value.set(0,id,seconds,mood)}
  }
  function flush(){
   geo.instanceCount=n;for(const a of data){a.clearUpdateRanges();a.addUpdateRange(0,n*4);a.needsUpdate=true}
   stones.count=rocks;stones.instanceMatrix.needsUpdate=true;if(stones.instanceColor)stones.instanceColor.needsUpdate=true;
  }
- return {draw,film,glow,palettes,domain,focus:focusOf,get load(){return [n,rocks]}};
+ return {draw,film,sky,glow,palettes,domain,focus:focusOf,get load(){return [n,rocks]}};
 })();
 // Compiler pendant l'accueil : le premier duel démarre sans à-coup. Une matière se compile pour sa cible : sans celle du rendu rétro,
 // le travail était perdu et le premier match gelait une quinzaine de secondes.
 maps.forEach((_,i)=>stageFor(i,0));
 const compiled=new Map();
-function compileShaders(){
- const to=retro.target();
- if(!compiled.has(!to)){
-  lighting.studio();lighting.light(cam);renderer.setRenderTarget(to);
-  try{compiled.set(!to,renderer.compileAsync(world,cam).catch(()=>{}))}finally{renderer.setRenderTarget(null)}
- }
- return compiled.get(!to);
+function compileOnce(name,root){
+ const to=retro.target(),key=name+!to;
+ if(!compiled.has(key)){lighting.studio();lighting.light(cam);renderer.setRenderTarget(to);try{compiled.set(key,renderer.compileAsync(root,cam,world).catch(()=>{}))}finally{renderer.setRenderTarget(null)}}
+ return compiled.get(key);
 }
+function compileShaders(){
+ // Un corps qui luit a sa propre matière : sans elle ici, la première charge du premier match saccadait.
+ getPortrait(0);retro.fog();const lit=models.get('0/0/false');lit.glow('#ffffff',1);
+ try{return compileOnce('duel',world)}finally{lit.glow(0,0)}
+}
+const compileFilms=()=>cfg.films?compileOnce('films',vfx.sky):null;

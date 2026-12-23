@@ -79,7 +79,7 @@ function moveSheet(id){
  const m=books[id][slots[moveIndex]],entry=g.moves[moveIndex];
  zones=[];
  // Titre de la planche et cartouche de la discipline.
- label(f.sport.toUpperCase(),76,52,24,ink,'left',283);
+ label(f.sport.toUpperCase(),76,52,24,paper,'left',283);
  const name=f.name.toUpperCase(),width=74*name.length;
  title(name,77,86,width,76,red);title(name,71,80,width,76);
  track(421,72,351,88,ink);techniqueEmblem(id,454,116,accent);
@@ -121,7 +121,7 @@ function moveSheet(id){
  directions([['← →','← →','Changer d’athlète'],backHelp]);
 }
 function guide(){
- printed();box(62,45,1476,746,ink,32);
+ box(62,45,1476,746,'#150d28f0',32);
  title(cursor?'LES COMMANDES':'LE DUEL',132,100,cursor?670:378,87);
  for(const i of [0,1])disk(1420+i*36,149,9,i===cursor?fire:'#4a4854');
  const b=cfg.binds;
@@ -196,14 +196,14 @@ function scoreboard(t){
  if(pts)[pts[0],'–',pts[1]].forEach((s,i)=>outlined(s,800+(i-1)*74,400,74,paper,'center'));
  if(rich()){
   const stats=game.stats[w];
-  label((game.match?.camps?stats.hits+' frappes     •     '+game.match.perfects[w]+' parfaites':game.tech+'     •     '+stats.damage+' % infligés     •     '+stats.hits+' impacts')+'     •     '+timeLabel(Math.floor(game.frame/60)),116,478,24,ink,'left',740);
+  label((game.match?.camps?stats.hits+' frappes     •     '+game.match.perfects[w]+' parfaites':game.tech+'     •     '+stats.damage+' % infligés     •     '+stats.hits+' impacts')+'     •     '+timeLabel(Math.floor(game.frame/60)),116,478,24,paper,'left',740);
  }
  ['Revanche','Ralenti','Changer de combattant','Accueil'].forEach((s,i)=>menuItem(s,i,104,520+i*65,600,61));
 }
 function replayBar(){
  const pct=tape.index/Math.max(1,tape.count-1);
  disk(112,64,9,fire);outlined('× '+String(tape.speed).replace('.',','),136,64,46);
- box(0,760,1600,140,(()=>{const f=c.createLinearGradient(0,760,0,900);f.addColorStop(0,'#14142100');f.addColorStop(.55,'#141421e0');return f})());
+ box(0,760,1600,140,(()=>{const f=c.createLinearGradient(0,760,0,900);f.addColorStop(0,'#150d2800');f.addColorStop(.55,'#150d28e0');return f})());
  box(74,812,1452,6,'#ffffff40');box(74,812,1452*pct,6,fire);disk(74+1452*pct,815,10,paper);
  directions([['Entrée','A',tape.paused?'Lecture':'Pause'],['← →','✚',tape.paused?'Image par image':'Parcourir'],['J','X','Vitesse'],['R','Y','Début'],backHelp]);
 }

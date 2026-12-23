@@ -1,6 +1,5 @@
 'use strict';
-const paper='#fff1d8',ink='#171821',fire='#f4511e',red='#ca2535',cyan='#79e5ee',colors=['#fa5530','#51cbd7'];
-const hero=new Image();hero.src='nael.png';
+const paper='#fff1d8',ink='#171821',fire='#ee2f7d',red='#ca2535',cyan='#79e5ee',colors=['#fa5530','#51cbd7'];
 let c=ctx,zones=[];
 function box(x,y,w,h,color,r=0){
  c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();
@@ -72,16 +71,10 @@ function gem(x,y,on,col){poly([x,y-12,x+11,y,x,y+12,x-11,y],ink);poly([x,y-8,x+7
 const modes=['Duel local','Contre le CPU','Entraînement','Liste des coups','Options'];
 const grain=document.createElement('canvas');grain.width=grain.height=240;
 {const g=grain.getContext('2d');for(let i=0;i<14000;i++){g.fillStyle=i%2?'#ffffff13':'#43110314';g.fillRect(Math.random()*240,Math.random()*240,1.3,1.3)}}
+// Fond de tous les menus : le ciel du film, peint. Le dégradé tient lieu d'image tant qu'elle n'est pas lue.
 function printed(){
- const grad=c.createLinearGradient(0,0,1360,1120);grad.addColorStop(0,'#ff6926');grad.addColorStop(.52,fire);grad.addColorStop(1,'#e93421');
- box(0,0,1600,900,grad);
- c.fillStyle=c.createPattern(grain,'repeat');c.fillRect(0,0,1600,900);
-}
-function menuItem(text,i,x,y,w,h){
- const on=cursor===i;
- if(on){track(x+5,y+5,w,h,red);track(x,y,w,h,ink)}
- label(text.toUpperCase(),x+(on?21:8),y+h*.54,42,on?paper:ink,'left',w-50,'big');
- zones.push({x,y,w,h,i});
+ const grad=c.createLinearGradient(0,0,1360,1120);grad.addColorStop(0,'#1a0f3a');grad.addColorStop(.52,'#150b2c');grad.addColorStop(1,'#2a0f3c');
+ box(0,0,1600,900,grad);if(cosmos.naturalWidth)c.drawImage(cosmos,0,0,1600,900);
 }
 // Logo du jeu, dessiné une fois puis réutilisé. x, y : centre ; s : taille d'un point du dessin d'origine.
 const logoSpot={x:424,y:282,s:.55};let logoArt=null;
@@ -96,21 +89,69 @@ function drawLogo(x,y,s){
  }
  c.drawImage(logoArt,x-854*s,y-505*s,1708*s,921*s);
 }
-function home(t){homeBack(t);drawLogo(logoSpot.x,logoSpot.y,logoSpot.s)}
-function homeBack(t){
- printed();
- c.save();c.translate(1100,430);c.rotate(-.53);
- for(const r of [355,431,549]){
-  c.lineWidth=r===431?68:2;c.strokeStyle='#c4282877';c.beginPath();c.ellipse(0,0,r*1.35,r,0,0,7);c.stroke()
+// ACCUEIL. Il prolonge le dernier plan du film : le logo glisse à sa place, puis les lignes arrivent
+// une à une. À droite, les athlètes défilent (defile.js) et donnent leur couleur à la ligne choisie. En revenant d'un autre écran, tout se pose presque aussitôt.
+const cosmos=new Image();cosmos.src=cosmosImage;
+const settle=x=>1-(1-clamp(x,0,1))**3;
+let homeAt=-9,homeFrom='',homeLast=0,sparkY=0,paradeAt=0,starring=0,screenAt=-9;const homeLit=modes.map(()=>0);
+function arrive(from=''){homeFrom=from;homeAt=performance.now()/1000;paradeAt=0;sparkY=0;homeLit.fill(0)}
+// Lettres penchées comme le logo ; k : 0 au repos, 1 choisie, avec le même flanc rose.
+function logoText(s,x,y,size,k){
+ c.save();c.translate(x,y);c.transform(1,-.035*k,-.2,1,0,0);c.font=size+'px Impact, Haettenschweiler, sans-serif';c.textAlign='left';c.textBaseline='middle';c.lineJoin='round';
+ c.lineWidth=size*.16;c.strokeStyle='#0d0918';c.strokeText(s,0,0);
+ if(k>.02){c.fillStyle=c.strokeStyle='#ff4f97';c.lineWidth=2;for(let i=7;i>0;i--){c.fillText(s,i*.9*k,i*k);c.strokeText(s,i*.9*k,i*k)}}
+ c.fillStyle=k>.5?'#ffffff':'#e9dcf4';c.fillText(s,0,0);c.restore();
+}
+// Ligne de menu isolée, même allure que l'accueil.
+function menuItem(text,i,x,y,w,h){
+ const on=cursor===i;if(on){const g=c.createLinearGradient(x,0,x+w,0);g.addColorStop(0,fire+'d0');g.addColorStop(1,fire+'00');track(x,y+2,w,h-4,g)}
+ logoText(text.toUpperCase(),x+(on?26:14),y+h/2,on?46:40,on?1:0);zones.push({x,y,w,h,i});
+}
+function homeMenu(t,a){
+ const film=!!homeFrom,dt=clamp(t-homeLast,0,.05);homeLast=t;
+ const shade=c.createLinearGradient(0,0,900,0);shade.addColorStop(0,'rgba(8,5,20,'+.62*settle(a-(film?.4:0))+')');shade.addColorStop(1,'rgba(8,5,20,0)');c.fillStyle=shade;c.fillRect(0,0,900,900);
+ const x=126,step=60,top=545,first=film?.8:.02;
+ sparkY=sparkY?sparkY+(cursor-(sparkY-1))*(1-Math.exp(-dt*22)):cursor+1;
+ for(let i=0;i<modes.length;i++){
+  const k=settle((a-first-i*(film?.09:.035))/(film?.42:.22)),y=top+i*step,lit=homeLit[i]+=((cursor===i)-homeLit[i])*(1-Math.exp(-dt*18));
+  if(k<=0)continue;
+  c.globalAlpha=k;const at=x-150*(1-k)+30*lit;
+  if(lit>.02){const col=vfx.palettes[starring][2],g=c.createLinearGradient(x-60,0,x+640,0);g.addColorStop(0,col+'c8');g.addColorStop(1,col+'00');track(x-70,y-28,560*lit,54,g)}
+  logoText(modes[i].toUpperCase(),at,y,45+9*lit,lit);c.globalAlpha=1;
+  if(k>.6)zones.push({x:x-60,y:y-step/2,w:620,h:step,i});
  }
- c.restore();
- const h=[866,903,882,899,921][cursor]+Math.sin(t*1.9)*5,w=h*.816;
- const x=1130-w*.5+cursor*10,y=450-h*.49+Math.sin(t*1.9)*4;
- if(hero.naturalWidth){
-  c.drawImage(hero,x,y,w,h);
+ // Le curseur est l'étincelle du logo : elle vole d'une ligne à l'autre.
+ const s=settle((a-first-.35)/.4);if(s>0)star(x-30,top+(sparkY-1)*step,(25+3*Math.sin(t*5))*s,'#00ffff',(1-s)*3+Math.sin(t*2)*.12);
+ c.globalAlpha=settle((a-first-.5)/.4);if(c.globalAlpha)directions([['J','X','Guide']],108);c.globalAlpha=1;
+}
+function home(t){
+ const a=Math.max(0,t-homeAt),k=homeFrom?settle((a-.05)/.95)**1.4:1,mix=(p,q)=>p+(q-p)*k,film=homeFrom==='film';
+ // Le ciel du film se fond dans celui des menus pendant que le logo glisse.
+ c.globalAlpha=opening.after(t)?settle(a/1.2):1;printed();c.globalAlpha=1;
+ // Le défilé continue là où il en était quand on revient au menu.
+ paradeAt||=t+(film?.75:homeFrom?.35:0);if(t>=paradeAt)starring=parade.draw(t-paradeAt);
+ // Film passé en cours de route : on sort du noir au lieu de couper.
+ const veil=homeFrom==='passe'?1-clamp(a/.5,0,1):0;if(veil){c.globalAlpha=veil;box(0,0,1600,900,'#000');c.globalAlpha=1}
+ homeMenu(t,a);
+ c.globalAlpha=1-veil;drawLogo(mix(800,logoSpot.x),mix(450,logoSpot.y),mix(opening.logoScale,logoSpot.s));c.globalAlpha=1;
+}
+// Un écran de menu glisse en place au lieu d'apparaître d'un coup. À fermer par c.restore().
+function slideIn(t){const k=settle((t-screenAt)/.24);c.save();c.globalAlpha=k;c.translate(-90*(1-k),0)}
+// PRESS A BUTTON en points, comme l'écran titre d'une console de 1995 : dégradé métallique, contour et ombre d'un point.
+const pixelType={P:['######.','##...##','##...##','##...##','######.','##.....','##.....','##.....','##.....'],R:['######.','##...##','##...##','##...##','######.','##.##..','##..##.','##...##','##...##'],
+ E:['#######','##.....','##.....','##.....','#####..','##.....','##.....','##.....','#######'],S:['.#####.','##...##','##.....','##.....','.#####.','.....##','.....##','##...##','.#####.'],
+ A:['..###..','.##.##.','##...##','##...##','#######','##...##','##...##','##...##','##...##'],B:['######.','##...##','##...##','##...##','######.','##...##','##...##','##...##','######.'],
+ U:['##...##','##...##','##...##','##...##','##...##','##...##','##...##','##...##','.#####.'],T:['########','...##...','...##...','...##...','...##...','...##...','...##...','...##...','...##...'],
+ O:['.#####.','##...##','##...##','##...##','##...##','##...##','##...##','##...##','.#####.'],N:['##...##','###..##','####.##','#######','##.####','##..###','##...##','##...##','##...##'],' ':Array(9).fill('.....')};
+let pressArt=null;
+function pressStart(x,y,size=7){
+ if(!pressArt){
+  const word='PRESS A BUTTON',dots=[];let w=1;for(const l of word){pixelType[l].forEach((row,j)=>[...row].forEach((q,i)=>q==='#'&&dots.push([w+i,j+1])));w+=pixelType[l][0].length+1}
+  pressArt=document.createElement('canvas');pressArt.width=w+1;pressArt.height=13;const g=pressArt.getContext('2d'),tones=['#ffffff','#fff6ff','#ffe3f3','#ffc2e2','#ff8fc4','#c9489a','#ff6fb3','#ffa9d3','#ffd9ec'];
+  g.fillStyle='#3a1060';for(const [i,j] of dots)g.fillRect(i-1,j-1,3,4);
+  for(const [i,j] of dots){g.fillStyle=tones[j-1];g.fillRect(i,j,1,1)}
  }
- for(let i=0;i<modes.length;i++)menuItem(modes[i],i,102,536+i*58,520,54);
- directions([['J','X','Guide']],108);
+ const soft=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false;c.drawImage(pressArt,Math.round(x-pressArt.width*size/2),Math.round(y-pressArt.height*size/2),pressArt.width*size,pressArt.height*size);c.imageSmoothingEnabled=soft;
 }
 function portrait(id,x,y,w,flip=false){
  c.save();c.translate(x+(flip?w:0),y);if(flip)c.scale(-1,1);c.drawImage(getPortrait(id),0,0,w,w);c.restore();
@@ -129,7 +170,9 @@ function selectView(t){
   box(0,819,1600,81,ink);
   previewMove(t);c=ctx;moveSheet(ficheId);return;
  }
- poly([934,0,1600,0,1600,900,689,900],red);
+ // Chaque camp baigne dans son énergie ; une lame de lumière les sépare.
+ for(const [x,col] of [[330,'#ff5a2a'],[1270,'#2aa8ff']]){const g=c.createRadialGradient(x,430,60,x,430,720);g.addColorStop(0,col+'b8');g.addColorStop(.55,col+'4a');g.addColorStop(1,col+'00');c.save();c.beginPath();for(const [a,b] of x<800?[[0,0],[934,0],[689,900],[0,900]]:[[934,0],[1600,0],[1600,900],[689,900]])c.lineTo(a,b);c.clip();c.fillStyle=g;c.fillRect(0,0,1600,900);c.restore()}
+ {const g=c.createLinearGradient(0,560,0,810);g.addColorStop(0,'#ffe9f6');g.addColorStop(1,'#ffe9f600');poly([930,0,938,0,693,900,685,900],g)}
  for(const f of roster)getPortrait(f.id);
  displayAthletes(ids,t);
  c=ctx;
@@ -159,7 +202,7 @@ function arenaView(t){
   return;
  }
  // L'arène remplit l'écran ; son nom et la bande de vignettes suffisent à choisir.
- const g=c.createLinearGradient(0,560,0,900);g.addColorStop(0,'#14142100');g.addColorStop(.5,'#141421d8');g.addColorStop(1,'#141421');box(0,560,1600,340,g);
+ const g=c.createLinearGradient(0,560,0,900);g.addColorStop(0,'#150d2800');g.addColorStop(.5,'#150d28d8');g.addColorStop(1,'#150d28');box(0,560,1600,340,g);
  const name=maps[cursor].name.toUpperCase(),W=80,step=86,x0=800-(maps.length*step-6)/2;
  outlined(name,x0,690,84,paper,'left',1000);
  if(mode!==2||sportOn(cfg,cursor))label(ruleSummary(),x0+maps.length*step-6,700,28,paper,'right',480);
@@ -325,7 +368,7 @@ function score2(g,i,t,x,y){
 }
 // Menus en liste : une dalle sombre à gauche, le jeu ou l'affiche restent visibles à droite.
 function panel(name,rows){
- poly([0,0,1120,0,1003,900,0,900],'#141421f0');title(name,126,82,Math.min(720,name.length*66),82);
+ poly([0,0,1120,0,1003,900,0,900],'#150d28f0');title(name,126,82,Math.min(720,name.length*66),82);
  const h=Math.min(66,(screenId==='arena'?520:580)/rows.length);
  rows.forEach(([s,v],i)=>{
   const y=212+i*h;
@@ -347,7 +390,7 @@ function gfxRows(){
 }
 function gfxPanel(){
  const rows=gfxRows(),h=Math.min(44,640/rows.length);
- box(0,0,760,900,'#141421ee');title(screenId==='crt'?'FILTRE CRT':'GRAPHISMES',60,70,screenId==='crt'?560:600,80);
+ box(0,0,760,900,'#150d28ee');title(screenId==='crt'?'FILTRE CRT':'GRAPHISMES',60,70,screenId==='crt'?560:600,80);
  rows.forEach(({name,value},i)=>{
   const y=190+i*h;
   if(i===cursor)track(52,y,676,h-3,fire);
@@ -368,10 +411,10 @@ function draw(t,advance){
 }
 function drawScreen(t,advance){
  zones=[];c=ctx;c.clearRect(0,0,1600,900);bg.clearRect(0,0,1600,900);
- surface.style.visibility=['home','options','bind','infos','guide'].includes(screenId)&&!(pausedOption&&game&&screenId!=='guide'&&screenId!=='home')?'hidden':'visible';
+ surface.style.visibility='visible';
  if(screenId==='intro'&&!opening.render(t))surface.style.visibility='hidden';
  if(screenId==='home')home(t);
- if(screenId==='guide')guide();
+ if(screenId==='guide'){printed();slideIn(t);guide();c.restore()}
  if(screenId==='select'||screenId==='techniques')selectView(t);
  if(screenId==='arena')arenaView(t);
  if(screenId==='loading')loading.draw(t);
@@ -386,7 +429,7 @@ function drawScreen(t,advance){
  if(screenId==='results')scoreboard(t);
  if(['options','bind','infos'].includes(screenId)){
   if(pausedOption&&game)fightScene(game,game.clock/60,0);else printed();
-  panel(...(screenId==='bind'?['TOUCHES',bindRows()]:screenId==='infos'?['DONNÉES',infoRows()]:[(optionPage||'Options').toUpperCase(),optionsRows()]));
+  slideIn(t);panel(...(screenId==='bind'?['TOUCHES',bindRows()]:screenId==='infos'?['DONNÉES',infoRows()]:[(optionPage||'Options').toUpperCase(),optionsRows()]));c.restore();
  }
  if(screenId==='graphics'||screenId==='crt'){
   if(pausedOption&&game)fightScene(game,game.clock/60,0);else previewScene(t);

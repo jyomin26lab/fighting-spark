@@ -57,7 +57,9 @@ if(height===1080){
  assert.deepEqual(await run('[screenId,ac.state,reelSound.parts.length]'),['intro','running',2],'film sans son')
  const gap=await run('Math.abs(reelSound.until-16.6+opening.t-ac.currentTime)');assert(gap<.12,'image et son décalés de '+gap)
  await reach(11.8);await snap('ouverture');await reach(99);assert.deepEqual(await run('[screenId,opening.on]'),['home',false])
- const rest=await memory();assert(rest<busy-30,'mémoire gardée : '+[busy,rest])
+ // Accueil : le film rend toute sa mémoire après le fondu, et les neuf athlètes dessinés passent un par un, deux en mémoire au plus.
+ await wait(1800);await snap('accueil');const rest=await memory();assert(rest<busy-30,'mémoire gardée : '+[busy,rest])
+ assert.equal(await run("(async()=>{const seen=[];for(let i=0;i<9;i++){const s=i*parade.TIME.end;for(let k=0;k<200&&parade.ready(i)<2;k++){parade.draw(s+1);await new Promise(r=>setTimeout(r,20))}for(const u of [.1,1,2.2,2.35,3,4.6])if(parade.draw(s+u)!==i)return 'mauvais athlète';seen.push(parade.ready(i))}return seen.join('')})()"),'222222222')
  await send('Page.reload');await boot();await reach(0);await tap();await reach(1.5);await tap();await wait(150);assert.equal(await run('screenId'),'home','le film ne se passe pas')
  await run('cfg.opening=false;save();1');await send('Page.reload');await boot();assert.equal(await run('screenId'),'home','option ignorée')
  await run('cfg.opening=true;save();location.hash="menu";1');await send('Page.reload');await boot();assert.equal(await run('screenId'),'home')
@@ -237,7 +239,7 @@ if(height===720){
  const finger=async(x,y,ms=60)=>{await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await wait(ms);await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})}
  await send('Emulation.setTouchEmulationEnabled',{enabled:true});await run("go('home');1");await finger(width/2,20);await wait(150)
  assert.equal(await run("document.querySelector('#tactile').style.display"),'none','écran couché, la manette tactile couvre le menu');
- await run("mode=2;startGame();intro=0;1");await wait(150);assert(await run("[...document.querySelectorAll('#tactile button')].every(b=>b.querySelector('svg')&&b.getAttribute('aria-label'))&&keyName(cfg.binds[2][4])===iconChar('jump')"),'un bouton tactile sans icône')
+ await run("mode=2;startGame();intro=0;1");await wait(150);assert(await run("[...document.querySelectorAll('#tactile button')].every(b=>b.style.backgroundPositionX&&b.getAttribute('aria-label'))&&iconSheet.naturalWidth===12*iconSheet.naturalHeight&&keyName(cfg.binds[2][4])===iconChar('jump')"),'un bouton tactile sans icône')
  await run('devices[0]=9;1');const [ax,ay]=await run("(()=>{const r=[...document.querySelectorAll('#tactile button')].find(b=>b.dataset.k==='jump').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()")
  await finger(ax,ay,5);assert(await until('game.ps[0].y>0',1500),'le bouton de saut tactile ne fait pas sauter');await snap('tactile')
  await key('KeyJ');assert.equal(await run("document.querySelector('#tactile').style.display"),'none');await send('Emulation.setTouchEmulationEnabled',{enabled:false})
@@ -256,6 +258,8 @@ if(height===1080){
   return [...said].sort().join()
  })()`)
  assert.equal(calls,'block,fault,game,match,out,perfect,point,service,smash');console.log('17 terrains joués et dessinés OK')
+ // Une matière refusée par la carte graphique ne lève aucune erreur : elle manque à l'image. Les cinématiques sont dessinées ici aussi.
+ assert.equal(await run("film.warm(game).forEach(f=>retro.hidden(f));renderer.info.programs.filter(p=>!renderer.getContext().getProgramParameter(p.program,35714)).length+' '+!!vfx.sky.parent"),'0 true')
 }
 assert.equal(await run('document.querySelector("#error").textContent'),'');assert.deepEqual(errors,[])
 fs.writeFileSync(path+'tests.json',JSON.stringify(logs,null,2))
