@@ -120,13 +120,13 @@ vec4 mvPosition=viewMatrix*flying;gl_Position=projectionMatrix*mvPosition;`;
    orb=1-smooth(k*1.1)*.72;held=k;
    const holo=ghostModel(0,p.i,id),m=holo.flat;
    holo.root.visible=true;holo.root.position.set(p.x,y,-.02);holo.pose(p,t);m.color.set(tint);m.opacity=.3*min(1,k*7)*(1-smooth((k-.55)/.4));
-   const o=actor(p,t,p.x,y,1,alt);broken(o,k,false,core,V(0,0),tint,many);
+   const o=actor(p,t,p.x,y,modOf(p,'size'),alt);broken(o,k,false,core,V(0,0),tint,many);
    for(let i=0,l=feel.shards*.6;i<l;i++){
     const u=saturate((k-.75*hash(i+5))/.25),a=TAU*hash(i)+t*(2+2*hash(i+7))*(i%2?1:-1),r=(.7+1.5*hash(i+9))*(1-ease(u));
     if(u<1)bit(S,i,core.x+cos(a)*r,core.y+(hash(i+1)-.5)*2.2*(1-u*.6),sin(a)*r,(.03+.055*hash(i+4))*min(1,k*8),t*6+i,mix(i,.3));
    }
   }else{
-   held=1;const o=actor(p,t,p.x,y,1,alt);o.glow(...vfx.glow(p));
+   held=1;const o=actor(p,t,p.x,y,modOf(p,'size'),alt);o.glow(...vfx.glow(p));
   }
   // Cœur : lent, il bat. Enveloppe : rotation propre. Chez Téo, le cœur prend un instant la forme de son ballon.
   const beat=1+.12*sin(t*7),sport=id===2;

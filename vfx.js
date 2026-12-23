@@ -23,6 +23,8 @@ const vfx=(()=>{
   ['#3a0208','#f00020','#ffc02a','#fff6d8'],['#020c22','#0d5aa8','#46e0ff','#f0ffff'],
   ['#06030f','#3a1f8a','#ffb84a','#fffaf0'],
   // Charge d'un athlète aux couleurs personnalisées, une par combattant (hotOf).
+  ['#000000','#000000','#000000','#ffffff'],['#000000','#000000','#000000','#ffffff'],
+  // Intensité de l'Arcade, teintée en continu (dye).
   ['#000000','#000000','#000000','#ffffff'],['#000000','#000000','#000000','#ffffff']
  ],BLUE=9,DUST=10,HOT=11,CUSTOM=20;
  const vertex=`attribute vec4 iA,iB,iC;varying vec2 p,S,E;varying vec4 D;uniform float B;
@@ -776,6 +778,7 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
   if(!preview)ko.draw(quad,{KOBURST,SEG,SLASH,RING,BURST,GLOW,STREAK,BEAM,AURA,SPIRAL,TORNADO,CRACK},sparks);
   flush();return hit;
  }
+ const dye=(slot,list)=>list.forEach((h,j)=>{const v=parseInt(h.slice(1),16);palettes[slot][j]=h;material.uniforms.C.value[slot*4+j].set((v>>16)/255,(v>>8&255)/255,(v&255)/255)});
  // Cinématiques d'ultime (cinematiques.js) : même maillage, caméra libre, rien ne vient de l'état du duel.
  function film(seconds,paint,id=-1){
   n=rocks=slope=skew=0;material.uniforms.B.value=1;material.uniforms.T.value=seconds;mesh.visible=stones.visible=true;
@@ -786,7 +789,7 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
   geo.instanceCount=n;for(const a of data){a.clearUpdateRanges();a.addUpdateRange(0,n*4);a.needsUpdate=true}
   stones.count=rocks;stones.instanceMatrix.needsUpdate=true;if(stones.instanceColor)stones.instanceColor.needsUpdate=true;
  }
- return {draw,film,sky,glow,palettes,domain,focus:focusOf,get load(){return [n,rocks]}};
+ return {draw,film,dye,sky,glow,palettes,domain,focus:focusOf,get load(){return [n,rocks]}};
 })();
 // Compiler pendant l'accueil : le premier duel démarre sans à-coup. Une matière se compile pour sa cible : sans celle du rendu rétro,
 // le travail était perdu et le premier match gelait une quinzaine de secondes.

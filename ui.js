@@ -68,7 +68,7 @@ const starPath=new Path2D('M0 -1 L.24 -.24 L1 0 L.24 .24 L0 1 L-.24 .24 L-1 0 L-
 function star(x,y,r,col,turn=0){c.save();c.translate(x,y);c.rotate(turn);c.scale(r,r);c.fillStyle=ink;c.save();c.scale(1.45,1.45);c.fill(starPath);c.restore();c.fillStyle=col;c.fill(starPath);c.restore()}
 // Losange de ressource : trois au plus, sur le bord du portrait.
 function gem(x,y,on,col){poly([x,y-12,x+11,y,x,y+12,x-11,y],ink);poly([x,y-8,x+7,y,x,y+8,x-7,y],on?col:'#4a4854');if(on)poly([x,y-4,x+3.5,y,x,y+4,x-3.5,y],'#ffffff')}
-const modes=['Duel local','Contre le CPU','Entraînement','Liste des coups','Options'];
+const modes=['Arcade','Duel local','Contre le CPU','Entraînement','Liste des coups','Options'];
 const grain=document.createElement('canvas');grain.width=grain.height=240;
 {const g=grain.getContext('2d');for(let i=0;i<14000;i++){g.fillStyle=i%2?'#ffffff13':'#43110314';g.fillRect(Math.random()*240,Math.random()*240,1.3,1.3)}}
 // Fond de tous les menus : le ciel du film, peint. Le dégradé tient lieu d'image tant qu'elle n'est pas lue.
@@ -110,14 +110,14 @@ function menuItem(text,i,x,y,w,h){
 function homeMenu(t,a){
  const film=!!homeFrom,dt=clamp(t-homeLast,0,.05);homeLast=t;
  const shade=c.createLinearGradient(0,0,900,0);shade.addColorStop(0,'rgba(8,5,20,'+.62*settle(a-(film?.4:0))+')');shade.addColorStop(1,'rgba(8,5,20,0)');c.fillStyle=shade;c.fillRect(0,0,900,900);
- const x=126,step=60,top=545,first=film?.8:.02;
+ const x=126,step=54,top=525,first=film?.8:.02;
  sparkY=sparkY?sparkY+(cursor-(sparkY-1))*(1-Math.exp(-dt*22)):cursor+1;
  for(let i=0;i<modes.length;i++){
   const k=settle((a-first-i*(film?.09:.035))/(film?.42:.22)),y=top+i*step,lit=homeLit[i]+=((cursor===i)-homeLit[i])*(1-Math.exp(-dt*18));
   if(k<=0)continue;
   c.globalAlpha=k;const at=x-150*(1-k)+30*lit;
-  if(lit>.02){const col=vfx.palettes[starring][2],g=c.createLinearGradient(x-60,0,x+640,0);g.addColorStop(0,col+'c8');g.addColorStop(1,col+'00');track(x-70,y-28,560*lit,54,g)}
-  logoText(modes[i].toUpperCase(),at,y,45+9*lit,lit);c.globalAlpha=1;
+  if(lit>.02){const col=vfx.palettes[starring][2],g=c.createLinearGradient(x-60,0,x+640,0);g.addColorStop(0,col+'c8');g.addColorStop(1,col+'00');track(x-70,y-25,560*lit,49,g)}
+  logoText(modes[i].toUpperCase(),at,y,42+9*lit,lit);c.globalAlpha=1;
   if(k>.6)zones.push({x:x-60,y:y-step/2,w:620,h:step,i});
  }
  // Le curseur est l'étincelle du logo : elle vole d'une ligne à l'autre.
@@ -174,25 +174,26 @@ function selectView(t){
  for(const [x,col] of [[330,'#ff5a2a'],[1270,'#2aa8ff']]){const g=c.createRadialGradient(x,430,60,x,430,720);g.addColorStop(0,col+'b8');g.addColorStop(.55,col+'4a');g.addColorStop(1,col+'00');c.save();c.beginPath();for(const [a,b] of x<800?[[0,0],[934,0],[689,900],[0,900]]:[[934,0],[1600,0],[1600,900],[689,900]])c.lineTo(a,b);c.clip();c.fillStyle=g;c.fillRect(0,0,1600,900);c.restore()}
  {const g=c.createLinearGradient(0,560,0,810);g.addColorStop(0,'#ffe9f6');g.addColorStop(1,'#ffe9f600');poly([930,0,938,0,693,900,685,900],g)}
  for(const f of roster)getPortrait(f.id);
- displayAthletes(ids,t);
+ if(arcade.on)displaySolo(ids[0],t);else displayAthletes(ids,t);
  c=ctx;
- for(let i=0;i<2;i++){
+ for(let i=0;i<(arcade.on?1:2);i++){
   const f=roster[ids[i]],name=f.name.toUpperCase(),w=Math.min(430,name.length*92),x=i?1530-w:80,edge=i?1530:80,side=i?'right':'left';
   // Le nom, la discipline, le joueur : rien d'autre. Celui qui choisit a son étiquette qui bat, celui qui a choisi, une coche.
   const tag=(i&&mode===2?'MANNEQUIN':who(i))+(i<turn?'  ✓':''),beat=i===turn?1+.06*Math.sin(t*6):1;
   title(name,x+6,676,w,122,ink);title(name,x,670,w,122);
-  c.save();c.translate(edge,636);c.scale(beat,beat);outlined(tag,0,0,46,colors[i],side,330);c.restore();
+  if(!arcade.on){c.save();c.translate(edge,636);c.scale(beat,beat);outlined(tag,0,0,46,colors[i],side,330);c.restore()}
   label(f.sport.toUpperCase()+(mode===0?'   ·   '+deviceLabel(devices[i]):i&&mode===1?'   ·   ‹  '+levels[cfg.level]+'  ›':''),edge,822,24,paper,side,460);
  }
- const sel=ids[turn],S=128;
+ const sel=ids[turn],S=128,X=arcade.on?1130:800;
  for(const f of roster){
-  const i=f.id,x=800-1.5*S+6+gridX(i)*S,y=388-gridRows*68+gridRow(i)*136,on=i===sel;
+  const i=f.id,x=X-1.5*S+6+gridX(i)*S,y=(arcade.on?450:388)-gridRows*68+gridRow(i)*136,on=i===sel;
   box(x,y,116,124,on?paper:'#26202c',8);portrait(i,x+1,y+7,114);
   if(on){border(x-2,y-2,120,128,8,ink,11);border(x-3,y-3,122,130,5,colors[turn],12)}
-  for(let j=0;j<2;j++)if(ids[j]===i){box(x+(j?74:0),y+94,42,30,colors[j],4);label(who(j),x+(j?95:21),y+110,j&&mode===1?16:19,ink,'center')}
+  if(arcade.on&&arcade.record(i))drawUpgrade(upgradeOrder.length,x+99,y+20,44);
+  for(let j=0;j<(arcade.on?0:2);j++)if(ids[j]===i){box(x+(j?74:0),y+94,42,30,colors[j],4);label(who(j),x+(j?95:21),y+110,j&&mode===1?16:19,ink,'center')}
   zones.push({x,y,w:116,h:124,i});
  }
- directions([['J','X','Fiche'],...(mode===1?[['R','Y','Niveau']]:[]),backHelp],mode===1?614:670);
+ directions([['J','X','Fiche'],...(mode===1&&!arcade.on?[['R','Y','Niveau']]:[]),backHelp],arcade.on?1010:mode===1?614:670);
 }
 function arenaView(t){
  clearWorld();positionCamera(0,2.4,26);{const id=rules?arena:cursor;stageFor(id,t,null,sportOn(cfg,id)?makeMap(id,2,true):maps[id])};present(world,cam);
@@ -245,7 +246,7 @@ function fighterPanel(g,p,t){
  }
  // Vies, ou touches qui restent dans un match de ballon. Aux points, le score est en haut de l'écran.
  if(camps)matchTouches(g,p,at,838);
- else if(g.mode!==2&&g.rules?.win!==1)for(let i=0;i<(g.sudden?1:g.stocks);i++){disk(at(156+i*23),840,10,ink);disk(at(156+i*23),840,7,i<p.lives?col:'#5a5866')}
+ else if(g.mode!==2&&g.rules?.win!==1)for(let i=0;i<(g.sudden?1:Math.max(g.stocks,p.lives));i++){disk(at(156+i*23),840,10,ink);disk(at(156+i*23),840,7,i<p.lives?col:'#5a5866')}
  if(cfg.hud&&!camps)outlined(roster[p.id].name.toUpperCase(),at(392),836,25,paper,p.i?'left':'right',130);
  // Jauge Spark : l'étoile s'allume quand l'ultime est prêt.
  slab(141,406,856,13,ink);slab(144,403,859,7,'#5a5866');if(p.meter)slab(144,144+2.59*p.meter,859,7,full?glow:col);
@@ -260,7 +261,7 @@ function fighterPanel(g,p,t){
 }
 // Au-dessus de chaque combattant : qui il est, et ce qui lui reste de temps quand cela compte.
 function fighterTag(g,p){
- const phase=p.reborn&&rebirthPhase(p),[x,y]=project(p.x,p.y+(phase?3.55:2.94)),col=colors[p.i];
+ const phase=p.reborn&&rebirthPhase(p),[x,y]=project(p.x,p.y+(phase?3.55:2.94*modOf(p,'size'))),col=colors[p.i];
  const other=g.ps[1-p.i],nearby=Math.abs(p.x-other.x)<1.02&&Math.abs(p.y-other.y)<.62;
  const offset=nearby?(p.x===other.x?(p.i?1:-1):Math.sign(p.x-other.x))*34:p.hold?-p.face*65:0;
  const sx=clamp(x+offset,53,1547),sy=clamp(y,45,696);
@@ -435,5 +436,6 @@ function drawScreen(t,advance){
   if(pausedOption&&game)fightScene(game,game.clock/60,0);else previewScene(t);
   gfxPanel();
  }
- if(screenId==='fight')loading.overlay();
+ if(arcade.handles(screenId))arcade.draw(t);
+ if(screenId==='fight'||screenId==='versus')loading.overlay();
 }

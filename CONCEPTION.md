@@ -177,3 +177,13 @@ Ces pistes de conception restent hors des menus.
 | 10 | Pencak silat | Balayage depuis une garde basse | Rester hors de portée puis plonger |
 | 11 | Dambe | Main avant qui prépare le poing arrière | Déborder le côté exposé |
 | 12 | Kalaripayattu | Bond à trajectoire choisie au départ | Attendre au point d’arrivée |
+
+## Mode Arcade
+
+- `arcade/regles.js` : tout le parcours, sans affichage. Intensité, tirages, rencontres, améliorations, score, sauvegarde. Une même graine redonne le même parcours.
+- `arcade/vue.js` : les écrans et leur enchaînement. `arcade/icones-data.js` : les icônes, dans l’ordre d’`arcadeUpgrades`.
+- Une amélioration est une ligne d’`arcadeUpgrades`. Ses effets passent par `modOf(p, …)` dans le moteur ; les fiches des athlètes ne changent jamais.
+- Un nouvel athlète entre dans le parcours sans rien ajouter, sauf son terrain dans `arcadeHomes`.
+- Une nouvelle épreuve s’ajoute dans `ArcadeMinigames` ; un boss, dans `ArcadeEncounter.bosses`. Il prend la suite du dernier adversaire.
+- L’intensité règle le comportement de l’ordinateur (`cleverCpu`, `byLevel` dans duel.js). Elle ne touche ni aux dégâts, ni aux ressources, ni aux protections.
+- Le nom des paliers et des rencontres spéciales n’est jamais affiché : la couleur, la taille et le mouvement suffisent. En combat, l’affichage reste celui des autres modes.

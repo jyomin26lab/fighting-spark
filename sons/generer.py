@@ -187,6 +187,14 @@ SOUNDS = {
     "poulet": ("rubber chicken toy squeezed once, funny squeaky honk, single", .7, .1),
     "boing": ("cartoon spring boing, short comedic bouncy twang, single", .6, .15),
     "fete": ("absurd party explosion, confetti cannon blast, party horns and silly toy squeaks all at once", 2.6, .15),
+    # Mode Arcade : la jauge d'intensité, son sommet, les choix et les grands moments du parcours.
+    "jauge_cran": ("tiny electric spark tick, one very short crisp glassy crackle of energy, dry, single", .5, .2),
+    "jauge_flamme": ("continuous roaring magical energy fire, steady burning flame rumble with soft electric hum, constant level, seamless loop", 8, .1),
+    "overspark": ("anime power awakening: sudden vacuum silence suck, then one gigantic electric fire explosion with shimmering crystalline choir burst and long sparkling tail", 3.4, .05),
+    "amelioration": ("magical power-up absorbed into the body, bright rising electric whoosh ending in a warm crystalline chime, single", 1.4, .12),
+    "energie_monte": ("energy meter charging up quickly, rising electric synth sweep ending with a snappy spark, single", 1.2, .1),
+    "vs_choc": ("two huge blades of lightning clashing together, massive cinematic electric impact with short metallic ring", 1.8, .15),
+    "rang": ("heavy metal stamp slammed on a steel plate with a flash of fire, triumphant impact, single", 1.3, .2),
     "voix_feu": ("", 0, .2),
     "voix_pret": ("", 0, .2),
     "voix_annule": ("", 0, .2),
@@ -200,7 +208,7 @@ SOUNDS = {
     "dit_mako": ("", 0, .06),
     "dit_ewan": ("", 0, .06),
 }
-HUMS = {"charge_boucle", "renait_souffle"}
+HUMS = {"charge_boucle", "renait_souffle", "jauge_flamme"}
 LOOPS = {name for name in SOUNDS if name.startswith("amb_") or name in HUMS}
 # Voix d'annonce (synthèse vocale ElevenLabs) : identifiant de voix et texte.
 ANNOUNCER = "3Tp5mYhT9wrfnry9pzvV"

@@ -4,7 +4,7 @@
 
 Pour jouer hors ligne, télécharge puis ouvre **dist/FIGHTING-SPARK.html** dans Chrome, Edge ou Firefox. Ce seul fichier suffit. Il faut WebGL 2. F11 passe en plein écran. Pour jouer depuis les sources, ouvre index.html en gardant ses fichiers voisins.
 
-**Premier match** — Appuie quatre fois sur Entrée pour lancer Naël contre Aya sur le Toit, puis une fois de plus quand « COMBATTRE » s’affiche. Les flèches changent le choix, Entrée ou A valide, Échap ou B revient. Sur la sélection, J ou X ouvre la fiche de l’athlète (mécanique, techniques, conseils) et R ou Y change la difficulté du CPU. Valide les deux athlètes l’un après l’autre. En fin de partie, Entrée ou A lance la revanche.
+**Premier match** — Dans le menu, descends sur « Contre le CPU » et appuie quatre fois sur Entrée pour lancer Naël contre Aya sur le Toit, puis une fois de plus quand « COMBATTRE » s’affiche. Les flèches changent le choix, Entrée ou A valide, Échap ou B revient. Sur la sélection, J ou X ouvre la fiche de l’athlète (mécanique, techniques, conseils) et R ou Y change la difficulté du CPU. Valide les deux athlètes l’un après l’autre. En fin de partie, Entrée ou A lance la revanche.
 
 ## Ouverture
 
@@ -25,6 +25,20 @@ Un stick et des boutons apparaissent dès que tu touches l’écran. Pose le pou
 | Étoile jaune, éteinte tant que la jauge n’est pas pleine | Ultime |
 
 Un coup de stick sec avec le poing rouge donne un smash. Téléphone couché, l’image est plus grande et les menus se touchent directement ; debout, les boutons restent sous l’image.
+
+## Mode Arcade
+
+Un parcours en solo : tous les autres athlètes, un par un, avec un adversaire différent au bout à chaque fois.
+
+- **Intensité** — De 0.0 à 10.0, par dixième : flèches, stick, croix ou souris. Garde la direction pour accélérer. Tout l’écran suit, jusqu’à 10.0. **J ou X** fixe la valeur ; sinon elle monte avec tes victoires et baisse après un Continue.
+- **L’ordinateur** — L’intensité change sa façon de jouer, jamais ses dégâts : réactions, distances, enchaînements, esquives, retour sur le terrain, smashs chargés. Même à 10.0, il a un temps de réaction et se trompe.
+- **Trois adversaires** — À gauche le plus abordable, à droite le plus risqué. Les losanges annoncent la récompense.
+- **Améliorations** — Une à choisir sur trois après chaque victoire, parmi vingt-six. Elles s’additionnent dans une limite et disparaissent avec le parcours.
+- **Rencontres spéciales** — Géant, miniature, faible gravité, ou ton propre double.
+- **Volley et tennis** — Deux épreuves en trois points. Gagner donne une amélioration, et un Continue si tu n’encaisses rien ; perdre n’arrête pas le parcours.
+- **Continue** — Deux au départ, dix secondes pour décider.
+- **Pause** — Le parcours s’enregistre avant chaque rencontre. Quitte quand tu veux : « Reprendre » t’attend dans le menu Arcade.
+- **Résultat** — Un rang de D à SPARK, et une médaille sur le portrait de chaque athlète qui a terminé.
 
 ## Affichage
 

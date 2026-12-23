@@ -57,7 +57,12 @@ function hurtVolumes(p){
   add(at(SHOULDER,o),at(ELBOW,o),R.upper*G.arm,'bras');add(at(ELBOW,o),at(HAND,o),R.fore*G.arm,'avant-bras');
   add(pelvis,at(KNEE,o),R.thigh*G.leg,'cuisse');add(at(KNEE,o),at(ANKLE,o),R.shin*G.leg,'jambe');add(at(ANKLE,o),at(TOE,o),R.shin*G.leg,'pied');
  }
- return out;
+ return sized(out,p);
+}
+// Géant ou miniature : tout le corps grandit depuis ses pieds, comme à l'image.
+function sized(list,p,x=p.x,y=p.y){
+ const k=modOf(p,'size');if(k!==1)for(const v of list){v.x1=x+(v.x1-x)*k;v.x2=x+(v.x2-x)*k;v.y1=y+(v.y1-y)*k;v.y2=y+(v.y2-y)*k;v.r*=k}
+ return list;
 }
 const growthOf=(key,m)=>feel[(m.kind==='grab'||m.kind==='capture'?'grab':m.impacts?'multi':familyOf(key)||'special')+'Z'];
 const editOf=(id,key)=>({...(feel.smashEdit?smashEdits[id]?.[key]:null),...(feelName==='custom'?feelCustom.hits[id]?.[key]:null)});
@@ -81,7 +86,8 @@ function hitVolumes(p,f=gestureOf(p),x=p.x,y=p.y){
  }
  t+=E.up??0;
  if(r-l>.1&&t-b>.1)out.push(boxed({x:(l+r)/2+ex,y:(b+t)/2+ey,w:(r-l)*feel.hitX*(E.r??1),h:(t-b)*feel.hitY*(E.r??1)},'coeur',pad));
- return out;
+ // Le mégalodon jaillit où l'ombre s'est figée, à sa taille à lui.
+ return p.id===7&&key==='ult'?out:sized(out,p,x,y);
 }
 const pointGap=(x,y,c)=>{const dx=c.x2-c.x1,dy=c.y2-c.y1,n=dx*dx+dy*dy,t=n?clamp(((x-c.x1)*dx+(y-c.y1)*dy)/n,0,1):0;return Math.hypot(x-c.x1-t*dx,y-c.y1-t*dy)};
 // Distance entre deux segments du plan : nulle s'ils se croisent, sinon portée par l'une des quatre extrémités.
@@ -133,7 +139,7 @@ function reaches(box,q,vx=0,vy=0){
  return !!touching([...Array(n)].map((_,i)=>({...c,x1:c.x1-vx*i/n,x2:c.x2-vx*i/n,y1:c.y1-vy*i/n,y2:c.y2-vy*i/n})),hurtVolumes(q));
 }
 // POUSSÉE DES CORPS. Deux athlètes au contact s'écartent en douceur. Celui qui attaque ne bouge pas : son coup garde sa portée.
-const pushWidth=p=>shapeOf(p.id).r.torso*.95;
+const pushWidth=p=>shapeOf(p.id).r.torso*.95*modOf(p,'size');
 const solidBody=p=>!(p.reborn||p.held||p.hold||p.ledge||p.deep||p.down||p.bubbled||p.kod||p.tumble||p.act&&(['dodge','riseroll','techroll'].includes(p.act.key)||p.act.key==='ult'||active(p.act)&&movementOf(p.act.key)==='LUNGE'));
 function pushApart(g){
  const [a,b]=g.ps;

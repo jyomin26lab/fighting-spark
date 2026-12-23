@@ -314,7 +314,7 @@ const opening=(()=>{
  // Le navigateur garde le son muet jusqu'au premier geste : PRESS A BUTTON l'attend sur fond noir. Ce geste lance le film, le suivant le passe.
  function press(){if(!on)return;if(t>0)leave(true);else asked=true}
  function leave(skipped){
-  if(!on)return;on=false;if(skipped)reelSound.stop();screenId='home';cursor=1;front.style.cursor='default';arrive(skipped?'passe':'film');
+  if(!on)return;on=false;if(skipped)reelSound.stop();screenId='home';cursor=0;front.style.cursor='default';arrive(skipped?'passe':'film');
   left=skipped?-9:performance.now()/1000;
  }
  // Le dernier plan du film reste sous l'accueil le temps du fondu, puis sa mémoire est rendue. Rend vrai tant qu'il dure.

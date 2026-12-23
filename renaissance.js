@@ -30,7 +30,7 @@ function startRebirth(g,p,r,together){
  const s=rebirthSpot(g,p),q=g.ps[1-p.i],half=(s.r-s.l)*.3;
  if(!g.map.net&&(together||q.reborn))s.x=(together||!q.x?p.i?1:-1:-Math.sign(q.x))*half;
  // Les commandes tenues avant la chute restent « tenues » : elles ne comptent pas comme de nouvelles pressions.
- Object.assign(r,{x:s.x,y:s.y,lastX:s.x,lastY:s.y,ground:false,inv:2,prev:p.prev,meter:p.meter*.5,hp:g.mode===2&&p.i?g.percent:0,face:together?(p.i?-1:1):Math.sign(q.x-s.x)||p.face,
+ Object.assign(r,{x:s.x,y:s.y,lastX:s.x,lastY:s.y,ground:false,inv:2,prev:p.prev,meter:p.meter*.5*modOf(p,'keep'),hp:g.mode===2&&p.i?g.percent:0,face:together?(p.i?-1:1):Math.sign(q.x-s.x)||p.face,
   reborn:{t:0,wait:0,vx:0,l:s.l,r:s.r,low:false,fall:p}});
  r.cmd.flick=p.cmd.flick;
  g.emit('rebirth',r,1,p.x,p.y+1,{key:'break',vx:p.vx,vy:p.vy});
@@ -59,7 +59,7 @@ function rebirthTick(g,p){
  p.reborn=null;p.vx=s.vx;p.protect=p.protectMax=p.inv=protectionFor(s.wait);
  g.emit('rebirth',p,s.wait,p.x,p.y+1.1,{key:'release',out});
  // Impulsion modérée, sans toucher au double saut.
- if(out==='jump'){p.buf={};p.vy=bodies[p.id].double*.8}
+ if(out==='jump'){p.buf={};p.vy=bodyOf(p).double*.8}
  return true;
 }
 // ORDINATEUR. En suspension, il se place loin de l'adversaire et part quand la voie est libre, d'autant mieux que son niveau est haut.
@@ -68,8 +68,8 @@ function rebirthCpu(g,p,q){
  if(!L)return s.wait>40&&g.rand()<.02?{x:0,y:-1}:neutral();
  const home=p.i?1:-1,dx=q.x-p.x,near=Math.abs(dx)<2.6,open=q.stun||q.down||q.reborn||q.act&&q.act.t>q.act.m.prep+q.act.m.active&&!q.act.charging;
  // Juste au-dessus d'une récupération ratée : plonger en frappant. Sinon descendre à distance, avant que la protection ne s'use.
- if(L===2&&open&&!q.reborn&&Math.abs(dx)<1&&s.wait>6)return {x:0,y:-1,light:!p.prev.light};
- if(s.wait>14&&(!near||open)||s.wait>[0,110,70][L])return {x:near?-Math.sign(dx)||home:Math.sign(dx),y:-1};
+ if(L>=2&&open&&!q.reborn&&Math.abs(dx)<1&&s.wait>6)return {x:0,y:-1,light:!p.prev.light};
+ if(s.wait>14&&(!near||open)||s.wait>byLevel([150,110,70,50],L))return {x:near?-Math.sign(dx)||home:Math.sign(dx),y:-1};
  return {x:near?(p.x<=s.l+.2?1:p.x>=s.r-.2?-1:-Math.sign(dx)||home):0,y:0};
 }
 // Face à une cible intouchable : cesser d'attaquer, sortir de dessous et l'attendre à portée. Au niveau Découverte, seule la renaissance se respecte.

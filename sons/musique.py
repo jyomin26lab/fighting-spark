@@ -17,6 +17,11 @@ THEMES = {
              "palm-muted distorted guitars, heroic lead guitar melody, punchy live drums, slap bass, bright brass hits, slight hip-hop swagger. Explosive and heroic.", 90),
     "cour": ("Battle theme of a shonen anime fighting game in a martial arts dojo. 150 BPM, A minor. Thundering taiko ensemble and rock drums, "
              "fierce shamisen riff, shakuhachi flute melody, heavy low guitars, koto runs. Tense rivalry, warrior spirit.", 90),
+    # Arcade : un filtre s'ouvre avec l'intensité (sound.js), le morceau reste donc plein d'un bout à l'autre.
+    "arcade": ("Arcade mode theme of a stylish shonen anime fighting game, choosing the next rival. 128 BPM, E minor. Pulsing analog synth bass arpeggio, "
+             "breakbeat drums, bright electric guitar stabs, sparkling synth hook, growing electric energy. Playful, daring, burning.", 80),
+    "finale": ("Final opponent battle theme of a shonen anime fighting game. 172 BPM, C minor. Epic Japanese metal, double kick drums, orchestral strings and choir, "
+             "soaring lead guitar, taiko thunder, relentless intensity. The last fight at the top of the world.", 90),
 }
 
 

@@ -3,7 +3,7 @@
 const fs=require('node:fs');
 const assert=require('node:assert/strict');
 const text=['sounds-data.js','music-data.js','ouverture-son.js','sound.js'].map(f=>fs.readFileSync(__dirname+'/../'+f,'utf8')).join('\n');
-globalThis.ko={S:{volume:1}};
+globalThis.ko={S:{volume:1}};globalThis.arcade={on:false,final:false,heat:.3};
 const env=new Function('document','window','cfg','game',`
  let screenId='home',intro=0,tape={paused:false};
  ${text}
@@ -80,13 +80,13 @@ const voices=(type,id=0,n=1,key='')=>{
  return notes.map(v=>[v.channel,v.type,v.frequency.value,+(v.end-v.begin).toFixed(3)]);
 };
 api.scene('fight');
-const cues='charge full release fizzle menu go count start ready ult sudden win jump dodge swish grip turn dribble bounce pass catch land block clash break combo finish hit ko cast warp reflect quake slam seal detonate rhythm volley bolt swap surge shatter gain barrage splash geyser stroke bubble trap pop flag pot plunge goal dunk ringout post rim board net wallhit splat crack wallbreak rope ropebreak walljump rebuild spike rally roda ramp spring'.split(' ');
+const cues='dial overspark dialGo upgrade surgeUp versus seconds stamp charge full release fizzle menu go count start ready ult sudden win jump dodge swish grip turn dribble bounce pass catch land block clash break combo finish hit ko cast warp reflect quake slam seal detonate rhythm volley bolt swap surge shatter gain barrage splash geyser stroke bubble trap pop flag pot plunge goal dunk ringout post rim board net wallhit splat crack wallbreak rope ropebreak walljump rebuild spike rally roda ramp spring'.split(' ');
 for(const key of cues)assert(voices(key).length,key);
 assert.notDeepEqual(voices('ko'),voices('win'));
 assert.notDeepEqual(voices('ult'),voices('ready'));
 // Chaque prise existe et sert ; chaque élément garde sa propre voix ; la direction change la hauteur.
 const used=new Set(),names=new Map([...api.soundBank].map(([name,buffer])=>[buffer,name]));
-assert.equal(names.size,174);
+assert.equal(names.size,181);
 // READY, SET, GO! : la voix de l'annonceur sur le signal.
 for(const [type,key] of [['count','ready'],['count','set'],['start','go']]){const b=ctx.sources.length;assert.equal(voices(type,0,1,key).length,2,key);for(const v of ctx.sources.slice(b))used.add(names.get(v.buffer))}
 // Jongle du chargement : chaque objet a sa frappe, chaque événement son signal.
@@ -114,7 +114,7 @@ for(const key of cues)for(let i=0;i<9;i++)for(const n of [1,3,24])for(const move
 for(const [,key] of require('node:fs').readFileSync(__dirname+'/../cinematiques.js','utf8').matchAll(/\[[\d+*i]+,'(\w+)',/g)){
  const b=ctx.sources.length;api.sound('finFilm',0,1,[key,1]);const l=ctx.sources.slice(b);assert(l.length===1&&l[0].channel==='ko',key);used.add(names.get(l[0].buffer));ctx.advance(3)}
 // Les ambiances d'arène (amb_*), la bande-son de l'ouverture (ouv_*) et le maintien d'une charge tournent en boucle, hors des événements.
-assert.deepEqual([...names.values()].filter(name=>!used.has(name)&&!name.startsWith('amb_')&&!name.startsWith('ouv_')&&!['charge_boucle','renait_souffle'].includes(name)),[]);
+assert.deepEqual([...names.values()].filter(name=>!used.has(name)&&!name.startsWith('amb_')&&!name.startsWith('ouv_')&&!['charge_boucle','renait_souffle','jauge_flamme'].includes(name)),[]);
 const signatures=new Set();
 for(let i=0;i<9;i++){
  const start=ctx.sources.length;
@@ -145,11 +145,17 @@ function theme(screen,stage=0,training=false,final=false){
  assert(list[0].loop&&list[0].loopStart===start&&list[0].loopEnd===end&&end-start>30);
  return {name,src:list[0],rate:list[0].playbackRate.value,gain:list[0].target.gain.value};
 }
-assert.equal(api.songBank.size,3);
+assert.equal(api.songBank.size,5);
 const roof=theme('fight');assert.equal(roof.name,'toit');
 api.scene('pause');assert.equal(mix()[0],0);assert.equal(theme('fight').src,roof.src,'la pause garde le thème');
 assert.equal(theme('home').name,'menu');assert.equal(theme('select').src,theme('options').src);
 assert.equal(theme('fight',1).name,'cour');
+// Arcade : son thème s'ouvre avec l'intensité, le dernier combat a le sien, le feu de la jauge est une boucle qui s'arrête en quittant l'écran.
+{const fires=()=>ctx.sources.filter(a=>a.loop&&a.end===undefined&&a.buffer===api.soundBank.get('jauge_flamme'));
+ arcade.on=true;arcade.heat=0;const calm=theme('intensity'),veil=calm.src.target.target;assert.equal(calm.name,'arcade');assert.equal(fires().length,1);const low=[veil.frequency.value,calm.rate,calm.gain,fires()[0].target.gain.value];
+ arcade.heat=1;const hot=theme('intensity');[veil.frequency.value,hot.rate,hot.gain,fires()[0].target.gain.value].forEach((v,i)=>assert(v>low[i],'la musique ne suit pas l’intensité'));
+ theme('rivals');assert.equal(fires().length,0);assert.equal(theme('fight',1).name,'cour');arcade.final=true;assert.equal(theme('versus').name,'finale');assert.equal(theme('fight',1).name,'finale');
+ Object.assign(arcade,{on:false,final:false});assert.equal(theme('home').name,'menu');for(const s of ['dial','overspark','dialGo','upgrade','surgeUp','versus','seconds','stamp']){const n=ctx.sources.length;api.sound(s,0,.8);assert(ctx.sources.length>n,s+' est muet')}}
 // Ambiance d'arène : une boucle par terrain sportif, sans le fondu de fin, arrêtée sur un toit ou hors du combat.
 const amb=()=>ctx.sources.filter(a=>a.loop&&a.end===undefined&&[...api.soundBank].some(([n,b])=>b===a.buffer&&n.startsWith('amb_')));
 api.game.map={look:'stade'};theme('fight',3);assert.equal(amb().length,1);assert(amb()[0].loopEnd<amb()[0].buffer.duration);

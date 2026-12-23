@@ -49,6 +49,50 @@ async function prepare(join=()=>key('Enter')){
  }
  throw Error('chargement sans fin')
 }
+// ARCADE : les premiers écrans aux touches et à la souris, une reprise après rechargement, puis un parcours complet par athlète, chaque écran dessiné.
+async function arcadeRun(){
+ const until=async(test,ms)=>{for(let i=0;i<ms/60;i++){if(await run(test))return true;await wait(60)}return false}
+ await run("localStorage.removeItem(ArcadeSave.key);1");await send('Page.reload');await boot();
+ await key('Enter');assert.deepEqual(await run('[screenId,arcade.on]'),['select',true]);await key('Enter');assert.equal(await run('screenId'),'intensity');
+ await key('ArrowRight');assert.equal(await run('arcade.state.D.v'),3.1);await key('ArrowLeft');await key('ArrowLeft');assert.equal(await run('arcade.state.D.v'),2.9);
+ // Maintenue, la flèche accélère ; la jauge s'attrape aussi à la souris.
+ await send('Input.dispatchKeyEvent',{type:'keyDown',code:'ArrowRight',key:'ArrowRight'});await wait(1500);await send('Input.dispatchKeyEvent',{type:'keyUp',code:'ArrowRight',key:'ArrowRight'});assert(await run('arcade.state.D.v')>5,'la jauge n’accélère pas');
+ const at=v=>({x:width*(330+94*v)/1600,y:height*786/900});for(const [type,v] of [['mousePressed',5],['mouseMoved',8],['mouseMoved',10],['mouseReleased',10]])await send('Input.dispatchMouseEvent',{type,...at(v),button:'left',buttons:type==='mouseReleased'?0:1,clickCount:1});
+ assert(await run('arcade.state.D.v')>9.8,'la jauge ne suit pas la souris : '+await run('arcade.state.D.v'));await key('ArrowRight');await wait(1300);await snap('overspark');
+ await key('Enter');assert.equal(await run('screenId'),'rivals');await wait(500);await snap('adversaires');const wanted=await run('arcade.state.S.offers[cursor].id');await key('Enter');
+ assert(await until("screenId==='loading'||screenId==='versus'",3000));while(await run('screenId')==='loading'){if(await run('loading.state?.ready'))await key('Enter');else await wait(60)}
+ await until("screenId==='versus'",2000);await wait(500);await snap('versus');assert(await until("screenId==='fight'",6000));assert.deepEqual(await run('[game.ids[1],game.rules.clever??game.clever,game.ps[0].lives]'),[wanted,true,3]);
+ // Quitter en plein combat, recharger la page : le parcours reprend au même adversaire.
+ await key('Escape');await snap('pause-arcade');await run("go('home');1");await send('Page.reload');await boot();await key('Enter');assert.equal(await run('screenId'),'arcade');await wait(400);await snap('reprise');await key('Enter');
+ assert.equal(await run('arcade.run.currentEncounter.id'),wanted);assert(await until("['loading','versus'].includes(screenId)",3000));
+ const told=await run(`(()=>{
+  const loopTick=tick,said=[];tick=()=>{};loading.dispose();let ready=null;loading.init=(jobs,done)=>{ready=done};cfg.films=false;
+  const steps=(n,each=8)=>{for(let i=0;i<n;i++){const s=screenId;if(screenId==='loading')return;loopTick();if(screenId!=='loading'&&(i%each===0||s!==screenId))draw(performance.now()/1000,1)}};
+  try{for(const f of roster){
+   go('home');arcade.state.data.run=null;ids[0]=f.id;nav('ok');nav('ok');steps(4);arcade.state.D.v=[0,3,6,9,10][f.id%5];steps(20);nav('ok');
+   const seen=new Set();let lost=false,guard=0;
+   while(screenId!=='ranking'){
+    if(++guard>200)throw Error('parcours sans fin : '+screenId);seen.add(screenId);const s=screenId;
+    if(s==='rivals'){steps(40);nav(guard%2?'left':'right');nav('ok');steps(36)}
+    else if(s==='reward'){steps(50);nav('right');nav('ok');steps(32)}
+    else if(s==='loading')ready();
+    else if(s==='versus')steps(200,12);
+    else if(s==='continue'){steps(30);nav('ok');steps(42)}
+    else if(s==='fight'){
+     seen.add(arcade.run.currentEncounter.type);if(game.level!==ArcadeEncounter.rules(arcade.run).level||game.ps[0].id!==f.id)throw Error('mauvais combat');
+     intro=0;steps(30,6);game.winner=!lost&&arcade.run.step>3&&!game.match?(lost=true,1):0;screenId='end';outro=1;steps(1);
+    }else throw Error('écran inattendu '+s);
+   }
+   steps(80);const r=arcade.run,rec=arcade.record(f.id);if(!r.won||r.remainingOpponents.length||r.defeatedOpponents.length!==roster.length-1||r.continuesUsed!==1||rec.runs!==1)throw Error(f.name+' '+JSON.stringify(r));
+   said.push([...seen].sort().join());
+  }}finally{tick=loopTick}
+  go('home');return [said.length,said.every(s=>['volley','tennis','final','continue'].every(k=>s.includes(k))),arcade.on]
+ })()`);
+ assert.deepEqual(told,[9,true,false]);
+ // Hors Arcade, rien ne reste du parcours : règles, ordinateur et fiches d'origine.
+ await run("mode=1;ids=[0,1];arena=0;startGame();1");assert(await run("game.level===cfg.level&&!game.clever&&game.ps.every(p=>modOf(p,'damage')===1&&bodyOf(p)===bodies[p.id])"),'une amélioration a survécu au parcours');
+ await run("loading.dispose();go('home');1");console.log('Arcade : neuf parcours complets OK')
+}
 if(height===1080){
  // Ouverture : PRESS A BUTTON attend ; le premier geste lance le film avec le son, qui suit son horloge et finit seul au menu ; un geste la passe ; l'option la retire.
  const reach=t=>run(`new Promise((ok,no)=>{const end=performance.now()+30000;(function f(){if(opening.t>=${t}||screenId!=='intro')ok(1);else if(performance.now()>end)no(Error('ouverture bloquée à '+opening.t));else setTimeout(f,5)})()})`)
@@ -69,7 +113,7 @@ await snap('accueil')
 if(height===720){
  await key('KeyJ');await snap('guide');await key('ArrowRight');await snap('commandes');await key('Escape')
 }
-await key('Enter');await snap('selection')
+await key('ArrowDown');await key('ArrowDown');await key('Enter');await snap('selection')
 if(height===720){
  await key('KeyJ');await key('ArrowDown');await snap('coups')
  const previews=await run(`(()=>{
@@ -158,17 +202,17 @@ await run('intro=0;game.ps[1].lives=1;game.ps[1].x=14.9;game.ps[1].vx=.45;game.p
 await wait(1280);assert.equal(await run('screenId'),'results');assert.equal(await run('game.winner'),0)
 console.log('3 manches, 2 revanches OK')
 if(height===720){
- await key('Escape');await key('ArrowUp');await key('Enter')
+ await key('Escape');await key('ArrowUp');await key('ArrowUp');await key('Enter')
  assert.equal(await run('screenId'),'options');await snap('options')
  // Sommaire, page Son, première ligne ; Échap remonte au sommaire puis à l'accueil.
  await key('ArrowDown');await key('ArrowDown');await key('Enter');await key('ArrowRight')
  assert.deepEqual(await run('[optionPage,cfg.music]'),['Son',5]);await key('Escape');assert.deepEqual(await run('[screenId,optionPage,cursor]'),['options','',2])
- await key('Escape');assert.deepEqual(await run('[screenId,cursor]'),['home',4])
+ await key('Escape');assert.deepEqual(await run('[screenId,cursor]'),['home',5])
  await send('Page.reload');await wait(880);assert.equal(await run('cfg.music'),5)
  // Pilotes simulés, sans toucher au système.
  await run(`window.fake=[0,1].map(index=>({index,axes:[0,0,0,0],buttons:Array.from({length:16},()=>({pressed:false}))}));navigator.getGamepads=()=>fake;1`)
  async function tap(i,b){await run('fake['+i+'].buttons['+b+'].pressed=true');await wait(95);await run('fake['+i+'].buttons['+b+'].pressed=false');await wait(120)}
- await tap(0,12);await tap(0,0);await tap(0,0);await tap(1,0);await tap(0,15);await tap(0,0)
+ await tap(0,13);await tap(0,0);await tap(0,0);await tap(1,0);await tap(0,15);await tap(0,0)
  assert.equal(await run('screenId'),'loading');await tap(0,0);assert(await run('loading.state.juggle.best')>0);await prepare(()=>tap(0,9))
  assert.deepEqual(await run('[screenId,devices,arena]'),['fight',[0,1],1])
  await run('intro=0;window.stashed=fake.pop();1');await wait(180)
@@ -178,7 +222,7 @@ if(height===720){
  await tap(1,0);assert(await run('game.ps[1].y>0&&game.ps[0].y===0'))
  await snap('cour')
  console.log('Options, deux manettes simulées, reconnexion OK')
- await run('go("home",2);1');await key('Enter');await key('Enter');await key('Enter');await key('Enter');await prepare()
+ await run('go("home",3);1');await key('Enter');await key('Enter');await key('Enter');await key('Enter');await prepare()
  await key('Escape');await key('ArrowDown');await key('ArrowDown');await key('ArrowRight');await key('ArrowDown');await key('Enter')
  assert.deepEqual(await run('[screenId,game.mode,game.ps[1].hp,game.ps[0].meter]'),['pause',2,10,100])
  console.log('Entraînement OK')
@@ -235,6 +279,7 @@ if(height===720){
  assert.equal(counts[1],counts[2],'des objets s’accumulent : '+counts.join(' / '))
  await run('sample=window.keepSample;1')
  console.log('Spark Rebirth OK')
+ await arcadeRun();
  // Au doigt : la manette tactile naît au premier contact, pilote le combat, puis s'efface devant le clavier.
  const finger=async(x,y,ms=60)=>{await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await wait(ms);await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})}
  await send('Emulation.setTouchEmulationEnabled',{enabled:true});await run("go('home');1");await finger(width/2,20);await wait(150)

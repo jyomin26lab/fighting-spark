@@ -30,7 +30,7 @@ function actor(p,t,x,y,scale=1,alt=false,rot=0){
  obj.root.rotation.y=rot;obj.root.scale.setScalar(scale);obj.pose(p,t);return obj;
 }
 // La pose d'affiche cache le regard d'Aya, de Lin et de Mako derrière les mains : celles-ci le dégagent.
-const facePose=id=>({1:'crouch',5:'crouch',7:'run'})[id]||'poster';
+const facePose=id=>({1:'crouch',5:'crouch',7:'run'})[id]||'poster',stance=id=>facePose(id)==='poster'?'poster':'idle';
 function getPortrait(id){
  if(portraits[id])return portraits[id];
  clearWorld();const p=player(id,0);p.anim=facePose(id);
@@ -243,12 +243,12 @@ function fightScene(g,t,advance){
    if(elapsed<12){
     const dx=g.exit.side==='left'?-1:g.exit.side==='right'?1:0;
     const dy=g.exit.side==='bottom'?-1:g.exit.side==='top'?1:0;
-    actor(p,t,p.x+dx*elapsed*.62,p.y+dy*elapsed*.62,1,p.i===1&&a.id===b.id);
+    actor(p,t,p.x+dx*elapsed*.62,p.y+dy*elapsed*.62,modOf(p,'size'),p.i===1&&a.id===b.id);
    }
    continue;
   }
   if(p.reborn){rebirthView.body(p,t,p.i===1&&a.id===b.id);continue}
-  const rig=actor(p,final?t+elapsed/60:t,p.x,p.y,1,p.i===1&&a.id===b.id);rig.glow(...vfx.glow(p));
+  const rig=actor(p,final?t+elapsed/60:t,p.x,p.y,modOf(p,'size'),p.i===1&&a.id===b.id);rig.glow(...vfx.glow(p));
   const floor=floorsOf(g.map).filter(([l,r,y])=>p.x>=l&&p.x<=r&&p.y>=y).pop();
   if(floor&&retro.S.shadow)groundShadow(p,floor,rig);
   drawBall(p,t);drawShark(p);
@@ -274,6 +274,8 @@ function drawBall(p,t){
    }else {o.position.set(p.ball.x,p.ball.y,.35);o.rotation.z=-p.ball.age*.23}
   }
 }
+// Arcade : un seul athlète à choisir, en plus grand.
+function displaySolo(id,t){clearWorld();positionCamera(0,1.38,6.1,0);const p=player(id,0);p.anim=stance(id);actor(p,t,-1.85,0,1.1,false,.12);present(world,cam)}
 function displayAthletes(ids,t,result=false){
  clearWorld();positionCamera(0,1.38,6.1,0);
  ids.forEach((id,i)=>{

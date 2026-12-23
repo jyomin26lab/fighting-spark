@@ -93,6 +93,15 @@ const {audioOn,sound,music,duck,reelSound}=(()=>{
    case 'start':return [['debut',.8],...(key?[['voix_'+key,1]]:[])];
    case 'ready':return [['pret',.5]];
    case 'sudden':return [['mort_subite',.85]];
+   // Arcade. n suit l'intensité : chaque cran de la jauge monte d'un ton.
+   case 'dial':return [['jauge_cran',.3+.45*n,.7+1.2*n],...(n>.55?[['souffle_lourd',.3*n,.8+.5*n]]:[])];
+   case 'overspark':return [['overspark',1]];
+   case 'dialGo':return [['valider',.55,1.2],['charge_lache',.5,1.1]];
+   case 'upgrade':return [['amelioration',.9]];
+   case 'surgeUp':return [['energie_monte',.7]];
+   case 'versus':return [['vs_choc',1],['ko_foudre',.45,1.1,.02]];
+   case 'seconds':return [['jongle_perfect',.35,.55],['lourd',.35,.8]];
+   case 'stamp':return [['rang',1]];
    case 'win':return [['victoire',.85]];
    case 'cast':return [[el+'_appel',.5,tilt],...(key==='special'&&[2,3,6,8].includes(id)?[['charge',.2]]:[])];
    // L'éclat métallique retombe en basse quand le temps repart.
@@ -212,7 +221,7 @@ const {audioOn,sound,music,duck,reelSound}=(()=>{
  }
  function sound(type,id=0,n=1,key='',feel=null){
   if(!ac||document.hidden||ac.state==='closed')return;
-  const bus=type==='go'||type==='menu'||type==='win'?'ui':type.startsWith('fin')?'ko':'match';
+  const bus=['go','menu','win','dial','overspark','dialGo','upgrade','surgeUp','versus','seconds','stamp'].includes(type)?'ui':type.startsWith('fin')?'ko':'match';
   const now=ac.currentTime;
   if(signals[type]&&cfg.fx)duckUntil=Math.max(duckUntil,now+signals[type]);
   syncMix();
@@ -264,6 +273,17 @@ const {audioOn,sound,music,duck,reelSound}=(()=>{
    hum.env.gain.setTargetAtTime((.1+.26*k)*(1-(full?.22:.4*k)*(.5+.5*Math.sin(a.held*(full?.17:.25+.3*k)))),ac.currentTime,.02);
   }
  }
+ // Le feu de l'écran d'intensité : une boucle qui grossit avec les flammes.
+ let fire=null;
+ function furnace(){
+  const on=screenId==='intensity'&&ac.state==='running'&&level.ui,k=on?arcade.heat:0;
+  if(!on){if(fire){fire.env.gain.setTargetAtTime(0,ac.currentTime,.08);fire.src.stop(ac.currentTime+.5);fire=null}return}
+  if(!fire){
+   const buffer=soundBank.get('jauge_flamme');if(!buffer)return;
+   const src=ac.createBufferSource(),env=ac.createGain();src.buffer=buffer;src.loop=true;env.gain.value=0;src.connect(env);env.connect(channels.ui);src.onended=()=>{src.disconnect();env.disconnect()};src.start(ac.currentTime);fire={src,env};
+  }
+  fire.env.gain.setTargetAtTime(.02+.5*k*k,ac.currentTime,.08);fire.src.playbackRate.setTargetAtTime(.7+.6*k,ac.currentTime,.08);
+ }
  function stopSong(){
   if(!song)return;
   song.env.gain.setTargetAtTime(0,ac.currentTime,.06);song.src.stop(ac.currentTime+.4);song=null;
@@ -276,7 +296,8 @@ const {audioOn,sound,music,duck,reelSound}=(()=>{
   const playing=screenId==='fight'||screenId==='replay';
   holding(playing);
   if(screenId==='pause'||screenId==='intro'||!song&&ac.currentTime<reelSound.until)return;
-  const name=playing?(game.stage%2?'cour':'toit'):'menu';
+  const last=arcade.on&&arcade.final,name=last?'finale':playing?(game.stage%2?'cour':'toit'):arcade.on?'arcade':'menu';
+  furnace();
   ambience(playing&&game.map?.look);
   if(song&&(song.name!==name||screenId==='fight'&&intro>30))stopSong();
   if(ac.state!=='running'||!level.music)return;
@@ -285,13 +306,16 @@ const {audioOn,sound,music,duck,reelSound}=(()=>{
    if(!buffer)return;
    const src=ac.createBufferSource(),env=ac.createGain();
    src.buffer=buffer;src.loop=true;src.loopStart=songs[name].start;src.loopEnd=songs[name].end;
-   src.channel='music';src.connect(env);env.connect(channels.music);
-   src.onended=()=>{src.disconnect();env.disconnect()};
-   src.start(ac.currentTime);song={name,src,env};
+   src.channel='music';src.connect(env);
+   // Le thème de l'Arcade s'ouvre avec l'intensité : étouffé et posé à 0, plein et pressé à 10.
+   const veil=name==='arcade'?ac.createBiquadFilter():null;if(veil){env.connect(veil);veil.connect(channels.music)}else env.connect(channels.music);
+   src.onended=()=>{src.disconnect();env.disconnect();veil?.disconnect()};
+   src.start(ac.currentTime);song={name,src,env,veil};
   }
   // La dernière vie accélère le thème ; l'entraînement le laisse en retrait.
   const training=playing&&game.mode===2;
-  const rate=playing&&!training&&game.ps.some(p=>p.lives===1)?1.06:1,gain=training?.6:1;
+  const heat=song.veil?Math.round(arcade.heat*50)/50:0,rate=song.veil?.95+.12*heat:playing&&!training&&game.ps.some(p=>p.lives===1)?1.06:1,gain=training?.6:song.veil?.6+.4*heat:1;
+  if(song.veil&&song.heat!==heat)song.veil.frequency.setTargetAtTime(700*28**(song.heat=heat),ac.currentTime,.2);
   if(song.rate!==rate)song.src.playbackRate.setTargetAtTime(song.rate=rate,ac.currentTime,.15);
   if(song.gain!==gain)song.env.gain.setValueAtTime(song.gain=gain,ac.currentTime);
  }

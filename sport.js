@@ -73,7 +73,7 @@ const matchWon=g=>g.mode!==2&&Math.max(...g.points)>=g.rules.target&&(!g.rules.t
 // Nouveau service : les joueurs reprennent leur place, chacun garde sa jauge.
 function newPoint(g){
  const m=g.match;
- g.ps=g.ps.map(p=>Object.assign(player(p.id,p.i,p.lives),{hp:p.hp,meter:p.meter},m.camps?{x:courtSide(p)*m.half*(p.i===m.server?.72:.55)+(p.i===m.server?courtSide(p)*.95:0),y:0,face:-courtSide(p),ground:true}:null));
+ g.ps=g.ps.map(p=>Object.assign(g.born(p.id,p.i,p.lives),{hp:p.hp,meter:p.meter},m.camps?{x:courtSide(p)*m.half*(p.i===m.server?.72:.55)+(p.i===m.server?courtSide(p)*.95:0),y:0,face:-courtSide(p),ground:true}:null));
  placeBall(g);
  if(m.camps)announce(g,[0,1].some(i=>matchPoint(g,i))?'match':'service',m.server);
 }
@@ -325,7 +325,7 @@ function sportCpu(g,p){
  const m=g.match,b=m.ball,S=sports[m.kind],q=g.ps[1-p.i],s=m.camps?courtSide(p):Math.sign(b.x-p.x)||1,fwd=m.camps?-s:p.i?-1:1,L=g.level,book=books[p.id],ai=p.sp||(p.sp={seq:-1,ready:0,err:0,mood:.5,slip:0,x:0});
  // Ses courses et ses réflexes suivent le rythme de la balle, sinon il rattrape tout. Sous .7 de stick, il marcherait.
  const slow=m.camps?S.time:1,go=(x,near=.22)=>{const d=x-p.x,a=Math.abs(d);return a<near?0:Math.sign(d)*(a<.9?.45:m.camps?.72:1)};
- if(m.seq!==ai.seq)Object.assign(ai,{seq:m.seq,ready:g.clock+Math.round(([20,11,5][L]+Math.floor(g.rand()*6))/slow),err:(g.rand()-.5)*[2.6,1.1,.3][L],mood:g.rand(),slip:Math.floor(g.rand()*[6,3,1.5][L])-[2,1,0][L],x:p.prev.x||0});
+ if(m.seq!==ai.seq)Object.assign(ai,{seq:m.seq,ready:g.clock+Math.round((Math.round(byLevel([20,11,5,4],L))+Math.floor(g.rand()*6))/slow),err:(g.rand()-.5)*byLevel([2.6,1.1,.3,.2],L),mood:g.rand(),slip:Math.floor(g.rand()*byLevel([6,3,1.5,1.2],L))-Math.round(byLevel([2,1,0,0],L)),x:p.prev.x||0});
  const path=ballPath(g),now=m.n-path.at,n=path.pts.length/2,at=t=>{const i=Math.min(n-1,now+t);return i<0?[b.x,b.y]:[path.pts[2*i],path.pts[2*i+1]]};
  const H=leapOf(p.id),climb=p.ground?-1:H.reduce((k,h,i)=>(p.vy>0)===(i<H.indexOf(Math.max(...H)))&&Math.abs(h-p.y)<Math.abs(H[k]-p.y)?i:k,p.vy>0?1:H.length-1);
  const feet=t=>climb<0?p.y:H[Math.min(H.length-1,climb+t)];
@@ -335,7 +335,7 @@ function sportCpu(g,p){
   for(let k=0;k<=Math.min(3,book[key].active-1);k+=1){const t=lead+k,[x,y]=at(t+later),zx=p.x+p.vx*Math.min(t,10)*.7+face*z.x;if(Math.abs(x-zx)<z.w/2+S.radius*.35&&Math.abs(y-feet(t)-z.y)<z.h/2+S.radius*.35)return true}
   return false;
  };
- if(p.act?.charging){const a=p.act;return {x:0,y:0,heavy:a.charge<[10,30,50][L]&&!meets(a.key,p.face,a.m.prep-a.t+1)&&now<n-6}}
+ if(p.act?.charging){const a=p.act;return {x:0,y:0,heavy:a.charge<byLevel([10,30,50,55],L)&&!meets(a.key,p.face,a.m.prep-a.t+1)&&now<n-6}}
  // Pendant le geste, le stick vise la zone libre.
  if(p.act&&!(p.act.sport==='camp'&&p.act.t>=freeAt(p.act)))return {x:m.camps?(Math.abs(q.x)<m.half*.5?fwd:0)*(L?1:0):fwd,y:0};
  const mineEnd=path.x*s>0,home=s*m.half*(m.kind==='tennis'?.72:.55);
@@ -343,7 +343,7 @@ function sportCpu(g,p){
   if(p.i!==m.server)return {x:go(home),y:0};
   if(m.age<45+ai.mood*50)return {x:go(b.x+s*.95,.12),y:0};
   if(p.face!==fwd&&Math.abs(p.x-b.x)<.6)return {x:s,y:0};
-  return Math.abs(b.x-p.x)>1.25||(b.x-p.x)*fwd<.2?{x:go(b.x+s*.95,.12),y:0}:L===2&&ai.mood>.5?{x:fwd,y:0,heavy:!p.prev.heavy}:{x:fwd,y:0,light:!p.prev.light};
+  return Math.abs(b.x-p.x)>1.25||(b.x-p.x)*fwd<.2?{x:go(b.x+s*.95,.12),y:0}:L>=2&&ai.mood>.5?{x:fwd,y:0,heavy:!p.prev.heavy}:{x:fwd,y:0,light:!p.prev.light};
  }
  const wall=S.touches>1&&L&&ai.mood<.25+.15*L&&!m.wait&&Math.abs(p.x)<2.2&&!p.ground;
  if(g.clock<ai.ready&&!wall)return {x:Math.abs(p.x)>m.edge-1?0:ai.x*.6,y:0};

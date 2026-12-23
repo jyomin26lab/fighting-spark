@@ -1,4 +1,9 @@
 'use strict';
+// Écarts d'un combattant par rapport à sa fiche (mode Arcade, arcade/regles.js). Absents, ils valent 1, ou 0 pour un compte.
+const modOf=(p,k,none=1)=>p.mods?.[k]??none;
+const bodyOf=p=>p.mods?.body||bodies[p.id];
+const airJumps=p=>1+modOf(p,'jumps',0);
+const modded=(m,B)=>{const at=k=>m[k]??1;return {...m,body:{...B,walk:B.walk*at('speed'),run:B.run*at('speed'),dash:B.dash*at('speed'),air:B.air*at('air'),airAccel:B.airAccel*at('accel'),airTurn:B.airTurn*at('accel'),jump:B.jump*at('jump'),hop:B.hop*at('jump'),double:B.double*at('jump')*at('double')}}};
 const area=(p,z)=>({...z,x:p.x+p.face*z.x,y:p.y+z.y});
 // Sous le sol, seul l'aileron dépasse : les coups bas, les ondes et les plongeons l'atteignent.
 const hurtbox=p=>p.deep?{x:p.x,y:p.y-.1,w:1,h:.5}:{x:p.x,y:p.y+1.1,w:p.id===3?1.18:.86,h:2.2};
@@ -44,30 +49,61 @@ function smashState(a){
  const {prep,active:on,recovery}=a.m,after=a.t-prep-on;
  return a.charging?a.charge>=60?'FULL_CHARGE':a.held<8?'CHARGE_START':'CHARGING':a.t<prep?a.held?'RELEASE':'STARTUP':after<0?'ACTIVE':after<recovery*.4?'FOLLOW_THROUGH':'RECOVERY';
 }
+// Valeur d'une table de l'ordinateur à un niveau quelconque : 0, 1 et 2 sont les trois niveaux du jeu, l'Arcade passe entre eux et monte à 3.
+const byLevel=(t,L)=>{if(L in t)return t[L];const i=Math.min(t.length-2,Math.floor(L));return t[i]+(t[i+1]-t[i])*(L-i)};
+// Ordinateur de l'Arcade (rules.clever) : ce qu'il ajoute à cpu(). Il lit l'adversaire comme un joueur, avec un délai de réaction,
+// et retient ses habitudes ; il n'a ni commande en avance, ni dégâts, ni ressource en plus.
+function cleverCpu(g,p,q){
+ const L=g.level,skill=clamp((L-.8)/2.2,0,1),M=(g.memo??={})[p.i]??={act:null,strike:1,guard:1},a=q.act,dx=q.x-p.x,dist=Math.abs(dx)/modOf(p,'size'),dir=Math.sign(dx)||p.face,edge=g.map.edge;
+ if(a!==M.act){M.act=a;M.sure=g.rand()<skill;if(a){M.strike=M.strike*.9+(a.m.kind==='strike'&&dist<3.2);M.guard*=.9}}
+ if(q.guard&&g.clock%20===0)M.guard=M.guard*.9+1;
+ const late=Math.round(byLevel([26,19,14,11],L)),free=!p.act&&!p.stun&&!p.held&&!p.hold&&!p.down&&!p.reborn&&!p.tumble&&!q.inv&&!q.protect&&!q.reborn;
+ if(!free||!skill)return null;
+ // Un coup dans le vide se punit : la suite du geste laisse le temps de voir, d'avancer et de frapper.
+ const end=a&&!a.charging?a.m.prep+a.m.active:0,rest=a?end+a.m.recovery-a.t:0;
+ if(a&&M.sure&&!a.hit&&a.t>=end+Math.max(2,late-8)&&rest>5&&p.ground&&Math.abs(q.y-p.y)<1.2&&Math.abs(p.x)<edge-.8){
+  if(dist>1.7)return {x:dir,y:0};
+  p.face=dir;M.sure=false;p.brain=8;p.ai=neutral();return rest>22?{x:dir,y:0,heavy:!p.prev.heavy}:{x:0,y:0,light:!p.prev.light};
+ }
+ // Garde brisée ou long étourdissement au sol : un smash, chargé selon le temps qui reste.
+ if(q.stun>34&&q.ground&&dist<1.8&&p.ground&&M.stunned!==g.clock-g.clock%90&&g.rand()<skill*.12){M.stunned=g.clock-g.clock%90;p.face=dir;p.brain=12;p.ai={...neutral(),charge:true};return {x:dir,y:0,heavy:true}}
+ // Il garde le bord : un aérien contre celui qui remonte, tant qu'il lui reste son double saut pour revenir.
+ const out=Math.abs(q.x)>edge+.4&&q.x*p.x>0&&!q.stun&&!q.ledge&&q.y<2&&q.y>-2;
+ if(out&&!g.map.water&&Math.abs(q.x)<edge+2.6){
+  if(M.trip===undefined||g.clock-M.trip>150){M.trip=g.clock;M.go=g.rand()<skill*.7}
+  if(M.go){
+   if(p.ground)return Math.abs(p.x)<edge-1.2?{x:Math.sign(q.x),y:0}:{x:Math.sign(q.x),y:0,jump:!p.prev.jump};
+   if(p.jumps&&p.y>-.9&&Math.abs(p.x)<edge+1.5&&dist<1.8){M.go=false;return q.x*p.face>0?{x:dir,y:0,light:!p.prev.light}:{x:0,y:0,light:!p.prev.light}}
+  }
+ }
+ return null;
+}
 function cpu(g,p,q){
  if(p.reborn)return rebirthCpu(g,p,q);
  // La cible tient debout sur un sol hors du terrain (plongeoir, plateforme flottante, toit voisin) : le terrain s'étend jusqu'à elle.
  // shortcut: pas de plan de parcours, l'ordinateur marche ou saute droit vers ce sol ; à revoir s'il se perd sur ces terrains.
  const chase=(q.ground||g.map.water!=null&&q.y<=g.map.water+.3)&&!q.stun&&Math.abs(q.x)>g.map.edge+.3&&p.x*q.x>=0&&q.y>-.5-(g.map.water?2:0);
- const edge=chase?Math.abs(q.x)+1.5:g.map.edge, dx=q.x-p.x, dist=Math.abs(dx), dir=Math.sign(dx)||p.face;
- const level=g.level, off=Math.abs(p.x)>edge-.2;
+ const edge=chase?Math.abs(q.x)+1.5:g.map.edge, dx=q.x-p.x, dist=Math.abs(dx)/modOf(p,'size'), dir=Math.sign(dx)||p.face;
+ // Sous le niveau Sportif, il ne sait se servir de ses atouts que par moments, d'autant plus souvent que le niveau monte.
+ const level=g.level, knows=level>=1||level>0&&(g.clock>>6)*.618%1<level, off=Math.abs(p.x)>edge-.2;
  if(p.ledge)return {x:-Math.sign(p.x),y:0,jump:p.ledge<24};
  // Tombé sur le sol extérieur d'un ring : sauter pour remonter.
  if(p.ground&&p.y<-.5&&Math.abs(p.x)<edge+2&&!chase)return {x:-Math.sign(p.x),y:0,jump:!p.prev.jump};
  // Un filet sépare les deux camps : le franchir d'un saut.
  if(p.ground&&g.map.net&&p.x*q.x<0&&Math.abs(p.x)<1.2)return {x:dir,y:0,jump:!p.prev.jump};
  // Frappé, il dévie son vol vers le centre et loin du bord menacé. Au niveau Découverte, il subit.
- if(p.flung===2&&level)return {x:-Math.sign(p.vx),y:p.vy>Math.abs(p.vx)?-1:1};
+ if(p.flung===2&&knows)return {x:-Math.sign(p.vx),y:p.vy>Math.abs(p.vx)?-1:1};
  // En culbute, il tente le rattrapage juste avant le sol ; au sol, il varie sa relevée et son moment.
- if(p.tumble&&level&&p.vy<0&&!p.techLock&&p.y+p.vy*9<g.floorAt(p.x,p.y)&&g.rand()<[0,.035,.075][level])return {x:g.rand()<.5?0:g.rand()<.5?1:-1,y:0,guard:true};
+ if(p.tumble&&knows&&p.vy<0&&!p.techLock&&p.y+p.vy*9<g.floorAt(p.x,p.y)&&g.rand()<byLevel([0,.035,.075,.11],level))return {x:g.rand()<.5?0:g.rand()<.5?1:-1,y:0,guard:true};
  if(p.down){
-  if(p.down.t<feel.downMin||g.rand()>[.03,.07,.12][level])return neutral();
+  if(p.down.t<feel.downMin||g.rand()>byLevel([.03,.07,.12,.15],level))return neutral();
   const r=g.rand(),away=Math.abs(p.x)>edge-3?-Math.sign(p.x):-dir;
   return dist<1.9&&r<.3+.08*level?{x:0,y:0,light:!p.prev.light}:r<.7?{x:r<.55?away:dir,y:0}:{x:0,y:1};
  }
  if(p.bubbled)return {x:0,y:0,light:!p.prev.light&&g.rand()<.05+.05*level};
  // Mako nage jusque sous la cible. Plus le niveau monte, plus elle retient son souffle.
- if(p.deep)return {x:dist>.25?dir:0,y:0,special:q.bubbled?q.bubbled>6:p.deep.n<(dist<.8?[8,18,27][level]:100)};
+ if(p.deep)return {x:dist>.25?dir:0,y:0,special:q.bubbled?q.bubbled>6:p.deep.n<(dist<.8?byLevel([8,18,27,30],level):100)};
+ const plan=g.clever&&cleverCpu(g,p,q);if(plan)return plan;
  if((off||p.y<-.1&&!chase)&&!p.ground){
   const u={x:-Math.sign(p.x)*.91,y:0};
   p.brain=0;
@@ -86,11 +122,11 @@ function cpu(g,p,q){
  // Ewan dose son lob pour tomber sur la cible, ou sur le trou si elle est auprès.
  const well=p.hole&&Math.abs(q.x-p.hole.x)<2.2+.4*p.hole.n&&Math.abs(q.y-p.hole.y)<2?p.hole:null;
  // Il charge ses smashs selon son niveau, puis relâche.
- if(p.act?.loadAt&&p.act.t<=p.act.loadAt&&p.ai?.charge)return {x:0,y:0,heavy:p.act.charge<[8,18,30][level]};
+ if(p.act?.loadAt&&p.act.t<=p.act.loadAt&&p.ai?.charge)return {x:0,y:0,heavy:p.act.charge<byLevel([8,18,30,38],level)};
  if(p.act?.charging&&p.act.key==='special'&&p.act.charge<(p.id===8?(Math.abs((well||q).x-p.x)/60-.06)/.0032:p.id===3?q.act&&dist<3?20:1:(level+1)*6))return {x:0,y:0,special:true};
  // La poursuite de Lin file 5,7 unités devant elle : jamais vers le vide.
  if(p.act?.key==='specialD'&&(p.id===4||p.id===5)&&p.act.t===10&&(!books[p.id].follow?.dash||Math.abs(p.x+p.face*20*books[p.id].follow.dash)<edge))return {x:p.id===4&&Math.abs(p.x)<edge-5?dir:0,y:0,special:true};
- if(level&&!p.stun){
+ if(knows&&!p.stun){
   // Chacun exploite sa mécanique, sauf au niveau Découverte.
   const b=p.ball;
   if(p.id===0&&b&&!b.returning&&!p.act&&b.age>8&&dist>2&&Math.abs(q.x-b.x)<1.2&&Math.abs(q.y-b.y)<1.8)return {x:0,y:-1,special:!p.prev.special};
@@ -105,20 +141,27 @@ function cpu(g,p,q){
  }
  if(p.id===0&&p.ball?.bounces===1&&!p.ball.returning&&dist>2.3)return {x:Math.sign(p.ball.x-p.x),y:0};
  // La cible est piégée : Mako réagit tout de suite.
- if(p.id===7&&q.bubbled&&level)p.brain=Math.min(p.brain,4-level);
+ if(p.id===7&&q.bubbled&&knows)p.brain=Math.min(p.brain,Math.max(2,4-level));
  if(--p.brain>0)return {x:p.ai.x*p.x>0&&Math.abs(p.x)>edge-.96?0:p.ai.x,y:p.ai.y,guard:p.ai.guard,heavy:p.ai.charge,jump:p.jumping&&p.vy>0};
- p.brain=[24,13,7][level]+Math.floor(g.rand()*6);
- const r=g.rand(), u=p.ai=neutral();
+ p.brain=Math.round(byLevel([24,13,7,5],level))+Math.floor(g.rand()*6);
+ const r=g.rand(), u=p.ai=neutral(),M=g.memo?.[p.i];
+ // Arcade, petites intensités : il hésite et laisse des ouvertures.
+ if(g.clever&&level<1.5&&g.rand()<.4*(1-level/1.5))return u;
  if(Math.abs(q.x)>edge+1&&Math.abs(p.x)>edge-1.6&&dist>2.3)return u;
  // Emporté vers le vide : revenir avant d'attaquer.
  if(!p.ground&&Math.abs(p.x+p.vx*13)>edge){u.x=-Math.sign(p.x);return u}
- const threat=q.act&&q.act.t<q.act.m.prep+q.act.m.active&&dist<2.65;
+ const threat=q.act&&q.act.t<q.act.m.prep+q.act.m.active&&dist<2.65&&(!M||q.act.t>=byLevel([22,16,12,10],level));
  const ball=q.ball&&!q.ball.hit&&!q.ball.returning&&Math.abs(q.ball.x-p.x)<3.15&&(p.x-q.ball.x)*q.ball.vx>0;
  if(q.hole&&p.ground&&!p.act&&Math.abs(q.hole.x-p.x)<2&&Math.abs(q.hole.y-p.y)<1&&r<level*.13){
   // Frapper le drapeau pour affaiblir le trou noir.
   u.x=Math.sign(q.hole.x-p.x)||p.face;u.light=true;return u;
  }
- if(q.down&&level&&dist<1.9&&!p.act&&p.ground&&r<.6){
+ // Il a retenu les habitudes : garder contre qui frappe toujours de près, saisir qui garde toujours.
+ if(M&&p.ground&&!p.act&&!q.act&&dist<2.3&&level>1.5&&g.rand()<.16*(level-1.5)){
+  if(M.guard>4){p.face=dir;u.grab=dist<1.5;u.x=dist<1.5?0:dir;return u}
+  if(M.strike>5&&p.shield>45){u.guard=true;return u}
+ }
+ if(q.down&&knows&&dist<1.9&&!p.act&&p.ground&&r<.6){
   // Une cible allongée : un coup bas pour la suivre, ou la garde pour attendre sa relevée.
   p.face=dir;if(r<.4){u.y=-1;u[r<.12?'heavy':'light']=true}else u.guard=true;
  }else if(q.deep&&dist<2.4&&r<level*.36&&p.ground&&!p.act){
@@ -128,19 +171,19 @@ function cpu(g,p,q){
   if(threat&&(p.id===1||p.id===2||p.id===6)&&q.act.m.kind==='strike'&&r<.28){u.y=-1;u.special=true}
   else if(p.id===3&&p.ground&&r<.16){u.y=-1;u.special=true}
   else {u.guard=true;if(threat&&q.act.m.kind!=='strike')u.y=-1;else if(r<.11)u.x=-dir}
- }else if(p.id===2&&p.ball&&!p.ball.returning&&p.ball.age>6&&Math.abs(p.ball.x-p.x)<2.6&&p.ball.y>p.y+1&&(p.ball.level||1)<3&&dist>(p.ball.hit?1:3)&&level){
+ }else if(p.id===2&&p.ball&&!p.ball.returning&&p.ball.age>6&&Math.abs(p.ball.x-p.x)<2.6&&p.ball.y>p.y+1&&(p.ball.level||1)<3&&dist>(p.ball.hit?1:3)&&knows){
   u.x=dir;if(p.ground)u.jump=true;else u.light=true;
  }else if(Math.abs(p.x)>edge-1.6&&p.vx*p.x>0&&p.ground&&p.id===0&&Math.abs(p.vx)>.12){
   u.y=-1;u.special=true;
  }else if(p.id===5&&q.mark&&dist<3.5&&Math.abs(q.y-p.y)<1.3&&r<.5){
   u.x=dir;u.special=true;
- }else if(p.meter>=100&&p.ground&&level&&dist<books[p.id].ult.range&&Math.abs(q.y-p.y)<1.6&&!q.inv&&r<.4){
+ }else if(p.meter>=100&&p.ground&&knows&&dist<books[p.id].ult.range&&Math.abs(q.y-p.y)<1.6&&!q.inv&&r<.4){
   // Portée utile propre à chaque ultime.
   p.face=dir;u.ult=true;
  }else if(p.id===7&&p.ground&&Math.abs(q.y-p.y)<1.6&&(q.bubbled?dist<5:p.air>1&&dist>1.3&&dist<6)&&r<(q.bubbled?.9:.2)){
   // Sous la bulle s'il reste du temps, sinon une puissante vers le haut.
   if(q.bubbled&&q.bubbled<26&&dist<1.6){p.face=dir;u.y=1;u.heavy=true}else u.special=true;
- }else if(p.id===7&&level&&!p.bubble&&!q.bubbled&&!q.dry&&dist>1.8&&dist<3.6&&r<.36){
+ }else if(p.id===7&&knows&&!p.bubble&&!q.bubbled&&!q.dry&&dist>1.8&&dist<3.6&&r<.36){
   p.face=dir;u.y=-1;u.special=true;
  }else if(p.id===8&&p.ground&&!p.hole&&dist>1.6&&dist<7&&r<.34){
   p.face=dir;u.y=-1;u.special=true;
@@ -238,12 +281,15 @@ class Duel{
   // Match de ballon : toujours aux points, et sans chronomètre quand un filet sépare les camps.
   if(this.map.match)Object.assign(this.rules,{win:1,sport:1,two:rules.two??0});
   this.limit=this.map.match?.half?0:rules.minutes??5;this.stocks=rules.stocks??3;
+  this.mods=rules.mods?.map((m,i)=>modded(m,bodies[ids[i]]));this.gravity=rules.gravity??1;this.clever=!!rules.clever;
   this.frame=0;this.clock=0;this.cine=null;this.seed=rules.seed??32181;this.time=this.limit*3600;this.stop=0;this.winner=-1;this.sudden=false;
   this.stats=[0,1].map(()=>({hits:0,damage:0,blocks:0,best:0,streak:0,lastHit:-999}));
   this.dummy=0;this.percent=0;this.boxes=false;this.events=[];this.match=null;this.reset();
  }
  rand(){return (this.seed=Math.imul(this.seed,1664525)+1013904223>>>0)/4294967296}
- reset(){this.ps=this.ids.map((id,i)=>player(id,i,this.stocks));this.ps[1].hp=this.percent;this.feedback=null;this.lastMove=null;this.cine=null;this.stop=0;this.events.length=0;if(this.map.match){newMatch(this);newPoint(this)}}
+ // Un combattant neuf, avec ses écarts s'il en a.
+ born(id,i,lives){const p=player(id,i,lives),mods=this.mods?.[i];if(mods)Object.assign(p,{mods,rest:0,jumps:1+(mods.jumps||0)});return p}
+ reset(){this.ps=this.ids.map((id,i)=>this.born(id,i,this.stocks+(this.mods?.[i].lives||0)));this.ps[1].hp=this.percent;this.feedback=null;this.lastMove=null;this.cine=null;this.stop=0;this.events.length=0;if(this.map.match){newMatch(this);newPoint(this)}}
  emit(type,p,power=1,x=p.x,y=p.y+1,details){
   this.events.push({type,x,y,power,i:p.i,id:p.id,dir:p.face,key:p.act?.key||p.hold?.key,...details});
  }
@@ -263,7 +309,7 @@ class Duel{
    else if(!this.stop&&a?.src==='light'&&a.t<=feel.preSmash&&a.t<a.m.prep&&(p.ground?!/jab[23]/.test(a.key):a.key==='air')){p.act=null;store('smash',flick.x,flick.y);p.cmd.flick=flick.id}
   }
   // Rattrapage : une pression nette de garde ouvre 8 pas ; une autre n'en rouvre pas avant 24.
-  if(u.guard&&!p.prev.guard&&(p.stun||p.tumble)&&!p.techLock){p.techWin=feel.techWindow;p.techLock=feel.techLockout}
+  if(u.guard&&!p.prev.guard&&(p.stun||p.tumble)&&!p.techLock){p.techWin=feel.techWindow+modOf(p,'tech',0);p.techLock=feel.techLockout}
   p.prev={...u};p.u=u;
  }
  start(p,key,charge=false){
@@ -280,13 +326,13 @@ class Duel{
    p.meter=0;this.stop=superFreeze;this.cine={i:p.i,t:0};this.emit('ult',p);
   }
   if(key==='specialU'){p.upUsed=true;p.vy=.15;p.ground=false;if(p.id===8)p.glide=60}
-  if(key==='dodge'){p.roll=!p.ground;this.emit('dodge',p)}
+  if(key==='dodge'){p.roll=!p.ground&&(p.roll?p.roll+1:true);this.emit('dodge',p)}
   if(key.startsWith('jab')){p.combo=key==='jab'?1:key==='jab2'?2:0;p.chain=23}
   else p.combo=0;
   p.buf={};
  }
  control(p){
-  const u=p.u,live=feel.flick&&u.flick!==undefined;let b=p.buf;const f=roster[p.id], B=bodies[p.id], edge=this.map.edge;
+  const u=p.u,live=feel.flick&&u.flick!==undefined;let b=p.buf;const f=roster[p.id], B=bodyOf(p), edge=this.map.edge;
   if(p.bubbled&&Object.keys(b).length){
    // Marteler les boutons perce la bulle plus vite.
    p.bubbled=Math.max(0,p.bubbled-3);p.stun=Math.max(0,p.stun-3);p.buf={};
@@ -363,7 +409,7 @@ class Duel{
   const shift=p.guard&&u.guard&&((Math.abs(u.x)>.48&&Math.abs(p.wasX)<=.48)||p.downTap);
   // Une course établie passe en garde : la roulade demande une nouvelle impulsion.
   const brake=live&&p.ground&&p.run>8&&!shift;if(brake&&u.guard)delete b.guard;
-  if((b.guard||shift)&&!brake&&(u.x||u.y||!p.ground)&&(p.ground||!p.roll)){
+  if((b.guard||shift)&&!brake&&(u.x||u.y||!p.ground)&&(p.ground||p.roll<=modOf(p,'dodges',0))){
    p.vx=u.x*.256;p.vy=p.ground?0:u.y*.237;this.start(p,'dodge');return;
   }
   p.guard=!!(p.ground&&u.guard&&p.shield>0);
@@ -376,7 +422,7 @@ class Duel{
   }
   if(p.guard){
    p.vx=toward(p.vx,0,.06*(this.map.grip||1));
-   if((p.shield-=.7)<=0){p.stun=65;p.guard=false;p.shield=0;this.emit('break',p)}
+   if((p.shield-=.7*modOf(p,'guard'))<=0){p.stun=65;p.guard=false;p.shield=0;this.emit('break',p)}
    return;
   }
   // Un coup demandé en l'air ne ressort pas au sol bien après la réception.
@@ -419,7 +465,7 @@ class Duel{
   p.vx=p.rx+toward(v,target,(!u.x?B.decel:v*u.x<0?B.turn:B.accel)*(this.map.grip||1));
  }
  jump(p){
-  const air=!p.ground&&!p.coyote,B=bodies[p.id];
+  const air=!p.ground&&!p.coyote,B=bodyOf(p);
   if(air)p.jumps--;
   if(!p.ground){if(p.vx*p.u.x<0)p.vx*=feel.doubleTurn}else p.vx*=p.run>6?feel.runJump:feel.dashJump;
   p.vy=air?B.double:B.jump;p.coyote=p.hang=0;p.ground=p.fast=false;p.jumping=true;this.emit('jump',p);
@@ -428,7 +474,7 @@ class Duel{
  plunge(p){p.fast=true;if(p.vy>-feel.fastFall)p.vy=Math.max(-feel.fastFall,p.vy-feel.fastPull)}
  // Dérive aérienne : accélérer, se retourner, lâcher le stick et dépasser sa vitesse ont chacun leur taux.
  drift(p,v,max,control){
-  const B=bodies[p.id],x=p.u.x,to=x*max,near=feel.apexControl>1&&!p.stun?1+(feel.apexControl-1)*(1-smooth(Math.abs(p.vy)/feel.apexZone)):1;
+  const B=bodyOf(p),x=p.u.x,to=x*max,near=feel.apexControl>1&&!p.stun?1+(feel.apexControl-1)*(1-smooth(Math.abs(p.vy)/feel.apexZone)):1;
   return toward(v,to,(!x?B.airFriction:v*x<0?B.airTurn*near:Math.abs(v)>Math.abs(to)?B.airKeep:B.airAccel*near)*control);
  }
  // Allure d'un corps. Une projection garde sa trajectoire exacte (position, recul, gravité et étourdissement avancent ensemble) :
@@ -456,8 +502,8 @@ class Duel{
   if(a.loadAt&&t===a.loadAt&&!a.held&&u[a.src]){a.charging=true;this.emit('charge',p)}
   if(a.charging){
    if(u[k==='special'?'special':a.src||'heavy']&&(a.loadAt?a.held<60+feel.chargeHold:a.charge<60)){
-    a.held++;a.charge=Math.min(60,a.charge+1);p.vx*=.78;
-    if(a.loadAt&&a.held===60)this.emit('full',p);
+    const was=a.charge;a.held++;a.charge=Math.min(60,was+modOf(p,'charge'));p.vx*=.78;
+    if(a.loadAt&&was<60&&a.charge===60)this.emit('full',p);
     return;
    }
    a.charging=false;if(a.loadAt)this.emit('release',p,a.charge/60);
@@ -474,7 +520,7 @@ class Duel{
   const move=feel.steady?movementModes[movementOf(k)]:{};
   if(p.ground)p.vx*=1-(move.slide??feel.attackSlide)*(this.map.grip||1);
   else{
-   p.vx=this.drift(p,p.vx,feel.aerialSpeed||bodies[p.id].air,m.air?feel.aerialControl*m.air.ctl:.5);
+   p.vx=this.drift(p,p.vx,feel.aerialSpeed||bodyOf(p).air,m.air?feel.aerialControl*m.air.ctl:.5);
    if(m.air){
     if(t===m.prep){p.vx+=p.face*m.air.push*(k==='airB'?-1:1);if(m.air.stall&&!p.stalled){p.stalled=true;p.fast=false;a.stall=m.air.stall}}
     // Chute rapide pendant un coup aérien : une nouvelle pression vers le bas, une fois le sommet passé.
@@ -643,7 +689,7 @@ class Duel{
  chip(p,q,n,name,count=1){
   const stats=this.stats[p.i];
   q.hp+=n;stats.hits++;stats.damage+=n;
-  p.meter=clamp(p.meter+n,0,100);q.meter=clamp(q.meter+n*.5,0,100);
+  p.meter=clamp(p.meter+n*modOf(p,'meter'),0,100);q.meter=clamp(q.meter+n*.5*modOf(q,'meter'),0,100);
   this.feedback={i:p.i,name,at:this.clock,damage:n,count};
  }
  // La cible flotte sans défense. Elle s'échappe plus vite en martelant ses boutons.
@@ -770,7 +816,7 @@ class Duel{
   }
   if(!p.ground&&!p.stun&&!p.down&&!p.hold&&!p.ledgeLock&&p.vy<=0&&p.y<-.12&&p.y>-2.25&&Math.abs(Math.abs(p.x)-e)<.53&&p.u.y>-.45&&p.u.x*Math.sign(p.x)<.45){
    p.coyote=0;p.ledge=74;p.x=Math.sign(p.x)*(e+.38);p.face=-Math.sign(p.x);p.y=-1.85;p.vx=p.vy=0;
-   p.act=null;p.tumble=false;p.inv=p.protectedEdge?0:26;p.protectedEdge=true;p.upUsed=p.roll=p.fast=p.stalled=false;p.hang=0;p.jumps=1;p.cross=0;
+   p.act=null;p.tumble=false;p.inv=p.protectedEdge?0:26;p.protectedEdge=true;p.upUsed=p.roll=p.fast=p.stalled=false;p.hang=0;p.jumps=airJumps(p);p.cross=0;
    this.emit('grip',p);
   }
  }
@@ -787,7 +833,7 @@ class Duel{
    }
    if(this.env.planks.length&&!was&&this.crack(p,f)){p.vy*=.6;p.ry*=.6;continue}
    // Trampoline, plongeoir : une chute rapide repart vers le haut. Garder la flèche bas amortit, sauf étourdi.
-   if(spring&&p.vy<-.12&&(p.stun||p.u.y>-.5)){p.y=y;p.vy*=-spring;p.ry*=-spring;p.jumps=1;p.upUsed=false;this.emit('spring',p,p.vy,p.x,y);return true}
+   if(spring&&p.vy<-.12&&(p.stun||p.u.y>-.5)){p.y=y;p.vy*=-spring;p.ry*=-spring;p.jumps=airJumps(p);p.upUsed=false;this.emit('spring',p,p.vy,p.x,y);return true}
    if(feel.knockdown&&!was&&(p.stun||p.tumble)){
     p.touch=1+!!p.meteor;p.meteor=false;
     if(groundImpact(this,p,y))return true;
@@ -807,7 +853,7 @@ class Duel{
      if(l&&a.got?.length&&!a.got.includes(l.length-1)&&active(a)){a.t=m.prep+l.at(-1).at;a.landed=true}else p.act=null}
     // Réception : plus la chute est rapide, plus le corps plie longtemps. Seul un coup aérien (lag) retient les commandes.
     p.fell=-p.vy*p.lift;p.land=Math.max(feel.landing?Math.round(6+12*p.fell*feel.landing):7,p.lag);p.landMax=p.land;p.vx*=feel.landKeep;this.emit('land',p,1,p.x,y,{fell:p.fell})}
-   p.ground=true;p.y=y;p.vy=p.rx=p.ry=p.hang=0;p.jumps=1;p.upUsed=p.roll=p.jumping=p.gliding=p.fast=p.stalled=false;p.cross=p.glide=0;p.bounces=0;
+   p.ground=true;p.y=y;p.vy=p.rx=p.ry=p.hang=0;p.jumps=airJumps(p);p.upUsed=p.roll=p.jumping=p.gliding=p.fast=p.stalled=false;p.cross=p.glide=0;p.bounces=0;
    if(p.stun)p.vx*=1-.12*(this.map.grip||1);
    return true;
   }
@@ -836,7 +882,7 @@ class Duel{
  // Gravité. Un corps étourdi suit la gravité de son poids, sans aucune aide ; sinon elle s'allège en douceur au sommet du saut
  // (budget de pas limité, rendu au sol ou par un saut) et chaque coup aérien peut la régler.
  fall(p,lift){
-  let g=.018*roster[p.id].weight;const a=p.act,air=a?.m.air,B=bodies[p.id];
+  let g=.018*roster[p.id].weight*this.gravity;const a=p.act,air=a?.m.air,B=bodyOf(p);
   if(p.stun){p.pull=g*lift*lift;p.vy=Math.max(Math.min(-.57,p.vy),p.vy-g*lift);return}
   if(a?.stall>0){a.stall--;p.vy=toward(p.vy,0,.06);return}
   if(feel.apexGravity<1&&(!a||air)&&!p.fast){
@@ -844,7 +890,8 @@ class Duel{
    p.hang=(p.hang||0)+near;g*=1-(1-feel.apexGravity)*near;
   }
   if(air&&!(p.vy>0&&air.g>1))g*=air.g;
-  const cap=Math.max(B.fallMax*(air?air.fall:1),p.fast?feel.fastFall:0);
+  if(p.vy<0&&Math.abs(p.x)>this.map.edge)g*=modOf(p,'recover');
+  const cap=Math.max(B.fallMax*this.gravity*(air?air.fall:1),p.fast?feel.fastFall:0);
   p.pull=g*lift*lift;p.vy=Math.max(Math.min(-cap,p.vy+feel.release),p.vy-g*lift);
  }
  shoot(p,a){
@@ -1002,7 +1049,7 @@ class Duel{
  // au moment où il s'ouvre, en suivant l'élan de l'attaquant et en compensant la gravité de son poids. Aucun déplacement instantané :
  // seule la vitesse change, bornée, et le stick de la cible la décale (sortie possible).
  link(p,q,a,i){
-  const l=a.m.impacts,h=l[i],next=l[i+1],dt=Math.max(2,next.at-h.at),g=.018*roster[q.id].weight,k=h.link;
+  const l=a.m.impacts,h=l[i],next=l[i+1],dt=Math.max(2,next.at-h.at),g=.018*roster[q.id].weight*this.gravity,k=h.link;
   const z=area(p,next.zone||a.m.zone),tx=z.x+p.vx*dt,ty=z.y-1.1+p.vy*dt;
   const vx=(tx-q.x)/dt+.03*(q.u.x||0),vy=(ty-q.y)/dt+g*(dt-1)/2+.03*(q.u.y||0);
   q.vx=clamp(q.vx+(vx-q.vx)*k,-.35,.35);q.vy=clamp(q.vy+(vy-q.vy)*k,-.35,.35);
@@ -1059,7 +1106,7 @@ class Duel{
   const end=ult?p.id===8?36:30:manual?(h.dir?8:40):15;
   const s=clamp(n/end,0,1), side=Math.abs(d)===2?p.face:d;
   q.heldPhase=s;q.heldBy=p.id;q.heldKey=h.key;q.heldDirection=d;
-  q.x=p.x+.96*(p.face*(1-s)+side*s);q.y=p.y+Math.sin(Math.PI*s)*1.45;
+  q.x=p.x+.96*modOf(p,'size')*(p.face*(1-s)+side*s);q.y=p.y+Math.sin(Math.PI*s)*1.45;
   if(ult&&p.id===4){q.x=p.x+Math.cos(s*Math.PI*4)*side*(1.3-s);q.y=p.y+.4}
   if(ult&&p.id===0)q.y=p.y+1-s;
   if(!manual&&p.id===3){q.x=p.x+p.face*(.92+.19*s);q.y=p.y+.33*Math.sin(Math.PI*s)}
@@ -1096,7 +1143,7 @@ class Duel{
   const usure=ult?1:fresh?Math.max(.75,1-usage.reduce((s,k,i)=>s+(k===m.name?[.1,.07,.05,.03][i]:0),0)):p.usure;
   const factor=(1+.25*charge/60)*usure;let damage=Math.round(m.damage*(1+.4*charge/60)*usure);
   if(q.guard&&(m.kind==='strike'||m.kind==='ball')){
-   this.stats[q.i].blocks++;q.shield-=damage*2.7;q.vx=dir*.11;q.block=Math.round(2+.9*damage);this.stop=3;this.emit('block',q);
+   this.stats[q.i].blocks++;q.shield-=damage*2.7*modOf(q,'guard');q.vx=dir*.11;q.block=Math.round(2+.9*damage);this.stop=3;this.emit('block',q);
    if(q.id===1)this.gain(q,'flow');
    if(q.shield<=0){q.guard=false;q.stun=65;q.shield=0;this.emit('break',q)}
    return;
@@ -1128,9 +1175,16 @@ class Duel{
    this.emit('barrage',p,arms,q.x,q.y+1.1);
   }
   // Il prend appui sur la cible touchée et retrouve son double saut.
-  if(p.id===6&&m.key==='specialU'&&!p.stun){p.jumps=1;p.vx=-p.face*.13;p.vy=.3}
+  if(p.id===6&&m.key==='specialU'&&!p.stun){p.jumps=airJumps(p);p.vx=-p.face*.13;p.vy=.3}
   // Tête puissante : Téo rebondit sur la cible et retrouve son double saut.
-  if(p.id===2&&p.act?.key==='airU'&&!p.stun){p.jumps=1;p.vy=Math.max(p.vy,.16)}
+  if(p.id===2&&p.act?.key==='airU'&&!p.stun){p.jumps=airJumps(p);p.vy=Math.max(p.vy,.16)}
+  const key=m.key||(this.remote?'ball':p.act?.key)||'',thrown=p.act?.key==='throw';
+  if(p.mods||q.mods){
+   // Les écarts agissent en dernier. Le reste de l'arrondi est gardé : +5 % compte aussi sur un petit coup.
+   const exact=damage*modOf(p,'damage')*(key.startsWith('air')?modOf(p,'aerial'):1)*(thrown?modOf(p,'throws'):1)*(/^(special|follow|ball|bolt|well)/.test(key)?modOf(p,'special'):1)*(ult?modOf(p,'ult'):1)
+    *(this.stats[p.i].hits?1:modOf(p,'first'))*(p.hp>=100?modOf(p,'rage'):1)*modOf(q,'taken')+(p.rest||0);
+   damage=Math.floor(exact+1e-9);p.rest=exact-damage;
+  }
   q.rhythm=q.bubbled=q.block=q.lag=0;q.deep=null;
   const duringUltimate=q.act?.key==='ult'||q.hold?.key==='ult';q.thrown=!!q.held;
   if(q.hold){q.hold=null;p.held=false}
@@ -1144,8 +1198,8 @@ class Duel{
   this.feedback={i:p.i,name:m.name,at:this.clock,damage,count:stats.streak};
   p.landedHit=8;q.impact=12;q.lastFrame=this.clock;
   q.hp+=damage;
-  if(!ult&&p.act?.key!=='ult'&&p.hold?.key!=='ult')p.meter=clamp(p.meter+damage,0,100);
-  if(!duringUltimate)q.meter=clamp(q.meter+damage*.5,0,100);
+  if(!ult&&p.act?.key!=='ult'&&p.hold?.key!=='ult')p.meter=clamp(p.meter+damage*modOf(p,'meter'),0,100);
+  if(!duringUltimate)q.meter=clamp(q.meter+damage*.5*modOf(q,'meter'),0,100);
   const solid=m.kind==='strike'||m.kind==='ball';
   if(q.id===3&&q.act?.key==='special'&&damage<=9&&solid&&(q.act.charging||!q.act.armored)){
    // Campé sur ses appuis, il transforme les petits coups en rochers.
@@ -1161,7 +1215,8 @@ class Duel{
   // Tennis : chaque renvoi de l'autre joueur en moins de 3 s allonge l'échange et accélère les projections suivantes.
   if(this.map.rally){const live=this.clock-this.rallyAt<180;this.rally=!live?0:this.rallyBy!==p.i?this.rally+1:this.rally;if(live&&this.rallyBy!==p.i&&this.rally>1)this.emit('rally',p,this.rally,q.x,q.y+1);this.rallyBy=p.i;this.rallyAt=this.clock}
   // Les cordes amplifient la capoeira de Yara plus que les autres.
-  const power=feel.knockback*bodies[p.id].power*(anchored&&!ult&&m.kind!=='grab'&&m.kind!=='capture'?.33:1)*(m.base+m.growth*q.hp*this.map.launch)*factor*(p.ropeBoost?p.id===4?1.3:1.15:1)*(1+.08*Math.min(this.rally,6))/roster[q.id].weight;
+  const power=feel.knockback*bodies[p.id].power*(anchored&&!ult&&m.kind!=='grab'&&m.kind!=='capture'?.33:1)*(m.base+m.growth*q.hp*this.map.launch)*factor*(p.ropeBoost?p.id===4?1.3:1.15:1)*(1+.08*Math.min(this.rally,6))/roster[q.id].weight
+   *modOf(p,'launch')*(key.startsWith('heavy')?1+(modOf(p,'smash')-1)*charge/60:1)*(thrown?modOf(p,'throws')*modOf(q,'anchor'):1)*(ult?modOf(p,'ult'):1)/modOf(q,'heavy');
   // Attribution des buts et paniers : dernier attaquant, instant et point de départ de la projection.
   q.launchedBy=p.i;q.launchedAt=this.clock;q.launchX=q.x;q.bounces=0;q.rope=null;q.lip=null;
   q.knock=power;
@@ -1201,7 +1256,7 @@ class Duel{
  // La cible sortira-t-elle si elle ne fait rien ? 1 encore étourdie, .5 après, 0 non.
  // shortcut: ignore l'influence et la récupération, à refaire si le danger doit décider du jeu et non du ressenti.
  danger(q){
-  let {x,y,vx,vy,stun,rx,ry}=q;const g=.018*roster[q.id].weight,floors=floorsOf(this.map);
+  let {x,y,vx,vy,stun,rx,ry}=q;const g=.018*roster[q.id].weight*this.gravity,floors=floorsOf(this.map);
   for(let t=0;t<150;t++){
    const last=y;x+=vx;if(rx||ry){const n=Math.hypot(rx,ry),r=recoil*feel.decay,k=n>r?1-r/n:0;vx-=rx*(1-k);vy-=ry*(1-k);rx*=k;ry*=k}vy=Math.max(stun?Math.min(-.57,vy):-.57,vy-g);y+=vy;
    if(this.out({x,y}))return stun?1:.5;
@@ -1236,7 +1291,7 @@ class Duel{
  // Surfaces de l'arène. Le corps est une capsule verticale de rayon r, des pieds (y + 0,1) à la tête (y + 2,1).
  environment(p){
   if(p.held||p.ledge||p.deep)return;
-  const E=this.env,r=p.id===3?.59:.45;
+  const E=this.env,r=(p.id===3?.59:.45)*modOf(p,'size');
   if(!p.ground)for(const b of E.blocks)this.block(p,b,r);
   for(const w of E.walls)if(!w.broken)this.wall(p,w,r);
   for(const c of E.ropes)this.rope(p,c);
@@ -1271,7 +1326,7 @@ class Duel{
   }
   if(w.net){this.bounce(p,w.n,0,w.e,w.keep);this.emit('net',p,speed,w.x,p.y+1);return}
   // Rattrapage mural : une pression de garde dans la fenêtre colle au mur, brièvement intouchable.
-  if(w.tech&&p.techWin){p.vx=p.vy=p.rx=p.ry=0;p.stun=p.techWin=p.flung=0;p.tumble=false;p.inv=Math.max(p.inv,20);p.jumps=1;
+  if(w.tech&&p.techWin){p.vx=p.vy=p.rx=p.ry=0;p.stun=p.techWin=p.flung=0;p.tumble=false;p.inv=Math.max(p.inv,20);p.jumps=airJumps(p);
    // Vers le haut : il repart du mur d'un saut.
    if(feel.knockdown&&(p.u.y>.5||p.u.jump)){p.vx=w.n*.2;p.vy=.38/Math.sqrt(roster[p.id].weight);p.face=w.n}
    this.emit('dodge',p,1,w.x,p.y+1);return}
@@ -1346,7 +1401,7 @@ class Duel{
   const u=(d-q.a)/(q.b-q.a),k=2*q.h*u/(q.b-q.a),n=Math.hypot(1,k),nx=-q.s*k/n,ny=1/n,vn=p.vx*nx+p.vy*ny;
   p.y=y;p.rampOn=q;p.lip=null;
   if(vn<0||p.vy<.1){const v=Math.hypot(p.vx,p.vy),c=v?Math.hypot(p.rx,p.ry)/v:0;p.vx-=vn*nx;p.vy-=vn*ny;p.rx=p.vx*c;p.ry=p.vy*c}
-  if(!p.stun){p.jumps=1;p.upUsed=false;if(k<1.4)p.ground=true}
+  if(!p.stun){p.jumps=airJumps(p);p.upUsed=false;if(k<1.4)p.ground=true}
  }
  // Eau : freinage, et flottaison seulement hors étourdissement : projeté trop fort, on coule. Mako y nage sans être freinée.
  water(p,w){
@@ -1429,13 +1484,13 @@ class Duel{
   }
   for(const p of dead){
    if(!p.lives){this.winner=1-p.i;this.tech=p.kod?this.lastScore:this.clock-p.lastFrame<150&&p.last||'Sortie du cadre';this.exit={x:p.x,y:p.y,side:p.kod||this.out(p)};return}
-   const r=player(p.id,p.i,p.lives);
+   const r=this.born(p.id,p.i,p.lives);
    // Aux points, aucune vie ne se perd : le terrain garde son retour rapide.
    if(feel.rebirth&&!points){startRebirth(this,p,r,dead.length>1);this.ps[p.i]=r;continue}
    // Après un but ou un panier, les deux reprennent au centre.
    const q=this.ps[1-p.i];
    if((p.kod==='goal'||p.kod==='dunk')&&!dead.includes(q))Object.assign(q,{x:q.i?2:-2,y:5.7,vx:0,vy:0,rx:0,ry:0,ground:false,act:null,stun:0,flung:0,tumble:false,down:null,reaction:null,ledge:0,deep:null,guard:false,inv:105,buf:{}});
-   Object.assign(r,{x:p.i?2:-2,y:5.7,ground:false,inv:105,meter:p.meter*.5,hp:this.mode===2&&p.i?this.percent:0});this.ps[p.i]=r;
+   Object.assign(r,{x:p.i?2:-2,y:5.7,ground:false,inv:105,meter:p.meter*.5*modOf(p,'keep'),hp:this.mode===2&&p.i?this.percent:0});this.ps[p.i]=r;
   }
   if(this.limit&&this.time<=0&&!this.sudden&&this.mode!==2){
    const [a,b]=this.ps,score=points?lead:a.lives-b.lives||b.hp-a.hp;
@@ -1469,7 +1524,8 @@ class Duel{
    if(p.reborn&&!rebirthTick(this,p))continue;
    if(p.bubbled&&!--p.bubbled)this.emit('pop',p,1,p.x,p.y+1.1,{source:7});
    if(p.id===7&&!p.deep&&p.air<3&&++p.breath>=110){p.breath=0;p.air++}
-   if(!p.guard)p.shield=Math.min(100,p.shield+.42);
+   if(!p.guard)p.shield=Math.min(100,p.shield+.42*modOf(p,'regen'));
+   if(p.mods?.flow&&p.meter<50)p.meter=Math.min(50,p.meter+p.mods.flow/60);
    this.control(p);
   }
   if(this.ps.every(p=>p.act))this.both(p=>this.action(p));
