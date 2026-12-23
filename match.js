@@ -129,7 +129,7 @@ function matchOverlay(g){
   c.fillStyle=tints.sweet;for(let i=2*Math.max(0,m.n-path.at);i<path.pts.length;i+=8){const [u,v]=P(path.pts[i],path.pts[i+1]);c.fillRect(u-2,v-2,4,4)}
   for(const [q] of path.marks){const [u,v]=P(q,0);disk(u,v,7,tints.sweet)}
   for(const [q] of m.marks){const [u,v]=P(q,0);border(u-7,v-7,14,14,2,tints.ground,7)}
-  c.strokeStyle=tints.hurt;c.lineWidth=3;c.beginPath();c.arc(x,y,r*unit,0,7);c.stroke();
+  c.strokeStyle=tints.hurt;c.lineWidth=3;c.beginPath();c.arc(x,y,(r+(sports[m.kind].reach||0))*unit,0,7);c.stroke();
   label('MATCH_BALL • '+b.state,x,y-r*unit-34,15,tints.sweet,'center');
   label('Dernier touché : '+(b.team<0?'—':'J'+(b.team+1))+'   touches '+m.touches+'   rebonds '+m.bounces+'   effet '+b.w.toFixed(2)+'   ×'+b.pace.toFixed(2),x,y-r*unit-16,13,paper,'center');
  }

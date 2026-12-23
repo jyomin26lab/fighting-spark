@@ -39,6 +39,7 @@ Sur la plage et le court, on joue maintenant au volley et au tennis. Au stade et
 
 - **Volleyball** — Chacun son camp, trois touches, le ballon ne doit pas tomber chez toi. **J** sans direction, ou **haut + J** : passe pour toi. Saute puis **avant + J** : smash. Saute au filet quand l’adversaire smashe : contre.
 - **Tennis** — Un seul rebond, une seule frappe, une balle qui accélère à chaque échange. **Côté + J** : lifté. **Bas + J** : coupé. **Haut + J** : lob. En l’air, **avant + J** : smash. Frapper au bon instant, bien au centre, donne un retour **parfait**, plus rapide.
+- **Prendre la balle** — Elle part lentement et se touche même à côté : pas besoin d’être pile dessus. Au tennis, seuls les longs échanges deviennent rapides.
 - **Dans les deux** — Personne ne peut passer dans le camp adverse, et on ne se blesse pas : seule la balle compte. Le stick pendant la frappe oriente le coup. Garder le smash chargé donne plus de force. Celui qui perd le point ne perd rien d’autre.
 - **Règles d’un match** — 5, 11, 15 points ou un nombre au choix, avec ou sans deux points d’écart. « Mode : Combat » rend le duel classique sur ces terrains.
 - **Football et basketball** — Cages et paniers bien plus grands. On marque en y envoyant l’adversaire, comme avant, ou avec le ballon (« Ballon en jeu »). Un corps arrête le ballon : place-toi devant ta cage. Le panier ne compte que par le haut.

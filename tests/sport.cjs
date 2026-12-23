@@ -87,6 +87,17 @@ test('volley : réception, passe, smash, contre, troisième touche ; la quatriè
  const f=seen(b);run(b,16,()=>f.some(v=>v.type==='touch'));assert(f.find(v=>v.type==='touch')?.block,'contre');
  const x=serve(7),o=x.ps[0];Object.assign(o,{act:null,x:-5.4,y:0,face:1});put(x,{x:-4.7,y:1.3,team:0});x.match.touches=3;x.start(o,'jab');run(x,20,()=>x.points[1]);assert.deepEqual(x.points,[0,1],'quatrième touche');
 });
+test('la balle se frappe plus loin que son dessin, et son rythme ne change pas sa course',()=>{
+ for(const stage of [7,8]){
+  const S=L.sportBase[stage===7?'volley':'tennis'],{reach,time}=S;assert(reach>=.4&&time<.7);
+  // Portée : la hauteur la plus haute où « côté » touche une balle immobile.
+  const top=()=>{let y=1;for(;y<6;y+=.05){const g=serve(stage),p=g.ps[0];Object.assign(p,{x:-6,act:null,face:1});g.start(p,'side');const e=seen(g);run(g,24,()=>{if(g.match.ball.team!==0)put(g,{x:-5,y,team:1});return e.some(v=>v.type==='touch')});if(!e.some(v=>v.type==='touch'))break}return y};
+  const path=()=>{const g=serve(stage),p=g.ps[0];Object.assign(p,{x:-6,act:null,face:1});put(g,{x:-5.2,y:1.4,team:1});g.match.touches=2;playBall(g,p,'side');return ballPath(g)};
+  try{const far=top(),slow=path();S.reach=0;const near=top();S.reach=reach;S.time=1;const fast=path();
+   assert(far>near+reach*.7,`portée ${near} → ${far}`);assert(Math.abs(slow.x-fast.x)<.5,`chute ${fast.x} → ${slow.x}`);assert(slow.t>fast.t*1.4,`durée ${fast.t} → ${slow.t}`);
+  }finally{Object.assign(S,{reach,time})}
+ }
+});
 test('volley : le sol, la sortie et le filet',()=>{
  for(const [ball,score] of [[{x:5,y:3,team:0},[1,0]],[{x:-5,y:3,team:1},[0,1]],[{x:9,y:4,vx:.4,team:0},[0,1]]]){const g=serve(7);g.ps.forEach(p=>p.x*=.2);put(g,ball);run(g,120,()=>g.points.some(Boolean));assert.deepEqual(g.points,score,JSON.stringify(ball))}
  // Filet touché à pleine vitesse : la balle ne passe jamais au travers.

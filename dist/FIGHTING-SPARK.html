@@ -55733,9 +55733,10 @@ function rebirthRespect(g,p,q){
 // athlète) et CHARACTER_ACCESSORY (le ballon tenu en main, un simple dessin).
 // Vitesses en unités par pas (60 pas par seconde). drag : freinage de l'air. e : rebond. magnus : courbure par tour de balle.
 // touches : par équipe avant de renvoyer. bounces : rebonds permis dans son camp. pace : accélération du jeu à chaque échange.
+// time : rythme de la balle, sans changer sa trajectoire. reach : marge autour de la balle pour la frapper ; filet et sol gardent radius.
 const sports={
- volley:{name:'VOLLEYBALL',radius:.6,mass:1,gravity:.0072,drag:.004,e:.7,maxSpeed:.72,power:1,magnus:.02,grip:.2,touches:3,bounces:0,pace:.02,paceMax:1.4},
- tennis:{name:'TENNIS',radius:.36,mass:.8,gravity:.0105,drag:.002,e:.74,maxSpeed:.82,power:1,magnus:.03,grip:.28,touches:1,bounces:1,pace:.03,paceMax:1.6},
+ volley:{name:'VOLLEYBALL',radius:.6,mass:1,gravity:.0072,drag:.004,e:.7,maxSpeed:.72,power:1,magnus:.02,grip:.2,touches:3,bounces:0,time:.65,pace:.02,paceMax:1.4,reach:.4},
+ tennis:{name:'TENNIS',radius:.36,mass:.8,gravity:.0105,drag:.002,e:.74,maxSpeed:.82,power:1,magnus:.03,grip:.28,touches:1,bounces:1,time:.62,pace:.05,paceMax:1.9,reach:.5},
  foot:{name:'FOOTBALL',radius:.5,mass:1,gravity:.0105,drag:.011,e:.58,maxSpeed:.56,power:.5,magnus:.03,grip:.2,roll:.94},
  basket:{name:'BASKETBALL',radius:.52,mass:1.1,gravity:.0095,drag:.002,e:.84,maxSpeed:.7,power:1.05,magnus:.012,grip:.25,roll:.98}};
 // Frappes : [angle au-dessus de l'horizon, vitesse, effet]. Effet positif : lifté (la balle plonge) ; négatif : coupé (elle flotte).
@@ -55923,13 +55924,13 @@ function playBall(g,p,key,{charge=0,quality=.5,lift=0,limb=1,timed=false}={}){
   let vx=dir*Math.cos(rad)*speed+p.vx*(key==='dash'?.35:.18),vy=Math.sin(rad)*speed+p.vy*.12;
   const n=Math.hypot(vx,vy);if(n>S.maxSpeed){vx*=S.maxSpeed/n;vy*=S.maxSpeed/n}
   Object.assign(b,{vx,vy,w:-Math.sign(vx||dir)*spin});
-  // Le jeu aide à passer le filet et à rester dans le terrain. Un contact du bout du membre, ou forcer à pleine charge, garde le risque.
-  if(m.camps&&dir===fwd)steer(b,m,fwd,m.half-.25+(quality<.12&&!perfect&&!serving?1.4:0)+(ratio>.9&&u.x*fwd>.5?1:0));
+  // Le jeu aide à passer le filet et à rester dans le terrain. Forcer à pleine charge garde le risque.
+  if(m.camps&&dir===fwd)steer(b,m,fwd,m.half-.25+(ratio>.9&&u.x*fwd>.5?1:0));
   if(m.kind==='basket')aimHoop(b,g.env.hoops);
  }
- b.pace=m.camps?Math.min(S.paceMax,1+S.pace*m.rally):1;
+ b.pace=m.camps?S.time*Math.min(S.paceMax,1+S.pace*m.rally):1;
  if(m.camps){if(serving){m.serving=true;m.touches=S.touches}else{if(from!==p.i){m.rally++;m.serving=false}m.touches=block?0:m.touches+1}m.state='play';m.bounces=0}
- const out=Math.hypot(b.vx,b.vy)*b.pace,force=clamp(out/(S.maxSpeed*(m.camps?S.paceMax:1)),0,1),smash=!set&&!serving&&!block&&air&&smashShots.has(key)&&b.vy<.06;
+ const out=Math.hypot(b.vx,b.vy)*b.pace,force=clamp(out/(S.maxSpeed*(m.camps?S.time*S.paceMax:1)),0,1),smash=!set&&!serving&&!block&&air&&smashShots.has(key)&&b.vy<.06;
  Object.assign(b,{team:p.i,player:p.i,charge:ratio,hitAt:g.clock,squash:.35+.65*force,state:serving?'Serving':block?'Blocked':'Hit'});
  m.seq++;m.speed=out;m.best=Math.max(m.best,out);m.key=key;m.perfect=perfect?g.clock:m.perfect;
  if(perfect){m.perfects[p.i]++;p.meter=Math.min(100,p.meter+9)}
@@ -55969,9 +55970,9 @@ function ballContact(p,b,r){
 // Tirs et pouvoirs à distance contre la balle : une fois chacun. Ils ne touchent jamais l'adversaire dans ces modes.
 const fieldShots={ball:'special',wave:'specialF',bolt:'heavyU',quake:'heavyU',bubble:'up',hole:'up'};
 function ballTouches(g){
- const m=g.match,b=m.ball,S=sports[m.kind],r=S.radius;if(m.wait)return;
+ const m=g.match,b=m.ball,S=sports[m.kind],r=S.radius+(S.reach||0);if(m.wait)return;
  for(const p of g.ps.slice().sort((p,q)=>Math.abs(p.x-b.x)-Math.abs(q.x-b.x))){
-  if(m.camps&&(b.x*courtSide(p)<-r*1.4||m.state==='serve'&&p.i!==m.server))continue;
+  if(m.camps&&(b.x*courtSide(p)<-S.radius*1.4||m.state==='serve'&&p.i!==m.server))continue;
   const a=p.act;
   if(active(a)&&!a.sport&&(a.m.zone.w||a.m.kind==='counter')){
    const c=ballContact(p,b,r);
@@ -56050,8 +56051,9 @@ function leapOf(id){
 }
 function sportCpu(g,p){
  const m=g.match,b=m.ball,S=sports[m.kind],q=g.ps[1-p.i],s=m.camps?courtSide(p):Math.sign(b.x-p.x)||1,fwd=m.camps?-s:p.i?-1:1,L=g.level,book=books[p.id],ai=p.sp||(p.sp={seq:-1,ready:0,err:0,mood:.5,slip:0,x:0});
- const go=(x,near=.22)=>{const d=x-p.x,a=Math.abs(d);return a<near?0:Math.sign(d)*(a<.9?.45:1)};
- if(m.seq!==ai.seq)Object.assign(ai,{seq:m.seq,ready:g.clock+[20,11,5][L]+Math.floor(g.rand()*6),err:(g.rand()-.5)*[2.6,1.1,.3][L],mood:g.rand(),slip:Math.floor(g.rand()*[6,3,1.5][L])-[2,1,0][L],x:p.prev.x||0});
+ // Ses courses et ses réflexes suivent le rythme de la balle, sinon il rattrape tout. Sous .7 de stick, il marcherait.
+ const slow=m.camps?S.time:1,go=(x,near=.22)=>{const d=x-p.x,a=Math.abs(d);return a<near?0:Math.sign(d)*(a<.9?.45:m.camps?.72:1)};
+ if(m.seq!==ai.seq)Object.assign(ai,{seq:m.seq,ready:g.clock+Math.round(([20,11,5][L]+Math.floor(g.rand()*6))/slow),err:(g.rand()-.5)*[2.6,1.1,.3][L],mood:g.rand(),slip:Math.floor(g.rand()*[6,3,1.5][L])-[2,1,0][L],x:p.prev.x||0});
  const path=ballPath(g),now=m.n-path.at,n=path.pts.length/2,at=t=>{const i=Math.min(n-1,now+t);return i<0?[b.x,b.y]:[path.pts[2*i],path.pts[2*i+1]]};
  const H=leapOf(p.id),climb=p.ground?-1:H.reduce((k,h,i)=>(p.vy>0)===(i<H.indexOf(Math.max(...H)))&&Math.abs(h-p.y)<Math.abs(H[k]-p.y)?i:k,p.vy>0?1:H.length-1);
  const feet=t=>climb<0?p.y:H[Math.min(H.length-1,climb+t)];
@@ -56078,7 +56080,6 @@ function sportCpu(g,p){
   // Au volley, il monte au contre quand l'attaquant saute près du filet.
   if(wall||S.touches>1&&L&&ai.mood<.25+.15*L&&!m.wait&&b.team===q.i&&m.touches&&Math.abs(path.x)<7){
    if(p.ground)return Math.abs(p.x)>1.6?{x:go(s*1.1),y:0}:p.face!==fwd?{x:fwd*.4,y:0}:{x:0,y:0,jump:!q.ground&&!!q.act&&b.y<8&&!p.prev.jump};
-   if(q.act&&q.act.m.prep-q.act.t<3-L)return {x:fwd*.3,y:0,light:!p.prev.light};
   }
   return {x:go(home,.5),y:0};
  }
@@ -63972,7 +63973,7 @@ function matchOverlay(g){
   c.fillStyle=tints.sweet;for(let i=2*Math.max(0,m.n-path.at);i<path.pts.length;i+=8){const [u,v]=P(path.pts[i],path.pts[i+1]);c.fillRect(u-2,v-2,4,4)}
   for(const [q] of path.marks){const [u,v]=P(q,0);disk(u,v,7,tints.sweet)}
   for(const [q] of m.marks){const [u,v]=P(q,0);border(u-7,v-7,14,14,2,tints.ground,7)}
-  c.strokeStyle=tints.hurt;c.lineWidth=3;c.beginPath();c.arc(x,y,r*unit,0,7);c.stroke();
+  c.strokeStyle=tints.hurt;c.lineWidth=3;c.beginPath();c.arc(x,y,(r+(sports[m.kind].reach||0))*unit,0,7);c.stroke();
   label('MATCH_BALL • '+b.state,x,y-r*unit-34,15,tints.sweet,'center');
   label('Dernier touché : '+(b.team<0?'—':'J'+(b.team+1))+'   touches '+m.touches+'   rebonds '+m.bounces+'   effet '+b.w.toFixed(2)+'   ×'+b.pace.toFixed(2),x,y-r*unit-16,13,paper,'center');
  }
@@ -66073,7 +66074,7 @@ function areneEditor(){
   ['net','Filet',[['net.height','Hauteur du filet',.6,4,.05]]],
   // Matchs de ballon : le terrain, puis le ballon (profil de sport.js). La hauteur du filet et la barrière des camps sont indépendantes.
   ['match.half','Terrain de match',[['match.half','Longueur d’un camp',7,18,.1],['match.edge','Fond du terrain (x)',9,24,.1],['match.net','Hauteur du filet du match',.6,5,.05]]],
-  ['match','Ballon de match',[['ball.radius','Rayon',.2,1.1,.01],['ball.gravity','Gravité',.002,.025,.0005],['ball.maxSpeed','Vitesse maximale',.3,1.4,.01],['ball.e','Rebond',.1,.95,.01],['ball.power','Puissance des frappes ×',.2,1.6,.01],
+  ['match','Ballon de match',[['ball.radius','Rayon',.2,1.1,.01],['ball.reach','Marge de frappe autour de la balle',0,1.2,.05],['ball.time','Rythme de la balle ×',.3,1.2,.01],['ball.gravity','Gravité',.002,.025,.0005],['ball.maxSpeed','Vitesse maximale',.3,1.4,.01],['ball.e','Rebond',.1,.95,.01],['ball.power','Puissance des frappes ×',.2,1.6,.01],
    ['ball.magnus','Courbure de l’effet',0,.08,.001],['ball.drag','Freinage de l’air',0,.02,.001],['ball.touches','Touches autorisées',1,6,1],['ball.bounces','Rebonds permis',0,3,1],['ball.pace','Accélération par échange',0,.1,.005],['ball.paceMax','Accélération maximale ×',1,2.5,.05]]],
   ['ramps','Rampes',[['ramps.width','Largeur',2,6,.1],['ramps.height','Hauteur',1.5,6,.1]]],
   ['grip','Glace',[['grip','Adhérence du sol',.05,1,.01]]],

@@ -18,7 +18,7 @@ function areneEditor(){
   ['net','Filet',[['net.height','Hauteur du filet',.6,4,.05]]],
   // Matchs de ballon : le terrain, puis le ballon (profil de sport.js). La hauteur du filet et la barrière des camps sont indépendantes.
   ['match.half','Terrain de match',[['match.half','Longueur d’un camp',7,18,.1],['match.edge','Fond du terrain (x)',9,24,.1],['match.net','Hauteur du filet du match',.6,5,.05]]],
-  ['match','Ballon de match',[['ball.radius','Rayon',.2,1.1,.01],['ball.gravity','Gravité',.002,.025,.0005],['ball.maxSpeed','Vitesse maximale',.3,1.4,.01],['ball.e','Rebond',.1,.95,.01],['ball.power','Puissance des frappes ×',.2,1.6,.01],
+  ['match','Ballon de match',[['ball.radius','Rayon',.2,1.1,.01],['ball.reach','Marge de frappe autour de la balle',0,1.2,.05],['ball.time','Rythme de la balle ×',.3,1.2,.01],['ball.gravity','Gravité',.002,.025,.0005],['ball.maxSpeed','Vitesse maximale',.3,1.4,.01],['ball.e','Rebond',.1,.95,.01],['ball.power','Puissance des frappes ×',.2,1.6,.01],
    ['ball.magnus','Courbure de l’effet',0,.08,.001],['ball.drag','Freinage de l’air',0,.02,.001],['ball.touches','Touches autorisées',1,6,1],['ball.bounces','Rebonds permis',0,3,1],['ball.pace','Accélération par échange',0,.1,.005],['ball.paceMax','Accélération maximale ×',1,2.5,.05]]],
   ['ramps','Rampes',[['ramps.width','Largeur',2,6,.1],['ramps.height','Hauteur',1.5,6,.1]]],
   ['grip','Glace',[['grip','Adhérence du sol',.05,1,.01]]],
