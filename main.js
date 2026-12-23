@@ -27,7 +27,7 @@ function go(s,i=0){
  cursor=i;screenId=s;info=false;capture=null;rules=false;sound('go');
 }
 function choose(){turn=0;score=[0,0];drill=null;go('select')}
-function newMatch(){
+function setupMatch(){
  ids.forEach(fitBody);
  game=new Duel(ids,arena,mode,cfg.level,{...sportRules(cfg,arena),seed:32181+(score[0]+score[1])*127});
  resetCamera();ko.reset();film.stop();tape=new InstantReplay();// La revanche va droit au compte à rebours.
@@ -50,13 +50,13 @@ function matchJobs(){
 }
 // Départ immédiat : revanche, entraînement déjà préparé, outils de réglage.
 function startGame(){
- newMatch();const key=matchKey();
+ setupMatch();const key=matchKey();
  if(!prepared.has(key))for(const [,fn,later] of matchJobs())if(!later)fn();
  prepared.add(key);go('fight');
 }
 // Depuis le choix de l'arène : l'écran de chargement prépare le match, puis le lance.
 function launch(){
- newMatch();const key=matchKey();
+ setupMatch();const key=matchKey();
  if(prepared.has(key)&&cfg.juggle<3){go('fight');return}
  loading.init(prepared.has(key)?[]:matchJobs(),()=>{prepared.add(key);go('fight')});go('loading');
 }

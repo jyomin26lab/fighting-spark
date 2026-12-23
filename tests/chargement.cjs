@@ -54,4 +54,6 @@ for(const fps of [30,120,144])assert.equal(play(fps),play(60),fps+' i/s');
  // Rideau : une vingtaine de pas pendant lesquels rien ne passe l'entrée.
  let n=0;while(loading.curtain())n++;assert(n>10&&n<25);
 }
+// Tous les fichiers partagent le même espace de noms : deux fonctions homonymes s'écrasent en silence (volley et tennis ne se lançaient plus).
+{const seen=new Map();for(const [,f] of fs.readFileSync(__dirname+'/../index.html','utf8').matchAll(/src="([^"/]+\.js)"/g))for(const [,name] of fs.readFileSync(__dirname+'/../'+f,'utf8').matchAll(/^(?:async )?function (\w+)/gm)){assert(!seen.has(name),name+' : '+seen.get(name)+' et '+f);seen.set(name,f)}assert(seen.size>100)}
 console.log('Jongle et chargement OK • 12 objets, 4 fréquences, étapes en panne et bloquées');
