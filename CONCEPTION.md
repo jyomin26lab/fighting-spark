@@ -58,7 +58,7 @@ ouverture.js calcule tout le film dans le moteur, en 3D, à partir du seul temps
 
 - moves.js définit le registre des athlètes, les attaques et les données de collision des arènes.
 - input.js normalise les deux claviers logiques et les manettes. Les directions positives sont droite et haut.
-- tactile.js dessine une manette à l’écran et l’ajoute à `extraPads` : menus et duel la lisent par `pads()`, comme une vraie. Elle s’efface quand un clavier ou une manette sert.
+- tactile.js dessine une manette à l’écran et l’ajoute à `extraPads` : menus et duel la lisent par `pads()`, comme une vraie. Elle s’efface quand un clavier ou une manette sert. Ses icônes (`icons`, une forme et une couleur par action) s’écrivent aussi dans les textes, par `iconChar`.
 - duel.js traite les commandes, les pas de simulation, les collisions, les projectiles, les événements et les décisions du CPU. Les coordonnées sont en unités du monde par pas. Le rendu peut tourner à sa propre cadence.
 - athletes.js articule les volumes. arenas.js dessine les deux environnements et anime les détails de fond. camera.js projette les coordonnées et mémorise les modèles et les portraits. Dans la sélection, previewMove pilote un duel indépendant avec des entrées prédéfinies à 40 pas par seconde.
 - ui.js et screens.js composent les écrans. vfx.js dessine les effets dans la scène avec un seul maillage instancié, déduit de l’âge des événements. effects.js ajoute les traits d’encre, les onomatopées et le gros plan d’ultime, sans aucun mot. replay.js conserve un tampon circulaire de 240 instantanés et les relit indépendamment de la simulation. sound.js mélange les bruitages de sounds-data.js et les thèmes de music-data.js. main.js gère les modes, l’horloge et la distribution des événements.

@@ -61,7 +61,7 @@ const keyboardNames={
  NumpadEnter:'Entrée pavé',Backspace:'Retour',CapsLock:'Verr. maj',Delete:'Suppr',Tab:'Tab'
 };
 function keyName(k){
- if(typeof k==='number')return ['A','B','X','Y','LB','RB','LT','RT','Vue','Menu','L3','R3','↑','↓','←','→'][k]||'B'+k;
+ if(typeof k==='number')return typeof touch!=='undefined'&&touch.glyph(k)||['A','B','X','Y','LB','RB','LT','RT','Vue','Menu','L3','R3','↑','↓','←','→'][k]||'B'+k;
  return keyboardNames[k]||String(k).replace('Key','').replace('Numpad','Num ').replace('Digit','');
 }
 

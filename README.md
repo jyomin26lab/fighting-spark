@@ -12,7 +12,19 @@ Au lancement, « PRESS A BUTTON » attend sur fond noir. Une touche, un clic ou 
 
 ## Sur téléphone
 
-Un stick et des boutons apparaissent dès que tu touches l’écran. Pose le pouce n’importe où dans le coin gauche pour bouger. À droite : A saut, X attaque, B spécial, Y puissante, RT garde, LT saisie, RB ultime, II pause. Un coup de stick sec avec X donne un smash. Téléphone couché, l’image est plus grande et les menus se touchent directement ; debout, les boutons restent sous l’image.
+Un stick et des boutons apparaissent dès que tu touches l’écran. Pose le pouce n’importe où dans le coin gauche pour bouger. À droite, une icône et une couleur par action, reprises dans la fiche des coups :
+
+| Bouton | Action |
+| --- | --- |
+| Flèche verte | Saut |
+| Poing rouge | Attaque |
+| Poing dans une explosion, orange | Attaque puissante |
+| Éclair violet | Spécial |
+| Bouclier bleu | Garde |
+| Main rose | Saisie |
+| Étoile jaune, éteinte tant que la jauge n’est pas pleine | Ultime |
+
+Un coup de stick sec avec le poing rouge donne un smash. Téléphone couché, l’image est plus grande et les menus se touchent directement ; debout, les boutons restent sous l’image.
 
 ## Affichage
 

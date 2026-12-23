@@ -235,9 +235,11 @@ if(height===720){
  console.log('Spark Rebirth OK')
  // Au doigt : la manette tactile naît au premier contact, pilote le combat, puis s'efface devant le clavier.
  const finger=async(x,y,ms=60)=>{await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await wait(ms);await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})}
- await send('Emulation.setTouchEmulationEnabled',{enabled:true});await run("go('fight');mode=2;startGame();intro=0;1");await finger(width/2,height/2);await wait(150)
- await run('devices[0]=9;1');const [ax,ay]=await run("(()=>{const r=[...document.querySelectorAll('#tactile button')].find(b=>b.textContent==='A').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()")
- await finger(ax,ay,5);assert(await until('game.ps[0].y>0',1500),'le bouton A tactile ne fait pas sauter');await snap('tactile')
+ await send('Emulation.setTouchEmulationEnabled',{enabled:true});await run("go('home');1");await finger(width/2,20);await wait(150)
+ assert.equal(await run("document.querySelector('#tactile').style.display"),'none','écran couché, la manette tactile couvre le menu');
+ await run("mode=2;startGame();intro=0;1");await wait(150);assert(await run("[...document.querySelectorAll('#tactile button')].every(b=>b.querySelector('svg')&&b.getAttribute('aria-label'))&&keyName(cfg.binds[2][4])===iconChar('jump')"),'un bouton tactile sans icône')
+ await run('devices[0]=9;1');const [ax,ay]=await run("(()=>{const r=[...document.querySelectorAll('#tactile button')].find(b=>b.dataset.k==='jump').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()")
+ await finger(ax,ay,5);assert(await until('game.ps[0].y>0',1500),'le bouton de saut tactile ne fait pas sauter');await snap('tactile')
  await key('KeyJ');assert.equal(await run("document.querySelector('#tactile').style.display"),'none');await send('Emulation.setTouchEmulationEnabled',{enabled:false})
  console.log('Commandes au doigt OK')
 }

@@ -9,8 +9,17 @@ function poly(points,color){
  c.fillStyle=color;c.beginPath();for(let i=0;i<points.length;i+=2)c.lineTo(points[i],points[i+1]);c.closePath();c.fill();
 }
 function label(s,x,y,size,color=paper,align='left',max=1500,font='bold'){
+ if(/[\uE000-\uE01F]/.test(s))return iconLabel(s,x,y,size,color,align,max,font);
  c.fillStyle=color;c.font=font==='big'?size+'px Impact, Haettenschweiler, sans-serif':font+' '+size+'px "Bahnschrift", Arial';
  c.textAlign=align;c.textBaseline='middle';c.fillText(s,x,y,max);
+}
+// Texte mêlé d'icônes de boutons (tactile.js), chacune à la taille des lettres.
+function iconLabel(s,x,y,size,color,align,max,font){
+ label('',x,y,size,color,'left',max,font);const R=size*.68,parts=s.split(iconSplit).filter(Boolean),wide=p=>iconSplit.test(p)?R*2:c.measureText(p).width;
+ const total=parts.reduce((n,p)=>n+wide(p),0),k=Math.min(1,max/total);
+ c.save();c.translate(x-(align==='center'?total*k/2:align==='right'?total*k:0),y);c.scale(k,1);let at=0;
+ for(const p of parts){const w=wide(p);if(iconSplit.test(p))drawIcon(c,iconNames[p.charCodeAt(0)-0xE000],at+R,0,R);else c.fillText(p,at,0);at+=w}
+ c.restore();
 }
 function title(s,x,y,w,h,color=paper,skew=-.065){
  c.save();c.translate(x,y);c.transform(1,0,skew,1,0,0);c.font='200px Impact, Haettenschweiler, sans-serif';
@@ -28,8 +37,8 @@ function badge(x,y,size,col){
 // Rappels de touches : seulement ce qu'on ne devine pas. Choisir et valider se passent d'explication.
 function directions(list,x=74){
  for(const [kb,pad,what] of list){
-  const k=lastDevice>=0?pad:kb,w=Math.max(34,k.length*12+19);
-  box(x,838,w,33,paper,8);label(k,x+w/2,856,19,ink,'center',w-6);
+  const k=lastDevice>=0?touch.menu(pad):kb,w=Math.max(34,k.length*12+19);
+  if(iconSplit.test(k))label(k,x+w/2,855,28,paper,'center');else{box(x,838,w,33,paper,8);label(k,x+w/2,856,19,ink,'center',w-6)}
   label(what,x+w+12,856,21,paper);
   const size=w+12+c.measureText(what).width;
   const cmd={Entrée:'ok',Échap:'back',J:'info',R:'reset','← →':'right','↑ ↓':'down',Flèches:'right'}[kb];

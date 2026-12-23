@@ -259,9 +259,9 @@ const loading=(()=>{
  }
  function prompt(t,s){
   // La touche s'allume au bon moment : c'est tout le mode d'emploi.
-  const pad=lastDevice>=0,name=pad?padName():L.mouse?'CLIC':'ESPACE',w=pad?62:60+name.length*19,now=L.burst<0&&juggleFall(s)<=9&&s.vy<=0,down=L.key>0?5:0,x=800-w/2,y=757;
+  const pad=lastDevice>=0,name=touch.device>=0?iconChar('tap'):pad?padName():L.mouse?'CLIC':'ESPACE',w=pad?62:60+name.length*19,now=L.burst<0&&juggleFall(s)<=9&&s.vy<=0,down=L.key>0?5:0,x=800-w/2,y=757;
   box(x,y+7,w,54,'#0a0a10',pad?31:12);box(x,y+down,w,54,now?'#ffe66a':paper,pad?31:12);label(name,x+w/2,y+down+29,34,ink,'center',w-14,'big');
-  if(L.ready&&L.burst<0){const go=pad?'START':'ENTRÉE',gw=go.length*17+28;box(1530-gw,836,gw,38,paper,8);label(go,1530-gw/2,856,22,ink,'center');label('COMBATTRE',1512-gw,856,26,paper,'right',300,'big')}
+  if(L.ready&&L.burst<0){const go=touch.device>=0?iconChar('tap'):pad?'START':'ENTRÉE',gw=go.length*17+28;box(1530-gw,836,gw,38,paper,8);label(go,1530-gw/2,856,22,ink,'center');label('COMBATTRE',1512-gw,856,26,paper,'right',300,'big')}
  }
  // Une seule jauge : elle se remplit pendant la préparation, puis se vide si une série en cours retient le départ.
  function bar(t){
