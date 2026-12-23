@@ -385,6 +385,8 @@ class Duel{
   if(p.id===3&&p.act?.key==='specialU'&&b.special&&p.act.t>=9){this.start(p,'follow');return}
   // Un jab qui a touché enchaîne le suivant dès la fin de sa phase active : la série légère est garantie.
   const j=p.act;if(j?.hit&&(j.key==='jab'||j.key==='jab2')&&j.t>=j.m.prep+j.m.active&&b.light&&Math.abs(b.light.x)<.5&&Math.abs(b.light.y)<.5){this.start(p,j.key==='jab'?'jab2':'jab3');return}
+  // Fenêtres d'annulation posées dans SPARK STUDIO.
+  if(p.act?.m.cancel&&Object.keys(b).length&&p.act.m.cancel.some(c=>p.act.t>=c.from&&p.act.t<=c.to&&(!c.hit||p.act.hit)))p.act=null;
   if(p.act){
    if(!feel.faf||p.act.t<freeAt(p.act)||!(Object.keys(b).length||u.guard||p.ground&&Math.abs(u.x)>.48))return;
    p.act=null;
@@ -501,13 +503,14 @@ class Duel{
   // Smash : la préparation mène à la pose de charge, qui se tient tant que la commande est tenue ; le relâcher joue la suite du geste.
   if(a.loadAt&&t===a.loadAt&&!a.held&&u[a.src]){a.charging=true;this.emit('charge',p)}
   if(a.charging){
-   if(u[k==='special'?'special':a.src||'heavy']&&(a.loadAt?a.held<60+feel.chargeHold:a.charge<60)){
-    const was=a.charge;a.held++;a.charge=Math.min(60,was+modOf(p,'charge'));p.vx*=.78;
+   if(u[k==='special'?'special':a.src||'heavy']&&(a.loadAt?a.held<(m.chargeMax||60)+feel.chargeHold:a.charge<60)){
+    const was=a.charge;a.held++;a.charge=Math.min(60,was+modOf(p,'charge')*60/(m.chargeMax||60));p.vx*=.78;
     if(a.loadAt&&was<60&&a.charge===60)this.emit('full',p);
     return;
    }
    a.charging=false;if(a.loadAt)this.emit('release',p,a.charge/60);
   }
+  if(m.cues)for(const e of m.cues)if(e.when!=='hit'&&e.f===t)this.emit('cue',p,1,p.x,p.y+1,{cue:e});
   if(k==='dodge'){
    if(active(a))p.inv=Math.max(p.inv,2);
    if(t>14){p.vx*=feel.dodgeKeep;p.vy*=.8}
@@ -527,6 +530,7 @@ class Duel{
     if(!a.stall&&(p.downTap&&t&&p.vy<0||p.fast))this.plunge(p);
    }
   }
+  if(t===m.prep&&m.lift){p.vy=m.lift;p.ground=false}
   if(t===m.prep){
    if(m.kind==='shot')this.shoot(p,a);
    else if(m.kind!=='pose')this.emit('swish',p);
@@ -627,6 +631,8 @@ class Duel{
     if(p.ground&&t>m.prep){this.fracture(p,2.4);a.t=m.prep+m.active}
    }
   }
+  // Déplacement dessiné dans SPARK STUDIO : la vitesse de chaque pas est l'écart entre deux images.
+  if(m.path?.[t]){const [dx,dy]=m.path[t];p.vx=p.face*dx;a.fly=!!dy;if(dy){p.vy=dy;if(dy>0)p.ground=false}}
  }
  // Chaque athlète remonte à sa façon. n compte les pas depuis le départ, les angles partent de l'horizontale.
  rise(p,a,n){
@@ -847,7 +853,7 @@ class Duel{
    }
    if(!was){
     // Atterrir coupe une attaque aérienne. Plus elle est lourde, plus la réception est longue.
-    if(p.act?.key.startsWith('air')){const a=p.act,{m,t}=a,l=m.impacts;p.lag=Math.min(Math.round((m.damage+2)*feel.landLag*(m.air?m.air.lag:1)),m.prep+m.active+m.recovery-1-t);
+    if(p.act?.key.startsWith('air')){const a=p.act,{m,t}=a,l=m.impacts;p.lag=Math.min(m.land??Math.round((m.damage+2)*feel.landLag*(m.air?m.air.lag:1)),m.prep+m.active+m.recovery-1-t);
      // Un aérien à plusieurs impacts qui a déjà touché frappe son finisher en se posant, si la cible est encore dans la zone.
      // Le contact est résolu avec celui de l'adversaire, dans resolveContacts, pour ne pas dépendre de l'ordre des joueurs.
      if(l&&a.got?.length&&!a.got.includes(l.length-1)&&active(a)){a.t=m.prep+l.at(-1).at;a.landed=true}else p.act=null}
@@ -1006,7 +1012,7 @@ class Duel{
   if(feel.volumes){
    const T=traitsOf(p.id,key,m);
    if(!['strike','grab','capture'].includes(m.kind)||q.down&&!T.downed||q.ground&&T.grounded===false||!q.ground&&T.airborne===false)return;
-   const c=strikeContact(p,q);return c&&{p,q,a,m,key,face:p.face,on:c.on,tag:c.tag};
+   const c=strikeContact(p,q);return c&&{p,q,a,m,key,face:p.face,on:c.on,tag:c.tag,box:c.box};
   }
   const h=hurtbox(q),rel=(q.x-(q.lastX??q.x))-(p.x-(p.lastX??p.x));
   if(!['strike','grab','capture'].includes(m.kind)||!overlap(strikeBox(p),{...h,x:h.x-rel/2,w:h.w+Math.abs(rel)}))return;
@@ -1017,7 +1023,7 @@ class Duel{
   // Choc : deux frappes dont les zones se croisent. À dégâts proches (écart < 4), les deux s'annulent ; sinon la plus faible seule.
   const [x,y]=[a.act,b.act];
   if(active(x)&&active(y)&&!x.hit&&!y.hit&&x.key!=='ult'&&y.key!=='ult'&&x.m.kind==='strike'&&y.m.kind==='strike'&&x.m.zone.w&&y.m.zone.w&&(feel.volumes?touching(hitVolumes(a),hitVolumes(b),0):overlap(strikeBox(a),strikeBox(b)))){
-   const d=x.m.damage-y.m.damage;
+   const d=((x.m.prio||0)-(y.m.prio||0))*100||x.m.damage-y.m.damage;
    if(Math.abs(d)<4){
     for(const p of this.ps){p.act=null;p.lag=Math.max(p.lag,10);p.vx=(p===a?-1:1)*(Math.sign(b.x-a.x)||1)*.12}
     this.stop=Math.max(this.stop,6);this.emit('clash',a,8,(a.x+b.x)/2,(a.y+b.y)/2+1.25);return;
@@ -1056,8 +1062,9 @@ class Duel{
   // L'étourdissement couvre l'attente du prochain impact ; un coup retardé le libère avant, pour laisser parer.
   q.flung=q.rx=q.ry=0;q.stun=dt+(h.free?-h.free:4);p.linkTo={x:tx,y:ty+1.1,until:this.clock+dt};
  }
- connect({p,q,a,m,key,face,on,tag}){
-  a.hit=true;q.struck=on;
+ connect({p,q,a,m,key,face,on,tag,box}){
+  a.hit=true;q.struck=on;a.hitAt??=a.t;
+  if(m.cues)for(const e of m.cues)if(e.when==='hit')this.emit('cue',p,1,q.x,q.y+1,{cue:e});
   if(q.id===5&&q.act?.key==='specialD'&&active(q.act)){this.substitute(q,p);return}
   if(m.kind!=='strike'){
    p.hold={key,m,n:0,dir:0,x:a.x,y:a.y};p.act=null;q.held=true;q.deep=q.down=q.reaction=null;q.tumble=false;q.bubbled=0;q.heldPhase=0;q.heldBy=p.id;q.heldKey=key;q.heldDirection=p.face;q.act=null;q.guard=false;q.stun=q.ledge=0;
@@ -1069,6 +1076,8 @@ class Duel{
    if(q.id===2){const dy=strikeBox(p).y-q.y;q.act.recv=dy<.75?0:dy<1.25?1:dy<1.75?2:3;q.act.recvT=q.act.t}
    this.hit(q,p,q.id===2?{...q.act.m,damage:q.act.m.damage+Math.round(m.damage/2),base:q.act.m.base+m.base*.3}:q.act.m,-p.face,0,false);return;
   }
+  // Zone de SPARK STUDIO : sa propre force remplace celle de l'attaque.
+  if(box){const k=box.power??1;m={...m,damage:box.damage??m.damage,angle:box.angle??m.angle,base:m.base*k,growth:m.growth*k,precise:k>1};if(m.impacts&&box.damage!=null)m.impacts=m.impacts.map(h=>({...h,damage:Math.max(1,Math.round(h.damage*box.damage/(a.m.damage||1)))}))}
   if(m.impacts){
    const i=impactAt(a),h=m.impacts[i],before=q.hp;(a.got??=[]).push(i);
    // Les impacts intermédiaires ont un recul fixe et faible ; le finisher garde l'angle et la puissance du coup, sauf réglage.
@@ -1078,10 +1087,10 @@ class Duel{
   const weak=p.id===5&&key==='specialF'&&a.t>m.prep+2;
   // Pointe : un lourd avant ou bas qui ne touche que du dernier tiers de sa portée frappe plus fort et compte comme critique.
   const s=strikeBox(p),h=hurtbox(q),reach=Math.abs(s.x-p.x)+s.w/2;
-  const zone=!key.startsWith('heavy')?'':feel.volumes?smashZone(p,q):key!=='heavyU'&&Math.abs(h.x-p.x)-h.w/2>=reach*2/3?'pointe':'';
+  const zone=box||!key.startsWith('heavy')?'':feel.volumes?smashZone(p,q):key!=='heavyU'&&Math.abs(h.x-p.x)-h.w/2>=reach*2/3?'pointe':'';
   if(zone==='pointe')m={...m,damage:Math.round(m.damage*feel.tipDamage),base:m.base*1.1,growth:m.growth*1.1,precise:true};
   else if(zone)m={...m,damage:Math.round(m.damage*feel.closeDamage)};
-  if(p.id===2&&(key==='airB'||key==='airD')){
+  if(!box&&p.id===2&&(key==='airB'||key==='airD')){
    // Le bout de la jambe éjecte fort (et le retourné devient un météore) ; le reste du corps touche mollement, vers le haut.
    const sweet=key==='airB'?Math.abs(h.x-p.x)-h.w/2>=reach/2:h.y+h.h/2<=s.y;
    m=sweet?{...m,damage:Math.round(m.damage*1.25),base:m.base*1.15,precise:true}:{...m,damage:m.damage-3,base:m.base*.8,growth:m.growth*.85,angle:key==='airD'?45:m.angle};
@@ -1141,9 +1150,9 @@ class Duel{
   // Les touches suivantes d'une même action gardent l'usure de la première.
   const usage=p.usage||[],fresh=!(p.act&&p.usedAct===p.act&&usage[0]===m.name);
   const usure=ult?1:fresh?Math.max(.75,1-usage.reduce((s,k,i)=>s+(k===m.name?[.1,.07,.05,.03][i]:0),0)):p.usure;
-  const factor=(1+.25*charge/60)*usure;let damage=Math.round(m.damage*(1+.4*charge/60)*usure);
+  const load=(m.chargeK??1)*charge/60,factor=(1+.25*load)*usure;let damage=Math.round(m.damage*(1+.4*load)*usure);
   if(q.guard&&(m.kind==='strike'||m.kind==='ball')){
-   this.stats[q.i].blocks++;q.shield-=damage*2.7*modOf(q,'guard');q.vx=dir*.11;q.block=Math.round(2+.9*damage);this.stop=3;this.emit('block',q);
+   this.stats[q.i].blocks++;q.shield-=damage*2.7*(m.shield??1)*modOf(q,'guard');q.vx=dir*.11;q.block=Math.round(2+.9*damage);this.stop=3;this.emit('block',q);
    if(q.id===1)this.gain(q,'flow');
    if(q.shield<=0){q.guard=false;q.stun=65;q.shield=0;this.emit('break',q)}
    return;
@@ -1234,7 +1243,7 @@ class Duel{
   q.ground=false;q.coyote=0;q.jumping=false;q.act=null;
   // Série : les 3 premiers coups sont libres, ensuite chaque coup donne 12 % d'étourdissement de moins. Aucun enchaînement infini.
   if(fresh)q.serie=q.stun?(q.serie||1)+1:1;
-  q.stun=Math.round((9+power*44)*feel.hitstun*.88**Math.max(0,(q.serie||1)-3));q.guard=false;q.upUsed=false;q.ledge=0;
+  q.stun=Math.round((9+power*44)*feel.hitstun*(m.stun??1)*.88**Math.max(0,(q.serie||1)-3));q.guard=false;q.upUsed=false;q.ledge=0;
   q.last=m.name;q.face=-dir;q.buf={};
   if(feel.knockdown){react(this,q,m,m.key||p.act?.key,power,q.thrown?{bounce:m.angle<0,tumble:traits[p.id]?.throw?.tumble}:traitsOf(p.id,p.act?.key||m.key,m),grounded,q.struck);q.struck=null;if(q.bubbled)q.reaction=null}
   // Le gel suit l'intensité. Le choc d'un ultime suspend l'action ; celui de Lin résonne dans le silence avant d'éclater.
@@ -1242,7 +1251,7 @@ class Duel{
   const f=this.feel(damage,power,this.danger(q),m.key||p.act?.key,ult||m.precise);
   // Impacts intermédiaires : légers et brefs. Finisher : au moins lourd, gel allongé de 2 pas.
   if(m.impact)f.famille=!m.fin?'leger':f.famille==='leger'?'lourd':f.famille;
-  const gel=Math.min(m.impact&&!m.fin?feel.multiStop:18,Math.round((2+14*f.intensite**1.2)*feel.hitstop)+(m.fin?2:0)+(feel.chargeHold?Math.round(3*charge/60):0));
+  const gel=Math.min(m.impact&&!m.fin?feel.multiStop:18,Math.round((2+14*f.intensite**1.2)*feel.hitstop)+(m.fin?2:0)+(feel.chargeHold?Math.round(3*charge/60):0))+(m.gel||0);
   this.stop=Math.max(this.stop,ult?(p.id===5?30:16):burst>1?12:arms?6+4*arms:this.remote?0:gel);
   q.hitlag=Math.max(0,gel+(f.famille==='critique'&&!ult?3:0)-this.stop);
   this.emit(ult?'finish':'hit',q,damage,q.x,q.y+1.15,{source:p.id,key:m.key||p.act?.key,dir,...f,gel,impact:m.impact,of:m.of,pointe:!!m.precise,charge:charge/60});
@@ -1268,6 +1277,7 @@ class Duel{
  // Image affichée d'un coup : le temps du moteur, étiré ou resserré à l'intérieur de chaque phase. Les bornes (contact, fin de la
  // phase active, fin du coup) et les coups à plusieurs impacts restent sur le pas du moteur : jamais d'image en avance sur la zone.
  shown({t,m,key}){
+  if(m.exact)return t; // animation de SPARK STUDIO : l'image dessinée est l'image jouée
   const c=/^heavy|^ult/.test(key)?'smash':key.startsWith('air')?'air':'base',v=i=>feel[c+'V'+i],{prep,active,recovery}=m;
   if(t<prep)return prep*paced(t/prep,[v(0),v(1),v(2)]);
   if(t<prep+active)return m.impacts?t:prep+active*paced((t-prep)/active,[v(3),v(4)]);

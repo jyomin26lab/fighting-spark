@@ -50,14 +50,14 @@ function boxed({x,y,w,h},tag,pad=0){const r=Math.min(w,h)/2,dx=w/2-r,dy=h/2-r;re
 function hurtVolumes(p){
  if(p.deep)return [boxed({x:p.x,y:p.y-.1,w:1,h:.5},'aileron')];
  const s=bodyAt(p),R=shapeOf(p.id).r,k=feel.hurtScale,G=hurtGrowth,at=(i,o=0)=>[p.x+p.face*s[2*(i+o)],p.y+s[2*(i+o)+1]],out=[];
- const add=(a,b,r,tag)=>out.push(capsule(a[0],a[1],b[0],b[1],r*k,tag)),mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+ const add=(a,b,r,tag,side)=>{const c=capsule(a[0],a[1],b[0],b[1],r*k,tag);if(side!=null)c.side=side;out.push(c)},mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
  const pelvis=at(PELVIS),neck=mid(at(SHOULDER),at(SHOULDER,1)),waist=mid(pelvis,neck),head=at(HEAD);
  add(head,mid(head,neck),R.head*G.head,'tête');add(neck,waist,R.torso*G.torso,'buste');add(waist,pelvis,R.torso*G.torso,'ventre');add(pelvis,pelvis,R.pelvis*G.pelvis,'bassin');
  for(const o of [0,1]){
-  add(at(SHOULDER,o),at(ELBOW,o),R.upper*G.arm,'bras');add(at(ELBOW,o),at(HAND,o),R.fore*G.arm,'avant-bras');
-  add(pelvis,at(KNEE,o),R.thigh*G.leg,'cuisse');add(at(KNEE,o),at(ANKLE,o),R.shin*G.leg,'jambe');add(at(ANKLE,o),at(TOE,o),R.shin*G.leg,'pied');
+  add(at(SHOULDER,o),at(ELBOW,o),R.upper*G.arm,'bras',o);add(at(ELBOW,o),at(HAND,o),R.fore*G.arm,'avant-bras',o);
+  add(pelvis,at(KNEE,o),R.thigh*G.leg,'cuisse',o);add(at(KNEE,o),at(ANKLE,o),R.shin*G.leg,'jambe',o);add(at(ANKLE,o),at(TOE,o),R.shin*G.leg,'pied',o);
  }
- return sized(out,p);
+ return sized(p.act?.m.hurt?sparkMods.hurt(p,out):out,p);
 }
 // Géant ou miniature : tout le corps grandit depuis ses pieds, comme à l'image.
 function sized(list,p,x=p.x,y=p.y){
@@ -69,6 +69,7 @@ const editOf=(id,key)=>({...(feel.smashEdit?smashEdits[id]?.[key]:null),...(feel
 // Volumes de frappe d'une attaque à un instant du geste. Étiquettes, de la plus forte priorité à la plus faible :
 // coeur (la zone écrite pour le coup, limitée à ce que le geste montre), membre (avant-bras, tibia, cuisse, buste), pointe (main, pied, club).
 function hitVolumes(p,f=gestureOf(p),x=p.x,y=p.y){
+ if(p.act.m.boxes)return sized(sparkMods.hit(p,f,x,y),p,x,y); // zones dessinées dans SPARK STUDIO
  const {key,m}=p.act,s=skeletonAt(p.id,key,f),S=shapeOf(p.id),info=S.poses[key]||{},E=editOf(p.id,key),reach=feel.hitReach+(E.l??0),grow=growthOf(key,m)*feel.hitScale*(E.r??1),pad=feel.hitPad,out=[];
  const ex=(E.x??0)*p.face,ey=E.y??0,add=(a,b,r,tag)=>out.push(capsule(a[0]+ex,a[1]+ey,b[0]+ex,b[1]+ey,r*grow+pad,tag)),at=i=>s[2*i]<NONE?null:[x+p.face*s[2*i],y+s[2*i+1]];
  // Allonge : le membre frappe un peu plus loin que sa pointe, dans son propre axe.
@@ -99,7 +100,7 @@ function gap(a,b){
 const priority={coeur:3,membre:2,pointe:1};
 // Un seul contact par test, quel que soit le nombre de volumes qui se croisent : l'étiquette la plus prioritaire l'emporte.
 // Portée réelle du coup devant soi, membres compris. Le corps (bras tendus mis à part) au-delà des deux tiers : c'est la pointe.
-const reachOf=p=>Math.max(...hitVolumes(p).map(v=>Math.max((v.x1-p.x)*p.face,(v.x2-p.x)*p.face)+v.r));
+const reachOf=p=>Math.max(0,...hitVolumes(p).map(v=>Math.max((v.x1-p.x)*p.face,(v.x2-p.x)*p.face)+v.r));
 const atTip=(p,q)=>Math.min(...hurtVolumes(q).filter(v=>!v.tag.endsWith('bras')).map(v=>Math.min((v.x1-p.x)*p.face,(v.x2-p.x)*p.face)-v.r))>=reachOf(p)*2/3;
 // Zone d'un smash touché : la pointe (dernier tiers, ou dessus de la tête pour un smash haut), le corps à corps, sinon la zone principale.
 // Un seul verdict par impact, la pointe d'abord : jamais deux zones à la fois.
@@ -110,7 +111,7 @@ function smashZone(p,q){
 }
 function touching(A,B,margin=feel.contactMargin){
  let best=null;
- for(const a of A)for(const b of B)if((!best||priority[a.tag]>priority[best.tag])&&gap(a,b)<=a.r+b.r+margin)best={tag:a.tag,on:b.tag,x:(b.x1+b.x2)/2,y:(b.y1+b.y2)/2};
+ for(const a of A)for(const b of B)if((!best||priority[a.tag]>priority[best.tag])&&gap(a,b)<=a.r+b.r+margin)best={tag:a.tag,on:b.tag,box:a.box,x:(b.x1+b.x2)/2,y:(b.y1+b.y2)/2};
  return best;
 }
 // Volume balayé depuis le pas précédent : positions de l'attaquant et geste sont repris à mi-chemin autant de fois que nécessaire,
@@ -139,7 +140,7 @@ function reaches(box,q,vx=0,vy=0){
  return !!touching([...Array(n)].map((_,i)=>({...c,x1:c.x1-vx*i/n,x2:c.x2-vx*i/n,y1:c.y1-vy*i/n,y2:c.y2-vy*i/n})),hurtVolumes(q));
 }
 // POUSSÉE DES CORPS. Deux athlètes au contact s'écartent en douceur. Celui qui attaque ne bouge pas : son coup garde sa portée.
-const pushWidth=p=>shapeOf(p.id).r.torso*.95*modOf(p,'size');
+const pushWidth=p=>(p.act?.m.pushK??1)*shapeOf(p.id).r.torso*.95*modOf(p,'size');
 const solidBody=p=>!(p.reborn||p.held||p.hold||p.ledge||p.deep||p.down||p.bubbled||p.kod||p.tumble||p.act&&(['dodge','riseroll','techroll'].includes(p.act.key)||p.act.key==='ult'||active(p.act)&&movementOf(p.act.key)==='LUNGE'));
 function pushApart(g){
  const [a,b]=g.ps;
@@ -155,29 +156,32 @@ function pushApart(g){
 // Un athlète aux proportions personnalisées (éditeur #morpho) est touché et frappe là où on le voit : son relevé est refait.
 const fitted=new Map();
 function fitBody(id){
- const m=morphology.custom(id),key=JSON.stringify(m);if(fitted.get(id)?.key===key||!m&&!fitted.has(id))return;
+ const m=morphology.custom(id),own=globalThis.sparkMods?.key(id)||'',key=JSON.stringify(m)+own;if(fitted.get(id)?.key===key||!m&&!own&&!fitted.has(id))return;
  const was=fitted.get(id)?.was||silhouettes[id];
- silhouettes[id]=m?bakeBody(id,makeAthlete(id,false)):was;fitted.set(id,{key,was});
+ silhouettes[id]=m||own?bakeBody(id,makeAthlete(id,false)):was;fitted.set(id,{key,was});
+}
+const meshBox=o=>o.geometry.boundingBox||(o.geometry.computeBoundingBox(),o.geometry.boundingBox);
+// Articulations d'un modèle posé, dans le plan de jeu : les mêmes points pour le relevé des silhouettes et pour SPARK STUDIO.
+function jointsOf(rig){
+ const P=rig.parts,v=new THREE.Vector3(),origin=o=>{v.setFromMatrixPosition(o.matrixWorld);return [v.x,v.y]},end=o=>{const b=meshBox(o);v.set(b.max.x*.85,(b.min.y+b.max.y)/2,(b.min.z+b.max.z)/2).applyMatrix4(o.matrixWorld);return [v.x,v.y]};
+ const middle=o=>{meshBox(o).getCenter(v).applyMatrix4(o.matrixWorld);return [v.x,v.y]};
+ rig.root.updateMatrixWorld(true);
+ const a=origin(P['cuisse-1']),b=origin(P.cuisse1),tool=P.club||P.ballon;
+ return [middle(P.visage),[(a[0]+b[0])/2,(a[1]+b[1])/2],...['bras','avant-bras'].flatMap(n=>[origin(P[n+'-1']),origin(P[n+'1'])]),end(P['main-1']),end(P.main1),
+  ...['jambe','pied'].flatMap(n=>[origin(P[n+'-1']),origin(P[n+'1'])]),end(P['pied-1']),end(P.pied1),tool?.visible?P.club?origin(tool):middle(tool):[-20.48,-20.48]];
 }
 function bakeBody(id,rig){
- const P={},v=new THREE.Vector3(),g=Object.create(Duel.prototype),height=rig.morph.height;let clock=0;
- rig.root.traverse(o=>{if(o.isMesh)P[o.name]=o});
- const boxOf=o=>o.geometry.boundingBox||(o.geometry.computeBoundingBox(),o.geometry.boundingBox);
- const origin=o=>{v.setFromMatrixPosition(o.matrixWorld);return [v.x,v.y]},end=o=>{const b=boxOf(o);v.set(b.max.x*.85,(b.min.y+b.max.y)/2,(b.min.z+b.max.z)/2).applyMatrix4(o.matrixWorld);return [v.x,v.y]};
- const middle=o=>{boxOf(o).getCenter(v).applyMatrix4(o.matrixWorld);return [v.x,v.y]};
+ const P=rig.parts,g=Object.create(Duel.prototype),height=rig.morph.height;let clock=0;
  const points=(p,beat)=>{
   // Deux appels éloignés dans le temps : le second est la pose elle-même, sans transition depuis la précédente.
   clock+=10;if(beat!=null)clock+=((beat*2*Math.PI-id*2-clock*5.83)/5.83)%(2*Math.PI/5.83);
-  rig.pose(p,clock-10);rig.pose(p,clock);rig.root.updateMatrixWorld(true);
-  const a=origin(P['cuisse-1']),b=origin(P.cuisse1),tool=P.club||P.ballon;
-  return [middle(P.visage),[(a[0]+b[0])/2,(a[1]+b[1])/2],...['bras','avant-bras'].flatMap(n=>[origin(P[n+'-1']),origin(P[n+'1'])]),end(P['main-1']),end(P.main1),
-   ...['jambe','pied'].flatMap(n=>[origin(P[n+'-1']),origin(P[n+'1'])]),end(P['pied-1']),end(P.pied1),tool?.visible?P.club?origin(tool):middle(tool):[-20.48,-20.48]];
+  rig.pose(p,clock-10);rig.pose(p,clock);return jointsOf(rig);
  };
  const write=l=>l.flat().map(n=>{const k=clamp(Math.round(n*100)+2048,0,4095);return digits[k>>6]+digits[k&63]}).join('');
- const base=(o={})=>({...player(id,0),x:0,y:0,face:1,...o});
+ const base=(o={})=>({...player(id,0),x:0,y:0,face:1,clipAt:0,...o});
  // Rayons mesurés sur la géométrie au repos : demi-épaisseur moyenne de chaque pièce.
  points(base());
- const thick=(n,k=.5)=>{const o=P[n],b=boxOf(o),e=o.matrixWorld.elements,sx=Math.hypot(e[0],e[1],e[2]),sz=Math.hypot(e[8],e[9],e[10]);return +(k*((b.max.x-b.min.x)*sx+(b.max.z-b.min.z)*sz)/2).toFixed(3)};
+ const thick=(n,k=.5)=>{const o=P[n],b=meshBox(o),e=o.matrixWorld.elements,sx=Math.hypot(e[0],e[1],e[2]),sz=Math.hypot(e[8],e[9],e[10]);return +(k*((b.max.x-b.min.x)*sx+(b.max.z-b.min.z)*sz)/2).toFixed(3)};
  const r={head:thick('visage',.46),torso:thick('veste',.42),pelvis:+(thick('veste',.42)*.92).toFixed(3),upper:thick('bras1',.44),fore:thick('avant-bras1',.46),thigh:thick('cuisse1',.46),shin:thick('jambe1',.46)};
  const poses={},rest=points(base({anim:'idle'}));
  const still=(name,o,times=[0])=>{poses[name]={at:times,pts:times.map(f=>write(points(base(typeof o==='function'?o(f):{...o,phase:f,gesture:f})))).join('')}};

@@ -372,6 +372,7 @@ const profileOf=id=>({...feelProfiles[id],...(feelName==='custom'?feelCustom.pro
 const aerialOf=(id,key)=>({...aerialBase[key],...feelAerials[id]?.[key],...(feelName==='custom'?feelCustom.aerials[id]?.[key]:null)});
 // Recalcule les corps et la frame data d'après la table. Sans effet de bord : tout repart des valeurs d'origine.
 function applyFeel(){
+ globalThis.sparkMods?.off();
  roster.forEach((f,id)=>{
   const P=profileOf(id),k=n=>1+((P[n]??1)-1)*feel.identity,base=.415/Math.sqrt(f.weight),tall=Math.sqrt(feel.jumpHeight*k('height'));
   // Le saut d'origine : v = base, g = .018 × poids. Le moteur garde ces unités et étire le temps vertical : une impulsion
@@ -392,6 +393,7 @@ function applyFeel(){
    if(c==='air')m.air=feel.aerials?aerialOf(id,key):null;
   }
  });
+ globalThis.sparkMods?.on(); // les attaques de SPARK STUDIO gardent les durées choisies par leur auteur
 }
 function setFeel(name){
  feelName=feelPresets[name]?name:'ultimate';

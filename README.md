@@ -41,6 +41,21 @@ Un parcours en solo : tous les autres athlètes, un par un, avec un adversaire d
 - **Pause** — Le parcours s’enregistre avant chaque rencontre. Quitte quand tu veux : « Reprendre » t’attend dans le menu Arcade.
 - **Résultat** — Un rang de D à SPARK, et une médaille sur le portrait de chaque athlète qui a terminé.
 
+## SPARK STUDIO : créer ses animations
+
+Ajoute `#studio` à la fin de l’adresse du jeu. Tout se passe dans le navigateur, sans installation, avec les vrais personnages.
+
+1. **POSE** — Clique une main, un pied, le bassin ou la tête et tire. Les pieds restent au sol, la pose s’enregistre toute seule.
+2. **+ 10 images**, puis une autre pose. Le studio calcule les images entre les deux. `Espace` pour regarder.
+3. **ATTACK** — Dégâts, durées (jaune : préparation, rouge : actif, bleu : récupération) et zones de frappe à attacher à une main, un pied…
+4. **VFX** — Traînées, éclats et sons sur la ligne de temps, toujours ou seulement si le coup touche.
+5. **TEST** — L’attaque se joue en boucle dans un vrai duel : mannequin, ordinateur ou deuxième joueur, ralenti, image par image. `Échap` revient à la même image.
+6. **Appliquer au jeu** — Les combats de ce navigateur utilisent ta version. « Fichier → Rendre cette animation d’origine » remet l’original.
+
+**MODEL** change la silhouette, les couleurs et les accessoires. **ANIMATE** règle la vitesse entre les poses. L’aide (`?`) liste les raccourcis.
+
+Trois niveaux à ne pas confondre : le **brouillon** est gardé dans ce navigateur sans toucher au jeu ; **appliqué au jeu** vaut pour ce navigateur seulement ; pour que d’autres personnes l’aient, il faut **Fichier → Exporter pour les sources** (remplace `studio/creations-data.js`, puis `node build.mjs`) ou **Exporter le jeu modifié** (depuis la version en un seul fichier). Exporte aussi « tout le projet » de temps en temps : vider les données du navigateur efface les brouillons.
+
 ## Affichage
 
 L’écran montre les combattants. Le reste se lit d’un coup d’œil : dégâts en grand, portrait, vies, jauge Spark.

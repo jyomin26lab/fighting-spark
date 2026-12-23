@@ -203,6 +203,8 @@ const chargePoses=[
   // facets : part des côtés gardés (.34 ≈ boîtes), parts : primitive imposée à un segment (sides 3 = prisme, 4 = boîte).
   const BASE={height:1,width:1,head:1,neck:1,neckW:1,torso:1,shoulders:1,shoulderVolume:1,chest:1,depth:1,waist:1,pelvis:1,
     upper:1,fore:1,thigh:1,calf:1,upperT:[1,1],foreT:[1,1],thighT:[1,1],calfT:[1,1],hand:1,foot:1,
+    // Par côté [gauche, droite] : longueur et épaisseur des bras et des jambes. Tenue : brillance. Accessoires : ballon, ceinture (0 : sans).
+    armSide:[1,1],legSide:[1,1],armTSide:[1,1],legTSide:[1,1],gloss:0,ballSize:1,belt:1,
     facets:.42,contrast:1.4,asymmetry:0,lean:0,cog:0,parts:{},colors:{}};
   // Les dix familles de silhouettes, combinables entre elles puis ajustées athlète par athlète.
   const ARCHETYPES={
@@ -248,13 +250,17 @@ const chargePoses=[
     mix2({height:1,head:1.3,neck:.6,shoulders:.85,shoulderVolume:.75,chest:.98,depth:1.4,waist:1.15,pelvis:1.3,torso:1.08,upperT:[.8,.8],foreT:[.8,.75],
       thighT:[1.55,1.05],calfT:[.85,.7],thigh:.92,calf:.96,foot:1.35,facets:.38})
   ];
-  let overrides={};
-  if(typeof document!=='undefined')try{overrides=JSON.parse(localStorage.getItem('hors-cadre-morph'))||{}}catch{}
+  let overrides={};const lent={}; // lent : gabarits livrés avec le jeu par SPARK STUDIO
+  const stored=()=>{try{return JSON.parse(localStorage.getItem('hors-cadre-morph'))||{}}catch{return {}}};
+  if(typeof document!=='undefined')overrides=stored();
   window.morphology={BASE,ARCHETYPES,MORPHS,
-    get(id){return {...BASE,...MORPHS[id],...overrides[id]}},
-    custom:id=>overrides[id],
+    get(id){return {...BASE,...MORPHS[id],...this.custom(id)}},
+    lend(id,m){lent[id]=m},
+    custom:id=>overrides[id]??lent[id],
     // L'éditeur enregistre ici ; null rend son gabarit d'origine à l'athlète.
-    set(id,m){if(m)overrides[id]=m;else delete overrides[id];try{localStorage.setItem('hors-cadre-morph',JSON.stringify(overrides))}catch{}},
+    set(id,m){this.try(id,m);const all=stored();if(m)all[id]=m;else delete all[id];try{localStorage.setItem('hors-cadre-morph',JSON.stringify(all))}catch{}},
+    // Essai sans enregistrer (brouillon de SPARK STUDIO).
+    try(id,m){if(m)overrides[id]=m;else delete overrides[id]},stored,
     // Points du buste : bas du bassin, taille, poitrine, ligne d'épaules. Interpolation linéaire entre eux.
     girth(M,y){
       const k=[[-.2,M.pelvis],[.1,M.waist],[.42,M.chest],[.62,M.shoulders]];
@@ -290,11 +296,13 @@ const chargePoses=[
     // Longueurs réelles des quatre segments, et limites d'un pli à 30° et d'un étirement à 3 %.
     const L1=.426*M.upper,L2=.426*M.fore,K1=.561*M.thigh,K2=.561*M.calf;
     const fold=(a,b)=>sqrt(a*a+b*b-2*a*b*cos(PI/6));
+    // Les mêmes mesures pour chaque côté : un athlète peut avoir un bras ou une jambe plus longs que l'autre.
+    const own=[0,1].map(i=>{const a=M.armSide[i],l=M.legSide[i];return {L1:L1*a,L2:L2*a,K1:K1*l,K2:K2*l,armK:armK*a,legK:legK*l}});
     const root=new T.Group(),body=new T.Group(),pivot=new T.Group();
     root.add(body); body.add(pivot);
     // Chaque segment passe par sa déformation : épaisseur proximale et distale, silhouette du buste, taille de la tête.
     const shape=name=>{
-      const base=name.replace(/-?1$/,''),s=name.endsWith('-1')?-1:1,side=1+M.asymmetry*s;
+      const base=name.replace(/-?1$/,''),s=name.endsWith('-1')?-1:1,side=(1+M.asymmetry*s)*(/bras/.test(base)?M.armTSide:/cuisse|jambe/.test(base)?M.legTSide:[1,1])[s>0?1:0];
       // La cheville garde sa finesse (cap) : un mollet épais ne doit pas faire entrer le bas de jambe dans le sol.
       const radial=([p,d],shoulder=1,cap=9)=>([x,y,z])=>{let r=mix(p,d,saturate(y))*side*(y<0?mix(shoulder,1,smooth((y+.27)/.27)):1);r=mix(r,min(r,cap),smooth((y-.72)/.2));return [x*r,y,z*r]};
       const warp=base==='visage'?([x,y,z])=>[x*M.head,y*M.head,z*M.head]:
@@ -302,7 +310,7 @@ const chargePoses=[
         base==='bras'?radial(M.upperT,M.shoulderVolume):base==='avant-bras'?radial(M.foreT):
         base==='cuisse'?radial(M.thighT):base==='jambe'?radial(M.calfT,1,1):null;
       // Peau satinée, tissu mat, chaussures plus lisses, club en métal et bois verni.
-      const surface=base==='club'?col=>col===0xd9d3e6||col===0xffc46b?[.28,.85]:col===ink?[.8,0]:[.36,0]:col=>[col===skin?.7:base==='pied'?.48:col===hair?.62:.86,0];
+      const surface=base==='club'?col=>col===0xd9d3e6||col===0xffc46b?[.28,.85]:col===ink?[.8,0]:[.36,0]:col=>[max(.12,(col===skin?.7:base==='pied'?.48:col===hair?.62:.86)-(col===skin?0:M.gloss)),0];
       return {warp,surface,facets:M.facets,contrast:M.contrast,sides:M.parts[base]?.sides||0};
     };
     const part=(name,fn)=>{
@@ -623,7 +631,7 @@ const chargePoses=[
     let ball;
     if(basket||foot||rugby){
       // Le ballon garde sa taille réelle, quelle que soit la stature de l'athlète (le corps est mis à l'échelle).
-      ball=makeBall(id); ball.name='ballon'; pivot.add(ball); ball.scale.setScalar(1/M.height);
+      ball=makeBall(id); ball.name='ballon'; pivot.add(ball); ball.scale.setScalar(M.ballSize/M.height);
     }
     // Club : origine dans la tête, manche vers le haut.
     const CLUB=1.06;
@@ -1934,7 +1942,7 @@ const chargePoses=[
       // croiseraient à travers la poitrine, chaque main reprend donc son côté. Pas pour un objet tenu, le club, ni une main posée au sol.
       const crossed=!(holds&&!foot)&&!golf&&min(hands[0].y,hands[1].y)>.6&&local(hands[0].clone().setY(hands[0].y-1.152)).x<-.1&&local(hands[1].clone().setY(hands[1].y-1.152)).x>.1;
       for(let i=0;i<2;i++){
-        const s=i?1:-1, limb=sides[i];
+        const s=i?1:-1, limb=sides[i], {L1,L2,K1,K2,armK,legK}=own[i];
         const shoulder=V(-s*.314*width*M.shoulders,.564*M.torso,.015).applyQuaternion(trunk.quaternion).add(hips);
         const shoulder0=V(-s*.314,.564,.015).applyQuaternion(lean0).add(hips0);
         const hip=hips.clone().add(V(-s*.094*M.pelvis,.002,s*.137*width*M.pelvis)),hip0=hips0.clone().add(V(-s*.094,.002,s*.137));
@@ -2017,7 +2025,7 @@ const chargePoses=[
           ball.position.copy(wrist).add(V(.194*cos(angle),.194*sin(angle),.123));
           if(p.ground)ball.position.y=max(ball.position.y,.215/height-1.152);
         }
-        const tail=tails[i];tail.visible=!foot&&!rugby&&!lin&&!muay&&!nage&&!golf;
+        const tail=tails[i];tail.visible=!foot&&!rugby&&!lin&&!muay&&!nage&&!golf&&M.belt>0;tail.scale.y=M.belt||1;
         tail.position.copy(hips).add(V(-.103,.052,s*.156*M.pelvis));
         tail.rotation.set(0,s*.394,(run?-.631:.091)+s*.208+beat*.149);
       }
@@ -2058,8 +2066,11 @@ const chargePoses=[
     const solid=[],probe=V();
     pivot.traverse(o=>{if(o.isMesh&&!/ballon|club|esprit/.test(o.name))solid.push(o)});
     const rawPose=pose;
+    const parts={};pivot.traverse(o=>{if(o.isMesh)parts[o.name]=o});
+    const rig={id,root,body,pivot,parts,dims:window.sparkClips?.dimsOf(M),extras:pivot.children.filter(o=>/^ceinture|^esprit/.test(o.name))};
     pose=(p,t)=>{
       rawPose(p,t);
+      if(body.visible)window.sparkClips?.hook(rig,p,t);
       if(!p.ground||!body.visible)return;
       pivot.updateMatrix();
       let low=0;
@@ -2090,6 +2101,6 @@ const chargePoses=[
       hot.userData.power.value=k;if(k)hot.userData.tint.value.set(color);
       root.traverse(o=>{if(o.material===(k?mat:hot))o.material=k?hot:mat});
     };
-    return {root,pose,glow,skin:mat,morph:M,lengths:{bras:L1,'avant-bras':L2,cuisse:K1,jambe:K2}};
+    return {...rig,pose,glow,skin:mat,morph:M,lengths:{bras:L1,'avant-bras':L2,cuisse:K1,jambe:K2}};
   };
 })();

@@ -87,6 +87,7 @@ const {audioOn,sound,music,duck,reelSound}=(()=>{
   const el=elements[id]||elements[0],force=Math.min(1,Math.max(0,n)/24);
   const tilt=key==='specialU'?1.16:key==='specialD'?.86:key==='specialF'?1.07:key==='follow'?1.12:1;
   switch(type){
+   case 'studio':return [[key,n,feel?.speed||1]]; // son choisi dans SPARK STUDIO
    case 'menu':return [['menu',.4]];
    case 'go':return screenId==='results'?[]:[['valider',.55,screenId==='pause'?.85:1.1]];
    case 'count':return [['compte',.5,1.15],...(key?[['voix_'+key,1]]:[])];

@@ -187,3 +187,15 @@ Ces pistes de conception restent hors des menus.
 - Une nouvelle épreuve s’ajoute dans `ArcadeMinigames` ; un boss, dans `ArcadeEncounter.bosses`. Il prend la suite du dernier adversaire.
 - L’intensité règle le comportement de l’ordinateur (`cleverCpu`, `byLevel` dans duel.js). Elle ne touche ni aux dégâts, ni aux ressources, ni aux protections.
 - Le nom des paliers et des rencontres spéciales n’est jamais affiché : la couleur, la taille et le mouvement suffisent. En combat, l’affichage reste celui des autres modes.
+
+## SPARK STUDIO
+
+Le studio ajoute une couche au-dessus des gestes écrits en code ; il ne les remplace jamais.
+
+- `studio/squelette.js` : lit la pose d’un athlète, la repose, IK, FK, courbes, miroir, transfert. Un geste d’origine est « relevé » en poses clés (`bake`) quand on l’ouvre.
+- `studio/moteur.js` (`sparkMods`) : pose les animations appliquées sur le moteur. `use([])` rend les fiches d’origine à l’identique. Une fiche modifiée porte `exact` : le ressenti ne la réécrit pas, l’image dessinée est l’image jouée. Les volumes de collision sont relevés sur la nouvelle animation.
+- `studio/creations-data.js` : créations livrées avec le jeu, exportées par le studio. Vide au départ.
+- Fenêtre : `noyau` (état, annulation, poses), `vue` (3D, poignées), `temps` (ligne de temps), `panneaux`, `combat`, `modele`, `biblio`, `projets` (sauvegarde, échanges), `essai` (TEST), `studio` (barres, raccourcis, démarrage). Ces fichiers ne font rien tant que l’adresse ne finit pas par `#studio`.
+- Format d’animation : `version: 1`, contrôlé par `cleanAnim` à chaque lecture. Un champ nouveau s’ajoute là, avec une valeur par défaut, pour que les anciens fichiers restent lisibles.
+- Limites : les entrées et les cinématiques ne sont pas des postures, elles ne s’éditent pas ; le double saut reprend la posture de saut ; le moteur ne connaît que des sphères et des capsules ; un projectile garde ses propres dégâts ; un personnage dupliqué est une variante enregistrée, pas une dixième place dans la sélection.
+- Contrôle : `node tests/studio.cjs`. Il vérifie notamment qu’un coup ouvert sans modification garde sa portée, son instant et ses dégâts.

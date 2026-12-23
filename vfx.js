@@ -771,18 +771,20 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
   const hit=preview?null:ko.frame()||frameOf(list),night=domain(g);
   if(night)quad(DOMAIN,night.p.x,night.p.y+1.3,-9,90,90,night.p.id,0,{alpha:night.k});
   if(hit){const z=hit.e.type==='ko'?1:0;quad(FRAME,hit.e.x,hit.e.y,-8.9,90,90,hit.e.source??(z?g.ps[1-hit.e.i].id:hit.e.id),0,{seed:hit.e.age>>1,extra:hit.dark?1:0})}
-  g.ps.forEach((p,i)=>{if(!(g.exit&&g.winner!==p.i))fighter(g,p,g.ps[1-i])});
+  g.ps.forEach((p,i)=>{if(!(g.exit&&g.winner!==p.i)&&!p.act?.m.quiet)fighter(g,p,g.ps[1-i])});
+  globalThis.sparkMods?.paint(g,quad,kinds);
   // Sous le fond du zoom de KO, l'étincelle du coup (figée et grossie par le gel) cède la place à l'étoile d'impact de la séquence.
   const veiled=preview?0:ko.veil();
   for(const e of list)if(!(veiled>0&&(e.type==='hit'||e.type==='finish')))event(g,e);
   if(!preview)ko.draw(quad,{KOBURST,SEG,SLASH,RING,BURST,GLOW,STREAK,BEAM,AURA,SPIRAL,TORNADO,CRACK},sparks);
   flush();return hit;
  }
+ const kinds={AURA,BURST,RING,STREAK,BOLT,SLASH,TORNADO,SPIRAL,SMOKE,BEAM,CIRCLE,GLOW,ORB,CRACK,BUBBLE,JAW,HOLE,TIGER,SEG,STAR,SHARD};
  const dye=(slot,list)=>list.forEach((h,j)=>{const v=parseInt(h.slice(1),16);palettes[slot][j]=h;material.uniforms.C.value[slot*4+j].set((v>>16)/255,(v>>8&255)/255,(v&255)/255)});
  // Cinématiques d'ultime (cinematiques.js) : même maillage, caméra libre, rien ne vient de l'état du duel.
  function film(seconds,paint,id=-1){
   n=rocks=slope=skew=0;material.uniforms.B.value=1;material.uniforms.T.value=seconds;mesh.visible=stones.visible=true;
-  const mood=paint(quad,stone,{AURA,BURST,RING,STREAK,BOLT,SLASH,TORNADO,SPIRAL,SMOKE,BEAM,CIRCLE,GLOW,ORB,CRACK,BUBBLE,JAW,HOLE,TIGER,SEG,STAR,SHARD});flush();
+  const mood=paint(quad,stone,kinds);flush();
   if(id>=0){world.add(sky);sky.visible=true;scenery.uniforms.D.value.set(0,id,seconds,mood)}
  }
  function flush(){
