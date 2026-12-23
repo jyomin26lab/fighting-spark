@@ -1,12 +1,18 @@
 # FIGHTING SPARK
 
-Ouvre **dist/FIGHTING-SPARK.html** dans Chrome ou Edge sur PC. Ce seul fichier suffit. Le jeu fonctionne hors ligne avec WebGL 2. F11 passe en plein écran. Pour jouer depuis les sources, ouvre index.html en gardant ses fichiers voisins.
+**[▶ Jouer maintenant](https://jyomin26lab.github.io/fighting-spark/)** — sur PC ou sur téléphone, dans le navigateur, sans rien installer.
+
+Pour jouer hors ligne, télécharge puis ouvre **dist/FIGHTING-SPARK.html** dans Chrome, Edge ou Firefox. Ce seul fichier suffit. Il faut WebGL 2. F11 passe en plein écran. Pour jouer depuis les sources, ouvre index.html en gardant ses fichiers voisins.
 
 **Premier match** — Appuie quatre fois sur Entrée pour lancer Naël contre Aya sur le Toit, puis une fois de plus quand « COMBATTRE » s’affiche. Les flèches changent le choix, Entrée ou A valide, Échap ou B revient. Sur la sélection, J ou X ouvre la fiche de l’athlète (mécanique, techniques, conseils) et R ou Y change la difficulté du CPU. Valide les deux athlètes l’un après l’autre. En fin de partie, Entrée ou A lance la revanche.
 
 ## Ouverture
 
 Au lancement, « PRESS A BUTTON » attend sur fond noir. Une touche, un clic ou un bouton lance un film de quinze secondes : la naissance du Spark, puis le logo qui laisse place au menu. Un second appui le passe. **Options › Jeu › Intro au lancement** le retire. Il suit les volumes, les secousses et les flashs réduits.
+
+## Sur téléphone
+
+Un stick et des boutons apparaissent dès que tu touches l’écran. Pose le pouce n’importe où dans le coin gauche pour bouger. À droite : A saut, X attaque, B spécial, Y puissante, RT garde, LT saisie, RB ultime, II pause. Un coup de stick sec avec X donne un smash. Téléphone couché, l’image est plus grande et les menus se touchent directement ; debout, les boutons restent sous l’image.
 
 ## Affichage
 

@@ -233,6 +233,13 @@ if(height===720){
  assert.equal(counts[1],counts[2],'des objets s’accumulent : '+counts.join(' / '))
  await run('sample=window.keepSample;1')
  console.log('Spark Rebirth OK')
+ // Au doigt : la manette tactile naît au premier contact, pilote le combat, puis s'efface devant le clavier.
+ const finger=async(x,y,ms=60)=>{await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await wait(ms);await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})}
+ await send('Emulation.setTouchEmulationEnabled',{enabled:true});await run("go('fight');mode=2;startGame();intro=0;1");await finger(width/2,height/2);await wait(150)
+ await run('devices[0]=9;1');const [ax,ay]=await run("(()=>{const r=[...document.querySelectorAll('#tactile button')].find(b=>b.textContent==='A').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()")
+ await finger(ax,ay,5);assert(await until('game.ps[0].y>0',1500),'le bouton A tactile ne fait pas sauter');await snap('tactile')
+ await key('KeyJ');assert.equal(await run("document.querySelector('#tactile').style.display"),'none');await send('Emulation.setTouchEmulationEnabled',{enabled:false})
+ console.log('Commandes au doigt OK')
 }
 if(height===1080){
  // Chaque terrain joué et dessiné entre deux ordinateurs, ballon compris, puis chaque annonce de match : le décor et l'affichage les lisent aussi.

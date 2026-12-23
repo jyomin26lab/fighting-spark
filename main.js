@@ -268,7 +268,7 @@ front.onclick=e=>{
   else cursor=z.i;
  }
  const r=front.getBoundingClientRect(),x=retro.unwarp((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)[0]*1600;
- nav(z.cmd||(z.adjustable&&x<z.mid?'left':'ok'),-1);
+ nav(z.cmd||(z.adjustable&&x<z.mid?'left':'ok'),touch.device);
 };
 const visualEvents=new Set(['sudden','cast','rebirth','charge','full','release','fizzle','warp','reflect','quake','slam','seal','detonate','rhythm','hit','finish','combo','block','break','ko','catch','bounce','clash','turn','land','jump','dodge','grip','ult','volley','bolt','swap','surge','shatter','gain','barrage','splash','geyser','stroke','flag','pot','plunge','pass','bubble','trap','pop','touch','point','goal','dunk','ringout','spike','wallbreak','splat','wallhit','post','rim','board','rope','ropebreak']);
 function playCue(g,e){
@@ -341,7 +341,7 @@ function showEvents(events){
  }
 }
 function tick(){
- viewerSync();
+ viewerSync();touch.sync();
  // Espace et Entrée valident tous les deux dans les menus : le jongle les distingue avant que la lecture ne les efface.
  const typed=['loading','intro'].includes(screenId)?[...taps]:[];
  const {inputs,nav:commands}=sample(),pause=inputs.some(u=>u?.pause);

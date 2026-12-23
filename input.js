@@ -72,6 +72,7 @@ function trainingShortcut(d,name){
  const k=b===2?(reset?4:8):(reset?'KeyR':'KeyT');
  return cfg.binds[b].includes(k)?null:k;
 }
+const extraPads=[]; // Manette tactile (tactile.js).
 const keys=new Set(),taps=new Set(),oldPads=new Map(),menuLocks=new Map();
 let lastDevice=-1,devices=[-1,-2],capture=null,missing=false;
 function rebind(k){
@@ -109,8 +110,8 @@ addEventListener('gamepaddisconnected',e=>{
  if(devices.includes(i)&&screenId==='fight')pauseGame();
 });
 function pads(){
- try{return Array.from(navigator.getGamepads?.()||[]).filter(p=>p&&p.connected!==false)}
- catch{return []} // Contrôleurs bloqués dans certaines prévisualisations intégrées.
+ try{return Array.from(navigator.getGamepads?.()||[]).filter(p=>p&&p.connected!==false).concat(extraPads)}
+ catch{return [...extraPads]} // Contrôleurs bloqués dans certaines prévisualisations intégrées.
 }
 function assign(mode,device){
  const ids=pads().map(p=>p.index);
