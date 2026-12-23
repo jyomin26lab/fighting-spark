@@ -20,7 +20,7 @@ function positionCamera(x,y,w,angle=Math.PI/20,yaw=0,roll=0){
  if(roll)cam.rotateZ(roll);cam.userData.lookX=x;cam.userData.lookY=y;cam.updateProjectionMatrix();cam.updateMatrixWorld();
 }
 function clearWorld(){
- inkWorld(null);
+ inkWorld(null);lighting.studio();
  for(const o of world.children)if(!o.isLight)o.visible=false;
 }
 function actor(p,t,x,y,scale=1,alt=false,rot=0){
@@ -62,6 +62,8 @@ function backdrop([top,bottom]){
  geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
  const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false}));m.position.z=-40;return m;
 }
+// Nom du décor d'une arène : c'est aussi celui de son profil d'éclairage (lumiere.js).
+const lookOf=id=>['toit','cour'][id]||maps[id].look;
 function stageFor(id,t,g,map=g?.map||maps[id]){
  // Une arène PERSO réglée dans l'éditeur se reconstruit quand ses réglages changent.
  const key=id+(map.match?'match':'')+(map.size===4?JSON.stringify(arenaCustom[id]||{}):'');
@@ -70,7 +72,7 @@ function stageFor(id,t,g,map=g?.map||maps[id]){
   s.back=backdrop(s.sky);s.root.add(s.back);s.panoY=s.pano.position.y;s.panoW=s.pano.geometry.parameters.width;
   world.add(s.root);retro.scene();
  }
- const s=stages[key];s.root.visible=true;s.update(t,g);retro.fog(s.fog);
+ const s=stages[key];s.root.visible=true;s.update(t,g);retro.fog(s.fog);lighting.stage(s,lookOf(id));
  // Parallaxe : le panorama suit un tiers du mouvement de la caméra, il paraît donc plus lointain.
  // Il grandit avec l'arène pour couvrir le cadre le plus large (taille, distance maximale de caméra).
  const V=map.view,lookX=cam.userData.lookX??cam.position.x,lookY=cam.userData.lookY??cam.position.y-35*Math.tan(Math.PI/20);
@@ -80,10 +82,34 @@ function stageFor(id,t,g,map=g?.map||maps[id]){
 }
 // Ombres au sol : disque lisse ou octogone rétro selon le réglage « Ombres ».
 const shadowShapes=[new THREE.CircleGeometry(1,32),new THREE.CircleGeometry(1,8)];
+// Le sol peint est lui-même décalé vers la caméra (lumiere.js) : ses ombres le sont davantage.
+const overFloor={polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-40};
 const shadows=[0,1].map(()=>{
- const mesh=new THREE.Mesh(shadowShapes[0],new THREE.MeshBasicMaterial({color:0x260d20,transparent:true,opacity:.43,depthWrite:false}));
+ const mesh=new THREE.Mesh(shadowShapes[0],new THREE.MeshBasicMaterial({color:0x260d20,transparent:true,opacity:.43,depthWrite:false,...overFloor}));
  mesh.rotation.x=-Math.PI/2;world.add(mesh);return mesh;
 });
+// Sauf en RETRO, leur bord est fondu, et deux petites ombres de contact suivent les pieds.
+const softDisc=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=64;const g=cv.getContext('2d'),r=g.createRadialGradient(32,32,2,32,32,32);
+ r.addColorStop(0,'#fff');r.addColorStop(.55,'#ffffffd0');r.addColorStop(1,'#fff0');g.fillStyle=r;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(cv)})();
+const contacts=[0,1,2,3].map(()=>{
+ const mesh=new THREE.Mesh(shadowShapes[1],new THREE.MeshBasicMaterial({color:0x140812,map:softDisc,transparent:true,depthWrite:false,...overFloor}));
+ mesh.rotation.x=-Math.PI/2;mesh.visible=false;world.add(mesh);return mesh;
+});
+const footAt=new THREE.Vector3();
+function groundShadow(p,floor,rig){
+ const m=shadows[p.i],lit=retro.S.quality>0,h=p.y-floor[2],y=floor[2]+.018;
+ if(!!m.material.map!==lit){m.material.map=lit?softDisc:null;m.material.needsUpdate=true}
+ m.visible=true;m.geometry=shadowShapes[retro.S.shadow-1];m.position.set(p.x,y,0);
+ // En l'air, l'ombre s'élargit et pâlit, mais reste assez nette pour montrer le point de chute.
+ const s=lit?1.25+.07*Math.min(h,5):1;m.scale.set((p.deep?1.9:.85)*s,(p.deep?.8:1.12)*s,1);m.material.opacity=lit?Math.max(.56,.66/(1+h*.1)):.41/(1+h*.35);
+ if(!lit||p.deep||h>1.2)return;
+ rig.root.updateMatrixWorld(true);
+ for(const s of [0,1]){
+  footAt.setFromMatrixPosition(rig.root.getObjectByName('pied'+(s*2-1)).matrixWorld);const o=contacts[p.i*2+s],up=footAt.y-floor[2],k=.75*clamp(1.15-up/.7,0,1);
+  if(k<=.02||footAt.x<floor[0]||footAt.x>floor[1])continue;
+  o.visible=true;o.position.set(footAt.x+p.face*.07,y+.004,footAt.z);o.scale.set(.36+up*.2,.3+up*.2,1);o.material.opacity=k;
+ }
+}
 // Images rémanentes : trois poses passées, en aplat de la couleur de l'élément.
 const ghostTint=[0x3f7dff,0x2fc6ff,0x39e0a0,0xd9772c,0xff5a2e,0x8a3df0,0xff3f9d,0xff6f62,0xe8a53a],pastFrames=[];
 function remember(g){
@@ -96,7 +122,7 @@ function ghostModel(k,i,id){
  const name='ghost'+k+'/'+i+'/'+id;
  if(!models.has(name)){
   const obj=makeAthlete(id),flat=obj.flat=new THREE.MeshBasicMaterial({color:ghostTint[id],transparent:true,opacity:.5-.12*k,toneMapped:false,wireframe:!k,depthWrite:!!k});
-  obj.root.traverse(m=>{if(m.isMesh)m.material=flat});obj.root.visible=false;models.set(name,obj);world.add(obj.root);
+  obj.root.traverse(m=>{if(m.isMesh){m.material=flat;m.castShadow=false}});obj.root.visible=false;models.set(name,obj);world.add(obj.root);
  }
  return models.get(name);
 }
@@ -119,7 +145,7 @@ let inked=0;
 function inkWorld(hit){
  const level=hit?hit.dark?2:1:0;
  if(level===inked)return;
- inked=level;
+ inked=level;lighting.ink(level);
  const skin=models.get([...models.keys()].find(k=>!k.startsWith('ghost'))).skin;
  skin.color.set(level?0:0xffffff);skin.emissive.set(level===2?0xffffff:0);
  for(const shark of sharks.values())shark.ink(level);
@@ -208,7 +234,7 @@ function fightScene(g,t,advance){
  // Remplacement du décor : l'arène disparaît derrière l'explosion ; contre-jour coloré et face assombrie sur les combattants.
  const veil=screenId==='replay'?0:ko.veil(),hot=screenId==='replay'?0:ko.hot();
  if(veil>=1&&ko.S.burst>.5)for(const s of Object.values(stages))s.root.visible=false;
- sun.intensity=2.1*(1-.45*hot);rim.intensity=1.9+3*hot;sky.intensity=1.67*(1-.4*hot);rim.color.setRGB(1,.667-.55*hot,.39-.33*hot);
+ lighting.mood(g,hot);
  for(const p of g.ps){
   if(screenId!=='replay'&&drill?.result==='Pivot réussi !'&&p.i===1)continue;
   if(final&&p.i!==g.winner){
@@ -220,13 +246,13 @@ function fightScene(g,t,advance){
    continue;
   }
   if(p.reborn){rebirthView.body(p,t,p.i===1&&a.id===b.id);continue}
-  actor(p,final?t+elapsed/60:t,p.x,p.y,1,p.i===1&&a.id===b.id).glow(...vfx.glow(p));
+  const rig=actor(p,final?t+elapsed/60:t,p.x,p.y,1,p.i===1&&a.id===b.id);rig.glow(...vfx.glow(p));
   const floor=floorsOf(g.map).filter(([l,r,y])=>p.x>=l&&p.x<=r&&p.y>=y).pop();
-  if(floor&&retro.S.shadow){const m=shadows[p.i];m.visible=true;m.geometry=shadowShapes[retro.S.shadow-1];m.position.set(p.x,floor[2]+.018,0);m.scale.set(p.deep?1.9:.85,p.deep?.8:1.12,1);m.material.opacity=.41/(1+(p.y-floor[2])*.35)}
+  if(floor&&retro.S.shadow)groundShadow(p,floor,rig);
   drawBall(p,t);drawShark(p);
  }
  if(screenId!=='pause')remember(g);ghosts(g);matchView.draw(g);
- inkWorld(vfx.draw(g,fx,tilt,false,yaw));
+ inkWorld(vfx.draw(g,fx,tilt,false,yaw));lighting.sparks(g,fx);
  present(world,cam);
 }
 const flags=new Map();

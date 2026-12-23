@@ -25,8 +25,8 @@ const matchView=(()=>{
   const geo=new T3.IcosahedronGeometry(1,kind==='volley'?2:4),v=geo.attributes.position,rgb=[],c=new T3.Color();
   for(let i=0;i<v.count;i+=3){const d=new T3.Vector3();for(let k=0;k<3;k++)d.add(new T3.Vector3().fromBufferAttribute(v,i+k));d.normalize();c.set(skins[kind](d.toArray()));for(let k=0;k<3;k++)rgb.push(c.r,c.g,c.b)}
   geo.setAttribute('color',new T3.Float32BufferAttribute(rgb,3));geo.computeVertexNormals();
-  const mesh=new T3.Mesh(geo,new T3.MeshLambertMaterial({vertexColors:true,flatShading:true})),hull=new T3.Mesh(new T3.IcosahedronGeometry(1.1,2),new T3.MeshBasicMaterial({color:0x140c1c,side:T3.BackSide}));
-  const o=new T3.Group();o.add(mesh,hull);root.add(o);o.visible=false;return ballsOf[kind]={o,mesh,hull};
+  const mesh=new T3.Mesh(geo,new T3.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.48})),hull=new T3.Mesh(new T3.IcosahedronGeometry(1.1,2),new T3.MeshBasicMaterial({color:0x140c1c,side:T3.BackSide}));
+  mesh.castShadow=mesh.receiveShadow=true;const o=new T3.Group();o.add(mesh,hull);root.add(o);o.visible=false;return ballsOf[kind]={o,mesh,hull};
  }
  const tint=b=>b.team<0?paper:colors[b.team];
  function draw(g){

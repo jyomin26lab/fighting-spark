@@ -36,16 +36,16 @@ const chargePoses=[
   const smooth=x=>{x=saturate(x);return x*x*(3-2*x)};
   const mix=(a,b,q)=>a+(b-a)*q;
   const ivory=0xffefd7, ink=0x191726, white=0xfffbea, ochre=0xff681b;
-  // Éclairage rétro : Lambert par face, couleurs de sommets, aucun matériau physique.
-  const mat=new T.MeshLambertMaterial({vertexColors:true,flatShading:true});
+  // Une face, une valeur : couleurs de sommets, facettes franches. Rugosité et métal viennent de chaque facette (attribut surf, lumiere.js).
+  const mat=new T.MeshStandardMaterial({vertexColors:true,flatShading:true});
   // Les bras d'esprit d'Arun : lumineux, translucides, à facettes comme le corps.
   const spirit=new T.MeshStandardMaterial({color:0xff8ccb,emissive:0xd81f84,emissiveIntensity:.85,roughness:.5,flatShading:true,transparent:true,opacity:.8});
   const cache=new Map();
   // Facettes : chaque section garde au plus `facets` de ses côtés (4 = boîte, 3 = prisme). Les rayons sont agrandis
   // à mi-chemin entre polygone inscrit et circonscrit, pour garder la largeur de la silhouette.
-  function sculpt(key,build,{warp=null,facets=.5,sides=0,contrast=1}={}){
+  function sculpt(key,build,{warp=null,facets=.5,sides=0,contrast=1,surface=()=>[.8,0]}={}){
     if (!cache.has(key)){
-      const pos=[],rgb=[],tint=new T.Color();
+      const pos=[],rgb=[],surf=[],tint=new T.Color();
       const count=(n,low=4)=>sides||max(low,2*round(n*facets/2));
       function tri(a,b,c,col){
         if(warp){a=warp(a);b=warp(b);c=warp(c)}
@@ -53,7 +53,8 @@ const chargePoses=[
         tint.set(col);
         // Décalage d'une facette à l'autre, constant d'une image à l'autre : chaque face lit sa propre valeur.
         tint.multiplyScalar(1+contrast*(.055*sin(pos.length*3.13)-.024));
-        for(let i=0;i<3;i++)rgb.push(tint.r,tint.g,tint.b);
+        const [r,m]=surface(col);
+        for(let i=0;i<3;i++){rgb.push(tint.r,tint.g,tint.b);surf.push(r,m)}
       }
       // Sections de bas en haut : altitude, rayons, décalage, couleur facultative.
       function loft(col,rows,n=10){
@@ -93,10 +94,11 @@ const chargePoses=[
       const g=new T.BufferGeometry();
       g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
       g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
+      g.setAttribute('surf',new T.Float32BufferAttribute(surf,2));
       g.computeVertexNormals();
       cache.set(key,g);
     }
-    return new T.Mesh(cache.get(key),mat);
+    return Object.assign(new T.Mesh(cache.get(key),mat),{castShadow:true,receiveShadow:true});
   }
   window.sculpt=sculpt;
   window.makeBall=id=>sculpt('ball'+id,(loft,oval,rod,tri)=>{
@@ -138,7 +140,7 @@ const chargePoses=[
         for(let i=0;i<32;i+=2)rod(0x331b23,at(i*PI/16),at((i+2)*PI/16),.008,.008,5);
       }
     }
-  });
+  },{surface:()=>[id===2||id===8?.42:.62,0]}); // cuir verni et balle lisse, caoutchouc grenu
   // Drapeau du trou : le fanion ondule, le mât reste planté.
   window.makeFlag=()=>{
     const root=new T.Group(),pole=sculpt('mat',(L,O,R)=>{
@@ -155,7 +157,7 @@ const chargePoses=[
   // Le mégalodon se dresse à la verticale, museau en haut. L'origine est entre ses mâchoires.
   window.makeShark=()=>{
     const back=0x17315c,side=0x24508c,belly=0xf2f5ee,gum=0xff5f52,root=new T.Group();
-    const add=(name,fn)=>{const m=sculpt('requin-'+name,fn);m.material=m.material.clone();root.add(m);return m};
+    const add=(name,fn)=>{const m=sculpt('requin-'+name,fn,{surface:()=>[.34,0]});m.material=m.material.clone();root.add(m);return m};
     const trunk=add('corps',(L,O,R,F)=>{
       L(side,[[-8.6,.16,.2],[-7.4,.34,.42],[-5.6,.78,.86],[-3.7,1.14,1.16],[-2.2,1.25,1.2],[-1.05,1.14,1.08],[-.5,1.0,.95]],14);
       // Ventre pâle du côté de la cible, dos sombre du côté de Mako.
@@ -299,7 +301,9 @@ const chargePoses=[
         base==='veste'?([x,y,z])=>{const w=morphology.girth(M,y);return [x*w*width,y<=.62?y*M.torso:.62*M.torso+(y-.62)*M.neck,z*(y>.3?M.depth:mix(M.pelvis,M.depth,saturate((y+.2)/.5)))]}:
         base==='bras'?radial(M.upperT,M.shoulderVolume):base==='avant-bras'?radial(M.foreT):
         base==='cuisse'?radial(M.thighT):base==='jambe'?radial(M.calfT,1,1):null;
-      return {warp,facets:M.facets,contrast:M.contrast,sides:M.parts[base]?.sides||0};
+      // Peau satinée, tissu mat, chaussures plus lisses, club en métal et bois verni.
+      const surface=base==='club'?col=>col===0xd9d3e6||col===0xffc46b?[.28,.85]:col===ink?[.8,0]:[.36,0]:col=>[col===skin?.7:base==='pied'?.48:col===hair?.62:.86,0];
+      return {warp,surface,facets:M.facets,contrast:M.contrast,sides:M.parts[base]?.sides||0};
     };
     const part=(name,fn)=>{
       const m=sculpt(id+'-'+Number(alt)+'-'+name+'-'+key,fn,shape(name));

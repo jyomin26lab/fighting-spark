@@ -42,6 +42,7 @@ function matchJobs(){
   ...ids.flatMap(id=>[['COMBATTANTS',()=>getPortrait(id)],['COMBATTANTS',()=>getCloseUp(id)]]),
   ...ids.flatMap((id,i)=>[0,1,2,3].map(k=>['ANIMATIONS',()=>ghostModel(k,i,id)])),
   ...ids.map((id,i)=>['RENAISSANCE',()=>{rebirthView.seat(i).root.visible=false;if(id===7)getShark(i)}]),
+  ['LUMIÈRE',()=>{lighting.prepare('studio');lighting.prepare(lookOf(game.stage))}],
   ['ARÈNE',off(()=>{clearWorld();positionCamera(0,2.5,24);stageFor(game.stage,0,game);present(world,cam)})],
   ['SONS ET MUSIQUE',()=>soundsReady,true],['EFFETS SPÉCIAUX',compileShaders,true],
   ...film.warm(game).map(fn=>['CINÉMATIQUES',off(fn)]),

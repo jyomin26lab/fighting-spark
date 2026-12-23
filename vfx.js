@@ -776,7 +776,7 @@ o*=E.x;if(o.a<.004&&max(o.r,max(o.g,o.b))<.004)discard;gl_FragColor=o;}`
   geo.instanceCount=n;for(const a of data){a.clearUpdateRanges();a.addUpdateRange(0,n*4);a.needsUpdate=true}
   stones.count=rocks;stones.instanceMatrix.needsUpdate=true;if(stones.instanceColor)stones.instanceColor.needsUpdate=true;
  }
- return {draw,film,glow,palettes,domain,get load(){return [n,rocks]}};
+ return {draw,film,glow,palettes,domain,focus:focusOf,get load(){return [n,rocks]}};
 })();
 // Compiler pendant l'accueil : le premier duel démarre sans à-coup. Une matière se compile pour sa cible : sans celle du rendu rétro,
 // le travail était perdu et le premier match gelait une quinzaine de secondes.
@@ -785,7 +785,7 @@ const compiled=new Map();
 function compileShaders(){
  const to=retro.target();
  if(!compiled.has(!to)){
-  renderer.setRenderTarget(to);
+  lighting.studio();lighting.light(cam);renderer.setRenderTarget(to);
   try{compiled.set(!to,renderer.compileAsync(world,cam).catch(()=>{}))}finally{renderer.setRenderTarget(null)}
  }
  return compiled.get(!to);

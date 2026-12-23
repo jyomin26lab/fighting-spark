@@ -520,13 +520,11 @@ const film=(()=>{
   const s=seq||entry(),{id,by}=s,T=max(0,min(s.t,s.end-1)),{shots,alias}=(s.enter?entrances:reels)[id];let t=T,k=0;
   while(t>=shots[k][0])t-=shots[k++][0];
   F={T,t,id,by,plate:s.enter&&k===shots.length-1&&alias,enter:s.enter,pal:id,e:0,shake:0,flash:0,black:0,jaws:0,words:[]};
-  const saved=[sun,rim].map(l=>[l,l.intensity,l.color.getHex(),l.position.clone()]);
   clearWorld();used.clear();const fog=world.fog;world.fog=null;
   vfx.film(T/60,(q,st,modes)=>{quad=q;stone=st;M=modes;q(M.SCENE,0,0,0,1,1,id,T/60);shots[k][1](t);return F.e});
   // Lumière principale du côté de l'objectif, contre-jour coloré en face.
-  sun.position.copy(eye).add(va.set(-3,6,2));rim.position.set(-eye.x*.6,5,-eye.z-4);rim.intensity=3.4;rim.color.set(vfx.palettes[id][2]);sun.intensity*=id===5||id===7?.62:.95;
+  lighting.cinema({eye,tint:vfx.palettes[id][2],dim:id===5||id===7?.62:.95});
   present(world,lens);
-  for(const [l,i,c,p] of saved){l.intensity=i;l.color.setHex(c);l.position.copy(p)}
   world.fog=fog;for(const o of used){o.root.rotation.set(0,0,0);o.root.rotation.order='XYZ';o.glow(0,0)}
   overlay(T);
  }

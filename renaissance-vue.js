@@ -58,10 +58,10 @@ vec4 mvPosition=viewMatrix*flying;gl_Position=projectionMatrix*mvPosition;`;
   }
   const U=m.userData.U;U.uK.value=k;U.uBreak.value=+breaking;U.uCore.value.copy(core);U.uPush.value.copy(push);U.uTint.value.set(tint);U.uMany.value=+many;
   m.color.copy(obj.skin.color);m.emissive.copy(obj.skin.emissive);
-  obj.glow(0,0);obj.root.traverse(o=>{if(o.material===obj.skin){chip(o);o.frustumCulled=false;o.material=m}});
+  obj.glow(0,0);obj.root.traverse(o=>{if(o.material===obj.skin){chip(o);o.frustumCulled=o.castShadow=false;o.material=m}});
  }
  // Appelé par actor() avant chaque dessin : la matière d'origine revient toujours, quelle que soit la façon dont la renaissance s'arrête.
- function whole(obj){const m=crews.get(obj);if(m)obj.root.traverse(o=>{if(o.material===m)o.material=obj.skin})}
+ function whole(obj){const m=crews.get(obj);if(m)obj.root.traverse(o=>{if(o.material===m){o.material=obj.skin;o.castShadow=true}})}
 
  // ── Noyau : un jeu de volumes par combattant, construit une fois et réutilisé.
  const seats=[null,null],at=new T.Vector3(),q0=new T.Quaternion(),e0=new T.Euler(),s0=new T.Vector3(),mx=new T.Matrix4(),col=new T.Color(),col2=new T.Color(),V=(x,y,z=0)=>new T.Vector3(x,y,z);

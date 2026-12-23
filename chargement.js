@@ -177,7 +177,7 @@ const loading=(()=>{
   return o;
  }
  function build(kind){
-  const root=new THREE.Group(),ball=new THREE.Group(),mat=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true}),hull=new THREE.MeshBasicMaterial({color:0x140c1c,side:THREE.BackSide,toneMapped:false});
+  const root=new THREE.Group(),ball=new THREE.Group(),mat=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true}),hull=new THREE.MeshBasicMaterial({color:0x140c1c,side:THREE.BackSide,toneMapped:false});
   const aura=new THREE.Mesh(new THREE.IcosahedronGeometry(1,1),new THREE.MeshBasicMaterial({color:0xff9a2a,transparent:true,opacity:.3,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
   const shards=new THREE.InstancedMesh(new THREE.TetrahedronGeometry(1),new THREE.MeshBasicMaterial({toneMapped:false}),260);shards.frustumCulled=false;shards.setColorAt(0,new THREE.Color());
   root.name='Jongle';root.add(ball,aura,shards);world.add(root);

@@ -16,6 +16,7 @@ node tests/balance.cjs --json
 node tests/guide.cjs
 node tests/renaissance.cjs
 node tests/sound.cjs --browser
+node tests/lumiere.cjs
 node build.mjs
 node tests/browser.mjs 720 dist
 node tests/browser.mjs 1080 dist
@@ -72,6 +73,19 @@ Actif avec `feel.rebirth` ; ORIGINAL le met à 0. Réglages : groupes « Spark R
 - **Matières** — `compileShaders` (vfx.js) compile en arrière-plan dès l’accueil, pour la cible du rendu rétro. Three.js fabrique une version par cible : compiler sans cible ne servait à rien et gelait le premier match. Une étape qui dessine passe par `retro.hidden`, pour la même raison.
 - **Nouvel objet** — Une ligne dans `juggleKinds`, une forme dans `forms`, une prise dans `juggles` (sound.js). `rare` le range parmi les objets absurdes.
 - **Contrôle** — `node tests/chargement.cjs` (12 objets, quatre fréquences d’affichage, étapes en panne ou bloquées, limites de temps) ; tests/browser.mjs joue l’écran au clavier et à la manette simulée.
+
+## Éclairage
+
+Le décor peint et la lumière sont indépendants : la peinture reste devant la caméra, une image HDR invisible éclaire les volumes (diffus, reflets, teinte des ombres). Rien ici ne lit ni ne change les règles du duel.
+
+- **hdri.js** — `hdriSpecs` décrit les 18 environnements (ciel, horizon, sol, lampes `[azimut, hauteur, largeur, hauteur, force, couleur]`). `node hdri/generer.mjs` les peint en vrais fichiers `.hdr` dans hdri/ et les range dans hdri-data.js, car un jeu ouvert par double-clic ne peut pas lire de fichier voisin. Si un fichier manque ou est abîmé, `paintHdri` repeint la même image au chargement.
+- **lumiere.js** — Module `lighting`. `PROFILES` : un profil par terrain (`look` dans moves.js), écrit en écarts à `BASE`. `stage` prépare un terrain pendant l’écran de chargement et garde son environnement filtré ; aucun calcul d’environnement en combat. Le nombre de lumières est constant, sinon Three.js recompile les matières en plein match.
+- **Matières** — `surface(col)` dans athletes.js donne rugosité et métal à chaque pièce : peau, tissu, chaussure, ballon, métal. Sol, plateformes et décor passent par `dress`. Les effets gardent leurs shaders.
+- **Lisibilité** — `body` compense la moitié de la teinte des lumières sur les combattants : une peau reste une peau sous un néon rose. Les ombres au sol de camera.js restent visibles en l’air, elles montrent le point de chute.
+- **retro.js** — Occlusion, lueurs, exposition, tone mapping et étalonnage, une seule fois, avant la palette et le CRT. L’interface est dessinée après et n’est pas touchée. `quality` : 0 RETRO (image d’avant), 1 CLASSIC, 2 ENHANCED, 3 ULTRA.
+- **Éditeur** — Ajoute `#lighting` à l’adresse du jeu. Tous les réglages en direct, avant/après, HDRI coupé, préréglages nommés, export et import JSON, copie vers un autre terrain. Pour en faire le réglage du jeu, reporte le JSON exporté dans `PROFILES`.
+- **Nouveau terrain** — Une ligne dans `hdriSpecs`, une dans `PROFILES`, puis `node hdri/generer.mjs`. Sans ligne dans `PROFILES`, il prend `BASE`.
+- **Contrôle** — `node tests/lumiere.cjs` : profils, fidélité des `.hdr`, fichiers importés douteux, nombre de lumières, niveau RETRO à l’identique.
 
 ## Cinématiques d’ultime
 

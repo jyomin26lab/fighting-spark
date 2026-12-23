@@ -17,6 +17,7 @@ const retro=(()=>{
   ['fog','Brouillard de distance','g',[0,10,1]],
   ['shadow','Ombres','g',['Aucune','Rondes','Polygonales']],
   ['light','Intensité lumineuse','g',[50,150,10],'%'],
+  ['quality','Éclairage','g',['RETRO','CLASSIC','ENHANCED','ULTRA']],
   ['crt','Filtre CRT','c',['Non','Oui']],
   ['power','Intensité du CRT','c',[0,10,1]],
   ['scan','Lignes de balayage','c',[0,10,1]],
@@ -48,7 +49,7 @@ const retro=(()=>{
   ['RETRO HYBRID',{res:4,scale:100,pixel:1,snap:1,texture:0,depth:1,dither:3,fog:3,shadow:2,light:100,crt:1,power:7,scan:5,sharp:5,mask:0,maskPower:3,curve:3,corner:3,chroma:2,bleed:3,noise:1,wobble:0,glow:3,vignette:4,bright:105,contrast:105,sat:110,persist:0,ui:0}]
  ];
  const DEFAULT=5;
- const fresh=()=>({preset:DEFAULT,...PRESETS[DEFAULT][1]});
+ const fresh=()=>({preset:DEFAULT,quality:2,...PRESETS[DEFAULT][1]});
  // Lecture validée : une valeur hors bornes ou d'un mauvais type reprend celle du préréglage par défaut.
  function read(){
   const out=fresh();let saved;
@@ -77,6 +78,9 @@ const retro=(()=>{
  // La scène est rendue en lumière linéaire (demi-flottants, sans bandes dans les ombres) ; la passe 1 la convertit en sRGB
  // avant de réduire les couleurs, comme le faisaient les consoles sur le signal affiché.
  const lowTarget=new T.WebGLRenderTarget(16,16,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthBuffer:true,type:T.HalfFloatType});
+  // Profondeur lue par l'occlusion ambiante ; halo calculé au quart de la définition.
+ lowTarget.depthTexture=new T.DepthTexture(16,16);
+ const bloomTargets=[0,1].map(()=>new T.WebGLRenderTarget(16,16,{depthBuffer:false,type:T.HalfFloatType}));
  const quantTarget=new T.WebGLRenderTarget(16,16,{minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:false});
  const trail=[0,1].map(()=>new T.WebGLRenderTarget(16,16,{depthBuffer:false}));
  const quad=new T.Mesh(new T.PlaneGeometry(2,2)),post=new T.Scene(),flat=new T.OrthographicCamera(-1,1,1,-1,0,1);
@@ -86,13 +90,35 @@ const retro=(()=>{
  const palette=['0d0a14','1b1530','2e2250','4a2f7a','6b3fa0','9a52c8','c77dff','f0b8ff','3b0f2a','6e1747','a8215e','e03a7a','ff7aa8','ffc2d6',
   '5a2a14','8a4a2a','c07a4f','f0b48a','ffe0c2','7a1010','d02a1a','ff6a2a','ffb42a','ffe66a','0e3a5a','1e6ab0','4ab0f0','9ee6ff','145a32','2fa45a','8ee07a','ffffff']
   .map(h=>new T.Color('#'+h));
- const quantize=new T.ShaderMaterial({vertexShader:vert,uniforms:{tScene:{value:lowTarget.texture},uRes:{value:new T.Vector2()},uDepth:{value:1},uDither:{value:0},uPal:{value:palette}},
+ const quantize=new T.ShaderMaterial({vertexShader:vert,uniforms:{tScene:{value:lowTarget.texture},uRes:{value:new T.Vector2()},uDepth:{value:1},uDither:{value:0},uPal:{value:palette},
+   tDepth:{value:lowTarget.depthTexture},tBloom:{value:bloomTargets[0].texture},uGrade:{value:0},uTone:{value:0},uExpo:{value:1},uBloom:{value:0},uLook:{value:new T.Vector4()},uAO:{value:0},uSteps:{value:4},uBlur:{value:0},uCam:{value:new T.Vector4()}},
   fragmentShader:`precision highp float;varying vec2 vUv;uniform sampler2D tScene;uniform vec2 uRes;uniform int uDepth;uniform float uDither;uniform vec3 uPal[32];
+   uniform sampler2D tDepth,tBloom;uniform float uGrade,uExpo,uBloom,uAO,uBlur;uniform int uTone,uSteps;uniform vec4 uLook,uCam;
+   #include <tonemapping_pars_fragment>
+   // Neutre : rien ne bouge sous .8, puis les hautes lumières se tassent en douceur sans virer au gris.
+   vec3 soft(vec3 c){float p=max(c.r,max(c.g,c.b));if(p<.8)return c;float q=1.-.04/(p-.6);c*=q/p;return mix(c,vec3(q),1.-1./(.15*(p-q)+1.));}
+   float depthAt(vec2 u){float d=texture2D(tDepth,u).x;return uCam.z>.5?uCam.x*uCam.y/(uCam.y-d*(uCam.y-uCam.x)):mix(uCam.x,uCam.y,d);}
    float b2(vec2 a){a=floor(a);return fract(dot(a,vec2(.5,a.y*.75)));}
    float bayer(vec2 a){return b2(.5*a)*.25+b2(a);}
    void main(){
     vec4 c=texture2D(tScene,vUv);
+    if(uGrade>.5){
+     float z=depthAt(vUv);
+     if(uBlur>0.&&z>45.)for(int i=1;i<=12;i++){float a=float(i)*2.4;vec2 u=vUv+vec2(cos(a),sin(a))*sqrt(float(i)/12.)*uBlur*8./uRes;c+=depthAt(u)>45.?texture2D(tScene,u):c/float(i);if(i==12)c/=13.;}
+     // Occlusion : un point plus enfoncé que la moyenne de deux voisins opposés est dans un creux. Le fond, trop loin, ne compte pas.
+     if(uAO>0.&&z<uCam.y*.9){
+      float o=0.,high=uCam.z>.5?uCam.w*z:uCam.w;
+      for(int i=0;i<8;i++){if(i>=uSteps)break;float a=float(i)*3.1416/float(uSteps),r=(.1+.32*fract(float(i)*.618))/high;vec2 v=vec2(cos(a)*uRes.y/uRes.x,sin(a))*r;float p=z-depthAt(vUv+v),q=z-depthAt(vUv-v);if(abs(p)<.9&&abs(q)<.9)o+=clamp((p+q)*3.-.03,0.,1.);}
+      c.rgb*=1.-min(.75,uAO*o/float(uSteps)*1.6)*(1.-smoothstep(37.,40.,uCam.z>.5?0.:z))*(1.-smoothstep(.8,1.3,max(c.r,max(c.g,c.b))));
+     }
+     c.rgb=(c.rgb+texture2D(tBloom,vUv).rgb*uBloom)*uExpo;
+     c.rgb=uTone==1?ACESFilmicToneMapping(c.rgb):uTone==2?AgXToneMapping(c.rgb):uTone==3?soft(c.rgb):c.rgb;
+    }
     c.rgb=mix(c.rgb*12.92,1.055*pow(max(c.rgb,vec3(.0031308)),vec3(1./2.4))-.055,step(vec3(.0031308),c.rgb));
+    if(uGrade>.5){
+     c.rgb*=vec3(1.+.12*uLook.z,1.+.015*uLook.z,1.-.12*uLook.z);c.rgb=(c.rgb-.42*c.a)*uLook.x+.42*c.a;
+     c.rgb=mix(vec3(dot(c.rgb,vec3(.299,.587,.114))),c.rgb,uLook.y);vec2 v=vUv-.5;c.rgb=max(c.rgb,0.)*(1.-uLook.w*smoothstep(.15,.55,dot(v,v)));
+    }
     float d=bayer(floor(vUv*uRes))-.5;
     if(uDepth==2){
      vec3 q=c.rgb+d*uDither*.14,best=uPal[0];float bd=1e9;
@@ -104,6 +130,12 @@ const retro=(()=>{
     }else c.rgb=clamp(c.rgb+d*uDither/64.,0.,1.);
     gl_FragColor=c;
    }`,depthTest:false,depthWrite:false});
+ // Halo : ce qui dépasse le blanc (énergie, reflets, projecteurs), réduit au quart puis flouté.
+ const bright=new T.ShaderMaterial({vertexShader:vert,uniforms:{map:{value:null},px:{value:new T.Vector2()},cut:{value:1}},depthTest:false,depthWrite:false,
+  fragmentShader:`precision highp float;varying vec2 vUv;uniform sampler2D map;uniform vec2 px;uniform float cut;
+   vec4 hot(vec2 u){vec4 c=min(max(texture2D(map,u),0.),vec4(6.));return c*smoothstep(1.05,2.1,max(c.r,max(c.g,c.b)));}
+   void main(){vec4 s=vec4(0.);if(cut>.5){s=hot(vUv+px)+hot(vUv-px)+hot(vUv+px*vec2(1.,-1.))+hot(vUv-px*vec2(1.,-1.));gl_FragColor=s*.25;return;}
+    s=texture2D(map,vUv)*.196;s+=(texture2D(map,vUv+px*1.41)+texture2D(map,vUv-px*1.41))*.297;s+=(texture2D(map,vUv+px*3.29)+texture2D(map,vUv-px*3.29))*.0945;s+=(texture2D(map,vUv+px*5.18)+texture2D(map,vUv-px*5.18))*.0104;gl_FragColor=s;}`});
  // L'interface est lue telle qu'affichée (valeurs sRGB), comme l'image de la passe 1.
  const ui=new T.CanvasTexture(front);ui.minFilter=ui.magFilter=T.LinearFilter;ui.generateMipmaps=false;
  // Décor imprimé de certains écrans (sélection, résultats) : le CRT étant opaque, il passe dans le même téléviseur.
@@ -165,8 +197,18 @@ const retro=(()=>{
   return w?[Math.max(64,Math.round(w*k)),Math.max(48,Math.round(h*k))]:[Math.round(surface.width*k),Math.round(surface.height*k)];
  }
  // Le rendu direct (RAW POLYGON à 100 %) évite toute passe : l'image est exactement celle d'avant.
- const bypass=()=>!S.crt&&S.res===5&&S.scale===100&&S.depth===3&&!S.dither&&!S.snap;
- function begin(){active=!bypass();drawn=false;api.backdrop=false;if(active){const [w,h]=sizes();if(lowTarget.width!==w||lowTarget.height!==h){lowTarget.setSize(w,h);quantTarget.setSize(w,h)}}}
+ const bypass=()=>!S.crt&&S.res===5&&S.scale===100&&S.depth===3&&!S.dither&&!S.snap&&!S.quality;
+ function begin(){active=!bypass();drawn=false;api.backdrop=false;if(active){const [w,h]=sizes();if(lowTarget.width!==w||lowTarget.height!==h){lowTarget.setSize(w,h);quantTarget.setSize(w,h);for(const b of bloomTargets)b.setSize(w>>2,h>>2)}
+  // En définition native, l'anticrénelage que donnait le rendu direct.
+  const samples=S.res===5?4:0;if(lowTarget.samples!==samples){lowTarget.samples=samples;lowTarget.dispose()}}}
+ // Réglages d'image du profil d'éclairage en cours. Rien en RETRO.
+ function grade(w,h){
+  const u=quantize.uniforms,P=lighting.grade;u.uGrade.value=S.quality?1:0;if(!S.quality)return;
+  const fine=S.quality>1,ink=lighting.inked;u.uTone.value=P.tone;u.uExpo.value=P.expo;u.uLook.value.set(P.contrast,P.sat,P.temp,P.vig);u.uBlur.value=ink?0:P.blur;
+  u.uAO.value=fine&&!ink?P.ao:0;u.uSteps.value=S.quality>2?8:6;u.uBloom.value=fine&&!ink?P.bloom*lighting.glare:0;if(!u.uBloom.value)return;
+  const b=bright.uniforms,[one,two]=bloomTargets,W=one.width,H=one.height,pass=(from,to,x,y,cut)=>{b.map.value=from.texture;b.px.value.set(x,y);b.cut.value=cut;renderer.setRenderTarget(to);renderer.render(post,flat)};
+  quad.material=bright;pass(lowTarget,one,1/w,1/h,1);for(let i=1;i<=(S.quality>2?3:2);i++){pass(one,two,i/W,0,0);pass(two,one,0,i/H,0)}
+ }
  // Remplace renderer.render pour tout ce qui s'affiche à l'écran. Les captures (portraits) restent directes.
  function present(scene,camera){
   if(!active){grid.value.set(0,0);renderer.render(scene,camera);return}
@@ -177,6 +219,7 @@ const retro=(()=>{
   if(!drawn){lowTarget.scissorTest=false;renderer.setRenderTarget(lowTarget);renderer.clear();drawn=true}
   if(sc){renderer.getScissor(box);const kx=w/surface.width,ky=h/surface.height;lowTarget.scissor.set(box.x*kx,box.y*ky,box.z*kx,box.w*ky);lowTarget.scissorTest=true;renderer.setRenderTarget(lowTarget)}
   renderer.render(scene,camera);
+  const persp=!camera.isOrthographicCamera;quantize.uniforms.uCam.value.set(camera.near,camera.far,persp?1:0,persp?2*Math.tan(camera.fov*Math.PI/360):camera.top-camera.bottom);
   lowTarget.scissorTest=false;renderer.setRenderTarget(null);grid.value.set(0,0);
  }
  function end(t){
@@ -190,7 +233,7 @@ const retro=(()=>{
   if(!drawn){renderer.setRenderTarget(lowTarget);renderer.clear();}
   const [w,h]=[lowTarget.width,lowTarget.height],k=S.crt?S.power/10:0,u=crt.uniforms;
   quantize.uniforms.uRes.value.set(w,h);quantize.uniforms.uDepth.value=S.depth;quantize.uniforms.uDither.value=S.dither/10;
-  quad.material=quantize;renderer.setRenderTarget(quantTarget);renderer.render(post,flat);
+  grade(w,h);quad.material=quantize;renderer.setRenderTarget(quantTarget);renderer.render(post,flat);
   if(withUI)ui.needsUpdate=true;
   const withBack=!!(S.crt&&api.backdrop);if(withBack)back.needsUpdate=true;u.uBack.value=withBack?1:0;
   u.uRes.value.set(w,h);u.uOut.value.set(surface.width,surface.height);u.uTime.value=t;u.uPixel.value=S.pixel;u.uOn.value=S.crt;
@@ -218,11 +261,8 @@ const retro=(()=>{
   let cx=x*2-1,cy=y*2-1;const k=S.curve*.018;
   return [(cx*(1+k*cy*cy))*.5+.5,(cy*(1+k*cx*cx))*.5+.5];
  }
- // Réglages appliqués à la scène : lumières, brouillard, filtrage des textures, ombres.
- const lights=[];
+ // Réglages appliqués à la scène : filtrage des textures.
  function scene(){
-  if(!lights.length)world.traverse(o=>{if(o.isLight)lights.push([o,o.intensity])});
-  for(const [o,i] of lights)o.intensity=i*S.light/100;
   const filter=S.texture?T.LinearFilter:T.NearestFilter;
   world.traverse(o=>{const m=o.material;if(!m||!m.map||m.map===ui)return;
    if(m.map.magFilter!==filter){m.map.magFilter=filter;m.map.minFilter=S.texture?T.LinearMipmapLinearFilter:T.NearestFilter;m.map.needsUpdate=true}});
@@ -236,10 +276,12 @@ const retro=(()=>{
  function set(key,value){
   S[key]=value;
   if(key==='preset'){if(value<PRESETS.length)Object.assign(S,PRESETS[value][1])}
+  // Le niveau d'éclairage est indépendant des préréglages d'époque.
+  else if(key==='quality')lighting.refresh();
   else S.preset=PRESETS.length;
   store();scene();
  }
- function reset(){Object.assign(S,fresh());store();scene()}
+ function reset(){Object.assign(S,fresh());lighting.refresh();store();scene()}
  const api={S,FIELDS,PRESETS,begin,present,end,target,hidden,unwarp,scene,fog,set,reset,backdrop:false,get frames(){return frame}};
  return api;
 })();
