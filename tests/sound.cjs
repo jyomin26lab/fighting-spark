@@ -2,7 +2,7 @@
 // node tests/sound.cjs — horloge audio simulée, aucune sortie matérielle requise.
 const fs=require('node:fs');
 const assert=require('node:assert/strict');
-const text=['sounds-data.js','music-data.js','sound.js'].map(f=>fs.readFileSync(__dirname+'/../'+f,'utf8')).join('\n');
+const text=['sounds-data.js','music-data.js','ouverture-son.js','sound.js'].map(f=>fs.readFileSync(__dirname+'/../'+f,'utf8')).join('\n');
 globalThis.ko={S:{volume:1}};
 const env=new Function('document','window','cfg','game',`
  let screenId='home',intro=0,tape={paused:false};
@@ -86,7 +86,7 @@ assert.notDeepEqual(voices('ko'),voices('win'));
 assert.notDeepEqual(voices('ult'),voices('ready'));
 // Chaque prise existe et sert ; chaque élément garde sa propre voix ; la direction change la hauteur.
 const used=new Set(),names=new Map([...api.soundBank].map(([name,buffer])=>[buffer,name]));
-assert.equal(names.size,172);
+assert.equal(names.size,174);
 // READY, SET, GO! : la voix de l'annonceur sur le signal.
 for(const [type,key] of [['count','ready'],['count','set'],['start','go']]){const b=ctx.sources.length;assert.equal(voices(type,0,1,key).length,2,key);for(const v of ctx.sources.slice(b))used.add(names.get(v.buffer))}
 // Jongle du chargement : chaque objet a sa frappe, chaque événement son signal.
@@ -113,8 +113,8 @@ for(const key of cues)for(let i=0;i<9;i++)for(const n of [1,3,24])for(const move
 // Les cinématiques d'ultime jouent leurs prises par leur nom, sur le bus du zoom de KO.
 for(const [,key] of require('node:fs').readFileSync(__dirname+'/../cinematiques.js','utf8').matchAll(/\[[\d+*i]+,'(\w+)',/g)){
  const b=ctx.sources.length;api.sound('finFilm',0,1,[key,1]);const l=ctx.sources.slice(b);assert(l.length===1&&l[0].channel==='ko',key);used.add(names.get(l[0].buffer));ctx.advance(3)}
-// Les ambiances d'arène (amb_*) et le maintien d'une charge tournent en boucle, hors des événements.
-assert.deepEqual([...names.values()].filter(name=>!used.has(name)&&!name.startsWith('amb_')&&!['charge_boucle','renait_souffle'].includes(name)),[]);
+// Les ambiances d'arène (amb_*), la bande-son de l'ouverture (ouv_*) et le maintien d'une charge tournent en boucle, hors des événements.
+assert.deepEqual([...names.values()].filter(name=>!used.has(name)&&!name.startsWith('amb_')&&!name.startsWith('ouv_')&&!['charge_boucle','renait_souffle'].includes(name)),[]);
 const signatures=new Set();
 for(let i=0;i<9;i++){
  const start=ctx.sources.length;

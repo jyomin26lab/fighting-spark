@@ -4,6 +4,10 @@ Ouvre **dist/FIGHTING-SPARK.html** dans Chrome ou Edge sur PC. Ce seul fichier s
 
 **Premier match** — Appuie quatre fois sur Entrée pour lancer Naël contre Aya sur le Toit, puis une fois de plus quand « COMBATTRE » s’affiche. Les flèches changent le choix, Entrée ou A valide, Échap ou B revient. Sur la sélection, J ou X ouvre la fiche de l’athlète (mécanique, techniques, conseils) et R ou Y change la difficulté du CPU. Valide les deux athlètes l’un après l’autre. En fin de partie, Entrée ou A lance la revanche.
 
+## Ouverture
+
+Au lancement, un film de quinze secondes raconte la naissance du Spark, puis le logo laisse place au menu. Les navigateurs coupent le son tant que rien n’a été pressé : l’étincelle attend alors cinq secondes au plus. Une première touche lance le film avec sa musique, la suivante le passe. À la manette ou au clic, c’est pareil. **Options › Jeu › Intro au lancement** le retire. Il suit les volumes, les secousses et les flashs réduits.
+
 ## Affichage
 
 L’écran montre les combattants. Le reste se lit d’un coup d’œil : dégâts en grand, portrait, vies, jauge Spark.

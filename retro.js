@@ -243,6 +243,7 @@ const retro=(()=>{
   u.uPersist.value=S.crt?S.persist/10*.6:0;u.uUI.value=withUI?1:0;
   // Zoom de KO : aberration, ondulation et halo poussés le temps du gel et de la libération (nuls avec « Flashs réduits »).
   if(typeof ko!=='undefined'&&screenId!=='replay'){const q=ko.kick();u.uChroma.value+=q.chroma;u.uWobble.value+=q.wobble;u.uGlow.value+=q.glow}
+  if(typeof opening!=='undefined'&&opening.on){const q=opening.kick();u.uChroma.value+=q.chroma;u.uWobble.value+=q.wobble;u.uGlow.value+=q.glow}
   quad.material=crt;
   if(u.uPersist.value>0){
    // Rémanence : l'image précédente s'éteint lentement. Deux cibles en alternance, puis copie à l'écran.

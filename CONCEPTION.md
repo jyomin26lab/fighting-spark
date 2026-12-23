@@ -43,6 +43,16 @@ Règle permanente, valable pour toute fonctionnalité à venir :
 - **Contrôle** : `node tests/interface.cjs` joue trente duels et refuse tout texte hors liste en MINIMAL et en STANDARD. S’il échoue après un ajout, c’est l’ajout qu’il faut revoir, pas la liste.
 - **Vignettes des arènes** : après un nouveau terrain, ouvrir le jeu avec `#vignettes` et remplacer vignettes-data.js.
 
+## Ouverture
+
+ouverture.js calcule tout le film dans le moteur, en 3D, à partir du seul temps `t` : aucune image ne dépend de la précédente. ouverture-monde.js contient le tracé des continents, les villes et les régions colorées ; logo-data.js, les contours du logo officiel (blanc, rose, rouge, cyan), partagés par le film et le menu (`drawLogo`).
+
+- **Minutage** : `AT` (ouverture.js) et les listes de sons/ouverture.py portent les mêmes instants. Changer l’un oblige à changer l’autre, puis à lancer `python sons/ouverture.py`, qui réécrit ouverture-son.js. L’image suit l’horloge du son.
+- **Voir un instant** : `opening.still(11.6)` dans la console, pendant l’ouverture. Une adresse avec `#…` (par exemple `#menu`) saute le film.
+- **Préparation** : `jobs` fait une tâche par image pendant le noir (scène, matières, portraits, menu). Les matières du combat ne se compilent qu’en quittant le film : lancées avant, elles figeaient Firefox huit secondes.
+- **Fin** : `leave()` libère tout ce qui passe par `kit.trash`. Toute nouvelle géométrie passe par `add`, toute matière par `shader`.
+- **Contrôle** : la partie « Ouverture » de tests/browser.mjs (1080) vérifie le départ au premier geste, l’accord du son et de l’image, l’arrivée au menu, la mémoire rendue, le passage et l’option.
+
 ## Organisation
 
 - moves.js définit le registre des athlètes, les attaques et les données de collision des arènes.

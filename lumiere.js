@@ -211,7 +211,7 @@ const lighting=(()=>{
   prepare(look){if(retro.S.quality>1)environment(profile(look).hdri)},
   // Changement de niveau : les anciens environnements quittent la carte graphique, les portraits seront refaits.
   refresh(){for(const e of envs.values())e.dispose();envs.clear();portraits.length=closeUps.length=0},
-  get grade(){return profile(name)},get inked(){return ink},
+  get grade(){return film?.grade||profile(name)},get inked(){return ink},
   // Pendant un ultime, le décor devient une source de lumière à lui seul : le halo se retire pour garder les corps nets.
   get glare(){return ult?1-.7*ult.k:1},get current(){return name},get hdri(){return hdri},set hdri(v){hdri=v},
   get custom(){return custom},

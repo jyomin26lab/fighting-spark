@@ -794,4 +794,3 @@ function compileShaders(){
  }
  return compiled.get(!to);
 }
-compileShaders();

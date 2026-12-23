@@ -74,21 +74,31 @@ function menuItem(text,i,x,y,w,h){
  label(text.toUpperCase(),x+(on?21:8),y+h*.54,42,on?paper:ink,'left',w-50,'big');
  zones.push({x,y,w,h,i});
 }
-function home(t){
+// Logo du jeu, dessiné une fois puis réutilisé. x, y : centre ; s : taille d'un point du dessin d'origine.
+const logoSpot={x:424,y:282,s:.55};let logoArt=null;
+function drawLogo(x,y,s){
+ if(!logoArt){
+  logoArt=document.createElement('canvas');logoArt.width=1708;logoArt.height=921;const g=logoArt.getContext('2d'),D=logoShapes;g.lineJoin='round';
+  const trace=loops=>{const p=new Path2D();for(const L of loops){for(let i=0;i<L.length;i+=2)p.lineTo(L[i],L[i+1]);p.closePath()}return p};
+  const faces=D.letters.map(([,...loops])=>trace(loops)),fill=(p,color)=>{g.fillStyle=color;g.fill(p,'evenodd')};
+  fill(trace([D.star]),'#e40208');g.strokeStyle='#ff4f97';g.lineWidth=5;
+  for(let k=22;k>=0;k--){g.save();g.translate(D.side[0]*k/22,D.side[1]*k/22);for(const p of faces){fill(p,'#ff4f97');g.stroke(p)}g.restore()}
+  for(const p of faces)fill(p,'#ffffff');fill(trace([D.spark]),'#00ffff');
+ }
+ c.drawImage(logoArt,x-854*s,y-505*s,1708*s,921*s);
+}
+function home(t){homeBack(t);drawLogo(logoSpot.x,logoSpot.y,logoSpot.s)}
+function homeBack(t){
  printed();
  c.save();c.translate(1100,430);c.rotate(-.53);
  for(const r of [355,431,549]){
   c.lineWidth=r===431?68:2;c.strokeStyle='#c4282877';c.beginPath();c.ellipse(0,0,r*1.35,r,0,0,7);c.stroke()
  }
  c.restore();
- for(const [word,x,y,w,h] of [['FIGHTING',118,92,706,190],['SPARK',102,292,750,192]]){
-  title(word,x+8,y+8,w,h,red);title(word,x,y,w,h);
- }
  const h=[866,903,882,899,921][cursor]+Math.sin(t*1.9)*5,w=h*.816;
  const x=1130-w*.5+cursor*10,y=450-h*.49+Math.sin(t*1.9)*4;
  if(hero.naturalWidth){
   c.drawImage(hero,x,y,w,h);
-  c.save();c.beginPath();c.rect(740,288,130,205);c.clip();title('SPARK',102,292,750,192);c.restore();
  }
  for(let i=0;i<modes.length;i++)menuItem(modes[i],i,102,536+i*58,520,54);
  directions([['J','X','Guide']],108);
@@ -350,6 +360,7 @@ function draw(t,advance){
 function drawScreen(t,advance){
  zones=[];c=ctx;c.clearRect(0,0,1600,900);bg.clearRect(0,0,1600,900);
  surface.style.visibility=['home','options','bind','infos','guide'].includes(screenId)&&!(pausedOption&&game&&screenId!=='guide'&&screenId!=='home')?'hidden':'visible';
+ if(screenId==='intro'&&!opening.render(t))surface.style.visibility='hidden';
  if(screenId==='home')home(t);
  if(screenId==='guide')guide();
  if(screenId==='select'||screenId==='techniques')selectView(t);

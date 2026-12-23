@@ -7,10 +7,11 @@ const soundBank=new Map(),songBank=new Map();
 const decode=(bank,name,data)=>new window.OfflineAudioContext(2,1,48000).decodeAudioData(Uint8Array.from(atob(data),ch=>ch.charCodeAt()).buffer)
  .then(buffer=>bank.set(name,buffer),()=>{});
 const soundsReady=window.OfflineAudioContext?Promise.all([
+ ...Object.entries(openingSound).map(([name,data])=>decode(soundBank,name,data)),
  ...Object.entries(samples).map(([name,data])=>decode(soundBank,name,data)),
  ...Object.entries(songs).map(([name,{data}])=>decode(songBank,name,data))
 ]):Promise.resolve();
-const {audioOn,sound,music,duck}=(()=>{
+const {audioOn,sound,music,duck,reelSound}=(()=>{
  const voices=new Set();
  // ko : couches du zoom de KO, qui passent au-dessus du reste du mixage.
  const level={music:0,match:0,ui:0,ko:0};
@@ -274,7 +275,7 @@ const {audioOn,sound,music,duck}=(()=>{
   // En pause, le thème du combat continue en silence.
   const playing=screenId==='fight'||screenId==='replay';
   holding(playing);
-  if(screenId==='pause')return;
+  if(screenId==='pause'||screenId==='intro'||!song&&ac.currentTime<reelSound.until)return;
   const name=playing?(game.stage%2?'cour':'toit'):'menu';
   ambience(playing&&game.map?.look);
   if(song&&(song.name!==name||screenId==='fight'&&intro>30))stopSong();
@@ -299,7 +300,20 @@ const {audioOn,sound,music,duck}=(()=>{
   if(!ac)return;
   koUntil=ac.currentTime+seconds;koGain=10**(-db/20);ambGain=10**(-db*.75/20);syncMix();
  }
- return {audioOn,sound,music,duck};
+ // Bande-son de l'ouverture : musique et bruitages suivent chacun leur réglage de volume. play rend l'horloge du son, que le film suit.
+ const reelSound={until:0,parts:[],
+  play(){
+   const list=[['music','ouv_musique'],['match','ouv_effets']].map(([k,name])=>[k,soundBank.get(name)]);
+   if(!ac||ac.state!=='running'||document.hidden||list.some(([,b])=>!b))return null;
+   syncMix();const at=ac.currentTime+.06;
+   this.parts=list.map(([channel,buffer])=>{const src=ac.createBufferSource(),env=ac.createGain();src.buffer=buffer;src.channel=channel;src.connect(env);env.connect(channels[channel]);
+    voices.add(src);src.onended=()=>{voices.delete(src);src.disconnect();env.disconnect()};src.start(at);return {src,env}});
+   this.until=at+16.6;return ()=>ac.currentTime-at;
+  },
+  // Film passé : le son s'efface en un souffle. Film terminé : la dernière résonance s'éteint seule.
+  stop(){if(!ac||ac.currentTime>this.until-1)return;for(const {src,env} of this.parts){env.gain.setTargetAtTime(0,ac.currentTime,.05);src.stop(ac.currentTime+.3)}this.parts=[];this.until=ac.currentTime+.25}
+ };
+ return {audioOn,sound,music,duck,reelSound};
 })();
 
 

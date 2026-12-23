@@ -15,7 +15,7 @@ function optionsRows(){
  const ring=(k,n)=>s=>{cfg[k]=wrap(cfg[k]+s,n)},flip=k=>()=>{cfg[k]=!cfg[k]},span=(k,by,lo,hi)=>s=>{cfg[k]=clamp(cfg[k]+by*s,lo,hi)},page=p=>[p,null,()=>{optionPage=p;go('options')}];
  return [...{
   '':()=>['Jeu','Image','Son','Commandes','Accessibilité'].map(page),
-  Jeu:()=>[['Niveau du CPU',levels[cfg.level],ring('level',3)],['Cinématiques',yn(cfg.films),flip('films')],
+  Jeu:()=>[['Niveau du CPU',levels[cfg.level],ring('level',3)],['Intro au lancement',yn(cfg.opening),flip('opening')],['Cinématiques',yn(cfg.films),flip('films')],
    ['Zoom de KO',ko.presetName(),s=>ko.set('preset',wrap((ko.S.preset>=ko.PRESETS.length?(s>0?-1:0):ko.S.preset)+s,ko.PRESETS.length))],
    ['Ressenti',feelPresets[feelName].name,s=>{const l=Object.keys(feelPresets);setFeel(l[wrap(l.indexOf(feelName)+s,l.length)]);saveFeel()}],
    ['Jongle du chargement',['Bref','Série : 10 s de plus','Série : 20 s de plus','Jusqu’à START'][cfg.juggle],ring('juggle',4)]],
@@ -261,7 +261,8 @@ front.onpointermove=e=>{
 };
 front.onpointerdown=e=>{if(screenId==='loading'&&!e.button)loading.click()};
 front.onclick=e=>{
- audioOn();const z=pointer(e);if(!z||capture)return;
+ audioOn();if(screenId==='intro'){opening.press();return}
+ const z=pointer(e);if(!z||capture)return;
  if(z.i!=null&&!z.cmd){
   if(screenId==='select'){ids[turn]=z.i}
   else cursor=z.i;
@@ -342,7 +343,7 @@ function showEvents(events){
 function tick(){
  viewerSync();
  // Espace et Entrée valident tous les deux dans les menus : le jongle les distingue avant que la lecture ne les efface.
- const typed=screenId==='loading'?[...taps]:[];
+ const typed=['loading','intro'].includes(screenId)?[...taps]:[];
  const {inputs,nav:commands}=sample(),pause=inputs.some(u=>u?.pause);
  let age=true;
  if(screenId==='fight'){
@@ -353,6 +354,7 @@ function tick(){
   if(typed.includes('Space')||pressed(0))loading.key();
   if(typed.some(k=>k==='Enter'||k==='NumpadEnter')||pressed(9))loading.join();
   loading.step();
+ }else if(screenId==='intro'){if(typed.length||commands.length)opening.press();
  }else if(screenId==='end'){ko.step(game);if(!--outro){go('results');sound('win')}}
  else {
   for(const [cmd,d] of commands){
@@ -368,6 +370,9 @@ function tick(){
  if(age&&['fight','end'].includes(screenId))for(fxClock+=ko.rate();fxClock>=1;fxClock--)fx=fx.filter(e=>++e.age<=fxLife);
  pauseHeld=pause;
 }
+// L'ouverture précède le menu, sauf avec un outil de réglage (#…) dans l'adresse.
+// Les matières du combat se compilent au menu : pendant le film, Firefox figerait l'image plusieurs secondes.
+if(cfg.opening&&!location.hash){screenId='intro';opening.begin()}else compileShaders()
 let lastTime=performance.now(),accum=0,frames=0,fxClock=0;
 function loop(now){
  const dt=Math.max(0,Math.min(150,now-lastTime));lastTime=now;accum+=dt;
