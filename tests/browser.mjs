@@ -50,15 +50,15 @@ async function prepare(join=()=>key('Enter')){
  throw Error('chargement sans fin')
 }
 if(height===1080){
- // Ouverture : le premier geste lance le film avec le son, qui suit son horloge et finit seul au menu ; un geste la passe ; l'option la retire.
+ // Ouverture : PRESS A BUTTON attend ; le premier geste lance le film avec le son, qui suit son horloge et finit seul au menu ; un geste la passe ; l'option la retire.
  const reach=t=>run(`new Promise((ok,no)=>{const end=performance.now()+30000;(function f(){if(opening.t>=${t}||screenId!=='intro')ok(1);else if(performance.now()>end)no(Error('ouverture bloquée à '+opening.t));else setTimeout(f,5)})()})`)
  const memory=()=>run('renderer.info.memory.geometries'),tap=async()=>{for(const type of ['keyDown','keyUp'])await send('Input.dispatchKeyEvent',{type,code:'Enter',key:'Enter'})}
- assert.equal(await run('screenId'),'intro');await reach(.74);await tap();await reach(3);const busy=await memory()
+ assert.equal(await run('screenId'),'intro');await reach(0);await wait(600);assert.equal(await run('opening.t'),0,'le film n’attend pas');await snap('bouton');await tap();await reach(3);const busy=await memory()
  assert.deepEqual(await run('[screenId,ac.state,reelSound.parts.length]'),['intro','running',2],'film sans son')
  const gap=await run('Math.abs(reelSound.until-16.6+opening.t-ac.currentTime)');assert(gap<.12,'image et son décalés de '+gap)
  await reach(11.8);await snap('ouverture');await reach(99);assert.deepEqual(await run('[screenId,opening.on]'),['home',false])
  const rest=await memory();assert(rest<busy-30,'mémoire gardée : '+[busy,rest])
- await send('Page.reload');await boot();await reach(.74);await tap();await reach(1.5);await tap();await wait(150);assert.equal(await run('screenId'),'home','le film ne se passe pas')
+ await send('Page.reload');await boot();await reach(0);await tap();await reach(1.5);await tap();await wait(150);assert.equal(await run('screenId'),'home','le film ne se passe pas')
  await run('cfg.opening=false;save();1');await send('Page.reload');await boot();assert.equal(await run('screenId'),'home','option ignorée')
  await run('cfg.opening=true;save();location.hash="menu";1');await send('Page.reload');await boot();assert.equal(await run('screenId'),'home')
  console.log('Ouverture OK')

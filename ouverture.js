@@ -259,7 +259,7 @@ const opening=(()=>{
   K.spark.position.copy(s);U.uSpark.value.copy(s);K.spark.scale.setScalar(low?.13*(1-.5*sm(6.2,AT.touch,t)):falling?lerp(size,.42,sm(3,3.6,t)):size);U.uHeat.value=heart*.5+squeeze*.8;
   K.spark.rotation.set(t*.4,t*.9,t*.23);
   const flick=t<1?.75+.25*sin(t*31)*sin(t*19):1;
-  u(K.halo,'uS',born?lerp(.5,4.4,grow)+squeeze*3:falling?lerp(4.4,9,sm(3.2,5.6,t)):2.2);u(K.halo,'uA',(born?lerp(1.5,1.05,grow):1.35)*flick*(1+.6*heart*quiet));
+  u(K.halo,'uS',born?lerp(.5,4.4,grow)+squeeze*3:falling?lerp(4.4,9,sm(3.2,5.6,t)):2.2);u(K.halo,'uA',(born?lerp(1.5,1.05,grow)*sm(AT.born,AT.born+.2,t):1.35)*flick*(1+.6*heart*quiet));
   u(K.bits,'uOpen',(born?sm(1,2.3,t)*(1-.75*squeeze):falling?1:.9));K.core.visible=K.shell.visible=t>.75||low;K.arcs.visible=t>1.25;K.dust.visible=t<AT.squeeze+.4;u(K.dust,'uK',(t-.55)/2.3);K.dust.scale.setScalar(1/max(.03,K.spark.scale.x));
   // La chute
   const v=sm(AT.fall+.1,AT.slow-.3,t);K.tail.visible=K.shed.visible=falling||low&&t<AT.wave;
@@ -305,10 +305,8 @@ const opening=(()=>{
    ()=>retro.hidden(()=>{for(const at of [2,7.5,11.8,13.8]){shot(at);compose(at);present(kit.scene,eye)}}),...roster.map(f=>()=>getPortrait(f.id)),()=>{const z=zones;homeBack(0);drawLogo(800,450,1);zones=z;c.clearRect(0,0,1600,900)}];
   audioOn();
  }
- // Le navigateur garde le son muet jusqu'au premier geste : l'étincelle attend alors cinq secondes au plus.
- // Ce geste lance le film (une demi-seconde laisse le son s'ouvrir), le suivant le passe. Sans volume, rien à attendre.
- const patience=5;
- function press(){if(!on)return;if(t<AT.born+.5&&!sounding&&!asked){asked=true;held=patience-.5}else leave()}
+ // Le navigateur garde le son muet jusqu'au premier geste : PRESS A BUTTON l'attend sur fond noir. Ce geste lance le film, le suivant le passe.
+ function press(){if(!on)return;if(t>0)leave();else asked=true}
  function leave(){
   if(!on)return;on=false;reelSound.stop();screenId='home';cursor=1;front.style.cursor='default';
   for(const x of kit?.trash||[])x.dispose();kit=null;jobs=[];renderer.renderLists.dispose();compileShaders();
@@ -316,13 +314,13 @@ const opening=(()=>{
  function advance(now){
   const dt=clamp(now-last,0,.1);last=now;
   if(jobs.length||busy){if(!busy)jobs.shift()();return}
-  if(t<0){t=0;if(!cfg.music&&!cfg.fx)held=patience+1}
-  if(t<AT.born+.4)t=min(t+dt,AT.born+.4);
-  else if(!sounding&&t<AT.born+.5){
-   // Point d'attente : l'étincelle vacille, seule dans le noir. Avec le son, le film repart de zéro sur son horloge.
-   held+=dt;clock=reelSound.play();
-   if(clock){sounding=true;t=0}else if(held>=patience+(ac?.state==='running'?1:0))t+=.1;
-  }else{t+=dt}
+  if(t<0)t=0;
+  if(!t&&!sounding){
+   if(!asked)return;
+   // Le son s'ouvre en une fraction de seconde ; au-delà, le film part sans lui.
+   held+=dt;clock=reelSound.play();if(clock)sounding=true;else if(held<(ac?.state==='running'?4:1))return;
+  }
+  t+=dt;
   if(sounding){const heard=clock();if(heard<0)t=0;else if(abs(heard-t)>.06)t=heard}
  }
  function render(now){
@@ -330,8 +328,8 @@ const opening=(()=>{
   if(t>=AT.end){leave();return false}
   lighting.studio();lighting.cinema({grade:GRADE});
   if(t<0||!kit){c.fillStyle='#000';c.fillRect(0,0,1600,900);return true}
-  const wait=held&&!sounding&&t<AT.born+.5;
-  shot(t);push=compose(wait?AT.born+.4+.06*sin(held*7):t);present(kit.scene,eye);
+  shot(t);push=compose(t);present(kit.scene,eye);
+  if(t<.3){c.globalAlpha=(1-t/.3)*(asked?1:.65+.35*sin(now*3));label('PRESS A BUTTON',800,450,64,paper,'center',1500,'big');c.globalAlpha=1}
   // Le logo du menu prend la place exacte du volume, puis glisse jusqu'à la sienne pendant que le menu se lève.
   if(t>=AT.menu){
    const k=sm(AT.menu+.1,AT.end-.08,t),show=sm(AT.menu,AT.menu+.12,t),s=1600/(2*DIST*Math.tan(PI/9)*16/9)/100;

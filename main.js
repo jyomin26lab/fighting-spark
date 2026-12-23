@@ -379,4 +379,5 @@ function loop(now){
  let steps=0;while(accum>=1000/60){stale=steps>1;tick();accum-=1000/60;steps++}
  music();draw(now/1000,steps);frames++;requestAnimationFrame(loop);
 }
-requestAnimationFrame(loop);
+// Des fichiers suivent celui-ci : une image tombée avant leur chargement arrêtait la boucle pour de bon.
+addEventListener('DOMContentLoaded',()=>requestAnimationFrame(loop));

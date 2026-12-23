@@ -48,6 +48,7 @@ Règle permanente, valable pour toute fonctionnalité à venir :
 ouverture.js calcule tout le film dans le moteur, en 3D, à partir du seul temps `t` : aucune image ne dépend de la précédente. ouverture-monde.js contient le tracé des continents, les villes et les régions colorées ; logo-data.js, les contours du logo officiel (blanc, rose, rouge, cyan), partagés par le film et le menu (`drawLogo`).
 
 - **Minutage** : `AT` (ouverture.js) et les listes de sons/ouverture.py portent les mêmes instants. Changer l’un oblige à changer l’autre, puis à lancer `python sons/ouverture.py`, qui réécrit ouverture-son.js. L’image suit l’horloge du son.
+- **PRESS A BUTTON** : l’attente n’est pas décorative. Les navigateurs coupent le son avant le premier geste. Sans son après ce geste, le film part muet.
 - **Voir un instant** : `opening.still(11.6)` dans la console, pendant l’ouverture. Une adresse avec `#…` (par exemple `#menu`) saute le film.
 - **Préparation** : `jobs` fait une tâche par image pendant le noir (scène, matières, portraits, menu). Les matières du combat ne se compilent qu’en quittant le film : lancées avant, elles figeaient Firefox huit secondes.
 - **Fin** : `leave()` libère tout ce qui passe par `kit.trash`. Toute nouvelle géométrie passe par `add`, toute matière par `shader`.
