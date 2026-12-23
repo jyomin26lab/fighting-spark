@@ -30,11 +30,15 @@ for(const {id,name} of roster)for(const by of [0,1]){
  assert(film.reels[id].shots.length>=3,name+' : plans');
 }
 for(const reel of film.reels)for(const [at,key] of reel.cues){assert(sounds[key],'son absent : '+key);assert(at<reel.shots.reduce((n,[l])=>n+l,0),'son après la fin : '+key)}
-// Entrées : chacune a la même longueur à trois pas près, J1 puis J2, une pression passe à la suivante, et l'option les coupe.
+// Entrées : une petite scène de huit à onze secondes avec sa réplique et son nom, J1 puis J2, une pression passe à la suivante, et l'option les coupe.
 for(const reel of film.entrances){
- const l=reel.shots.reduce((n,[l])=>n+l,0);assert(reel.alias&&reel.shots.length===3&&l>=110&&l<=130,'durée '+l);
+ const l=reel.shots.reduce((n,[l])=>n+l,0);assert(reel.alias&&reel.shots.length>=4&&l>=480&&l<=660,'durée '+l);
+ for(const kind of ['dit_','voix_'])assert.equal(reel.cues.filter(([,k])=>k.startsWith(kind)).length,1,reel.alias+' : '+kind);
  for(const [at,key] of reel.cues){assert(sounds[key],'son absent : '+key);assert(at<l,'son après la fin : '+key)}
 }
+// La caméra et les gestes passent par leurs clés, sans jamais les dépasser.
+{const keys=[[0,1,5],[10,3,5],[30,2,-1],[40,2,4]];for(const free of [false,true])for(let t=-5;t<=45;t++){const v=film.curve(t,keys,free),i=Math.min(2,keys.filter(k=>k[0]<=t).length-1),a=keys[Math.max(0,i)],b=keys[Math.max(0,i)+1];
+ v.forEach((x,n)=>assert(x>=Math.min(a[n+1],b[n+1])-1e-9&&x<=Math.max(a[n+1],b[n+1])+1e-9,'dépassement'));const k=keys.find(k=>k[0]===t);if(k)v.forEach((x,n)=>assert(Math.abs(x-k[n+1])<1e-9))}}
 {const g=new Duel([4,8],0,0),first=film.length(4,film.entrances),both=first+film.length(8,film.entrances);
  cfg.films=true;open.start(g);assert.equal(open.left,both);assert(film.on);
  for(let i=0;i<both;i++){assert(film.on);open.step(false)}assert.equal(open.left,0);assert(!film.on,'le compte à rebours suit les deux entrées');

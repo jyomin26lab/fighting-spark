@@ -1848,6 +1848,14 @@ const chargePoses=[
         }
       }
 
+      // Attitude dirigée par une cinématique (`stand`, cinematiques.js) : elle remplace les cibles. legs à 0 garde le bassin et les pieds de l'animation.
+      if(p.play){
+        const {v}=p.play,part=(i,dy)=>V(v[i],v[i+1]+dy,v[i+2]);
+        [,,lean,yaw,turnHead,headTilt]=v;hands=[part(6,idle),part(9,idle)];club.copy(part(20,0)).normalize();handAngle=null;
+        if(p.legs!==0){x=v[0];y=v[1]+idle;roll=0;feet=[part(12,0),part(15,0)];toeLift=[v[18],v[19]]}
+        p.fingers=sides.map(l=>l.fingers);
+      }
+
       // Le dépassement d'impact prolonge la pose au-delà de sa cible : jamais à travers le sol.
       if(p.ground&&!roll&&hit>1){for(const h of hands)h.y=max(h.y,.165);for(const f of feet)f.y=max(f.y,.119)}
       // Transitions sur les cibles IK, pas sur les os. Le contact, les coups reçus

@@ -86,7 +86,7 @@ assert.notDeepEqual(voices('ko'),voices('win'));
 assert.notDeepEqual(voices('ult'),voices('ready'));
 // Chaque prise existe et sert ; chaque élément garde sa propre voix ; la direction change la hauteur.
 const used=new Set(),names=new Map([...api.soundBank].map(([name,buffer])=>[buffer,name]));
-assert.equal(names.size,149);
+assert.equal(names.size,162);
 // READY, SET, GO! : la voix de l'annonceur sur le signal.
 for(const [type,key] of [['count','ready'],['count','set'],['start','go']]){const b=ctx.sources.length;assert.equal(voices(type,0,1,key).length,2,key);for(const v of ctx.sources.slice(b))used.add(names.get(v.buffer))}
 // Spark Rebirth : chaque étape a son son.
@@ -109,7 +109,7 @@ for(const key of cues)for(let i=0;i<9;i++)for(const n of [1,3,24])for(const move
  for(const a of ctx.sources.slice(begin))used.add(names.get(a.buffer));
 }
 // Les cinématiques d'ultime jouent leurs prises par leur nom, sur le bus du zoom de KO.
-for(const [,cues] of require('node:fs').readFileSync(__dirname+'/../cinematiques.js','utf8').matchAll(/cues:(\[\[.*?\]\])/g))for(const [,key] of cues.matchAll(/'(\w+)'/g)){
+for(const [,key] of require('node:fs').readFileSync(__dirname+'/../cinematiques.js','utf8').matchAll(/\[[\d+*i]+,'(\w+)',/g)){
  const b=ctx.sources.length;api.sound('finFilm',0,1,[key,1]);const l=ctx.sources.slice(b);assert(l.length===1&&l[0].channel==='ko',key);used.add(names.get(l[0].buffer));ctx.advance(3)}
 // Les ambiances d'arène (amb_*) et le maintien d'une charge tournent en boucle, hors des événements.
 assert.deepEqual([...names.values()].filter(name=>!used.has(name)&&!name.startsWith('amb_')&&!['charge_boucle','renait_souffle'].includes(name)),[]);

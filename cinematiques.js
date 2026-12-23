@@ -15,7 +15,7 @@ const film=(()=>{
  function view(from,to,fov=55,roll=0){
   const k=cfg.shake?F.shake:0;
   // Plan du nom : l'athlète laisse la place au panneau, du côté opposé.
-  lens.filmOffset=F.plate?(F.by?6.5:-6.5):0;
+  lens.filmOffset=F.plate?(F.by?6.5:-6.5)*out(min(1,F.t/24)):0;
   lens.fov=fov;lens.position.set(from[0]+sin(F.T*2.9)*k,from[1]+sin(F.T*3.7+1)*k,from[2]);lens.lookAt(to[0]+sin(F.T*2.9)*k*.6,to[1],to[2]);
   if(roll)lens.rotateZ(roll);lens.updateProjectionMatrix();lens.updateMatrixWorld();eye.copy(lens.position);
  }
@@ -63,6 +63,8 @@ const film=(()=>{
   if(key){const m=books[id][key];p.act={key,t,m,charge:0,...more.act}}
   if(hold!=null)p.hold={key:'ult',n:hold,m:books[id].ult,dir:0,x:0,y:0};
   Duel.prototype.pose.call({clock:F.T,shown:a=>a.t,gesture:Duel.prototype.gesture},p);
+  // Les mains dirigées sont vides ; seul Téo garde son ballon, au pied.
+  if(more.play){if(id!==2)p.ball??={};if(!key&&!anim)p.anim='idle'}
   if(anim)p.anim=anim;if(more.phase!=null)p.phase=p.gesture=more.phase;if(more.contact!=null)p.contact=more.contact;
   const o=actor(p,F.T/60,x,y,s,i===1&&g.ids[0]===id,turn),r=o.root,h=1.1*s;
   // Même ordre que l'orbite : on tourne d'abord sur soi (y), puis on bascule vers l'image.
@@ -74,6 +76,30 @@ const film=(()=>{
  // Cible tenue par la prise d'ultime de l'attaquant (mêmes poses que dans le duel).
  const caught=(s,o={})=>foe({held:true,heldBy:F.id,heldKey:'ult',heldPhase:s,...o});
  const contact=(id,key)=>books[id][key].prep+1;
+
+ // Courbe lisse et sans dépassement à travers des clés [pas, ...nombres] : elle guide la caméra et les gestes.
+ // free : la courbe arrive et repart en mouvement ; sinon elle s'amortit à ses deux bouts.
+ function curve(t,keys,free){
+  let i=0;while(i<keys.length-2&&t>=keys[i+1][0])i++;
+  const a=keys[i],b=keys[i+1];if(!b)return a.slice(1);
+  const d=b[0]-a[0],u=clamp((t-a[0])/d,0,1),v=u*u,w=v*u,slope=(p,q,n)=>(q[n]-p[n])/(q[0]-p[0]);
+  const lead=(j,n)=>{const p=keys[j-1],q=keys[j],r=keys[j+1];if(!p||!r)return free?slope(p||q,r||q,n):0;const l=slope(p,q,n),m=slope(q,r,n);return l*m<=0?0:2*l*m/(l+m)};
+  return a.slice(1).map((x,n)=>x*(2*w-3*v+1)+b[n+1]*(3*v-2*w)+d*(lead(i,n+1)*(w-2*v+u)+lead(i+1,n+1)*(w-v)));
+ }
+ // Caméra sur trajectoire. Clé : [pas, angle, rayon, hauteur, cible x, y, z, focale, roulis]. Angle 0 : face à l'athlète, PI/2 : de profil.
+ function cam(...keys){
+  const [a,r,h,x,y,z,fov,roll]=curve(F.t,keys,true),s=cfg.shake?.014:0;
+  view([x+cos(a)*r+s*sin(F.T*.061),h+s*sin(F.T*.083+1),z+sin(a)*r],[x,y+s*sin(F.T*.047+2),z],fov,roll);
+ }
+ // Attitude dirigée, l'athlète tourné vers +x : s = bassin x, y, inclinaison, rotation du buste ; look = regard (1.57 devant, 0 vers +z), menton ;
+ // h et f = mains et pieds [côté -z, côté +z] ; toe = pointes ; club = direction du club.
+ const stand=({s=[0,1.13,.02,1.25],look=[1.4,0],h=[[.08,.93,-.42],[-.02,.93,.42]],f=[[.1,.119,-.17],[-.08,.119,.17]],toe=[0,0],club=[.1,-1,.06]}={})=>[...s,...look,...h[0],...h[1],...f[0],...f[1],...toe,...club];
+ const act=(...keys)=>({v:curve(F.t,keys.map(([t,p])=>[t,...p]))});
+ const seiza=stand({s:[0,.5,0,1.5],look:[1.5,-.2],h:[[.34,.66,-.16],[.34,.66,.16]],f:[[-.34,.12,-.15],[-.34,.12,.15]],toe:[-1.3,-1.3]});
+ const wait=stand({s:[0,1.12,0,1.5],look:[1.5,0],h:[[-.3,1.05,-.1],[-.3,1.05,.1]]});
+ const say=(from,n,text)=>{if(F.t>=from&&F.t<from+n)F.say=[text,min(1,(F.t-from)/5,(from+n-F.t)/5)]};
+ // Position d'une main, pour y poser un objet.
+ const hand=(p,i)=>{p.fingers[i].getWorldPosition(va);return [va.x,va.y,va.z]};
 
  // ── Les neuf cinématiques : plans [durée en pas, fonction], et sons [pas, prise ElevenLabs, volume, vitesse].
  const reels=[
@@ -255,100 +281,174 @@ const film=(()=>{
  // ── Les neuf entrées en scène, seul face à l'objectif : même écriture que les ultimes. Le dernier plan porte le nom.
  const arrive=(id,key,o={})=>contact(id,key)+min(2,o.t||0);
  const entrances=[
- {// Naël : il remonte le terrain sous l'orage et dunke avant même le début du match.
-  alias:'L’ÉCLAIR',cues:[[0,'cine_entree',.6],[4,'rebond',.8],[16,'rebond',.8],[28,'rebond',.8],[36,'saut',.9],[58,'panier',1],[58,'foudre_choc',.9],[78,'foudre_ultime',.7],[82,'voix_nael',1]],
-  shots:[
-   [36,t=>{const u=t/36,x=mix(-10,-.6,u);mood(t%13<3?.7:0);view([x+mix(3.4,2.5,u),.3,mix(1.7,1.2,u)],[x+.1,1.35,0],66,.1);
-    me({anim:'run',travelled:t*.26,x,vx:.3,glow:.25});shade(x);rush([x,1.6,-.6],[-1,0,0],20,2.6,8,0,1.8);if(t%13<8){const s=floor(t/13)*3;bolt([-7+rand(s)*8,12,-8],[-6+rand(s+1)*8,0,-8],.16,0,s,8)}}],
-   [38,t=>{const f=span(t,0,22),y=t<22?out(f)*2.3:2.3*(1-into(span(t,24,38))),q=(t-22)/16;hit(22,.3,12);flash(22,5,.8);mood(t>=22?1-q:.2);
-    view(mix3([.2,.7,5],[.5,2.2,5.3],out(f)),[1.2,mix(2.3,3.7,out(f)),0],68,mix(-.16,.1,f));hoop(1.95,4.5,t,PI);me({key:'ult',t:t<22?mix(8,20,f):24,x:mix(-1.4,1,f),y,glow:.6});shade(mix(-1.4,1,f));
-    if(q>=0){burst(1.9,4.4,.3,4.4,q,0);bolt([1.9,16,-.6],[1.9,4.4,-.6],.32*(1-q*.6),0,floor(t/3),9)}else rush([1,y,0],[0,-1,0],14,1.8,5,0,1.6);word(23,15,'ドガァン!!',470,240,150,-.1)}],
-   [52,t=>{const u=out(t/52);mood(t>=4&&t<8?1:.1);hit(4,.16,10);view(mix3([3.1,.55,3.3],[2.5,.95,3.1],u),[-.15,1.6,0],56,mix(-.1,.03,u));me({anim:'win',glow:.35});shade(0,0,2);
-    for(const s of [-1,1])if(t>=4+s&&t<26)bolt([s*2.6,14,-2.2],[s*2.2,0,-2],.2*(1-t/34),0,floor(t/3)+s*9,9);if(t>=4)fx(M.RING,0,.05,0,13,-13,0,min(1,(t-4)/26));fx(M.CRACK,0,.03,0,7,-3,0,.25)}]]},
- {// Aya : trois pas sur l'eau, la ceinture serrée, et la mer s'ouvre derrière elle.
-  alias:'LA VAGUE',cues:[[0,'eau_appel',.6,.7],[8,'pas',.6,.8],[22,'pas',.6,.8],[36,'pas',.6,.8],[44,'manchette',.8,.8],[56,'souffle_lourd',.7,.7],[68,'eau_ultime',.9],[74,'geyser',.7],[80,'voix_aya',1]],
-  shots:[
-   [42,t=>{const u=t/42,x=mix(-3.4,-.4,u);view(mix3([1.6,.45,7.4],[1,.5,6.2],u),[-.8,1.5,0],42,0);me({anim:'run',travelled:u*2.9,x,vx:.05});shade(x);
-    for(const k of [8,22,36]){const q=(t-k)/30;if(q>=0&&q<1)fx(M.RING,mix(-3.4,-.4,k/42)+.35,.04,0,7*q+.4,-(7*q+.4),1,q)}word(12,28,'静',1260,280,210)}],
-   [24,t=>{const u=t/24;view(mix3([1.75,1.25,1.35],[1.4,1.2,1.05],out(u)),[.05,1.13,0],50,mix(.12,.02,u));me({anim:'guard',glow:.25});hit(2,.06,6);fx(M.RING,.1,1.12,.35,1+t*.13,1+t*.13,1,t/24);
-    for(let i=0;i<18;i++){const c=(rand(i)+t*.022)%1,a=TAU*rand(i+3)+c;fx(M.ORB,cos(a)*(.5+.6*rand(i+7)),.3+c*2.2,sin(a)*.7,.1+.08*rand(i+1),.12,1,0,{alpha:min(1,c*5)})}}],
-   [54,t=>{const u=out(t/54),q=out(span(t,2,28));mood(q);hit(2,.25,16);flash(2,5,.6);view(mix3([2.9,.35,4.1],[2.4,.7,3.8],u),[-.1,1.65,0],60,mix(.1,-.03,u));me({anim:'poster',glow:.3});shade(0,0,2);
+ {// Naël : le frimeur. Il joue avec la foudre comme avec son ballon, et veut être sûr qu'on l'a vu.
+  alias:'L’ÉCLAIR',shots:[
+   [84,t=>{mood(t>9&&t<14||t>50&&t<55?.9:0);cam([0,2.7,11,8.5,0,4,0,62,-.3],[46,1.5,5.2,1.5,0,1.5,0,58,.06],[84,.75,3.9,1.2,0,1.7,0,50,0]);me({glow:.2});shade(0);
+    for(const [k,x] of [[10,-9],[51,6]])if(t>=k&&t<k+12)for(let i=0;i<2;i++)bolt([x+i*3,16,-9],[x+i*4-2,0,-9],.24,0,floor(t/3)+i*7,9)},
+    [[0,'cine_entree',.6],[10,'eclair_ciel',.5],[32,'rebond',.8],[51,'eclair_ciel',.4,1.2],[64,'rebond',.8]]],
+   [78,t=>{const p=me({ball:{},glow:.3,play:act([0,stand({s:[0,1.1,-.02,1.1],look:[1.2,.1],h:[[.02,1.1,-.5],[.2,1.4,.72]],f:[[.24,.119,-.2],[-.2,.119,.2]]})],[16,stand({s:[0,1.13,-.06,1.1],look:[1.05,.32],h:[[.02,1.12,-.5],[.12,2,.74]],f:[[.24,.119,-.2],[-.2,.119,.2]]})],[52,stand({s:[0,1.13,-.04,1.1],look:[1.05,.3],h:[[.02,1.12,-.5],[.12,2.02,.74]],f:[[.24,.119,-.2],[-.2,.119,.2]]})],[70,stand({s:[0,1.12,.05,1],look:[.75,-.04],h:[[.02,1.12,-.5],[.14,1.96,.74]],f:[[.24,.119,-.2],[-.2,.119,.2]]})])});
+    const [x,y,z]=hand(p,1);mood(.1);cam([0,-.3,2.3,3.4,.1,2.6,.6,52,.22],[40,.75,2.5,2.3,.1,2.55,.45,54,-.08],[78,.4,3.5,1.8,0,2.3,.25,50,.04]);ball(0,x+.03,y+.34,z,1,t*.6);shade(0);
+    for(let i=0;i<3;i++){const s=floor(t/3)*3+i,a=TAU*rand(s);bolt([x,y+.3,z],[x+cos(a)*.75,y+.4+sin(a)*.6,z+.1],.03,0,s,4)}fx(M.RING,x,y+.34,z,1+(t%16)*.07,.5+(t%16)*.03,0,(t%16)/16)},
+    [[4,'souffle',.5,1.4],[18,'foudre_appel',.5,1.2],[44,'souffle',.5,1.6]]],
+   [56,t=>{const at=[[-3.3,0,-.6],[3.1,0,-1.6],[-1.2,2.3,-.4],[.4,0,.6]],n=min(3,floor(t/14)),v=t-n*14,[x,y,z]=at[n],q=at[max(0,n-1)];mood(v<4?.7:0);hit(n*14,.12,6);
+    cam([0,1.45,6.4,1.1,-3.3,1.5,0,60,.12],[13,1.45,6,1.1,-3.1,1.5,0,58,.1],[18,1.45,6.2,1.2,3,1.5,-1,60,-.14],[27,1.45,5.8,1.2,3,1.5,-1,58,-.12],[32,1.4,6,.9,-1.1,3,0,62,.16],[41,1.4,5.8,.9,-1.1,3.2,0,62,.14],[47,1.1,4.4,1.5,.4,1.7,.4,56,0],[56,1.05,3.7,1.7,.4,1.85,.4,50,0]);
+    me([{anim:'guard',x,z},{anim:'poster',x,z},{key:'airF',t:8,x,y,z},{x,z}][n]);shade(x,z);if(v<9&&n){bolt([q[0],q[1]+1.1,q[2]],[x,y+1.1,z],.2*(1-v/9),0,floor(t/2),10);burst(x,y+1.1,z,3,v/9,0)}else if(v<9)burst(x,y+1.1,z,3,v/9,0)},
+    [[0,'teleport',.8],[14,'teleport',.8,1.1],[14,'foudre_choc',.5],[28,'teleport',.8,1.2],[28,'foudre_choc',.5,1.1],[42,'teleport',.9,1.3]]],
+   [184,t=>{const lean=stand({s:[.05,1,.44,1.15],look:[1.05,-.02],h:[[.4,.74,-.34],[-.1,1.12,.5]],f:[[.36,.119,-.24],[-.3,.119,.22]]}),p=me({ball:{},glow:.15,play:act([0,stand({s:[0,1.12,.1,1.1],look:[1,.02],h:[[.2,1,-.42],[-.1,1.12,.5]],f:[[.36,.119,-.24],[-.3,.119,.22]]})],[14,lean],[44,[...lean.slice(0,5),.16,...lean.slice(6)]],[78,lean],[104,[...lean.slice(0,5),-.12,...lean.slice(6)]],[132,lean],[150,stand({s:[-.06,1.13,-.1,1],look:[.85,.14],h:[[.5,1.34,-.62],[-.1,1.12,.5]],f:[[.36,.119,-.24],[-.3,.119,.22]]})],[184,stand({s:[-.06,1.13,-.12,1],look:[1.1,.2],h:[[.46,1.28,-.6],[-.1,1.12,.5]],f:[[.36,.119,-.24],[-.3,.119,.22]]})])});
+    const [x,y,z]=hand(p,1);ball(0,x-.05,y-.02,z+.22,1,.4);cam([0,.95,3.9,1.6,0,1.9,0,48,.1],[66,.6,2.6,1.8,.25,2.1,0,46,-.09],[128,.35,2.2,1.8,.3,2.12,0,46,-.12],[150,.75,3.3,1.5,0,2,0,50,.05],[184,.95,3.7,1.4,0,1.95,0,52,.08]);shade(0);
+    say(10,72,'T’as cligné des yeux ?');say(134,46,'Dommage.')},[[6,'dit_nael',1]]],
+   [66,t=>{const f=span(t,0,24),y=t<24?out(f)*2.3:2.3*(1-into(span(t,30,52))),q=(t-24)/20;hit(24,.3,12);flash(24,5,.8);mood(t>=24?max(0,1-q):.2);
+    cam([0,1.9,5.6,.5,-1,1.6,0,72,-.24],[24,1.25,4.8,2,1.2,3.6,0,66,.02],[40,.95,4.9,1.9,1.2,3.3,0,62,.06],[66,.6,6.2,1,1,2.6,0,64,.14]);hoop(1.95,4.5,t,PI);me(t<52?{key:'ult',t:t<24?mix(8,20,f):24,x:mix(-1.4,1,f),y,glow:.6}:{anim:'crouch',x:1,ball:{},glow:.3});shade(mix(-1.4,1,f));
+    if(q>=0){burst(1.9,4.4,.3,4.4,q,0);if(q<1)bolt([1.9,16,-.6],[1.9,4.4,-.6],.32*(1-q*.6),0,floor(t/3),9)}else rush([1,y,0],[0,-1,0],14,1.8,5,0,1.6);word(25,22,'ドガァン!!',470,240,150,-.1)},
+    [[0,'saut',.9],[24,'panier',1],[24,'foudre_choc',.9],[52,'crisse',.5]]],
+   [116,t=>{const u=out(t/60);mood(t>=4&&t<8?1:.1);hit(4,.16,10);cam([0,1.9,7,.35,0,1.1,0,72,-.28],[28,.95,5,.7,-.1,1.85,0,57,.03],[116,.7,4.6,1.1,-.1,1.85,0,55,0]);me({anim:'win',glow:.35});shade(0,0,2);
+    for(const s of [-1,1])if(t>=4+s&&t<26)bolt([s*2.6,14,-2.2],[s*2.2,0,-2],.2*(1-t/34),0,floor(t/3)+s*9,9);if(t>=4)fx(M.RING,0,.05,0,13,-13,0,min(1,(t-4)/26));fx(M.CRACK,0,.03,0,7,-3,0,.25)},
+    [[4,'foudre_ultime',.7],[10,'voix_nael',1]]]]},
+ {// Aya : le calme et le respect. Tout est lent et juste, jusqu'à ce que la mer se lève.
+  alias:'LA VAGUE',shots:[
+   [124,t=>{cam([0,1.25,.7,9.5,0,.3,0,50,-.7],[78,1.05,2.6,3.2,0,.8,0,46,-.12],[124,.75,3,1.15,0,1,0,46,0]);me({play:{v:seiza}});shade(0);
+    for(const k of [34,82]){const q=(t-k)/60;if(q>=0&&q<1)for(const s of [1,.6])fx(M.RING,.95,.04,.5,(9*q+.2)*s,-(9*q+.2)*s,1,q)}const d=t-14;if(d>0&&d<20)fx(M.ORB,.95,6*(1-(d/20)**2),.5,.14,.24,1);
+    for(let i=0;i<10;i++){const c=(rand(i)+t*.004)%1;fx(M.ORB,(rand(i+3)-.5)*7,.2+c*3,(rand(i+6)-.5)*5,.07,.07,1,0,{alpha:.7*sin(PI*c)})}},[[34,'goutte',1],[60,'eau_appel',.3,.6],[82,'goutte',.7,.85]]],
+   [100,t=>{const h=[[.3,.93,-.2],[.3,.93,.2]],f=[[.08,.119,-.13],[.06,.119,.13]],up=stand({s:[0,1.13,0,1.5],look:[1.5,0],h:[[.16,.95,-.3],[.16,.95,.3]],f}),bow=stand({s:[-.12,1.1,.92,1.5],look:[1.5,-.55],h,f});
+    cam([0,2,4.4,.45,0,1.2,0,42,.04],[100,.95,3.1,1.35,.05,1.45,0,44,0]);me({play:act([0,up],[12,up],[44,bow],[60,bow],[94,up])});shade(0);word(22,56,'礼',1240,290,210)},[[14,'souffle',.35,.6]]],
+   [74,t=>{const f=[[.3,.119,-.26],[-.24,.119,.26]],near=k=>stand({s:[0,1.06,.06,1.35],look:[1.35,-.3],h:[[.3,1.1,-.07-.4*k],[.3,1.1,.07+.4*k]],f}),on=(t-32)/26;
+    cam([0,.2,2.3,1.1,.1,.95,0,50,.16],[30,.6,2,1,.1,1,0,46,-.04],[74,.95,2.5,1.5,0,1.45,0,46,0]);hit(32,.1,8);me({play:act([0,near(0)],[24,near(.12)],[32,near(1)],[44,near(1)],[74,stand({s:[0,1.09,.02,1.25],look:[1.15,.04],f})]),glow:.25});shade(0);
+    if(on>=0&&on<1){fx(M.RING,.2,1.1,.2,1+on*4,1+on*4,1,on);for(let i=0;i<16;i++){const a=TAU*rand(i),d=.4+out(on)*(.8+rand(i+4));fx(M.ORB,cos(a)*d,1.1+sin(a)*d*.8,.3,.12*(1-on),.12*(1-on),1)}}},[[32,'ceinture',1],[33,'eau_choc',.35,1.3]]],
+   [178,t=>{const k=io(span(t,104,172)),f=[[.3,.119,-.26],[-.24,.119,.26]],calm=stand({s:[0,1.09,.02,1.2],look:[.95,0],f}),a=.55;mood(k);hit(150,.1,28);
+    cam([0,.42,6.4,1.5,0,1.62,0,24,0],[104,.55,5.2,1.5,0,1.62,0,28,0],[178,.6,2.1,1.35,0,1.7,0,70,.05]);me({play:act([0,calm],[100,calm],[132,stand({s:[0,1.02,.12,1.2],look:[.95,-.08],h:[[.3,1.1,-.5],[.2,1.1,.5]],f:[[.42,.119,-.28],[-.34,.119,.28]]})]),glow:.5*k});shade(0);
+    // La vague monte dans son dos, dans l'axe de l'objectif.
+    if(k>.08)for(let i=0;i<11;i++){const s=(i-5)*1.7,h=(8.5-abs(i-5)*.7)*k;fx(M.BEAM,-6*cos(a)-s*sin(a),h/2-.3,-6*sin(a)+s*cos(a),4.4,h,1,.06+.05*k,{seed:i})}
+    say(10,88,'La mer est calme…');say(108,66,'Pas pour longtemps.')},[[8,'dit_aya',1],[112,'eau_appel',.7,.7],[134,'seisme',.5,.7]]],
+   [116,t=>{const u=out(t/60),q=out(span(t,2,28));mood(q);hit(2,.25,16);flash(2,5,.6);cam([0,2.1,6.4,4.6,0,2.2,0,74,.3],[30,1.05,4.7,.5,-.1,1.7,0,61,.04],[116,.82,4.1,.9,-.1,1.65,0,58,-.02]);me({glow:.3,play:act([0,seiza],[18,stand({s:[0,1,.14,1.15],look:[.95,-.04],h:[[.66,1.62,-.5],[.52,1.3,.5]],f:[[.46,.119,-.28],[-.42,.119,.28]]})])});shade(0,0,2);
     for(let i=0;i<8;i++){const s=i%2?1:-1,x=s*(1.7+floor(i/2)*1.1),h=(7.5-floor(i/2)*1.2)*sin(PI*min(.62,q*.62+.05));fx(M.BEAM,x,h/2-.2,-2-.3*i,3,h,1,.06+.1*u,{seed:i})}
     fx(M.RING,0,.05,0,15*q,-15*q,1,min(1,t/40));fx(M.SPIRAL,0,.04,0,5,-5,1,.2,{rot:-t*.04,alpha:.8});
-    for(let i=0;i<20;i++){const c=(rand(i)+t*.018)%1;fx(M.ORB,(rand(i+3)-.5)*7,4.5*(1-c*c),(rand(i+6)-.5)*3-.4,.13,.18,1,0,{alpha:.9})}}]]},
- {// Téo : quelques jongles, une reprise en plein objectif, et le pied sur le ballon.
-  alias:'LE CYCLONE',cues:[[0,'foule',.5],[2,'frappe_ballon',.5,1.3],[14,'frappe_ballon',.5,1.4],[26,'frappe_ballon',.6,1.5],[50,'volee',1],[58,'ko_choc',.6],[66,'vent_ultime',.8],[78,'voix_teo',1]],
-  shots:[
-   [38,t=>{const n=floor(t/12),v=t%12,z=n%2,b=v/12,h0=z?1.08:.62,h1=z?.62:1.08;mood(.7);view(mix3([2.1,.35,2.3],[1.8,.7,2.7],t/38),[.3,1.1,0],58,mix(.1,-.04,t/38));
-    me({key:'specialD',t:min(5,v*.8),act:{hit:true,recvT:0,recv:z},ball:{},glow:.15});shade(0);ball(2,z?.42:.68,mix(h0,h1,b)+1.7*sin(PI*b),.05,1.05,t*.35);
-    if(v<5)fx(M.RING,z?.42:.68,h0,.2,.5+v*.25,.5+v*.25,2,v/5)}],
-   [30,t=>{const f=span(t,12,21);mood(1);hit(12,.25,8);flash(20,7,.9);view([4.7,1.35,mix(1.5,1.2,t/30)],[-.6,1.75,0],62,mix(.06,-.1,t/30));
-    me({key:'airF',t:t<12?mix(1,contact(2,'airF'),into(t/12)):contact(2,'airF')+min(2,(t-12)*.4),y:.75+.35*sin(PI*t/30),ball:{},glow:.45});shade(0);
-    if(t<21)ball(2,t<12?.95:mix(1,4.3,into(f)),t<12?mix(3.6,1.75,t/12):mix(1.75,1.36,f),mix(.15,1.16,into(f)),1.15,t*.8);if(t>=12)burst(1,1.75,.2,3.4,(t-12)/14,2);
-    fx(M.TORNADO,-.5,1.8,-1.6,4,5.6,2,.15,{alpha:.6});word(12,16,'ズバッ!!',470,250,160,-.1)}],
-   [50,t=>{const u=out(t/50);mood(1);view(mix3([3,.4,3.5],[2.5,.8,3.4],u),[-.1,1.5,0],56,mix(-.1,.04,u));me({anim:'win',glow:.25});shade(0,0,1.8);fx(M.TORNADO,-.1,2.4,-2.2,5.6,7.5,2,.1,{alpha:.75});fx(M.SPIRAL,0,.04,0,5.4,-5.4,2,.15);
-    fx(M.RING,.6,.05,0,12,-12,2,min(1,t/22));for(let i=0;i<34;i++){const c=(rand(i)+t*.012)%1;fx(M.SHARD,(rand(i+3)-.5)*9,6*(1-c),(rand(i+5)-.5)*4-.6,.26,.11,[2,0,9][i%3],0,{rot:t*.15+i})}}]]},
- {// Malo : trois coups derrière la paroi, puis il la traverse.
-  alias:'LA MONTAGNE',cues:[[6,'roche_choc',.8,.7],[18,'roche_choc',.9,.65],[30,'mur_brise',1],[30,'ko_choc',.6,.8],[34,'seisme',.7],[68,'lourd',1,.6],[68,'roche_ultime',.8],[82,'voix_malo',1]],
-  shots:[
-   [30,t=>{const k=t>=18?2:t>=6?1:0;mood(.35);hit(6,.18,9);hit(18,.28,10);view(mix3([6.4,1.1,2.4],[5.4,1.2,1.7],t/30),[1.4,1.8,0],58,mix(.05,-.06,t/30));me({anim:'guard',x:-1.6});
-    paroi(1.4,-1,k*.07);if(k){fx(M.CRACK,1.78,1.8,0,3.2*k,3.2*k,3,.15,{near:.3,seed:3});for(let i=0;i<8;i++){const a=t-(k>1?18:6),q=a/14;if(q<1)stone(1.9+q*1.3*rand(i),1.8+(rand(i+4)-.4)*2-q*q*1.6,(rand(i+8)-.5)*2.6,.12+.1*rand(i),a*.2+i,i)}}
-    word(6,10,'ドン',420,250,170,-.1);word(18,11,'ドォン!',1180,240,200,.08)}],
-   [38,t=>{const u=t/38,x=mix(-.4,6.2,u*.7+u*u*.3);mood(.55);hit(0,.42,20);flash(0,5,.7);view([x+3.6,.5,mix(1.9,1.4,u)],[x,1.6,0],mix(62,72,u),-.08);
-    me({key:'ult',t:contact(3,'ult')+t%9,x,vx:.3,glow:.3});shade(x,0,2.4);paroi(1.4,t,0);burst(1.4,1.7,.3,6,t/14,3);for(let i=0;i<6;i++)fx(M.SMOKE,x-.8-i*.7,.5,(i%2?1:-1)*(.5+i*.25),2.2+i*.4,1.7+i*.3,3,.2+.1*i,{seed:i+floor(t/4)})}],
-   [54,t=>{const u=out(t/54);mood(.7);hit(0,.5,22);flash(0,4,.5);view(mix3([3.7,.35,4],[3.1,.7,3.9],u),[-.1,1.7,0],60,mix(-.12,.03,u));me({anim:t<9?'guard':'win',y:0,glow:.3});shade(0,0,2.8);
+    for(let i=0;i<20;i++){const c=(rand(i)+t*.018)%1;fx(M.ORB,(rand(i+3)-.5)*7,4.5*(1-c*c),(rand(i+6)-.5)*3-.4,.13,.18,1,0,{alpha:.9})}},[[0,'eau_ultime',.9],[4,'geyser',.7],[12,'voix_aya',1]]]]},
+ {// Téo : le gamin des rues devenu chouchou du stade. Il joue avec la foule, puis avec toi.
+  alias:'LE CYCLONE',shots:[
+   [88,t=>{const u=t/88,x=mix(-10,.2,u),w=.14*sin(t*.16);mood(.8);cam([0,.05,10,7.5,-9,1,0,66,.3],[44,.35,4.6,.8,-4.9,1.2,0,70,-.14],[88,1.25,3.5,.9,.2,1.5,0,60,.05]);
+    me({anim:'run',travelled:x+20,x,vx:.2,ball:{},play:act([0,stand({s:[0,1,.2,1.5],look:[1.4,.12],h:[[0,1.75+w,-.86],[0,1.75-w,.86]]})]),legs:0});ball(2,x+.75,.24+.1*abs(sin(t*.2)),.1,1,t*.3);shade(x);confetti(30,t,x)},[[0,'foule',.8],[8,'frappe_ballon',.4,1.3],[40,'frappe_ballon',.4,1.4],[72,'frappe_ballon',.4,1.3]]],
+   [96,t=>{const n=floor(t/12),v=t%12,z=n%2,b=v/12,last=n>6,h0=z?1.08:.62,h1=z?.62:1.08;mood(.7);cam([0,.35,3.2,.35,.3,1.2,0,58,.14],[60,1.75,2.8,.8,.3,1.2,0,56,-.06],[84,2.3,3.3,.5,.3,1.9,0,62,-.12],[96,2.5,3.6,.4,.3,2.6,0,64,-.16]);
+    me({key:'specialD',t:min(5,v*.8),act:{hit:true,recvT:0,recv:z},ball:{},glow:.15});shade(0);ball(2,z?.42:.68,last?1.08+out(b)*4:mix(h0,h1,b)+1.7*sin(PI*b),.05,1.05,t*.35);if(v<5)fx(M.RING,z?.42:.68,h0,.2,.5+v*.25,.5+v*.25,2,v/5)},
+    [0,12,24,36,48,60,72,84].map(k=>[k,'frappe_ballon',k===84?.8:.5,1.25+.05*(k%5)])],
+   [84,t=>{const e=(a,b)=>stand({s:[0,1.1,-.05,a],look:[a,.12],h:b?[[.02,2.03,-.38],[-.1,1.3,.72]]:[[-.1,1.3,-.72],[.02,2.03,.38]]});mood(1);hit(44,.08,14);cam([0,-.7,3.5,.45,0,1.65,0,64,.16],[40,.9,3,.6,0,1.75,0,62,-.06],[84,2.3,3.2,.7,0,1.75,0,62,-.14]);
+    me({play:act([0,stand({s:[0,1.1,0,1.2]})],[12,e(1.2,false)],[36,e(1,false)],[50,e(1.9,true)],[72,e(1.9,true)],[84,stand({s:[0,1.12,-.1,1.4],look:[1.4,.2],h:[[.2,2.2,-.6],[.2,2.2,.6]]})]),legs:0});shade(0);confetti(46,t);word(44,36,'ワァァァ!!',1190,220,140,.08)},[[0,'foule',.7],[42,'foule',1,1.1]]],
+   [196,t=>{const f=span(t,118,190),a=.4+out(f)*13,r=1.15*sin(PI*min(1,f+.12)),play=act([0,stand({s:[0,1.1,.05,1.1],look:[.95,0],h:[[.2,1.12,-.5],[-.1,1.14,.46]]})],[16,stand({s:[.02,1.05,.24,1.1],look:[1.05,-.24],h:[[.66,1.1,-.12],[-.1,1.14,.46]]})],[84,stand({s:[.02,1.05,.22,1.1],look:[.9,-.05],h:[[.66,1.16,-.12],[-.1,1.14,.46]]})],[116,stand({s:[0,1.1,.02,1.1],look:[.85,.05],h:[[.24,1.12,-.5],[-.1,1.14,.46]]})],[142,stand({s:[-.04,1.13,-.1,1.1],look:[.85,.18],h:[[.42,1.5,-.66],[.36,1.5,.6]]})],[196,stand({s:[-.04,1.13,-.12,1.1],look:[.9,.2],h:[[.4,1.46,-.64],[.34,1.46,.58]]})]);mood(.8);
+    cam([0,1,3.7,.8,.1,1.2,0,54,.08],[84,.62,2.5,1.4,.12,1.55,0,48,-.05],[118,.6,2.6,1.4,.05,1.55,0,48,-.04],[150,.3,3.7,.9,0,1.4,0,58,.1],[196,.75,3.4,1,0,1.45,0,56,.03]);me({play,legs:0,...(f?{ball:{}}:{})});shade(0);
+    // Le ballon lui tourne autour, trop vite pour l'œil.
+    if(f){const at=b=>[cos(b)*r+.3*(1-f),.35+1.3*sin(PI*f)+.25*sin(b*2),sin(b)*r];ball(2,...at(a),1,t*.7);for(let i=0;i<7;i++)line(M.SEG,at(a-i*.16-.16),at(a-i*.16),.13-.016*i,2,0,{extra:i<3?3:0})}
+    say(10,84,'Regarde bien le ballon…');say(130,62,'Enfin, essaie !')},[[8,'dit_teo',1],[118,'frappe_ballon',.7,1.4],[122,'vent_appel',.5,1.3]]],
+   [40,t=>{const f=span(t,18,27);mood(1);hit(18,.25,8);flash(27,9,1);view([4.7,1.35,mix(1.7,1.2,t/40)],[-.6,1.75,0],mix(66,58,t/40),mix(.12,-.12,t/40));
+    me({key:'airF',t:t<18?mix(1,contact(2,'airF'),into(t/18)):contact(2,'airF')+min(2,(t-18)*.4),y:.75+.35*sin(PI*t/40),ball:{},glow:.45});shade(0);
+    if(t<28)ball(2,t<18?.95:mix(1,4.3,into(f)),t<18?mix(4.4,1.75,t/18):mix(1.75,1.36,f),mix(.15,1.25,into(f)),1.15,t*.8);if(t>=18)burst(1,1.75,.2,3.4,(t-18)/14,2);
+    fx(M.TORNADO,-.5,1.8,-1.6,4,5.6,2,.15,{alpha:.6});word(18,20,'ズバッ!!',470,250,160,-.1)},[[0,'saut',.7],[18,'volee',1],[27,'ko_choc',.6]]],
+   [116,t=>{mood(1);cam([0,.1,6.6,3.4,0,1.2,0,70,.3],[28,1.05,4.6,.45,-.1,1.55,0,58,-.05],[116,.84,4.1,.85,-.1,1.55,0,55,.03]);me({anim:'win',glow:.25});shade(0,0,1.8);fx(M.TORNADO,-.1,2.4,-2.2,5.6,7.5,2,.1,{alpha:.75});fx(M.SPIRAL,0,.04,0,5.4,-5.4,2,.15);
+    fx(M.RING,.6,.05,0,12,-12,2,min(1,t/22));confetti(40,t)},[[0,'vent_ultime',.8],[12,'voix_teo',1],[20,'foule',.6]]]]},
+ {// Malo : le doux géant. Il frappe poliment avant d'entrer, et s'excuse après.
+  alias:'LA MONTAGNE',shots:[
+   [108,t=>{const u=t/108,x=mix(-6.6,-.35,min(1,u*1.12)),n=floor(t/24),v=t%24;mood(.3);if(t<96)hit(n*24,.07,8);cam([0,1.5,12,4,-3.4,2.2,0,52,.08],[60,1.75,7.4,1.3,-1.6,1.8,0,50,0],[108,2.35,4.4,.8,.1,2,0,56,-.08]);
+    if(t<96)me({anim:'run',travelled:x+20,x,vx:.08,play:act([0,stand({s:[0,1,.1,1.4],look:[1.5,0],h:[[.12,.95,-.6],[0,.95,.6]]})]),legs:0});else me({x,play:act([96,stand({s:[0,1.1,.05,1.4],h:[[.1,.95,-.58],[0,.95,.58]]})],[108,stand({s:[-.03,1.1,-.05,1.4],look:[1.4,.4],h:[[.1,.95,-.58],[0,.95,.58]]})])});
+    shade(x,0,2.4);paroi(1.4,-1,0);if(v<16&&t<96)for(let i=0;i<3;i++)fx(M.SMOKE,x+(i-1)*.5,.2,.3,.8+v*.05,.5+v*.03,3,.2+v/22,{seed:i+n})},[[0,'cine_entree',.4,.8],[0,'lourd',.5,.6],[24,'lourd',.5,.62],[48,'lourd',.55,.6],[72,'lourd',.6,.58]]],
+   [96,t=>{const k=h=>stand({s:[-.2,1.08,.3,.75],look:[.95,.1],h:[[h,1.74,-.2],[-.5,.92,.4]]}),ear=stand({s:[-.1,1.05,.42,.7],look:[.45,.12],h:[[.62,1.5,-.2],[-.5,.92,.4]]});mood(.3);hit(24,.03,5);hit(36,.03,5);
+    cam([0,2.1,4,2.6,.4,1.8,0,50,.12],[44,1.75,3.2,2,.35,1.8,0,48,0],[96,1.5,2.7,1.85,.15,1.85,0,45,-.07]);me({play:act([0,k(.3)],[16,k(.3)],[24,k(.62)],[30,k(.36)],[36,k(.62)],[46,k(.3)],[64,ear],[96,ear])});shade(0,0,2.4);paroi(1.4,-1,0);
+    word(24,14,'トン',1150,230,110,-.08);word(36,16,'トン',1310,330,110,.08);word(68,26,'……',1210,240,130)},[[24,'toc',1],[36,'toc',1,.95]]],
+   [52,t=>{const u=out(t/52);mood(.35+.3*u);cam([0,1.9,5,1.2,-.2,1.7,0,56,.02],[52,2.55,5.6,.45,-.7,1.6,0,64,.12]);me({x:-1.5*io(span(t,8,40)),play:act([0,stand({s:[0,1.1,.05,.6],look:[.5,0]})],[12,stand({s:[0,1.16,-.06,.4],look:[.3,.12],h:[[.72,1.3,-.1],[-.72,1.3,.3]]})],[24,stand({s:[0,1.1,.02,.9],look:[1.1,0]})],[52,stand({s:[.05,.86,.7,1.3],look:[1.45,.1],h:[[.5,.8,-.4],[.2,1.2,.55]],f:[[.5,.119,-.3],[-.6,.119,.3]]})]),glow:.3*u});shade(-1,0,2.4);paroi(1.4,-1,0);
+    if(t>36)for(let i=0;i<5;i++)fx(M.SMOKE,-2-i*.4,.3,.3-i*.1,1.2+i*.2,.8+i*.1,3,.2+(t-36)/40,{seed:i})},[[34,'roche_appel',.7,.8],[36,'souffle_lourd',.6,.6]]],
+   [46,t=>{const u=t/46,x=mix(-.4,7,u*.7+u*u*.3);mood(.55);hit(0,.42,20);flash(0,5,.7);cam([0,.35,3.5,.4,.4,1.7,0,60,-.16],[22,.55,4,.6,2.6,1.6,0,70,.06],[46,1.1,4.6,.9,7,1.6,0,74,.14]);
+    me({key:'ult',t:contact(3,'ult')+t%9,x,vx:.3,glow:.3});shade(x,0,2.4);paroi(1.4,t,0);burst(1.4,1.7,.3,6,t/14,3);for(let i=0;i<6;i++)fx(M.SMOKE,x-.8-i*.7,.5,(i%2?1:-1)*(.5+i*.25),2.2+i*.4,1.7+i*.3,3,.2+.1*i,{seed:i+floor(t/4)});word(2,28,'ドゴォン!!',480,240,170,-.1)},
+    [[0,'mur_brise',1],[0,'ko_choc',.6,.8],[4,'seisme',.7]]],
+   [186,t=>{const h1=[-.02,.95,.58],back=stand({s:[0,1.1,0,1.4],look:[1.4,0],h:[[.1,.95,-.58],h1]}),sorry=l=>stand({s:[0,1.05,.34,1.05],look:[.8,.12+l],h:[[.2,.95,-.56],[.02,2,.6]]});mood(.35);hit(166,.05,6);
+    cam([0,1.15,6.4,.9,-.6,1.6,0,50,.08],[74,.75,4.2,2.1,0,1.8,0,46,-.02],[186,.45,3.1,2.35,0,1.95,0,44,-.05]);me({turn:PI*.9*(1-io(span(t,30,68))),play:act([0,back],[30,stand({s:[0,1.1,.05,1.4],look:[1.4,.1],h:[[.1,.95,-.58],h1]})],[70,sorry(-.1)],[110,sorry(.08)],[150,sorry(-.14)],[166,sorry(-.14)],[170,sorry(-.42)],[186,sorry(-.05)])});shade(0,0,2.4);
+    for(let i=0;i<26;i++){const a=rand(i)*TAU,r=2.6+3*rand(i+4);stone(-3.4+cos(a)*r*.7,.15+.3*rand(i+8),sin(a)*r*.6-.6,.2+.4*rand(i+2),i,i)}for(let i=0;i<3;i++)fx(M.SMOKE,-3+i,.6,-1.2,2.6,1.6,3,.35+t/320,{seed:i});
+    // Un dernier caillou, pour la forme.
+    const q=(t-166)/20;if(t>140)stone(q<0?.35:.35-q*.5,q<0?2.5+(166-t)**2*.012:2.5+q*.9-q*q*3.2,q<0?0:q*1.4,.13,t*.2,4);say(12,40,'Oh…');say(70,92,'Désolé pour le mur.')},[[10,'dit_malo',1],[166,'toc',.9,.8],[182,'roche_choc',.25,1.4]]],
+   [116,t=>{mood(.7);hit(0,.5,22);flash(0,4,.5);cam([0,1.6,7.4,.3,0,1.4,0,72,-.24],[30,1.05,5.6,.5,-.1,1.75,0,61,.04],[116,.82,5,.85,-.1,1.75,0,58,0]);me({anim:t<9?'guard':'win',y:0,glow:.3});shade(0,0,2.8);
     fx(M.CRACK,0,.04,0,12,-5,3,min(.45,t/60));fx(M.RING,0,.05,0,16,-16,3,min(1,t/26));rubble(0,.1,16,t,7);for(let i=0;i<6;i++){const s=i%2?1:-1;stone(s*(2.4+.9*floor(i/2)),mix(-1.5,.6+.4*floor(i/2),out(span(t,2+i,12+i))),(s>0?-3:-1.5)-.5*i,.9+.25*rand(i),i,i)}
-    for(let i=0;i<4;i++)fx(M.SMOKE,(i-1.5)*1.7,.45,.6,2.4,1.5,3,.2+t/60,{seed:i})}]]},
- {// Yara : elle traverse la nuit en roue, le feu derrière elle, et la roda s'allume.
-  alias:'LA FLAMME',cues:[[0,'berimbau',.9],[4,'souffle',.7],[20,'souffle',.7,1.1],[34,'souffle',.8,1.2],[44,'feu_appel',.8],[72,'feu_ultime',.8],[80,'voix_yara',1]],
-  shots:[
-   [44,t=>{const u=t/44,x=mix(-8.4,.6,u);mood(.35+.5*u);view([mix(-1.6,1.4,u),mix(1.1,.7,u),5.4],[x*.75,1.25,0],62,mix(-.08,.08,u));me({key:'specialF',t:arrive(4,'specialF'),x,y:.12+.18*abs(sin(t*.15)),roll:-t*.29,glow:.35});shade(x);
-    for(let i=0;i<26;i++){const p=-8.8+i*.38,on=span(x-p,.2,1.6);if(on)fx(M.AURA,p,.75*on,-.1,.95*on,1.7*on*(1-.35*span(x-p,4,9)),i%4?4:9,0,{seed:i})}fx(M.SLASH,x,1.25,0,3.3,3.3,4,.2,{rot:-t*.29,near:-.4})}],
-   [28,t=>{const u=t/28;mood(1);view([sin(u*1.6)*1.8,mix(7.4,4.6,out(u)),mix(4.4,3.6,u)],[0,.7,0],58,mix(.3,-.05,u));me({key:'specialD',t:5+t*.35,turn:t*.5,glow:.5});shade(0);
-    for(let i=0;i<24;i++){const a=i*TAU/24,on=span(u*1.7-i/24,0,.3);if(on)fx(M.AURA,cos(a)*3,1*on,sin(a)*3,1.3*on,2.3*on,4,0,{seed:i})}fx(M.SPIRAL,0,.05,0,5.4,-5.4,4,.2,{rot:t*.1});word(4,22,'ボゥッ',360,250,150,-.12)}],
-   [50,t=>{const u=out(t/50);mood(1);hit(0,.18,12);view(mix3([3.1,.4,3.6],[2.6,.75,3.6],u),[-.1,1.5,0],58,mix(.12,-.02,u));me({anim:'win',glow:.35});shade(0,0,1.8);
+    for(let i=0;i<4;i++)fx(M.SMOKE,(i-1.5)*1.7,.45,-.6,2.4,1.5,3,.2+t/60,{seed:i})},[[0,'lourd',1,.6],[0,'roche_ultime',.8],[14,'voix_malo',1]]]]},
+ {// Yara : la fête. Elle ne tient pas en place, la musique passe avant le combat.
+  alias:'LA FLAMME',shots:[
+   [100,t=>{const n=floor(t/32),v=t%32;mood(.45);cam([0,.25,2.4,.22,0,.32,0,60,.14],[56,1.3,2.3,.4,0,.6,0,58,-.1],[100,1.75,4.2,1.1,0,1.4,0,56,.04]);me({glow:.2});shade(0);
+    fx(M.RING,n%2?-.4:.4,.05,0,.6+v*.12,-(.6+v*.12),4,v/32);for(let i=0;i<9;i++){const a=i*TAU/9+n*.35,k=sin(PI*v/32);fx(M.AURA,cos(a)*1.6,.45*k,sin(a)*1.6-.2,.5*k,.95*k,4,0,{seed:i,near:-.3})}},[[0,'berimbau',1],[32,'enchaine',.35],[64,'enchaine',.35,1.12]]],
+   [58,t=>{const u=t/58,x=mix(-9.4,1.4,u);mood(.35+.5*u);cam([0,1.45,5,.5,-8.4,1.3,0,66,.35],[28,1.75,4.2,1.6,-3.6,1.3,0,64,-.3],[58,1.2,5.4,.7,1.2,1.3,0,60,.12]);me({key:'specialF',t:arrive(4,'specialF'),x,y:.12+.18*abs(sin(t*.15)),roll:-t*.29,glow:.35});shade(x);
+    for(let i=0;i<30;i++){const p=-9.8+i*.38,on=span(x-p,.2,1.6);if(on)fx(M.AURA,p,.75*on,-.1,.95*on,1.7*on*(1-.35*span(x-p,4,9)),i%4?4:9,0,{seed:i})}fx(M.SLASH,x,1.25,0,3.3,3.3,4,.2,{rot:-t*.29,near:-.4})},[[0,'souffle',.7],[16,'souffle',.7,1.1],[34,'souffle',.8,1.2],[50,'feu_choc',.4]]],
+   [76,t=>{const u=t/76;mood(1);cam([0,.1,2.2,10,0,.4,0,58,.9],[40,1.8,4.6,5,0,.8,0,60,.2],[76,2.6,2.9,.9,0,1.3,0,66,-.08]);me({key:'specialD',t:5+t*.14,turn:t*.34,glow:.5});shade(0);
+    for(let i=0;i<28;i++){const a=i*TAU/28,on=span(u*1.8-i/28,0,.3);if(on)fx(M.AURA,cos(a)*3.3,1.05*on,sin(a)*3.3,1.3*on,2.4*on,4,0,{seed:i})}fx(M.SPIRAL,0,.05,0,5.8,-5.8,4,.2,{rot:t*.1});word(6,40,'ボゥッ',360,250,150,-.12)},[[2,'feu_appel',.8],[30,'souffle',.6,1.2],[50,'berimbau',.7,1.12]]],
+   [226,t=>{const clap=.06+.3*abs(sin(t*.098)),s=.13*sin(t*.098),k=[[.5,1.36,-clap],[.5,1.36,clap]],j=stand({s:[s,1.06-.05*abs(sin(t*.098)),.06+s*.5,1.15],look:[.95,s*.9],h:k}),inv=stand({s:[.06,1.04,.16,1.05],look:[.9,.05],h:[[.8,1.14+.05*sin(t*.2),-.34],[-.1,1.15,.52]]}),b=io(span(t,122,150));mood(.8);
+    cam([0,1.05,3.7,1.1,0,1.5,0,54,.09],[34,.55,3.3,1.3,0,1.55,0,52,-.08],[68,1,3.3,1.5,0,1.75,0,50,.08],[104,.55,3.1,1.6,0,1.8,0,50,-.07],[150,.32,2.9,1.6,.1,1.82,0,56,.03],[226,.18,2.3,1.65,.2,1.85,0,64,.09]);
+    me({play:{v:j.map((v,i)=>mix(v,inv[i],b))},legs:0,glow:.25});shade(0);for(let i=0;i<16;i++){const a=PI+(i-7.5)*.2,h=1.5+.8*abs(sin(t*.098+i*.5));fx(M.AURA,cos(a)*4,h*.42,sin(a)*4,1.3,h*1.3,i%4?4:9,0,{seed:i})}
+    say(12,86,'La musique a commencé !');say(130,88,'Alors, tu danses ?')},[[0,'berimbau',.35,1.12],[8,'dit_yara',1]]],
+   [116,t=>{const u=out(t/60);mood(1);hit(0,.18,12);cam([0,2.6,6,1.8,0,1.6,0,70,.3],[30,1.05,4.6,.5,-.1,1.55,0,60,-.05],[116,.84,4.2,.8,-.1,1.55,0,57,.02]);me({anim:'win',glow:.35});shade(0,0,1.8);
     for(let i=0;i<12;i++){const s=i%2?1:-1,k=floor(i/2),h=mix(5.2,3.2,k/6)*out(span(t,k*1.5,8+k*1.5));if(h>.1)fx(M.AURA,s*(1.6+k*.75),h*.45,-1.2-k*.25,1.6,h,i%3?4:9,0,{seed:i})}fx(M.RING,0,.05,0,12,-12,4,min(1,t/24));
-    for(let i=0;i<20;i++){const c=(rand(i)+t*.016)%1;fx(M.SHARD,(rand(i+3)-.5)*7,c*5,(rand(i+6)-.5)*3,.12*(1-c)+.03,.06,4,0,{rot:i+t*.1})}}]]},
- {// Lin : une silhouette sous la lune rouge. Un seul pas suffit à fendre le sol.
-  alias:'L’OMBRE',cues:[[0,'profondeurs',.4],[4,'pas',.5,.7],[22,'pas',.6,.7],[40,'souffle_lourd',.8,.5],[52,'seisme',.9],[52,'lourd',1,.6],[70,'sceau',.6,1.1],[74,'sceau',.65,1.05],[78,'sceau',.7,1],[82,'sceau',.75,.95],[86,'sceau',.8,.9],[92,'voix_lin',1]],
-  shots:[
-   [42,t=>{const u=t/42,x=mix(-1.3,.2,u);view(mix3([.4,.5,10.5],[.5,.55,8.2],u),[.6,2.3,0],48,0);me({anim:'run',travelled:u*1.9,x,vx:.03});shade(x,0,1.8);for(const k of [4,22]){const q=(t-k)/32;if(q>=0&&q<1)fx(M.RING,mix(-1.3,.2,k/42)+.3,.03,0,6*q+.4,-(3*q+.3),5,q,{alpha:.8})}word(10,30,'…来た',1240,250,110)}],
-   [26,t=>{const land=t>=10,q=(t-10)/16;mood(land?.6:0);hit(10,.5,16);flash(10,4,.6);view(mix3([2.5,.22,1.6],[2.9,.35,2],out(t/26)),[.35,.75,0],64,mix(.05,-.1,t/26));me({key:'heavyD',t:land?contact(5,'heavyD')+min(2,q*3):t*.8,glow:land?.4:.1});shade(0,0,1.8);
-    if(land){fx(M.CRACK,.5,.03,0,9*out(min(1,q*3)),-4.5*out(min(1,q*3)),5,.1+q*.2);fx(M.RING,.5,.04,0,12*q+1,-(12*q+1),5,q);rubble(.5,.05,14,t-10,5)}word(10,16,'ズンッ!!',1130,230,190,.06)}],
-   [54,t=>{const u=out(t/54);mood(.5);for(let i=0;i<5;i++)hit(2+i*4,.05,4);view(mix3([3,.7,3.4],[2.6,.95,3.4],u),[-.1,1.3,0],52,mix(-.08,.02,u));me({anim:'win',glow:.3});shade(0,0,2.2);
-    for(let i=0;i<5;i++){const a=PI/2+(i-2)*.72,k=out(span(t,2+i*4,10+i*4));if(k)fx(M.CIRCLE,cos(a)*2.15,1.15+sin(a)*1.55,-1.1,mix(3,1.15,k),mix(3,1.15,k),5,0,{rot:t*.03*(i%2?1:-1),extra:k})}fx(M.RING,0,.04,0,9,-4,5,.3+(t%30)/50,{alpha:.7});fx(M.GLOW,0,1.3,-1.4,5,5,5,0,{alpha:.45})}]]},
- {// Arun : le salut au temple, le souffle, puis le tigre.
-  alias:'LE TIGRE',cues:[[0,'esprit_appel',.7,.8],[40,'esprit_choc',.7,1.1],[50,'esprit_choc',.8,1],[60,'esprit_choc',.9,.9],[70,'tigre',1],[72,'esprit_ultime',.6],[84,'voix_arun',1]],
-  shots:[
-   [40,t=>{const u=t/40,a=mix(-.7,.35,u);mood(.25+.3*u);view([sin(a)*3.9,mix(2.3,1.1,out(u)),cos(a)*3.9],[0,.95,0],54,mix(.08,0,u));me({anim:'crouch',arms:0});shade(0,0,1.8);fx(M.CIRCLE,0,.04,0,5.4,-5.4,6,0,{rot:t*.015,extra:min(1,u*1.6)});
-    for(let i=0;i<14;i++){const b=i*TAU/14,on=span(u*1.5-i/14,0,.25);if(on)fx(M.AURA,cos(b)*2.5,.45*on,sin(b)*2.5,.45*on,.95*on,6,0,{seed:i})}word(10,26,'礼',1250,290,210)}],
-   [30,t=>{const n=1+min(2,floor(t/10)),v=t%10;mood(.6+.13*n);hit((n-1)*10,.1+.04*n,8);view(mix3([1.1,.7,2.9],[.6,.9,3.7],out(t/30)),[0,1.75,0],62,mix(-.1,.05,t/30));me({anim:'poster',arms:n,turn:-.7,glow:.25+.1*n});shade(0,0,2);fx(M.RING,0,1.7,0,1.5+v*.7,1.5+v*.7,6,v/10,{near:-.8});
-    for(let i=0;i<12;i++){const b=i*TAU/12+t*.03;fx(M.AURA,cos(b)*2.6,1.6+sin(b)*2,-.9,.7,1.5*(n/3),6,0,{seed:i,alpha:.9})}}],
-   [54,t=>{const u=out(t/54),k=out(span(t,0,14));mood(.3);hit(0,.3,22);view(mix3([3.1,.45,4.2],[2.6,.75,4.1],u),[-.15,1.85,0],62,mix(.1,-.02,u));me({anim:'win',arms:3,glow:.35});shade(0,0,2);fx(M.TIGER,F.by?-2.9:1.5,3.3,-1.6,mix(3.5,6.4,k),mix(3.5,6.4,k),6,0,{alpha:.95});
-    fx(M.RING,0,.05,0,14,-14,6,min(1,t/26));for(let i=0;i<16;i++){const c=(rand(i)+t*.016)%1;fx(M.SHARD,(rand(i+3)-.5)*6,c*5,(rand(i+6)-.5)*3,.14*(1-c)+.03,.07,6,0,{rot:i+t*.1})}word(2,24,'ガオォォ!!',F.by?1180:420,220,150,-.08)}]]},
- {// Mako : elle nage avec le mégalodon, perce la surface, et il surgit derrière elle.
-  alias:'LA PRÉDATRICE',cues:[[0,'profondeurs',.8],[2,'abysse_appel',.6,.8],[40,'plongee',.9,1.2],[42,'geyser',.8],[72,'abysse_ultime',.7],[80,'morsure',.8],[88,'voix_mako',1]],
-  shots:[
-   [40,t=>{const u=t/40,x=mix(-9,4.4,u*.6+u*u*.4);view([mix(1,3,u),4.1,mix(6.2,5,u)],[mix(-2.6,1.6,u),5.2,0],56,mix(-.08,.08,u));shark(x-1.2,3.7,-1.5,-PI/2+.05*sin(t*.2),.12,1.5);me({key:'specialF',t:arrive(7,'specialF'),x:x+.2,y:5+.1*sin(t*.2),roll:.1*sin(t*.35),vx:.3,glow:.3});
-    for(let i=0;i<24;i++){const c=(rand(i)+t*.03)%1;fx(M.BUBBLE,x+.5-c*7,4.7+(rand(i+3)-.4)*2.6+c,(rand(i+5)-.5)*2.4,.14+.2*rand(i),.14+.2*rand(i),7,0,{seed:i})}word(8,28,'ズズズ…',420,230,120,-.06)}],
-   [32,t=>{const u=t/32,y=mix(-2.4,3.1,out(min(1,u*1.35)))-1.6*into(span(t,20,32)),q=span(t,2,30);mood(1);hit(2,.3,16);flash(2,5,.6);view(mix3([3.2,.4,4.6],[3.6,.8,5.2],out(u)),[0,mix(1.2,2.9,out(u)),0],64,mix(-.14,.08,u));me({key:'specialU',t:arrive(7,'specialU'),y,turn:t*.2,glow:.4});
+    for(let i=0;i<20;i++){const c=(rand(i)+t*.016)%1;fx(M.SHARD,(rand(i+3)-.5)*7,c*5,(rand(i+6)-.5)*3,.12*(1-c)+.03,.06,4,0,{rot:i+t*.1})}},[[0,'feu_ultime',.8],[12,'voix_yara',1]]]]},
+ {// Lin : l'économie. Presque rien ne bouge, et le seul geste qu'il fait fend le sol.
+  alias:'L’OMBRE',shots:[
+   [132,t=>{cam([0,1.6,10,.7,0,1.9,0,40,.05],[132,1.45,3.8,1.1,0,1.35,0,38,0]);me({turn:PI/2,play:act([0,wait])});shade(0,0,1.8);for(let i=0;i<14;i++){const c=(rand(i)+t*.0035)%1;fx(M.SHARD,(rand(i+3)-.5)*10+sin(t*.03+i)*.4,6*(1-c),(rand(i+5)-.5)*5+1,.14,.08,5,0,{rot:t*.03+i,extra:0})}word(28,80,'静',1260,280,190)},[[0,'profondeurs',.4],[40,'souffle_lourd',.3,.5]]],
+   [154,t=>{const l=x=>[...wait.slice(0,4),x,...wait.slice(5)];mood(.12);cam([0,1.95,2.4,1.4,0,1.3,0,40,0],[64,1.45,2,1.45,0,1.35,0,38,-.04],[154,.95,2.1,1.2,0,1.28,0,40,.03]);
+    me({turn:mix(PI/2,.1,io(span(t,58,92))),play:act([0,l(1.57)],[22,l(1.57)],[54,l(2.7)],[90,l(1.15)],[154,l(1.05)])});shade(0,0,1.8);fx(M.GLOW,0,1.3,-1.4,4,4,5,0,{alpha:.25*span(t,60,120)});say(14,60,'Un seul pas…');say(104,44,'suffit.')},[[8,'dit_lin',1]]],
+   [116,t=>{const up=stand({s:[-.06,1.13,-.02,1.1],look:[1.2,-.1],h:[[.3,1.25,-.4],[.1,1.2,.42]],f:[[.42,.8,-.2],[-.1,.119,.12]],toe:[.35,0]}),land=t>=70,q=(t-70)/46;mood(land?.7:0);hit(70,.55,22);flash(70,5,.6);
+    cam([0,.55,2.4,.25,.2,.75,0,56,.1],[68,.3,2.1,.3,.25,.8,0,50,-.05],[78,.8,4.6,.9,.2,.9,0,78,.12],[116,1.15,6.2,2.6,.2,.8,0,66,0]);me(land?{key:'heavyD',t:contact(5,'heavyD')+min(2,q*6),glow:.4}:{play:act([0,stand({s:[0,1.12,0,1.1],look:[1.2,0]})],[44,up],[66,up])});shade(0,0,1.8);
+    if(land){const k=out(min(1,q*2.4));fx(M.CRACK,.5,.03,0,15*k,-8*k,5,.1+q*.2);fx(M.RING,.5,.04,0,20*q+1,-(20*q+1),5,q);rubble(.5,.05,26,t-70,7)}word(70,34,'ズンッ!!',1130,230,210,.06)},[[8,'souffle',.25,.5],[70,'seisme',1],[70,'lourd',1,.6],[71,'fissure',.8,.8]]],
+   [86,t=>{const fall=span(t,56,68),drop=t>=68,dust=stand({s:[0,1.12,.02,1.1],look:[.95,-.3],h:[[.46,1.3,-.02],[.42,1.42+.05*sin(t*.35),.16]]}),end=stand({s:[0,1.12,0,1.1],look:[.9,0],h:[[-.2,1.05,-.24],[-.2,1.05,.24]]});mood(.5);hit(67,.25,12);cam([0,.25,4.2,.5,0,1.35,0,58,.1],[86,1.4,3,.9,0,1.25,0,52,-.06]);me({play:act([0,dust],[44,dust],[58,end]),glow:.2});shade(0,0,1.8);fx(M.CRACK,0,.03,0,12,-7,5,.3);
+    for(let i=0;i<24;i++){const a=TAU*rand(i),r=1.6+2.8*rand(i+4),h=(.8+2.8*rand(i+7))*out(min(1,(t+14)/40));stone(cos(a)*r,max(.12,h*(1-into(fall))+.05*sin(t*.08+i)),-abs(sin(a)*r)+.3,.12+.26*rand(i+2),i+(drop?0:t*.02),i)}},[[0,'ombre_appel',.6],[67,'roche_choc',.7,.8]]],
+   [116,t=>{mood(.5);for(let i=0;i<5;i++)hit(4+i*5,.05,4);cam([0,-.2,6.4,2.8,0,1.4,0,66,-.22],[34,.72,4.2,1.1,-.1,1.3,0,54,.02],[116,.86,3.8,1.1,-.1,1.3,0,51,0]);
+    const fist=y=>stand({s:[0,1.06,.04,1.1],look:[.95,-.05],h:[[.46,y,-.07],[.46,y,.07]],f:[[.3,.119,-.22],[-.26,.119,.22]]});me({glow:.3,play:act([0,wait],[16,fist(1.36)],[116,fist(1.32)])});shade(0,0,2.2);
+    for(let i=0;i<5;i++){const a=PI/2+(i-2)*.72,k=out(span(t,4+i*5,13+i*5));if(k)fx(M.CIRCLE,cos(a)*2.15,1.15+sin(a)*1.55,-1.1,mix(3,1.15,k),mix(3,1.15,k),5,0,{rot:t*.03*(i%2?1:-1),extra:k})}fx(M.RING,0,.04,0,9,-4,5,.3+(t%30)/50,{alpha:.7});fx(M.GLOW,0,1.3,-1.4,5,5,5,0,{alpha:.45})},[...[0,1,2,3,4].map(i=>[4+i*5,'sceau',.6+.05*i,1.1-.05*i]),[34,'voix_lin',1]]]]},
+ {// Arun : la gratitude d'abord, la bête ensuite.
+  alias:'LE TIGRE',shots:[
+   [116,t=>{const u=t/116;mood(.2+.2*u);cam([0,-1,7,5.6,0,1,0,52,.2],[116,.95,3.1,1,0,1.1,0,47,0]);me({anim:'crouch',arms:0,legs:0,play:act([0,stand({s:[0,0,.3,1.2],look:[1.05,-.35],h:[[.5,1.26,-.05],[.5,1.26,.05]]})],[80,stand({s:[0,0,.3,1.2],look:[1.05,-.35],h:[[.5,1.26,-.05],[.5,1.26,.05]]})],[108,stand({s:[0,0,.2,1.2],look:[1.05,0],h:[[.5,1.3,-.05],[.5,1.3,.05]]})])});shade(0,0,1.8);fx(M.CIRCLE,0,.04,0,5.4,-5.4,6,0,{rot:t*.008,extra:min(1,u*1.6)});
+    for(let i=0;i<14;i++){const b=i*TAU/14,on=span(u*1.5-i/14,0,.25);if(on)fx(M.AURA,cos(b)*2.5,.45*on,sin(b)*2.5,.45*on,.95*on,6,0,{seed:i})}word(26,76,'祈',1250,290,210)},[[4,'gong',1],[40,'esprit_appel',.4,.8]]],
+   [104,t=>{const w=sin(t*.09),g=k=>stand({s:[-.04,1.1,-.02,1.35],look:[1.35,.06],h:[[.12,1.6+.22*w,-1],[.12,1.6-.22*w,1]],f:[[.36,.62+.1*k,-.2],[-.06,.119,.06]],toe:[-.3,0]});mood(.35);cam([0,2,5.2,.45,0,1.5,0,54,-.1],[104,-.1,3.9,1.2,0,1.6,0,54,.08]);
+    me({turn:-.5+t*.012,arms:0,play:act([0,g(0)],[26,g(1)],[52,g(0)],[78,g(1)],[104,g(0)])});shade(0,0,1.6);fx(M.CIRCLE,0,.04,0,5.4,-5.4,6,0,{rot:t*.02,extra:1});for(let i=0;i<14;i++){const b=i*TAU/14+t*.004;fx(M.AURA,cos(b)*2.7,.5,sin(b)*2.7,.45,1,6,0,{seed:i})}},[[0,'souffle',.35,.7],[52,'souffle',.35,.75],[78,'gong',.5,1.15]]],
+   [236,t=>{const wai=(y,l,d)=>stand({s:[0,y,l,1.2],look:[1,d],h:[[.46,1.55-l*.3,-.05],[.46,1.55-l*.3,.05]]}),n=t<128?0:min(3,1+floor((t-128)/18)),k=span(t,122,190),v=(t-128)%18;mood(.2+.8*k);for(let i=0;i<3;i++)hit(128+i*18,.12+.04*i,8);hit(186,.22,20);
+    cam([0,.85,3.4,1.35,0,1.62,0,44,.03],[96,.6,2.5,1.55,0,1.7,0,42,0],[122,.6,2.6,1.4,0,1.65,0,44,0],[184,.32,4,.6,0,1.75,0,62,.12],[204,.22,2.3,1.2,.1,1.8,0,68,.02],[236,.14,1.8,1.45,.2,1.85,0,70,-.06]);
+    me({arms:n,glow:.4*k,play:act([0,wai(1.12,.02,0)],[24,wai(1.12,.02,0)],[52,wai(1.06,.42,-.35)],[80,wai(1.06,.42,-.35)],[112,wai(1.1,.12,-.3)],[136,stand({s:[0,1.02,.14,1.15],look:[1,-.12],h:[[.5,1.3,-.5],[.42,1.3,.5]],f:[[.36,.119,-.26],[-.36,.119,.26]]})],[182,stand({s:[0,.98,.2,1.15],look:[1,-.04],h:[[.56,1.5,-.46],[.5,1.5,.46]],f:[[.42,.119,-.28],[-.42,.119,.28]]})],[200,stand({s:[.1,.92,.42,1.15],look:[1.05,.02],h:[[.74,1.66,-.4],[.7,1.5,.42]],f:[[.46,.119,-.3],[-.46,.119,.3]]})])});shade(0,0,2);
+    if(n&&t<182)fx(M.RING,0,1.6,0,1.5+v*.35,1.5+v*.35,6,v/18,{near:-.8});for(let i=0;i<14;i++){const b=i*TAU/14+t*.004,h=1+1.6*k;if(cos(b-.4)<.6)fx(M.AURA,cos(b)*2.9,h*.5,sin(b)*2.9,.45+.4*k,h,6,0,{seed:i})}
+    const r=out(span(t,180,196));if(r)fx(M.TIGER,-2.6,2.5,-.9,7*r,7*r,6,0,{alpha:.95});say(10,82,'D’abord, je salue.');say(110,60,'Ensuite…');say(182,50,'je mords.')},
+    [[8,'dit_arun',1],[128,'esprit_choc',.5,1.1],[146,'esprit_choc',.6,1],[164,'esprit_choc',.7,.9],[196,'tigre',.55]]],
+   [116,t=>{const k=out(span(t,0,14));mood(.3);hit(0,.3,22);flash(0,4,.5);cam([0,1.9,7.4,3.6,0,2.2,0,72,.26],[30,1.08,4.9,.5,-.1,1.9,0,60,-.04],[116,.88,4.3,.85,-.1,1.85,0,59,0]);me({anim:'win',arms:3,glow:.35});shade(0,0,2);fx(M.TIGER,F.by?-2.9:1.5,3.3,-1.6,mix(3.5,6.4,k),mix(3.5,6.4,k),6,0,{alpha:.95});
+    fx(M.RING,0,.05,0,14,-14,6,min(1,t/26));for(let i=0;i<16;i++){const c=(rand(i)+t*.016)%1;fx(M.SHARD,(rand(i+3)-.5)*6,c*5,(rand(i+6)-.5)*3,.14*(1-c)+.03,.07,6,0,{rot:i+t*.1})}word(2,26,'ガオォォ!!',F.by?1180:420,220,150,-.08)},[[0,'tigre',1],[2,'esprit_ultime',.6],[24,'voix_arun',1]]]]},
+ {// Mako : la chasse. Elle tourne, elle écoute, elle prend son temps.
+  alias:'LA PRÉDATRICE',shots:[
+   [124,t=>{const u=t/124,b=1.4-(u*.55+u*u*.45)*7.2,r=mix(8,2.3,u),x=cos(b)*r,z=sin(b)*r;mood(1);view([0,.5+.06*sin(t*.09),0],[cos(b+.12)*r,.45,sin(b+.12)*r],mix(46,62,u),.1*sin(t*.05));me({anim:'deep',x,z,turn:PI/2-b,s:1.5});
+    for(let i=0;i<7;i++){const a=b+.1+i*.09;fx(M.RING,cos(a)*r,.03,sin(a)*r,.7+i*.3,-(.35+i*.14),7,.2+i*.1)}black(into(span(t,114,124)))},[[0,'profondeurs',.8],[24,'coeur',.8],[62,'coeur',.8],[94,'coeur',.9,1.1]]],
+   [88,t=>{const u=t/88,x=mix(-9,6,u);mood(0);cam([0,2.7,7.5,3.3,-8.6,4.5,-.4,58,.2],[44,1.5,5.8,4.3,-1.5,4.6,-.4,58,-.03],[88,.4,5.6,5.6,6,4.6,-.4,64,-.16]);shark(x-1.2,3.7,-1.5,-PI/2+.05*sin(t*.2),.12+.2*span(t,50,80),1.5);me({key:'specialF',t:arrive(7,'specialF'),x:x+.2,y:5+.1*sin(t*.2),roll:.1*sin(t*.35),vx:.3,glow:.3});
+    for(let i=0;i<24;i++){const c=(rand(i)+t*.03)%1;fx(M.BUBBLE,x+.5-c*7,4.7+(rand(i+3)-.4)*2.6+c,(rand(i+5)-.5)*2.4,.14+.2*rand(i),.14+.2*rand(i),7,0,{seed:i})}word(12,50,'ズズズ…',420,230,120,-.06)},[[0,'plongee',.5,.8],[2,'abysse_appel',.6,.8]]],
+   [54,t=>{const u=t/54,y=mix(-2.4,3.4,out(min(1,u*1.7)))-3.4*into(span(t,30,54)),q=span(t,2,40);mood(1);hit(2,.3,16);flash(2,5,.6);cam([0,1.4,5.4,.25,0,.8,0,68,-.26],[28,.85,5.8,1.6,0,3.1,0,66,.04],[54,.4,6,3.2,0,1.8,0,62,.14]);me({key:'specialU',t:arrive(7,'specialU'),y:max(0,y),turn:t*.17,glow:.4});
     for(let i=0;i<7;i++){const h=(7-abs(i-3)*1.3)*sin(PI*min(1,q*.85+.1));if(h>0)fx(M.BEAM,(i-3)*.75,h/2-.3,-1.3,2.4,h,7,.05+q*.6,{seed:i})}fx(M.RING,0,.05,0,15*q+1,-(15*q+1),7,q);
-    for(let i=0;i<26;i++){const a=PI*(.15+.7*rand(i)),v=9*(.5+rand(i+7)),h=v*sin(a)*q-9*q*q;if(h>-.2)fx(M.ORB,cos(a)*v*q,h,rand(i+4)*3-1.4,.3*(1-q*.4),.36*(1-q*.4),7)}word(3,24,'ザバァン!!',1130,250,160,-.06)}],
-   [54,t=>{const u=out(t/54),r=out(span(t,0,20));mood(1);hit(0,.2,18);view(mix3([3.1,.4,4.1],[2.7,.7,4.1],u),[-.15,1.7,0],62,mix(.1,-.02,u));me({anim:'win',glow:.3});shade(0,0,2);shark(F.by?-3.6:2.3,mix(-7,1.5,r),-3.4,(F.by?-.12:.12)+.04*sin(t*.15),.25+.65*abs(sin(t*.11)),1.5,.7);
+    for(let i=0;i<26;i++){const a=PI*(.15+.7*rand(i)),v=9*(.5+rand(i+7)),h=v*sin(a)*q-9*q*q;if(h>-.2)fx(M.ORB,cos(a)*v*q,h,rand(i+4)*3-1.4,.3*(1-q*.4),.36*(1-q*.4),7)}word(3,34,'ザバァン!!',1130,250,160,-.06)},[[0,'geyser',.9],[2,'plongee',.8,1.2]]],
+   [204,t=>{const beats=[6,46,82,110,132,150,164,176],pulse=beats.reduce((m,k)=>max(m,t>=k?1-(t-k)/9:0),0),f=[[.46,.119,-.34],[-.5,.119,.34]],low=(n,l,x=0)=>stand({s:[.04+x,.84,.62,1.15],look:[l,n],h:[[.62+x,.62,-.42],[.42+x,.66,.5]],f});mood(.55-.4*span(t,60,190));
+    const w=curve(t,[[0,1.6,4.2,.5,0,1.05,0,52,-.12],[100,.5,3,.75,.1,1.2,0,50,.08],[204,.12,1.6,1.1,.35,1.35,0,58,-.05]],true);cam([t,...w.slice(0,6),w[6]-3.5*pulse,w[7]],[t+1,...w.slice(0,6),w[6]-3.5*pulse,w[7]]);
+    me({play:act([0,low(0,1.4)],[36,low(.26,1.1)],[70,low(-.2,1)],[106,low(.2,1.15,.04)],[150,low(-.05,1.1,.1)],[188,low(.08,1.15,.16)],[196,stand({s:[.3,.9,.6,1.15],look:[1.15,.1],h:[[1,1.7,-.16],[1,1.1,.16]],f})]),glow:.15+.35*pulse});shade(0,0,2);
+    fx(M.RING,.2,.04,0,1+9*(1-pulse),-(1+9*(1-pulse)),7,pulse?1-pulse:1);say(10,92,'J’entends ton cœur…');say(128,52,'Il accélère.');F.jaws=out(span(t,190,202))},
+    [[6,'coeur',.8],[8,'dit_mako',1],[46,'coeur',.6],[82,'coeur',.7,1.05],[110,'coeur',.8,1.1],[132,'coeur',.6,1.15],[150,'coeur',.7,1.2],[164,'coeur',.8,1.3],[176,'coeur',.9,1.4],[196,'morsure',1]]],
+   [116,t=>{const r=out(span(t,2,26));F.jaws=1-out(span(t,0,9));mood(1);hit(0,.2,18);cam([0,1.8,7.4,.4,0,1.3,0,72,-.24],[32,1.1,5.2,.5,-.1,1.75,0,62,.04],[116,.9,4.7,.8,-.1,1.7,0,60,0]);me({anim:'win',glow:.3});shade(0,0,2);shark(F.by?-3.6:2.3,mix(-7,1.5,r),-3.4,(F.by?-.12:.12)+.04*sin(t*.15),.25+.65*abs(sin(t*.11)),1.5,.7);
     for(const s of [-1,1])for(let i=0;i<3;i++)fx(M.BEAM,s*(2+i*.9),1.6-i*.3,-2.6,2.2,(4.6-i)*sin(PI*min(.8,.2+t/60)),7,.1+t/90,{seed:i+s});fx(M.RING,0,.05,0,13,-13,7,min(1,t/28));
-    for(let i=0;i<16;i++){const c=(rand(i)+t*.014)%1;fx(M.BUBBLE,(rand(i+3)-.5)*6,c*4.6,(rand(i+6)-.5)*2.4+.4,.16+.16*rand(i),.16+.16*rand(i),7,0,{seed:i})}}]]},
- {// Ewan : le tee, le swing, et la balle finit dans son trou noir.
-  alias:'LE TROU NOIR',cues:[[0,'cosmos',.7],[6,'gravite_appel',.5,.8],[32,'souffle',.7,.6],[52,'swing',1],[52,'ko_depart',.6,1.1],[86,'voix_ewan',1],[96,'implosion',.8]],
-  shots:[
-   [36,t=>{const u=t/36;view(mix3([1.9,.3,1.1],[1.75,.42,1.9],io(u)),[mix(1.05,.5,u),mix(.24,1,io(u)),0],mix(44,60,u),mix(.1,0,u));me({hold:8+u*5,x:-.55,glow:.2});shade(-.55);tee(1.1,.27,0,t*.02);
-    fx(M.CIRCLE,1.1,.04,0,1.7,-1.7,8,0,{rot:t*.03,extra:min(1,u*2)});for(let i=0;i<12;i++){const c=(rand(i)+t*.012)%1;stone((rand(i+3)-.3)*5,c*3,-1-rand(i+5)*3,.05+.1*rand(i+8),t*.03+i,i)}}],
-   [34,t=>{const at=16,on=t>=at,f=t-at;hit(at,.35,10);flash(at,5,.7);view(mix3([3.6,.7,2.7],[4,1.1,2.4],t/34),[mix(.4,.9,span(t,12,24)),mix(1.3,1.7,span(t,14,30)),0],64,mix(-.06,.12,span(t,10,22)));
-    me(on?{key:'throw',t:min(12,f*.9),x:-.55,act:{releaseKey:'ult',releaseDirection:1},glow:.45}:{hold:t<7?mix(13,23,out(t/7)):mix(23,36,into(span(t,7,at))),x:-.55,glow:.3});shade(-.55);
-    tee(1.1+(on?f*.21:0),.27+(on?f*.1:0),on?f*.14:0,-f*.8);if(on){burst(1.1,.4,.2,3.6,f/12,8);line(M.STREAK,[1.1,.3,0],[1.1+f*.21,.27+f*.1,f*.14],.3,8,.1)}word(at,16,'カキィン!!',440,240,150,-.12)}],
-   [58,t=>{const u=out(t/58),k=out(span(t,0,18)),hx=F.by?-2.4:2.4,a=t*.17,f=into(span(t,6,27)),r=mix(5,.1,f),s=mix(1,4.6,k)*(1+.25*sin(PI*span(t,26,34)));hit(26,.18,12);view(mix3([3,.55,3.8],[2.5,.85,3.7],u),[-.2,1.75,0],60,mix(.1,-.02,u));me({anim:'win',glow:.25});shade(0,0,1.8);
-    fx(M.HOLE,hx,3.9,-3,s,s,8,0,{extra:2.2,rot:-.3});if(f<1)tee(hx+cos(a)*r,3.9+sin(a)*r*.5,-2.6,a,mix(3,.8,f));else fx(M.RING,hx,3.9,-2.8,3+(t-27)*.3,3+(t-27)*.3,8,min(1,(t-27)/24));
-    fx(M.CIRCLE,0,.04,0,5,-5,8,0,{rot:t*.02,extra:1});for(let i=0;i<14;i++){const b=t*.02+i*TAU/14;stone(cos(b)*2.9,1.4+.7*sin(i*2.3)+.1*sin(t*.08+i),sin(b)*1.6-1.2,.08+.12*rand(i),t*.03+i,i)}}]]}
+    for(let i=0;i<16;i++){const c=(rand(i)+t*.014)%1;fx(M.BUBBLE,(rand(i+3)-.5)*6,c*4.6,(rand(i+6)-.5)*2.4+.4,.16+.16*rand(i),.16+.16*rand(i),7,0,{seed:i})}},[[0,'abysse_ultime',.7],[14,'voix_mako',1]]]]},
+ {// Ewan : le gentleman. L'univers entier peut bien attendre qu'il ait fini son coup.
+  alias:'LE TROU NOIR',shots:[
+   [108,t=>{const x=mix(-3.6,0,min(1,t/104));cam([0,1,24,13,0,6,0,72,.55],[58,.85,8,3,-1.5,1.7,0,58,-.12],[108,1.05,4.4,1.1,0,1.5,0,50,0]);const p=[.12+.1*sin(x*3.8),1.02,-.42];
+    me({anim:'run',travelled:x+20,x,vx:.06,legs:0,play:act([0,stand({s:[0,1.12,.02,1.4],look:[1.35,.04],h:[p,[-.3,1.1,.16]],club:[.25*sin(x*3.8),-1,0]})])});shade(x);
+    for(let i=0;i<30;i++){const a=.95+(rand(i)-.5)*1.1,r=5+20*rand(i+4);stone(cos(a)*r,2+9*rand(i+7),sin(a)*r,.2+.7*rand(i+2),t*.02+i,i)}},[[0,'cosmos',.7],[30,'pas',.4,.8],[62,'pas',.4,.8],[92,'pas',.4,.8]]],
+   [92,t=>{const f=[[.2,.119,-.18],[-.16,.119,.18]],c=[.15,-1,.02],h0=[.42,1.02,-.3],p=me({play:act([0,stand({s:[0,1.13,.02,1.15],look:[1.1,0],h:[h0,[.1,1,.44]],f,club:c})],[26,stand({s:[0,1.13,-.02,1.1],look:[.9,.12],h:[h0,[.42,1.45,.78]],f,club:c})],[60,stand({s:[0,1.13,-.04,1.1],look:[.95,.34],h:[h0,[.42,1.5,.8]],f,club:c})],[92,stand({s:[0,1.13,0,1.1],look:[1,.1],h:[h0,[.4,1.4,.74]],f,club:c})])}),[x,y,z]=hand(p,1);
+    cam([0,1.25,1.9,1.75,.4,1.8,.3,46,.08],[50,.75,1.9,1.9,.35,2,.25,46,-.04],[92,.45,2.7,1.5,.05,1.8,0,46,.02]);shade(0);
+    // Il lâche une pincée d'herbe : elle monte.
+    if(t>28)for(let i=0;i<20;i++){const q=(t-28-i*1.6)/40;if(q>0&&q<1.3)fx(M.SHARD,x+q*q*(1.2+rand(i))*.9+.1*sin(q*9+i),y+.1+q*1.1+.25*rand(i)*q,z+(rand(i+3)-.5)*q,.09,.035,i%3?2:8,0,{rot:i+t*.1})}word(44,40,'…風',1260,260,140)},[[28,'souffle',.3,.8],[32,'gravite_appel',.35,.9]]],
+   [118,t=>{const s=min(t,58)*.06-(t<40?0:.03*(min(t,58)-40)**2/18),f=[[.2,.119,-.18],[-.16,.119,.18]],c=[.15,-1,.02],h0=[.42,1.02,-.3],q=y=>stand({s:[0,1.13,.04,1.1],look:[.95,y],h:[h0,[.2,2.1,.66]],f,club:c});
+    cam([0,1,5.4,1.1,0,1.7,0,56,.12],[56,.6,2.9,1.7,.05,1.95,0,42,0],[118,.5,2.5,1.75,.05,1.98,0,40,0]);me({play:act([0,stand({s:[0,1.13,0,1.1],look:[1.2,.1],h:[h0,[.1,1,.44]],f,club:c})],[24,stand({s:[0,1.13,0,1.1],look:[1.3,.12],h:[h0,[.1,1,.44]],f,club:c})],[40,q(-.04)],[84,q(-.04)],[96,q(-.24)],[110,q(0)])});shade(0);
+    // Le vacarme des astres s'arrête net quand il le demande.
+    for(let i=0;i<34;i++){const a=i*TAU/34+s*(1+.6*rand(i)),r=2.4+2.6*rand(i+4);stone(cos(a)*r,.5+3.2*rand(i+7),sin(a)*r-.6,.12+.36*rand(i+2),s*3+i,i)}say(34,74,'Silence, je vous prie.')},[[0,'grillage',.35,.6],[4,'seisme',.5,1.3],[32,'dit_ewan',1]]],
+   [58,t=>{const at=32,on=t>=at,f=t-at;hit(at,.35,10);flash(at,5,.7);cam([0,2.1,4.2,.45,.2,1.2,0,58,-.1],[30,2.5,4.4,1,.3,1.3,0,58,0],[40,2.65,4.8,1.1,1.8,1.8,0,66,.06],[58,2.8,6,1.2,4.6,2.8,0,70,.14]);
+    me(on?{key:'throw',t:min(12,f*.9),x:-.55,act:{releaseKey:'ult',releaseDirection:1},glow:.45}:{hold:t<16?mix(10,23,out(t/16)):mix(23,36,into(span(t,16,at))),x:-.55,glow:.3});shade(-.55);
+    tee(1.1+(on?f*.26:0),.27+(on?f*.13:0),on?f*.06:0,-f*.8);if(on){burst(1.1,.4,.2,3.6,f/12,8);line(M.STREAK,[1.1,.3,0],[1.1+f*.26,.27+f*.13,f*.06],.3,8,.1)}word(at,24,'カキィン!!',440,240,150,-.12)},[[18,'souffle',.7,.6],[32,'swing',1],[32,'ko_depart',.6,1.1]]],
+   [70,t=>{const u=t/70,x=mix(4,62,u),y=18+3*sin(u*PI),g=mix(4,34,into(u)),a=-1.2+3.6*u;view([x-2.3,y+sin(a)*.8,cos(a)*.9],[x+5,y+.1,0],mix(70,92,u),mix(-.6,.6,io(u)));flash(62,10,1);
+    tee(x,y,0,t*.7,1.3);fx(M.HOLE,x+34-u*20,y+2,-3,g,g,8,0,{extra:2.2,rot:-.25,seed:2});for(let i=0;i<26;i++){const d=((rand(i)*60-u*110)%60+60)%60-6,b=TAU*rand(i+4),q=2.6+5*rand(i+2);stone(x+d,y+cos(b)*q,sin(b)*q,.25+.7*rand(i+7),t*.04+i,i)}
+    line(M.STREAK,[x-7,y,0],[x-.1,y,0],.5,8,.05);rush([x+2,y,0],[-1,0,0],24,3.2,10,8,1.8)},[[0,'gravite_choc',.5],[4,'souffle_lourd',.8,.7],[60,'implosion',1]]],
+   [116,t=>{const k=out(span(t,0,18)),hx=F.by?-2.4:2.4,s=mix(1,4.6,k)*(1+.25*sin(PI*span(t,0,10)));hit(0,.18,12);cam([0,1.7,6.6,3.2,0,1.8,0,68,.22],[32,1.02,4.7,.6,-.1,1.75,0,61,-.03],[116,.86,4.3,.95,-.1,1.75,0,58,0]);me({anim:'poster',glow:.25});shade(0,0,1.8);
+    fx(M.HOLE,hx,3.9,-3,s,s,8,0,{extra:2.2,rot:-.3});fx(M.RING,hx,3.9,-2.8,3+t*.3,3+t*.3,8,min(1,t/24));
+    fx(M.CIRCLE,0,.04,0,5,-5,8,0,{rot:t*.02,extra:1});for(let i=0;i<14;i++){const b=t*.02+i*TAU/14;stone(cos(b)*2.9,1.4+.7*sin(i*2.3)+.1*sin(t*.08+i),sin(b)*1.6-1.2,.08+.12*rand(i),t*.03+i,i)}},[[0,'gravite_ultime',.5],[12,'voix_ewan',1]]]]}
  ];
+ // Sons d'une entrée : chaque plan porte les siens, comptés depuis son début.
+ for(const e of entrances){let n=0;e.cues=e.shots.flatMap(([l,,q])=>{const r=q.map(([at,...cue])=>[at+n,...cue]);n+=l;return r})}
+ function confetti(n,t,x=0){for(let i=0;i<n;i++){const c=(rand(i)+t*.01)%1;fx(M.SHARD,x+(rand(i+3)-.5)*10,6.5*(1-c),(rand(i+5)-.5)*7-.4,.26,.11,[2,0,9][i%3],0,{rot:t*.15+i})}}
  // Paroi de Malo : debout (a < 0, fissurée de k), puis en éclats.
  function paroi(w,a,k){for(let i=0;i<30;i++){const x=w+.3*(i%2)+k*rand(i),y=.5+floor(i/6)*.95,z=(i%6-2.5)*1.02;if(a<0)stone(x,y,z,.66,(i%5)*.06+k*rand(i+2),i);else{const v=1+2*rand(i);stone(x+a*.2*v,max(.2,y+a*.15*v-a*a*.011),z*(1+a*.08),.62*max(.1,1-a/50),a*.2+i,i)}}}
  function tee(x,y,z,spin,s=1){ball(8,x,y,z,s,spin)}
@@ -384,7 +484,7 @@ const film=(()=>{
  // Un pas d'entrée ; skip passe à la suivante. Rend le nouveau décompte.
  function enter(skip){
   const s=entry();if(skip)return countdown+(s.by?0:length(game.ids[1],entrances));
-  for(const [at,...cue] of entrances[s.id].cues)if(at===s.t)sound('finFilm',s.id,1,cue);
+  for(const [at,...cue] of entrances[s.id].cues)if(at===s.t){sound('finFilm',s.id,1,cue);if(cue[0].startsWith('dit_'))duck(3.4,8)}
   return intro-1;
  }
  const trigger=e=>e.key==='ult'&&(e.type==='grip'||e.type==='finish');
@@ -445,6 +545,7 @@ const film=(()=>{
   if(F.flash){c.globalAlpha=min(1,F.flash)*(cfg.flash?1:.35);c.fillStyle=cfg.flash?pal[3]:'#0b0710';c.fillRect(0,0,1600,900);c.globalAlpha=1}
   c.fillStyle='#07040b';c.fillRect(0,0,1600,bar);c.fillRect(0,900-bar,1600,bar);
   if(F.plate)plate(id,F.by,F.plate,F.t-8);
+  if(F.say){c.globalAlpha=F.say[1];label(F.say[0],800,867,36,paper,'center',980);c.globalAlpha=1}
   if(F.enter)label('COUP OU SAUT : PASSER',1548,869,20,'#ffffff99','right');
   for(const [t,n,text,x,y,size,angle] of F.words)letters(text,x+(cfg.shake&&t<8?sin(t*9)*5:0),y,size*(t<4?1.7-.175*t:1+t*.0025),pal,angle,min(1,(n-t)/4));
  }
@@ -460,5 +561,5 @@ const film=(()=>{
   c.font='900 '+size+'px "Yu Gothic UI","Yu Gothic",Meiryo,"MS PGothic",sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
   c.lineWidth=size*.3;c.strokeStyle='#0b0710';c.strokeText(text,size*.04,size*.05,1500);c.lineWidth=size*.13;c.strokeStyle=pal[3];c.strokeText(text,0,0,1500);c.fillStyle=pal[1];c.fillText(text,0,0,1500);c.restore();
  }
- return {take,step,draw,stop,start,warm,length,reels,entrances,opening,enter,get on(){return !!(seq||entry())},get seq(){return seq}};
+ return {curve,take,step,draw,stop,start,warm,length,reels,entrances,opening,enter,get on(){return !!(seq||entry())},get seq(){return seq}};
 })();

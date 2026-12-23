@@ -6,7 +6,7 @@ Ouvre **dist/FIGHTING-SPARK.html** dans Chrome ou Edge sur PC. Ce seul fichier s
 
 ## Entrées et READY, SET, GO!
 
-Au premier match, chaque athlète fait son entrée dans son univers, l’un après l’autre, puis l’annonceur lance **READY, SET, GO!**. Une touche de coup ou de saut passe à la suite. La revanche va droit au compte à rebours.
+Au premier match, chaque athlète fait son entrée dans son univers : une petite scène de huit à onze secondes, à la caméra toujours en mouvement, où ses gestes et une réplique parlée et sous-titrée montrent son caractère. Les deux entrées se suivent, puis l’annonceur lance **READY, SET, GO!**. Une touche de coup ou de saut passe à la suite. La revanche va droit au compte à rebours.
 
 ## Cinématiques d’ultime
 

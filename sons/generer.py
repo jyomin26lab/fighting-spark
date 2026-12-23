@@ -174,6 +174,20 @@ SOUNDS = {
     "voix_arun": ("", 0, .2),
     "voix_mako": ("", 0, .2),
     "voix_ewan": ("", 0, .2),
+    # Entrées : une réplique par athlète, et les gestes qui n'avaient pas de son.
+    "toc": ("polite single knuckle knock on a thick stone door, dry, close", .5, .3),
+    "goutte": ("single water drop falling into a still pond in a quiet cave, clear plink with short echo", 1.2, .3),
+    "ceinture": ("martial arts belt pulled tight, sharp heavy cloth snap", .5, .3),
+    "gong": ("small thai temple gong, one soft strike, warm ringing tail", 2.5, .3),
+    "dit_nael": ("", 0, .06),
+    "dit_aya": ("", 0, .06),
+    "dit_teo": ("", 0, .06),
+    "dit_malo": ("", 0, .06),
+    "dit_yara": ("", 0, .06),
+    "dit_lin": ("", 0, .06),
+    "dit_arun": ("", 0, .06),
+    "dit_mako": ("", 0, .06),
+    "dit_ewan": ("", 0, .06),
 }
 HUMS = {"charge_boucle", "renait_souffle"}
 LOOPS = {name for name in SOUNDS if name.startswith("amb_") or name in HUMS}
@@ -197,12 +211,22 @@ VOICES = {"ko_annonce": (ANNOUNCER, "FIGHTING... SPARK !!!"),
           "voix_nael": (ANNOUNCER, "Naël !"),
           "voix_aya": (ANNOUNCER, "AYA!!"),
           "voix_teo": (ANNOUNCER, "TAY-O!!"),
-          "voix_malo": (ANNOUNCER, "Malo !"),
+          "voix_malo": (ANNOUNCER, "[shouting] Malo !!"),
           "voix_yara": (ANNOUNCER, "YARA!!"),
           "voix_lin": (ANNOUNCER, "LIN!!"),
           "voix_arun": (ANNOUNCER, "A-ROON!!"),
-          "voix_mako": (ANNOUNCER, "Mako !"),
-          "voix_ewan": (ANNOUNCER, "Éwane !")}
+          "voix_mako": (ANNOUNCER, "[shouting] Mako !!"),
+          "voix_ewan": (ANNOUNCER, "Éwane !"),
+          # Chaque athlète parle avec sa propre voix ; [entre crochets], le ton.
+          "dit_nael": ("TX3LPaxmHKxFdv7VOQHJ", "[playfully] T'as cligné des yeux ? [chuckles] Dommage."),
+          "dit_aya": ("EXAVITQu4vr4xnSDxMaL", "[calm] La mer est calme... Pas pour longtemps."),
+          "dit_teo": ("bIHbv24MWmeRgasZH58o", "[playfully] Regarde bien le ballon... Enfin, essaie !"),
+          "dit_malo": ("nPczCjzI2devNBz1zQrb", "[sheepishly] Oh... Désolé pour le mur."),
+          "dit_yara": ("cgSgspJ2msm6clMCkdW9", "[excited] La musique a commencé ! Alors, tu danses ?"),
+          "dit_lin": ("N2lVS1w4EtoT3dr4eOWO", "[cold] Un seul pas... suffit."),
+          "dit_arun": ("pNInz6obpgDQGcFmaJgB", "[serious] D'abord, je salue. Ensuite... je mords."),
+          "dit_mako": ("pFZP5JQG7iQjIQuC4Bku", "[menacingly] J'entends ton cœur... Il accélère."),
+          "dit_ewan": ("JBFqnCBsd6RMkjVDRZzb", "[politely] Silence, je vous prie.")}
 
 
 def record(name):
@@ -212,7 +236,8 @@ def record(name):
     prompt, seconds, _ = SOUNDS[name]
     if name in VOICES:
         voice, text = VOICES[name]
-        body = json.dumps({"text": text, "model_id": "eleven_multilingual_v2",
+        body = json.dumps({"text": text, "model_id": "eleven_v3", "language_code": "fr", "voice_settings": {"stability": .5}} if text[0] == "[" else
+                          {"text": text, "model_id": "eleven_multilingual_v2",
                            "voice_settings": {"stability": .3, "similarity_boost": .8, "style": .9, "use_speaker_boost": True}}).encode()
         url = "https://api.elevenlabs.io/v1/text-to-speech/" + voice
     else:

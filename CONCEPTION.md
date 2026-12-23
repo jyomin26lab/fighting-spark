@@ -66,7 +66,7 @@ Actif avec `feel.rebirth` ; ORIGINAL le met à 0. Réglages : groupes « Spark R
 ## Cinématiques d’ultime
 
 - **cinematiques.js** — Module `film`. `reels[id]` décrit chaque film : plans `[durée, fonction]` et sons `[pas, prise, volume]`. `take(g)` retient le coup final pendant le film, `step()` le rend à `showEvents` (main.js). Le duel n’est jamais modifié.
-- **Entrées** — `entrances[id]` s’écrit comme `reels` : trois plans, le dernier porte le nom (`plate`). Leur place se déduit de `intro` (main.js), qui décompte les entrées puis `countdown`, le temps de READY, SET, GO! ; `intro=0` saute tout.
+- **Entrées** — `entrances[id]` s’écrit comme `reels` : quatre à six plans `[durée, fonction, sons]`, sons datés depuis le début du plan, le dernier porte le nom (`plate`). `cam` fait passer la caméra par des clés (pas, angle, rayon, hauteur, cible, focale, roulis), `act` enchaîne les gestes décrits par `stand`, `say` sous-titre la réplique `dit_*`. Leur place se déduit de `intro` (main.js), qui décompte les entrées puis `countdown`, le temps de READY, SET, GO! ; `intro=0` saute tout.
 - **decors.js** — Les neuf décors en GLSL, dessinés par le mode SCENE de vfx.js.
 - **Contrôle** — `node tests/cinematiques.cjs` : même duel avec et sans film, coup final joué une fois, prise rompue.
 
