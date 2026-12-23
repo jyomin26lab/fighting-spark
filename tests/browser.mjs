@@ -220,6 +220,20 @@ if(height===720){
  await run('sample=window.keepSample;1')
  console.log('Spark Rebirth OK')
 }
+if(height===1080){
+ // Chaque terrain joué et dessiné entre deux ordinateurs, ballon compris, puis chaque annonce de match : le décor et l'affichage les lisent aussi.
+ const calls=await run(`(()=>{
+  const said=new Set(),loopTick=tick;tick=()=>{};Object.assign(cfg,{sport:1,ballon:1,films:false});
+  try{for(let s=0;s<maps.length;s++){
+   mode=1;ids=[s%9,(s+4)%9];arena=s;startGame();intro=0;screenId='fight';
+   const camps=game.match?.camps,show=()=>{showEvents(game.events);fx=fx.filter(e=>++e.age<=fxLife);draw(game.clock/60,1)};
+   for(let i=0;i<(camps?900:120)&&game.winner<0;i++){game.tick([cpu(game,game.ps[0],game.ps[1]),cpu(game,game.ps[1],game.ps[0])]);for(const e of game.events)if(e.type==='call')said.add(e.call);if(i%3===0||game.events.some(e=>e.type==='call'))show()}
+   if(camps)for(const k of ['service','match','perfect','smash','block','out','point','game','fault']){game.events.length=0;announce(game,k,0,'Filet');show();said.add(k)}
+  }}finally{tick=loopTick}
+  return [...said].sort().join()
+ })()`)
+ assert.equal(calls,'block,fault,game,match,out,perfect,point,service,smash');console.log('17 terrains joués et dessinés OK')
+}
 assert.equal(await run('document.querySelector("#error").textContent'),'');assert.deepEqual(errors,[])
 fs.writeFileSync(path+'tests.json',JSON.stringify(logs,null,2))
 } finally{ws?.close();proc.kill();clearTimeout(timeout)}
