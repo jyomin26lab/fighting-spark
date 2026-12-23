@@ -43,7 +43,7 @@ Un parcours en solo : tous les autres athlètes, un par un, avec un adversaire d
 
 ## SPARK STUDIO : créer ses animations
 
-Ajoute `#studio` à la fin de l’adresse du jeu. Tout se passe dans le navigateur, sans installation, avec les vrais personnages.
+Double-clique sur `SPARK-STUDIO.html`, ou ajoute `#studio` à la fin de l’adresse du jeu. Tout se passe dans le navigateur, sans installation, avec les vrais personnages.
 
 1. **POSE** — Clique une main, un pied, le bassin ou la tête et tire. Les pieds restent au sol, la pose s’enregistre toute seule.
 2. **+ 10 images**, puis une autre pose. Le studio calcule les images entre les deux. `Espace` pour regarder.
