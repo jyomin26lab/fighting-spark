@@ -5,7 +5,7 @@ const L=new Function('localStorage',['moves','silhouettes-data','collisions','ch
  `;setFeel('ultimate');return {Duel,roster,bodies,books,cpu,sportCpu,openCpu,hurtVolumes,player,stageDefs,ArcadeRun,ArcadeDifficulty,ArcadeIntensity,ArcadeOpponentPool,ArcadeEncounter,ArcadeRewards,ArcadeModifiers,ArcadeMinigames,ArcadeScore,ArcadeSave,arcadeUpgrades,arcadeHomes,neutral}`)({getItem:k=>memory[k]??null,setItem:(k,v)=>{memory[k]=v}});
 const {ArcadeRun:Run,ArcadeDifficulty:Dif,ArcadeOpponentPool:Pool,ArcadeEncounter:Enc,ArcadeRewards:Rew,ArcadeModifiers:Mods,ArcadeScore:Score,ArcadeSave:Save,arcadeUpgrades:ups,roster}=L;
 const sheets=JSON.stringify([L.bodies,L.books,roster]);
-const result=(won,o={})=>({won,lives:won?2:0,lost:1,damage:80,seconds:90,points:won?[3,1]:[1,3],...o});
+const result=(won,o={})=>({won,lives:won?2:0,lost:1,damage:80,seconds:35,points:won?[3,1]:[1,3],...o});
 
 // Jauge : tous les dixièmes, sans dérive ; hors bornes et valeurs abîmées ramenées.
 let v=0;for(let i=0;i<=100;i++){assert.equal(v,i/10);assert.ok(Dif.level(v)>=0&&Dif.level(v)<=3);v=Dif.snap(v+.1)}
@@ -49,20 +49,22 @@ assert.equal(Enc.plan(8,1).at(-1),'boss0');Enc.bosses.pop();
 
 // Intensité : seul le meilleur exploit compte, jamais au-dessus de 10.
 const gain=o=>L.ArcadeIntensity.gain(result(true,o));
-assert.deepEqual([gain(),gain({seconds:60}),gain({lost:0,seconds:60}),gain({lost:0,damage:0,seconds:60})],[.2,.3,.4,.5]);
+assert.deepEqual([gain(),gain({seconds:20}),gain({lost:0,seconds:20}),gain({lost:0,damage:0,seconds:20})],[.2,.3,.4,.5]);
 // Cumul : chaque effet respecte son plafond, même tout pris au maximum ; rien n'est offert au-delà du cumul permis.
 const all=Object.entries(ups).flatMap(([k,u])=>Array(u[4]).fill(k)),full=Mods.of(all);
 for(const [k,[lo,hi]] of Object.entries(Mods.caps))assert.ok(full[k]===undefined||full[k]>=lo&&full[k]<=hi,k);
 const run=Run.create(0,5,false,3);run.currentEncounter=Pool.offers(run)[0];run.upgrades=all.slice();assert.equal(Rew.draw(run).length,0);
 run.upgrades=all.slice(1);assert.equal(Rew.draw(run).length,1);
 // Le Phénix ne sert qu'à un combat.
+// Trois vies pour le joueur, une seule pour chaque adversaire ; au temps, c'est la vie perdue qui compte, pas l'écart de départ.
+{run.upgrades=[];const g=new L.Duel([0,1],0,1,1,Enc.rules(run)),[a,b]=g.ps;assert.deepEqual([a.lives,b.lives],[3,1]);a.hp=80;b.hp=20;g.time=0;g.tick([]);assert.equal(g.winner,1)}
 run.phase='combat';run.upgrades=['phenix','poing'];assert.equal(new L.Duel([0,1],0,1,1,Enc.rules(run)).ps[0].lives,4);Run.finish(run,result(true));assert.deepEqual(run.upgrades,['poing']);
 // Quitter : aucun Continue, la partie s'arrête et ne garde rien.
 const lost=Run.create(2,3,false,9);Run.choose(lost,0);for(const _ of [0,1]){Run.finish(lost,result(false));assert.equal(lost.phase,'continue');Run.retry(lost)}Run.finish(lost,result(false));assert.equal(lost.phase,'fin');assert.equal(lost.won,false);
 
 // Score et rangs : SPARK demande le sommet, sans Continue ; une victoire facile reste loin derrière.
 const play=(I,o)=>{const r=Run.create(1,I,false,5);let n=0;while(r.phase!=='fin'&&n++<60){if(r.phase==='choix')Run.choose(r,Pool.offers(r).length-1);else if(r.phase==='combat')Run.finish(r,result(true,o));else Run.take(r,Rew.draw(r)[0])}return r};
-const ace=play(8,{lives:3,lost:0,damage:0,seconds:50,points:[3,0]}),easy=play(0,{lives:1,lost:2,seconds:200,points:[3,2]}),mid=play(4);
+const ace=play(8,{lives:3,lost:0,damage:0,seconds:22,points:[3,0]}),easy=play(0,{lives:1,lost:2,seconds:90,points:[3,2]}),mid=play(4);
 assert.equal(Score.rank(ace),'SPARK');assert.ok(['D','C'].includes(Score.rank(easy)),Score.rank(easy));assert.ok(['B','A'].includes(Score.rank(mid)),Score.rank(mid));
 assert.ok(ace.totalScore>mid.totalScore&&mid.totalScore>easy.totalScore);ace.continuesUsed=1;assert.notEqual(Score.rank(ace),'SPARK');
 

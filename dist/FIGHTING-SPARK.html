@@ -58077,7 +58077,7 @@ class Duel{
    Object.assign(r,{x:p.i?2:-2,y:5.7,ground:false,inv:105,meter:p.meter*.5*modOf(p,'keep'),hp:this.mode===2&&p.i?this.percent:0});this.ps[p.i]=r;
   }
   if(this.limit&&this.time<=0&&!this.sudden&&this.mode!==2){
-   const [a,b]=this.ps,score=points?lead:a.lives-b.lives||b.hp-a.hp;
+   const [a,b]=this.ps,spare=p=>p.lives-modOf(p,'lives',0),score=points?lead:spare(a)-spare(b)||b.hp-a.hp;
    if(!score)this.suddenDeath();
    else {this.winner=score>0?0:1;this.tech='Au temps'}
   }
@@ -61207,7 +61207,7 @@ const ArcadeDifficulty={
 };
 // Après un combat, seul le meilleur exploit compte.
 const ArcadeIntensity={
- gain:s=>!s.damage?.5:!s.lost?.4:s.seconds<75?.3:.2,
+ gain:s=>!s.damage?.5:!s.lost?.4:s.seconds<25?.3:.2,
  shift(run,d){if(!run.locked)run.currentIntensity=ArcadeDifficulty.snap(run.currentIntensity+d);run.highestIntensity=Math.max(run.highestIntensity,run.currentIntensity)}
 };
 // Terrain de chaque athlète. Un nouvel athlète sans ligne ici reçoit un terrain d'après son numéro.
@@ -61263,11 +61263,11 @@ const ArcadeEncounter={
   if(what?.startsWith('boss'))return this.bosses[+what.slice(4)](run);
   return null;
  },
- // Règles données au duel : vies, points, force de l'ordinateur, écarts des deux combattants.
+ // Règles données au duel : trois vies pour le joueur, une seule pour chaque adversaire, points, force de l'ordinateur, écarts des deux combattants.
  rules(run){
   const e=run.currentEncounter,S=arcadeSpecials[e.special],sport=ArcadeMinigames.list.includes(e.type);
   return {size:2,win:0,walls:0,ropes:0,stocks:3,minutes:5,sport,...(sport?{target:ArcadeMinigames.target,two:0}:{}),
-   level:ArcadeDifficulty.level(e.intensity),clever:true,gravity:S?.gravity??1,mods:[sport?{}:ArcadeModifiers.of(run.upgrades),{...S?.mods}],seed:Math.floor(arcadeDraw(run.seed,run.step,run.continuesUsed,'duel')()*1e9)};
+   level:ArcadeDifficulty.level(e.intensity),clever:true,gravity:S?.gravity??1,mods:[sport?{}:ArcadeModifiers.of(run.upgrades),{...S?.mods,...(sport?{}:{lives:-2})}],seed:Math.floor(arcadeDraw(run.seed,run.step,run.continuesUsed,'duel')()*1e9)};
  }
 };
 // AMÉLIORATIONS : [nom, phrase, famille, rareté, cumul, effets]. Un effet se multiplie d'un exemplaire à l'autre, « + » s'ajoute.
@@ -61326,16 +61326,16 @@ const ArcadeRewards={
  }
 };
 const ArcadeScore={
- fight:(e,s)=>Math.round((1000*(1+e.intensity/5)+200*s.lives+(s.damage?0:1000)+5*Math.max(0,120-s.seconds))*e.mult),
+ fight:(e,s)=>Math.round((1000*(1+e.intensity/5)+200*s.lives+(s.damage?0:1000)+12*Math.max(0,50-s.seconds))*e.mult),
  trial:(e,won,points)=>won?Math.round(800*(1+e.intensity/5))+200*(points[0]-points[1]):100*points[0],
  penalty:1500,
  // Prime de fin de parcours.
- bonus:run=>Math.round(3000+400*run.highestIntensity+300*run.initialIntensity+Math.max(0,1200-run.totalTime)*3+(run.continuesUsed?0:3000)),
+ bonus:run=>Math.round(3000+400*run.highestIntensity+300*run.initialIntensity+Math.max(0,500-run.totalTime)*7+(run.continuesUsed?0:3000)),
  ranks:[['D',-Infinity],['C',26],['B',42],['A',56],['S',70],['S+',82],['SPARK',92]],
  merit(run){
   const f=run.fights,n=Math.max(1,f.length),mean=k=>f.reduce((s,x)=>s+k(x),0)/n,trials=run.completedMinigames,all=run.plan.filter(k=>ArcadeMinigames.list.includes(k)).length;
-  return (32*run.highestIntensity/10+10*run.initialIntensity/10+22*mean(x=>x.lives/3)+12*(all?trials.filter(t=>t.won).length/all:1)+8*mean(x=>+!x.damage)
-   +12*mean(x=>clamp((170-x.seconds)/110,0,1))+8*mean(x=>x.intensity)/10-10*run.continuesUsed)*(run.won?1:run.defeatedOpponents.length/(run.defeatedOpponents.length+run.remainingOpponents.length+1));
+  return (40*run.highestIntensity/10+10*run.initialIntensity/10+16*mean(x=>x.lives/3)+10*(all?trials.filter(t=>t.won).length/all:1)+8*mean(x=>+!x.damage)
+   +12*mean(x=>clamp((60-x.seconds)/40,0,1))+8*mean(x=>x.intensity)/10-10*run.continuesUsed)*(run.won?1:run.defeatedOpponents.length/(run.defeatedOpponents.length+run.remainingOpponents.length+1));
  },
  // SPARK reste exceptionnel : le sommet atteint, sans Continue.
  rank(run){const m=this.merit(run),i=this.ranks.findLastIndex(([,from])=>m>=from);return this.ranks[i===6&&(run.continuesUsed||run.highestIntensity<10)?5:i][0]}
@@ -62301,7 +62301,7 @@ const {audioOn,sound,music,duck,reelSound}=(()=>{
   }
   // La dernière vie accélère le thème ; l'entraînement le laisse en retrait.
   const training=playing&&game.mode===2;
-  const heat=song.veil?Math.round(arcade.heat*50)/50:0,rate=song.veil?.95+.12*heat:playing&&!training&&game.ps.some(p=>p.lives===1)?1.06:1,gain=training?.6:song.veil?.6+.4*heat:1;
+  const heat=song.veil?Math.round(arcade.heat*50)/50:0,rate=song.veil?.95+.12*heat:playing&&!training&&game.ps.some(p=>p.lives===1&&!(arcade.on&&p.i))?1.06:1,gain=training?.6:song.veil?.6+.4*heat:1;
   if(song.veil&&song.heat!==heat)song.veil.frequency.setTargetAtTime(700*28**(song.heat=heat),ac.currentTime,.2);
   if(song.rate!==rate)song.src.playbackRate.setTargetAtTime(song.rate=rate,ac.currentTime,.15);
   if(song.gain!==gain)song.env.gain.setValueAtTime(song.gain=gain,ac.currentTime);
@@ -65030,7 +65030,7 @@ function fighterPanel(g,p,t){
  }
  // Vies, ou touches qui restent dans un match de ballon. Aux points, le score est en haut de l'écran.
  if(camps)matchTouches(g,p,at,838);
- else if(g.mode!==2&&g.rules?.win!==1)for(let i=0;i<(g.sudden?1:Math.max(g.stocks,p.lives));i++){disk(at(156+i*23),840,10,ink);disk(at(156+i*23),840,7,i<p.lives?col:'#5a5866')}
+ else if(g.mode!==2&&g.rules?.win!==1)for(let i=0;i<(g.sudden?1:g.stocks+modOf(p,'lives',0));i++){disk(at(156+i*23),840,10,ink);disk(at(156+i*23),840,7,i<p.lives?col:'#5a5866')}
  if(cfg.hud&&!camps)outlined(roster[p.id].name.toUpperCase(),at(392),836,25,paper,p.i?'left':'right',130);
  // Jauge Spark : l'étoile s'allume quand l'ultime est prêt.
  slab(141,406,856,13,ink);slab(144,403,859,7,'#5a5866');if(p.meter)slab(144,144+2.59*p.meter,859,7,full?glow:col);

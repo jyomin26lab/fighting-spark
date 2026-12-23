@@ -19,7 +19,7 @@ const ArcadeDifficulty={
 };
 // Après un combat, seul le meilleur exploit compte.
 const ArcadeIntensity={
- gain:s=>!s.damage?.5:!s.lost?.4:s.seconds<75?.3:.2,
+ gain:s=>!s.damage?.5:!s.lost?.4:s.seconds<25?.3:.2,
  shift(run,d){if(!run.locked)run.currentIntensity=ArcadeDifficulty.snap(run.currentIntensity+d);run.highestIntensity=Math.max(run.highestIntensity,run.currentIntensity)}
 };
 // Terrain de chaque athlète. Un nouvel athlète sans ligne ici reçoit un terrain d'après son numéro.
@@ -75,11 +75,11 @@ const ArcadeEncounter={
   if(what?.startsWith('boss'))return this.bosses[+what.slice(4)](run);
   return null;
  },
- // Règles données au duel : vies, points, force de l'ordinateur, écarts des deux combattants.
+ // Règles données au duel : trois vies pour le joueur, une seule pour chaque adversaire, points, force de l'ordinateur, écarts des deux combattants.
  rules(run){
   const e=run.currentEncounter,S=arcadeSpecials[e.special],sport=ArcadeMinigames.list.includes(e.type);
   return {size:2,win:0,walls:0,ropes:0,stocks:3,minutes:5,sport,...(sport?{target:ArcadeMinigames.target,two:0}:{}),
-   level:ArcadeDifficulty.level(e.intensity),clever:true,gravity:S?.gravity??1,mods:[sport?{}:ArcadeModifiers.of(run.upgrades),{...S?.mods}],seed:Math.floor(arcadeDraw(run.seed,run.step,run.continuesUsed,'duel')()*1e9)};
+   level:ArcadeDifficulty.level(e.intensity),clever:true,gravity:S?.gravity??1,mods:[sport?{}:ArcadeModifiers.of(run.upgrades),{...S?.mods,...(sport?{}:{lives:-2})}],seed:Math.floor(arcadeDraw(run.seed,run.step,run.continuesUsed,'duel')()*1e9)};
  }
 };
 // AMÉLIORATIONS : [nom, phrase, famille, rareté, cumul, effets]. Un effet se multiplie d'un exemplaire à l'autre, « + » s'ajoute.
@@ -138,16 +138,16 @@ const ArcadeRewards={
  }
 };
 const ArcadeScore={
- fight:(e,s)=>Math.round((1000*(1+e.intensity/5)+200*s.lives+(s.damage?0:1000)+5*Math.max(0,120-s.seconds))*e.mult),
+ fight:(e,s)=>Math.round((1000*(1+e.intensity/5)+200*s.lives+(s.damage?0:1000)+12*Math.max(0,50-s.seconds))*e.mult),
  trial:(e,won,points)=>won?Math.round(800*(1+e.intensity/5))+200*(points[0]-points[1]):100*points[0],
  penalty:1500,
  // Prime de fin de parcours.
- bonus:run=>Math.round(3000+400*run.highestIntensity+300*run.initialIntensity+Math.max(0,1200-run.totalTime)*3+(run.continuesUsed?0:3000)),
+ bonus:run=>Math.round(3000+400*run.highestIntensity+300*run.initialIntensity+Math.max(0,500-run.totalTime)*7+(run.continuesUsed?0:3000)),
  ranks:[['D',-Infinity],['C',26],['B',42],['A',56],['S',70],['S+',82],['SPARK',92]],
  merit(run){
   const f=run.fights,n=Math.max(1,f.length),mean=k=>f.reduce((s,x)=>s+k(x),0)/n,trials=run.completedMinigames,all=run.plan.filter(k=>ArcadeMinigames.list.includes(k)).length;
-  return (32*run.highestIntensity/10+10*run.initialIntensity/10+22*mean(x=>x.lives/3)+12*(all?trials.filter(t=>t.won).length/all:1)+8*mean(x=>+!x.damage)
-   +12*mean(x=>clamp((170-x.seconds)/110,0,1))+8*mean(x=>x.intensity)/10-10*run.continuesUsed)*(run.won?1:run.defeatedOpponents.length/(run.defeatedOpponents.length+run.remainingOpponents.length+1));
+  return (40*run.highestIntensity/10+10*run.initialIntensity/10+16*mean(x=>x.lives/3)+10*(all?trials.filter(t=>t.won).length/all:1)+8*mean(x=>+!x.damage)
+   +12*mean(x=>clamp((60-x.seconds)/40,0,1))+8*mean(x=>x.intensity)/10-10*run.continuesUsed)*(run.won?1:run.defeatedOpponents.length/(run.defeatedOpponents.length+run.remainingOpponents.length+1));
  },
  // SPARK reste exceptionnel : le sommet atteint, sans Continue.
  rank(run){const m=this.merit(run),i=this.ranks.findLastIndex(([,from])=>m>=from);return this.ranks[i===6&&(run.continuesUsed||run.highestIntensity<10)?5:i][0]}

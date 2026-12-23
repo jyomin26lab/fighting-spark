@@ -246,7 +246,7 @@ function fighterPanel(g,p,t){
  }
  // Vies, ou touches qui restent dans un match de ballon. Aux points, le score est en haut de l'écran.
  if(camps)matchTouches(g,p,at,838);
- else if(g.mode!==2&&g.rules?.win!==1)for(let i=0;i<(g.sudden?1:Math.max(g.stocks,p.lives));i++){disk(at(156+i*23),840,10,ink);disk(at(156+i*23),840,7,i<p.lives?col:'#5a5866')}
+ else if(g.mode!==2&&g.rules?.win!==1)for(let i=0;i<(g.sudden?1:g.stocks+modOf(p,'lives',0));i++){disk(at(156+i*23),840,10,ink);disk(at(156+i*23),840,7,i<p.lives?col:'#5a5866')}
  if(cfg.hud&&!camps)outlined(roster[p.id].name.toUpperCase(),at(392),836,25,paper,p.i?'left':'right',130);
  // Jauge Spark : l'étoile s'allume quand l'ultime est prêt.
  slab(141,406,856,13,ink);slab(144,403,859,7,'#5a5866');if(p.meter)slab(144,144+2.59*p.meter,859,7,full?glow:col);

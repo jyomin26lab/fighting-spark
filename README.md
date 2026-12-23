@@ -33,6 +33,7 @@ Un parcours en solo : tous les autres athlètes, un par un, avec un adversaire d
 - **Intensité** — De 0.0 à 10.0, par dixième : flèches, stick, croix ou souris. Garde la direction pour accélérer. Tout l’écran suit, jusqu’à 10.0. **J ou X** fixe la valeur ; sinon elle monte avec tes victoires et baisse après un Continue.
 - **L’ordinateur** — L’intensité change sa façon de jouer, jamais ses dégâts : réactions, distances, enchaînements, esquives, retour sur le terrain, smashs chargés. Même à 10.0, il a un temps de réaction et se trompe.
 - **Trois adversaires** — À gauche le plus abordable, à droite le plus risqué. Les losanges annoncent la récompense.
+- **Vies** — Trois pour toi, une seule pour chaque adversaire.
 - **Améliorations** — Une à choisir sur trois après chaque victoire, parmi vingt-six. Elles s’additionnent dans une limite et disparaissent avec le parcours.
 - **Rencontres spéciales** — Géant, miniature, faible gravité, ou ton propre double.
 - **Volley et tennis** — Deux épreuves en trois points. Gagner donne une amélioration, et un Continue si tu n’encaisses rien ; perdre n’arrête pas le parcours.

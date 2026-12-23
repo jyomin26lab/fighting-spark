@@ -1493,7 +1493,7 @@ class Duel{
    Object.assign(r,{x:p.i?2:-2,y:5.7,ground:false,inv:105,meter:p.meter*.5*modOf(p,'keep'),hp:this.mode===2&&p.i?this.percent:0});this.ps[p.i]=r;
   }
   if(this.limit&&this.time<=0&&!this.sudden&&this.mode!==2){
-   const [a,b]=this.ps,score=points?lead:a.lives-b.lives||b.hp-a.hp;
+   const [a,b]=this.ps,spare=p=>p.lives-modOf(p,'lives',0),score=points?lead:spare(a)-spare(b)||b.hp-a.hp;
    if(!score)this.suddenDeath();
    else {this.winner=score>0?0:1;this.tech='Au temps'}
   }

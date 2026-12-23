@@ -314,7 +314,7 @@ const {audioOn,sound,music,duck,reelSound}=(()=>{
   }
   // La dernière vie accélère le thème ; l'entraînement le laisse en retrait.
   const training=playing&&game.mode===2;
-  const heat=song.veil?Math.round(arcade.heat*50)/50:0,rate=song.veil?.95+.12*heat:playing&&!training&&game.ps.some(p=>p.lives===1)?1.06:1,gain=training?.6:song.veil?.6+.4*heat:1;
+  const heat=song.veil?Math.round(arcade.heat*50)/50:0,rate=song.veil?.95+.12*heat:playing&&!training&&game.ps.some(p=>p.lives===1&&!(arcade.on&&p.i))?1.06:1,gain=training?.6:song.veil?.6+.4*heat:1;
   if(song.veil&&song.heat!==heat)song.veil.frequency.setTargetAtTime(700*28**(song.heat=heat),ac.currentTime,.2);
   if(song.rate!==rate)song.src.playbackRate.setTargetAtTime(song.rate=rate,ac.currentTime,.15);
   if(song.gain!==gain)song.env.gain.setValueAtTime(song.gain=gain,ac.currentTime);
