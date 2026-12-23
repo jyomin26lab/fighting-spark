@@ -1,15 +1,15 @@
 'use strict';
 const roster = [
- ['Naël','Basket','Son ballon est une balise : il s’y téléporte.',.206,1,1,'Ballon-balise','Casse-chevilles','Éclair ascendant','Relais éclair','Dunk du tonnerre'],
- ['Aya','Judo','Elle stocke ta force et te la rend en projection.',.175,1.03,.93,'Pivot arrière','Contre-courant','Prise de manche','Ressac','Maelström'],
- ['Téo','Football','Chaque reprise rend son ballon plus violent.',.234,.96,1.07,'Maître de l’effet','Ruée elastico','Arc-en-ciel','Contrôle parfait','Tir cyclone'],
- ['Malo','Rugby','Il court, des rochers le protègent.',.158,1.22,1.03,'Roc vivant','Plaquage','Météore','Faille','Avalanche'],
- ['Yara','Capoeira','Elle enchaîne ses spéciaux sans s’arrêter.',.202,.94,1.12,'Talon ardent','Roue de feu','Vrille ardente','Negativa','Roda infernale'],
- ['Lin','Bajiquan','Il pose jusqu’à trois sceaux, puis les brise.',.189,1.02,.92,'Sceau du coude','Percée d’ombre','Ascension spectrale','Substitution','Poing du silence'],
- ['Arun','Muay-thaï','Son souffle de tigre éveille six bras d’esprit.',.19,1.09,1.04,'Souffle du tigre','Ruée ardente','Genou céleste','Garde de fer','Rafale d’Asura'],
- ['Mako','Natation','Elle nage sous le sol et surgit sous tes pieds.',.204,1,1.05,'Immersion','Virage culbute','Papillon','Bulle-prison','Mégalodon'],
- ['Ewan','Golf','Il creuse un trou noir et y rentre ses balles.',.18,1.03,1.14,'Coup lobé','Drive','Sortie de bunker','Trou noir','Trou en un']
-].map(([name,sport,tip,speed,weight,reach,...names],id)=>({name,sport,tip,speed,weight,reach,names,id}));
+ ['Naël','Basket',.206,1,1,'Ballon-balise','Casse-chevilles','Éclair ascendant','Relais éclair','Dunk du tonnerre'],
+ ['Aya','Judo',.175,1.03,.93,'Pivot arrière','Contre-courant','Prise de manche','Ressac','Maelström'],
+ ['Téo','Football',.234,.96,1.07,'Maître de l’effet','Ruée elastico','Arc-en-ciel','Contrôle parfait','Tir cyclone'],
+ ['Malo','Rugby',.158,1.22,1.03,'Roc vivant','Plaquage','Météore','Faille','Avalanche'],
+ ['Yara','Capoeira',.202,.94,1.12,'Talon ardent','Roue de feu','Vrille ardente','Negativa','Roda infernale'],
+ ['Lin','Bajiquan',.189,1.02,.92,'Sceau du coude','Percée d’ombre','Ascension spectrale','Substitution','Poing du silence'],
+ ['Arun','Muay-thaï',.19,1.09,1.04,'Souffle du tigre','Ruée ardente','Genou céleste','Garde de fer','Rafale d’Asura'],
+ ['Mako','Natation',.204,1,1.05,'Immersion','Virage culbute','Papillon','Bulle-prison','Mégalodon'],
+ ['Ewan','Golf',.18,1.03,1.14,'Coup lobé','Drive','Sortie de bunker','Trou noir','Trou en un']
+].map(([name,sport,speed,weight,reach,...names],id)=>({name,sport,speed,weight,reach,names,id}));
 // Durées en pas, coordonnées relatives aux pieds. Angle positif vers le haut.
 function move(name,prep,active,recovery,damage,angle,base,growth,x,y,w,h,kind='strike'){
  return {name,prep,active,recovery,damage,angle,base,growth,zone:{x,y,w,h},kind};

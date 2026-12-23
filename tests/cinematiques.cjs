@@ -32,8 +32,8 @@ for(const {id,name} of roster)for(const by of [0,1]){
 for(const reel of film.reels)for(const [at,key] of reel.cues){assert(sounds[key],'son absent : '+key);assert(at<reel.shots.reduce((n,[l])=>n+l,0),'son après la fin : '+key)}
 // Entrées : une petite scène de huit à onze secondes avec sa réplique et son nom, J1 puis J2, une pression passe à la suivante, et l'option les coupe.
 for(const reel of film.entrances){
- const l=reel.shots.reduce((n,[l])=>n+l,0);assert(reel.alias&&reel.shots.length>=4&&l>=480&&l<=660,'durée '+l);
- for(const kind of ['dit_','voix_'])assert.equal(reel.cues.filter(([,k])=>k.startsWith(kind)).length,1,reel.alias+' : '+kind);
+ const l=reel.shots.reduce((n,[l])=>n+l,0);assert(reel.shots.length>=4&&l>=480&&l<=660,'durée '+l);
+ for(const kind of ['dit_','voix_'])assert.equal(reel.cues.filter(([,k])=>k.startsWith(kind)).length,1,kind);
  for(const [at,key] of reel.cues){assert(sounds[key],'son absent : '+key);assert(at<l,'son après la fin : '+key)}
 }
 // La caméra et les gestes passent par leurs clés, sans jamais les dépasser.

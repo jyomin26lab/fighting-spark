@@ -142,8 +142,12 @@ await run('intro=0;game.ps[1].lives=1;game.ps[1].x=14.9;game.ps[1].vx=.45;game.p
 await wait(1280);assert.equal(await run('screenId'),'results');assert.equal(await run('game.winner'),0)
 console.log('3 manches, 2 revanches OK')
 if(height===720){
- await key('Escape');await key('ArrowUp');await key('Enter');await key('ArrowRight')
+ await key('Escape');await key('ArrowUp');await key('Enter')
  assert.equal(await run('screenId'),'options');await snap('options')
+ // Sommaire, page Son, première ligne ; Échap remonte au sommaire puis à l'accueil.
+ await key('ArrowDown');await key('ArrowDown');await key('Enter');await key('ArrowRight')
+ assert.deepEqual(await run('[optionPage,cfg.music]'),['Son',5]);await key('Escape');assert.deepEqual(await run('[screenId,optionPage,cursor]'),['options','',2])
+ await key('Escape');assert.deepEqual(await run('[screenId,cursor]'),['home',4])
  await send('Page.reload');await wait(880);assert.equal(await run('cfg.music'),5)
  // Pilotes simulés, sans toucher au système.
  await run(`window.fake=[0,1].map(index=>({index,axes:[0,0,0,0],buttons:Array.from({length:16},()=>({pressed:false}))}));navigator.getGamepads=()=>fake;1`)
@@ -162,7 +166,10 @@ if(height===720){
  await key('Escape');await key('ArrowDown');await key('ArrowDown');await key('ArrowRight');await key('ArrowDown');await key('Enter')
  assert.deepEqual(await run('[screenId,game.mode,game.ps[1].hp,game.ps[0].meter]'),['pause',2,10,100])
  console.log('Entraînement OK')
- await key('ArrowDown');await key('ArrowDown');await key('Enter');await key('Escape')
+ // Zones de coup et du corps, choisies une par une dans « Données affichées ».
+ await key('ArrowDown');await key('ArrowDown');await key('Enter');assert.equal(await run('screenId'),'infos')
+ for(let j=0;j<3;j++)await key('ArrowDown');await key('Enter');await key('ArrowDown');await key('Enter');await snap('donnees');await key('Escape')
+ assert.deepEqual(await run('[screenId,cursor]'),['pause',5]);await key('Escape')
  assert(await run('game.boxes&&screenId==="fight"'))
  await snap('entrainement')
  await key('KeyT');assert(await run('slow'));await key('KeyT')
@@ -176,7 +183,7 @@ if(height===720){
  await key('Escape');await key('ArrowDown');await key('ArrowDown');await key('Enter')
  assert(await run('!drill&&game.boxes&&game.ps[1].hp===10'))
  console.log('Défi et restauration OK')
- await run('go("options",7);1')
+ await run('optionPage="Commandes";go("options");1')
  await key('Enter');await key('ArrowDown');await snap('touches');await key('Enter');await key('KeyF')
  assert.equal(await run('cfg.binds[0][0]'),'KeyF')
  await send('Page.reload');await wait(850)

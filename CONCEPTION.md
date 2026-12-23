@@ -17,6 +17,7 @@ node tests/guide.cjs
 node tests/renaissance.cjs
 node tests/sound.cjs --browser
 node tests/lumiere.cjs
+node tests/interface.cjs
 node build.mjs
 node tests/browser.mjs 720 dist
 node tests/browser.mjs 1080 dist
@@ -27,13 +28,28 @@ Le test du navigateur utilise un profil temporaire et le protocole de débogage 
 
 tests/equite.cjs rejoue chaque affiche en échangeant les joueurs. Dans duel.js, toute étape où un athlète peut modifier l’autre passe par both : les deux partent du même instant, puis leurs effets se cumulent.
 
+## Interface : montrer, ne pas expliquer
+
+Règle permanente, valable pour toute fonctionnalité à venir :
+
+- **Une mécanique n’apporte pas son texte.** Ajouter une mécanique n’ajoute ni texte, ni bandeau, ni notification, ni jauge. Elle peut très bien n’avoir aucun élément d’interface.
+- **Jamais de texte pour prouver qu’une fonctionnalité existe.**
+- **Dans l’ordre** : le corps de l’athlète, le terrain, le son, la caméra, une icône dans un élément déjà présent, et le mot en dernier recours. L’effet reste proportionné à l’importance de l’action.
+- **Avant d’écrire un mot**, se demander s’il est indispensable, si l’image, le son ou l’animation le disent déjà, si une icône suffit, si sa place est dans la fiche (`moveSheet`), le guide ou l’entraînement. L’espace vide est voulu.
+- **Mots gardés** : READY, SET, GO!, GAME!, TIME!, SUDDEN DEATH, VICTOIRE, PAUSE, les buts, et les fautes que l’image ne montre pas. Ils passent par `moment` (ui.js), courts, animés, avec leur son.
+- **Hiérarchie du HUD** : dégâts, portrait, vies, ressource et jauge Spark, nom, joueur. Texte cerné d’encre (`outlined`), pas de cadre ni de fond derrière.
+- **Niveaux** (`cfg.hud`) : 0 MINIMAL, 1 STANDARD (défaut), 2 DÉTAILLÉ, 3 ENTRAÎNEMENT. Un texte de combat qui aide à comprendre passe par `rich()`. Une donnée technique s’ajoute à `infoNames` et passe par `shown(k)`.
+- **Accessibilité** : sous-titres, flashs réduits, secousses, vibrations et rappels de touches utiles restent.
+- **Contrôle** : `node tests/interface.cjs` joue trente duels et refuse tout texte hors liste en MINIMAL et en STANDARD. S’il échoue après un ajout, c’est l’ajout qu’il faut revoir, pas la liste.
+- **Vignettes des arènes** : après un nouveau terrain, ouvrir le jeu avec `#vignettes` et remplacer vignettes-data.js.
+
 ## Organisation
 
 - moves.js définit le registre des athlètes, les attaques et les données de collision des arènes.
 - input.js normalise les deux claviers logiques et les manettes. Les directions positives sont droite et haut.
 - duel.js traite les commandes, les pas de simulation, les collisions, les projectiles, les événements et les décisions du CPU. Les coordonnées sont en unités du monde par pas. Le rendu peut tourner à sa propre cadence.
 - athletes.js articule les volumes. arenas.js dessine les deux environnements et anime les détails de fond. camera.js projette les coordonnées et mémorise les modèles et les portraits. Dans la sélection, previewMove pilote un duel indépendant avec des entrées prédéfinies à 40 pas par seconde.
-- ui.js et screens.js composent les écrans. vfx.js dessine les effets dans la scène avec un seul maillage instancié, déduit de l’âge des événements. effects.js ajoute les traits d’encre, les onomatopées et le bandeau d’ultime. replay.js conserve un tampon circulaire de 240 instantanés et les relit indépendamment de la simulation. sound.js mélange les bruitages de sounds-data.js et les thèmes de music-data.js. main.js gère les modes, l’horloge et la distribution des événements.
+- ui.js et screens.js composent les écrans. vfx.js dessine les effets dans la scène avec un seul maillage instancié, déduit de l’âge des événements. effects.js ajoute les traits d’encre, les onomatopées et le gros plan d’ultime, sans aucun mot. replay.js conserve un tampon circulaire de 240 instantanés et les relit indépendamment de la simulation. sound.js mélange les bruitages de sounds-data.js et les thèmes de music-data.js. main.js gère les modes, l’horloge et la distribution des événements.
 
 ## Collisions, réactions et chutes
 
@@ -90,7 +106,7 @@ Le décor peint et la lumière sont indépendants : la peinture reste devant la 
 ## Cinématiques d’ultime
 
 - **cinematiques.js** — Module `film`. `reels[id]` décrit chaque film : plans `[durée, fonction]` et sons `[pas, prise, volume]`. `take(g)` retient le coup final pendant le film, `step()` le rend à `showEvents` (main.js). Le duel n’est jamais modifié.
-- **Entrées** — `entrances[id]` s’écrit comme `reels` : quatre à six plans `[durée, fonction, sons]`, sons datés depuis le début du plan, le dernier porte le nom (`plate`). `cam` fait passer la caméra par des clés (pas, angle, rayon, hauteur, cible, focale, roulis), `act` enchaîne les gestes décrits par `stand`, `say` sous-titre la réplique `dit_*`. Leur place se déduit de `intro` (main.js), qui décompte les entrées puis `countdown`, le temps de READY, SET, GO! ; `intro=0` saute tout.
+- **Entrées** — `entrances[id]` s’écrit comme `reels` : quatre à six plans `[durée, fonction, sons]`, sons datés depuis le début du plan, le dernier porte le nom et la discipline (`plate`). `cam` fait passer la caméra par des clés (pas, angle, rayon, hauteur, cible, focale, roulis), `act` enchaîne les gestes décrits par `stand`, `say` sous-titre la réplique `dit_*`. Leur place se déduit de `intro` (main.js), qui décompte les entrées puis `countdown`, le temps de READY, SET, GO! ; `intro=0` saute tout.
 - **decors.js** — Les neuf décors en GLSL, dessinés par le mode SCENE de vfx.js.
 - **Contrôle** — `node tests/cinematiques.cjs` : même duel avec et sans film, coup final joué une fois, prise rompue.
 
@@ -123,10 +139,10 @@ Tout est dans `feelFields`, à la fin de moves.js : une ligne par réglage, avec
 
 ## Exemple d’ajout à partir de Lin
 
-1. Dans roster, ajoute une ligne après Ewan avec un identifiant stable par position. Fournis le nom, la discipline, le conseil, la vitesse, le poids, la portée et les cinq noms de techniques. Son ressenti se règle dans feelProfiles et feelAerials ; sans ligne, il prend les valeurs communes.
+1. Dans roster, ajoute une ligne après Ewan avec un identifiant stable par position. Fournis le nom, la discipline, la vitesse, le poids, la portée et les cinq noms de techniques. Son ressenti se règle dans feelProfiles et feelAerials ; sans ligne, il prend les valeurs communes.
 2. Dans specials, copie la ligne de Lin. L’ordre est neutre, côté, haut, bas, ultime. Chaque entrée reçoit le nom, la préparation, les pas actifs, la récupération, les dégâts, l’angle en degrés, la force de base, sa croissance par point de dégâts, le centre local X et Y du rectangle, sa largeur, sa hauteur et le type de comportement. Le coude de Lin commence après deux pas, frappe pendant quatre et récupère en dix. Les événements de pose découlent de ces durées. Ajuste aussi le multiplicateur de dégâts de movesFor.
 3. Dans Duel.action, complète les valeurs de vitesse latérale et d’impulsion verticale. Isole la nouvelle mécanique avec son identifiant. Le pas de Lin illustre un impact dont la force décroît dans connect. Sa seconde pression passe par control puis follow. Une prise se résout dans carry, une balle dans projectile.
-4. Ajoute la silhouette, les appuis et les poses dans makeAthlete. Contrôle les deux tenues et le cadrage des portraits. Ajoute l’archétype, la mécanique et les cinq fiches dans moveGuide (techniques.js), sa palette dans vfx.js (avant la flamme bleue et la poussière), sa teinte dans ghostTint (camera.js), son emblème dans techniqueEmblem (screens.js), sa ressource dans hud (ui.js), ses sons dans sons/generer.py, et vérifie la distance de départ des démonstrations dans prepareDemo. La grille de selectView tient douze athlètes ; au-delà, réduis ses cases.
+4. Ajoute la silhouette, les appuis et les poses dans makeAthlete. Contrôle les deux tenues, le cadrage des portraits et le regard dégagé (`facePose`, camera.js). Ajoute l’archétype, la mécanique et les cinq fiches dans moveGuide (techniques.js), sa palette dans vfx.js (avant la flamme bleue et la poussière), sa teinte dans ghostTint (camera.js), son emblème dans techniqueEmblem (screens.js), sa ressource dans fighterPanel (ui.js, trois losanges au plus), ses sons dans sons/generer.py, et vérifie la distance de départ des démonstrations dans prepareDemo. La grille de selectView tient douze athlètes ; au-delà, réduis ses cases.
 5. Étends les essais de contact, de charge, de retour et d’esquive. Vérifie les deux bords et les collisions en miroir avant de rendre le nouvel athlète sélectionnable.
 
 ## Ordre proposé pour les prochaines disciplines

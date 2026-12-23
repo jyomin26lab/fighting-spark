@@ -2,7 +2,7 @@
 const bindNames=['Gauche','Droite','Haut','Bas','Saut','Attaque','Spécial','Puissante','Garde','Saisie','Ultime','Pause'];
 const fields=['left','right','up','down','jump','light','special','heavy','guard','grab','ult','pause'];
 const defaults=()=>({
- music:4,fx:7,shake:true,rumble:true,flash:true,trails:true,films:true,dead:15,cstick:0,juggle:2,level:1,stocks:3,minutes:5,size:2,win:0,target:5,walls:0,ropes:0,sport:1,ballon:0,format:1,points:7,two:0,
+ music:4,fx:7,shake:true,rumble:true,flash:true,trails:true,films:true,dead:15,cstick:0,juggle:2,hud:1,infos:7,level:1,stocks:3,minutes:5,size:2,win:0,target:5,walls:0,ropes:0,sport:1,ballon:0,format:1,points:7,two:0,
  binds:[['KeyA','KeyD','KeyW','KeyS','Space','KeyJ','KeyK','KeyL','ShiftLeft','KeyU','KeyI','Escape'],
  ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Numpad0','Numpad1','Numpad2','Numpad3','ControlRight','Numpad4','Numpad5','Enter'],
  [14,15,12,13,0,2,1,3,7,6,5,9]]});
@@ -27,7 +27,7 @@ function readSettings(){
  let stored;
  try{stored=JSON.parse(localStorage.getItem(settingsKey))}catch{return out}
  if(!stored||typeof stored!=='object')return out;
- for(const [name,lo,hi] of [['music',0,10],['fx',0,10],['dead',5,60],['level',0,2],['stocks',1,5],['size',0,4],['win',0,1],['walls',0,2],['ropes',0,2],['cstick',0,1],['juggle',0,3],['sport',0,1],['ballon',0,1],['format',0,3],['points',1,30],['two',0,1]]){
+ for(const [name,lo,hi] of [['music',0,10],['fx',0,10],['dead',5,60],['level',0,2],['stocks',1,5],['size',0,4],['win',0,1],['walls',0,2],['ropes',0,2],['cstick',0,1],['juggle',0,3],['hud',0,3],['infos',0,255],['sport',0,1],['ballon',0,1],['format',0,3],['points',1,30],['two',0,1]]){
   const n=stored[name];
   if(Number.isInteger(n)&&n>=lo&&n<=hi)out[name]=n;
  }

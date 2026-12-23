@@ -140,28 +140,27 @@ const effects=(()=>{
   }
   c.restore();
  }
- // Annonce d'ultime, calée sur l'arrêt du temps de la simulation.
+ // Annonce d'ultime, calée sur l'arrêt du temps de la simulation : le visage remplit la bande, l'emblème de l'athlète la signe. Aucun mot.
  function cutIn(g){
-  const t=g.cine.t,p=g.ps[g.cine.i],pal=vfx.palettes[p.id],data=roster[p.id],right=!!p.i,s=right?-1:1;
-  const open=1-(1-min(1,t/6))**3,close=clamp((t-superFreeze+3)/8,0,1),h=322*open*(1-close);
+  const t=g.cine.t,p=g.ps[g.cine.i],pal=vfx.palettes[p.id],s=p.i?-1:1;
+  const open=1-(1-min(1,t/6))**3,close=clamp((t-superFreeze+3)/8,0,1),h=520*open*(1-close);
   if(h<2)return;
-  c.save();c.translate(800,212);c.rotate(-.045*s);
+  c.save();c.translate(800,318);c.rotate(-.045*s);
   c.fillStyle='#0b0710';c.fillRect(-900,-h/2-16,1800,h+32);c.fillStyle=pal[2];c.fillRect(-900,-h/2-9,1800,h+18);c.fillStyle=pal[3];c.fillRect(-900,-h/2-3,1800,h+6);
   c.beginPath();c.rect(-900,-h/2,1800,h);c.clip();
   const grad=c.createLinearGradient(-900*s,0,900*s,0);grad.addColorStop(0,pal[1]);grad.addColorStop(.55,pal[0]);grad.addColorStop(1,'#0b0710');
-  c.fillStyle=grad;c.fillRect(-900,-200,1800,400);
-  for(let i=0;i<54;i++){
-   const v=1500+1900*rand(i),px=900-((t*v/60+rand(i+60)*2200)%2200),py=(rand(i+20)-.5)*330;
-   shape(shard,i%4===0?pal[3]:i%4===1?pal[2]:pal[1],px*s,py,0,(2+rand(i+9)*3.2)*s,.3+rand(i+3)*.85);
+  c.fillStyle=grad;c.fillRect(-900,-300,1800,600);
+  // Emblème : il s'abat à l'ouverture, puis grandit lentement.
+  const stamp=clamp((t-5)/6,0,1);
+  if(stamp>0){c.save();c.globalAlpha=.85*stamp;c.translate((500-t*.8)*s,0);c.rotate(-.12*s);const z=7+5*(1-stamp)**2+t*.02;c.scale(z,z);techniqueEmblem(p.id,0,0,pal[2]);c.restore()}
+  for(let i=0;i<70;i++){
+   const v=1500+1900*rand(i),px=900-((t*v/60+rand(i+60)*2200)%2200),py=(rand(i+20)-.5)*530;
+   shape(shard,i%4===0?pal[3]:i%4===1?pal[2]:pal[1],px*s,py,0,(2+rand(i+9)*3.2)*s,.3+rand(i+3)*.95);
   }
-  // Le regard entre de côté puis dérive lentement.
-  const face=getCloseUp(p.id),slide=(1-open)*700-t*1.1,w=860,hh=w*face.height/face.width;
-  c.save();c.scale(s,1);c.drawImage(face,-860-slide,-hh*.5,w,hh);c.restore();
-  const name=data.names[4].toUpperCase(),tx=(right?-1:1)*(70+(1-open)*900),width=min(760,46*name.length);
-  c.save();c.translate(tx+(right?-width*.62:-70),0);
-  label(data.name.toUpperCase()+'    /    '+moveGuide[p.id].element.toUpperCase(),8,-92,30,pal[2],'left',640,'big');
-  title(name,7,-55,width,118,'#0b0710',-.16);title(name,0,-62,width,118,cfg.flash&&t%4<2&&t<12?pal[2]:'#ffffff',-.16);
-  label('TECHNIQUE ULTIME',4,100,25,pal[3],'left',500,'big');c.restore();
+  // Le visage entre de côté, puis la caméra se rapproche du regard.
+  const face=getCloseUp(p.id),slide=(1-open)*900,w=1480*(1+t*.0022),hh=w*face.height/face.width;
+  c.save();c.scale(s,1);c.drawImage(face,-350-.32*w-slide,-hh*.5,w,hh);c.restore();
+  if(cfg.flash&&t>=5&&t<8){c.globalAlpha=(8-t)*.25;c.fillStyle='#ffffff';c.fillRect(-900,-300,1800,600);c.globalAlpha=1}
   c.restore();
  }
  return function effects(g,preview=false){

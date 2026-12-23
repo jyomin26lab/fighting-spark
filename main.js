@@ -9,15 +9,33 @@ let ficheSeat=0,ficheId=0,ficheRival=1,ficheOrigin=null;
 const countdown=110,calls={105:['count','ready'],62:['count','set'],30:['start','go']};
 let score=[0,0],slow=0,slowTick=0,storedInput=null,drill=null;
 const slows=[0,2,4,10],speedName=()=>Math.round(100/(slow||1))+' %';
+// Page ouverte des options ('' : sommaire). Une ligne : [nom, valeur, effet(sens)] ; sans valeur, elle ouvre quelque chose.
+let optionPage='',infosFrom='options';
 function optionsRows(){
- return [['Musique',cfg.music*10+' %'],['Effets',cfg.fx*10+' %'],['Vibrations',yn(cfg.rumble)],['Secousses',yn(cfg.shake)],['Flashs réduits',yn(!cfg.flash)],['Zone morte',cfg.dead+' %'],['Niveau du CPU',levels[cfg.level]],['Commandes'],['Traînées de mouvement',yn(cfg.trails)],['Graphismes',retro.PRESETS[retro.S.preset]?.[0]??'CUSTOM'],['Filtre CRT',yn(retro.S.crt)],['Zoom de KO',ko.presetName()],['Ressenti',feelPresets[feelName].name],['Stick droit au sol',cfg.cstick?'Directionnels':'Smashs'],['Cinématiques',yn(cfg.films)],['Jongle du chargement',['Bref','Série : 10 s de plus','Série : 20 s de plus','Jusqu’à START'][cfg.juggle]],['Retour']];
+ const ring=(k,n)=>s=>{cfg[k]=wrap(cfg[k]+s,n)},flip=k=>()=>{cfg[k]=!cfg[k]},span=(k,by,lo,hi)=>s=>{cfg[k]=clamp(cfg[k]+by*s,lo,hi)},page=p=>[p,null,()=>{optionPage=p;go('options')}];
+ return [...{
+  '':()=>['Jeu','Image','Son','Commandes','Accessibilité'].map(page),
+  Jeu:()=>[['Niveau du CPU',levels[cfg.level],ring('level',3)],['Cinématiques',yn(cfg.films),flip('films')],
+   ['Zoom de KO',ko.presetName(),s=>ko.set('preset',wrap((ko.S.preset>=ko.PRESETS.length?(s>0?-1:0):ko.S.preset)+s,ko.PRESETS.length))],
+   ['Ressenti',feelPresets[feelName].name,s=>{const l=Object.keys(feelPresets);setFeel(l[wrap(l.indexOf(feelName)+s,l.length)]);saveFeel()}],
+   ['Jongle du chargement',['Bref','Série : 10 s de plus','Série : 20 s de plus','Jusqu’à START'][cfg.juggle],ring('juggle',4)]],
+  Image:()=>[['Affichage en combat',hudLevels[cfg.hud],ring('hud',4)],...(cfg.hud===3?[['Données affichées',null,()=>{infosFrom='options';go('infos')}]]:[]),
+   ['Traînées de mouvement',yn(cfg.trails),flip('trails')],['Graphismes',null,()=>go('graphics')],['Filtre CRT',null,()=>go('crt')]],
+  Son:()=>[['Musique',cfg.music*10+' %',span('music',1,0,10)],['Effets',cfg.fx*10+' %',span('fx',1,0,10)]],
+  Commandes:()=>[['Touches',null,()=>go('bind')],['Stick droit au sol',cfg.cstick?'Directionnels':'Smashs',ring('cstick',2)],['Zone morte',cfg.dead+' %',span('dead',5,5,60)]],
+  'Accessibilité':()=>[['Flashs réduits',yn(!cfg.flash),flip('flash')],['Secousses',yn(cfg.shake),flip('shake')],['Vibrations',yn(cfg.rumble),flip('rumble')]]
+ }[optionPage](),['Retour']];
 }
+const optionAt=name=>go('options',optionsRows().findIndex(r=>r[0]===name));
+const infoRows=()=>[...infoNames.map((s,k)=>[s,yn(cfg.infos>>k&1)]),['Retour']];
 function bindRows(){return [['Périphérique',['Clavier 1','Clavier 2','Manettes'][bank]],...bindNames.map((s,i)=>[s,keyName(cfg.binds[bank][i])]),['Réinitialiser'],['Retour']]}
+// Raccourci d'entraînement du premier joueur, entre parenthèses.
+const shortcutOf=k=>{const code=trainingShortcut(devices[0],k);return code===null?'':'   ('+keyName(code)+')'};
 function pauseRows(){
  const training=drill?[['Réessayer'],['Quitter le défi']]:[
   ['Mannequin',['Fixe','Garde','Saut','CPU'][game.dummy]],['Dégâts du mannequin',game.ps[1].hp+' %'],
-  ['Remplir les jauges'],['Replacer les athlètes'],['Zones de contact',yn(game.boxes)],
-  ['Vitesse',speedName()],['Défi du pivot  /  Aya contre Naël']
+  ['Remplir les jauges'],['Replacer les athlètes'+shortcutOf('resetTraining')],['Données affichées'],
+  ['Vitesse'+shortcutOf('slowTraining'),speedName()],['Défi du pivot']
  ];
  return [['Reprendre'],...(mode===2?training:[]),['Liste des coups'],['Guide de jeu'],['Options'],['Changer de combattant'],['Accueil']];
 }
@@ -155,12 +173,12 @@ function nav(cmd,d=lastDevice){
   if(cmd==='reset'){Object.assign(cfg,{stocks:3,minutes:5,size:2,win:0,target:5,walls:0,ropes:0,sport:1,ballon:0,format:1,points:7,two:0});save()}
   return;
  }
- const len={home:modes.length,options:optionsRows().length,graphics:screenId==='graphics'?gfxRows().length:0,crt:screenId==='crt'?gfxRows().length:0,bind:15,arena:maps.length,pause:screenId==='pause'?pauseRows().length:0,results:4}[screenId];
+ const len={home:modes.length,options:optionsRows().length,infos:infoNames.length+1,graphics:screenId==='graphics'?gfxRows().length:0,crt:screenId==='crt'?gfxRows().length:0,bind:15,arena:maps.length,pause:screenId==='pause'?pauseRows().length:0,results:4}[screenId];
  if((vertical||horizontal&&['arena','home','results'].includes(screenId))&&len){cursor=wrap(cursor+step,len);sound('menu');return}
  if(screenId==='home'){
   if(cmd==='info')openGuide();
   if(ok){
-   if(cursor===4){pausedOption=false;go('options')}
+   if(cursor===4){pausedOption=false;optionPage='';go('options')}
    else if(cursor===3)openTechniques(d);
    else{mode=cursor;assign(mode,d);choose()}
   }
@@ -189,7 +207,7 @@ function nav(cmd,d=lastDevice){
   if(ok&&cursor>=n-5){
    if(cursor===n-5)openTechniques(d);
    else if(cursor===n-4)openGuide();
-   else if(cursor===n-3){pausedOption=true;go('options')}
+   else if(cursor===n-3){pausedOption=true;optionPage='';go('options')}
    else if(cursor===n-2)choose();else go('home',mode);
   }else if(drill&&ok){
    if(cursor===1)practice();
@@ -199,31 +217,23 @@ function nav(cmd,d=lastDevice){
    if(cursor===2)game.ps[1].hp=game.percent=clamp(game.ps[1].hp+step*10,0,999);
    if(cursor===3&&ok)for(const p of game.ps)p.meter=100;
    if(cursor===4&&ok){game.reset();resetCamera()}
-   if(cursor===5)game.boxes=!game.boxes;
+   if(cursor===5&&ok){infosFrom='pause';go('infos')}
    if(cursor===6)slow=slows[wrap(slows.indexOf(slow)+(step||1),4)];
    if(cursor===7&&ok)practice();
   }
  }else if(screenId==='options'){
-  if(back||ok&&cursor===16){go(pausedOption?'pause':'home',pausedOption?0:4);return}
-  if((ok||horizontal)&&cursor===11){ko.set('preset',wrap((ko.S.preset>=ko.PRESETS.length?(step>0?-1:0):ko.S.preset)+step,ko.PRESETS.length));sound('menu');return}
-  if((ok||horizontal)&&cursor===12){const l=Object.keys(feelPresets);setFeel(l[wrap(l.indexOf(feelName)+step,l.length)]);saveFeel();sound('menu');return}
-  if((ok||horizontal)&&cursor===13){cfg.cstick^=1;save();sound('menu');return}
-  if((ok||horizontal)&&cursor===14){cfg.films=!cfg.films;save();sound('menu');return}
-  if((ok||horizontal)&&cursor===15){cfg.juggle=wrap(cfg.juggle+step,4);save();sound('menu');return}
-  if(ok&&cursor===7){go('bind');return}
-  if(ok&&cursor===9){go('graphics');return}
-  if(ok&&cursor===10){go('crt');return}
-  if(ok||horizontal){
-   const k=['music','fx','rumble','shake','flash','dead','level',null,'trails'][cursor];
-   if(cursor<2)cfg[k]=clamp(cfg[k]+step,0,10);
-   else if(cursor<5||cursor===8)cfg[k]=!cfg[k];
-   else if(cursor===5)cfg.dead=clamp(cfg.dead+5*step,5,60);
-   else if(cursor===6)cfg.level=wrap(cfg.level+step,3);
-   save();sound('menu');
-  }
+  const rows=optionsRows(),row=rows[cursor];
+  if(back||ok&&cursor===rows.length-1){
+   if(optionPage){const was=optionPage;optionPage='';optionAt(was)}
+   else if(pausedOption)go('pause',pauseRows().length-3);else go('home',4);
+  }else if(row[1]==null){if(ok)row[2]()}
+  else if(ok||horizontal){row[2](step);save();sound('menu')}
+ }else if(screenId==='infos'){
+  if(back||ok&&cursor===infoNames.length){if(infosFrom==='pause')go('pause',5);else optionAt('Données affichées')}
+  else if(ok||horizontal){toggleInfo(cursor);sound('menu')}
  }else if(screenId==='graphics'||screenId==='crt'){
   const rows=gfxRows(),n=rows.length,row=rows[cursor];
-  if(back||ok&&cursor===n-1){go('options',screenId==='graphics'?9:10);return}
+  if(back||ok&&cursor===n-1){optionAt(screenId==='graphics'?'Graphismes':'Filtre CRT');return}
   if(ok&&cursor===n-2){retro.reset();sound('menu');return}
   if((ok||horizontal)&&row.key){
    // Chaque changement est appliqué tout de suite et enregistré ; toucher un réglage passe en CUSTOM.
@@ -234,7 +244,7 @@ function nav(cmd,d=lastDevice){
    sound('menu');
   }
  }else if(screenId==='bind'){
-  if(back||ok&&cursor===14)go('options',7);
+  if(back||ok&&cursor===14)optionAt('Touches');
   else if(!cursor&&(ok||horizontal))bank=wrap(bank+step,3);
   else if(ok&&cursor===13)resetBindings(bank);
   else if(ok)capture={bank,index:cursor-1};
@@ -257,9 +267,9 @@ front.onclick=e=>{
   else cursor=z.i;
  }
  const r=front.getBoundingClientRect(),x=retro.unwarp((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)[0]*1600;
- nav(z.cmd||(z.adjustable&&x>950&&x<1280?'left':'ok'),-1);
+ nav(z.cmd||(z.adjustable&&x<z.mid?'left':'ok'),-1);
 };
-const visualEvents=new Set(['cast','rebirth','charge','full','release','fizzle','warp','reflect','quake','slam','seal','detonate','rhythm','hit','finish','combo','block','break','ko','catch','bounce','clash','turn','land','jump','dodge','grip','ult','volley','bolt','swap','surge','shatter','gain','barrage','splash','geyser','stroke','flag','pot','plunge','pass','bubble','trap','pop','touch','point','goal','dunk','ringout','spike','wallbreak','splat','wallhit','post','rim','board','rope','ropebreak']);
+const visualEvents=new Set(['sudden','cast','rebirth','charge','full','release','fizzle','warp','reflect','quake','slam','seal','detonate','rhythm','hit','finish','combo','block','break','ko','catch','bounce','clash','turn','land','jump','dodge','grip','ult','volley','bolt','swap','surge','shatter','gain','barrage','splash','geyser','stroke','flag','pot','plunge','pass','bubble','trap','pop','touch','point','goal','dunk','ringout','spike','wallbreak','splat','wallhit','post','rim','board','rope','ropebreak']);
 function playCue(g,e){
  const who=e.source??(['hit','finish','combo'].includes(e.type)?g.ids[1-e.i]:e.id);
  sound(e.type,who,e.power,e.key,e.intensite==null&&e.type!=='touch'&&e.type!=='call'?null:e);
@@ -302,7 +312,7 @@ function fightStep(inputs){
  if(game.match?.wait>75&&(slowTick=(slowTick+1)%2))return false;
  suppressConfirm=false;
  const old=game.ps.map(p=>p.meter);
- game.tick(inputs);
+ game.boxes=shown(3)||shown(4);game.tick(inputs);tallyCombo(game);
  if(drill)judgeDrill();
  if(game.ps.some((p,i)=>old[i]<100&&p.meter>=100))sound('ready');
  if(!film.take(game))showEvents(game.events);

@@ -1,7 +1,7 @@
 'use strict';
 // MATCHS DE BALLON À L'ÉCRAN : ballon, ombre, point de chute, traînée, tableau, annonces et vue des collisions.
 // Tout se lit dans g.match (sport.js) ; rien ici ne modifie la partie, le ralenti repasse donc par les mêmes fonctions.
-const callText={service:'SERVICE !',match:'MATCH POINT !',perfect:'PERFECT !',smash:'SMASH !',block:'BLOCK !',out:'OUT !',point:'POINT !',game:'GAME !',fault:'FAULT !'};
+const callText={match:'MATCH POINT !',out:'OUT !',fault:'FAULT !'};
 const kmh=v=>Math.round(v*200);
 const matchView=(()=>{
  const T3=THREE,flat=o=>new T3.MeshBasicMaterial({transparent:true,depthWrite:false,toneMapped:false,side:T3.DoubleSide,...o});
@@ -70,42 +70,37 @@ const matchView=(()=>{
  return {draw,frame,skins};
 })();
 // TABLEAU : score, serveur, échange, vitesse et format, en haut de l'écran.
-function matchBoard(g){
- const m=g.match,S=sports[m.kind];
- track(500,16,614,76,ink);
+function matchBoard(g,t){
+ const m=g.match;
  for(const i of [0,1]){
-  const s=i?1:-1,x=807+s*196;
-  track(x-s*88-18,22,36,64,colors[i]);label(g.points[i],x-s*30,58,62,paper,'center',90,'big');
-  label(mode===1&&i?'CPU':'J'+(i+1),x+s*54,44,24,colors[i],'center',80,'big');
-  // Serveur : un ballon plein à côté de son nom.
-  if(m.server===i&&m.state!=='over'){disk(x+s*54,72,8,m.state==='serve'&&g.clock%40<20?paper:'#ffd23a')}
+  const s=i?1:-1;score2(g,i,t,800+s*74,58);
+  // Serveur : le ballon est de son côté.
+  if(m.server===i&&m.state!=='over'){const k=m.state==='serve'&&g.clock%40<20?11:9;disk(800+s*138,60,k+4,ink);disk(800+s*138,60,k,'#ffd23a')}
  }
- label(S.name,807,42,24,paper,'center',210,'big');
- const goal=g.mode===2?'LIBRE':'EN '+g.rules.target+(g.rules.two?' • ÉCART 2':'');label(goal,807,70,18,'#ffb56a','center',200);
- if(m.rally>1||m.speed){track(650,98,314,30,ink);label('ÉCHANGE '+m.rally+'     '+kmh(m.speed)+' KM/H',807,114,19,m.ball.team<0?paper:colors[m.ball.team],'center',290)}
+ outlined('–',800,56,50,paper,'center');
+ if(rich()){
+  if(g.mode!==2)outlined('EN '+g.rules.target+(g.rules.two?'   ÉCART 2':''),800,106,22,'#ffb56a','center');
+  if(m.rally>1||m.speed)outlined('ÉCHANGE '+m.rally+'     '+kmh(m.speed)+' KM/H',800,136,22,m.ball.team<0?paper:colors[m.ball.team],'center');
+ }
 }
 // Touches restantes, ou rebond déjà pris : des ballons pleins sous le score du joueur.
-function matchTouches(g,p,x,y){
- const m=g.match,S=sports[m.kind],mine=m.ball.x*courtSide(p)>0,left=m.ball.team===p.i?S.touches-m.touches:S.touches,col=colors[p.i];
- label(S.touches>1?'TOUCHES':'RETOUR',x,y,17,'#a9a8b8','left',80);
- for(let i=0;i<S.touches;i++)disk(x+92+i*23,y,8,i<left?col:'#474653');
- if(S.bounces){label('REBOND',x+122,y,17,'#a9a8b8','left',70);disk(x+200,y,8,mine&&m.bounces?'#474653':col)}
+function matchTouches(g,p,at,y){
+ const m=g.match,S=sports[m.kind],mine=m.ball.x*courtSide(p)>0,left=m.ball.team===p.i?S.touches-m.touches:S.touches,col=colors[p.i],off='#5a5866';
+ for(let i=0;i<S.touches;i++){disk(at(156+i*25),y,11,ink);disk(at(156+i*25),y,8,i<left?col:off)}
+ // Le rebond permis : un chevron vers le sol, éteint une fois pris.
+ if(S.bounces){const x=at(164+S.touches*25),v=k=>[x-12-k,y-9-k,x,y+1-k,x+12+k,y-9-k,x+12+k,y-1+k*.4,x,y+10+k,x-12-k,y-1+k*.4];poly(v(4),ink);poly(v(0),mine&&m.bounces?off:col)}
 }
+// Le score, le son et le ballon racontent le point. Ne s'écrit que ce que l'image ne dit pas : la balle de match et les fautes.
 function matchCalls(g){
- const m=g.match,k=m.call,age=k?g.clock-k.at:999,small=k&&['perfect','smash','block'].includes(k.kind),life=small?42:k?.kind==='service'?55:100;
- if(age<life&&!g.goalBanner?.fresh){
-  const col=k.by>=0?colors[k.by]:paper,s=1+Math.max(0,1-age/7)*.7,[bx,by]=small?project(k.x,k.y):[800,262];
-  c.save();c.globalAlpha*=clamp((life-age)/10,0,1);c.translate(clamp(bx,230,1370),clamp(small?by-86:by,150,640));c.scale(s,s);c.rotate(-.05);
-  const text=callText[k.kind],size=small?50:k.kind==='service'?58:92,w=text.length*size*.5+70;
-  track(-w/2,-size*.68,w,size*1.3,ink);label(text,3,4,size,'#000000','center',w-30,'big');label(text,0,0,size,k.kind==='perfect'?'#ffe35a':col,'center',w-30,'big');
-  if(k.text&&!small)label(k.text.toUpperCase(),0,size*.98,27,paper,'center',500,'big');
-  c.restore();
- }
- // Ballon hors du cadre : une flèche au bord, avec sa distance.
+ const m=g.match,k=m.call,age=k?g.clock-k.at:999;
+ const word=!k?'':callText[k.kind]||(['point','game'].includes(k.kind)&&k.text!=='Au sol'?(k.text||'').toUpperCase():'');
+ if(word&&age<80)moment(word,age,k.by>=0?colors[k.by]:paper,80,220,word.length>7?92:120);
+ if(rich()&&age<42&&['perfect','smash','block'].includes(k.kind)){const [x,y]=project(k.x,k.y);outlined(k.kind.toUpperCase(),clamp(x,150,1450),clamp(y-80,170,640),40,k.kind==='perfect'?'#ffe35a':colors[k.by],'center')}
+ // Ballon hors du cadre : une flèche au bord.
  const [x,y]=project(m.ball.x,m.ball.y);
  if((x<20||x>1580||y<100||y>880)&&!m.wait){
   const sx=clamp(x,60,1540),sy=clamp(y,150,680),a=Math.atan2(y-sy,x-sx),col=m.ball.team<0?paper:colors[m.ball.team];
-  if(Math.hypot(x-sx,y-sy)>24){disk(sx,sy,24,ink);disk(sx,sy,15,col);c.save();c.translate(sx,sy);c.rotate(a);poly([30,-12,50,0,30,12],col);c.restore();label(Math.round(Math.hypot(x-sx,y-sy)*viewSpan/1600)+' M',sx,sy+40,18,paper,'center')}
+  if(Math.hypot(x-sx,y-sy)>24){disk(sx,sy,24,ink);disk(sx,sy,15,col);c.save();c.translate(sx,sy);c.rotate(a);poly([30,-12,50,0,30,12],col);c.restore()}
  }
 }
 // VUE DES COLLISIONS : cages, paniers, camps, filet, barrière, ballon, trajectoire prévue, rebonds et dernier touché.

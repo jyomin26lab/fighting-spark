@@ -2,7 +2,18 @@
 
 Ouvre **dist/FIGHTING-SPARK.html** dans Chrome ou Edge sur PC. Ce seul fichier suffit. Le jeu fonctionne hors ligne avec WebGL 2. F11 passe en plein écran. Pour jouer depuis les sources, ouvre index.html en gardant ses fichiers voisins.
 
-**Premier match** — Appuie quatre fois sur Entrée pour lancer Naël contre Aya sur le Toit, puis une fois de plus quand « MATCH PRÊT ! » s’affiche. Les flèches changent le choix, Entrée ou A valide, Échap ou B revient. Sur la sélection, J ou X affiche les spéciaux et R ou Y change la difficulté du CPU. Valide les deux athlètes l’un après l’autre. En fin de partie, Entrée ou A lance la revanche.
+**Premier match** — Appuie quatre fois sur Entrée pour lancer Naël contre Aya sur le Toit, puis une fois de plus quand « COMBATTRE » s’affiche. Les flèches changent le choix, Entrée ou A valide, Échap ou B revient. Sur la sélection, J ou X ouvre la fiche de l’athlète (mécanique, techniques, conseils) et R ou Y change la difficulté du CPU. Valide les deux athlètes l’un après l’autre. En fin de partie, Entrée ou A lance la revanche.
+
+## Affichage
+
+L’écran montre les combattants. Le reste se lit d’un coup d’œil : dégâts en grand, portrait, vies, jauge Spark.
+
+- **Ultime prêt** — L’étoile au bout de la jauge s’allume et tourne, le portrait s’illumine.
+- **Ressource de l’athlète** — Trois losanges au bord du portrait : rochers, gouttes, sceaux, bulles d’air…
+- **Intouchable** — Le corps pâlit et bat doucement.
+- **Pris dans une bulle** — Un bouton qui bat et une barre qui fond : martèle.
+- **Options › Image › Affichage en combat** — MINIMAL retire les noms et les ressources. STANDARD est le réglage de départ. DÉTAILLÉ ajoute le nom des techniques, les coups enchaînés, les dégâts et la vitesse des échanges. ENTRAÎNEMENT ajoute les données techniques que tu choisis une à une.
+- **En entraînement** — Pause › Données affichées : nom et durées du coup, combo, zones de coup et du corps, états et recul, historique des commandes, banc d’essai des collisions.
 
 ## Chargement : Spark Juggle
 
@@ -11,8 +22,8 @@ Après le choix de l’arène, le match se prépare pendant que tu gardes un obj
 - **Le bon moment** — Plus l’objet est près du sol, plus il repart haut. Juste avant l’impact, c’est **PERFECT**. Marteler le bouton ne marche pas. S’il tombe, le compteur repart à zéro et tu recommences aussitôt.
 - **La série** — Étincelles à 5, traînée à 10, énergie à 15, flammes à 20, éclairs à 30, Spark Ball à 50. À 100, une surprise. Ton record est gardé.
 - **Les objets** — Football, basket, volley, tennis, rugby, médecine-ball ou boule d’énergie, chacun avec son poids, sa rotation et son bruit. Une fois sur dix, quelque chose d’absurde.
-- **Lancer le match** — « MATCH PRÊT ! » s’affiche quand tout est vraiment prêt. **START** ou **Entrée** lance le combat tout de suite. Une série en cours peut se finir, 20 secondes au plus.
-- **Options › Jongle du chargement** — Bref, 10 s, 20 s, ou « Jusqu’à START » pour jongler autant que tu veux. La revanche et un match déjà préparé partent sans attendre.
+- **Lancer le match** — « COMBATTRE » s’affiche et la jauge devient dorée quand tout est vraiment prêt. **START** ou **Entrée** lance le combat tout de suite. Une série en cours peut se finir, 20 secondes au plus.
+- **Options › Jeu › Jongle du chargement** — Bref, 10 s, 20 s, ou « Jusqu’à START » pour jongler autant que tu veux. La revanche et un match déjà préparé partent sans attendre.
 
 ## Entrées et READY, SET, GO!
 
@@ -20,7 +31,7 @@ Au premier match, chaque athlète fait son entrée dans son univers : une petite
 
 ## Cinématiques d’ultime
 
-Quand un ultime touche, une cinématique propre à l’athlète joue avant le coup final : orage et dunk pour Naël, grande vague pour Aya, stade et ballon-cyclone pour Téo, avalanche pour Malo, soleil et feu pour Yara, lune rouge pour Lin, temple pour Arun, abysses pour Mako, espace pour Ewan. Les dégâts et la trajectoire ne changent pas. Options › Cinématiques coupe les ultimes et les entrées.
+Quand un ultime touche, une cinématique propre à l’athlète joue avant le coup final : orage et dunk pour Naël, grande vague pour Aya, stade et ballon-cyclone pour Téo, avalanche pour Malo, soleil et feu pour Yara, lune rouge pour Lin, temple pour Arun, abysses pour Mako, espace pour Ewan. Les dégâts et la trajectoire ne changent pas. Options › Jeu › Cinématiques coupe les ultimes et les entrées.
 
 ## Nouveautés de la version 20 : Spark Rebirth
 
@@ -44,7 +55,7 @@ Sur la plage et le court, on joue maintenant au volley et au tennis. Au stade et
 - **Règles d’un match** — 5, 11, 15 points ou un nombre au choix, avec ou sans deux points d’écart. « Mode : Combat » rend le duel classique sur ces terrains.
 - **Football et basketball** — Cages et paniers bien plus grands. On marque en y envoyant l’adversaire, comme avant, ou avec le ballon (« Ballon en jeu »). Un corps arrête le ballon : place-toi devant ta cage. Le panier ne compte que par le haut.
 - **Plateformes** — On ne passe plus à travers le bord d’une plateforme, même lancé très vite, ni sous un terrain. Les planches de Breakable Arena cèdent et reviennent. Les décors qui ne portent pas sont dans la brume.
-- **Voir et régler** — Entraînement › Zones de contact montre cages, cercles, filet, camps et trajectoire de la balle. L’éditeur `#arene` ajoute les curseurs du terrain et de la balle.
+- **Voir et régler** — Entraînement › Données affichées › Zones de coup montre cages, cercles, filet, camps et trajectoire de la balle. L’éditeur `#arene` ajoute les curseurs du terrain et de la balle.
 
 ## Nouveautés de la version 18
 
@@ -56,8 +67,8 @@ Le stick et le bouton d’attaque suffisent pour smasher. La charge se voit, s�
 - **27 poses de charge** — Une par smash et par athlète : appuis bas, membre armé, souffle et tremblement. [Les neuf charges avant en image](captures/charges-des-smashs.png).
 - **Trois zones** — Collé à toi, l’adversaire prend ×0,85. À bonne distance, ×1. Du bout du geste, ×1,1, avec un son et un éclat à part.
 - **Commandes mémorisées** — Saut, attaque, smash, garde, saisie ou esquive pressés juste avant la fin d’un geste partent dès que possible, une seule fois. Depuis la garde : saut, saisie, smash haut et spécial haut.
-- **Stick droit** — Options › Stick droit au sol : smashs (défaut) ou coups directionnels.
-- **Voir ses commandes** — En entraînement, active « Zones de contact » puis presse **F7** : stick, seuils, impulsion, mémoire, raison d’un refus et chiffres du smash. Les seuils se règlent en direct dans « Commandes et smashs ».
+- **Stick droit** — Options › Commandes › Stick droit au sol : smashs (défaut) ou coups directionnels.
+- **Voir ses commandes** — En entraînement, choisis « Historique des commandes » dans Données affichées : stick, seuils, impulsion, mémoire, raison d’un refus et chiffres du smash. Les seuils se règlent en direct dans « Commandes et smashs ».
 
 ORIGINAL garde les anciennes commandes.
 
@@ -71,7 +82,7 @@ Ce qui touche à l’écran touche dans le jeu. Les zones de coups et de vulnér
 - **Réactions** — Tressaillement, chancellement, recul lourd, culbute ou mise au sol selon la force. Un impact violent fait rebondir.
 - **Au sol** — Sur le dos ou sur le ventre. **Haut** te relève, **gauche ou droite** te fait rouler, une **attaque** frappe des deux côtés. Chaque athlète se relève à sa manière.
 - **Rattrapage** — Projeté, presse la **garde** juste avant le sol, un mur ou un plafond. Ajoute gauche ou droite pour rouler. Trop tôt, tu t’écrases.
-- **Vue des collisions** — En entraînement, active « Zones de contact » dans la pause. Le panneau montre chaque zone en couleur, ralentit, avance image par image (F8 pause, F9 image suivante, F10 lancer le coup) et règle les tailles. Tes réglages sont enregistrés dans CUSTOM.
+- **Vue des collisions** — En entraînement, choisis « Banc d’essai des collisions » dans Données affichées. Le panneau montre chaque zone en couleur, ralentit, avance image par image (F8 pause, F9 image suivante, F10 lancer le coup) et règle les tailles. Tes réglages sont enregistrés dans CUSTOM.
 
 ORIGINAL garde les règles d’avant.
 
@@ -79,7 +90,7 @@ ORIGINAL garde les règles d’avant.
 
 Le ressenti est refait : sauts plus suspendus, élan conservé, attaques lisibles, projections qui partent vite puis se posent. Le temps du jeu n’est pas ralenti et les commandes répondent toujours au pas suivant.
 
-- **Options › Ressenti** — ULTIMATE FEEL (défaut), ORIGINAL (le jeu d’avant, à l’identique), FAST & TECHNICAL, BALANCED, FLOATY ou CUSTOM.
+- **Options › Jeu › Ressenti** — ULTIMATE FEEL (défaut), ORIGINAL (le jeu d’avant, à l’identique), FAST & TECHNICAL, BALANCED, FLOATY ou CUSTOM.
 - **Éditeur de ressenti** — Ajoute `#feel` à la fin de l’adresse du jeu. Tous les réglages agissent en direct : sol, gravité, saut, sommet, chute, contrôle aérien, élan, rythme des coups, impacts, animation, caméra, identité de chaque athlète et chacun de ses coups aériens. Il compare l’origine et l’actuel, trace la vitesse, la gravité et les trajectoires de saut, et enregistre tes propres réglages.
 
 ## Nouveautés de la version 9
@@ -127,7 +138,7 @@ Chaque athlète remonte à sa façon avec **haut + spécial**. Sans direction, i
 
 - **Une mécanique par athlète** — Chacun a sa ressource, visible en trois losanges au-dessus de son pourcentage et sur son corps : balise de foudre, gouttes, niveau du ballon, rochers, maillons de flamme, sceaux, bras d’esprit, bulles d’air, taille du trou noir. Les quarante-cinq techniques sont différentes.
 - **Liste des coups** — J ou X à la sélection ou en pause. Chaque fiche nomme l’archétype, explique la mécanique, donne le type de chaque coup, son effet et un conseil, avec une démonstration animée. La même liste se lit dans [TECHNIQUES.md](TECHNIQUES.md).
-- **Effets d’anime** — Auras, éclairs, tornades, images rémanentes, onomatopées japonaises, images d’impact et bandeau d’ultime avec arrêt du temps. Le nom de chaque technique s’affiche au lancement.
+- **Effets d’anime** — Auras, éclairs, tornades, images rémanentes, onomatopées japonaises, images d’impact et gros plan d’ultime avec arrêt du temps.
 - **Bruitages** — Les effets sonores sont remplacés par 72 prises ElevenLabs : chaque élément a son appel, son impact et son ultime.
 - **Musique** — Trois thèmes ElevenLabs : menus, Toit et Cour. Ils tournent en boucle sans coupure, accélèrent à la dernière vie et se taisent pendant la pause.
 
@@ -139,9 +150,9 @@ Chaque athlète remonte à sa façon avec **haut + spécial**. Sans direction, i
 - **Défi du pivot** — Choisis Entraînement, lance une session, puis ouvre la pause. Le défi te confie Aya. À l’entrée du repère dans la zone jaune, esquive avec bas + garde. Relâche tout, puis presse le spécial seul à la sortie de l’esquive. En quittant le défi, tu retrouves ta session.
 - **Entraînement libre** — T ou le bouton Vue alterne entre vitesse normale et demi-vitesse. R ou LB replace les athlètes. Un raccourci réaffecté au combat est désactivé. Les mêmes fonctions restent accessibles depuis la pause.
 - **Revoir le final** — À la victoire, choisis cette ligne ou presse J ou X. Revois les quatre dernières secondes conservées en mémoire. Entrée ou A met en pause et relance. Gauche et droite avancent ou reculent de 30 images en lecture, d’une seule en pause. J ou X change la vitesse, R ou Y reprend depuis le début et Échap ou B ferme le ralenti.
-- **Zoom de KO** — Quand le moteur prévoit qu’un coup sort l’adversaire pour de bon et finit le match, le temps s’arrête sur l’impact : gros plan, fond d’explosion, éclairs, puis libération et projection. Un coup très probable sans être certain donne un ralenti court. Options › Zoom de KO choisit OFF, LÉGER, ARCADE, CINÉMA (défaut) ou EXTRÊME. « Flashs réduits » retire l’image d’impact et la distorsion, « Secousses » à Non retire l’orbite de la caméra. Ajoute `#ko` à l’adresse pour régler la séquence en direct, voir les trajectoires prévues et forcer la séquence au prochain coup.
-- **Options › Graphismes › Éclairage** — Chaque terrain a sa lumière : coucher de soleil sur le Toit, projecteurs au stade et sur le ring, plein soleil à la plage, néons au skatepark. ENHANCED (défaut) ajoute les reflets du lieu, les ombres portées et les lueurs des pouvoirs. ULTRA affine le tout. CLASSIC garde seulement les couleurs de lumière. RETRO rend l’image d’avant, pour un ordinateur modeste ou par goût. « Flashs réduits » adoucit aussi les éclats de lumière des impacts.
-- Les revanches conservent le score de série jusqu’à la prochaine sélection. Les options permettent de désactiver les traînées, les secousses et les vibrations, et de réduire les flashs.
+- **Zoom de KO** — Quand le moteur prévoit qu’un coup sort l’adversaire pour de bon et finit le match, le temps s’arrête sur l’impact : gros plan, fond d’explosion, éclairs, puis libération et projection. Un coup très probable sans être certain donne un ralenti court. Options › Jeu › Zoom de KO choisit OFF, LÉGER, ARCADE, CINÉMA (défaut) ou EXTRÊME. « Flashs réduits » retire l’image d’impact et la distorsion, « Secousses » à Non retire l’orbite de la caméra. Ajoute `#ko` à l’adresse pour régler la séquence en direct, voir les trajectoires prévues et forcer la séquence au prochain coup.
+- **Options › Image › Graphismes › Éclairage** — Chaque terrain a sa lumière : coucher de soleil sur le Toit, projecteurs au stade et sur le ring, plein soleil à la plage, néons au skatepark. ENHANCED (défaut) ajoute les reflets du lieu, les ombres portées et les lueurs des pouvoirs. ULTRA affine le tout. CLASSIC garde seulement les couleurs de lumière. RETRO rend l’image d’avant, pour un ordinateur modeste ou par goût. « Flashs réduits » adoucit aussi les éclats de lumière des impacts.
+- Les revanches conservent le score de série jusqu’à la prochaine sélection. Options › Accessibilité réduit les flashs et coupe les secousses et les vibrations. Options › Image coupe les traînées.
 
 ## Commandes par défaut
 
@@ -169,7 +180,7 @@ Par défaut, chaque joueur dispose de trois vies et le duel dure cinq minutes. L
 - Tapote le saut pour sauter bas, maintiens pour sauter haut, puis saute encore en vol. Appuie vers le bas pour traverser une plateforme fine ou accélérer ta chute. Dirige-toi vers le terrain au rebord. **Haut + K** permet une remontée par séquence aérienne. Les deux traits sous le repère du joueur indiquent la disponibilité du double saut et du spécial haut.
 - Enchaîne J sans direction. Essaie les directions, la course et les coups en vol. Une direction vive avec J donne un smash : garde J pour le charger jusqu’à une seconde. Le stick droit lance un smash au sol ou un coup aérien.
 - La saisie traverse la garde. Esquive pour éviter une prise ou un ultime. Surveille la jauge sous le portrait. À 100, déclenche l’ultime manuellement.
-- En entraînement, ouvre la pause pour changer le mannequin, ses dégâts, remplir les jauges, rétablir les positions et voir les zones de contact.
+- En entraînement, ouvre la pause pour changer le mannequin, ses dégâts, remplir les jauges, rétablir les positions et choisir une à une les données affichées.
 
 ## Neuf exercices
 

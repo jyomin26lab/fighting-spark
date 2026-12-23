@@ -257,7 +257,11 @@ o*=E.x;if(o.a<.004&&max(o.r,max(o.g,o.b))<.004)discard;gl_FragColor=o;}`
  }
  const glowOf=p=>{const a=p.act;return !a?.loadAt||!a.held||a.t>=a.m.prep+a.m.active?0:.3+.7*a.charge/60};
  // Lumière que le corps renvoie pendant la charge, et jusqu'à la fin de la frappe.
- function glow(p){if(p.reborn||p.protect)return rebirthView.glow(p,clock,palettes[hotOf(p)]);const k=glowOf(p),pulse=p.act?.held>60?.85+.15*sin(p.act.held*.17):1;return [k?palettes[hotOf(p)][2]:0,k*pulse]}
+ function glow(p){
+  if(p.reborn||p.protect)return rebirthView.glow(p,clock,palettes[hotOf(p)]);
+  // Intouchable : la matière pâlit et bat doucement. Flashs réduits : elle pâlit sans battre.
+  if(p.inv>0&&!p.act?.loadAt)return ['#ffffff',cfg.flash?.42+.3*sin(clock*.45):.4];
+  const k=glowOf(p),pulse=p.act?.held>60?.85+.15*sin(p.act.held*.17):1;return [k?palettes[hotOf(p)][2]:0,k*pulse]}
  // Les effets suivent la taille du corps, athlète personnalisé compris.
  const build=p=>clamp(morphology.get(p.id).height,.75,1.2);
  function charge(g,p){

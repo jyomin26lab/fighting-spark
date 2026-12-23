@@ -1,8 +1,8 @@
 'use strict';
-// VUE DES COLLISIONS (entraînement, « Zones de contact »). Dessine les volumes exacts que le moteur compare, affiche l'état des deux
+// VUE DES COLLISIONS (entraînement, « Données affichées »). Dessine les volumes exacts que le moteur compare, affiche l'état des deux
 // athlètes, et règle le tout pendant le duel : pause, pas à pas, ralenti, taille et place de chaque coup, tolérances, essai immédiat.
 const tints={hit:'#ff2b3f',hurt:'#35e06f',push:'#3d8bff',sweet:'#ffe02e',multi:'#ff9326',grab:'#b45cff',ground:'#35e6ff',safe:'#ffffff',swept:'#ff7ad9'};
-const viewer={paused:false,step:false,panel:null,key:'jab',gap:1.2,loop:false,idle:0,input:true};
+const viewer={paused:false,step:false,panel:null,key:'jab',gap:1.2,loop:false,idle:0};
 // Tous les volumes d'une même couleur forment un seul tracé : la transparence ne s'accumule pas là où ils se recouvrent.
 function paintVolumes(list,color,fill=.3){
  if(!list.length)return;
@@ -22,9 +22,9 @@ function strikeColor(p){
 function drawVolumes(g,p){
  for(const [l,r,y] of floorsOf(g.map)){const [a,b]=project(l,y),[d]=project(r,y);box(a,b-2,d-a,4,tints.ground)}
  if(feel.push&&solidBody(p)){const w=pushWidth(p);paintVolumes([boxed({x:p.x,y:p.y+.8,w:w*2,h:1.6},'corps')],tints.push,.16)}
- paintVolumes(feel.volumes?hurtVolumes(p):[boxed(hurtbox(p),'corps')],isSafe(p)?tints.safe:tints.hurt,.26);
+ if(g!==game||shown(4))paintVolumes(feel.volumes?hurtVolumes(p):[boxed(hurtbox(p),'corps')],isSafe(p)?tints.safe:tints.hurt,.26);
  const [fx,fy]=project(p.x,p.y);disk(fx,fy,5,tints.ground);
- if(!p.showZone)return;
+ if(!p.showZone||g===game&&!shown(3))return;
  if(!p.showHits){paintVolumes([boxed(p.showZone,'coeur')],strikeColor(p));return}
  const now=p.showHits.at(-1),key=p.act?.key,far=['heavy','heavyD'].includes(key)?reachOf(p)*2/3:9e9;
  const roof=key==='heavyU'?p.y+.6*(Math.max(...now.map(v=>Math.max(v.y1,v.y2)+v.r))-p.y):9e9;
@@ -89,7 +89,7 @@ function drawCommands(g,p,x,y){
  rows.forEach(([k,v],n)=>{label(k,x+12,y+146+n*19,13,k==='SMASH'?tints.sweet:'#a9a8b8','left',126);label(String(v),x+142,y+146+n*19,13,paper,'left',w-150)});
  c.restore();
 }
-function viewerOverlay(g){for(const p of g.ps)inspect(g,p,18,110+p.i*254);if(viewer.input)drawCommands(g,g.ps[0],356,110)}
+function viewerOverlay(g){const states=shown(5);if(states)for(const p of g.ps)inspect(g,p,18,110+p.i*254);if(shown(6))drawCommands(g,g.ps[0],states?356:18,110)}
 // Essai immédiat : les deux athlètes sont replacés à la distance choisie et le coup part tout de suite.
 function tryMove(){
  const [,old]=game.ps,hp=old.hp;game.reset();const [p,q]=game.ps,air=viewer.key.startsWith('air');
@@ -99,17 +99,17 @@ function tryMove(){
 }
 // Appelée à chaque pas de l'entraînement. Vrai : le duel attend.
 function viewerHolds(){
- if(!game.boxes)return false;
+ if(!viewer.panel)return false;
  if(viewer.loop&&!viewer.paused&&!game.ps[0].act&&!game.ps[1].stun&&!game.ps[1].down&&!game.ps[1].tumble&&++viewer.idle>30)tryMove();
  if(!viewer.paused)return false;
  if(!viewer.step)return true;
  viewer.step=false;return false;
 }
-const viewerKeys={F8:()=>viewer.paused=!viewer.paused,F9:()=>{viewer.paused=viewer.step=true},F10:()=>tryMove(),F7:()=>viewer.input=!viewer.input};
+const viewerKeys={F8:()=>viewer.paused=!viewer.paused,F9:()=>{viewer.paused=viewer.step=true},F10:()=>tryMove(),F7:()=>toggleInfo(6)};
 addEventListener('keydown',e=>{if(viewer.panel&&viewerKeys[e.key]){e.preventDefault();viewerKeys[e.key]();viewerRender()}});
-// Le panneau suit l'état du jeu : il n'existe qu'en entraînement, zones affichées.
+// Le panneau suit l'état du jeu : il n'existe qu'en entraînement, si le banc d'essai est choisi.
 function viewerSync(){
- const on=mode===2&&game?.boxes&&['fight','pause'].includes(screenId)&&!drill;
+ const on=mode===2&&shown(7)&&['fight','pause'].includes(screenId);
  if(on===!!viewer.panel)return;
  if(!on){viewer.panel.remove();viewer.panel=null;viewer.paused=viewer.loop=false;return}
  const panel=viewer.panel=document.createElement('aside');panel.setAttribute('aria-label','Vue des collisions');
@@ -127,7 +127,7 @@ function viewerRender(){
  panel.innerHTML='<b style="font-size:15px">Collisions</b><br>';
  feelButton(panel,viewer.paused?'▶ Reprendre (F8)':'❚❚ Pause (F8)',viewerKeys.F8,viewer.paused,done);
  feelButton(panel,'+1 image (F9)',viewerKeys.F9,false,done);
- feelButton(panel,'Commandes (F7)',viewerKeys.F7,viewer.input,done);
+ feelButton(panel,'Commandes (F7)',viewerKeys.F7,shown(6),done);
  panel.append(document.createElement('br'));
  for(const [n,name] of [[0,'100 %'],[2,'50 %'],[4,'25 %'],[10,'10 %']])feelButton(panel,name,()=>slow=n,slow===n,done);
  group('Essayer une attaque',d=>{

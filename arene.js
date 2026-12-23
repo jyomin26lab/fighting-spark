@@ -104,3 +104,12 @@ function areneOverlay(g){
  c.restore();
 }
 if(location.hash==='#arene')addEventListener('load',()=>areneEditor());
+// Vignettes du choix de l'arène : ouvrir le jeu avec #vignettes, puis remplacer vignettes-data.js par le fichier téléchargé.
+function arenaThumbFile(){
+ const cv=document.createElement('canvas');cv.width=160;cv.height=100;
+ return "'use strict';\n// Généré par le jeu ouvert avec #vignettes (arene.js).\nconst arenaThumbs="+JSON.stringify(maps.map((m,i)=>{
+  clearWorld();positionCamera(0,2.4,22);stageFor(i,0,null);renderer.render(world,cam);
+  cv.getContext('2d').drawImage(surface,(surface.width-surface.height*1.6)/2,0,surface.height*1.6,surface.height,0,0,160,100);return cv.toDataURL('image/jpeg',.72);
+ }))+';\n';
+}
+if(location.hash==='#vignettes')addEventListener('load',()=>Object.assign(document.createElement('a'),{href:URL.createObjectURL(new Blob([arenaThumbFile()])),download:'vignettes-data.js'}).click());

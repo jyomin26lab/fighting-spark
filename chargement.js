@@ -242,7 +242,8 @@ const loading=(()=>{
   const high=clamp(s.y/4,0,1);octagon(800+s.x*U,G+7,s.r*U*(1.1-.62*high)*Math.min(3,L.size),15*(1.1-.62*high),'rgba(20,8,20,'+(.62-.34*high)+')');
   const size=290*(1+.16*L.pop);big(String(n).padStart(3,'0'),800,378,size,dark?'#ffb42a':paper,dark?red:'#b3201c');
   c=ctx;scene(t);
-  title('FIGHTING SPARK',62,44,330,44,paper);const record='RECORD : '+String(L.record).padStart(3,'0');track(1250,40,306,54,ink);label(record,1390,69,34,L.beaten?'#ffe66a':paper,'center',270,'big');
+  // Record à battre : l'étoile et le nombre, dorés dès qu'il tombe.
+  if(L.record){const col=L.beaten?'#ffe66a':paper;star(1406,66,17,col);outlined(L.record,1436,64,50,col)}
   reaction();prompt(t,s);bar(t);
   // Les facettes de l'objet couvrent l'écran dans les dernières images ; elles se briseront sur la première du match.
   if(L.burst>=19){const d=(L.burst-18)*165;c.save();c.beginPath();for(let i=0;i<10;i++)c.lineTo(800+d*Math.cos((i+.5)*Math.PI/5),430+d*Math.sin((i+.5)*Math.PI/5));c.clip();for(const q of cells)facet(q,q.p,0,coat(s.kind));c.restore()}
@@ -258,21 +259,14 @@ const loading=(()=>{
  }
  function prompt(t,s){
   // La touche s'allume au bon moment : c'est tout le mode d'emploi.
-  const pad=lastDevice>=0,name=pad?padName():L.mouse?'CLIC':'ESPACE',w=pad?62:60+name.length*19,now=L.burst<0&&juggleFall(s)<=9&&s.vy<=0,down=L.key>0?5:0,x=800-(w+176)/2,y=757;
-  box(x,y+7,w,54,'#0a0a10',pad?31:12);box(x,y+down,w,54,now?'#ffe66a':paper,pad?31:12);label(name,x+w/2,y+down+29,34,ink,'center',w-14,'big');label('JONGLER',x+w+22,y+32,40,paper,'left',300,'big');
+  const pad=lastDevice>=0,name=pad?padName():L.mouse?'CLIC':'ESPACE',w=pad?62:60+name.length*19,now=L.burst<0&&juggleFall(s)<=9&&s.vy<=0,down=L.key>0?5:0,x=800-w/2,y=757;
+  box(x,y+7,w,54,'#0a0a10',pad?31:12);box(x,y+down,w,54,now?'#ffe66a':paper,pad?31:12);label(name,x+w/2,y+down+29,34,ink,'center',w-14,'big');
   if(L.ready&&L.burst<0){const go=pad?'START':'ENTRÉE',gw=go.length*17+28;box(1530-gw,836,gw,38,paper,8);label(go,1530-gw/2,856,22,ink,'center');label('COMBATTRE',1512-gw,856,26,paper,'right',300,'big')}
  }
+ // Une seule jauge : elle se remplit pendant la préparation, puis se vide si une série en cours retient le départ.
  function bar(t){
-  const k=progress(),done=L.ready>0,left=limits[cfg.juggle]*60-L.grace;
-  if(done){
-   const on=Math.min(1,L.ready/7);c.save();c.translate(70-(1-on)*500,0);track(0,832,330,46,fire);label('MATCH PRÊT !',160,856,36,paper,'center',300,'big');c.restore();
-   // Temps qu'il reste pour finir la série.
-   if(L.juggle.count&&left<Infinity){label('FINIS TA SÉRIE',440,856,22,paper);box(610,851,380,10,'#ffffff30');box(610,851,380*clamp(left/(limits[cfg.juggle]*60),0,1),10,'#ffe66a')}
-   return;
-  }
-  label('CHARGEMENT'+'.'.repeat(1+Math.floor(t*3)%3),70,856,32,paper,'left',260,'big');
-  for(let i=0;i<20;i++){const full=(i+1)/20<=k,next=!full&&i/20<=k;track(312+i*27,842,20,28,full?fire:next&&Math.floor(t*4)%2?'#ffb42a':'#ffffff26')}
-  label(Math.floor(k*100)+' %',880,856,32,paper,'left',110,'big');label(L.jobs[L.at]?.[0]||'',1530,856,22,'#fff1d8aa','right',560);
+  const limit=limits[cfg.juggle]*60,held=L.ready&&L.juggle.count&&limit<Infinity,k=held?clamp(1-L.grace/limit,0,1):L.ready?1:progress();
+  for(let i=0;i<20;i++){const full=(i+1)/20<=k+1e-6,next=!full&&i/20<=k;track(74+i*30,842,23,24,full?L.ready?'#ffe66a':fire:next&&Math.floor(t*4)%2?'#ffb42a':'#ffffff26')}
  }
  // Éclats qui s'écartent sur la première image du match.
  const cells=(()=>{const list=[],nx=9,ny=5,at=(i,j)=>[i*1600/nx+(i%nx?Math.sin(i*9.1+j*5.3)*46:0),j*900/ny+(j%ny?Math.sin(i*3.7+j*8.9)*46:0)];

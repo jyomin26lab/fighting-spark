@@ -79,21 +79,19 @@ function moveSheet(id){
  const m=books[id][slots[moveIndex]],entry=g.moves[moveIndex];
  zones=[];
  // Titre de la planche et cartouche de la discipline.
- badge(76,38,36,ink);
- label('0'+(id+1)+'   /   0'+roster.length+'    •    '+f.sport.toUpperCase(),134,50,22,ink,'left',283);
+ label(f.sport.toUpperCase(),76,52,24,ink,'left',283);
  const name=f.name.toUpperCase(),width=74*name.length;
  title(name,77,86,width,76,red);title(name,71,80,width,76);
  track(421,72,351,88,ink);techniqueEmblem(id,454,116,accent);
  label(g.role.toUpperCase(),499,103,30,paper,'left',238,'big');
  label(g.element.toUpperCase(),500,138,20,accent,'left',212);
  track(60,690,735,108,ink);track(60,690,10,108,accent);
- label('MÉCANIQUE',92,716,20,accent,'left',140);label(g.mechanic.toUpperCase(),222,715,31,paper,'left',330,'big');
+ label(g.mechanic.toUpperCase(),92,716,31,paper,'left',460,'big');
  for(let i=0;i<3;i++){const x=712+i*27;poly([x,704,x+10,715,x,726,x-10,715],accent);poly([x,709,x+5,715,x,721,x-5,715],paper)}
  techniqueText(g.style,92,763,672,20,paper);
  // Commandes du profil actif, même après réaffectation.
  box(815,32,735,761,ink,18);
  label('TECHNIQUES',857,77,36,paper,'left',323,'big');
- label('J'+(ficheSeat+1)+'    /    '+deviceLabel(device).toUpperCase(),1504,78,21,accent,'right',290);
  const [left,right,up,down,,,sp,,,,ult]=b.map(keyName);
  const commands=[sp+' seul',left+' / '+right+'  +  '+sp,up+'  +  '+sp,down+'  +  '+sp,ult+'    •    Jauge pleine'];
  f.names.forEach((name,i)=>{
@@ -118,15 +116,14 @@ function moveSheet(id){
  let x=852;
  frames.forEach((n,j)=>{
   const w=n/total*661;box(x,699,w-2,9,[accent,paper,'#9695ac'][j]);x+=w;
-  label(['Préparation','Action','Reprise'][j]+'   '+n,960+222*j,735,21,paper,'center',200);
+  label(['Préparation','Action','Reprise'][j]+'   '+n,960+222*j,745,21,paper,'center',200);
  });
- label('Durées de base en images à 60 images/s',1183,768,18,'#cbc9d4','center',630);
- directions([['↑ ↓','↑ ↓','Changer de coup'],['← →','← →','Changer d’athlète'],['J','X','Fermer'],navHelp[2]]);
+ directions([['← →','← →','Changer d’athlète'],backHelp]);
 }
 function guide(){
  printed();box(62,45,1476,746,ink,32);
  title(cursor?'LES COMMANDES':'LE DUEL',132,100,cursor?670:378,87);
- label('0'+(cursor+1)+'   /   02',1460,149,35,paper,'right',200,'big');
+ for(const i of [0,1])disk(1420+i*36,149,9,i===cursor?fire:'#4a4854');
  const b=cfg.binds;
  if(cursor===0){
   const sections=[
@@ -142,7 +139,6 @@ function guide(){
    badge(x+14,y-6,29,fire);label(n+'   '+title,x+62,y+4,33,paper,'left',520,'big');
    lines.forEach((l,k)=>label(l,x,y+47+k*32,24,'#ede3d4','left',630,'500'));
   });
-  label('ASTUCE    /    En entraînement, ouvre la pause et essaie le défi du pivot.',129,744,23,cyan);
  }else{
   ['Action','Clavier 1','Clavier 2','Manette'].forEach((s,i)=>label(s.toUpperCase(),[134,753,1059,1364][i],241,25,fire,i?'center':'left',243,'big'));
   bindNames.forEach((s,i)=>{
@@ -152,7 +148,7 @@ function guide(){
    b.forEach((r,j)=>label(keyName(r[i]),753+j*306,y,23,paper,'center',266));
   });
  }
- directions([['← →','✚','Page suivante'],['Entrée','A','Fermer'],navHelp[2]]);
+ directions([['← →','✚','Page suivante'],backHelp]);
 }
 function timeLabel(seconds){
  return Math.floor(seconds/60)+' : '+String(seconds%60).padStart(2,'0');
@@ -189,77 +185,46 @@ function arenaPitch(m){
   :'Une plateforme, deux rebords, rien d’autre : l’arène de référence.';
 }
 function scoreboard(t){
- const winner=game.ps[game.winner],id=winner.id;
- c=bg;printed();retro.backdrop=true;border(54,48,1492,751,15,paper,48);
- title('VICTOIRE',126-810*Math.pow(1-clamp((t-resultStart)*2.4,0,1),3),95,1360,212);
+ const winner=game.ps[game.winner],id=winner.id,name=roster[id].name.toUpperCase(),w=winner.i;
+ c=bg;printed();retro.backdrop=true;
+ title('VICTOIRE',96-810*Math.pow(1-clamp((t-resultStart)*2.4,0,1),3),78,1408,220);
  displayAthletes([id],t,true);c=ctx;
- const who=i=>mode===1&&i===1?'CPU':'J'+(i+1);
- track(134,354,693,69,ink);
- label(who(winner.i)+'    /    '+roster[id].name.toUpperCase(),157,391,43,paper,'left',260,'big');
- label(game.tech,782,390,25,paper,'right',345);
- const stats=game.stats[winner.i];
- label((game.match?.camps?game.points.join(' – ')+'     •     '+stats.hits+' frappes     •     '+game.match.perfects[winner.i]+' parfaites':stats.damage+' % infligés     •     '+stats.hits+' impacts')+'     •     '+timeLabel(Math.floor(game.frame/60)),128,465,24,ink,'left',648);
- ['Revanche','Revoir le final','Changer de combattant','Accueil'].forEach((s,i)=>menuItem(s,i,133,510+i*65,567,61));
- directions([navHelp[0],navHelp[1],['J','X','Ralenti']]);
- track(1112,827,410,52,ink);
- label('SÉRIE     '+who(0)+'   '+score[0]+'    /    '+score[1]+'   '+who(1),1310,856,25,paper,'center',375);
+ outlined(name,112,392,118,paper,'left',620);
+ // Score du match aux points, sinon de la série.
+ const pts=game.rules.win===1||game.match?.camps?game.points:score[0]+score[1]>1&&score;
+ c.font='74px Impact, Haettenschweiler, sans-serif';
+ if(pts)[pts[0],'–',pts[1]].forEach((s,i)=>outlined(s,800+(i-1)*74,400,74,paper,'center'));
+ if(rich()){
+  const stats=game.stats[w];
+  label((game.match?.camps?stats.hits+' frappes     •     '+game.match.perfects[w]+' parfaites':game.tech+'     •     '+stats.damage+' % infligés     •     '+stats.hits+' impacts')+'     •     '+timeLabel(Math.floor(game.frame/60)),116,478,24,ink,'left',740);
+ }
+ ['Revanche','Ralenti','Changer de combattant','Accueil'].forEach((s,i)=>menuItem(s,i,104,520+i*65,600,61));
 }
 function replayBar(){
  const pct=tape.index/Math.max(1,tape.count-1);
- const g=tape.at();
- g.ps.forEach((p,i)=>{
-  const x=i?1196:74;
-  track(x+14,709,328,62,ink);label(roster[p.id].name.toUpperCase(),x+30,742,31,colors[i],'left',145,'big');
-  label(g.match?.camps?g.points[p.i]:p.hp+' %',x+307,743,40,paper,'right',130,'big');
- });
- if(g.feedback&&g.clock-g.feedback.at<42){
-  track(601,709,416,62,ink);
-  label(g.feedback.name+'    +'+g.feedback.damage+' %',800,743,26,paper,'center',375);
- }
- track(76,45,297,59,ink);disk(100,74,8,fire);
- label('RALENTI   × '+String(tape.speed).replace('.',','),122,76,30,paper,'left',227,'big');
- box(0,787,1600,113,ink);box(74,805,1452,6,'#605e68');
- box(74,805,1452*pct,6,fire);disk(74+1452*pct,808,10,paper);
- directions([['Entrée','A',tape.paused?'Lecture':'Pause'],['← →','✚',tape.paused?'Image par image':'Parcourir'],['J','X','Vitesse'],['R','Y','Rejouer'],navHelp[2]]);
- label((Math.floor(tape.index)+1)+' / '+tape.count,1523,853,22,paper,'right');
+ disk(112,64,9,fire);outlined('× '+String(tape.speed).replace('.',','),136,64,46);
+ box(0,760,1600,140,(()=>{const f=c.createLinearGradient(0,760,0,900);f.addColorStop(0,'#14142100');f.addColorStop(.55,'#141421e0');return f})());
+ box(74,812,1452,6,'#ffffff40');box(74,812,1452*pct,6,fire);disk(74+1452*pct,815,10,paper);
+ directions([['Entrée','A',tape.paused?'Lecture':'Pause'],['← →','✚',tape.paused?'Image par image':'Parcourir'],['J','X','Vitesse'],['R','Y','Début'],backHelp]);
 }
-function trainingHud(g){
- const d=devices[0],bind=cfg.binds[bindingBank(d)];
- const shortcut=k=>{const code=trainingShortcut(d,k);return code===null?'':keyName(code)};
- const reset=shortcut('resetTraining'),speed=shortcut('slowTraining');
+// Données techniques choisies par le joueur (pause de l'entraînement, ou niveau ENTRAÎNEMENT).
+function techHud(g){
  if(drill){
-  const actor=g.ps[0];
-  const cue=drill.tick>=12&&drill.tick<=26;
+  const actor=g.ps[0],bind=cfg.binds[bindingBank(devices[0])],cue=drill.tick>=12&&drill.tick<=26;
   const prompt=drill.result||(drill.tick<0?'Au rebond, esquive avec  ↓ + '+keyName(bind[8]):
    actor.hold||g.ps[1].hp>126?'Projection en cours':
    actor.anim==='dodge'&&actor.act?.t<23?'Relâche la garde et la direction':
    drill.tick<12?'Attends le rebond…':cue?'Maintenant !    ↓ + '+keyName(bind[8]):
    'Pose les pieds et presse '+keyName(bind[6])+' sans direction');
-  track(475,32,674,87,ink);
-  label('DÉFI DU PIVOT      '+drill.wins+' / '+drill.tries,800,58,21,cyan,'center');
-  label(prompt,800,93,26,cue&&!drill.result?'#ffbc47':paper,'center',601);
+  outlined(prompt,800,74,40,cue&&!drill.result?'#ffbc47':paper,'center',1000);
+  for(let i=0;i<drill.wins;i++)star(800+(i-(drill.wins-1)/2)*34,150,10,cyan);
   if(!drill.result&&drill.tick<=29){
-   box(513,119,570,9,ink);
-   box(513+570*86/103,119,570*15/103,9,'#ffbc47');
-   disk(513+570*(drill.tick+74)/103,123,8,paper)
+   box(515,112,570,9,ink);box(515+570*86/103,112,570*15/103,9,'#ffbc47');disk(515+570*(drill.tick+74)/103,116,8,paper)
   }
- }else{
-  const m=g.lastMove;
-  track(60,32,496,74,ink);
-  label(m?m.name.toUpperCase():'ENTRAÎNEMENT',78,58,26,paper,'left',409,'big');
-  label(m?'Prépa. '+m.prep+'     Action '+m.active+'     Reprise '+m.recovery+'    /    images':'Pause pour les réglages et le défi du pivot',78,88,18,cyan,'left',444);
-  const a=g.ps[0].act;
-  if(a){
-   const ratio=a.t/(a.m.prep+a.m.active+a.m.recovery);
-   track(44,106,492*ratio,5,fire);
-  }
-  track(1091,33,476,70,ink);
-  const tip=[reset&&reset+'  Replacer',speed&&speed+'  Vitesse',keyName(bind[11])+'  Pause'].filter(Boolean).join('     ');
-  label(tip,1310,56,19,paper,'center',420);
-  label(speedName()+'    /    '+['Fixe','Garde','Saut','CPU'][g.dummy],1310,86,19,cyan,'center',420);
-  if(g.feedback&&g.clock-g.feedback.at<105){
-   const f=g.feedback;track(621,741,369,62,ink);
-   label(f.name+'   +'+f.damage+' %',798,774,23,paper,'center',328);
-  }
+  return;
  }
+ const m=g.lastMove;
+ if(m&&shown(0))outlined(m.name.toUpperCase(),92,46,38,paper,'left',430);
+ if(m&&shown(1))label('Prépa. '+m.prep+'     Action '+m.active+'     Reprise '+m.recovery,94,82,20,ink,'left',430),label('Prépa. '+m.prep+'     Action '+m.active+'     Reprise '+m.recovery,92,80,20,paper,'left',430);
+ if(mode===2&&slow)outlined(speedName(),800,52,46,'#ffbc47','center');
 }

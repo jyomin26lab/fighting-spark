@@ -29,9 +29,11 @@ function actor(p,t,x,y,scale=1,alt=false,rot=0){
  const obj=models.get(k);rebirthView.whole(obj);obj.root.visible=true;obj.root.position.set(x,y,p.i?.05:0);
  obj.root.rotation.y=rot;obj.root.scale.setScalar(scale);obj.pose(p,t);return obj;
 }
+// La pose d'affiche cache le regard d'Aya, de Lin et de Mako derrière les mains : celles-ci le dégagent.
+const facePose=id=>({1:'crouch',5:'crouch',7:'run'})[id]||'poster';
 function getPortrait(id){
  if(portraits[id])return portraits[id];
- clearWorld();const p=player(id,0);p.anim='poster';
+ clearWorld();const p=player(id,0);p.anim=facePose(id);
  actor(p,1,0,0,1,false,-.37);
  // Cadré sur la tête, où que la pose et la morphologie la placent.
  world.updateMatrixWorld(true);const at=new THREE.Vector3().setFromMatrixPosition(models.get(id+'/0/false').root.getObjectByName('visage').matrixWorld);
@@ -45,7 +47,7 @@ function getPortrait(id){
 const closeUps=[];
 function getCloseUp(id){
  if(closeUps[id])return closeUps[id];
- getPortrait(id);clearWorld();const p=player(id,0);p.anim='poster';
+ getPortrait(id);clearWorld();const p=player(id,0);p.anim=facePose(id);
  actor(p,1,0,0,1,false,-.62);
  const head=models.get(id+'/0/false').root.getObjectByName('visage');world.updateMatrixWorld(true);
  const at=new THREE.Vector3().setFromMatrixPosition(head.matrixWorld);
