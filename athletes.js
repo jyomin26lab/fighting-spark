@@ -98,6 +98,7 @@ const chargePoses=[
     }
     return new T.Mesh(cache.get(key),mat);
   }
+  window.sculpt=sculpt;
   window.makeBall=id=>sculpt('ball'+id,(loft,oval,rod,tri)=>{
     if(id===8){
       // Balle alvéolée : une facette sur deux est en creux.

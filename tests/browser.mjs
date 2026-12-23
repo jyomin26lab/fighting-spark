@@ -13,7 +13,7 @@ const logs=[]
 const log=console.log.bind(console)
 console.log=(...args)=>{log(...args);logs.push(args)}
 let ws
-const timeout=setTimeout(()=>{proc.kill();process.exit(2)},100000)
+const timeout=setTimeout(()=>{proc.kill();process.exit(2)},170000)
 try{
 const endpoint=await new Promise((ok,no)=>{proc.on('exit',code=>no(Error('Chrome '+code)));proc.on('error',no);proc.stderr.on('data',data=>{const endpoint=String(data).match(/ws:\/\/[^\s]+/);if(endpoint)ok(endpoint[0])})})
 ws=new WebSocket(endpoint);await once(ws,'open')
@@ -40,6 +40,15 @@ async function snap(key){
  console.log(key,buf.length,await run('[screenId,frames,document.querySelector("#error").textContent]'))
 }
 async function key(code){for(const type of ['keyDown','keyUp'])await send('Input.dispatchKeyEvent',{type,code,key:code});await wait(235)}
+// Écran de chargement : la préparation avance vraiment, le jongle répond, START ou Entrée n'agissent qu'une fois le match prêt.
+async function prepare(join=()=>key('Enter')){
+ for(let i=0;i<900;i++){
+  const [screen,ready]=await run('[screenId,loading.state?.ready||0]')
+  if(screen==='fight')return
+  assert.equal(screen,'loading');if(ready)await join();else await wait(60)
+ }
+ throw Error('chargement sans fin')
+}
 await snap('accueil')
 if(height===720){
  await key('KeyJ');await snap('guide');await key('ArrowRight');await snap('commandes');await key('Escape')
@@ -82,6 +91,12 @@ if(height===720){
  await key('KeyR');await key('Escape')
 }
 await key('Enter')
+assert.equal(await run('screenId'),'loading')
+await key('Space');assert.equal(await run('loading.state.juggle.best'),1);assert.equal(await run('localStorage["hors-cadre-jongle"]'),'1')
+await key('Enter');assert.equal(await run('screenId'),'loading','Entrée ne lance pas un match non préparé')
+await snap('chargement');await prepare()
+assert(await run('game.frame===0&&game.ps.every(p=>!p.act&&!p.hp)'),'le duel a commencé pendant le chargement')
+await wait(350)
 // Entrées : deux pressions les passent, puis READY, SET, GO! mène au duel.
 assert(await run('film.on&&intro>countdown'));await snap('entree');await key('KeyJ');await key('KeyJ')
 assert(await run('!film.on&&intro>0&&intro<=countdown'),'entrées non passées');await snap('ready')
@@ -134,6 +149,7 @@ if(height===720){
  await run(`window.fake=[0,1].map(index=>({index,axes:[0,0,0,0],buttons:Array.from({length:16},()=>({pressed:false}))}));navigator.getGamepads=()=>fake;1`)
  async function tap(i,b){await run('fake['+i+'].buttons['+b+'].pressed=true');await wait(95);await run('fake['+i+'].buttons['+b+'].pressed=false');await wait(120)}
  await tap(0,12);await tap(0,0);await tap(0,0);await tap(1,0);await tap(0,15);await tap(0,0)
+ assert.equal(await run('screenId'),'loading');await tap(0,0);assert(await run('loading.state.juggle.best')>0);await prepare(()=>tap(0,9))
  assert.deepEqual(await run('[screenId,devices,arena]'),['fight',[0,1],1])
  await run('intro=0;window.stashed=fake.pop();1');await wait(180)
  assert.deepEqual(await run('[screenId,missing]'),['pause',true])
@@ -142,7 +158,7 @@ if(height===720){
  await tap(1,0);assert(await run('game.ps[1].y>0&&game.ps[0].y===0'))
  await snap('cour')
  console.log('Options, deux manettes simulées, reconnexion OK')
- await run('go("home",2);1');await key('Enter');await key('Enter');await key('Enter');await key('Enter')
+ await run('go("home",2);1');await key('Enter');await key('Enter');await key('Enter');await key('Enter');await prepare()
  await key('Escape');await key('ArrowDown');await key('ArrowDown');await key('ArrowRight');await key('ArrowDown');await key('Enter')
  assert.deepEqual(await run('[screenId,game.mode,game.ps[1].hp,game.ps[0].meter]'),['pause',2,10,100])
  console.log('Entraînement OK')

@@ -81,6 +81,7 @@ const {audioOn,sound,music,duck}=(()=>{
  const elements=['foudre','eau','vent','roche','feu','ombre','esprit','abysse','gravite'];
  const signals={ready:.34,ult:1,finish:.8,ko:.8,sudden:.9,win:3.2,start:.5,quake:.46,slam:.3,bolt:.4,detonate:.6,barrage:.5,geyser:.4,pot:.45};
  const pace=[1.12,1,1.18,.84,1.06,1.26,.96,1.02,.9];
+ const juggles={foot:['frappe_ballon',1],basket:['rebond',1],volley:['manchette',1.05],tennis:['balle',1.05],rugby:['frappe_ballon',.82],medecine:['reception',.7],spark:['renait_lache',1.25],pasteque:['pasteque',1],bombe:['boing',.85],haltere:['poteau',.75],poulet:['poulet',1],tete:['boing',1.2]};
  function mixFor(type,id,n,key,feel){
   const el=elements[id]||elements[0],force=Math.min(1,Math.max(0,n)/24);
   const tilt=key==='specialU'?1.16:key==='specialD'?.86:key==='specialF'?1.07:key==='follow'?1.12:1;
@@ -197,6 +198,13 @@ const {audioOn,sound,music,duck}=(()=>{
    case 'walljump':return [['saut',.45,1.1],['pas',.4,.9]];
    // Spark Rebirth : un son par étape, chacun à la hauteur de l'athlète. Assez bas pour rester supportables à chaque vie.
    case 'rebirth':return {break:[['renait_brise',.6,pace[id]]],form:[['renait_orbe',.5,pace[id]]],build:[['renait_corps',.55]],ready:[['renait_pret',.55]],release:[['renait_lache',.6,pace[id]]],end:[['renait_fin',.3]]}[key]||[];
+   // Jongle du chargement : chaque objet a sa frappe, plus sèche quand elle est bien placée.
+   case 'juggle':{
+    if(key==='perfect')return [['jongle_perfect',.6,1+.04*Math.min(n,9)]];
+    const [name,speed]=juggles[key]||[];if(name)return [[name,.35+.5*n,speed*(1.08-.12*n)],['pas',.25*n]];
+    return {palier:[['jongle_palier',.7,.9+.06*n]],feu:[['jongle_palier',.6,1.1],['voix_feu',1,1,.1]],fete:[['fete',1],['poulet',.7,.9,.5],['poulet',.7,1.2,1.1],['voix_annule',1,1,.35]],
+     rate:[['jongle_rate',.6]],vide:[['souffle',.25,1.3]],pret:[['valider',.5,1.2],['voix_pret',.9,1,.08]],depart:[['charge_lache',.8],['souffle_lourd',.6,.8,.12],['final',.5,1.1,.3]]}[key]||[];
+   }
    case 'rebuild':return [['armure',.5,.8]];
   }
   return [];

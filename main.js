@@ -10,7 +10,7 @@ const countdown=110,calls={105:['count','ready'],62:['count','set'],30:['start',
 let score=[0,0],slow=0,slowTick=0,storedInput=null,drill=null;
 const slows=[0,2,4,10],speedName=()=>Math.round(100/(slow||1))+' %';
 function optionsRows(){
- return [['Musique',cfg.music*10+' %'],['Effets',cfg.fx*10+' %'],['Vibrations',yn(cfg.rumble)],['Secousses',yn(cfg.shake)],['Flashs réduits',yn(!cfg.flash)],['Zone morte',cfg.dead+' %'],['Niveau du CPU',levels[cfg.level]],['Commandes'],['Traînées de mouvement',yn(cfg.trails)],['Graphismes',retro.PRESETS[retro.S.preset]?.[0]??'CUSTOM'],['Filtre CRT',yn(retro.S.crt)],['Zoom de KO',ko.presetName()],['Ressenti',feelPresets[feelName].name],['Stick droit au sol',cfg.cstick?'Directionnels':'Smashs'],['Cinématiques',yn(cfg.films)],['Retour']];
+ return [['Musique',cfg.music*10+' %'],['Effets',cfg.fx*10+' %'],['Vibrations',yn(cfg.rumble)],['Secousses',yn(cfg.shake)],['Flashs réduits',yn(!cfg.flash)],['Zone morte',cfg.dead+' %'],['Niveau du CPU',levels[cfg.level]],['Commandes'],['Traînées de mouvement',yn(cfg.trails)],['Graphismes',retro.PRESETS[retro.S.preset]?.[0]??'CUSTOM'],['Filtre CRT',yn(retro.S.crt)],['Zoom de KO',ko.presetName()],['Ressenti',feelPresets[feelName].name],['Stick droit au sol',cfg.cstick?'Directionnels':'Smashs'],['Cinématiques',yn(cfg.films)],['Jongle du chargement',['Bref','Série : 10 s de plus','Série : 20 s de plus','Jusqu’à START'][cfg.juggle]],['Retour']];
 }
 function bindRows(){return [['Périphérique',['Clavier 1','Clavier 2','Manettes'][bank]],...bindNames.map((s,i)=>[s,keyName(cfg.binds[bank][i])]),['Réinitialiser'],['Retour']]}
 function pauseRows(){
@@ -27,13 +27,38 @@ function go(s,i=0){
  cursor=i;screenId=s;info=false;capture=null;rules=false;sound('go');
 }
 function choose(){turn=0;score=[0,0];drill=null;go('select')}
-function startGame(){
+function newMatch(){
  ids.forEach(fitBody);
  game=new Duel(ids,arena,mode,cfg.level,{...sportRules(cfg,arena),seed:32181+(score[0]+score[1])*127});
  resetCamera();ko.reset();film.stop();tape=new InstantReplay();// La revanche va droit au compte à rebours.
  intro=mode===2?0:countdown+(score[0]+score[1]?0:film.opening(game));outro=0;slow=0;drill=null;
- ids.forEach(getPortrait);ids.forEach(getCloseUp);
- ids.forEach((id,i)=>{for(let k=0;k<4;k++)ghostModel(k,i,id);rebirthView.seat(i).root.visible=false;if(id===7)getShark(i)});film.warm(game);go('fight');
+}
+// Préparation d'un match en petites étapes [nom, fonction, à attendre]. Une revanche n'a plus rien à préparer.
+const prepared=new Set();
+const matchKey=()=>[...ids,arena,cfg.films,!retro.target(),JSON.stringify(game.map.size===4&&arenaCustom[arena])].join();
+function matchJobs(){
+ const off=fn=>()=>retro.hidden(fn);
+ return [
+  ...ids.flatMap(id=>[['COMBATTANTS',()=>getPortrait(id)],['COMBATTANTS',()=>getCloseUp(id)]]),
+  ...ids.flatMap((id,i)=>[0,1,2,3].map(k=>['ANIMATIONS',()=>ghostModel(k,i,id)])),
+  ...ids.map((id,i)=>['RENAISSANCE',()=>{rebirthView.seat(i).root.visible=false;if(id===7)getShark(i)}]),
+  ['ARÈNE',off(()=>{clearWorld();positionCamera(0,2.5,24);stageFor(game.stage,0,game);present(world,cam)})],
+  ['SONS ET MUSIQUE',()=>soundsReady,true],['EFFETS SPÉCIAUX',compileShaders,true],
+  ...film.warm(game).map(fn=>['CINÉMATIQUES',off(fn)]),
+  ['ENTRÉE EN SCÈNE',off(()=>{fightScene(game,0,1);resetCamera()})]
+ ];
+}
+// Départ immédiat : revanche, entraînement déjà préparé, outils de réglage.
+function startGame(){
+ newMatch();const key=matchKey();
+ if(!prepared.has(key))for(const [,fn,later] of matchJobs())if(!later)fn();
+ prepared.add(key);go('fight');
+}
+// Depuis le choix de l'arène : l'écran de chargement prépare le match, puis le lance.
+function launch(){
+ newMatch();const key=matchKey();
+ if(prepared.has(key)&&cfg.juggle<3){go('fight');return}
+ loading.init(prepared.has(key)?[]:matchJobs(),()=>{prepared.add(key);go('fight')});go('loading');
 }
 function pauseGame(){if(screenId==='fight')go('pause')}
 function openTechniques(d){
@@ -150,7 +175,7 @@ function nav(cmd,d=lastDevice){
   if(back){if(turn)turn=0;else go('home',mode)}
  }else if(screenId==='arena'){
   if(cmd==='info'&&(mode!==2||stageDefs[cursor].match)){arena=cursor;rules=true;cursor=0}
-  if(ok){arena=cursor;startGame()}
+  if(ok){arena=cursor;launch()}
   if(back)go('select');
  }else if(screenId==='results'){
   if(back||ok&&cursor===3)go('home',mode);
@@ -178,11 +203,12 @@ function nav(cmd,d=lastDevice){
    if(cursor===7&&ok)practice();
   }
  }else if(screenId==='options'){
-  if(back||ok&&cursor===15){go(pausedOption?'pause':'home',pausedOption?0:4);return}
+  if(back||ok&&cursor===16){go(pausedOption?'pause':'home',pausedOption?0:4);return}
   if((ok||horizontal)&&cursor===11){ko.set('preset',wrap((ko.S.preset>=ko.PRESETS.length?(step>0?-1:0):ko.S.preset)+step,ko.PRESETS.length));sound('menu');return}
   if((ok||horizontal)&&cursor===12){const l=Object.keys(feelPresets);setFeel(l[wrap(l.indexOf(feelName)+step,l.length)]);saveFeel();sound('menu');return}
   if((ok||horizontal)&&cursor===13){cfg.cstick^=1;save();sound('menu');return}
   if((ok||horizontal)&&cursor===14){cfg.films=!cfg.films;save();sound('menu');return}
+  if((ok||horizontal)&&cursor===15){cfg.juggle=wrap(cfg.juggle+step,4);save();sound('menu');return}
   if(ok&&cursor===7){go('bind');return}
   if(ok&&cursor===9){go('graphics');return}
   if(ok&&cursor===10){go('crt');return}
@@ -222,6 +248,7 @@ front.onpointermove=e=>{
  const z=pointer(e);front.style.cursor=z?'pointer':'default';
  if(z&&z.i!=null&&screenId!=='select'&&!capture)cursor=z.i;
 };
+front.onpointerdown=e=>{if(screenId==='loading'&&!e.button)loading.click()};
 front.onclick=e=>{
  audioOn();const z=pointer(e);if(!z||capture)return;
  if(z.i!=null&&!z.cmd){
@@ -242,7 +269,7 @@ function addEffect(e,age=0,list=fx){list.push({...e,age,size:clamp(e.power*.08,.
 function fightStep(inputs){
  if(mode===2&&viewerHolds())return false;
  if(intro>0){
-  if(intro>countdown){intro=film.enter(inputs.some(u=>u&&actions.some(k=>u.pressed?.[k])));return false}
+  if(intro>countdown){intro=film.enter(!loading.curtain()&&inputs.some(u=>u&&actions.some(k=>u.pressed?.[k])));return false}
   const call=calls[--intro];if(call)sound(call[0],0,1,call[1]);
   if(intro>=30)return false;
  }
@@ -303,11 +330,18 @@ function showEvents(events){
 }
 function tick(){
  viewerSync();
+ // Espace et Entrée valident tous les deux dans les menus : le jongle les distingue avant que la lecture ne les efface.
+ const typed=screenId==='loading'?[...taps]:[];
  const {inputs,nav:commands}=sample(),pause=inputs.some(u=>u?.pause);
  let age=true;
  if(screenId==='fight'){
   if(missing||pause&&!pauseHeld)pauseGame();
   else age=fightStep(inputs);
+ }else if(screenId==='loading'){
+  const pressed=k=>pads().some(p=>oldPads.get(p.index)?.buttons[k]);
+  if(typed.includes('Space')||pressed(0))loading.key();
+  if(typed.some(k=>k==='Enter'||k==='NumpadEnter')||pressed(9))loading.join();
+  loading.step();
  }else if(screenId==='end'){ko.step(game);if(!--outro){go('results');sound('win')}}
  else {
   for(const [cmd,d] of commands){

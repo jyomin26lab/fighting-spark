@@ -67,7 +67,7 @@ const matchView=(()=>{
   const roof=m.camps?11:9;
   return [{x:clamp(b.x,-L,L),y:clamp(b.y,0,roof)},{x:clamp(m.camps&&!m.wait?path.x:b.x,-L,L),y:clamp(top-1,0,roof)}];
  }
- return {draw,frame};
+ return {draw,frame,skins};
 })();
 // TABLEAU : score, serveur, échange, vitesse et format, en haut de l'écran.
 function matchBoard(g){

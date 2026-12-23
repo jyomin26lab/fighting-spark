@@ -209,6 +209,9 @@ const retro=(()=>{
   }else{renderer.setRenderTarget(null);renderer.render(post,flat)}
   frame++;
  }
+ // Préparation d'un match : même cible, donc mêmes matières que le combat, sans rien afficher.
+ const target=()=>bypass()?null:lowTarget;
+ function hidden(fn){begin();try{fn()}finally{active=false}}
  // Position d'un clic dans l'image affichée → position dans l'interface d'origine (la courbure déplace l'image).
  function unwarp(x,y){
   if(!(S.crt&&S.ui&&S.curve))return [x,y];
@@ -237,7 +240,7 @@ const retro=(()=>{
   store();scene();
  }
  function reset(){Object.assign(S,fresh());store();scene()}
- const api={S,FIELDS,PRESETS,begin,present,end,unwarp,scene,fog,set,reset,backdrop:false,get frames(){return frame}};
+ const api={S,FIELDS,PRESETS,begin,present,end,target,hidden,unwarp,scene,fog,set,reset,backdrop:false,get frames(){return frame}};
  return api;
 })();
 const present=retro.present;

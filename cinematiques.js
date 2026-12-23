@@ -510,11 +510,11 @@ const film=(()=>{
   const last=seq.last;stop();return last;
  }
  function stop(){seq=null}
- // Un rendu de chaque plan au lancement du duel : accessoires et matières sont prêts, le premier ultime ne saccade pas.
+ // Un rendu de chaque plan avant le duel, un par étape : accessoires et matières sont prêts, le premier ultime ne saccade pas.
  function warm(g){
-  if(!cfg.films)return;
-  c=ctx;for(const enter of intro>countdown?[true,false]:[false])for(const by of [0,1]){const id=g.ids[by],list=enter?entrances:reels;let t=0;for(const [n] of list[id].shots){seq={by,id,t:t+n-6,end:length(id,list),enter};draw();t+=n}}
-  stop();
+  const jobs=[];if(!cfg.films)return jobs;
+  for(const enter of intro>countdown?[true,false]:[false])for(const by of [0,1]){const id=g.ids[by],list=enter?entrances:reels;let t=0;for(const [n] of list[id].shots){const s={by,id,t:t+n-6,end:length(id,list),enter};jobs.push(()=>{c=ctx;seq=s;try{draw()}finally{stop()}});t+=n}}
+  return jobs;
  }
  function draw(){
   const s=seq||entry(),{id,by}=s,T=max(0,min(s.t,s.end-1)),{shots,alias}=(s.enter?entrances:reels)[id];let t=T,k=0;

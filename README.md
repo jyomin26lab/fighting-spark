@@ -2,7 +2,17 @@
 
 Ouvre **dist/FIGHTING-SPARK.html** dans Chrome ou Edge sur PC. Ce seul fichier suffit. Le jeu fonctionne hors ligne avec WebGL 2. F11 passe en plein écran. Pour jouer depuis les sources, ouvre index.html en gardant ses fichiers voisins.
 
-**Premier match** — Appuie quatre fois sur Entrée pour lancer Naël contre Aya sur le Toit. Les flèches changent le choix, Entrée ou A valide, Échap ou B revient. Sur la sélection, J ou X affiche les spéciaux et R ou Y change la difficulté du CPU. Valide les deux athlètes l’un après l’autre. En fin de partie, Entrée ou A lance la revanche.
+**Premier match** — Appuie quatre fois sur Entrée pour lancer Naël contre Aya sur le Toit, puis une fois de plus quand « MATCH PRÊT ! » s’affiche. Les flèches changent le choix, Entrée ou A valide, Échap ou B revient. Sur la sélection, J ou X affiche les spéciaux et R ou Y change la difficulté du CPU. Valide les deux athlètes l’un après l’autre. En fin de partie, Entrée ou A lance la revanche.
+
+## Chargement : Spark Juggle
+
+Après le choix de l’arène, le match se prépare pendant que tu gardes un objet en l’air avec **un seul bouton** : A, Croix, Espace ou clic gauche.
+
+- **Le bon moment** — Plus l’objet est près du sol, plus il repart haut. Juste avant l’impact, c’est **PERFECT**. Marteler le bouton ne marche pas. S’il tombe, le compteur repart à zéro et tu recommences aussitôt.
+- **La série** — Étincelles à 5, traînée à 10, énergie à 15, flammes à 20, éclairs à 30, Spark Ball à 50. À 100, une surprise. Ton record est gardé.
+- **Les objets** — Football, basket, volley, tennis, rugby, médecine-ball ou boule d’énergie, chacun avec son poids, sa rotation et son bruit. Une fois sur dix, quelque chose d’absurde.
+- **Lancer le match** — « MATCH PRÊT ! » s’affiche quand tout est vraiment prêt. **START** ou **Entrée** lance le combat tout de suite. Une série en cours peut se finir, 20 secondes au plus.
+- **Options › Jongle du chargement** — Bref, 10 s, 20 s, ou « Jusqu’à START » pour jongler autant que tu veux. La revanche et un match déjà préparé partent sans attendre.
 
 ## Entrées et READY, SET, GO!
 

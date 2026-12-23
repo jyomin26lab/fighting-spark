@@ -341,6 +341,7 @@ function drawScreen(t,advance){
  if(screenId==='guide')guide();
  if(screenId==='select'||screenId==='techniques')selectView(t);
  if(screenId==='arena')arenaView(t);
+ if(screenId==='loading')loading.draw(t);
  if(['fight','pause','end','replay'].includes(screenId)){
   const g=screenId==='replay'?tape.at():game;
   const reel=film.on&&(screenId==='fight'||screenId==='pause');
@@ -355,4 +356,5 @@ function drawScreen(t,advance){
   if(pausedOption&&game)fightScene(game,game.clock/60,0);else previewScene(t);
   gfxPanel();
  }
+ if(screenId==='fight')loading.overlay();
 }

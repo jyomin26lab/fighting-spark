@@ -63,6 +63,15 @@ Actif avec `feel.rebirth` ; ORIGINAL le met à 0. Réglages : groupes « Spark R
 - **Caméra** — `focus` glisse de l’adversaire au Spark ; les fragments ne comptent jamais.
 - **Contrôle** — tests/renaissance.cjs (phases, protection, frappes, prises, 17 arènes, neuf athlètes, retours simultanés) et tests/browser.mjs (pause, matières rendues, aucun objet accumulé).
 
+## Chargement et Spark Juggle
+
+- **chargement.js** — En haut, la simulation pure : `newJuggle`, `juggle` (une pression), `stepJuggle` (un pas de 60 Hz), réglages dans `juggleKinds` et `juggleRules`. En dessous, le module `loading` : `init`, `step`, `draw`, `press`, `join`, `dispose`, puis `overlay` et `curtain` pour les éclats sur les premières images du match.
+- **Étapes** — `matchJobs` (main.js) rend la liste `[nom, fonction, à attendre]`. `loading` en fait autant qu’il en tient dans 8 ms par image. Le pourcentage compte les étapes finies. Une étape en panne est passée ; une attente s’arrête après 30 secondes.
+- **launch et startGame** — `launch` passe par l’écran de chargement. `startGame` prépare tout d’un coup : revanche, outils de réglage, tests. `prepared` retient les matchs déjà prêts.
+- **Matières** — `compileShaders` (vfx.js) compile en arrière-plan dès l’accueil, pour la cible du rendu rétro. Three.js fabrique une version par cible : compiler sans cible ne servait à rien et gelait le premier match. Une étape qui dessine passe par `retro.hidden`, pour la même raison.
+- **Nouvel objet** — Une ligne dans `juggleKinds`, une forme dans `forms`, une prise dans `juggles` (sound.js). `rare` le range parmi les objets absurdes.
+- **Contrôle** — `node tests/chargement.cjs` (12 objets, quatre fréquences d’affichage, étapes en panne ou bloquées, limites de temps) ; tests/browser.mjs joue l’écran au clavier et à la manette simulée.
+
 ## Cinématiques d’ultime
 
 - **cinematiques.js** — Module `film`. `reels[id]` décrit chaque film : plans `[durée, fonction]` et sons `[pas, prise, volume]`. `take(g)` retient le coup final pendant le film, `step()` le rend à `showEvents` (main.js). Le duel n’est jamais modifié.
