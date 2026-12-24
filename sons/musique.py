@@ -22,6 +22,13 @@ THEMES = {
              "breakbeat drums, bright electric guitar stabs, sparkling synth hook, growing electric energy. Playful, daring, burning.", 80),
     "finale": ("Final opponent battle theme of a shonen anime fighting game. 172 BPM, C minor. Epic Japanese metal, double kick drums, orchestral strings and choir, "
              "soaring lead guitar, taiko thunder, relentless intensity. The last fight at the top of the world.", 90),
+    # Mode Histoire : trois lieux de l'âme. La ville accompagne de longues promenades : elle reste légère.
+    "ville": ("Overworld theme of a warm Japanese adventure RPG, a small seaside town between mountains on a bright morning. 108 BPM, G major. Light acoustic guitar, "
+              "bouncy bass, brushed drums and claps, playful marimba, a whistled flute melody, soft strings. Cheerful, gentle, full of curiosity, never tiring, melody with room to breathe.", 100),
+    "academie": ("Campus theme of a Japanese school adventure RPG, a grand academy where young athletes train. 124 BPM, D major. Noble brass and strings over a light pop rhythm section, "
+                 "snare drum march accents, glockenspiel, piano, slap bass. Bright, proud, inspiring first day, light enough to walk around to.", 90),
+    "mystere": ("Quiet mystery theme of a Japanese adventure RPG at dusk in empty streets. 84 BPM, F minor. Muted piano notes, low pulsing analog synth, bowed bass, ticking hi-hat, "
+                "a distant glassy bell motif. Unsettling, restrained, something is watching.", 80),
 }
 
 

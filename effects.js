@@ -20,7 +20,7 @@ const effects=(()=>{
  function shape(path,col,x=0,y=0,angle=0,sx=1,sy=sx){place(x,y,angle,sx,sy);c.fillStyle=col;c.fill(path);c.restore()}
  // Les pointes suivent la main, la chaussure ou le ballon de la pose courante.
  function joint(p,part,x,y,unit){
-  const rig=models.get(p.id+'/'+p.i+'/'+(p.i===1&&p.id===current.ps[0].id));
+  const rig=models.get(modelKey(p,p.i===1&&p.id===current.ps[0].id));
   if(!rig?.root.visible)return false;
   let joints=sockets.get(rig);
   if(!joints){
@@ -158,7 +158,7 @@ const effects=(()=>{
    shape(shard,i%4===0?pal[3]:i%4===1?pal[2]:pal[1],px*s,py,0,(2+rand(i+9)*3.2)*s,.3+rand(i+3)*.95);
   }
   // Le visage entre de côté, puis la caméra se rapproche du regard.
-  const face=getCloseUp(p.id),slide=(1-open)*900,w=1480*(1+t*.0022),hh=w*face.height/face.width;
+  const face=getCloseUp(p.id,p.i),slide=(1-open)*900,w=1480*(1+t*.0022),hh=w*face.height/face.width;
   c.save();c.scale(s,1);c.drawImage(face,-350-.32*w-slide,-hh*.5,w,hh);c.restore();
   if(cfg.flash&&t>=5&&t<8){c.globalAlpha=(8-t)*.25;c.fillStyle='#ffffff';c.fillRect(-900,-300,1800,600);c.globalAlpha=1}
   c.restore();

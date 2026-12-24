@@ -76,7 +76,7 @@ function ember(x,y,r,a,col='#ffffff'){
 }
 // Losange de ressource : trois au plus, sur le bord du portrait.
 function gem(x,y,on,col){poly([x,y-12,x+11,y,x,y+12,x-11,y],ink);poly([x,y-8,x+7,y,x,y+8,x-7,y],on?col:'#4a4854');if(on)poly([x,y-4,x+3.5,y,x,y+4,x-3.5,y],'#ffffff')}
-const modes=['menu.arcade','menu.versus','menu.cpu','menu.training','menu.move_list','menu.options'];
+const modes=['menu.story','menu.arcade','menu.versus','menu.cpu','menu.training','menu.move_list','menu.options'];
 const grain=document.createElement('canvas');grain.width=grain.height=240;
 {const g=grain.getContext('2d');for(let i=0;i<14000;i++){g.fillStyle=i%2?'#ffffff13':'#43110314';g.fillRect(Math.random()*240,Math.random()*240,1.3,1.3)}}
 // Fond de tous les menus : le ciel du film, peint. Le dégradé tient lieu d'image tant qu'elle n'est pas lue.
@@ -118,18 +118,19 @@ function menuItem(text,i,x,y,w,h){
 function homeMenu(t,a){
  const film=!!homeFrom,dt=clamp(t-homeLast,0,.05);homeLast=t;
  const shade=c.createLinearGradient(0,0,900,0);shade.addColorStop(0,'rgba(8,5,20,'+.62*settle(a-(film?.4:0))+')');shade.addColorStop(1,'rgba(8,5,20,0)');c.fillStyle=shade;c.fillRect(0,0,900,900);
- const x=126,step=54,top=525,first=film?.8:.02;
+ // L'Histoire ouvre la liste, en plus grand ; les autres modes suivent.
+ const x=126,step=47,rowY=v=>v<1?512+60*v:572+(v-1)*step,first=film?.8:.02;
  sparkY=sparkY?sparkY+(cursor-(sparkY-1))*(1-Math.exp(-dt*22)):cursor+1;
  for(let i=0;i<modes.length;i++){
-  const k=settle((a-first-i*(film?.09:.035))/(film?.42:.22)),y=top+i*step,lit=homeLit[i]+=((cursor===i)-homeLit[i])*(1-Math.exp(-dt*18));
+  const k=settle((a-first-i*(film?.09:.035))/(film?.42:.22)),y=rowY(i),big=i?0:16,lit=homeLit[i]+=((cursor===i)-homeLit[i])*(1-Math.exp(-dt*18));
   if(k<=0)continue;
   c.globalAlpha=k;const at=x-150*(1-k)+30*lit;
-  if(lit>.02){const col=vfx.palettes[starring][2],g=c.createLinearGradient(x-60,0,x+640,0);g.addColorStop(0,col+'c8');g.addColorStop(1,col+'00');track(x-70,y-25,560*lit,49,g)}
-  logoText(tr(modes[i]).toUpperCase(),at,y,42+9*lit,lit);c.globalAlpha=1;
-  if(k>.6)zones.push({x:x-60,y:y-step/2,w:620,h:step,i});
+  if(lit>.02){const col=vfx.palettes[starring][2],g=c.createLinearGradient(x-60,0,x+640,0);g.addColorStop(0,col+'c8');g.addColorStop(1,col+'00');track(x-70,y-24-big/2,560*lit,47+big,g)}
+  logoText(tr(modes[i]).toUpperCase(),at,y,40+big+8*lit,lit);c.globalAlpha=1;
+  if(k>.6)zones.push({x:x-60,y:y-step/2-big/2,w:620,h:step+big,i});
  }
  // Le curseur est l'étincelle du logo : elle vole d'une ligne à l'autre.
- const s=settle((a-first-.35)/.4);if(s>0)star(x-30,top+(sparkY-1)*step,(25+3*Math.sin(t*5))*s,'#00ffff',(1-s)*3+Math.sin(t*2)*.12);
+ const s=settle((a-first-.35)/.4);if(s>0)star(x-30,rowY(sparkY-1),(25+3*Math.sin(t*5))*s,'#00ffff',(1-s)*3+Math.sin(t*2)*.12);
  c.globalAlpha=settle((a-first-.5)/.4);if(c.globalAlpha)directions([['J','X','menu.guide']],108);c.globalAlpha=1;
 }
 function home(t){
@@ -162,12 +163,12 @@ function pressStart(x,y,size=7){
  const soft=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false;c.drawImage(pressArt,Math.round(x-pressArt.width*size/2),Math.round(y-pressArt.height*size/2),pressArt.width*size,pressArt.height*size);c.imageSmoothingEnabled=soft;
 }
 function portrait(id,x,y,w,flip=false){
- c.save();c.translate(x+(flip?w:0),y);if(flip)c.scale(-1,1);c.drawImage(getPortrait(id),0,0,w,w);c.restore();
+ c.save();c.translate(x+(flip?w:0),y);if(flip)c.scale(-1,1);c.drawImage(getPortrait(id,+flip),0,0,w,w);c.restore();
 }
 // Trois colonnes : la grille accueille douze athlètes sans changer de taille.
 // Une dernière ligne incomplète est centrée : monter ou descendre vise la case la plus proche.
 // Le boss et son laboratoire rejoignent le Versus une fois battu en Arcade.
-const cast=()=>arcade.boss&&!arcade.on?fighters:roster,stagesOpen=()=>maps.length-!arcade.boss;
+const cast=()=>arcade.boss&&!arcade.on?fighters:roster,stagesOpen=()=>stageDefs.findIndex(s=>s.recit)-!arcade.boss;
 const gridCols=3,gridRows=()=>Math.ceil(cast().length/gridCols),gridRow=i=>Math.floor(i/gridCols);
 const gridX=i=>i%gridCols+(gridRow(i)===gridRows()-1?(gridCols*gridRows()-cast().length)/2:0);
 function gridStep(i,step){
@@ -248,7 +249,7 @@ function fighterPanel(g,p,t){
  if(cfg.hud&&p.id<9)for(let i=0;i<3;i++)gem(at(119-i*4),770+i*29,i<stock,glow);
  // Dégâts : l'information la plus grande. Le nombre sursaute quand il monte.
  const old=seen[p.i];if(p.hp!==old.hp){old.at=p.hp>old.hp?t:-9;old.hp=p.hp}
- if(camps)outlined(tr(fighters[p.id].name).toUpperCase(),at(146),794,58,paper,side,250);
+ if(camps)outlined(nameOf(p).toUpperCase(),at(146),794,58,paper,side,250);
  else{
   const k=Math.max(0,1-(t-old.at)*5),hot=heat(p.hp),size=94*(1+.15*k),y=787+(cfg.shake?Math.sin(t*90)*7*k:0);
   c.font=size+'px '+typeface('Impact, Haettenschweiler, sans-serif');const nw=c.measureText(p.hp).width,pw=size*.42;
@@ -257,7 +258,7 @@ function fighterPanel(g,p,t){
  // Vies, ou touches qui restent dans un match de ballon. Aux points, le score est en haut de l'écran.
  if(camps)matchTouches(g,p,at,838);
  else if(g.mode!==2&&g.rules?.win!==1)for(let i=0;i<(g.sudden?1:g.stocks+modOf(p,'lives',0));i++){disk(at(156+i*23),840,10,ink);disk(at(156+i*23),840,7,i<p.lives?col:'#5a5866')}
- if(cfg.hud&&!camps)outlined(tr(fighters[p.id].name).toUpperCase(),at(392),836,25,paper,p.i?'left':'right',130);
+ if(cfg.hud&&!camps)outlined(nameOf(p).toUpperCase(),at(392),836,25,paper,p.i?'left':'right',130);
  // Jauge Spark : l'étoile s'allume quand l'ultime est prêt.
  slab(141,406,856,13,ink);slab(144,403,859,7,'#5a5866');if(p.meter)slab(144,144+2.59*p.meter,859,7,full?glow:col);
  star(at(420),862,full?17+3*beat:10,full?'#ffffff':'#5a5866',full?t*.8:0);
@@ -443,7 +444,7 @@ function drawScreen(t,advance){
  surface.style.visibility='visible';
  if(screenId==='intro'&&!opening.render(t))surface.style.visibility='hidden';
  if(screenId==='boot')boot.render(t);
- if(screenId==='home')home(t);
+ if(screenId==='home'){home(t);if(!cursor&&t-homeAt>1.2)cine.passage.pret(3)}
  if(screenId==='guide'){printed();slideIn(t);guide();c.restore()}
  if(screenId==='select'||screenId==='techniques')selectView(t);
  if(screenId==='arena')arenaView(t);
@@ -466,5 +467,7 @@ function drawScreen(t,advance){
   gfxPanel();
  }
  if(arcade.handles(screenId))arcade.draw(t);
- if(screenId==='fight'||screenId==='versus')loading.overlay();
+ if(story.handles(screenId))story.draw(t);
+ if(screenId==='fight'&&story.on)combat.draw(t);
+ if(['fight','versus','aventure'].includes(screenId))loading.overlay();
 }

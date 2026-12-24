@@ -185,7 +185,7 @@ function pitchKey(m){
   :'pitch.neutral';
 }
 function scoreboard(t){
- const winner=game.ps[game.winner],id=winner.id,name=tr(fighters[id].name).toUpperCase(),w=winner.i,word=tr('results.victory');
+ const winner=game.ps[game.winner],id=winner.id,name=nameOf(winner).toUpperCase(),w=winner.i,word=tr('results.victory');
  c=bg;printed();retro.backdrop=true;
  title(word,96-810*Math.pow(1-clamp((t-resultStart)*2.4,0,1),3),78,1408,220);
  displayAthletes([id],t,true);c=ctx;

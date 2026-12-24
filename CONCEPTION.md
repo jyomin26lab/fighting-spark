@@ -4,6 +4,8 @@ Ouvre index.html pour essayer les modifications. Depuis ce dossier, avec Node 26
 
 ```powershell
 node tests/duel.cjs
+node tests/histoire.cjs
+node tests/histoire.mjs 2 0
 node tests/cinematiques.cjs
 node tests/collisions.cjs
 node tests/equite.cjs
@@ -181,7 +183,7 @@ Tout est dans `feelFields`, à la fin de moves.js : une ligne par réglage, avec
 
 `python sons/generer.py` enregistre les prises manquantes avec ElevenLabs (variable ELEVENLABS_API_KEY), les rogne, les égalise et réécrit sounds-data.js, voix/fr-data.js et voix/en-data.js. Les répliques et l’annonceur ont leur manifeste, `sons/voix.json` ; la marche à suivre est dans `sons/VOIX.md`. Supprime un fichier de sons/originaux pour le refaire. La table de mixage est dans mixFor (sound.js).
 
-`python sons/musique.py` fait de même pour les trois thèmes : il cherche les deux endroits les plus ressemblants du morceau, fond la couture et écrit music-data.js avec les points de boucle. LOUDNESS règle leur force face aux coups.
+`python sons/musique.py` fait de même pour les huit thèmes : il cherche les deux endroits les plus ressemblants du morceau, fond la couture et écrit music-data.js avec les points de boucle. LOUDNESS règle leur force face aux coups.
 
 ## Exemple d’ajout à partir de Lin
 
@@ -219,6 +221,43 @@ Ces pistes de conception restent hors des menus.
 - Une nouvelle épreuve s’ajoute dans `ArcadeMinigames` ; un boss, dans `ArcadeEncounter.bosses`. Il prend la suite du dernier adversaire.
 - L’intensité règle le comportement de l’ordinateur (`cleverCpu`, `byLevel` dans duel.js). Elle ne touche ni aux dégâts, ni aux ressources, ni aux protections.
 - Le nom des paliers et des rencontres spéciales n’est jamais affiché : la couleur, la taille et le mouvement suffisent. En combat, l’affichage reste celui des autres modes.
+
+## Mode Histoire
+
+`story/` ne change rien aux autres modes : main.js et ui.js n’en connaissent que l’objet `story` (mode.js). Un duel de l’histoire est un duel ordinaire, lancé par combat.js avec `rules` et une distribution (`casting`).
+
+- `sauvegarde.js` (`Partie`) : la partie, des données seules. `lire()` contrôle chaque champ d’un stockage ou d’un fichier importé. Un champ nouveau s’ajoute dans `neuve()` et `lire()` avec sa valeur de départ. `V` ne monte que si une ancienne partie doit être convertie.
+- `acte1.js` : l’acte, une machine à états. `ETAPES` donne l’ordre ; chaque scène est une fonction génératrice, reprise à chaque pas. Les drapeaux et l’étape sont posés à la fin d’une scène, même passée. L’Acte 2 ajoute ses étapes avant « libre » et son propre fichier.
+- `recit.js` : ce que les scènes savent faire (dire, demander, marcher, cadrer, fondre, changer de lieu), le moteur de dialogue et l’exploration. `cine.js` : les images du prologue, du test et du passage depuis le menu.
+- `monde.js` : décor, collisions, caméra, habitants. `hikari.js` : les zones, leur terrain, leurs rues, leur chargement par morceaux. `objets.js`, `lieux/` : les décors. `habitants.js` : qui est où, et ce qu’il fait.
+- `apparence.js`, `creation.js` : le personnage du joueur. Une seule fiche (`P.fiche`) l’habille partout : exploration, scènes, duels, sauvegardes.
+- Textes : `story.*` dans les trois fichiers de langue. Une réplique enregistrée s’appellera `rec_` suivi de sa clé dans la banque de sons ; le texte prend alors sa durée. Aujourd’hui, aucune n’est enregistrée : le texte murmure.
+- Le joueur est un Divergent. **Aucun texte de l’Acte 1 ne le dit**, ni ne l’explique : une machine qui s’affole, une remarque de Mei, un scanner. Les quatre spéciaux (`P.speciaux`) sont déjà indépendants pour la suite.
+- Le mode suit la règle d’interface : pas de liste de quêtes, pas de repère permanent, pas de nom au-dessus des têtes. L’objectif se lit dans le menu d’aventure, et dans ce que disent les gens.
+
+### L’échelle du monde
+
+Le monde n’est pas une maquette. Un quartier est une zone à part, assez grande pour qu’on ne voie pas l’autre bout. Repères en courant, mesurés avec de vrais déplacements (WALK, RUN et SPRINT dans monde.js) :
+
+| Trajet | Visé | Mesuré |
+| --- | --- | --- |
+| Maison → laboratoire | 20–40 s | 21 s |
+| Traversée du centre-ville | 45–75 s | 52 s |
+| Route 01 de bout en bout | 1–2 min | 80 s |
+| Parc, puis quartier scolaire | 45–90 s | 86 s |
+| Toute la région | 5–8 min | environ 5 min, passages compris |
+
+- On n’allonge pas un trajet en ralentissant le personnage, ni en ajoutant un chargement. Le passage d’une zone à l’autre garde le pas et la direction ; la zone voisine se prépare à l’approche.
+- Première visite d’une zone : trois secondes de vue d’ensemble (`vue`) et son nom. Ensuite, le passage est immédiat.
+- Un morceau de décor proche est détaillé, un morceau lointain n’est qu’une silhouette. Tout ce qui se répète est instancié. Un passant ne coûte qu’un dessin.
+- Aucun endroit accessible ne doit retenir le joueur. L’eau et les falaises arrêtent (`interdit`) ; un creux sans issue se ferme avec `clos`.
+- Une nouvelle zone : un appel à `zone()` dans `lieux/`, ses `sorties`, sa ligne dans `ORDRE` (menus.js), son nom dans les trois langues, son arrêt de bus dans `BUS`.
+
+Correspondance avec le plan `Plan-Hikari.json` : l’ordre du sud au nord, les repères (maison, laboratoire, place, cerisier, terrains, pont, ruelle, portail) et leurs drapeaux sont repris. Les distances ne le sont pas : le plan tenait en 276 unités, la région en fait environ 2 700. La plage, les intérieurs, la Route 01 et les chemins de traverse s’y ajoutent.
+
+Contrôle : `node tests/histoire.cjs` (sauvegardes, import, progression), puis `node tests/histoire.mjs [discipline] [réponse] [perd] [saute] [dist]`, qui joue l’acte entier et compare la sauvegarde à chaque étape.
+
+Limites : pas de doublage ; les habitants ne se déplacent pas d’une zone à l’autre ; l’heure ne change qu’avec l’histoire.
 
 ## Boss final : Chimère-09
 

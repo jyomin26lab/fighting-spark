@@ -7,7 +7,7 @@ const texts=[],any=new Proxy(function(){},{get:(_,k)=>k===Symbol.toPrimitive?()=
 const U=new Function('ctx','bg','Image','Path2D','document','addEventListener','localStorage','navigator',`
  let mode=1,screenId='fight',intro=0,outro=0,fx=[],drill=null,slow=0,game=null,viewSpan=20;const fxLife=34,percent=n=>tr('unit.percent',{n});
  const project=(x,y)=>[800+x*40,500-y*40],pass=new Proxy(function(){},{get:(_,k)=>k===Symbol.toPrimitive?()=>0:pass,apply:()=>pass,construct:()=>pass});
- const cosmosImage='',vfx={palettes:Array(9).fill(['#000','#111','#222','#333'])},getPortrait=()=>pass,arenaThumbs=[],THREE=pass,world=pass,sound=()=>{},audioOn=()=>{},pauseGame=()=>{},film={on:false};
+ const cosmosImage='',vfx={palettes:Array(9).fill(['#000','#111','#222','#333'])},getPortrait=()=>pass,arenaThumbs=[],THREE=pass,world=pass,nameOf=p=>tr(fighters[p.id].name),sound=()=>{},audioOn=()=>{},pauseGame=()=>{},film={on:false};
  ${['langue','locales/fr','locales/en','moves','techniques','silhouettes-data','collisions','chutes','renaissance','sport','duel','input','ui','match','screens','volumes'].map(read).join('\n')}
  return {tr,Duel,cpu,cfg,roster,books,hudLevels,infoNames,toggleInfo,shown,stageDefs,sportRules,
   draw(g,m){game=g;mode=m;tallyCombo(g);hud(g,g.clock/60)},level(h,infos=7){cfg.hud=h;cfg.infos=infos}}

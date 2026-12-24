@@ -22,7 +22,7 @@ for(const l in languages){
 for(const k in locales['en-GB'])if(!(k in en)||names(locales['en-GB'][k])!==names(en[k]))fail('en-GB',k);
 
 // 2. Pas de français resté dans l'anglais : ni accent hors des noms propres, ni petit mot français.
-const proper=/Naël|Téo|Français/g;
+const proper=/Naël|Téo|Français|Kaï|Seichō|Café/g;
 for(const [k,v] of Object.entries(en)){
  const s=v.replace(proper,'');
  if(/[À-ÿœŒ«»]/.test(s.replace(/[×·]/g,''))||/(^|[^\w’'])(le|la|les|des|une|du|est|pour|avec|sans|dans|sur|votre|vos|ton|tes|coup|coups|joueur|terrain|aucun|aucune)(?![\w’'])/i.test(s))fail('français dans en.js :',k,'→',v);

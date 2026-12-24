@@ -59,13 +59,20 @@ L’anglais est américain, court et oral. Les différences britanniques (Footba
 | Projet Chimera | Project Chimera | `sport.chimera` | |
 | Chimère-09 | Chimera-09 | `fighter.chimera` | |
 | Laboratoire Omega | Omega Laboratory | `stage.laboratory` | |
-| Le Divergent | The Divergent | | Pas encore dans le jeu |
-| L’Éveil | The Awakening | | Pas encore dans le jeu |
+| Le Divergent | The Divergent | | Jamais écrit dans l’Acte 1 : c’est le secret du joueur |
+| L'Éveil | The Awakening | `story.titre_1` | Titre de l’Acte 1 ; l’événement n’est pas nommé autrement |
+| HISTOIRE | STORY MODE | `story.titre` | |
+| Quartier résidentiel | Residential District | `story.zone_residentiel` | |
+| Centre-ville | Downtown | `story.zone_centre` | |
+| Parc des Disciplines | Disciplines Park | `story.zone_parc` | |
+| Quartier scolaire | School District | `story.zone_scolaire` | |
+| Maîtrise | Mastery | `story.stat_maitrise` | |
+| Énergie Spark | Spark Energy | `story.stat_energie` | |
 | Spark artificiel | Artificial Spark | | Pas encore dans le jeu |
 | Surcharge | Overload | | |
 | Le noyau | The Core | | |
 
-Ne se traduisent pas : FIGHTING SPARK, Spark, Spark Rebirth, Spark Studio, Spark Arcade, Overspark, Spark Assimilation, Spark Singularity ; Naël, Aya, Téo, Malo, Yara, Lin, Arun, Mako, Ewan, accents compris.
+Ne se traduisent pas : Hikari, Seichō Academy, Route 01, NULL (jamais prononcé dans l’Acte 1) ; Kanda, Ren, Mei, Kaï ; FIGHTING SPARK, Spark, Spark Rebirth, Spark Studio, Spark Arcade, Overspark, Spark Assimilation, Spark Singularity ; Naël, Aya, Téo, Malo, Yara, Lin, Arun, Mako, Ewan, accents compris.
 
 Disciplines : Basketball, Judo, Soccer (Football en britannique), Rugby, Capoeira, Bajiquan, Muay Thai, Swimming, Golf.
 

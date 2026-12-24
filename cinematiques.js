@@ -554,7 +554,7 @@ const film=(()=>{
  }
  // Le nom de l'athlète glisse depuis le côté de son joueur.
  function plate(id,by,t){
-  if(t<0)return;const pal=vfx.palettes[id],k=out(min(1,t/9)),left=by?900:90,x=left+(by?1:-1)*900*(1-k)+(by?-1:1)*t*.5,name=tr(fighters[id].name).toUpperCase(),sport=tr(fighters[id].sport).toUpperCase();
+  if(t<0)return;const pal=vfx.palettes[id],k=out(min(1,t/9)),left=by?900:90,x=left+(by?1:-1)*900*(1-k)+(by?-1:1)*t*.5,name=nameOf({id,i:by}).toUpperCase(),sport=tr(fighters[id].sport).toUpperCase();
   track(x+26,772,500,12,colors[by]);title(name,x+58,622,Math.min(470,name.length*104),118,ink);title(name,x+52,616,Math.min(470,name.length*104),118,paper);
   outlined(sport,x+40,752,30,pal[2]);
  }

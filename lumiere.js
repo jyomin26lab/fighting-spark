@@ -39,6 +39,20 @@ const lighting=(()=>{
   parkour:{az:60,el:26,keyC:'#ffb48c',key:3.4,fillC:'#5048e0',fill:1.5,rimC:'#ffa878',rim:4.8,raz:-148,bounceC:'#a05080',bounce:.4,edge:.45,lift:.08},
   trampo:{az:-34,el:54,keyC:'#fff0d4',key:3.1,fillC:'#7a90d0',fill:.6,rimC:'#e8f0ff',rim:3,bounceC:'#ffa860',bounce:.8},
   omega:{az:-34,el:50,keyC:'#e6fff8',key:3.3,fillC:'#ff4456',fill:1.1,rimC:'#58ffe6',rim:4.4,raz:150,bounceC:'#1fc0ae',bounce:.5,edge:.42,lift:.14,back:.8,floorRough:.4,contrast:1.1,vig:.26,shadow:1,bloom:.55},
+  // Mode histoire : trois heures du jour, deux intérieurs, l'espace mental du test.
+  // Ses quatre arènes (story/arenes.js).
+  parc:{hdri:'plage',az:34,el:46,keyC:'#fff0cc',key:3.5,fillC:'#6ab0ff',fill:.9,rimC:'#fff2d0',rim:2.6,bounceC:'#c8d890',bounce:.8,shadow:.8,env:.5,sat:1.1},
+  marche:{hdri:'plage',az:-32,el:44,keyC:'#ffeac0',key:3.4,fillC:'#7ab4ff',fill:.9,rimC:'#fff2d0',rim:2.6,bounceC:'#e8c8a0',bounce:.8,shadow:.8,env:.5,sat:1.1},
+  riviere:{hdri:'plage',az:40,el:38,keyC:'#ffe8c0',key:3.4,fillC:'#5aa8ff',fill:1,rimC:'#e8f8ff',rim:3,bounceC:'#7ac8e0',bounce:.9,shadow:.8,env:.55,sat:1.1},
+  essai:{hdri:'salle',az:-24,el:56,keyC:'#f4ffff',key:2.8,fillC:'#6ad8e8',fill:1,rimC:'#9af4ff',rim:3.2,raz:150,bounceC:'#bfe0e4',bounce:.8,shadow:.7,env:.45},
+  aube:{hdri:'cour',az:62,el:20,keyC:'#ffc58a',key:3.5,fillC:'#7a86e0',fill:.9,rimC:'#ffb070',rim:3,raz:150,bounceC:'#d8a890',bounce:.7,temp:.12,edge:.3,shadow:.85,soft:1.6,env:.5,sat:1.1},
+  matin:{hdri:'plage',az:38,el:48,keyC:'#fff0cc',key:3.6,fillC:'#6ab0ff',fill:.8,rimC:'#fff2d0',rim:2.2,bounceC:'#c8d890',bounce:.8,shadow:.85,soft:1,env:.5,sat:1.12,temp:.04},
+  soir:{hdri:'cour',az:-66,el:17,keyC:'#ff9a52',key:3.6,fillC:'#6a5ad8',fill:1.1,rimC:'#ff7a5a',rim:3.6,raz:-140,bounceC:'#c07a90',bounce:.6,temp:.16,edge:.4,shadow:.9,soft:1.8,env:.42,sat:1.1},
+  foyer:{hdri:'plage',az:-34,el:52,keyC:'#fff0d8',key:2.7,fillC:'#a0b8f0',fill:.8,rimC:'#ffe8c0',rim:1.8,bounceC:'#e0c8b0',bounce:.7,temp:.03,shadow:.75,soft:1.6,env:.42},
+  labo:{hdri:'piscine',az:-24,el:58,keyC:'#f6fbff',key:2.2,fillC:'#58d0f0',fill:.7,rimC:'#d0f4ff',rim:2.4,bounceC:'#c0e0f0',bounce:.6,temp:-.03,shadow:.8,soft:1.6,env:.34,bloom:.4},
+  // Laboratoire lumières baissées, pendant le test : seules la machine et la vitre éclairent.
+  veille:{hdri:'omega',az:-24,el:58,keyC:'#4a90b0',key:.5,fillC:'#2a6a9a',fill:.35,rimC:'#58d8ff',rim:1.6,raz:60,bounceC:'#1a3a5a',bounce:.2,shadow:.3,env:.07,bloom:.7,contrast:1.1,vig:.35},
+  mental:{hdri:'omega',az:-30,el:38,keyC:'#e8f0ff',key:2.6,fillC:'#5a4ad0',fill:1,rimC:'#9ad8ff',rim:4.6,raz:150,bounceC:'#4a3aa0',bounce:.6,edge:.5,shadow:0,env:.3,bloom:.6,contrast:1.1,vig:.3},
   studio:{az:-42,el:40,keyC:'#fff0dc',key:3,fillC:'#6a5cff',fill:1.1,rimC:'#ff9048',rim:4.6,raz:142,bounceC:'#ff9a70',bounce:.5,edge:.3}
  };
  // Lecture validée : un réglage inconnu, hors bornes ou d'un mauvais type est ignoré (navigateur et fichiers importés).
@@ -131,7 +145,10 @@ const lighting=(()=>{
   }else{
    // Centre de la scène : là où regarde la caméra. En cinématique, les lumières tournent avec l'objectif.
    let x=camera.userData.lookX??0,y=camera.userData.lookY??1.5,z=0,w=(camera.right-camera.left)/2+3,yaw=0;
-   if(!camera.isOrthographicCamera){camera.getWorldDirection(look);const d=min(9,max(2,look.z<-.1?camera.position.z/-look.z:5));aim.copy(camera.position).addScaledVector(look,d);x=aim.x;y=aim.y;z=aim.z;w=9;yaw=atan2(camera.position.x-x,camera.position.z-z)/D}
+   const F=camera.userData.focus;
+   // Monde ouvert : le soleil ne tourne pas avec l'objectif et les ombres entourent le joueur.
+   if(F){x=F.x;y=F.y;z=F.z;w=F.w}
+   else if(!camera.isOrthographicCamera){camera.getWorldDirection(look);const d=min(9,max(2,look.z<-.1?camera.position.z/-look.z:5));aim.copy(camera.position).addScaledVector(look,d);x=aim.x;y=aim.y;z=aim.z;w=9;yaw=atan2(camera.position.x-x,camera.position.z-z)/D}
    const M=measure(P.hdri),on=hdri&&q>1,k=ult?ult.k:0,env=P.env*2**P.ev*dim*(1-.4*hot)*(1-.45*k)*power,calm=(1-.45*hot)*(1-.4*k)*power;
    world.environment=on?environment(P.hdri):null;world.environmentIntensity=env*M.k;world.environmentRotation.y=(P.rot+yaw)*D;
    sun.color.set(P.keyC);sun.intensity=P.key*dim*calm;
@@ -208,6 +225,8 @@ const lighting=(()=>{
   studio(){name='studio';hot=0;flick=1;ult=film=null;live=false},
   mood(g,h){hot=h;ult=vfx.domain(g)},
   cinema(o){film=o},
+  // Éclairage d'un lieu de l'histoire : un profil, sans arène.
+  place(look){name=look},
   ink(level){ink=level},
   prepare(look){if(retro.S.quality>1)environment(profile(look).hdri)},
   // Changement de niveau : les anciens environnements quittent la carte graphique, les portraits seront refaits.

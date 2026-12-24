@@ -290,7 +290,7 @@ const chargePoses=[
       [0x28275b,0xf7dfbf,0x15151c,0x15402e,0xffad23,0x113046,0xb8121e,0x1a3468,0x41364c][id];
     let edge=[ochre,0xe51e33,alt?0x2147d6:0xc6f21a,ivory,0x10aa99,0xf7bf50,0xffc02e,0xff6657,alt?0x2b2340:0xffc46b][id];
     // Couleurs choisies dans l'éditeur de morphologie (tenue principale seulement).
-    const C=alt?{}:M.colors||{},hex=v=>parseInt(String(v).replace('#',''),16);
+    const C=alt&&!M.look?{}:M.colors||{},hex=v=>parseInt(String(v).replace('#',''),16);
     if(C.skin)skin=hex(C.skin);if(C.hair)hair=hex(C.hair);if(C.kit)kit=hex(C.kit);if(C.pants)pants=hex(C.pants);if(C.edge)edge=hex(C.edge);
     const collar=alt||judo?ink:ivory, width=M.width;
     const legK=(M.thigh+M.calf)/2,armK=(M.upper+M.fore)/2,key=hash(M);
@@ -314,7 +314,9 @@ const chargePoses=[
       const surface=base==='club'?col=>col===0xd9d3e6||col===0xffc46b?[.28,.85]:col===ink?[.8,0]:[.36,0]:col=>[max(.12,(col===skin?.7:base==='pied'?.48:col===hair?.62:.86)-(col===skin?0:M.gloss)),0];
       return {warp,surface,facets:M.facets,contrast:M.contrast,sides:M.parts[base]?.sides||0};
     };
+    // Un habitant de l'histoire garde le squelette et les gestes, mais chaque pièce est taillée d'après sa fiche (story/apparence.js).
     const part=(name,fn)=>{
+      if(M.look)fn=wardrobe.piece(name,M)||fn;
       const m=sculpt(id+'-'+Number(alt)+'-'+name+'-'+key,fn,shape(name));
       m.name=name; pivot.add(m); return m;
     };

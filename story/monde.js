@@ -1,0 +1,288 @@
+'use strict';
+// HISTOIRE, LE MOTEUR DU MONDE. Un lieu est maçonné par morceaux (une seule géométrie par morceau), ses objets répétés sont des instances, et tout
+// ce qui arrête un corps est une boîte tournée ou un cylindre rangé dans une grille. Rien ici ne connaît l'intrigue : voir story/recit.js.
+const monde=(()=>{
+ const T=THREE,{sin,cos,PI,max,min,abs,floor,ceil,round,hypot,atan2,sqrt}=Math,TAU=PI*2,mix=(a,b,k)=>a+(b-a)*k,ease=k=>k*k*(3-2*k);
+ const noise=n=>{const v=sin(n*127.1+311.7)*43758.5453;return v-floor(v)};
+ const uT={value:0};
+ const pierre=new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.95}),terre=pierre.clone(); // terre : le terrain, qui ne s'efface jamais devant le personnage
+ const lueur=new T.MeshBasicMaterial({vertexColors:true});
+ // Le feuillage plie sous le vent selon sa hauteur ; la carte d'ombres l'ignore, le décalage ne se voit pas.
+ const feuille=new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.95});
+ feuille.onBeforeCompile=function(s){T.Material.prototype.onBeforeCompile.call(this,s);s.uniforms.uT=uT;
+  s.vertexShader='uniform float uT;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat gust=uT*1.7+instanceMatrix[3].x*.35+instanceMatrix[3].z*.27;transformed.xz+=vec2(sin(gust),cos(gust*.8))*.011*position.y*position.y/(1.+.12*position.y);\n#endif')};
+ const eau=new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.55,transparent:true,opacity:.92});
+ eau.onBeforeCompile=function(s){T.Material.prototype.onBeforeCompile.call(this,s);s.uniforms.uT=uT;
+  s.vertexShader='uniform float uT;varying vec3 vW;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;transformed.y+=.05*sin(uT*1.3+position.x*.8+position.z*.6)+.04*sin(uT*1.9-position.x*.5+position.z*1.1);');
+  s.fragmentShader='uniform float uT;varying vec3 vW;\n'+s.fragmentShader.replace('#include <opaque_fragment>','vec2 q=floor(vW.xz*2.6+vec2(uT*.5,uT*.22));float h=fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);float tw=step(.965,h)*(.5+.5*sin(uT*3.+h*90.));outgoingLight+=vec3(.75,.95,1.)*tw*.8;\n#include <opaque_fragment>')};
+
+ // Ce qui s'interpose entre la caméra et le joueur s'ajoure, au lieu de le cacher : arbres, toits, enseignes. w : rayon, 0 pendant les plans du récit.
+ const coupe={value:new T.Vector4(0,0,0,0)};
+ for(const m of [pierre,feuille,lueur]){const was=m.onBeforeCompile;m.onBeforeCompile=function(s,r){was.call(this,s,r);s.uniforms.uCut=coupe;
+  s.vertexShader='varying vec3 vP;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec4 wP=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nwP=instanceMatrix*wP;\n#endif\nvP=(modelMatrix*wP).xyz;');
+  s.fragmentShader='uniform vec4 uCut;varying vec3 vP;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(uCut.w>0.&&vP.y>uCut.y-.6){vec3 d=uCut.xyz-cameraPosition;float L=length(d);d/=L;vec3 q=vP-cameraPosition;float t=dot(q,d);if(t<L-.9){float n=1.-t/L,e=.35+uCut.w*t/L+5.*n*n,k=smoothstep(e*.72,e,length(q-d*t));if(k<.02+.96*fract(sin(dot(floor(gl_FragCoord.xy),vec2(12.9898,78.233)))*43758.5453))discard;}}')}}
+
+ // Exposition des décors en plein jour : sans elle, un dallage clair brûle et l'ombre du joueur disparaît.
+ const gain={value:new T.Vector3(.64,.63,.62)},front={value:new T.Vector3(.86,.86,.88)};for(const m of [pierre,terre,feuille,eau])Object.assign(m.userData,{gain,front,sheen:{value:m===eau?.6:.1}});
+
+ // ── Maçonnerie : des facettes colorées, dans un repère qu'on déplace avec at().
+ const tone=new T.Color(),cache=new Map(),rgb=h=>{if(!cache.has(h)){tone.set(h);cache.set(h,[tone.r,tone.g,tone.b])}return cache.get(h)};
+ const shade=(h,k)=>{const f=v=>max(0,min(255,round(k<=1?v*k:255-(255-v)/k)));return f(h>>16)<<16|f(h>>8&255)<<8|f(h&255)};
+ class Moule{
+  constructor(){this.solid={p:[],c:[]};this.light={p:[],c:[]};this.to=this.solid;this.f=[0,0,0,1,0,1]}
+  at(x,y,z,ry,fn,s=1){const o=this.f,[X,Y,Z,C,S,k]=o;this.f=[X+(x*C+z*S)*k,Y+y*k,Z+(z*C-x*S)*k,C*cos(ry)-S*sin(ry),S*cos(ry)+C*sin(ry),k*s];fn();this.f=o}
+  lum(fn){this.to=this.light;fn();this.to=this.solid}
+  v([x,y,z]){const [X,Y,Z,C,S,k]=this.f;return [X+(x*C+z*S)*k,Y+y*k,Z+(z*C-x*S)*k]}
+  tri(a,b,c,col){const q=rgb(col),{p,c:k}=this.to;p.push(...this.v(a),...this.v(b),...this.v(c));k.push(...q,...q,...q)}
+  quad(a,b,c,d,col){this.tri(a,b,c,col);this.tri(a,c,d,col)}
+  // Boîte posée à y. o : tx,tz rétrécissement du haut, top couleur du dessus, front couleur de façade, under : dessous visible.
+  box(x,y,z,w,h,d,col,o={}){
+   const a=w/2,b=d/2,A=a*(o.tx??1),B=b*(o.tz??1),t=y+h,P=[[x-a,y,z+b],[x+a,y,z+b],[x+a,y,z-b],[x-a,y,z-b]],Q=[[x-A,t,z+B],[x+A,t,z+B],[x+A,t,z-B],[x-A,t,z-B]];
+   for(let i=0;i<4;i++){const j=(i+1)%4;this.quad(P[i],P[j],Q[j],Q[i],i===0?o.front??col:col)}
+   this.quad(Q[0],Q[1],Q[2],Q[3],o.top??col);if(o.under)this.quad(P[3],P[2],P[1],P[0],col);
+  }
+  cyl(x,y,z,r0,r1,h,n,col,o={}){
+   const a=i=>[cos(i/n*TAU+(o.turn||0)),sin(i/n*TAU+(o.turn||0))],sz=o.sz??1,P=i=>[x+r0*a(i)[0],y,z+r0*sz*a(i)[1]],Q=i=>[x+r1*a(i)[0],y+h,z+r1*sz*a(i)[1]];
+   for(let i=0;i<n;i++){const k=o.stripe&&i%2?o.stripe:col;if(r1)this.quad(P(i+1),P(i),Q(i),Q(i+1),k);else this.tri(P(i+1),P(i),[x,y+h,z],k);if(r1&&!o.open)this.tri(Q(i+1),Q(i),[x,y+h,z],o.top??col);if(o.under)this.tri(P(i),P(i+1),[x,y,z],col)}
+  }
+  // Barre entre deux points.
+  bar(a,b,w,col,h=w){const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],n=hypot(...d)||1,u=d.map(v=>v/n),s=abs(u[1])>.95?[1,0,0]:[u[2]/hypot(u[0],u[2]),0,-u[0]/hypot(u[0],u[2])],t=[s[1]*u[2]-s[2]*u[1],s[2]*u[0]-s[0]*u[2],s[0]*u[1]-s[1]*u[0]],P=(q,i,j)=>[q[0]+s[0]*i*w/2+t[0]*j*h/2,q[1]+s[1]*i*w/2+t[1]*j*h/2,q[2]+s[2]*i*w/2+t[2]*j*h/2],k=[[-1,-1],[1,-1],[1,1],[-1,1]];
+   for(let i=0;i<4;i++){const j=(i+1)%4;this.quad(P(a,...k[j]),P(a,...k[i]),P(b,...k[i]),P(b,...k[j]),col)}this.quad(P(b,...k[0]),P(b,...k[1]),P(b,...k[2]),P(b,...k[3]),col);this.quad(P(a,...k[3]),P(a,...k[2]),P(a,...k[1]),P(a,...k[0]),col)}
+  // Masse à facettes irrégulières : feuillage, rocher, nuage.
+  blob(x,y,z,rx,ry,rz,col,seed=1,rough=.22,tones){
+   const g=Moule.ico,q=[];for(const v of g.v){const n=1-rough*noise(v[0]*3.1+v[1]*5.3+v[2]*7.7+seed*13.7);q.push([x+v[0]*rx*n,y+v[1]*ry*n,z+v[2]*rz*n])}
+   g.f.forEach((f,i)=>{const [a,b,c]=f.map(j=>q[j]),h=(a[1]+b[1]+c[1])/3-y,k=tones?tones[min(tones.length-1,max(0,floor((h/ry*.5+.5)*tones.length+noise(i+seed)*.9-.45)))]:shade(col,.9+.2*noise(i*1.7+seed));this.tri(a,b,c,k)});
+  }
+  // Polygone horizontal convexe [[x,z]…].
+  flat(pts,y,col){for(let i=1;i<pts.length-1;i++){const [a,b,c]=[pts[0],pts[i],pts[i+1]],w=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);const P=q=>[q[0],y,q[1]];w>0?this.tri(P(a),P(c),P(b),col):this.tri(P(a),P(b),P(c),col)}}
+  rect(x0,z0,x1,z1,y,col){this.flat([[x0,z0],[x1,z0],[x1,z1],[x0,z1]],y,col)}
+  disc(x,z,r,y,col,n=20,rz=r){this.flat(Array.from({length:n},(_,i)=>[x+r*cos(i/n*TAU),z+rz*sin(i/n*TAU)]),y,col)}
+  ring(x,z,r0,r1,y,col,n=28,a0=0,a1=TAU){for(let i=0;i<n;i++){const a=mix(a0,a1,i/n),b=mix(a0,a1,(i+1)/n);this.flat([[x+r0*cos(a),z+r0*sin(a)],[x+r1*cos(a),z+r1*sin(a)],[x+r1*cos(b),z+r1*sin(b)],[x+r0*cos(b),z+r0*sin(b)]],y,col)}}
+  // Dallage irrégulier entre deux bords : une grille dont les nœuds sont dérangés, joints sombres dessous.
+  paves(x0,z0,x1,z1,y,cols,size=1.5,seed=1,edge){
+   const nx=max(1,round((x1-x0)/size)),nz=max(1,round((z1-z0)/size)),N=(i,j)=>{const e=i===0||i===nx,f=j===0||j===nz;return [mix(x0,x1,i/nx)+(e?0:(noise(i*7.3+j*3.1+seed)-.5)*size*.62),mix(z0,z1,j/nz)+(f?0:(noise(i*2.9+j*8.7+seed+5)-.5)*size*.62)]};
+   this.rect(x0,z0,x1,z1,y,edge??shade(cols[0],.8));
+   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){let q=[N(i,j),N(i+1,j),N(i+1,j+1),N(i,j+1)];const m=q.reduce((s,p)=>[s[0]+p[0]/4,s[1]+p[1]/4],[0,0]);q=q.map(p=>{const d=hypot(p[0]-m[0],p[1]-m[1]);return [p[0]-(p[0]-m[0])/d*.055,p[1]-(p[1]-m[1])/d*.055]});this.flat(q,y+.022,cols[floor(noise(i*5.1+j*9.7+seed)*cols.length)])}
+  }
+  // Étoile à quatre branches du jeu, debout face à +z.
+  etoile(x,y,z,r,col,deep=.12,lens=.34){const P=[...Array(8)].map((_,i)=>{const a=i*PI/4,k=i%2?r*lens*.62:i%4?r*.72:r;return [x+sin(a)*k,y+cos(a)*k,z]});for(let i=0;i<8;i++){const a=P[i],b=P[(i+1)%8];this.tri([x,y,z+deep],b,a,i%2?col:shade(col,1.35))}}
+  get empty(){return !this.solid.p.length&&!this.light.p.length}
+  geo(b=this.solid,origin){const g=new T.BufferGeometry(),p=new Float32Array(b.p);if(origin)for(let i=0;i<p.length;i+=3){p[i]-=origin[0];p[i+1]-=origin[1];p[i+2]-=origin[2]}
+   g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(b.c,3));g.computeVertexNormals();g.computeBoundingSphere();return g}
+  mesh(parent,mat=pierre,cast=true){for(const [b,m] of [[this.solid,mat],[this.light,lueur]])if(b.p.length){const o=new T.Mesh(this.geo(b),m);o.castShadow=cast&&m!==lueur;o.receiveShadow=m!==lueur;parent.add(o)}return parent}
+ }
+ {const t=(1+sqrt(5))/2,v=[[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]].map(a=>{const n=hypot(...a);return a.map(x=>x/n)}),f=[[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]],mid=new Map(),out=[];
+  const m=(a,b)=>{const k=a<b?a+'_'+b:b+'_'+a;if(!mid.has(k)){const w=v[a].map((x,i)=>x+v[b][i]),n=hypot(...w);mid.set(k,v.push(w.map(x=>x/n))-1)}return mid.get(k)};
+  for(const [a,b,c] of f){const x=m(a,b),y=m(b,c),z=m(c,a);out.push([a,x,z],[x,b,y],[z,y,c],[x,y,z])}Moule.ico={v,f:out}}
+
+ // ── Objets répétés : une géométrie, autant d'instances qu'il faut. [construction, rayon de collision, hauteur, bouge au vent]
+ const props={};
+ const prop=(name,make,o={})=>{props[name]={make,r:0,h:1,...o}};
+ function instances(parent,name,list){
+  const P=props[name],b=new Moule();P.make(b);
+  for(const [buf,mat] of [[b.solid,P.wind?feuille:pierre],[b.light,lueur]]){if(!buf.p.length)continue;
+   const g=P[mat===lueur?'geoL':'geo']??=b.geo(buf),o=new T.InstancedMesh(g,mat,list.length),m=new T.Matrix4(),q=new T.Quaternion(),Y=new T.Vector3(0,1,0),col=new T.Color();
+   list.forEach(([x,y,z,ry,s,tint],i)=>{m.compose(new T.Vector3(x,y,z),q.setFromAxisAngle(Y,ry),new T.Vector3(s,s,s));o.setMatrixAt(i,m);if(mat!==lueur)o.setColorAt(i,col.set(tint??0xffffff))});
+   o.castShadow=mat!==lueur&&!P.flat;o.receiveShadow=mat!==lueur;o.computeBoundingSphere();parent.add(o)}
+ }
+
+ // ── Lieux. def : {morceaux:[{x,z,r,make(kit)}], sol, vues, …} ; un morceau se construit quand on s'en approche, un par image.
+ const places={},CELL=6;let here=null;
+ class Lieu{
+  constructor(id,def){Object.assign(this,{id,def,root:new T.Group(),grid:new Map(),solids:[],floors:[],anims:[],spots:[],sounds:[],folk:[],built:new Set(),floorCells:new Map()});this.root.visible=false;world.add(this.root)}
+  build(part){
+   if(this.built.has(part))return false;this.built.add(part);this.part=part;const at=performance.now(),root=new T.Group(),b=new Moule(),sets={};this.root.add(root);
+   part.make(new Kit(this,root,b,sets));b.mesh(root);for(const k in sets)instances(root,k,sets[k]);root.matrixAutoUpdate=false;root.traverse(o=>{if(!o.userData.live){o.updateMatrix();o.matrixAutoUpdate=false}});
+   this.part=null;part.connu=true;part.root=root;if(part.loin)part.loin.visible=false;this.cost=max(this.cost||0,performance.now()-at);return true;
+  }
+  // Rend la mémoire d'un morceau lointain. Ses collisions, simples nombres, restent : le retrouver ne les ajoute pas deux fois.
+  unbuild(part){
+   if(!this.built.delete(part))return;const r=part.root;part.root=null;this.root.remove(r);if(part.loin)part.loin.visible=true;this.anims=this.anims.filter(a=>a.part!==part);
+   r.traverse(o=>{if(o.isInstancedMesh)o.dispose();else if(o.isMesh&&!o.userData.garde)o.geometry.dispose()});
+  }
+  // Morceau le plus proche qui manque encore ; all : tout construire d'un coup (test, petit lieu).
+  load(x,z,far=1e9,all){let best,low=far;for(const m of this.def.morceaux){if(this.built.has(m))continue;if(all){this.build(m);continue}const d=hypot(m.x-x,m.z-z)-(m.r||0);if(d<low){low=d;best=m}}return best?this.build(best):false}
+  addSolid(s){if(this.part?.connu)return s;const n=this.solids.push(s)-1,R=s.r??hypot(s.a,s.b);for(let i=floor((s.x-R)/CELL);i<=floor((s.x+R)/CELL);i++)for(let j=floor((s.z-R)/CELL);j<=floor((s.z+R)/CELL);j++){const k=i+','+j;this.grid.has(k)?this.grid.get(k).push(n):this.grid.set(k,[n])}return s}
+  near(x,z,fn){const l=this.grid.get(floor(x/CELL)+','+floor(z/CELL));if(l)for(const n of l){const s=this.solids[n];if(!s.off&&fn(s))return true}return false}
+  // Hauteur du sol : la plus haute surface atteignable d'une marche.
+  ground(x,z,y=1e9){let g=this.def.sol?this.def.sol(x,z):0;const X=x,Z=z;for(const f of this.floors){if(f.off)continue;let Y=0,K=1;x=X;z=Z;if(f.F){const [a,b,e,C,S,s]=f.F,u=X-a,v=Z-e;if(u*u+v*v>1e4)continue;x=(u*C-v*S)/s;z=(u*S+v*C)/s;Y=b;K=s}if(x<f.x0||x>f.x1||z<f.z0||z>f.z1)continue;const k=f.axe==='x'?(x-f.x0)/(f.x1-f.x0):f.axe==='z'?(z-f.z0)/(f.z1-f.z0):0,h=Y+K*(f.arc?mix(f.y0,f.y1,sin(PI*k)):mix(f.y0,f.y1??f.y0,k));if(h<=y+.62&&h>g)g=h}return g}
+  // Un corps rond glisse le long de ce qu'il touche. Rend vrai s'il a été arrêté.
+  slide(o,r=.3,X=o.x,Z=o.z){
+   let hit=false;for(let n=0;n<3;n++){let any=false;
+    const cells=new Set();for(const [i,j] of [[-r,-r],[r,-r],[-r,r],[r,r]])cells.add(floor((o.x+i)/CELL)+','+floor((o.z+j)/CELL));
+    for(const k of cells)for(const n of this.grid.get(k)||[]){const s=this.solids[n];if(s.off||o.y>=s.y+s.h-.3||o.y+1.4<=s.y)continue;
+     const dx=o.x-s.x,dz=o.z-s.z;
+     if(s.r!=null){const d=hypot(dx,dz),q=s.r+r;if(d<q){const e=d||1;o.x=s.x+dx/e*q;o.z=s.z+(d?dz/e:1)*q;any=true}continue}
+     const u=dx*s.c-dz*s.s,v=dx*s.s+dz*s.c,cu=max(-s.a,min(s.a,u)),cv=max(-s.b,min(s.b,v));let U=u-cu,V=v-cv,d=hypot(U,V);
+     if(d>=r)continue;any=true;
+     if(d<1e-5){const pu=s.a-abs(u),pv=s.b-abs(v);if(pu<pv){U=(u<0?-1:1)*(s.a+r);V=v}else{U=u;V=(v<0?-1:1)*(s.b+r)}}else{U=cu+U/d*r;V=cv+V/d*r}
+     o.x=s.x+U*s.c+V*s.s;o.z=s.z-U*s.s+V*s.c;
+    }
+    if(!any)break;hit=true;
+   }
+   // Dans une grande zone, l'eau, les falaises et la lisière arrêtent aussi : on glisse le long.
+   const q=this.def.interdit;if(q?.(o.x,o.z,o.y,this)){hit=true;
+    // Déjà du mauvais côté de la limite (poussé par un mur, un habitant) : on sort de l'eau en montant, d'une falaise en descendant.
+    if(q(X,Z,o.y,this)){const s=this.def.sol(o.x,o.z),S=this.def.sol(X,Z);if(S<.3?s>S:s<S)return hit}
+    const dx=o.x-X,dz=o.z-Z;o.x=X;o.z=Z;
+    // Un bord en biais se longe : le pas tourne, de plus en plus, jusqu'à trouver un passage.
+    for(const a of [.4,-.4,.8,-.8,1.2,-1.2]){const c=cos(a),s=sin(a),x=X+(dx*c-dz*s)*c,z=Z+(dx*s+dz*c)*c;if(!q(x,z,o.y,this)){o.x=x;o.z=z;break}}}
+   return hit;
+  }
+  // Un point de l'espace est-il dans un mur (pour la caméra) ?
+  inside(x,y,z){return this.near(x,z,s=>{if(s.clear||y>s.y+s.h||y<s.y)return false;const dx=x-s.x,dz=z-s.z;if(s.r!=null)return hypot(dx,dz)<s.r;return abs(dx*s.c-dz*s.s)<s.a+.12&&abs(dx*s.s+dz*s.c)<s.b+.12})}
+ }
+ // Outils donnés à chaque morceau.
+ class Kit{
+  constructor(lieu,root,b,sets){Object.assign(this,{lieu,root,b,sets})}
+  // ry comme at() : les murs suivent la construction en cours.
+  // Tout sol ajouté suit le repère courant, comme les murs.
+  solid(x,z,w,d,h=4,ry=0,o={}){const [X,Y,Z]=this.b.v([x,o.y||0,z]),[,,,C,S,k]=this.b.f;return this.lieu.addSolid({x:X,z:Z,y:Y-(o.y?0:.5),h:h*k+(o.y?0:.5),a:w/2*k,b:d/2*k,c:C*cos(ry)-S*sin(ry),s:S*cos(ry)+C*sin(ry),...o,...(o.y?{y:Y}:{y:Y-.5})})}
+  round(x,z,r,h=4,o={}){const [X,Y,Z]=this.b.v([x,0,z]);return this.lieu.addSolid({x:X,z:Z,y:Y-.5,h:h+.5,r,...o})}
+  // Un plancher ajouté dans un repère tourné garde ce repère : le lecteur de sol y ramène les pas.
+  floor(f){if(this.lieu.part?.connu)return f;const F=this.b.f;if(F[0]||F[1]||F[2]||F[4]||F[3]!==1||F[5]!==1)f.F=F;this.lieu.floors.push(f);return f}
+  put(name,x,z,ry=0,s=1,tint,y=0){const [X,Y,Z]=this.b.v([x,y,z]),a=ry+atan2(this.b.f[4],this.b.f[3]),P=props[name],k=s*this.b.f[5];(this.sets[name]??=[]).push([X,Y,Z,a,k,tint]);if(P.r)this.lieu.addSolid({x:X,z:Z,y:Y-.5,h:P.h*k+.5,r:P.r*k,clear:P.clear});if(P.box)this.lieu.addSolid({x:X,z:Z,y:Y-.5,h:P.h*k+.5,a:P.box[0]/2*k,b:P.box[1]/2*k,c:cos(a),s:sin(a),clear:P.clear})}
+  // Objet qui bouge : son propre groupe, animé par fn(o,t) à chaque image dessinée quand il est assez près.
+  live(x,y,z,make,fn,far=45,mat){const o=new T.Group(),b=new Moule(),[X,Y,Z]=this.b.v([x,y,z]);make(b);b.mesh(o,mat);o.position.set(X,Y,Z);o.rotation.y=atan2(this.b.f[4],this.b.f[3]);o.scale.setScalar(this.b.f[5]);o.traverse(q=>q.userData.live=1);this.root.add(o);this.lieu.anims.push({part:this.lieu.part,o,fn,far,x:X,z:Z,y:Y,ry:o.rotation.y});return o}
+  water(x0,z0,x1,z1,y,cols=[0x2f9ec4,0x38b0d0,0x2a90bc],cell=1.8){const b=new Moule(),nx=max(1,round((x1-x0)/cell)),nz=max(1,round((z1-z0)/cell)),N=(i,j)=>[mix(x0,x1,i/nx),y,mix(z0,z1,j/nz)];for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const c=cols[floor(noise(i*3.7+j*9.1)*cols.length)];b.quad(N(i,j+1),N(i+1,j+1),N(i+1,j),N(i,j),c)}const o=new T.Mesh(b.geo(),eau);o.receiveShadow=true;this.root.add(o)}
+  spot(o){if(!this.lieu.part?.connu)this.lieu.spots.push(o);return o}
+  sound(name,x,z,r,k=1){if(this.lieu.part?.connu)return;const [X,,Z]=this.b.v([x,0,z]);this.lieu.sounds.push({name,x:X,z:Z,r,k})}
+ }
+ const lieu=(id,def)=>{places[id]={def:{id,...def}}},fiche=id=>places[id]?.def;
+ const connu=id=>!!places[id],open=id=>places[id].lieu??=new Lieu(id,places[id].def);
+
+ // ── Habitants. Un corps d'athlète habillé, dirigé par un geste (gestes.js) que l'on fond dans le suivant.
+ const WALK=.062,RUN=.135,SPRINT=.185;
+ class Habitant{
+  constructor(o){
+   Object.assign(this,{x:0,z:0,y:0,dir:PI/2*3,geste:'attente',humeur:'calme',parle:0,speed:0,u:0,path:null,trail:null,visible:true,seed:noise((o.x||1)*3+(o.z||2))*20,...o});
+   this.v=null;this.turn=this.dir;this.blink=0;this.lx=this.lz=null;
+  }
+  get size(){return this.taille??(this.look?.adulte?1:.8+.024*((this.look?.age??12)-11))}
+  body(){if(!this.rig){this.rig=this.athlete!=null&&!this.look?makeAthlete(this.athlete):wardrobe.person(this.look);this.rig.root.visible=false;world.add(this.rig.root);this.K=this.size;this.long=(this.rig.morph.thigh+this.rig.morph.calf)/2*this.rig.morph.height*this.K;this.p={id:this.rig.id,i:0,anim:'idle',ground:true,face:1,play:{},ball:{},now:0};if(this.sac)dress.sac(this);if(this.outil)dress[this.outil]?.(this)}return this.rig}
+  // Avance vers un point ; vrai quand il y est.
+  toward(x,z,speed=WALK){const dx=x-this.x,dz=z-this.z,d=hypot(dx,dz);if(d<speed*1.2){this.x=x;this.z=z;this.speed=0;return true}this.dir=atan2(-dz,dx);this.x+=dx/d*speed;this.z+=dz/d*speed;this.speed=speed;return false}
+  face(x,z){this.dir=atan2(-(z-this.z),x-this.x)}
+  step(L){
+   const px=this.x,pz=this.z;
+   if(this.path){
+    // Chemin : [x, z, geste d'arrêt, durée] en boucle (ronde) ou une fois (ordre du récit).
+    const q=this.path[this.leg||0];
+    if(this.rest>0){this.rest--;this.speed=0;if(!this.rest)this.leg=((this.leg||0)+1)%this.path.length}
+    else if(this.toward(q[0],q[1],this.pace||WALK*.8)){if(this.once&&(this.leg||0)>=this.path.length-1){this.path=null;this.leg=0;this.once=false}else if(q[3]){this.rest=q[3];if(q[2])this.arret=q[2];if(q[4]!=null)this.dir=q[4]}else this.leg=((this.leg||0)+1)%this.path.length}
+   }
+   if(this.suit)this.follow(L);
+   if(L)this.y=L.ground(this.x,this.z,this.y+.3);
+   if(!this.driven)this.moved=hypot(this.x-px,this.z-pz);
+   this.turn+=atan2(sin(this.dir-this.turn),cos(this.dir-this.turn))*(this.moved>.01?.22:.14);
+   if(this.moved>.004)this.u+=this.moved/((this.moved>.095?2.86:1.45)*(this.long||.8));
+  }
+  // Un compagnon suit les pas du joueur, décalé d'un côté : il passe partout où le joueur est passé sans marcher dans son dos.
+  follow(L){
+   const T=this.suit.trace,n=T.length,rank=this.rang||1,gap=round((.7+.35*rank)/.25);if(n<2)return;
+   if(this.at==null||this.at<n-160){this.at=max(0,n-gap-1);[this.bx,this.bz]=T[this.at];this.cote=0}
+   const want=n-1-gap;let left=min(.17,max(this.suit.moved||0,.05)*(want-this.at>8?1.5:1.04));
+   while(this.at<want&&left>0){const [x,z]=T[this.at+1],d=hypot(x-this.bx,z-this.bz);if(d<=left){this.bx=x;this.bz=z;this.at++;left-=d}else{this.bx+=(x-this.bx)/d*left;this.bz+=(z-this.bz)/d*left;left=0}const q=T[min(n-1,this.at+2)];this.dir=atan2(-(q[1]-this.bz),q[0]-this.bx);this.cote=min(1,this.cote+.02)}
+   const s=(rank%2?1:-1)*(L.def.interieur?.6:1.15)*this.cote,o={x:this.bx+sin(this.dir)*s,z:this.bz+cos(this.dir)*s,y:this.y};L.slide(o,.3,this.bx,this.bz);if(abs(L.ground(o.x,o.z,this.y+.4)-L.ground(this.bx,this.bz,this.y+.4))>.5){o.x=this.bx;o.z=this.bz}this.x+=(o.x-this.x)*.3;this.z+=(o.z-this.z)*.3
+  }
+  draw(t,near=true){
+   const r=this.body();r.root.visible=this.visible;if(!this.visible)return;
+   const K=this.K,g=this.moved>.095?gestes.G.course(this.u):this.moved>.012?gestes.G[this.furtif?'furtif':'marche'](this.u):gestes.G[this.arret&&this.path?this.arret:this.geste](t+this.seed);
+   if(this.libre){this.p.play=null;this.p.anim=this.libre}
+   else{
+    if(!this.v||this.net){this.v=g.slice();this.net=false}else{const k=this.moved>.012?.42:.2;for(let i=0;i<g.length;i++)this.v[i]+=(g[i]-this.v[i])*k}
+    const v=this.v.slice();
+    if(this.lx!=null){const a=atan2(-(this.lz-this.z),this.lx-this.x)-this.turn,q=atan2(sin(a),cos(a));this.hx=(this.hx||0)+(max(-1.1,min(1.1,-q))-(this.hx||0))*.14}else this.hx=(this.hx||0)*.86;
+    if(abs(this.hx)>.01)gestes.turnTo(v,-this.hx);
+    this.p.anim='idle';this.p.play={v};
+   }
+   if(near)r.pose(this.p,t);if(this.sansTete!=null)(r.tete??=r.root.getObjectByName('visage').parent).visible=!this.sansTete;
+   r.root.position.set(this.x,this.y+(this.haut||0),this.z);r.root.rotation.set(0,this.turn,0);r.root.scale.setScalar(K);
+   if(this.couche){r.root.rotation.set(0,this.turn,PI/2,'YZX');r.root.position.y+=.0}
+   const b=(t*.31+this.seed)%1;r.mood?.(this.humeur,this.parle>0&&sin(t*17)>-.15,b<.035&&this.humeur!=='dort');if(this.parle>0)this.parle--;
+   if(this.eclat){r.glow(this.teinte||'#ffffff',this.eclat)}else if(this.lit)r.glow(0,0);this.lit=!!this.eclat;
+   this.extra?.(this,t);
+  }
+  hide(){if(this.rig)this.rig.root.visible=false}
+  point(name){this.rig.root.updateMatrixWorld(true);return new T.Vector3().setFromMatrixPosition(this.rig.parts[name].matrixWorld)}
+ }
+ // Accessoires accrochés à une pièce du corps.
+ const attach=(h,part,make,pos=[0,0,0],rot=[0,0,0])=>{const b=new Moule(),o=new T.Group();make(b);b.mesh(o);o.position.set(...pos);o.rotation.set(...rot);h.rig.parts[part].add(o);return o};
+ const dress={
+  sac:h=>h.pack=attach(h,'veste',b=>{const c=h.sac===true?0x26346a:h.sac;b.box(0,-.02,-.3,.4,.5,.2,c,{tx:.86,tz:.8,top:shade(c,1.3)});b.box(0,.02,-.41,.28,.24,.05,shade(c,.8));b.at(0,.3,-.43,PI,()=>b.etoile(0,0,.02,.12,0xffffff,.03));for(const s of [-1,1]){b.bar([s*.17,.5,-.2],[s*.2,.62,.06],.07,shade(c,.7),.03);b.bar([s*.2,.62,.06],[s*.2,.2,.21],.07,shade(c,.7),.03)}}),
+  tablette:h=>attach(h,'main1',b=>{b.box(.12,.02,-.14,.3,.03,.42,0x2a3040);b.lum(()=>b.box(.12,.052,-.14,.25,.004,.36,0x7af0ff))},[0,0,0],[0,0,.5]),
+  arrosoir:h=>attach(h,'main1',b=>{b.cyl(.16,-.24,0,.11,.11,.2,8,0x3a9ad0);b.bar([.26,-.16,0],[.46,.0,0],.05,0x3a9ad0)}),
+  pinceau:h=>attach(h,'main1',b=>{b.bar([.05,0,0],[.36,.12,0],.03,0x9a6a3a);b.lum(()=>b.bar([.34,.11,0],[.42,.14,0],.06,0xff6ab0))}),
+  balai:h=>attach(h,'main1',b=>{b.bar([.05,.5,0],[.05,-.85,0],.04,0x9a6a3a);b.box(.05,-1.02,0,.3,.2,.1,0xe0c060,{tx:.5})}),
+  livre:h=>attach(h,'main1',b=>{b.box(.12,.02,-.13,.2,.05,.3,h.teinteLivre||0xc84a3a);b.box(.12,.05,-.13,.18,.03,.27,0xfff6e0)},[0,0,0],[0,0,.4]),
+  telephone:h=>attach(h,'main1',b=>{b.box(.08,-.02,0,.05,.2,.1,0x20242e)}),
+  scanner:h=>h.scan=attach(h,'main1',b=>{b.box(.14,-.03,0,.2,.12,.16,0x2a2a36);b.bar([.24,.05,0],[.3,.18,0],.03,0x4a4a5a);b.lum(()=>{b.box(.14,.092,0,.15,.006,.12,0xb04aff)})}),
+  manette:h=>attach(h,'main1',b=>b.box(.12,.02,-.13,.12,.05,.26,0x30344a)),
+  sacpostal:h=>attach(h,'veste',b=>{b.box(.32,-.12,.02,.14,.34,.36,0x8a5a34);b.bar([.3,.2,.1],[-.2,.62,.12],.05,0x6a4226,.03)})
+ };
+ // ── Foule : une boucle de gestes relevée sur un habitant, fondue en une seule pièce à cibles de forme. Un figurant ne coûte qu'un dessin.
+ const baked=new Map();
+ function figure(key,look,geste,{n=8,loop=3.2,id=5,fast}={}){
+  if(baked.has(key))return baked.get(key);if(typeof id!=='number')id=5; // le nom d'un passant n'est pas un numéro d'athlète
+  const rig=look.athlete!=null?makeAthlete(look.athlete):wardrobe.person(look,id),frames=[],v=new T.Vector3(),m=new T.Matrix4();let base;rig.mood?.(look.humeur||'joie');
+  const p={id:rig.id,i:0,anim:'idle',ground:true,face:1,play:null,ball:look.athlete!=null?undefined:{},now:0},list=[];
+  rig.root.traverse(o=>{if(o.isMesh&&!/ballon|esprit/.test(o.name))list.push(o)});
+  for(let f=0;f<n;f++){
+   const u=f/n;if(geste){p.play={v:gestes.G[geste](fast?u:u*loop)}}else{p.phase=p.gesture=u;p.travelled=u*3}
+   rig.pose(p,f*5);rig.pose(p,f*5+2);rig.root.updateMatrixWorld(true);
+   const pos=[],col=[],surf=[];for(const o of list){if(!visibleIn(o,rig.root))continue;const g=o.geometry,P=g.attributes.position,I=g.index,N=I?I.count:P.count;for(let i=0;i<N;i++){const k=I?I.getX(i):i;v.fromBufferAttribute(P,k).applyMatrix4(o.matrixWorld);pos.push(v.x,v.y,v.z);if(!f){const C=g.attributes.color,S=g.attributes.surf;col.push(C.getX(k),C.getY(k),C.getZ(k));surf.push(S?S.getX(k):.8,S?S.getY(k):0)}}}
+   if(!f){base=new T.BufferGeometry();base.setAttribute('position',new T.Float32BufferAttribute(pos,3));base.setAttribute('color',new T.Float32BufferAttribute(col,3));base.setAttribute('surf',new T.Float32BufferAttribute(surf,2));base.computeVertexNormals();base.computeBoundingSphere();base.boundingSphere.radius+=.6}
+   frames.push(new T.Float32BufferAttribute(pos,3));
+  }
+  base.morphAttributes.position=frames;const out={geo:base,n,loop:fast?0:loop,mat:rig.skin};baked.set(key,out);return out;
+ }
+ const visibleIn=(o,root)=>{for(;o&&o!==root;o=o.parent)if(!o.visible)return false;return true};
+ class Figurant{
+  constructor(L,o){Object.assign(this,{x:0,z:0,dir:-PI/2,y:null,off:noise((o.x||0)+(o.z||0)*3)*9,...o});this.lieu=L}
+  draw(t){
+   if(!this.o){const f=figure(this.key||JSON.stringify([this.look,this.geste,this.id]),this.look,this.geste,this);this.f=f;this.o=new T.Mesh(f.geo,f.mat);this.o.morphTargetInfluences=Array(f.n).fill(0);this.o.castShadow=true;this.o.scale.setScalar(this.taille??(this.look.adulte||this.look.athlete!=null?1:.82));this.lieu.root.add(this.o)}
+   const o=this.o;o.visible=true;if(this.move)this.move(this,t);
+   const {n,loop}=this.f,k=((loop?(t*(this.rate||1)+this.off)/loop:this.u||0)%1+1)%1*n,i=floor(k),w=o.morphTargetInfluences;w.fill(0);w[i%n]=1-(k-i);w[(i+1)%n]+=k-i;
+   o.position.set(this.x,(this.y??this.lieu.ground(this.x,this.z,3))+(this.haut||0),this.z);o.rotation.y=this.dir;
+  }
+ }
+
+ // ── Caméra trois-quarts. Elle suit de loin, change de réglage selon l'endroit, et se rapproche ou monte quand un mur cache le joueur.
+ const lens=new T.PerspectiveCamera(40,16/9,.2,520),V=T.Vector3;
+ const eye={x:0,y:0,z:0,dist:11,pitch:.42,yaw:0,fov:42,k:0,orbit:0};let shot=null;
+ function vueAt(L,x,z){for(const v of L.def.vues||[])if(x>=v.x0&&x<=v.x1&&z>=v.z0&&z<=v.z1)return {...L.def.cam,...v};return L.def.cam}
+ function blocked(L,x,y,z,d,p,w){const cp=cos(p),n=ceil(d/.7);for(let i=2;i<=n;i++){const k=i/n*d;if(L.inside(x+sin(w)*cp*k,y+sin(p)*k,z+cos(w)*cp*k))return k}return 0}
+ function suivre(L,h,snap){
+  eye.sol=L.def.sol;
+  const v=vueAt(L,h.x,h.z),k=snap?1:.07,hx=h.x+(v.dx||0),hy=h.y+(v.haut??1.15),hz=h.z+(v.dz||0);
+  const yaw=(v.yaw||0)+eye.orbit;let d=v.dist,p=v.pitch;
+  if(blocked(L,h.x,h.y+1.1,h.z,d,p,yaw)){let ok=false;for(const q of [.18,.36,.54,.72])if(p+q<1.35&&!blocked(L,h.x,h.y+1.1,h.z,d*.95,p+q,yaw)){p+=q;d*=.95;ok=true;break}if(!ok){p=min(1.3,p+.3);d=max(3.6,(blocked(L,h.x,h.y+1.1,h.z,d,p,yaw)||d)-.8)}}
+  if(v.x0f!=null){eye.x+=0}
+  const lead=snap?0:1.1,X=v.fixe?v.fixe[0]:max(v.bx0??-1e9,min(v.bx1??1e9,hx+cos(h.turn)*lead*(h.moved>.05?1:0))),Z=v.fixe?v.fixe[1]:max(v.bz0??-1e9,min(v.bz1??1e9,hz-sin(h.turn)*lead*.6*(h.moved>.05?1:0)));
+  eye.x+=(X-eye.x)*(snap?1:.12);eye.y+=(hy-eye.y)*(snap?1:.12);eye.z+=(Z-eye.z)*(snap?1:.12);eye.dist+=(d-eye.dist)*k;eye.pitch+=(p-eye.pitch)*k;eye.yaw+=atan2(sin(yaw-eye.yaw),cos(yaw-eye.yaw))*k;eye.fov+=(v.fov-eye.fov)*k;
+ }
+ // Cadre du moment : celui du récit (shot : {p,l,f}) fondu avec celui de l'exploration.
+ const at=new V(),to=new V();
+ function cadre(shake=0){
+  const cp=cos(eye.pitch);at.set(eye.x+sin(eye.yaw)*cp*eye.dist,eye.y+sin(eye.pitch)*eye.dist,eye.z+cos(eye.yaw)*cp*eye.dist);to.set(eye.x,eye.y,eye.z);let fov=eye.fov;
+  // Dans une pente, la caméra monte ce qu'il faut pour que le terrain ne passe jamais devant le personnage.
+  if(eye.sol)for(const q of [.3,.5,.75,1])at.y=max(at.y,to.y+(eye.sol(mix(to.x,at.x,q),mix(to.z,at.z,q))+.7-to.y)/q);
+  if(shot){const k=ease(min(1,max(0,shot.k)));at.lerp(shot.p,k);to.lerp(shot.l,k);fov=mix(fov,shot.f,k)}
+  if(shake){at.x+=shake*(noise(uT.value*60)-.5);at.y+=shake*(noise(uT.value*61+4)-.5)}
+  lens.position.copy(at);lens.lookAt(to);if(shot?.roll)lens.rotateZ(shot.roll*min(1,shot.k));lens.fov=fov;lens.near=shot?.15:.7;lens.updateProjectionMatrix();lens.updateMatrixWorld();
+ }
+ // ── Ciel : un dôme en dégradé qui suit la caméra, avec le soleil et des nuages à facettes.
+ const domes={};
+ function ciel(key,{haut,bas,sol,soleil,nuages=0xffffff,n=9}){
+  if(domes[key])return domes[key];const g=new T.Group(),b=new Moule(),N=24,R=400,row=[[-.25,sol],[-.02,bas],[.1,bas],[.32,null],[.7,haut],[1,haut]];
+  const mixc=(a,b,k)=>{const f=s=>round(mix(a>>s&255,b>>s&255,k));return f(16)<<16|f(8)<<8|f(0)},cols=row.map(([y,c])=>c??mixc(bas,haut,.6)),P=(y,i)=>{const r=sqrt(max(0,1-y*y));return [R*r*cos(i/N*TAU),R*y,R*r*sin(i/N*TAU)]};
+  const pos=[],col=[];for(let j=1;j<row.length;j++)for(let i=0;i<N;i++){const q=[[j-1,i],[j-1,i+1],[j,i+1],[j-1,i],[j,i+1],[j,i]];for(const [a,e] of q){pos.push(...P(row[a][0],e));col.push(...rgb(cols[a]))}}
+  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('color',new T.Float32BufferAttribute(col,3));
+  const basic=new T.MeshBasicMaterial({vertexColors:true,fog:false,side:T.DoubleSide,depthWrite:false});const dome=new T.Mesh(geo,basic);dome.renderOrder=-5;g.add(dome);
+  for(let i=0;i<n;i++){const a=i/n*TAU+noise(i)*.6,h=60+60*noise(i+3),r=330;for(let j=0;j<4;j++)b.blob(r*cos(a+j*.045),h+5*sin(j*2.1+i),r*sin(a+j*.045),15+7*noise(i+j),6+5*noise(j+i*2),8,nuages,i*7+j,.16,[shade(nuages,.86),nuages,nuages])}
+  if(soleil){const [a,h,c]=soleil;b.at(350*cos(a),h,350*sin(a),-a-PI/2,()=>{b.disc?.call;const q=[...Array(18)].map((_,i)=>[17*cos(i/18*TAU),17*sin(i/18*TAU)]);for(let i=0;i<18;i++){const e=q[i],f=q[(i+1)%18];b.tri([0,0,0],[e[0],e[1],0],[f[0],f[1],0],c);b.tri([0,0,0],[f[0],f[1],0],[e[0],e[1],0],c)}})}
+  const m=new T.Mesh(b.geo(),basic);m.renderOrder=-4;g.add(m);g.visible=false;world.add(g);return domes[key]=g;
+ }
+ return {T,Moule,Kit,instances,Habitant,Figurant,figure,cuit:f=>baked.has(f.key||JSON.stringify([f.look,f.geste,f.id])),props,prop,lieu,places,connu,open,lens,eye,cadre,suivre,vueAt,ciel,attach,dress,shade,noise,mix,ease,uT,pierre,terre,lueur,feuille,eau,coupe,fiche,WALK,RUN,SPRINT,
+  get here(){return here},set here(v){here=v},get shot(){return shot},set shot(v){shot=v}};
+})();

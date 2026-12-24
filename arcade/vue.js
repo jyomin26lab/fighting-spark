@@ -298,14 +298,14 @@ const arcade=(()=>{
   if(screenId==='intensity'){
    if(h&&!D.held)turn(step);if(cmd==='info'){D.locked=!D.locked;sound('menu')}
    if(ok){dim();restart(ids[0],D.v,D.locked)}else if(esc){dim();go('select')}
-  }else if(screenId==='rivals'){if(S.pick)return;if(h||v)move(S.offers.length);else if(ok)pick();else if(esc)go('home',0)}
-  else if(screenId==='reward'){if(S.pick||age<30)return;if(h||v)move(S.cards.length);else if(ok)pick();else if(esc)go('home',0)}
+  }else if(screenId==='rivals'){if(S.pick)return;if(h||v)move(S.offers.length);else if(ok)pick();else if(esc)go('home',1)}
+  else if(screenId==='reward'){if(S.pick||age<30)return;if(h||v)move(S.cards.length);else if(ok)pick();else if(esc)go('home',1)}
   else if(screenId==='versus'){if(age>6&&(ok||esc))age=max(age,S.end-14)}
   else if(screenId==='continue'){if(S.pick)return;if(ok)pick();else if(esc)age+=60-age%60}
   else if(screenId==='ranking'){
    if(age<70){if(ok||esc)age=70;return}if(v||h)move(3);
-   else if(esc||ok&&cursor===2)go('home',0);else if(ok){dim();if(cursor)choose();else restart(run.playerId,run.initialIntensity,run.locked)}
-  }else if(screenId==='arcade'){if(v||h)move(2);else if(esc)go('home',0);else if(ok){dim();if(cursor)choose();else{run=data.run;next()}}}
+   else if(esc||ok&&cursor===2)go('home',1);else if(ok){dim();if(cursor)choose();else restart(run.playerId,run.initialIntensity,run.locked)}
+  }else if(screenId==='arcade'){if(v||h)move(2);else if(esc)go('home',1);else if(ok){dim();if(cursor)choose();else{run=data.run;next()}}}
  }
  // Un pas de 1/60 s des écrans du parcours.
  function step(){

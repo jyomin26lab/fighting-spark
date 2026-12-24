@@ -211,6 +211,23 @@ SOUNDS = {
     "boss_desagrege": ("body dissolving into thousands of tiny luminous glass polygons floating away, wide delicate crystalline cascade", 3.4, .05),
     "boss_calme": ("empty laboratory falling silent, machines powering down one last time, soft room tone and a single water drop", 3, .03),
     "boss_etincelle": ("tiny last spark going out, one faint pure high chime with long delicate tail, single", 1.8, .1),
+    # Mode Histoire : gestes du récit, pas, voix du texte, puis ambiances placées dans le décor (jouées en boucle selon la distance).
+    "hist_passage": ("camera diving at full speed through a glowing spark of light, airy rising whoosh with crystalline shards flying past, single", 1.8, .06),
+    "hist_battement": ("one single close human heartbeat, deep soft lub-dub, dry, complete silence around it", .8, .25),
+    "hist_spark": ("tiny magical spark of light appearing, warm delicate crystalline twinkle with a soft airy tail, gentle and full of wonder, single", 1.2, .1),
+    "hist_choc": ("laboratory machine overloading then losing all power at once, electric burst, deep thump and turbine winding down into silence", 2.4, .2),
+    "hist_porte": ("cozy wooden house door opening, soft latch click and light hinge, single", .8, .15),
+    "hist_syllabe": ("soft rounded cute videogame dialogue text blip, one short mellow marimba-like note, warm, very short, single", .5, .3),
+    "pas_herbe": ("one single light sneaker footstep on a paved path with a little grass, soft and dry, close", .5, .3),
+    "pas_parquet": ("one single light sneaker footstep on an indoor wooden floor, soft and dry, close", .5, .3),
+    "amb_feuillage": ("gentle breeze through green tree leaves on a sunny morning, soft rustling, steady", 12, 0),
+    "amb_oiseaux": ("small birds chirping in a quiet residential neighbourhood in the early morning, airy, sparse, steady", 14, 0),
+    "amb_riviere": ("calm shallow river flowing over stones, clear gentle water, steady", 12, 0),
+    "amb_mer": ("small gentle sea waves lapping on a sandy shore, calm, steady", 14, 0),
+    "amb_fontaine": ("small town square fountain, light water jets splashing in a stone basin, steady", 12, 0),
+    "amb_marche": ("small cheerful outdoor morning market, soft distant indistinct chatter, crates and paper bags, no clear words, steady", 14, 0),
+    "amb_ecole": ("lively school courtyard, distant indistinct chatter of many students, footsteps, far away ball bounces, no clear words, steady", 14, 0),
+    "amb_labo": ("bright modern science laboratory, soft machine hum, light computer beeps and quiet bubbling, calm, steady", 12, 0),
 }
 HUMS = {"charge_boucle", "renait_souffle", "jauge_flamme"}
 LOOPS = {name for name in SOUNDS if name.startswith("amb_") or name in HUMS}

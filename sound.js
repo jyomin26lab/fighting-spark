@@ -233,6 +233,11 @@ const {audioOn,sound,music,duck,reelSound}=(()=>{
      rate:[['jongle_rate',.6]],vide:[['souffle',.25,1.3]],pret:[['valider',.5,1.2],['voix_pret',.9,1,.08]],depart:[['charge_lache',.8],['souffle_lourd',.6,.8,.12],['final',.5,1.1,.3]]}[key]||[];
    }
    case 'rebuild':return [['armure',.5,.8]];
+   // Mode Histoire. syllabe (n : hauteur) : le murmure du texte ; voix : une réplique enregistrée, le jour où il y en aura.
+   case 'syllabe':return [['hist_syllabe',.16,n]];
+   case 'voix':return [[key,1]];
+   case 'foulee':return [[key==='dedans'?'pas_parquet':'pas_herbe',.3*n]];
+   case 'hist':return {passage:[['hist_passage',n],['souffle_lourd',.35*n,.7]],coeur:[['hist_battement',n]],spark:[['hist_spark',.7*n]],choc:[['hist_choc',n],['foudre_choc',.45*n,.8]],porte:[['hist_porte',n]]}[key]||[];
   }
   return [];
  }
@@ -269,6 +274,28 @@ const {audioOn,sound,music,duck,reelSound}=(()=>{
   src.connect(env);env.connect(channels.match);env.gain.value=.32;src.onended=()=>{src.disconnect();env.disconnect()};
   src.start(ac.currentTime);amb={name,src,env,level:.32};
  }
+ // Mode Histoire : les sons posés dans le décor. Chacun grandit en approchant et vient de son côté ; dehors, de jour, les oiseaux partout.
+ const near=new Map();
+ function places(){
+  const want=new Map(),L=screenId==='aventure'&&story.on?recit.L:null,h=L&&recit.hero;
+  if(h){
+   const w=monde.eye.yaw;
+   for(const s of L.sounds){const dx=s.x-h.x,dz=s.z-h.z,k=Math.max(0,1-Math.hypot(dx,dz)/s.r)**1.6*(s.k||1);if(k>.01&&k>(want.get(s.name)?.k||0))want.set(s.name,{k,pan:.7*(Math.cos(w)*dx-Math.sin(w)*dz)/(Math.hypot(dx,dz)+4)})}
+   if(!L.def.interieur){const day=recit.P.heure!=='soir';for(const [name,k] of [['oiseaux',day?.3:0],['feuillage',.22]])if(k>(want.get(name)?.k||0))want.set(name,{k,pan:0})}
+  }
+  for(const [name,v] of near)if(!want.has(name)||!level.match){v.env.gain.setTargetAtTime(0,ac.currentTime,.25);v.src.stop(ac.currentTime+1.4);near.delete(name)}
+  if(!level.match||ac.state!=='running')return;
+  for(const [name,{k,pan}] of want){
+   let v=near.get(name);
+   if(!v){
+    const buffer=soundBank.get('amb_'+name);if(!buffer)continue;
+    const src=ac.createBufferSource(),env=ac.createGain(),out=ac.createStereoPanner?.();
+    src.buffer=buffer;src.loop=true;src.loopStart=.2;src.loopEnd=buffer.duration-.55;env.gain.value=0;src.connect(env);if(out){env.connect(out);out.connect(channels.match)}else env.connect(channels.match);
+    src.onended=()=>{src.disconnect();env.disconnect();out?.disconnect()};src.start(ac.currentTime,.2+Math.random()*3);near.set(name,v={src,env,out});
+   }
+   v.env.gain.setTargetAtTime(.34*k,ac.currentTime,.12);v.out?.pan.setTargetAtTime(pan,ac.currentTime,.12);
+  }
+ }
  // Bourdonnement de charge, une boucle au plus par combattant : il monte et bat avec la charge, puis se tait au pas où elle s'arrête.
  const hums=[null,null];
  function holding(on){
@@ -302,9 +329,13 @@ const {audioOn,sound,music,duck,reelSound}=(()=>{
   }
   fire.env.gain.setTargetAtTime(.02+.5*k*k,ac.currentTime,.08);fire.src.playbackRate.setTargetAtTime(.7+.6*k,ac.currentTime,.08);
  }
+ // Les thèmes de l'histoire s'éteignent en douceur et reprennent où ils en étaient : on ne réentend pas l'ouverture à chaque porte.
+ const tales=new Set(['ville','academie','mystere']),heard={};
  function stopSong(){
   if(!song)return;
-  song.env.gain.setTargetAtTime(0,ac.currentTime,.06);song.src.stop(ac.currentTime+.4);song=null;
+  const slow=tales.has(song.name)&&screenId==='aventure',{start,end}=songs[song.name];
+  if(tales.has(song.name)){const t=song.from+ac.currentTime-song.at;heard[song.name]=t<end?t:start+(t-start)%(end-start)}
+  song.env.gain.setTargetAtTime(0,ac.currentTime,slow?.5:.06);song.src.stop(ac.currentTime+(slow?2.5:.4));song=null;
  }
  // Chaque thème joue son ouverture, puis tourne entre les points trouvés par sons/musique.py.
  function music(){
@@ -314,9 +345,10 @@ const {audioOn,sound,music,duck,reelSound}=(()=>{
   const playing=screenId==='fight'||screenId==='replay';
   holding(playing);
   if(screenId==='pause'||screenId==='intro'||screenId==='boot'&&!song||!song&&ac.currentTime<reelSound.until)return;
-  const last=arcade.on&&arcade.final,name=last?'finale':playing?(game.stage%2?'cour':'toit'):arcade.on?'arcade':'menu';
+  const last=arcade.on&&arcade.final,name=last?'finale':playing?(game.stage%2?'cour':'toit'):arcade.on?'arcade':story.on?story.theme??'ville':'menu';
   furnace();
-  ambience(playing&&game.map?.look);
+  ambience(playing&&({parc:'oiseaux',essai:'labo'}[game.map?.look]||game.map?.look));
+  places();
   if(song&&(song.name!==name||screenId==='fight'&&intro>30))stopSong();
   if(ac.state!=='running'||!level.music)return;
   if(!song){
@@ -328,7 +360,7 @@ const {audioOn,sound,music,duck,reelSound}=(()=>{
    // Le thème de l'Arcade s'ouvre avec l'intensité : étouffé et posé à 0, plein et pressé à 10.
    const veil=name==='arcade'?ac.createBiquadFilter():null;if(veil){env.connect(veil);veil.connect(channels.music)}else env.connect(channels.music);
    src.onended=()=>{src.disconnect();env.disconnect();veil?.disconnect()};
-   src.start(ac.currentTime);song={name,src,env,veil};
+   const from=tales.has(name)&&heard[name]||0;src.start(ac.currentTime,from);song={name,src,env,veil,from,at:ac.currentTime};
   }
   // La dernière vie accélère le thème ; l'entraînement le laisse en retrait.
   const training=playing&&game.mode===2;

@@ -26,6 +26,20 @@ Un stick et des boutons apparaissent dès que tu touches l’écran. Pose le pou
 
 Un coup de stick sec avec le poing rouge donne un smash. Téléphone couché, l’image est plus grande et les menus se touchent directement ; debout, les boutons restent sous l’image.
 
+## Mode Histoire : Acte 1
+
+Première ligne du menu. Tu crées ton personnage, tu découvres ton Spark chez le docteur Kanda, puis tu rejoins la Seichō Academy à pied. Compte 30 à 60 minutes pour l’histoire, davantage si tu explores.
+
+- **Trois parties** — Indépendantes. Copier, effacer, exporter ou importer se fait depuis l’écran des sauvegardes. Le jeu enregistre tout seul ; « Sauvegarde » dans le menu d’aventure le fait à la demande.
+- **Se déplacer** — Flèches ou stick dans toutes les directions. Garde ton bouton de spécial ou de smash pour sprinter, la garde pour marcher. Entrée ou A pour parler et agir quand une petite icône apparaît.
+- **Le menu d’aventure** — Échap ou Start : profil, carte, objectifs, disciplines, techniques, relations, inventaire, tenue, sauvegarde, options. R ou Y ouvre directement la carte. Un second appui y montre le plan du quartier, et les arrêts de bus une fois l’académie atteinte.
+- **Pendant une scène** — Entrée avance le texte, J ou X montre ce qui a été dit, R ou Y le fait défiler tout seul. Garde Échap ou Start pour passer la scène.
+- **Sept grands quartiers** — Résidentiel, plage, centre, Route 01, parc, quartier scolaire, académie. Traverser la région en courant prend environ cinq minutes.
+- **Combats** — Les duels de la route se refusent. Perdre ne bloque rien, même contre Kaï. Chaque niveau te donne un point à placer dans la statistique de ton choix ; l’écart reste volontairement petit.
+- **À côté** — Volley, tennis, tirs au but, jongles, duels, vêtements, objets perdus, éclats à ramasser et quelques endroits que la carte ne montre pas.
+
+Au doigt : le stick à gauche ; à droite, valider, sprinter, la carte et le menu. Pendant une scène, touche l’image pour continuer et garde le bouton pause pour passer.
+
 ## Mode Arcade
 
 Un parcours en solo : tous les autres athlètes, un par un, avec un adversaire différent au bout à chaque fois.

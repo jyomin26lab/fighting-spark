@@ -282,14 +282,14 @@ class Duel{
   // Match de ballon : toujours aux points, et sans chronomètre quand un filet sépare les camps.
   if(this.map.match)Object.assign(this.rules,{win:1,sport:1,two:rules.two??0});
   this.limit=this.map.match?.half?0:rules.minutes??5;this.stocks=rules.stocks??3;
-  this.mods=rules.mods?.map((m,i)=>modded(m,bodies[ids[i]]));this.gravity=rules.gravity??1;this.clever=!!rules.clever;
+  this.bodies=rules.bodies;this.mods=rules.mods?.map((m,i)=>modded(m,bodies[ids[i]]));this.gravity=rules.gravity??1;this.clever=!!rules.clever;
   this.frame=0;this.clock=0;this.cine=null;this.seed=rules.seed??32181;this.time=this.limit*3600;this.stop=0;this.winner=-1;this.sudden=false;
   this.stats=[0,1].map(()=>({hits:0,damage:0,blocks:0,best:0,streak:0,lastHit:-999}));
   this.dummy=0;this.percent=0;this.boxes=false;this.events=[];this.things=[];this.match=null;this.reset();if(rules.boss)chimera.setup(this,rules.boss);
  }
  rand(){return (this.seed=Math.imul(this.seed,1664525)+1013904223>>>0)/4294967296}
  // Un combattant neuf, avec ses écarts s'il en a.
- born(id,i,lives){const p=player(id,i,lives),mods=this.mods?.[i];if(id===9)chimera.born(p);if(mods)Object.assign(p,{mods,rest:0,jumps:1+(mods.jumps||0)});return p}
+ born(id,i,lives){const p=player(id,i,lives),mods=this.mods?.[i];if(id===9)chimera.born(p);if(this.bodies)p.body=this.bodies[i];if(mods)Object.assign(p,{mods,rest:0,jumps:1+(mods.jumps||0)});return p}
  reset(){this.ps=this.ids.map((id,i)=>this.born(id,i,this.stocks+(this.mods?.[i].lives||0)));this.ps[1].hp=this.percent;this.feedback=null;this.lastMove=null;this.cine=null;this.stop=0;this.events.length=0;this.things.length=0;if(this.map.match){newMatch(this);newPoint(this)}}
  emit(type,p,power=1,x=p.x,y=p.y+1,details){
   this.events.push({type,x,y,power,i:p.i,id:p.id,dir:p.face,key:p.act?.key||p.hold?.key,...details});
@@ -989,7 +989,7 @@ class Duel{
    const m=books[p.id].ball,more=(b.level||1)-1,dir=Math.sign(b.vx);
    this.hit(p,q,more||b.plunge?{...m,damage:m.damage+4*more,base:m.base+.03*more,angle:b.plunge?-68:m.angle,name:golf?b.plunge?'move.free_fall':'move.long_shot':'move.volley_n'+'|'+b.level}:m,dir||p.face,0,false);
    // Le ballon de Téo remonte après le choc : il reste jouable pour la reprise suivante.
-   if(p.id===2&&p.ball)Object.assign(b,{vx:-dir*.05,vy:.23,age:0});
+   if(p.id===2&&p.ball)Object.assign(b,{vx:-dir*.05,vy:.23,age:0,effect:null});
   }
  }
 

@@ -11,6 +11,7 @@ const digits='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_';
 const hurtGrowth={head:1.08,torso:1.12,pelvis:1.1,arm:1.08,leg:1.1};
 const reads=new WeakMap();
 // Un athlète ajouté sans relevé emprunte la silhouette de Naël.
+// p.body : silhouette d'un habitant de l'histoire, relevée sur son propre corps (story/combat.js) ; sinon celle de l'athlète.
 const shapeOf=id=>silhouettes[id]||silhouettes[0];
 function readSamples(s){
  let o=reads.get(s);if(o)return o;
@@ -33,10 +34,10 @@ const animOf=p=>p.reborn?'rebirth':p.held?'held':p.hold?'throw':p.down?'lying':p
 const gestureOf=(p,t=p.act.t)=>{const a=p.act;return a.charging?.16:Duel.prototype.gesture(p,Duel.prototype.shown({t,m:a.m,key:a.key}))};
 function bodyAt(p,f){
  const anim=p.reborn?'fall':animOf(p);
- if(anim==='lying')return skeletonAt(p.id,p.down.side,0);
- if(anim==='tumble')return spun(skeletonAt(p.id,'tumble',0),p.spin||0,1.152*shapeOf(p.id).h);
- if(p.act&&anim===p.act.key)return skeletonAt(p.id,anim==='dodge'&&!p.ground?'dodgeAir':anim+(p.act.back&&anim.endsWith('roll')?'B':'')+(p.act.side==='prone'&&['rise','riseroll','getup'].includes(anim)?'P':''),f??gestureOf(p));
- return skeletonAt(p.id,anim,anim==='idle'&&p.id===4?((p.now||0)/60*5.83+8)/(2*Math.PI)%1:0);
+ if(anim==='lying')return skeletonAt(p.body??p.id,p.down.side,0);
+ if(anim==='tumble')return spun(skeletonAt(p.body??p.id,'tumble',0),p.spin||0,1.152*shapeOf(p.body??p.id).h);
+ if(p.act&&anim===p.act.key)return skeletonAt(p.body??p.id,anim==='dodge'&&!p.ground?'dodgeAir':anim+(p.act.back&&anim.endsWith('roll')?'B':'')+(p.act.side==='prone'&&['rise','riseroll','getup'].includes(anim)?'P':''),f??gestureOf(p));
+ return skeletonAt(p.body??p.id,anim,anim==='idle'&&p.id===4?((p.now||0)/60*5.83+8)/(2*Math.PI)%1:0);
 }
 // La culbute tourne autour du bassin, comme à l'image.
 function spun(s,angle,h){
@@ -51,7 +52,7 @@ const capsule=(x1,y1,x2,y2,r,tag)=>({x1,y1,x2,y2,r,tag});
 function boxed({x,y,w,h},tag,pad=0){const r=Math.min(w,h)/2,dx=w/2-r,dy=h/2-r;return capsule(x-dx,y-dy,x+dx,y+dy,r+pad,tag)}
 function hurtVolumes(p){
  if(p.deep)return [boxed({x:p.x,y:p.y-.1,w:1,h:.5},'aileron')];
- const s=bodyAt(p),R=shapeOf(p.id).r,k=feel.hurtScale,G=hurtGrowth,at=(i,o=0)=>[p.x+p.face*s[2*(i+o)],p.y+s[2*(i+o)+1]],out=[];
+ const s=bodyAt(p),R=shapeOf(p.body??p.id).r,k=feel.hurtScale,G=hurtGrowth,at=(i,o=0)=>[p.x+p.face*s[2*(i+o)],p.y+s[2*(i+o)+1]],out=[];
  const add=(a,b,r,tag,side)=>{const c=capsule(a[0],a[1],b[0],b[1],r*k,tag);if(side!=null)c.side=side;out.push(c)},mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
  const pelvis=at(PELVIS),neck=mid(at(SHOULDER),at(SHOULDER,1)),waist=mid(pelvis,neck),head=at(HEAD);
  add(head,mid(head,neck),R.head*G.head,'tête');add(neck,waist,R.torso*G.torso,'buste');add(waist,pelvis,R.torso*G.torso,'ventre');add(pelvis,pelvis,R.pelvis*G.pelvis,'bassin');
@@ -72,7 +73,7 @@ const editOf=(id,key)=>({...(feel.smashEdit?smashEdits[id]?.[key]:null),...(feel
 // coeur (la zone écrite pour le coup, limitée à ce que le geste montre), membre (avant-bras, tibia, cuisse, buste), pointe (main, pied, club).
 function hitVolumes(p,f=gestureOf(p),x=p.x,y=p.y){
  if(p.act.m.boxes)return sized(sparkMods.hit(p,f,x,y),p,x,y); // zones dessinées dans SPARK STUDIO
- const {key,m}=p.act,s=skeletonAt(p.id,key,f),S=shapeOf(p.id),info=S.poses[key]||{},E=editOf(p.id,key),reach=feel.hitReach+(E.l??0),grow=growthOf(key,m)*feel.hitScale*(E.r??1),pad=feel.hitPad,out=[];
+ const {key,m}=p.act,s=skeletonAt(p.body??p.id,key,f),S=shapeOf(p.body??p.id),info=S.poses[key]||{},E=editOf(p.id,key),reach=feel.hitReach+(E.l??0),grow=growthOf(key,m)*feel.hitScale*(E.r??1),pad=feel.hitPad,out=[];
  const ex=(E.x??0)*p.face,ey=E.y??0,add=(a,b,r,tag)=>out.push(capsule(a[0]+ex,a[1]+ey,b[0]+ex,b[1]+ey,r*grow+pad,tag)),at=i=>s[2*i]<NONE?null:[x+p.face*s[2*i],y+s[2*i+1]];
  // Allonge : le membre frappe un peu plus loin que sa pointe, dans son propre axe.
  const longer=(a,b,by)=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return [b[0]+(b[0]-a[0])/d*by,b[1]+(b[1]-a[1])/d*by]};
@@ -142,7 +143,7 @@ function reaches(box,q,vx=0,vy=0){
  return !!touching([...Array(n)].map((_,i)=>({...c,x1:c.x1-vx*i/n,x2:c.x2-vx*i/n,y1:c.y1-vy*i/n,y2:c.y2-vy*i/n})),hurtVolumes(q));
 }
 // POUSSÉE DES CORPS. Deux athlètes au contact s'écartent en douceur. Celui qui attaque ne bouge pas : son coup garde sa portée.
-const pushWidth=p=>(p.act?.m.pushK??1)*shapeOf(p.id).r.torso*.95*modOf(p,'size');
+const pushWidth=p=>(p.act?.m.pushK??1)*shapeOf(p.body??p.id).r.torso*.95*modOf(p,'size');
 const solidBody=p=>!(p.reborn||p.held||p.hold||p.ledge||p.deep||p.down||p.bubbled||p.kod||p.tumble||p.act&&(['dodge','riseroll','techroll'].includes(p.act.key)||p.act.key==='ult'||active(p.act)&&movementOf(p.act.key)==='LUNGE'));
 function pushApart(g){
  const [a,b]=g.ps;

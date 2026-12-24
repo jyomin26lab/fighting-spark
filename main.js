@@ -15,7 +15,7 @@ function optionsRows(){
  const ring=(k,n)=>s=>{cfg[k]=wrap(cfg[k]+s,n)},flip=k=>()=>{cfg[k]=!cfg[k]},span=(k,by,lo,hi)=>s=>{cfg[k]=clamp(cfg[k]+by*s,lo,hi)},page=p=>[p,null,()=>{optionPage=p;go('options')}];
  return [...{
   '':()=>['options.game','options.video','options.audio','options.controls','options.language','options.accessibility'].map(page),
-  'options.game':()=>[...(arcade.on?[]:[['options.cpu_level',tr(levels[cfg.level]),ring('level',3)]]),['options.pad_guide_start',yn(cfg.guide),flip('guide')],['options.opening',yn(cfg.opening),flip('opening')],['options.films',yn(cfg.films),flip('films')],
+  'options.game':()=>[...(arcade.on||story.on?[]:[['options.cpu_level',tr(levels[cfg.level]),ring('level',3)]]),['options.pad_guide_start',yn(cfg.guide),flip('guide')],['options.opening',yn(cfg.opening),flip('opening')],['options.films',yn(cfg.films),flip('films')],
    ['options.ko_zoom',tr(ko.presetName()),s=>ko.set('preset',wrap((ko.S.preset>=ko.PRESETS.length?(s>0?-1:0):ko.S.preset)+s,ko.PRESETS.length))],
    ['options.feel',tr(feelPresets[feelName].name),s=>{const l=Object.keys(feelPresets);setFeel(l[wrap(l.indexOf(feelName)+s,l.length)]);saveFeel()}],
    ['options.juggle',tr(['juggle.short','juggle.streak_10','juggle.streak_20','juggle.until_start'][cfg.juggle]),ring('juggle',4)]],
@@ -39,29 +39,29 @@ function pauseRows(){
   ['training.fill'],['training.reset',,,shortcutOf('resetTraining')],['options.data'],
   ['training.speed',speedName(),,shortcutOf('slowTraining')],['training.pivot']
  ];
- return [['battle.resume'],...(mode===2?training:[]),['menu.move_list'],['menu.guide'],['menu.options'],[arcade.on?'arcade.give_up':'battle.change_fighter'],['menu.home']];
+ return [['battle.resume'],...(mode===2?training:[]),['menu.move_list'],['menu.guide'],['menu.options'],[arcade.on?'arcade.give_up':story.on?'story.abandon':'battle.change_fighter'],['menu.home']];
 }
 function go(s,i=0){
  if(s==='fight'){suppressConfirm=true;lockMenuButtons();storedInput=null}
  if(s==='results')resultStart=performance.now()/1000;
- const from=screenId;cursor=i;screenId=s;screenAt=performance.now()/1000;if(s==='home'){homeAt=screenAt;homeFrom='';if(arcade.on)arcade.leave()}info=false;capture=null;rules=false;sound('go');
+ const from=screenId;cursor=i;screenId=s;screenAt=performance.now()/1000;if(s==='home'){homeAt=screenAt;homeFrom='';if(arcade.on)arcade.leave();if(story.on)story.leave()}info=false;capture=null;rules=false;sound('go');
  if(s==='select'&&(from==='home'||!arcade.on))sound('announce',0,.1,arcade.on?'arcade':'choix');else if(s==='arena'&&from==='select')sound('announce',0,.1,'terrain');
 }
 function choose(){ids=ids.map((id,i)=>cast()[id]?id:i);if(arena>=stagesOpen())arena=0;turn=0;score=[0,0];drill=null;go('select')}
 function setupMatch(){
  ids.forEach(fitBody);
- const trial=!arcade.on&&window.bossTrial?.(),rules=arcade.on?ArcadeEncounter.rules(arcade.run):trial;
- game=rules?new Duel(ids,arena,mode,rules.level,rules):new Duel(ids,arena,mode,cfg.level,{...sportRules(cfg,arena),...(ids.includes(9)?{mods:ids.map(id=>id===9?{size:.85}:{})}:{}),seed:32181+(score[0]+score[1])*127});
+ const trial=!arcade.on&&!story.on&&window.bossTrial?.(),rules=arcade.on?ArcadeEncounter.rules(arcade.run):story.on?story.rules():trial;
+ game=rules?new Duel(ids,arena,rules.mode??mode,rules.level,rules):new Duel(ids,arena,mode,cfg.level,{...sportRules(cfg,arena),...(ids.includes(9)?{mods:ids.map(id=>id===9?{size:.85}:{})}:{}),seed:32181+(score[0]+score[1])*127});
  resetCamera();ko.reset();film.stop();tape=new InstantReplay();// La revanche va droit au compte à rebours.
- intro=mode===2?0:countdown+(trial?trial.film&&film.length(9,film.entrances):rules?arcade.overture(game):score[0]+score[1]?0:film.opening(game));outro=0;slow=0;drill=null;
+ intro=game.mode===2?0:countdown+(story.on?0:trial?trial.film&&film.length(9,film.entrances):rules?arcade.overture(game):score[0]+score[1]?0:film.opening(game));outro=0;slow=0;drill=null;
 }
 // Préparation d'un match en petites étapes [nom, fonction, à attendre]. Une revanche n'a plus rien à préparer.
 const prepared=new Set();
-const matchKey=()=>[...ids,arena,cfg.films,!retro.target(),JSON.stringify(game.map.size===4&&arenaCustom[arena])].join();
+const matchKey=()=>[...ids,arena,cfg.films,!retro.target(),casting?.map(q=>q?.key),JSON.stringify(game.map.size===4&&arenaCustom[arena])].join();
 function matchJobs(){
  const off=fn=>()=>retro.hidden(fn);
  return [
-  ...ids.flatMap(id=>[['COMBATTANTS',()=>getPortrait(id)],['COMBATTANTS',()=>getCloseUp(id)]]),
+  ...ids.flatMap((id,i)=>[['COMBATTANTS',()=>getPortrait(id,i)],['COMBATTANTS',()=>getCloseUp(id,i)]]),
   ...ids.flatMap((id,i)=>[0,1,2,3].map(k=>['ANIMATIONS',()=>ghostModel(k,i,id)])),
   ...ids.map((id,i)=>['RENAISSANCE',()=>{rebirthView.seat(i).root.visible=false;if(id===7)getShark(i)}]),
   ['LUMIÈRE',()=>{lighting.prepare('studio');lighting.prepare(lookOf(game.stage))}],
@@ -157,6 +157,7 @@ function judgeDrill(){
 function nav(cmd,d=lastDevice){
  if(capture||screenId==='fight'||screenId==='end')return;
  if(arcade.handles(screenId)){arcade.nav(cmd);return}
+ if(story.handles(screenId)){story.nav(cmd,d);return}
  if(screenId==='replay'){replayInput(cmd);return}
  const vertical=cmd==='up'||cmd==='down',horizontal=cmd==='left'||cmd==='right',step=cmd==='up'||cmd==='left'?-1:1,ok=cmd==='ok',back=cmd==='back';
  if(screenId==='techniques'){
@@ -185,10 +186,11 @@ function nav(cmd,d=lastDevice){
  if(screenId==='home'){
   if(cmd==='info')openGuide();
   if(ok){
-   if(!cursor)arcade.open(d);
-   else if(cursor===5){pausedOption=false;optionPage='';go('options')}
-   else if(cursor===4)openTechniques(d);
-   else{mode=cursor-1;assign(mode,d);choose()}
+   if(!cursor)story.open(d);
+   else if(cursor===1)arcade.open(d);
+   else if(cursor===6){pausedOption=false;optionPage='';go('options')}
+   else if(cursor===5)openTechniques(d);
+   else{mode=cursor-2;assign(mode,d);choose()}
   }
  }else if(screenId==='select'){
   if(mode===0&&turn===1&&devices[1]<0&&d>=0&&d!==devices[0])devices[1]=d;
@@ -199,24 +201,24 @@ function nav(cmd,d=lastDevice){
   if(vertical||horizontal){ids[turn]=vertical?gridStep(ids[turn],step):wrap(ids[turn]+step,cast().length);sound('menu')}
   if(cmd==='reset'&&mode===1&&!arcade.on){cfg.level=wrap(cfg.level+1,3);save();sound('menu')}
   if(ok){if(arcade.on)arcade.dial();else if(turn)go('arena',arena);else {turn=1;sound('go')}}
-  if(back){if(turn)turn=0;else go('home',arcade.on?0:mode+1)}
+  if(back){if(turn)turn=0;else go('home',arcade.on?1:mode+2)}
  }else if(screenId==='arena'){
   if(cmd==='info'&&(mode!==2||stageDefs[cursor].match)){arena=cursor;rules=true;cursor=0}
   if(ok){arena=cursor;launch()}
   if(back)go('select');
  }else if(screenId==='results'){
-  if(back||ok&&cursor===3)go('home',mode+1);
+  if(back||ok&&cursor===3)go('home',mode+2);
   else if(cmd==='info'||ok&&cursor===1)watch();
   else if(ok){if(cursor===0)startGame();else choose()}
  }else if(screenId==='pause'){
   const n=pauseRows().length;
-  if(back||cmd==='pause'||ok&&!cursor){if(!missing){if(!arcade.on)game.level=cfg.level;go('fight')}return}
+  if(back||cmd==='pause'||ok&&!cursor){if(!missing){if(!arcade.on&&!story.on)game.level=cfg.level;go('fight')}return}
   if(cmd==='info'){openTechniques(d);return}
   if(ok&&cursor>=n-5){
    if(cursor===n-5)openTechniques(d);
    else if(cursor===n-4)openGuide();
    else if(cursor===n-3){pausedOption=true;optionPage='';go('options')}
-   else if(cursor===n-2)arcade.on?arcade.abandon():choose();else go('home',arcade.on?0:mode+1);
+   else if(cursor===n-2)arcade.on?arcade.abandon():story.on?story.abandon():choose();else go('home',arcade.on?1:story.on?0:mode+2);
   }else if(drill&&ok){
    if(cursor===1)practice();
    else if(cursor===2){game=drill.saved;slow=drill.slow;drill=null;resetCamera();go('fight')}
@@ -233,7 +235,7 @@ function nav(cmd,d=lastDevice){
   const rows=optionsRows(),row=rows[cursor];
   if(back||ok&&cursor===rows.length-1){
    if(optionPage){const was=optionPage;optionPage='';optionAt(was)}
-   else if(pausedOption)go('pause',pauseRows().length-3);else go('home',5);
+   else if(pausedOption)go('pause',pauseRows().length-3);else if(story.on)story.retour();else go('home',6);
   }else if(row[1]==null){if(ok)row[2]()}
   else if(ok||horizontal){row[2](step);save();sound('menu')}
  }else if(screenId==='infos'){
@@ -268,11 +270,13 @@ front.onpointermove=e=>{
  const z=pointer(e);front.style.cursor=z?'pointer':'default';
  if(e.buttons)arcade.drag(...pointAt(e));
  if(z&&z.i!=null&&screenId!=='select'&&!capture&&!arcade.busy)cursor=z.i;
+ if(z&&story.handles(screenId))story.hover(z);
 };
 front.onpointerdown=e=>{if(screenId==='loading'&&!e.button)loading.click();else if(!e.button&&arcade.drag(...pointAt(e),true))front.setPointerCapture(e.pointerId)};
 front.onclick=e=>{
  audioOn();if(screenId==='boot'){boot.press();return}if(screenId==='intro'){opening.press();return}
  const z=pointer(e);if(!z||capture)return;
+ if(story.handles(screenId))story.hover(z);
  if(z.i!=null&&!z.cmd){
   if(screenId==='select'){ids[turn]=z.i}
   // Au doigt, rien ne survole une carte : le premier appui la montre, le second la prend.
@@ -293,8 +297,9 @@ const feelings={leger:[.25,40,.2],lourd:[1,110,.8],special:[.7,80,.6],critique:[
 function addEffect(e,age=0,list=fx){list.push({...e,age,size:clamp(e.power*.08,.42,2.4)})}
 function fightStep(inputs){
  if(mode===2&&viewerHolds())return false;
+ const veiled=loading.curtain();
  if(intro>0){
-  if(intro>countdown){intro=film.enter(!loading.curtain()&&inputs.some(u=>u&&actions.some(k=>u.pressed?.[k])));return false}
+  if(intro>countdown){intro=film.enter(!veiled&&inputs.some(u=>u&&actions.some(k=>u.pressed?.[k])));return false}
   const call=calls[--intro];if(call)sound(call[0],0,1,call[1]);
   if(intro>=30)return false;
  }
@@ -326,7 +331,7 @@ function fightStep(inputs){
  if(game.match?.wait>75&&(slowTick=(slowTick+1)%2))return false;
  suppressConfirm=false;
  const old=game.ps.map(p=>p.meter);
- game.boxes=shown(3)||shown(4);game.tick(inputs);tallyCombo(game);
+ if(story.on)story.avant(inputs);game.boxes=shown(3)||shown(4);game.tick(inputs);tallyCombo(game);if(story.on)story.apres();
  if(drill)judgeDrill();
  if(game.ps.some((p,i)=>old[i]<100&&p.meter>=100))sound('ready');
  if(!film.take(game))showEvents(game.events);
@@ -374,13 +379,15 @@ function tick(){
  }else if(screenId==='boot')boot.step(typed);
  // Un stick tenu répète ses commandes de menu : seul un nouvel appui compte ici.
  else if(screenId==='intro'){if(typed.length||pads().some(p=>oldPads.get(p.index)?.buttons.some(Boolean)))opening.press();
- }else if(screenId==='end'){ko.step(game);if(!--outro){if(arcade.on)arcade.ended();else{go('results');sound('win');if(!game.boss?.fallen)sound('announce',game.ids[game.winner],.8,mode?'vainqueur':'joueur'+(game.winner+1))}}}
+ }else if(screenId==='end'){ko.step(game);if(!--outro){if(arcade.on)arcade.ended();else if(story.on)story.ended();else{go('results');sound('win');if(!game.boss?.fallen)sound('announce',game.ids[game.winner],.8,mode?'vainqueur':'joueur'+(game.winner+1))}}}
  else {
   for(const [cmd,d] of commands){
    const before=screenId,first=turn,open=info;
    nav(cmd,d);if(screenId!==before||turn!==first||info!==open)break;
   }
   if(arcade.handles(screenId))arcade.step();
+  // On joue seul : clavier, manette ou doigt, le dernier touché tient le personnage.
+  if(story.handles(screenId)){if(devices[0]!==lastDevice)assign(1,lastDevice);loading.curtain();story.step(inputs[0])}
   if(screenId==='replay'&&tape.step()){
    restoreFx();
    for(const e of tape.at().events)if(e.type!=='dribble')playCue(game,e);

@@ -221,7 +221,12 @@ const stageDefs=[
  {name:'stage.parkour',look:'parkour',edge:7,shelves:[[-13.5,-10,-1.4,1],[10,13.5,1.2,1]],out:5,air:14,under:6,facades:[[-7,-1,0],[7,1,0],[-10,1,-1.4],[10,-1,1.2]]},
  {name:'stage.trampoline',look:'trampo',edge:11,shelves:[[-6.5,-2.5,3.6,0,.85],[2.5,6.5,3.6,0,.85]],out:6,air:12,under:6,spring:.85},
  // Celle du boss (chimere/labo.js) : large, très haute, de la place sur les côtés. Elle ferme la liste, cachée tant qu'il n'est pas battu.
- {name:'stage.laboratory',look:'omega',edge:15,shelves:[],out:7,air:16,under:6.5,viewMax:35}];
+ {name:'stage.laboratory',look:'omega',edge:15,shelves:[],out:7,air:16,under:6.5,viewMax:35},
+ // Celles du mode Histoire (story/arenes.js), jamais proposées ailleurs : essai du labo, parc, marché, pont.
+ {name:'stage.trial_room',look:'essai',edge:10,shelves:[[-2.6,2.6,3.2]],out:6,air:11.5,under:6,recit:true},
+ {name:'stage.park',look:'parc',edge:10,shelves:[[-6.2,-2.6,2.8],[2.6,6.2,2.8]],out:6,air:11.5,under:6,recit:true},
+ {name:'stage.market',look:'marche',edge:11,shelves:[[-9.2,-6,2.9],[6,9.2,2.9]],out:5,air:11.5,under:6,recit:true},
+ {name:'stage.bridge',look:'riviere',edge:9.5,shelves:[[-2.4,2.4,3.4]],out:6,air:11.5,under:6,recit:true}];
 // Réglages d'arène enregistrés par l'éditeur (#arene) : utilisés seulement avec la taille PERSO.
 let arenaCustom={};
 if(typeof document!=='undefined')try{const v=JSON.parse(localStorage.getItem('hors-cadre-arenes'));if(v&&typeof v==='object'&&!Array.isArray(v))arenaCustom=v}catch{}

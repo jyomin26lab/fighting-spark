@@ -1,0 +1,163 @@
+'use strict';
+// HISTOIRE, LE SUD DE LA RÉGION : quartier résidentiel, centre-ville, plage. Chaque zone a son propre repère ; le nord est vers -z, l'est vers +x.
+// Les positions relatives viennent de SPARK-Concepts/Hikari-Acte-1.zip ; les distances sont celles d'un vrai quartier (voir CONCEPTION.md, « L'échelle du monde »).
+const HEURES={aube:{light:'aube',fog:0xf4c8a8,ciel:['aube',{haut:0x5a8ad8,bas:0xffd0a0,sol:0xe8a890,soleil:[.9,26,0xfff2c8],nuages:0xffe4d4}]},matin:{light:'matin',fog:0xc4e6f4,ciel:['matin',{haut:0x2a86e0,bas:0xbfe8fa,sol:0xa8d8f0}]},soir:{light:'soir',fog:0xe89a80,ciel:['soir',{haut:0x4a4aa0,bas:0xffa466,sol:0xc86a70,soleil:[Math.PI+.7,22,0xffe08a],nuages:0xff9a8a}]}};
+const sud=(()=>{
+ const {C,M}=mobilier,{noise,mix}=monde,{zone}=hikari,{sin,cos,PI,max,min,abs,floor}=Math,TAU=PI*2,E=0,S=PI/2,O=PI,N=-PI/2,D=pieces,doux=k=>{k=max(0,min(1,k));return k*k*(3-2*k)};
+ const CAM={dist:11.5,pitch:.3,yaw:0,fov:46,haut:1.9},T3=[C.bleu,C.tuile,C.bleu,[0x4a8a7a,0x3a7a6a,0x5a9a88]],MURS=[0xf4e6cc,0xf6ecd8,0xeadcc8,0xe4e4ea,0xf6dcc4];
+ // Une maison ordinaire, jamais la même que sa voisine : largeur, étages, toit, clôture, jardin.
+ const maison=(seed,o={})=>{const n=q=>noise(seed*3.7+q);const w=8.6+3.6*n(1);return {w,d:7+1.6*n(2),etages:n(3)>.42?2:1,tons:T3[floor(n(4)*4)],mur:MURS[floor(n(5)*5)],porte:[-1,0,1][floor(n(6)*3)],plus(k,b){
+  const W=w/2+1.6,c=n(7);if(c<.4)M.muret(k,-W,4.6,-1.6,4.6,.8);else if(c<.75)M.barriere(k,-W,4.6,-1.6,4.6);else hikari.haie(k,-W,4.6,-1.6,4.6);if(c<.4)M.muret(k,1.6,4.6,W,4.6,.8);else if(c<.75)M.barriere(k,1.6,4.6,W,4.6);else hikari.haie(k,1.6,4.6,W,4.6);
+  k.put(['hortensia','buisson','pot','vasque'][floor(n(8)*4)],-w*.36,1.5,0,1);k.put(['hortensia','jardiniere','pot'][floor(n(9)*3)],w*.36,1.4,0,1);if(n(10)>.55)k.put(['cerisier','arbre','arbre2'][floor(n(11)*3)],W-.6,2.8,n(12)*6,.8);if(n(13)>.6)k.put('velo',-w*.2,1.5,.1);if(n(14)>.7){for(const s of [-1,1])b.box(s*1.8,0,-9.6-1.2,.1,1.9,.1,0x8a90a0);b.bar([-1.8,1.8,-10.8],[1.8,1.8,-10.8],.05,0xffffff);for(let i=0;i<4;i++)b.box(-1.2+i*.8,1,-10.8,.6,.8,.04,[0xffffff,0xf07a2a,0x5a9ad8,0xffd23a][i])}
+  b.cyl(1.9,0,4.9,.07,.07,.95,5,0x7a4a26);b.box(1.9,.95,4.9,.5,.36,.34,[0xe8402a,0x2f6ad0,0x3a9a6a][floor(n(15)*3)])},...o}};
+ const voiture=(Z,x,z,ry,c)=>Z.pose(x,z,ry,k=>k.put('voiture',0,0,0,1,c),{sol:[3.6,1.8],niveler:false,carte:0});
+ const VOIT=[0x58a8d8,0xf0c040,0xffffff,0xe8604a,0x7ac0a0,0x8a94b0];
+ // Passage piéton : les bandes, en travers d'une rue.
+ const passage=(Z,x,z,ry=0,l=6)=>Z.pose(x,z,ry,(k,b)=>{for(let i=0;i<6;i++)b.rect(-l/2+.3+i*l/6,-1.5,-l/2+.3+(i+.55)*l/6,1.5,.13,0xfffaf0)},{});
+ // Panneau d'orientation : une flèche et un dessin.
+ const fleche=(Z,x,z,dir,dessin)=>Z.pose(x,z,0,(k,b)=>{M.panneau(b,0,0,0,b=>{const s=dir;b.bar([-.4*s,0,0],[.3*s,0,0],.1,0xf07a2a);s>0?b.tri([.28,-.2,.03],[.56,0,.03],[.28,.2,.03],0xf07a2a):b.tri([-.28,.2,.03],[-.56,0,.03],[-.28,-.2,.03],0xf07a2a);dessin?.(b)});k.round(0,0,.2,2,{clear:1})},{});
+
+ // ── 01. QUARTIER RÉSIDENTIEL.
+ zone('residentiel',{vue:[[-40,34,176],[-30,4,60],[-8,26,128],[-20,6,0],48],bornes:[-172,-188,172,186],heures:HEURES,cam:CAM,
+  relief:(x,z)=>4.6*doux((40-z)/210)+1.6*sin(x*.021+1)*cos(z*.016)+2.4*doux((abs(x)-90)/90),
+  horizon(b,p){p.plaine(b);p.mer(b,.15,PI-.15);p.monts(b,PI+.2,TAU-.2,{h:86,n:13});p.collines(b,PI,TAU,{n:16});p.academie(b,-PI/2+.16,{R:300,s:.8});p.ville(b,-PI/2-.12,{R:225,L:120,h:30,n:18});p.collines(b,-.5,.3,{h:18,n:6});p.collines(b,PI-.3,PI+.4,{h:20,n:6})},
+  plan(Z){
+   const av=Z.route('avenue',6,[[0,252],[0,186],[-2,140],[-6,100],[2,50],[4,6],[-2,-50],[8,-110],[10,-188],[10,-250]],'route');
+   const rm=Z.route('rue_maison',5,[[-4,114],[-40,118],[-90,121],[-130,116],[-150,92],[-152,60],[-146,20],[-138,-6]],'dalle');
+   const rl=Z.route('rue_labo',5,[[4,6],[-30,10],[-66,6],[-106,-4],[-138,-6]],'dalle');
+   const re=Z.route('rue_est',5,[[2,52],[40,56],[84,50],[126,44],[146,16],[142,-30],[120,-66],[78,-84],[36,-92],[5,-96]],'dalle');
+   const rp=Z.route('rue_parc',4.4,[[-3,112],[40,116],[90,112],[132,98],[142,70],[134,46]],'dalle');
+   Z.route('venelle_o',2.6,[[-84,120],[-80,96],[-74,70],[-78,40],[-70,8]],'terre');Z.route('venelle_e',2.6,[[72,113],[70,92],[78,74],[74,52]],'dalle');Z.route('venelle_n',2.6,[[-2,-50],[-36,-58],[-70,-66],[-104,-74],[-140,-60],[-146,-30],[-139,-8]],'terre');
+   Z.route('allee_labo',5.4,[[-104,-5],[-104,-22]],'dalle');Z.route('sentier_mer',2.4,[[-128,116],[-142,136],[-128,158],[-84,166],[-36,164],[-2,158]],'terre');Z.route('jeux',2.6,[[44,56],[46,32],[44,16]],'dalle');Z.route('basket',2.6,[[100,48],[98,28],[92,10]],'dalle');Z.route('etang',2.4,[[-44,9],[-46,-8],[-40,-26],[-22,-40],[-3,-46]],'terre');
+   Z.sortie('centre',10,-188,7,0,-1);Z.sortie('plage',0,186,7,0,1);
+   // La maison du joueur : toit orange, vélo jaune, boîte rouge, jardin derrière.
+   Z.pose(-62,110,0,(k,b)=>{
+    M.maison(k,0,0,{w:15,d:8,tons:C.tuile,etages:2});
+    for(const [a,c] of [[-13,-2.4],[2.4,13]])M.muret(k,a,6.2,c,6.2,1.15);for(const s of [-1,1])M.muret(k,s*13,6.2,s*13,-23,1.15);M.muret(k,-13,-23,13,-23,1.15);
+    for(const s of [-1,1])b.at(s*2.15,0,6.2,s*.9+(s>0?0:PI),()=>{for(let i=0;i<5;i++)b.box(-.15-i*.27,.1,0,.2,1.15,.08,i%2?0x9a5428:0x84461f);for(const y of [.35,.95])b.box(-.7,y,.05,1.4,.12,.05,0x6e3a1a)});
+    for(let i=0;i<5;i++)b.disc(.25*(i%2?1:-1),1.3+i*1.05,.55,.05,C.pierre[2],7,.42);
+    b.cyl(-4,0,6.9,.09,.09,1,6,0x8a4a26);b.box(-4,1,6.9,.8,.62,.55,C.rouge,{top:0xf05a3c});b.box(-4,1.34,7.2,.5,.1,.03,0xffffff);k.round(-4,6.9,.36,1.6,{clear:1});k.put('velo',5.4,7.1,.06);
+    for(const [x,z,s] of [[-11.5,5,1.3],[-9.5,5,1.1],[-6.5,5.2,1],[6.4,5.3,1.1],[8.8,4.5,1.3],[11.6,1,1.1],[-11.6,.5,1.2]])k.put('hortensia',x,z,x,s);b.box(0,0,-8.08,1.5,2.2,.12,0x9a5a30);b.box(0,.1,-8.16,1.2,1.95,.04,0xb87440);k.put('jardiniere',-5.4,.9);k.put('jardiniere',5.4,.9);k.put('pot',-2.3,.8);k.put('pot',2.3,.8);k.put('cerisier',-10.8,-12,1,1.5);k.put('arbre',10.6,-13,1,1.1);
+    // Le jardin : potager, balançoire de pneu, ballon oublié, corde à linge.
+    for(let i=0;i<3;i++){b.box(5.6,0,-12.2-i*1.9,6,.18,1,0x7a4a2a);for(let j=0;j<8;j++)b.blob(3.1+j*.72,.4,-12.2-i*1.9,.3,.28,.3,0,i*20+j,.3,i%2?C.feuille:C.sombre)}b.blob(-3.4,.26,-14,.26,.26,.26,0xf07a2a,3,.02);k.put('banc',-1,-20.6,0);for(const s of [-1,1])b.box(-6+s*2.4,0,-18,.12,2,.12,0x8a5a30);b.bar([-8.4,1.95,-18],[-3.6,1.95,-18],.05,0xffffff);for(let i=0;i<5;i++)b.box(-7.8+i*.9,1.05,-18,.66,.88,.04,[0xffffff,0xf0483a,0x2f6ad0,0xfff0d0,0xffd23a][i])
+   },{sol:[27,31,-8.5],carte:'maison_joueur',masse:[15,6,8,C.mur,C.tuile[0],-4]});
+   Z.spot({x:-62,z:110.9,r:.95,vers:['foyer',0,3.2,-S],porte:1});Z.spot({x:-62,z:101.5,r:.9,vers:['foyer',-6.9,2.65,0],porte:1});
+   // Le laboratoire du docteur Kanda.
+   Z.pose(-104,-42,0,k=>{D.labo(k,0,0);k.put('borne',-3.8,17);k.put('borne',3.8,17);for(const [x,z,s] of [[-13.5,14.5,1.2],[-11,16.5,1],[11,16,1.2],[13.4,14,1],[14,4,1.2],[-14.5,8,1.2],[-8.5,18,.9],[8,17.6,.9]])k.put('hortensia',x,z,x,s);for(const [x,z] of [[-12,17.6],[12,18.4],[-15.5,12],[16,10]])k.put('rocher',x,z,x,.8);k.put('cerisier',-19,8,1,1.3);k.put('cerisier',19,6,2,1.2);k.put('banc',-7,19.4,0);k.put('sapin',-16,-12,0,1.3);k.put('sapin',17,-10,0,1.4);k.sound('labo',0,12,20,.7)},{sol:[40,40,1],carte:'labo',masse:[22,9,22,0xf6eee0,0x38c8d8]});
+   Z.spot({x:-104,z:-27.9,r:1.2,vers:['labo_accueil',0,3.6,-S],porte:1});
+   // Les rues habitées.
+   Z.rangee([-30,107],[-12,104],1,i=>maison(3));Z.rangee([-96,112],[-122,107],0,i=>0);
+   Z.rangee([-124,107],[-98,111],2,i=>maison(11+i));                        // au nord de la rue de la maison, à l'ouest
+   Z.rangee([-24,127],[-122,130],6,i=>i===3?null:maison(20+i));             // au sud, façades vers la rue
+   Z.rangee([-164,40],[-164,100],3,i=>maison(30+i));Z.rangee([-140,96],[-136,24],4,i=>maison(40+i));
+   Z.rangee([-14,86],[-10,26],4,i=>maison(50+i));Z.rangee([12,24],[8,46],1,i=>0);Z.rangee([-60,18],[-20,20],0,i=>0);
+   Z.rangee([-58,-3],[-22,1],2,i=>maison(60+i));Z.rangee([-26,20],[-62,16],3,i=>maison(64+i));Z.rangee([-88,14],[-128,4],0,i=>0);
+   Z.rangee([20,46],[36,48],1,i=>maison(70));Z.rangee([56,44],[88,41],2,i=>maison(72+i));Z.rangee([118,34],[134,16],1,i=>maison(76));Z.rangee([156,-34],[158,26],3,i=>maison(80+i));
+   Z.rangee([20,106],[62,107],3,i=>maison(90+i));Z.rangee([84,104],[122,92],2,i=>maison(94+i));Z.rangee([124,109],[30,126],6,i=>i===2?null:maison(100+i));
+   Z.rangee([128,-44],[96,-70],2,i=>maison(110+i));Z.rangee([86,-94],[28,-103],4,i=>maison(114+i));Z.rangee([24,-82],[70,-74],3,i=>maison(120+i));
+   Z.rangee([-4,-104],[-2,-172],4,i=>maison(130+i));Z.rangee([22,-170],[20,-112],3,i=>maison(140+i));Z.rangee([-14,-64],[-10,-90],1,i=>maison(146));
+   // Aire de jeux, terrain de basket de quartier, étang, potagers.
+   Z.pose(40,4,0,k=>{D.jeux(k);k.put('banc',-9.4,-1,S);k.put('banc',9.6,2,-S);k.put('lampe',-8.6,6);k.put('lampe',8,-6)},{sol:[24,18],carte:'jeux'});
+   Z.pose(90,-6,0,k=>{D.terrains.basket(k);k.put('banc',-6,10.4,O);k.put('banc',6,10.4,O);k.put('distributeur',18,10,0)},{sol:[36,26],carte:'terrain'});
+   const et=Z.lac(-62,-32,17,12,null,1.6);
+   Z.spot({x:-47.6,z:-32,r:1.1,y:.9,id:'barrette',type:'agir'});Z.pose(-44,-32,0,(k,b)=>{for(let i=0;i<6;i++)b.box(-3.4+i*-1.1+4,.34,0,1.02,.12,2,[0xc08a52,0xb07a44][i%2]);k.floor({x0:-5.2,x1:1.4,z0:-1,z1:1,y0:.46,y1:.46});for(const x of [-4,0])for(const z of [-.8,.8])b.cyl(x,-2,z,.12,.12,2.8,5,0x7a4a26)},{yf:()=>et.niveau+.1,sol:[2,2,0],niveler:false,carte:0});
+   Z.pose(122,-104,0,(k,b)=>{M.barriere(k,-11,-7,11,-7);M.barriere(k,-11,7,-2,7);M.barriere(k,2,7,11,7);for(const s of [-1,1])M.barriere(k,s*11,-7,s*11,7);for(let i=0;i<5;i++){b.box(0,0,-5+i*2.3,19,.18,1,0x7a4a2a);for(let j=0;j<17;j++)b.blob(-8.6+j*1.07,.4,-5+i*2.3,.32,.3,.32,0,i*20+j,.3,i%2?C.feuille:C.sombre)}b.box(8.4,0,-5.4,2.4,2,2,0x9a5a30);M.toit(b,8.4,2,-5.4,2.4,.8,2,C.tuile,.3);k.solid(8.4,-5.4,2.4,2,2.6)},{sol:[24,16],carte:'potager'});
+   // Mobilier de rue.
+   for(const [x,z,ry] of [[-10.4,146,S],[13,-30,N],[2,-128,S],[14.4,84,N]])Z.pose(x,z,ry,k=>D.abribus(k),{sol:[6,2.6],carte:'bus'});
+   passage(Z,-5,108,0);passage(Z,3,14,0);passage(Z,2,58,0);passage(Z,6,-92,0);
+   for(const [x,z,ry,i] of [[-9.6,70,S,0],[7.2,30,S,1],[3.4,-70,S,2],[13.6,-140,S,3],[-6.8,176,S,4],[-46,115,O,5],[66,58,0,1],[148,-10,S,2],[60,119.6,0,3]])voiture(Z,x,z,ry,VOIT[i]);
+   Z.bordure(av,'lampe',26,3.4);Z.bordure(rm,'lampe',28,1.1,1,10);Z.bordure(re,'lampe',28,1.1,-1,14);Z.bordure(rl,'lampe',24,1.1,1,6);Z.bordure(rp,'lampe',30,1,-1,12);
+   Z.bordure(av,['arbre2','cerisier','arbre'],19,5.4,0,8);for(const [x,z] of [[-18,113],[30,60],[-34,14],[12,-54],[104,43],[-134,112]])Z.met('distributeur',x,z,0,1,x>0?0x9ad0ff:undefined);
+   for(const [x,z] of [[-20,109],[34,61],[-130,-14],[-12,-52]])Z.met('poubelle',x,z);for(const [x,z,r] of [[-116,-13,0],[-92,-13,0],[-60,-14,0],[-78,-26,S],[24,10,-S]])Z.met('banc',x,z,r);
+   {const P=[[-11,132],[-13,104],[-9,76],[-6,48],[-5,20],[-9,-8],[-12,-36],[-9,-64],[-4,-92],[-2,-120],[0,-150],[1,-180]];for(const [x,z] of P)Z.met('poteau',x,z,.1);for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];Z.items.push({x:(a[0]+b[0])/2,z:(a[1]+b[1])/2,ry:0,fn:(k,q)=>{const [X,Y]=q.v([0,0,0]),x0=(a[0]+b[0])/2,z0=(a[1]+b[1])/2;D.fils(q,[[a[0]-x0,Z.sol(...a)-Y,a[1]-z0],[b[0]-x0,Z.sol(...b)-Y,b[1]-z0]])}})}}
+   Z.pose(10,-182,0,k=>D.arche(k,{l:12}),{});Z.pose(0,178,0,k=>D.arche(k,{l:12,tons:C.bleu}),{});
+   fleche(Z,-9,1,-1,b=>b.lum(()=>b.etoile(0,-.32,.05,.16,0x2fc4d4,.04)));
+   // Ce qui pousse. Les bois de l'ouest et du sud cachent les sentiers.
+   Z.semer(['arbre','arbre2','chene','cerisier'],[-166,-180,166,176],330,5,{marge:2.6});Z.semer(['buisson','hortensia','buisson'],[-166,-180,166,176],330,2,{marge:1.4});Z.semer(['touffe','fleurs','touffe'],[-166,-180,166,180],760,6,{marge:.5,occupe:0});Z.semer(['chene','sapin','arbre2'],[-166,-150,-70,-84],70,8,{marge:2.6});Z.semer(['rocher','galet','rocher2'],[-160,-170,160,176],60,9,{marge:2.4});Z.semer(['palmier'],[-120,150,120,180],22,12,{marge:2.4});Z.semer(['roseau'],[-84,-48,-42,-18],60,14,{marge:.4,si:(x,z)=>abs(Math.hypot((x+62)/17,(z+32)/12)-1.12)<.16});
+   Z.sons=[['oiseaux',-60,60,50,.5],['oiseaux',80,-60,50,.5],['oiseaux',60,70,40,.4],['feuillage',-110,-110,50,.5],['mer',0,196,60,.6]];
+  }});
+
+ // ── 02. CENTRE-VILLE.
+ zone('centre',{vue:[[-46,30,150],[0,3,60],[-26,24,82],[0,3,-20],48],bornes:[-162,-216,162,212],clos:[[156,79,5],[-159,110,5]],heures:HEURES,cam:{...CAM,dist:12,pitch:.28},rebord:8,
+  relief:(x,z)=>3.2*doux((-60-z)/150)+.8*sin(x*.02)*cos(z*.02)+2*doux((abs(x)-100)/60),
+  vues:[{x0:-40,x1:40,z0:-40,z1:26,dist:14,pitch:.27,haut:2.6,fov:50}],
+  horizon(b,p){p.plaine(b);p.monts(b,PI+.2,TAU-.2,{h:92,n:13});p.collines(b,PI-.2,TAU+.2,{n:18,h:28});p.academie(b,-PI/2+.1,{R:285,s:.92});p.mer(b,.35,PI-.35,{R:260,k:.3});p.collines(b,.0,.4,{h:18,n:5});p.collines(b,PI-.4,PI,{h:18,n:5})},
+  plan(Z){
+   Z.riviere([[-240,104],[-160,100],[-80,92],[0,96],[70,100],[130,90],[240,92]],15,-1.7,{fond:1.5,berge:5});
+   const as=Z.route('avenue_sud',6,[[0,276],[0,212],[0,170],[0,128],[0,112]],'route');
+   const mail=Z.route('mail',8,[[0,82],[0,62],[0,34]],'dalle');
+   const com=Z.route('rue_commerces',9,[[-158,-4],[-118,-2],[-80,-6],[-36,-6]],'dalle'),com2=Z.route('rue_commerces_e',9,[[36,-6],[80,-6],[118,-10],[156,-8]],'dalle');
+   const an=Z.route('avenue_nord',6,[[0,-40],[-2,-80],[6,-124],[2,-170],[0,-216],[0,-280]],'route');
+   const qs=Z.route('quai_sud',4,[[-150,122],[-80,112],[-8,115],[8,115],[70,121],[150,110]],'dalle'),qn=Z.route('quai_nord',4,[[-150,82],[-80,72],[-8,77],[8,77],[70,80],[150,70]],'dalle');
+   Z.route('rue_o',4.6,[[-80,72],[-84,40],[-80,-4],[-86,-50],[-70,-96],[-2,-100]],'dalle');Z.route('rue_e',4.6,[[80,79],[86,40],[80,-6],[88,-56],[70,-104],[4,-110]],'dalle');
+   Z.route('ruelle_o',2.8,[[-120,-2],[-122,-36],[-112,-66],[-84,-60]],'dalle');Z.route('ruelle_e',2.8,[[118,-10],[122,-44],[108,-72],[86,-62]],'dalle');Z.route('ruelle_place',2.6,[[-36,12],[-58,24],[-84,30]],'dalle');Z.route('rue_marche',4,[[36,14],[58,26],[85,34]],'dalle');
+   Z.route('rue_sud_o',4.4,[[0,160],[-46,156],[-100,160],[-132,142],[-128,119]],'dalle');Z.route('rue_sud_e',4.4,[[0,160],[50,158],[104,162],[136,144],[132,114]],'dalle');
+   Z.route('belvedere',2.4,[[-150,-4],[-154,-50],[-140,-96],[-104,-118],[-68,-98]],'terre');
+   Z.sortie('residentiel',0,212,7,0,1);Z.sortie('route',0,-216,7,0,-1);
+   // Le grand pont rouge et ses deux petits frères.
+   Z.enjambe(0,96,0,24,10,k=>{D.pont(k,{L:24,l:10,A:1.9});for(const z of [13.6,-13.6])for(const s of [-1,1])k.put('lampe',s*7.4,z);k.sound('riviere',0,0,40,.8)});
+   Z.enjambe(-80,92,0,22,5,k=>{D.pont(k,{L:22,l:5,A:1.2,genre:'bois'});k.sound('riviere',0,0,34,.7)});Z.enjambe(76,100,0,22,5,k=>{D.pont(k,{L:22,l:5,A:1.2,genre:'bois'});k.sound('riviere',0,0,34,.7)});
+   Z.route('acces_o',3,[[-80,115],[-80,103]],'dalle');Z.route('acces_e',3,[[76,122],[76,111]],'dalle');Z.route('acces_o2',3,[[-80,81],[-80,71]],'dalle');Z.route('acces_e2',3,[[76,89],[76,79]],'dalle');Z.route('acces_s',9,[[0,114],[0,108]],'dalle');Z.route('acces_n',9,[[0,84],[0,76]],'dalle');
+   // La grande place et sa fontaine.
+   Z.place(-36,-40,36,34,{size:1.9});Z.pose(0,-3,0,(k,b)=>{b.ring(0,0,8.4,9,.075,0xf0a83a,32);b.ring(0,0,15,15.5,.075,0xb89c7c,40);D.fontaine(k);for(let i=0;i<8;i++){const a=i*PI/4+PI/8;k.put('banc',9.8*cos(a),9.8*sin(a),-a-S);k.put('vasque',13*cos(a+.39),13*sin(a+.39),0,.9)}},{carte:'fontaine'});
+   for(const [x,z] of [[-30,-34],[30,-34],[-30,28],[30,28],[-30,-3],[30,-3]])Z.met('lampe',x,z);for(const [x,z,s] of [[-26,-28,1.4],[26,-28,1.4],[-26,22,1.3],[26,22,1.3]])Z.pose(x,z,0,(k,b)=>{b.box(0,0,0,3.6,.5,3.6,0xe8dccc);b.box(0,.5,0,3.2,.04,3.2,0x7ab834);k.solid(0,0,3.6,3.6,.6,0,{clear:1});k.put('cerisier',0,0,x,s,undefined,.4)},{});
+   // Commerces : façades vers la rue commerçante, étages au-dessus.
+   const shop=(x,z,genre,store,o={})=>Z.pose(x,z,o.ry||0,k=>{if(o.n)D.immeuble(k,{w:o.w||12,d:9,n:o.n,mur:o.mur,tons:o.tons||C.bleu,seed:abs(floor(x)),boutique:{genre,store,porte:o.porte||0}});else M.maison(k,0,0,{w:o.w||12,d:8,tons:o.tons||C.tuile,etages:2,boutique:{genre,store,porte:o.porte||0}});k.put('jardiniere',(o.w||12)*.5+.9,1,S);if(o.t)k.b.at(0,0,4.6,0,()=>D.terrasse(k,o.t,x))},{sol:[(o.w||12)+1,12,-3.5],carte:o.carte||'commerce',masse:[o.w||12,(o.n||2)*3+.5,9,o.mur||C.mur,(o.tons||C.tuile)[0],-4.5]});
+   const O1=[0xf07a2a,0xfff4e0],R1=[0xf0483a,0xffffff],V1=[0x1fa89a,0xffffff],B1=[0x2f6ad0,0xffffff],J1=[0xffc23a,0xfff8e4];
+   [[-148,'primeur',O1,{n:3,mur:0xf6dcc4}],[-132,'livres',B1,{}],[-104,'boulanger',R1,{porte:-1}],[-90.4,'primeur',V1,{n:4}],[-66,'vetements',R1,{carte:'boutique',tons:C.bleu}],[-51.5,'boulanger',J1,{n:3,porte:1}]].forEach(([x,g,s,o])=>shop(x,-13,g,s,o));
+   [[51,'livres',O1,{n:3}],[66,'vetements',B1,{carte:'sport',tons:C.bleu}],[98,'primeur',J1,{n:4,mur:0xe4e4ea}],[112.4,'boulanger',O1,{porte:1}],[134,'livres',V1,{n:3}],[149,'primeur',R1,{}]].forEach(([x,g,s,o])=>shop(x,-15,g,s,o));
+   [[-46,'boulanger',O1,{t:3,carte:'cafe',w:14}],[-104,'primeur',R1,{}],[-132,'vetements',J1,{n:4}],[48,'boulanger',V1,{t:3,w:14}],[104,'livres',R1,{n:3}],[134,'boulanger',B1,{}]].forEach(([x,g,s,o])=>shop(x,6,g,s,{...o,ry:O}));
+   Z.spot({x:-66,z:-12.1,r:.95,vers:['boutique',0,3,-S],porte:1});Z.spot({x:-46,z:5.1,r:.95,vers:['cafe',0,3.4,-S],porte:1,dx:0});Z.spot({x:51-12*.0,z:-14.1,r:.95,vers:['librairie',0,3.4,-S],porte:1});Z.spot({x:112.4+3.6,z:-14.1,r:.95,vers:['superette',0,3.4,-S],porte:1});
+   // Immeubles du nord et du sud, autour des avenues.
+   const im=(x,z,ry,n,o={})=>Z.pose(x,z,ry,k=>{D.immeuble(k,{w:o.w||13,d:10,n,mur:MURS[abs(floor(x*3+z))%5],tons:T3[abs(floor(x+z))%4],seed:abs(floor(x*2+z)),boutique:o.b});if(!o.b)for(const s of [-1,1])k.put('vasque',s*2.6,1.5)},{sol:[(o.w||13)+1,13,-3.5],carte:'immeuble',masse:[o.w||13,n*3+.6,10,MURS[abs(floor(x*3+z))%5],0xc8bcac,-5]});
+   [[-13,-62,S,4],[-13,-80,S,5],[-11,-126,S,4],[-13,-146,S,3],[-14,-166,S,4]].forEach(a=>im(...a));[[14,-58,N,5],[14,-78,N,4],[20,-134,N,5],[17,-154,N,4],[15,-174,N,3]].forEach(a=>im(...a));
+   [[-13,142,S,3],[-13,184,S,4],[14,138,N,4],[14,182,N,3]].forEach(a=>im(...a));[[-34,-110,O,4],[-52,-108,O,3],[34,-118,O,4],[52,-114,O,3]].forEach(a=>im(...a));[[-70,-22,S,3],[-98,18,S,4],[-98,46,S,3],[96,20,N,4],[98,48,N,3],[100,-40,N,4]].forEach(a=>im(...a));
+   [[-44,146,0,3],[-66,146,0,4],[-88,148,0,3],[44,148,0,4],[66,148,0,3],[92,150,0,4]].forEach(a=>im(...a));
+   Z.rangee([-110,170],[-30,166],5,i=>maison(200+i));Z.rangee([-30,172],[-110,176],0,i=>0);Z.rangee([116,172],[30,168],0,i=>0);Z.rangee([-28,170],[-108,174],5,i=>maison(210+i));Z.rangee([112,176],[28,170],5,i=>maison(220+i));
+   Z.rangee([-60,-114],[-20,-112],0,i=>0);Z.rangee([-122,-62],[-138,-16],2,i=>maison(230+i));Z.rangee([136,-18],[122,-64],2,i=>maison(234+i));
+   // Marché couvert, à l'est de la place ; port et barques sur le quai.
+   Z.pose(58,40,0,k=>{for(const [x,z,c,q] of [[-8,-3,0xf0483a,[0xe8402a,0xff8a3a,0xffd23a]],[-2,-3,0x1fa89a,[0x7ac23a,0x3a8a3a,0xb4d844]],[4,-3,0xf07a2a,[0xb87ae0,0xf08ac0,0xffffff]],[10,-3,0x2f6ad0,[0x9ad0e8,0xd0e0ea,0xf0b0a0]]])k.b.at(x,0,z,0,()=>D.etal(k,c,q));for(const [x,z] of [[-7,5],[1,6],[8,5]])k.put('caisse',x,z,x,1);k.put('carton',3,6,.4);k.sound('marche',0,0,34,.9)},{sol:[30,18],carte:'marche'});
+   for(const [x,z,r] of [[-40,95,.2],[38,99,-.1],[-110,96,.1]])Z.pose(x,z,r,(k,b)=>k.live(0,0,0,b=>{b.box(0,-.1,0,4.6,.7,1.7,0xffffff,{tx:1.1,tz:1.25,top:0xc08a52});b.box(-.8,.6,0,1.4,.8,1.1,0xe8602a);b.bar([1.2,.6,0],[1.2,2.4,0],.09,0x8a5a30)},(o,t)=>{o.position.y=-1.72+.07*sin(t*1.1+x);o.rotation.z=.03*sin(t*.9+x)},140),{y:0});
+   // Belvédère de l'ouest.
+   Z.pose(-122,-108,.3,k=>{D.kiosque(k);k.put('banc',-7,2,S);k.put('lanterne',5.8,3.4)},{sol:[14,12],h:9,fondu:12,carte:'belvedere'});
+   Z.pose(-22,-34.6,0,(k)=>D.affiche(k,0,0,0),{});
+   for(const [x,z,ry] of [[-10,196,S],[11,-92,N],[-8,-200,S]])Z.pose(x,z,ry,k=>D.abribus(k),{sol:[6,2.6],carte:'bus'});passage(Z,0,164,0);passage(Z,0,-46,0);passage(Z,1,-104,0);
+   for(const [x,z,ry,i] of [[5.4,176,S,0],[-5.6,150,S,1],[4,-66,S,2],[-3,-190,S,3],[12,-140,S,4],[-60,154,0,2],[70,155,0,5]])voiture(Z,x,z,ry,VOIT[i]);
+   Z.bordure(as,'lampe',24,3.4);Z.bordure(an,'lampe',24,3.4);Z.bordure(an,['cerisier','arbre'],18,5,0,9);Z.bordure(as,['arbre','arbre2'],18,5,0,9);for(const r of [qs,qn])Z.bordure(r,'lampe',26,.9,1,6);Z.bordure(qn,['cerisier','cerisier','arbre'],15,3,-1,5);Z.bordure(qs,['cerisier','arbre2'],17,3,1,9);Z.bordure(com,'lampe',22,-1.1,0,9);Z.bordure(com2,'lampe',22,-1.1,0,9);
+   for(const s of [-1,1]){Z.ligne('barriere',s<0?[[-148,85.6],[-84,76],[-77,75.8],[-8,80.6]]:[[8,80.6],[72,84.4],[80,84],[148,74]]);Z.ligne('barriere',s<0?[[-148,118.4],[-84,108.4],[-76,108.6],[-8,111.4]]:[[8,111.4],[72,117.4],[80,117.6],[148,106.4]])}
+   for(const [x,z] of [[-38,-8],[38,-10],[-76,-11],[76,1],[90,-11],[-20,117],[24,119]])Z.met('distributeur',x,z,0,1,x>0?0x9ad0ff:undefined);for(const [x,z] of [[-39,-9],[40,-11],[-72,2],[92,0]])Z.met('poubelle',x,z);for(const [x,z,r] of [[-60,70,O],[-30,75,O],[30,80,O],[56,81,O],[-40,117.4,0],[44,121.6,0]])Z.met('banc',x,z,r);
+   Z.pose(0,-208,0,k=>D.arche(k,{l:13,h:6,tons:C.bleu}),{});fleche(Z,-8,-44,1);fleche(Z,8,70,-1);
+   Z.semer(['arbre','arbre2','chene','cerisier'],[-156,-208,156,204],300,31,{marge:2.6});Z.semer(['buisson','hortensia','buisson'],[-156,-208,156,204],320,32,{marge:1.4});Z.semer(['touffe','fleurs'],[-156,-208,156,204],560,33,{marge:.5,occupe:0});Z.semer(['rocher','galet'],[-156,80,156,112],70,34,{marge:.6});Z.semer(['roseau'],[-156,82,156,110],90,35,{marge:.4});
+   Z.sons=[['oiseaux',-120,-90,50,.5],['oiseaux',110,-90,50,.5],['riviere',-130,98,40,.6],['riviere',125,92,40,.6],['marche',-70,-4,40,.5]];
+  }});
+
+ // ── 07. PLAGE DE HIKARI, au sud : facultative dans l'Acte 1, ouverte tout de suite.
+ zone('plage',{vue:[[-90,30,-46],[-20,0,40],[-30,20,-26],[30,0,70],48],bornes:[-212,-92,212,118],heures:HEURES,cam:{...CAM,pitch:.27,dist:12.5,yaw:PI},rebord:9,
+  relief:(x,z)=>3.4*doux((-22-z)/60)+15*doux((x-118)/46)*doux((78-z)/46)+7*doux((-150-x)/40)*doux((60-z)/50)+.5*sin(x*.05)*doux((-z-10)/30),
+  teinte:(x,z,y)=>z>-12&&y<4&&x<128?C.sable:null,
+  horizon(b,p){p.plaine(b);p.mer(b,-.25,PI+.25,{R:150,k:.05});p.monts(b,PI+.35,TAU-.35,{h:80,n:12});p.collines(b,PI+.1,TAU-.1,{n:16});p.ville(b,-PI/2,{R:240,L:150,h:26,n:22});p.academie(b,-PI/2+.2,{R:330,s:.6,k:.4})},
+  plan(Z){
+   Z.mer(58);
+   const av=Z.route('avenue',6,[[0,-150],[0,-92],[0,-60],[0,-34]],'route'),pr=Z.route('promenade',6,[[-206,-24],[-150,-22],[-80,-24],[0,-24],[80,-24],[118,-22]],'dalle');
+   Z.route('sente',2.4,[[116,-22],[132,-34],[156,-40],[176,-22],[168,4],[150,14]],'terre');Z.route('sente_o',2.4,[[-150,-22],[-170,-44],[-186,-30],[-190,-4]],'terre');for(const x of [-104,-52,0,52,96])Z.route('planches'+x,2.6,[[x,-21],[x,-8],[x,8]],'planches');
+   Z.sortie('residentiel',0,-92,7,0,-1);
+   // La jetée et son petit phare.
+   Z.pose(40,82,0,(k,b)=>{for(let i=0;i<62;i++)b.box(0,1.1,-31+i*1.02,5,.16,.96,[0xc08a52,0xb07a44,0xcc9862][i%3]);for(let i=0;i<9;i++)for(const s of [-1,1])b.cyl(s*2.2,-6,-29+i*7.4,.22,.22,8.2,6,0x7a4a26);k.floor({x0:-2.5,x1:2.5,z0:-31.5,z1:32.4,y0:1.26,y1:1.26});k.floor({x0:-2.5,x1:2.5,z0:-36,z1:-31.5,y0:0,y1:1.26,axe:'z'});b.quad([-2.5,1.26,-31.5],[2.5,1.26,-31.5],[2.5,0,-36],[-2.5,0,-36],0xb07a44);b.at(0,1.2,0,0,()=>{for(const s of [-1,1])M.barriere(k,s*2.5,-30,s*2.5,31.4)});
+    b.box(0,1.1,37,12,.2,10,0xc08a52);k.floor({x0:-6,x1:6,z0:32,z1:42,y0:1.3,y1:1.3});for(const s of [-1,1])for(const q of [0,1])b.cyl(s*5,-6,34+q*7,.26,.26,8,6,0x7a4a26);b.at(0,1.3,38,0,()=>{b.cyl(0,0,0,1.7,1.2,5.4,10,0xffffff);b.cyl(0,1.8,0,1.52,1.38,1.1,10,0xe8402a);b.cyl(0,4.2,0,1.32,1.24,.7,10,0xe8402a);b.cyl(0,5.4,0,1.7,1.7,.2,10,C.fonte);b.lum(()=>b.cyl(0,5.6,0,.8,.8,1.1,8,0xfff0a0));b.cyl(0,6.7,0,1.2,.1,.9,10,0xe8402a);k.round(0,0,1.8,8)});b.at(0,1.3,37,0,()=>{for(const s of [-1,1])M.barriere(k,s*6,-5,s*6,5);M.barriere(k,-6,5,6,5);k.put('banc',-4,-1,S);k.put('banc',4,-1,-S)});k.solid(0,-26,4.8,10,.9);k.sound('mer',0,0,60,1)},{y:0,sol:[6,68],niveler:false,carte:'jetee'});
+   // Volley, cabanes, parasols, chaises.
+   Z.pose(-62,22,0,k=>{D.terrains.volley(k);k.b.at(0,0,-10,0,()=>D.gradins(k,16,3))},{sol:[32,26],h:1,carte:'volley'});
+   for(const [x,c] of [[-128,0xf07a2a],[-88,0x3ab0d8],[-26,0xffc23a],[26,0xf0483a],[74,0x3ac0a0]])Z.pose(x,-31,0,k=>{D.cabane(k,c);for(const s of [-1,1])k.put('parasol',s*6.4,2.6,x)},{sol:[14,10,-2],carte:'commerce',masse:[7,3.6,5,0xf8ecd4,c,-3]});
+   for(let i=0;i<20;i++){const x=-190+i*17+6*noise(i),z=18+16*noise(i+3);if(abs(x+62)<22||abs(x-40)<6)continue;Z.met('parasol',x,z,i,1.1);Z.met('chaise_longue',x+1.8,z+.6,.2);if(i%2)Z.met('chaise_longue',x-1.8,z+.4,-.2)}
+   Z.pose(128,40,0,k=>{for(let i=0;i<9;i++)k.put('rocher2',-10+noise(i)*24,-8+noise(i+4)*22,i,1+.8*noise(i+7))},{});Z.pose(-196,40,0,k=>{for(let i=0;i<8;i++)k.put('rocher2',-8+noise(i+20)*20,-8+noise(i+24)*20,i,1+.9*noise(i+27))},{});
+   Z.pose(158,-6,0,k=>{D.kiosque(k);k.put('lanterne',5.6,3)},{sol:[13,12],fondu:9,carte:'belvedere'});
+   Z.rangee([-60,-52],[-14,-50],3,i=>maison(300+i));Z.rangee([16,-50],[66,-52],3,i=>maison(304+i));Z.rangee([-150,-54],[-80,-54],4,i=>maison(308+i));Z.rangee([80,-52],[112,-52],2,i=>maison(314+i));
+   Z.bordure(pr,'lampe',22,.8,1,6);Z.bordure(pr,'palmier',15,3.4,-1,4);Z.bordure(pr,'banc',26,.2,-1,12);Z.bordure(av,['palmier'],14,3.6,0,6);Z.pose(9,-70,N,k=>D.abribus(k),{sol:[6,2.6],carte:'bus'});voiture(Z,-5.6,-76,S,VOIT[1]);voiture(Z,5.6,-46,S,VOIT[0]);passage(Z,0,-31,0);
+   Z.pose(0,-84,0,k=>D.arche(k,{l:12,tons:C.bleu}),{});
+   // L'écume suit la ligne d'eau.
+   for(let i=0;i<14;i++)Z.pose(-196+i*30,63,0,k=>k.live(0,0,0,b=>{for(let j=0;j<10;j++){const x=-15+j*3,a=.7*noise(i*10+j),c=.7*noise(i*10+j+1);b.quad([x,0,.5+a],[x+3,0,.5+c],[x+3,0,-.4+c],[x,0,-.4+a],0xf4fcff)}},(o,t)=>{o.position.z=62.6+1.2*sin(t*.7+i*.2);o.position.y=-.34+.03*sin(t*.7)},150),{y:0});
+   Z.pose(-20,150,0,k=>k.live(0,-.4,0,b=>{b.box(0,0,0,9,1.6,3,0x2a5a8c,{tx:1.12,tz:1.2});b.box(-1,1.6,0,4,1.5,2,0xc8b088);b.box(-1,3.1,0,1,1.2,.9,0xf07a2a)},(o,t)=>{o.position.x=(t*1.4)%320-160;o.rotation.z=.03*sin(t)},400),{y:0});
+   Z.semer(['palmier'],[-200,-20,120,12],26,41,{marge:2.6});Z.semer(['arbre','arbre2','chene','cerisier'],[-206,-88,206,-34],120,42,{marge:2.6});Z.semer(['buisson','hortensia'],[-206,-88,206,-30],110,43,{marge:1.4});Z.semer(['touffe','fleurs'],[-206,-88,206,-12],240,44,{marge:.5,occupe:0});Z.semer(['galet','rocher'],[-206,0,206,60],70,45,{marge:1.2});Z.semer(['sapin','chene'],[128,-80,206,30],60,46,{marge:2.4});
+   Z.sons=[['mer',-120,60,80,1],['mer',0,60,80,1],['mer',120,60,80,1],['oiseaux',160,-20,50,.6]];
+  }});
+ return {maison,voiture,passage,fleche,CAM,T3,MURS,VOIT,doux};
+})();

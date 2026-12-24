@@ -19,7 +19,8 @@ const near=(a,b,k,what)=>assert(Math.abs(a/b-1)<=k,what+' : '+a+' au lieu de '+b
    for(const p of g.ps)add([p.x,p.y,p.vx,p.vy,p.hp,p.stun,p.lag,p.land,p.meter,p.anim,p.phase,p.contact,p.act?.t].map(n).join());
   }
  }
- assert.equal(h.toString(16)+' '+steps,'cdbcdb6a 137700','ORIGINAL ne reproduit plus le jeu de départ');console.log('ORIGINAL identique au jeu de départ,',steps,'pas');
+ // Empreinte relevée après la correction du ballon de Téo : il retombe après un tir touché au lieu de monter sans fin.
+ assert.equal(h.toString(16)+' '+steps,'fa6a441d 137700','ORIGINAL ne reproduit plus le jeu de départ');console.log('ORIGINAL identique au jeu de départ,',steps,'pas');
 }
 // 2. Sauts et déplacements des neuf athlètes, avant et après, sans leur force d'éjection (réglage d'équilibre).
 for(const {id,name} of roster){

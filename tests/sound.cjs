@@ -4,6 +4,7 @@ const fs=require('node:fs');
 const assert=require('node:assert/strict');
 const text=['langue.js','sounds-data.js','voix/fr-data.js','voix/en-data.js','music-data.js','ouverture-son.js','sound.js'].map(f=>fs.readFileSync(__dirname+'/../'+f,'utf8')).join('\n');
 globalThis.ko={S:{volume:1}};globalThis.arcade={on:false,final:false,heat:.3};
+globalThis.story={on:false,theme:null};globalThis.recit={L:null,hero:null,P:{heure:'matin'}};globalThis.monde={eye:{yaw:0}};
 const env=new Function('document','window','cfg','game',`
  const navigator={language:'fr-FR'},save=()=>{};let screenId='home',intro=0,tape={paused:false};
  ${text}
@@ -42,7 +43,7 @@ class Context {
   const ctx=this;
   return Object.assign(new AudioNode(),{
    frequency:new Param(),
-   start(t){assert(t>=ctx.currentTime);this.begin=t;ctx.sources.push(this)},
+   start(t,offset=0){assert(t>=ctx.currentTime);this.begin=t;this.offset=offset;ctx.sources.push(this)},
    stop(t=ctx.currentTime){assert(Number.isFinite(t));this.end=t}
   });
  }
@@ -115,6 +116,9 @@ for(const key of [...cues,...'tread conjure coreopen corehit rupture breach assi
  const begin=ctx.sources.length;voices(key,i,n,move);
  for(const a of ctx.sources.slice(begin))used.add(names.get(a.buffer));
 }
+// Mode Histoire : chaque son demandé par ses fichiers existe.
+{const fs=require('node:fs'),dir=__dirname+'/../story/',code=fs.readdirSync(dir).filter(f=>f.endsWith('.js')).map(f=>fs.readFileSync(dir+f,'utf8')).join('\n'),keys=new Set([...code.matchAll(/sound\('hist',0,[^,]+,'(\w+)'\)/g)].map(m=>m[1]));assert(keys.size>4);
+ for(const [type,key] of [...[...keys].map(k=>['hist',k]),['foulee','dedans'],['foulee','dehors'],['syllabe','']]){const b=ctx.sources.length;api.sound(type,0,.8,key);const l=ctx.sources.slice(b);assert(l.length,type+' '+key);for(const v of l)used.add(names.get(v.buffer));ctx.advance(3)}}
 // Les cinématiques d'ultime jouent leurs prises par leur nom, sur le bus du zoom de KO.
 for(const [,key] of require('node:fs').readFileSync(__dirname+'/../cinematiques.js','utf8').matchAll(/\[[\d+*i]+,'(\w+)',/g).toArray().concat(require('node:fs').readFileSync(__dirname+'/../chimere/cinema.js','utf8').matchAll(/,'((?:boss|chimere|dit)_\w+)',/g).toArray())){
  const b=ctx.sources.length;api.sound('finFilm',0,1,[key,1]);const l=ctx.sources.slice(b);assert(l.length===1&&l[0].channel==='ko',key);used.add(names.get(l[0].buffer));ctx.advance(3)}
@@ -150,7 +154,7 @@ function theme(screen,stage=0,training=false,final=false){
  assert(list[0].loop&&list[0].loopStart===start&&list[0].loopEnd===end&&end-start>30);
  return {name,src:list[0],rate:list[0].playbackRate.value,gain:list[0].target.gain.value};
 }
-assert.equal(api.songBank.size,5);
+assert.equal(api.songBank.size,8);
 const roof=theme('fight');assert.equal(roof.name,'toit');
 api.scene('pause');assert.equal(mix()[0],0);assert.equal(theme('fight').src,roof.src,'la pause garde le thème');
 assert.equal(theme('home').name,'menu');assert.equal(theme('select').src,theme('options').src);
@@ -176,6 +180,13 @@ delete api.game.map;
  // Suspension : son propre souffle, coupé au départ.
  const calm=()=>ctx.sources.filter(a=>a.loop&&a.end===undefined&&a.buffer===api.soundBank.get('renait_souffle')).length;
  p.reborn={wait:5};api.music();assert.equal(calm(),1);api.music();assert.equal(calm(),1);p.reborn=null;api.music();assert.equal(calm(),0);}
+// Mode Histoire : le thème du lieu, le silence quand le récit le demande, la reprise là où le morceau s'était tu ; les sons du décor viennent de leur côté et s'arrêtent en partant.
+{story.on=true;story.theme='ville';const first=theme('aventure');assert.equal(first.name,'ville');ctx.advance(12);story.theme='';api.scene('aventure');assert.equal(played().length,0,'le silence du récit');
+ story.theme='ville';const back=theme('aventure');assert.notEqual(back.src,first.src);assert(back.src.offset>11.9,'le thème ne reprend pas où il était');
+ recit.hero={x:0,z:0};recit.L={def:{},sounds:[{name:'riviere',x:10,z:0,r:40,k:1},{name:'mer',x:90,z:0,r:30,k:1}]};api.scene('aventure');
+ const heard=()=>amb().map(a=>[...api.soundBank].find(([,b])=>b===a.buffer)[0]).sort();assert.deepEqual(heard(),['amb_feuillage','amb_oiseaux','amb_riviere']);
+ recit.P.heure='soir';api.scene('aventure');assert.deepEqual(heard(),['amb_feuillage','amb_riviere']);recit.hero.x=-90;recit.L.def.interieur=true;api.scene('aventure');assert.deepEqual(heard(),[]);
+ story.on=false;assert.equal(theme('home').name,'menu');assert.equal(amb().length,0)}
 assert(theme('fight',0,false,true).rate>1);assert(theme('fight',0,true).gain<1);
 const before=theme('fight').src;api.scene('fight',60);assert.equal(played().length,0);
 assert.notEqual(theme('fight').src,before,'la revanche relance le thème');

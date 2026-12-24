@@ -28,7 +28,7 @@ const stage=()=>{const root=new T.Group(),m=o=>new T.MeshBasicMaterial(o),floor=
 for(const q of [1,2,3]){
  retro.S.quality=q;lighting.refresh();built=0;
  for(const look of looks)for(let i=0;i<3;i++){const s=stage();lighting.studio();lighting.stage(s,look);lighting.sparks({ps:[]},[]);lighting.light(cam);assert.equal(lights(),count);assert(s.floor.material.isMeshStandardMaterial&&s.pano.material.isMeshBasicMaterial&&s.floor.material.userData.gain.value.toArray().every(v=>v>.1&&v<8),look+' '+s.floor.material.userData.gain.value.toArray())}
- assert.equal(built,q>1?new Set(looks).size:0,'niveau '+q);
+ assert.equal(built,q>1?new Set(looks.map(l=>lighting.profile(l).hdri)).size:0,'niveau '+q);
 }
 // Une source garde sa lampe ; jamais plus de lampes que prévu, et « Flashs réduits » adoucit l'impact.
 const hit=(n,flash)=>{cfg.flash=flash;lighting.stage(stage(),'ring');let top=0;for(let i=0;i<12;i++){lighting.sparks({ps:[]},i<11?Array.from({length:n},(_,j)=>({type:'hit',seed:j,x:j,y:1,id:j%9,age:i,intensite:1})):[]);lighting.light(cam);const on=world.children.filter(o=>o.isPointLight&&o.intensity>0);assert(on.length<=(retro.S.quality>2?4:2));top=Math.max(top,...on.map(o=>o.intensity))}return top};

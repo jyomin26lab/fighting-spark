@@ -249,7 +249,7 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
  }
  // Position d'une pièce du corps telle que dessinée, ramenée dans le plan du combat.
  function limb(g,p,name){
-  const rig=models.get([p.id,p.i,p.i===1&&p.id===g.ps[0].id].join('/')),o=rig?.root.visible&&rig.root.getObjectByName(name);
+  const rig=models.get(modelKey(p,p.i===1&&p.id===g.ps[0].id)),o=rig?.root.visible&&rig.root.getObjectByName(name);
   if(!o?.visible)return null;
   o.updateWorldMatrix(true,false);joint.setFromMatrixPosition(o.matrixWorld);return [joint.x,joint.y-joint.z*slope];
  }
@@ -803,7 +803,7 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
 })();
 // Compiler pendant l'accueil : le premier duel démarre sans à-coup. Une matière se compile pour sa cible : sans celle du rendu rétro,
 // le travail était perdu et le premier match gelait une quinzaine de secondes.
-maps.forEach((_,i)=>stageFor(i,0));
+maps.forEach((_,i)=>stageDefs[i].recit||stageFor(i,0));
 const compiled=new Map();
 function compileOnce(name,root){
  const to=retro.target(),key=name+!to;

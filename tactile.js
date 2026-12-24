@@ -15,6 +15,13 @@ const touch=(()=>{
  let box=null,shown=null;const faces=[],MENU={ok:0,back:1,info:2,reset:3};
  // [action en combat, commande dans les menus, droite, bas, petit] en unités de bouton, aux places d'une manette.
  const layout=[['jump','ok',2,.9],['special','back',1.05,1.85],['light','info',2.95,1.85],['heavy','reset',2,2.8],['guard','',4.1,.9,1],['grab','',4.1,2.05,1],['ult','',3.2,3.1,1],['pause','',.9,3.6,1]];
+ // Mode Histoire. En promenade : agir, sprinter, la carte, le menu. Pendant une scène ou un panneau, on touche l'image ; il reste un bouton, tenu pour passer ou touché pour revenir.
+ const PLACES={route:{jump:'ok',special:'special',heavy:'reset',pause:'pause'},scene:{pause:'pause'},retour:{pause:'back'}};
+ const nameOf=(mode,field,menu)=>mode==='fight'?field:mode==='menu'?menu:PLACES[mode]?.[field]||'';
+ const context=()=>{
+  if(lastDevice!==INDEX||['boot','intro'].includes(screenId))return '';if(screenId==='fight')return 'fight';
+  if(screenId==='aventure'&&!recit.over)return recit.scene?'scene':'route';
+  return innerHeight>innerWidth?'menu':story.handles(screenId)?'retour':''};
  // Une action suit son bouton, même réattribué dans Options › Touches.
  const buttonOf=field=>cfg.binds[2][fields.indexOf(field)];
  const press=(i,on)=>{pad.buttons[i]={pressed:on,value:+on}};
@@ -43,7 +50,7 @@ const touch=(()=>{
   for(const [field,menu,x,y,small] of layout){
    const b=document.createElement('button');b.tabIndex=-1;if(small)b.className='s';faces.push({b,field,menu});
    b.style.right=`calc(env(safe-area-inset-right) + var(--u)*${x})`;b.style.bottom=`calc(env(safe-area-inset-bottom) + var(--lift) + var(--u)*${y})`;
-   let at=0,i=0;b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);at=performance.now();i=shown==='fight'?buttonOf(field):MENU[menu];press(i,true);b.classList.add('on')};
+   let at=0,i=0;b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);at=performance.now();i=MENU[b.dataset.k]??buttonOf(b.dataset.k);press(i,true);b.classList.add('on')};
    // Un appui plus court qu'une image passerait inaperçu : il dure au moins 50 ms.
    b.onpointerup=b.onpointercancel=()=>{const down=at,k=i;b.classList.remove('on');setTimeout(()=>{if(at===down)press(k,false)},Math.max(0,50-(performance.now()-at)))};
    box.append(b);
@@ -58,10 +65,10 @@ const touch=(()=>{
   menu(k){const name=lastDevice===INDEX&&{A:'ok',B:'back',X:'info',Y:'reset'}[k];return name?iconChar(name):k},
   // En combat, toujours ; dans les menus, seulement si l'écran est debout : couché, les lignes se touchent directement.
   sync(){
-   if(!box)return;const next=lastDevice!==INDEX||['boot','intro'].includes(screenId)?'':screenId==='fight'?'fight':innerHeight>innerWidth?'menu':'';
+   if(!box)return;const next=context();
    if(next!==shown){
-    shown=next;box.style.display=next?'':'none';if(!next){pad.axes.fill(0);pad.buttons.forEach((_,i)=>press(i,false))}
-    for(const {b,field,menu} of faces){const name=next==='fight'?field:menu;b.style.display=name?'':'none';if(name){b.style.backgroundPositionX=iconNames.indexOf(name)/11*100+'%';b.dataset.k=name;b.setAttribute('aria-label',tr(next==='fight'?bindNames[fields.indexOf(field)]:{ok:'menu.confirm',back:'menu.back',info:'touch.info',reset:'touch.other'}[menu]))}}
+    shown=next;box.style.display=next?'':'none';box.firstChild.style.display=PLACES[next]&&next!=='route'?'none':'';if(!next||PLACES[next]){pad.axes.fill(0);pad.buttons.forEach((_,i)=>press(i,false))}
+    for(const {b,field,menu} of faces){const name=nameOf(next,field,menu);b.style.display=name?'':'none';if(name){b.style.backgroundPositionX=iconNames.indexOf(name)/11*100+'%';b.dataset.k=name;b.setAttribute('aria-label',tr({ok:'menu.confirm',back:'menu.back',info:'touch.info',reset:next==='route'?'story.page_carte':'touch.other'}[name]||bindNames[fields.indexOf(name)]))}}
    }
    // « Fiche » et « autre choix » n'apparaissent que sur les écrans qui s'en servent.
    if(shown==='menu')for(const {b,menu} of faces)if(menu==='info'||menu==='reset')b.style.display=zones.some(z=>z.cmd===menu)?'':'none';

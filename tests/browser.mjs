@@ -53,7 +53,7 @@ async function prepare(join=()=>key('Enter')){
 async function arcadeRun(){
  const until=async(test,ms)=>{for(let i=0;i<ms/60;i++){if(await run(test))return true;await wait(60)}return false}
  await run("localStorage.removeItem(ArcadeSave.key);1");await send('Page.reload');await boot();
- await key('Enter');assert.deepEqual(await run('[screenId,arcade.on]'),['select',true]);await key('Enter');assert.equal(await run('screenId'),'intensity');
+ await key('ArrowDown');await key('Enter');assert.deepEqual(await run('[screenId,arcade.on]'),['select',true]);await key('Enter');assert.equal(await run('screenId'),'intensity');
  await key('ArrowRight');assert.equal(await run('arcade.state.D.v'),3.1);await key('ArrowLeft');await key('ArrowLeft');assert.equal(await run('arcade.state.D.v'),2.9);
  // Maintenue, la flèche accélère ; la jauge s'attrape aussi à la souris.
  await send('Input.dispatchKeyEvent',{type:'keyDown',code:'ArrowRight',key:'ArrowRight'});await wait(1500);await send('Input.dispatchKeyEvent',{type:'keyUp',code:'ArrowRight',key:'ArrowRight'});assert(await run('arcade.state.D.v')>5,'la jauge n’accélère pas');
@@ -63,13 +63,13 @@ async function arcadeRun(){
  assert(await until("screenId==='loading'||screenId==='versus'",3000));while(await run('screenId')==='loading'){if(await run('loading.state?.ready'))await key('Enter');else await wait(60)}
  await until("screenId==='versus'",2000);await wait(500);await snap('versus');assert(await until("screenId==='fight'",6000));assert.deepEqual(await run('[game.ids[1],game.rules.clever??game.clever,game.ps[0].lives]'),[wanted,true,3]);
  // Quitter en plein combat, recharger la page : le parcours reprend au même adversaire.
- await key('Escape');await snap('pause-arcade');await run("go('home');1");await send('Page.reload');await boot();await key('Enter');assert.equal(await run('screenId'),'arcade');await wait(400);await snap('reprise');await key('Enter');
+ await key('Escape');await snap('pause-arcade');await run("go('home');1");await send('Page.reload');await boot();await key('ArrowDown');await key('Enter');assert.equal(await run('screenId'),'arcade');await wait(400);await snap('reprise');await key('Enter');
  assert.equal(await run('arcade.run.currentEncounter.id'),wanted);assert(await until("['loading','versus'].includes(screenId)",3000));
  const told=await run(`(()=>{
   const loopTick=tick,said=[];tick=()=>{};loading.dispose();let ready=null;loading.init=(jobs,done)=>{ready=done};cfg.films=false;
   const steps=(n,each=8)=>{for(let i=0;i<n;i++){const s=screenId;if(screenId==='loading')return;loopTick();if(screenId!=='loading'&&(i%each===0||s!==screenId))draw(performance.now()/1000,1)}};
   try{for(const f of roster){
-   go('home');arcade.state.data.run=null;ids[0]=f.id;nav('ok');nav('ok');steps(4);arcade.state.D.v=[0,3,6,9,10][f.id%5];steps(20);nav('ok');
+   go('home');arcade.state.data.run=null;ids[0]=f.id;nav('down');nav('ok');nav('ok');steps(4);arcade.state.D.v=[0,3,6,9,10][f.id%5];steps(20);nav('ok');
    const seen=new Set();let lost=false,guard=0;
    while(screenId!=='ranking'){
     if(++guard>200)throw Error('parcours sans fin : '+screenId);seen.add(screenId);const s=screenId;
@@ -111,7 +111,7 @@ if(height===1080){
  await reach(11.8);await snap('ouverture');await reach(99);assert.deepEqual(await run('[screenId,opening.on]'),['home',false])
  // Accueil : le film rend toute sa mémoire après le fondu, et les neuf athlètes dessinés passent un par un, deux en mémoire au plus.
  await wait(1800);await snap('accueil');const rest=await memory();assert(rest<busy-30,'mémoire gardée : '+[busy,rest])
- assert.equal(await run("(async()=>{const seen=[];for(let i=0;i<9;i++){const s=i*parade.TIME.end;for(let k=0;k<200&&parade.ready(i)<2;k++){parade.draw(s+1);await new Promise(r=>setTimeout(r,20))}for(const u of [.1,1,2.2,2.35,3,4.6])if(parade.draw(s+u)!==i)return 'mauvais athlète';seen.push(parade.ready(i))}return seen.join('')})()"),'222222222')
+ assert.equal(await run("(async()=>{const seen=[];for(let i=0;i<9;i++){const s=i*parade.TIME.end;for(let k=0;k<500&&parade.ready(i)<2;k++){parade.draw(s+1);await new Promise(r=>setTimeout(r,20))}for(const u of [.1,1,2.2,2.35,3,4.6])if(parade.draw(s+u)!==i)return 'mauvais athlète';seen.push(parade.ready(i))}return seen.join('')})()"),'222222222')
  await send('Page.reload');await boot();
  // Sans aucun geste, tout s'enchaîne seul jusqu'à l'étincelle, qui attend sous PRESS A BUTTON : le navigateur n'ouvre pas le son avant.
  await reach(0);assert.equal(await run('screenId'),'intro');await wait(600);assert.equal(await run('opening.t'),0,'le film n’attend pas');await snap('bouton');await tap();await reach(1.5);await tap();await wait(150);assert.equal(await run('screenId'),'home','le film ne se passe pas')
@@ -123,7 +123,7 @@ await snap('accueil')
 if(height===720){
  await key('KeyJ');await snap('guide');await key('ArrowRight');await snap('commandes');await key('Escape')
 }
-await key('ArrowDown');await key('ArrowDown');await key('Enter');await snap('selection')
+await key('ArrowDown');await key('ArrowDown');await key('ArrowDown');await key('Enter');await snap('selection')
 if(height===720){
  await key('KeyJ');await key('ArrowDown');await snap('coups')
  const previews=await run(`(()=>{
@@ -212,12 +212,12 @@ await run('intro=0;game.ps[1].lives=1;game.ps[1].x=14.9;game.ps[1].vx=.45;game.p
 await wait(1280);assert.equal(await run('screenId'),'results');assert.equal(await run('game.winner'),0)
 console.log('3 manches, 2 revanches OK')
 if(height===720){
- await key('Escape');await key('ArrowUp');await key('ArrowUp');await key('Enter')
+ await key('Escape');for(let i=0;i<3;i++)await key('ArrowUp');await key('Enter')
  assert.equal(await run('screenId'),'options');await snap('options')
  // Sommaire, page Son, première ligne ; Échap remonte au sommaire puis à l'accueil.
  await key('ArrowDown');await key('ArrowDown');await key('Enter');await key('ArrowRight')
  assert.deepEqual(await run('[optionPage,cfg.music]'),['options.audio',5]);await key('Escape');assert.deepEqual(await run('[screenId,optionPage,cursor]'),['options','',2])
- await key('Escape');assert.deepEqual(await run('[screenId,cursor]'),['home',5])
+ await key('Escape');assert.deepEqual(await run('[screenId,cursor]'),['home',6])
  await send('Page.reload');await boot();assert.equal(await run('cfg.music'),5)
  // Langue : textes et voix se choisissent séparément, l'effet est immédiat et survit au rechargement.
  await run("go('options');optionPage='options.language';cursor=0;1");const word=()=>run("[language(),voiceLanguage(),tr('menu.training'),document.documentElement.lang]"),[from]=await word();
@@ -227,7 +227,7 @@ if(height===720){
  // Pilotes simulés, sans toucher au système.
  await run(`window.fake=[0,1].map(index=>({index,axes:[0,0,0,0],buttons:Array.from({length:16},()=>({pressed:false}))}));navigator.getGamepads=()=>fake;1`)
  async function tap(i,b){await run('fake['+i+'].buttons['+b+'].pressed=true');await wait(95);await run('fake['+i+'].buttons['+b+'].pressed=false');await wait(120)}
- await tap(0,13);await tap(0,0);await tap(0,0);await tap(1,0);await tap(0,15);await tap(0,0)
+ await tap(0,13);await tap(0,13);await tap(0,0);await tap(0,0);await tap(1,0);await tap(0,15);await tap(0,0)
  assert.equal(await run('screenId'),'loading');await tap(0,0);assert(await run('loading.state.juggle.best')>0);await prepare(()=>tap(0,9))
  assert.deepEqual(await run('[screenId,devices,arena]'),['fight',[0,1],1])
  await run('intro=0;window.stashed=fake.pop();1');await wait(180)
@@ -237,7 +237,7 @@ if(height===720){
  await tap(1,0);assert(await run('game.ps[1].y>0&&game.ps[0].y===0'))
  await snap('cour')
  console.log('Options, deux manettes simulées, reconnexion OK')
- await run('go("home",3);1');await key('Enter');await key('Enter');await key('Enter');await key('Enter');await prepare()
+ await run('go("home",4);1');await key('Enter');await key('Enter');await key('Enter');await key('Enter');await prepare()
  await key('Escape');await key('ArrowDown');await key('ArrowDown');await key('ArrowRight');await key('ArrowDown');await key('Enter')
  assert.deepEqual(await run('[screenId,game.mode,game.ps[1].hp,game.ps[0].meter]'),['pause',2,10,100])
  console.log('Entraînement OK')

@@ -67,9 +67,9 @@ const loading=(()=>{
  function readRecord(){try{const n=+localStorage.getItem(KEY);return Number.isInteger(n)&&n>0&&n<1e6?n:0}catch{return 0}}
  let L=null,veil=null;
  // ── Étapes : [nom, fonction, promesse attendue]. Une étape qui échoue ou qui n'aboutit pas n'arrête jamais le chargement.
- function init(jobs,done){
+ function init(jobs,done,vite=false){
   dispose();veil=null;
-  L={jobs,done,at:0,wait:0,spent:0,age:0,ready:0,grace:0,burst:-1,juggle:newJuggle(pickJuggle()),record:readRecord(),beaten:false,mouse:false,key:0,pop:0,say:null,party:0,bits:[],past:[],shift:0,size:1};
+  L={jobs,done,vite,at:0,wait:0,spent:0,age:0,ready:0,grace:0,burst:-1,juggle:newJuggle(pickJuggle()),record:readRecord(),beaten:false,mouse:false,key:0,pop:0,say:null,party:0,bits:[],past:[],shift:0,size:1};
   if(juggleKinds[L.juggle.kind].rare)say(juggleKinds[L.juggle.kind].rare,ink);
   L.view=build(L.juggle.kind);
  }
@@ -101,7 +101,7 @@ const loading=(()=>{
    L.ready++;const limit=limits[cfg.juggle]*60;
    // Une série en cours se termine, dans la limite choisie. Sans série, une seconde suffit pour lire l'annonce.
    if(s.count)L.grace++;
-   if(limit!==Infinity&&(s.count?L.grace>=limit&&L.ready>45:L.ready>(L.age<90?45:75)))L.burst=0;
+   if(L.vite||limit!==Infinity&&(s.count?L.grace>=limit&&L.ready>45:L.ready>(L.age<90?45:75)))L.burst=0;
   }
   if(L.burst>=0)rush(s);else{stepJuggle(s);cues()}
   s.r+=(juggleKinds[s.kind].r*(L.party?1.25:1)-s.r)*.12;
@@ -167,7 +167,7 @@ const loading=(()=>{
  // Le basket et le rugby sont les ballons de Naël et de Malo.
  const owned={basket:0,rugby:3};
  const shape=kind=>
-  kind==='tete'?(getPortrait(ids[1]),models.get(ids[1]+'/0/false').root.getObjectByName('visage').geometry):
+  kind==='tete'?(getPortrait(ids[1],1),models.get(modelKey(player(ids[1],casting?.[1]?1:0),false)).root.getObjectByName('visage').geometry):
   owned[kind]!=null?makeBall(owned[kind]).geometry:
   sculpt('jongle-'+kind,forms[kind]||((L,O,R,F)=>ico(F,3,matchView.skins[kind])),{facets:1,contrast:1.5}).geometry;
  // Chaque forme est ramenée à une sphère de rayon 1 : la simulation ne connaît que ce rayon.

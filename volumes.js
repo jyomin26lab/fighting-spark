@@ -51,7 +51,7 @@ function inspect(g,p,x,y){
   ['info.stun',p.stun+' / '+(g.stop+(p.hitlag||0))],['info.speed',p.vx.toFixed(2)+' / '+p.vy.toFixed(2)],
   ['feel.teching',p.techWin?tr('info.tech_open',{n:p.techWin}):p.techLock?tr('info.tech_locked',{n:p.techLock}):tr('info.tech_ready')],['move.get_up',tr(wakeOptions(p))||'—']];
  c.save();c.globalAlpha=.82;box(x,y,330,34+rows.length*21,ink,8);c.globalAlpha=1;
- label(tr('battle.player',{n:p.i+1})+'  '+tr(fighters[p.id].name).toUpperCase(),x+12,y+18,19,colors[p.i],'left',300);
+ label(tr('battle.player',{n:p.i+1})+'  '+nameOf(p).toUpperCase(),x+12,y+18,19,colors[p.i],'left',300);
  rows.forEach(([k,v],n)=>{label(tr(k),x+12,y+42+n*21,14,'#a9a8b8','left',100);label(String(v),x+112,y+42+n*21,14,paper,'left',208)});
  c.restore();
 }

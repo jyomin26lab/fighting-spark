@@ -23,39 +23,47 @@ function clearWorld(){
  inkWorld(null);lighting.studio();
  for(const o of world.children)if(!o.isLight)o.visible=false;
 }
+// Distribution du duel en cours, par place : {key, look (fiche d'apparence), name}. Vide hors du mode histoire : chacun est alors l'athlète de son numéro.
+let casting=null;
+const modelKey=(p,alt)=>[p.id,p.i,alt].join('/')+(casting?.[p.i]?'/'+casting[p.i].key:''),castMorph=i=>casting?.[i]?wardrobe.morphOf(casting[i].look):undefined;
+const nameOf=p=>casting?.[p.i]?.name??tr(fighters[p.id].name);
 function actor(p,t,x,y,scale=1,alt=false,rot=0){
- const k=[p.id,p.i,alt].join('/');
- if(!models.has(k)){const obj=makeAthlete(p.id,alt);models.set(k,obj);world.add(obj.root)}
+ const k=modelKey(p,alt);
+ if(!models.has(k)){const obj=makeAthlete(p.id,alt,castMorph(p.i));models.set(k,obj);world.add(obj.root)}
  const obj=models.get(k);rebirthView.whole(obj);obj.root.visible=true;obj.root.position.set(x,y,p.i?.05:0);
  obj.root.rotation.y=rot;obj.root.scale.setScalar(scale);obj.pose(p,t);return obj;
 }
 // La pose d'affiche cache le regard d'Aya, de Lin et de Mako derrière les mains : celles-ci le dégagent.
 const facePose=id=>({1:'crouch',5:'crouch',7:'run'})[id]||'poster',stance=id=>facePose(id)==='poster'?'poster':'idle';
-function getPortrait(id){
- if(portraits[id])return portraits[id];
- clearWorld();const p=player(id,0);p.anim=facePose(id);
+// i : place dans le duel, qui compte seulement quand une distribution remplace l'athlète.
+const faceKey=(id,i)=>casting?.[i]?id+'/'+casting[i].key:id;
+function getPortrait(id,i=0){
+ if(!casting?.[i])i=0;
+ const key=faceKey(id,i);if(portraits[key])return portraits[key];
+ clearWorld();const p=player(id,i);p.anim=facePose(id);
  actor(p,1,0,0,1,false,-.37);
  // Cadré sur la tête, où que la pose et la morphologie la placent.
- world.updateMatrixWorld(true);const at=new THREE.Vector3().setFromMatrixPosition(models.get(id+'/0/false').root.getObjectByName('visage').matrixWorld);
+ world.updateMatrixWorld(true);const at=new THREE.Vector3().setFromMatrixPosition(models.get(modelKey(p,false)).root.getObjectByName('visage').matrixWorld);
  positionCamera(at.x+.02,at.y-.04,1.95,0);
  renderer.render(world,cam);
  const c=document.createElement('canvas');c.width=c.height=256;
  c.getContext('2d').drawImage(surface,(surface.width-surface.height)/2,0,surface.height,surface.height,0,0,256,256);
- portraits[id]=c;return c;
+ portraits[key]=c;return c;
 }
 // Plan serré du regard pour l'annonce d'ultime, rendu une fois au lancement du duel.
 const closeUps=[];
-function getCloseUp(id){
- if(closeUps[id])return closeUps[id];
- getPortrait(id);clearWorld();const p=player(id,0);p.anim=facePose(id);
+function getCloseUp(id,i=0){
+ if(!casting?.[i])i=0;
+ const key=faceKey(id,i);if(closeUps[key])return closeUps[key];
+ getPortrait(id,i);clearWorld();const p=player(id,i);p.anim=facePose(id);
  actor(p,1,0,0,1,false,-.62);
- const head=models.get(id+'/0/false').root.getObjectByName('visage');world.updateMatrixWorld(true);
+ const head=models.get(modelKey(p,false)).root.getObjectByName('visage');world.updateMatrixWorld(true);
  const at=new THREE.Vector3().setFromMatrixPosition(head.matrixWorld);
  const w=surface.width,h=surface.height;
  positionCamera(at.x+.3,at.y+.02,1.5,0);renderer.render(world,cam);
  const cv=document.createElement('canvas');cv.width=w;cv.height=Math.round(h*.62);
  cv.getContext('2d').drawImage(surface,0,-h*.19);
- closeUps[id]=cv;return cv;
+ closeUps[key]=cv;return cv;
 }
 // Fond de ciel en dégradé derrière le panorama : rien de vide quand la caméra recule ou monte très haut.
 function backdrop([top,bottom]){
@@ -74,7 +82,7 @@ function stageFor(id,t,g,map=g?.map||maps[id]){
   s.back=backdrop(s.sky);s.root.add(s.back);s.panoY=s.pano.position.y;s.panoW=s.pano.geometry.parameters.width;
   world.add(s.root);retro.scene();
  }
- const s=stages[key];s.root.visible=true;s.update(t,g);retro.fog(s.fog);lighting.stage(s,lookOf(id));
+ const s=stages[key];s.root.visible=true;s.update(t,g);retro.fog(s.fog);lighting.stage(s,lookOf(id));s.after?.();
  // Parallaxe : le panorama suit un tiers du mouvement de la caméra, il paraît donc plus lointain.
  // Il grandit avec l'arène pour couvrir le cadre le plus large (taille, distance maximale de caméra).
  const V=map.view,lookX=cam.userData.lookX??cam.position.x,lookY=cam.userData.lookY??cam.position.y-35*Math.tan(Math.PI/20);
@@ -121,9 +129,9 @@ function remember(g){
 }
 // Préparées au lancement du duel : les construire en plein combat figeait une image.
 function ghostModel(k,i,id){
- const name='ghost'+k+'/'+i+'/'+id;
+ const name='ghost'+k+'/'+modelKey({i,id},'');
  if(!models.has(name)){
-  const obj=makeAthlete(id),flat=obj.flat=new THREE.MeshBasicMaterial({color:ghostTint[id],transparent:true,opacity:.5-.12*k,toneMapped:false,wireframe:!k,depthWrite:!!k});
+  const obj=makeAthlete(id,false,castMorph(i)),flat=obj.flat=new THREE.MeshBasicMaterial({color:ghostTint[id],transparent:true,opacity:.5-.12*k,toneMapped:false,wireframe:!k,depthWrite:!!k});
   obj.root.traverse(m=>{if(m.isMesh){m.material=flat;m.castShadow=false}});obj.root.visible=false;models.set(name,obj);world.add(obj.root);
  }
  return models.get(name);
