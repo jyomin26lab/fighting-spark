@@ -8,7 +8,7 @@ Pour jouer hors ligne, télécharge puis ouvre **dist/FIGHTING-SPARK.html** dans
 
 ## Ouverture
 
-Au lancement, « PRESS A BUTTON » attend sur fond noir. Une touche, un clic ou un bouton lance un film de quinze secondes : la naissance du Spark, puis le logo rejoint le menu, où les neuf athlètes dessinés défilent un par un. Un second appui le passe. **Options › Jeu › Intro au lancement** le retire. Il suit les volumes, les secousses et les flashs réduits.
+Au lancement, un court message rappelle que le jeu est en développement, puis une manette 3D montre les commandes telles qu’elles sont réglées. Branche une manette et essaie : ses boutons, ses gâchettes et ses sticks bougent avec les tiens. Start, Entrée ou un clic passe à la suite ; sans rien toucher, tout s’enchaîne seul jusqu’à une étincelle qui attend un appui, car le navigateur garde le son coupé avant le premier geste. Elle devient le Spark d’un film de quinze secondes, puis le logo rejoint le menu, où les neuf athlètes dessinés défilent un par un. Un appui passe le film. Dans **Options › Jeu**, « Guide des commandes au lancement » et « Film d’ouverture » se retirent séparément ; **Options › Commandes › Guide des commandes** remontre le schéma. Le message disparaît en mettant `DEVELOPMENT_BUILD` à `false` en haut de `demarrage.js`.
 
 ## Sur téléphone
 

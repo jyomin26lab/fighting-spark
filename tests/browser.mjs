@@ -95,18 +95,28 @@ async function arcadeRun(){
 }
 if(height===1080){
  // Ouverture : PRESS A BUTTON attend ; le premier geste lance le film avec le son, qui suit son horloge et finit seul au menu ; un geste la passe ; l'option la retire.
- const reach=t=>run(`new Promise((ok,no)=>{const end=performance.now()+30000;(function f(){if(opening.t>=${t}||screenId!=='intro')ok(1);else if(performance.now()>end)no(Error('ouverture bloquée à '+opening.t));else setTimeout(f,5)})()})`)
+ const reach=t=>run(`new Promise((ok,no)=>{const end=performance.now()+30000;(function f(){if(opening.t>=${t}||!['boot','intro'].includes(screenId))ok(1);else if(performance.now()>end)no(Error('ouverture bloquée à '+opening.t));else setTimeout(f,5)})()})`)
  const memory=()=>run('renderer.info.memory.geometries'),tap=async()=>{for(const type of ['keyDown','keyUp'])await send('Input.dispatchKeyEvent',{type,code:'Enter',key:'Enter'})}
- assert.equal(await run('screenId'),'intro');await reach(0);await wait(600);assert.equal(await run('opening.t'),0,'le film n’attend pas');await snap('bouton');await tap();await reach(3);const busy=await memory()
+ // Séquence de lancement. Une touche tenue passe le message, jamais la manette ; les boutons essayés n'agissent nulle part ailleurs ; Start enchaîne sur le film.
+ const stageIs=async(test,ms=9000)=>{for(let i=0;i<ms/50;i++){if(await run(test))return true;await wait(50)}return false}
+ assert.deepEqual(await run('[screenId,boot.stage]'),['boot','dev']);await wait(1200);await snap('message');await send('Input.dispatchKeyEvent',{type:'keyDown',code:'KeyJ',key:'j'});
+ assert(await stageIs("boot.stage==='pad'"),'le message ne se passe pas');await wait(1500);assert.deepEqual(await run('[boot.stage,boot.waking,boot.state.press[2]>.9]'),['pad',false,true],'une touche tenue a passé deux écrans');await send('Input.dispatchKeyEvent',{type:'keyUp',code:'KeyJ',key:'j'});
+ await run(`window.fake=[{index:0,id:'DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c)',mapping:'standard',axes:[.9,0,0,-.9],buttons:Array.from({length:17},()=>({pressed:false,value:0}))}];navigator.getGamepads=()=>fake;for(const b of [0,1,7])fake[0].buttons[b]={pressed:true,value:1};1`);await wait(500);
+ assert.deepEqual(await run("[boot.stage,boot.waking,...[0,1,7].map(b=>boot.state.press[b]>.9),boot.state.press[2]<.1,boot.state.tilt.left[0]>.7,boot.state.tilt.right[1]>.7,boot.calls().filter(l=>l.lit).map(l=>l.key).join()]"),['pad',false,true,true,true,true,true,true,'boot.move,bind.jump,bind.special,boot.shield,boot.smash'],'la manette 3D ne suit pas');await snap('manette')
+ // Le schéma dit la vérité, même après une réattribution : chaque action est au bout de son vrai bouton.
+ assert.deepEqual(await run("(()=>{const keep=structuredClone(cfg.binds);setBinding(cfg.binds,2,4,4);setBinding(cfg.binds,2,5,12);const l=boot.calls(),of=k=>l.find(x=>x.key===k).to.join();cfg.binds=keep;const d=boot.calls();return [of('bind.jump'),of('bind.attack'),of('bind.up'),d.length,...['Xbox 360 Controller (XInput STANDARD GAMEPAD)','Xbox Wireless Controller (Vendor: 045e)','Wireless Controller (Vendor: 054c)','Pro Controller (Vendor: 057e)','USB Gamepad'].map(id=>boot.familyOf({id,mapping:'standard'})),boot.familyOf({id:'Xbox',mapping:''})]})()"),['4','12','2',9,'xbox','xbox','ps','nintendo','generic','generic'])
+ await run("for(const b of fake[0].buttons)b.pressed=false;fake[0].axes.fill(0);1");await wait(120);await run("fake[0].buttons[9].pressed=true;1");assert(await stageIs('boot.waking',500));await wait(100);await run("fake[0].buttons[9].pressed=false;navigator.getGamepads=()=>[];1");await reach(1);await reach(3);const busy=await memory()
  assert.deepEqual(await run('[screenId,ac.state,reelSound.parts.length]'),['intro','running',2],'film sans son')
  const gap=await run('Math.abs(reelSound.until-16.6+opening.t-ac.currentTime)');assert(gap<.12,'image et son décalés de '+gap)
  await reach(11.8);await snap('ouverture');await reach(99);assert.deepEqual(await run('[screenId,opening.on]'),['home',false])
  // Accueil : le film rend toute sa mémoire après le fondu, et les neuf athlètes dessinés passent un par un, deux en mémoire au plus.
  await wait(1800);await snap('accueil');const rest=await memory();assert(rest<busy-30,'mémoire gardée : '+[busy,rest])
  assert.equal(await run("(async()=>{const seen=[];for(let i=0;i<9;i++){const s=i*parade.TIME.end;for(let k=0;k<200&&parade.ready(i)<2;k++){parade.draw(s+1);await new Promise(r=>setTimeout(r,20))}for(const u of [.1,1,2.2,2.35,3,4.6])if(parade.draw(s+u)!==i)return 'mauvais athlète';seen.push(parade.ready(i))}return seen.join('')})()"),'222222222')
- await send('Page.reload');await boot();await reach(0);await tap();await reach(1.5);await tap();await wait(150);assert.equal(await run('screenId'),'home','le film ne se passe pas')
- await run('cfg.opening=false;save();1');await send('Page.reload');await boot();assert.equal(await run('screenId'),'home','option ignorée')
- await run('cfg.opening=true;save();location.hash="menu";1');await send('Page.reload');await boot();assert.equal(await run('screenId'),'home')
+ await send('Page.reload');await boot();
+ // Sans aucun geste, tout s'enchaîne seul jusqu'à l'étincelle, qui attend sous PRESS A BUTTON : le navigateur n'ouvre pas le son avant.
+ await reach(0);assert.equal(await run('screenId'),'intro');await wait(600);assert.equal(await run('opening.t'),0,'le film n’attend pas');await snap('bouton');await tap();await reach(1.5);await tap();await wait(150);assert.equal(await run('screenId'),'home','le film ne se passe pas')
+ await run('cfg.opening=cfg.guide=false;save();1');await send('Page.reload');await boot();await stageIs('frames>60');await tap();assert(await stageIs("screenId==='home'",2500),'options ignorées')
+ await run('cfg.opening=cfg.guide=true;save();location.hash="menu";1');await send('Page.reload');await boot();assert.equal(await run('screenId'),'home')
  console.log('Ouverture OK')
 }
 await snap('accueil')
@@ -208,12 +218,12 @@ if(height===720){
  await key('ArrowDown');await key('ArrowDown');await key('Enter');await key('ArrowRight')
  assert.deepEqual(await run('[optionPage,cfg.music]'),['options.audio',5]);await key('Escape');assert.deepEqual(await run('[screenId,optionPage,cursor]'),['options','',2])
  await key('Escape');assert.deepEqual(await run('[screenId,cursor]'),['home',5])
- await send('Page.reload');await wait(880);assert.equal(await run('cfg.music'),5)
+ await send('Page.reload');await boot();assert.equal(await run('cfg.music'),5)
  // Langue : textes et voix se choisissent séparément, l'effet est immédiat et survit au rechargement.
  await run("go('options');optionPage='options.language';cursor=0;1");const word=()=>run("[language(),voiceLanguage(),tr('menu.training'),document.documentElement.lang]"),[from]=await word();
  await key('ArrowRight');const swapped=await word();assert.notEqual(swapped[0],from);assert.equal(swapped[3],swapped[0]);assert.equal(swapped[2],swapped[0]==='en'?'Training':'Entraînement');await snap('langue');
  await key('ArrowDown');await key('ArrowRight');const mixed=await word();assert.equal(mixed[0],swapped[0]);assert.notEqual(mixed[1],swapped[1]);
- await send('Page.reload');await wait(880);assert.deepEqual(await word(),mixed);await run("cfg.voice='';setLanguage('');1");await send('Page.reload');await wait(880);assert.equal((await word())[0],from);
+ await send('Page.reload');await boot();assert.deepEqual(await word(),mixed);await run("cfg.voice='';setLanguage('');1");await send('Page.reload');await boot();assert.equal((await word())[0],from);
  // Pilotes simulés, sans toucher au système.
  await run(`window.fake=[0,1].map(index=>({index,axes:[0,0,0,0],buttons:Array.from({length:16},()=>({pressed:false}))}));navigator.getGamepads=()=>fake;1`)
  async function tap(i,b){await run('fake['+i+'].buttons['+b+'].pressed=true');await wait(95);await run('fake['+i+'].buttons['+b+'].pressed=false');await wait(120)}
@@ -249,9 +259,11 @@ if(height===720){
  assert(await run('!drill&&game.boxes&&game.ps[1].hp===10'))
  console.log('Défi et restauration OK')
  await run('optionPage="options.controls";go("options");1')
+ // Revoir le guide depuis les options, en sortir, puis régler les touches.
+ await key('Enter');await wait(700);assert.equal(await run('screenId'),'boot');await key('KeyK');await wait(200);assert.equal(await run('screenId'),'boot');await key('Enter');await wait(600);assert.deepEqual(await run('[screenId,cursor]'),['options',0]);await key('ArrowDown');
  await key('Enter');await key('ArrowDown');await snap('touches');await key('Enter');await key('KeyF')
  assert.equal(await run('cfg.binds[0][0]'),'KeyF')
- await send('Page.reload');await wait(850)
+ await send('Page.reload');await boot()
  assert.equal(await run('cfg.binds[0][0]'),'KeyF')
  console.log('Réaffectation persistante OK')
  // Zoom de KO forcé dans le vrai rendu : gel, libération, retour au jeu sans erreur.

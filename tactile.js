@@ -13,6 +13,8 @@ function drawIcon(g,name,x,y,r){
 const touch=(()=>{
  const INDEX=9,pad={index:INDEX,id:'tactile',connected:true,mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:32},()=>({pressed:false,value:0}))};
  let box=null,shown=null;const faces=[],MENU={ok:0,back:1,info:2,reset:3};
+ // [action en combat, commande dans les menus, droite, bas, petit] en unités de bouton, aux places d'une manette.
+ const layout=[['jump','ok',2,.9],['special','back',1.05,1.85],['light','info',2.95,1.85],['heavy','reset',2,2.8],['guard','',4.1,.9,1],['grab','',4.1,2.05,1],['ult','',3.2,3.1,1],['pause','',.9,3.6,1]];
  // Une action suit son bouton, même réattribué dans Options › Touches.
  const buttonOf=field=>cfg.binds[2][fields.indexOf(field)];
  const press=(i,on)=>{pad.buttons[i]={pressed:on,value:+on}};
@@ -38,8 +40,7 @@ const touch=(()=>{
    pad.axes[0]=x*k;pad.axes[1]=y*k;knob.style.transform=`translate(${x*k*R}px,${y*k*R}px)`;
   };
   zone.onpointerup=zone.onpointercancel=e=>{if(e.pointerId===finger){finger=null;rest()}};rest();
-  // [action en combat, commande dans les menus, droite, bas, petit] en unités de bouton, aux places d'une manette.
-  for(const [field,menu,x,y,small] of [['jump','ok',2,.9],['special','back',1.05,1.85],['light','info',2.95,1.85],['heavy','reset',2,2.8],['guard','',4.1,.9,1],['grab','',4.1,2.05,1],['ult','',3.2,3.1,1],['pause','',.9,3.6,1]]){
+  for(const [field,menu,x,y,small] of layout){
    const b=document.createElement('button');b.tabIndex=-1;if(small)b.className='s';faces.push({b,field,menu});
    b.style.right=`calc(env(safe-area-inset-right) + var(--u)*${x})`;b.style.bottom=`calc(env(safe-area-inset-bottom) + var(--lift) + var(--u)*${y})`;
    let at=0,i=0;b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);at=performance.now();i=shown==='fight'?buttonOf(field):MENU[menu];press(i,true);b.classList.add('on')};
@@ -51,13 +52,13 @@ const touch=(()=>{
   box.addEventListener('pointerup',audioOn);box.addEventListener('contextmenu',e=>e.preventDefault());
  }
  addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;if(!box){build();extraPads.push(pad)}lastDevice=INDEX},true);
- return {get device(){return lastDevice===INDEX?INDEX:-1},
+ return {layout,get device(){return lastDevice===INDEX?INDEX:-1},
   // Boutons d'une manette → icône à écrire dans un texte ; sans doigt sur l'écran, rien ne change.
   glyph(k){const f=lastDevice===INDEX&&fields.find((f,i)=>iconNames.includes(f)&&cfg.binds[2][i]===k);return f?iconChar(f):null},
   menu(k){const name=lastDevice===INDEX&&{A:'ok',B:'back',X:'info',Y:'reset'}[k];return name?iconChar(name):k},
   // En combat, toujours ; dans les menus, seulement si l'écran est debout : couché, les lignes se touchent directement.
   sync(){
-   if(!box)return;const next=lastDevice!==INDEX||screenId==='intro'?'':screenId==='fight'?'fight':innerHeight>innerWidth?'menu':'';
+   if(!box)return;const next=lastDevice!==INDEX||['boot','intro'].includes(screenId)?'':screenId==='fight'?'fight':innerHeight>innerWidth?'menu':'';
    if(next!==shown){
     shown=next;box.style.display=next?'':'none';if(!next){pad.axes.fill(0);pad.buttons.forEach((_,i)=>press(i,false))}
     for(const {b,field,menu} of faces){const name=next==='fight'?field:menu;b.style.display=name?'':'none';if(name){b.style.backgroundPositionX=iconNames.indexOf(name)/11*100+'%';b.dataset.k=name;b.setAttribute('aria-label',tr(next==='fight'?bindNames[fields.indexOf(field)]:{ok:'menu.confirm',back:'menu.back',info:'touch.info',reset:'touch.other'}[menu]))}}

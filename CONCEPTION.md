@@ -64,18 +64,29 @@ La langue des textes (`cfg.lang`), celle des voix (`cfg.voice`) et les sous-titr
 
 Les panneaux de réglage ouverts par une adresse (`#feel`, `#ko`, `#lighting`, `#arene`, `#atelier`, `#morpho`, `#boss`) sont des outils de développement et restent en partie en français.
 
+## Lancement
+
+demarrage.js (`boot`) précède le film : message de développement, manette 3D et schéma, puis l’étoile de la manette devient l’étincelle du film (`ember`, ui.js), au centre exact de l’image, là où naît le Spark.
+
+- **DEVELOPMENT_BUILD**, en haut du fichier, est le seul interrupteur du message. `cfg.guide` retire la manette, `cfg.opening` le film ; les trois sont indépendants.
+- **Le schéma ne contient aucune commande.** `calls` lit `cfg.binds` et `cfg.cstick` : chaque nom d’action va au bouton où il est réglé. `ROWS` donne une hauteur fixe à chaque bouton du modèle. Sans manette branchée, la touche du clavier est rappelée à côté.
+- **Type de manette** : `familyOf` lit le nom donné par le navigateur ; `NAMES` suit la position (0 : bouton du bas), donc B sur une Nintendo et ✕ sur une PlayStation. Inconnue ou sans agencement standard : boutons sans lettre.
+- **Entrées** : seuls les nouveaux appuis comptent (`step`), et rien de ce qui est pressé là ne part dans les menus. Une touche tenue ne passe pas deux écrans.
+- **Téléphone** : le même schéma, sur un écran dont les boutons viennent de `touch.layout` (tactile.js).
+- **Préparation** : les étapes de `opening.warm` se font pendant que le message est immobile. S’il en reste à la fin, le message attend.
+
 ## Ouverture
 
 ouverture.js calcule tout le film dans le moteur, en 3D, à partir du seul temps `t` : aucune image ne dépend de la précédente. ouverture-monde.js contient le tracé des continents, les villes et les régions colorées ; logo-data.js, les contours du logo officiel (blanc, rose, rouge, cyan), partagés par le film et le menu (`drawLogo`).
 
 - **Minutage** : `AT` (ouverture.js) et les listes de sons/ouverture.py portent les mêmes instants. Changer l’un oblige à changer l’autre, puis à lancer `python sons/ouverture.py`, qui réécrit ouverture-son.js. L’image suit l’horloge du son.
-- **PRESS A BUTTON** : l’attente n’est pas décorative. Les navigateurs coupent le son avant le premier geste. Sans son après ce geste, le film part muet.
+- **PRESS A BUTTON** : l’attente n’est pas décorative. Les navigateurs coupent le son avant le premier geste. Elle n’apparaît que si la séquence de lancement s’est déroulée sans aucun geste. Sans son après ce geste, le film part muet.
 - **L’accueil prolonge le film** : `opening.after` garde sa dernière image le temps du fondu vers le ciel peint, `homeMenu` (ui.js) pose le logo puis les lignes une à une. À droite, les athlètes **dessinés** défilent un par un (defile.js) : glissade, souffle, élan, geste, sortie. Le fond reste calme : ni planète ni décor derrière les menus. Un nouvel athlète demande ses deux dessins, attente et geste, dans accueil/athletes-data.js.
 - **Images dessinées** (accueil/) : le ciel des menus, les athlètes du défilé et la planche d’icônes, faits avec Codex. Elles sont intégrées en texte dans des fichiers `-data.js` : lue comme un fichier, une image est refusée par WebGL hors d’un serveur.
 - **Voir un instant** : `opening.still(11.6)` dans la console, pendant l’ouverture. Une adresse avec `#…` (par exemple `#menu`) saute le film.
-- **Préparation** : `jobs` fait une tâche par image pendant le noir (scène, matières, portraits, menu). Les matières du combat s’y compilent en dernier, et la carte graphique doit répondre avant que le son parte : le film ne commence jamais figé. PRESS A BUTTON est déjà affiché et retient l’appui.
+- **Préparation** : `jobs` fait une tâche par image pendant le noir (scène, matières, portraits, menu). Les matières du combat s’y compilent en dernier, et la carte graphique doit répondre avant que le son parte : le film ne commence jamais figé.
 - **Fin** : `after()` libère toute la mémoire du film une fois le fondu fini. Toute nouvelle géométrie passe par `add`, toute matière par `shader`.
-- **Contrôle** : la partie « Ouverture » de tests/browser.mjs (1080) vérifie le départ au premier geste, l’accord du son et de l’image, l’arrivée au menu, la mémoire rendue, le passage et l’option.
+- **Contrôle** : la partie « Ouverture » de tests/browser.mjs (1080) vérifie la séquence de lancement (touche tenue, manette simulée, schéma après réattribution, enchaînement sans geste), le départ au premier geste, l’accord du son et de l’image, l’arrivée au menu, la mémoire rendue, le passage et l’option.
 
 ## Organisation
 

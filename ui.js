@@ -67,6 +67,13 @@ function moment(word,k,color,life,y=250,size=196){
 }
 const starPath=new Path2D('M0 -1 L.24 -.24 L1 0 L.24 .24 L0 1 L-.24 .24 L-1 0 L-.24 -.24 Z');
 function star(x,y,r,col,turn=0){c.save();c.translate(x,y);c.rotate(turn);c.scale(r,r);c.fillStyle=ink;c.save();c.scale(1.45,1.45);c.fill(starPath);c.restore();c.fillStyle=col;c.fill(starPath);c.restore()}
+// L'étincelle qui passe de la manette au film d'ouverture : un point de lumière, un halo, quatre rayons fins.
+const emberSize=34;
+function ember(x,y,r,a,col='#ffffff'){
+ c.save();c.globalAlpha=a;c.globalCompositeOperation='lighter';c.translate(x,y);
+ const g=c.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,col+'aa');g.addColorStop(.3,'#ff8a4a44');g.addColorStop(1,'#ff681b00');c.fillStyle=g;c.fillRect(-r,-r,2*r,2*r);
+ c.scale(r*.62,r*.62);c.fillStyle=col;c.fill(starPath);c.restore();
+}
 // Losange de ressource : trois au plus, sur le bord du portrait.
 function gem(x,y,on,col){poly([x,y-12,x+11,y,x,y+12,x-11,y],ink);poly([x,y-8,x+7,y,x,y+8,x-7,y],on?col:'#4a4854');if(on)poly([x,y-4,x+3.5,y,x,y+4,x-3.5,y],'#ffffff')}
 const modes=['menu.arcade','menu.versus','menu.cpu','menu.training','menu.move_list','menu.options'];
@@ -435,6 +442,7 @@ function drawScreen(t,advance){
  zones=[];c=ctx;c.clearRect(0,0,1600,900);bg.clearRect(0,0,1600,900);
  surface.style.visibility='visible';
  if(screenId==='intro'&&!opening.render(t))surface.style.visibility='hidden';
+ if(screenId==='boot')boot.render(t);
  if(screenId==='home')home(t);
  if(screenId==='guide'){printed();slideIn(t);guide();c.restore()}
  if(screenId==='select'||screenId==='techniques')selectView(t);

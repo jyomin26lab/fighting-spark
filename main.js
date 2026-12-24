@@ -15,14 +15,14 @@ function optionsRows(){
  const ring=(k,n)=>s=>{cfg[k]=wrap(cfg[k]+s,n)},flip=k=>()=>{cfg[k]=!cfg[k]},span=(k,by,lo,hi)=>s=>{cfg[k]=clamp(cfg[k]+by*s,lo,hi)},page=p=>[p,null,()=>{optionPage=p;go('options')}];
  return [...{
   '':()=>['options.game','options.video','options.audio','options.controls','options.language','options.accessibility'].map(page),
-  'options.game':()=>[...(arcade.on?[]:[['options.cpu_level',tr(levels[cfg.level]),ring('level',3)]]),['options.opening',yn(cfg.opening),flip('opening')],['options.films',yn(cfg.films),flip('films')],
+  'options.game':()=>[...(arcade.on?[]:[['options.cpu_level',tr(levels[cfg.level]),ring('level',3)]]),['options.pad_guide_start',yn(cfg.guide),flip('guide')],['options.opening',yn(cfg.opening),flip('opening')],['options.films',yn(cfg.films),flip('films')],
    ['options.ko_zoom',tr(ko.presetName()),s=>ko.set('preset',wrap((ko.S.preset>=ko.PRESETS.length?(s>0?-1:0):ko.S.preset)+s,ko.PRESETS.length))],
    ['options.feel',tr(feelPresets[feelName].name),s=>{const l=Object.keys(feelPresets);setFeel(l[wrap(l.indexOf(feelName)+s,l.length)]);saveFeel()}],
    ['options.juggle',tr(['juggle.short','juggle.streak_10','juggle.streak_20','juggle.until_start'][cfg.juggle]),ring('juggle',4)]],
   'options.video':()=>[['options.hud',tr(hudLevels[cfg.hud]),ring('hud',4)],...(cfg.hud===3?[['options.data',null,()=>{infosFrom='options';go('infos')}]]:[]),
    ['options.trails',yn(cfg.trails),flip('trails')],['options.graphics',null,()=>go('graphics')],['options.crt',null,()=>go('crt')]],
   'options.audio':()=>[['options.music',percent(cfg.music*10),span('music',1,0,10)],['options.effects',percent(cfg.fx*10),span('fx',1,0,10)]],
-  'options.controls':()=>[['options.bindings',null,()=>go('bind')],['options.right_stick',tr(cfg.cstick?'options.tilts':'options.smashes'),ring('cstick',2)],['options.dead_zone',percent(cfg.dead),span('dead',5,5,60)]],
+  'options.controls':()=>[['options.pad_guide',null,boot.open],['options.bindings',null,()=>go('bind')],['options.right_stick',tr(cfg.cstick?'options.tilts':'options.smashes'),ring('cstick',2)],['options.dead_zone',percent(cfg.dead),span('dead',5,5,60)]],
   'options.language':()=>[['options.text_language',languages[language()].name,s=>setLanguage(after(language(),s))],['options.voice_language',languages[voiceLanguage()].name,s=>setVoiceLanguage(after(voiceLanguage(),s))],['options.subtitles',yn(cfg.subs),flip('subs')]],
   'options.accessibility':()=>[['options.reduced_flashes',yn(!cfg.flash),flip('flash')],['options.shake',yn(cfg.shake),flip('shake')],['options.rumble',yn(cfg.rumble),flip('rumble')]]
  }[optionPage](),['menu.back']];
@@ -271,7 +271,7 @@ front.onpointermove=e=>{
 };
 front.onpointerdown=e=>{if(screenId==='loading'&&!e.button)loading.click();else if(!e.button&&arcade.drag(...pointAt(e),true))front.setPointerCapture(e.pointerId)};
 front.onclick=e=>{
- audioOn();if(screenId==='intro'){opening.press();return}
+ audioOn();if(screenId==='boot'){boot.press();return}if(screenId==='intro'){opening.press();return}
  const z=pointer(e);if(!z||capture)return;
  if(z.i!=null&&!z.cmd){
   if(screenId==='select'){ids[turn]=z.i}
@@ -360,7 +360,7 @@ function showEvents(events){
 function tick(){
  viewerSync();touch.sync();
  // Espace et Entrée valident tous les deux dans les menus : le jongle les distingue avant que la lecture ne les efface.
- const typed=['loading','intro'].includes(screenId)?[...taps]:[];
+ const typed=['loading','boot','intro'].includes(screenId)?[...taps]:[];
  const {inputs,nav:commands}=sample(),pause=inputs.some(u=>u?.pause);
  let age=true;
  if(screenId==='fight'){
@@ -371,7 +371,9 @@ function tick(){
   if(typed.includes('Space')||pressed(0))loading.key();
   if(typed.some(k=>k==='Enter'||k==='NumpadEnter')||pressed(9))loading.join();
   loading.step();
- }else if(screenId==='intro'){if(typed.length||commands.length)opening.press();
+ }else if(screenId==='boot')boot.step(typed);
+ // Un stick tenu répète ses commandes de menu : seul un nouvel appui compte ici.
+ else if(screenId==='intro'){if(typed.length||pads().some(p=>oldPads.get(p.index)?.buttons.some(Boolean)))opening.press();
  }else if(screenId==='end'){ko.step(game);if(!--outro){if(arcade.on)arcade.ended();else{go('results');sound('win');if(!game.boss?.fallen)sound('announce',game.ids[game.winner],.8,mode?'vainqueur':'joueur'+(game.winner+1))}}}
  else {
   for(const [cmd,d] of commands){
@@ -388,10 +390,10 @@ function tick(){
  if(age&&['fight','end'].includes(screenId))for(fxClock+=ko.rate();fxClock>=1;fxClock--)fx=fx.filter(e=>++e.age<=fxLife);
  pauseHeld=pause;
 }
-// L'ouverture précède le menu, sauf avec un outil de réglage (#…) dans l'adresse.
+// La séquence de lancement et l'ouverture précèdent le menu, sauf avec un outil de réglage (#…) dans l'adresse.
 // Les matières du combat se compilent au menu : pendant le film, Firefox figerait l'image plusieurs secondes.
 dressPage();
-if(cfg.opening&&!location.hash){screenId='intro';opening.begin()}else compileShaders()
+if(location.hash)compileShaders();else boot.begin()
 let lastTime=performance.now(),accum=0,frames=0,fxClock=0;
 function loop(now){
  const dt=Math.max(0,Math.min(150,now-lastTime));lastTime=now;accum+=dt;

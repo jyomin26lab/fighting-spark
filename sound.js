@@ -313,7 +313,7 @@ const {audioOn,sound,music,duck,reelSound}=(()=>{
   // En pause, le thème du combat continue en silence.
   const playing=screenId==='fight'||screenId==='replay';
   holding(playing);
-  if(screenId==='pause'||screenId==='intro'||!song&&ac.currentTime<reelSound.until)return;
+  if(screenId==='pause'||screenId==='intro'||screenId==='boot'&&!song||!song&&ac.currentTime<reelSound.until)return;
   const last=arcade.on&&arcade.final,name=last?'finale':playing?(game.stage%2?'cour':'toit'):arcade.on?'arcade':'menu';
   furnace();
   ambience(playing&&game.map?.look);

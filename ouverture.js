@@ -302,16 +302,21 @@ const opening=(()=>{
  const prepare=()=>[build,skyDome,spark,trail,earth,blast,logo,()=>retro.hidden(()=>{
     busy=true;renderer.setRenderTarget(retro.target());renderer.compileAsync(kit.scene,eye).catch(()=>{}).then(()=>{busy=false});renderer.setRenderTarget(null)}),
    ()=>retro.hidden(()=>{for(const at of [2,7.5,11.8,13.8]){shot(at);compose(at);present(kit.scene,eye)}})];
- function begin(){
+ // first : étapes à préparer avant le film (demarrage.js).
+ function begin(first=[]){
   on=true;t=-1;held=0;sounding=asked=false;
   // Le noir du début sert aussi à préparer les portraits de la sélection et le menu.
-  jobs=[...prepare(),...roster.map(f=>()=>getPortrait(f.id)),()=>{const z=zones;homeMenu(0,9);drawLogo(800,450,1);zones=z;c.clearRect(0,0,1600,900)},
+  jobs=[...first,...prepare(),...roster.map(f=>()=>getPortrait(f.id)),()=>{const z=zones;homeMenu(0,9);drawLogo(800,450,1);zones=z;c.clearRect(0,0,1600,900)},
    ()=>{parade.load(0);parade.load(1)},
    // Les matières du combat, puis une question à la carte graphique : Firefox n'y répond qu'une fois prêt, et le film ne part pas sur une image figée.
    compileShaders,()=>renderer.getContext().getError()];
   audioOn();
  }
- // Le navigateur garde le son muet jusqu'au premier geste : PRESS A BUTTON l'attend sur fond noir. Ce geste lance le film, le suivant le passe.
+ // Une étape de préparation. Rend vrai tant qu'il en reste.
+ const warm=()=>{if(busy)return true;if(!jobs.length)return false;jobs.shift()();return true};
+ // Fin de la séquence de lancement. known : le joueur a déjà fait un geste, le film part donc tout de suite avec le son.
+ let known=false;const wake=k=>{asked=known=k};
+ // Le navigateur garde le son muet jusqu'au premier geste : sans geste jusqu'ici, PRESS A BUTTON l'attend sous l'étincelle. Ce geste lance le film, le suivant le passe.
  function press(){if(!on)return;if(t>0)leave(true);else asked=true}
  function leave(skipped){
   if(!on)return;on=false;if(skipped)reelSound.stop();screenId='home';cursor=0;front.style.cursor='default';arrive(skipped?'passe':'film');
@@ -326,7 +331,7 @@ const opening=(()=>{
  }
  function advance(now){
   const dt=clamp(now-last,0,.1);last=now;
-  if(jobs.length||busy){if(!busy)jobs.shift()();return}
+  if(warm())return;
   if(t<0)t=0;
   if(!t&&!sounding){
    if(!asked)return;
@@ -342,15 +347,17 @@ const opening=(()=>{
   lighting.studio();lighting.cinema({grade:GRADE});
   // Pendant la préparation, noir et titre : un appui dès cet instant est retenu.
   if(t<0||!kit){c.fillStyle='#000';c.fillRect(0,0,1600,900)}else{shot(t);push=compose(t);present(kit.scene,eye)}
+  // L'étincelle laissée par la manette tient la place du Spark jusqu'à ce qu'il naisse.
+  if(t<.8)ember(800,450,emberSize*(1+(t>0?0:.08*sin(now*3))),1-sm(.38,.75,max(t,0)));
   // Clignotement franc, comme un écran titre de console ; fixe quand les flashs sont réduits.
-  if(t<.3&&(!cfg.flash||(asked?now*9%1<.6:now*.95%1<.68))){c.globalAlpha=Math.min(1,1-t/.3);pressStart(800,450);c.globalAlpha=1}
+  if(!known&&t<.3&&(!cfg.flash||(asked?now*9%1<.6:now*.95%1<.68))){c.globalAlpha=Math.min(1,1-t/.3);pressStart(800,640);c.globalAlpha=1}
   if(t>=AT.menu){
    // Le logo du menu prend la place exacte du volume ; la suite se joue dans homeMenu (ui.js).
    c.globalAlpha=(t-AT.menu)/.12;drawLogo(800,450,logoScale);c.globalAlpha=1;
   }
   return true;
  }
- return {AT,begin,render,press,after,logoScale,get on(){return on},get t(){return t},kick:()=>push,
+ return {AT,begin,warm,wake,render,press,after,logoScale,get on(){return on},get t(){return t},kick:()=>push,
   // Pour les captures et les tests : une image précise, sans horloge.
   still(at){while(jobs.length)jobs.shift()();lighting.studio();lighting.cinema({grade:GRADE});shot(at);push=compose(at);present(kit.scene,eye)}};
 })();
