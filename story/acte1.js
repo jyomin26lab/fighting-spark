@@ -54,25 +54,24 @@ const acte1=(()=>{
  }
  // Le réveil. Le corps suit une seule courbe (gestes.reveil puis gestes.lever) ; u avance vers but, la scène ne fait que dire jusqu'où.
  function* lever(){
-  const h=H(),LIT=[-3.7,-2.6],MAT=.53;yield* R.aller('chambre',-2.2,-1.4,0);const D=R.L,drap=n=>{for(const k of ['dort','mi','leve'])D[k].userData.range=k!==n};
+  const h=H(),LIT=[-3.7,-2.6],MAT=.53;yield* R.aller('chambre',-2.2,-1.4,0);const D=R.L,drap=n=>{for(const k of ['dort','leve'])D[k].userData.range=k!==n};
   let u=0,mime=gestes.reveil;drap('dort');place('hero',...LIT,S,{haut:MAT});
   // En pyjama, pieds nus : il s'habille une fois debout.
   if(h.rig){world.remove(h.rig.root);h.rig=null}h.look={...P().fiche,haut:0,bas:2,chaussures:4,accessoire:0,teintes:{haut:'#dfe8f6',accent:'#7f9fd8',bas:'#8fa8d6',chaussures:wardrobe.SKINS[P().fiche.peau]}};
   h.mime=t=>{const v=mime(u).slice(),s=sin(t*1.9);v[2]+=.012*s;v[7]+=.012*s;v[10]+=.012*s;return v};
+  // Au lit, seule la tête est dessinée, toujours au même endroit de l'oreiller : aucune carrure ne traverse la couette ni ne sort du cadre.
+  h.draw(0);h.rig.root.updateMatrixWorld(true);const visage=h.rig.root.getObjectByName('visage'),tete=new Set(),q=new THREE.Vector3().setFromMatrixPosition(visage.matrixWorld),corps=n=>h.rig.root.traverse(o=>{if(!tete.has(o))o.layers.set(n)});
+  visage.traverse(o=>tete.add(o));corps(1);h.x+=-3.7-q.x;h.haut+=.862-q.y;h.z+=-3.314-q.z;
   // Le geste avance avec la scène, jamais avec l'affichage : une machine lente ne le ralentit pas.
   const va=function*(n,p){while(abs(u-n)>.002&&!R.skip){u+=Math.max(-p,Math.min(p,n-u));yield}};
   const maman=k=>say('maman',k,{cam:false,coul:distribution.gens.maman.coul}),oeil=function*(...l){for(const [v,n] of l){h.oeilMi=v;yield* wait(n)}};
-  joue('hero',null,'dort');cut([-.9,2.5,.9],[-3.6,.75,-2.5],36);glide([-1.5,2,-.2],[-3.65,.78,-2.7],31,300);yield* fade(0,70);yield* wait(110);
+  joue('hero',null,'dort');cut([-2.55,1.95,-2.3],[-3.66,.86,-3.36],27);glide([-2.7,1.8,-2.45],[-3.66,.87,-3.36],24,300);yield* fade(0,70);yield* wait(110);
   // Une voix, en bas. Il se tourne, rentre la tête, puis un œil.
   joue('hero',null,'dort');{const mot=maman('reveil_1'),geste=va(1,.022);for(;!mot.next().done;){geste.next();yield}yield* geste}
-  cut([-2.62,1.62,-2.5],[-3.62,.86,-3.32],30);glide([-2.72,1.5,-2.62],[-3.62,.87,-3.32],27,200);yield* wait(26);joue('hero',null,'fatigue');yield* oeil([2,16],[1,22],[2,26],[1,14],[2,8],[1,20]);h.oeilMi=null;yield* wait(22);joue('hero',null,'calme');yield* wait(16);
+  glide([-2.72,1.5,-2.62],[-3.62,.87,-3.32],27,200);yield* wait(26);joue('hero',null,'fatigue');yield* oeil([2,16],[1,22],[2,26],[1,14],[2,8],[1,20]);h.oeilMi=null;yield* wait(22);joue('hero',null,'calme');yield* wait(16);
   yield* maman('reveil_2');
-  // Il prend appui sur le matelas ; la couette glisse sur les genoux.
-  drap('mi');u=1.6;cut([-1.05,1.75,-1.05],[-3.55,1.02,-2.65],35);glide([-1.25,1.6,-1.3],[-3.5,1.05,-2.6],33,220);yield* va(3,.028);yield* wait(8);yield* va(4,.026);joue('hero',null,'dort');yield* wait(30);joue('hero',null,'fatigue');yield* wait(26);
-  // Les jambes passent sur le côté du lit.
-  yield* va(5,.05);drap('leve');h.dir=0;yield* wait(30);
-  // Au ras du sol : un pied, puis l'autre.
-  const K=h.K||h.size;mime=gestes.lever((.63+.13)/K);u=0;place('hero',-2.62,-2.05,0,{haut:0});h.net=true;cut([-1.05,.34,-1.15],[-2.45,.3,-2.02],34);glide([-1.15,.36,-1.05],[-2.42,.34,-2.02],32,150);yield* wait(14);yield* va(1,.045);yield* wait(6);yield* va(1.6,.05);yield* wait(20);
+  // Coupe franche : il est déjà assis au bord. Au ras du sol, un pied, puis l'autre.
+  const K=h.K||h.size;corps(0);drap('leve');mime=gestes.lever((.63+.13)/K);u=0;place('hero',-2.62,-2.05,0,{haut:0});h.net=true;cut([-1.05,.34,-1.15],[-2.45,.3,-2.02],34);glide([-1.15,.36,-1.05],[-2.42,.34,-2.02],32,150);yield* wait(14);yield* va(1,.045);yield* wait(6);yield* va(1.6,.05);yield* wait(20);
   cut([.35,1.4,-.3],[-2.35,1.02,-2.05],37);glide([.7,1.5,.1],[-2.2,1.26,-2.05],38,120);yield* wait(12);yield* va(3.6,.04);
   const X=h.x+.31*K;h.mime=null;place('hero',X,-2.05,0);h.net=false;joue('hero','etire','dort');yield* wait(95);joue('hero','attente','content');h.dir=S+.5;yield* wait(24);
   yield* maman('reveil_3');joue('hero','hausse','surprise');yield* wait(40);

@@ -113,12 +113,11 @@ const gestes=(()=>{
  const miroir=v=>{const w=v.slice();w[3]=PI-v[3];w[4]=PI-v[4];for(let i=0;i<2;i++){const a=6+6*i,b=9+6*i;for(let j=0;j<3;j++){const s=j===2?-1:1;w[a+j]=s*v[b+j];w[b+j]=s*v[a+j]}}w[18]=v[19];w[19]=v[18];return w};
  const SYMETRIQUES=new Set(['parle','explique','nuque','pense','timide','hausse','ecoute','main_visage','rit']);
 
- // ── LE RÉVEIL. Un seul mouvement, du sommeil au bord du lit : les poses clés posent le poids quelque part (dos, mains, hanches, talons).
+ // ── LE RÉVEIL. Il se tourne sous la couette ; le montage le retrouve assis au bord du lit : les poses clés posent le poids quelque part (dos, mains, hanches, talons).
  // Couché, le bassin est l'origine et le matelas le sol : le moteur pose le corps dessus, quelle que soit sa carrure.
  const suite=(...K)=>u=>{let i=0;while(i<K.length-2&&u>K[i+1][0])i++;const [a,A]=K[i],[b,B]=K[i+1],k=ease(max(0,min(1,(u-a)/(b-a))));return A.map((v,n)=>mix(v,B[n],k))};
  const L0={h:[0,.1],b:[-1.5,0],r:[.3,.12],m0:[-.02,.12,-.34],m1:[-.06,.12,.34],p0:[1.14,.1,-.1],p1:[1.12,.1,.12],o:[1.1,1.1]};
- const reveil=suite([0,pose(L0)],[1,pose({...L0,r:[.62,.02],m1:[-.1,.14,.3]})],[2,pose({...L0,h:[0,.12],b:[-1.15,.1],r:[-.1,.45],m0:[-.52,.1,-.4],m1:[-.5,.1,.38]})],[3,pose({...L0,h:[0,.13],b:[-.55,0],r:[0,.32],m0:[-.46,.08,-.42],m1:[-.44,.08,.42]})],[4,pose({...L0,h:[0,.13],b:[.12,0],r:[.05,.3],m0:[.24,.3,-.2],m1:[.2,.34,.18],p0:[1.02,.12,-.12]})],
-  [5,pose({h:[0,.14],b:[.02,0],r:[0,.25],m0:[-.2,.1,-.42],m1:[-.18,.1,.42],p0:[.5,.3,-.13],p1:[.52,.26,.13],o:[.2,.2]})]);
+ const reveil=suite([0,pose(L0)],[1,pose({...L0,r:[.62,.02],m1:[-.1,.14,.3]})]);
  // Assis au bord, puis debout : ici le sol est le sol, le bassin part de la hauteur du matelas (H, en unités du corps).
  const lever=H=>suite([0,pose({h:[-.2,H],b:[.02,0],r:[0,.2],m0:[-.24,H-.06,-.42],m1:[-.24,H-.06,.42],p0:[.34,.42,-.14],p1:[.36,.46,.14],o:[.3,.3]})],[1,pose({h:[-.2,H],b:[.08,0],r:[0,.32],m0:[-.22,H-.06,-.42],m1:[-.22,H-.06,.42],p0:[.3,.119,-.15],p1:[.34,.2,.15],o:[0,.3]})],[1.6,pose({h:[-.2,H],b:[.14,0],r:[0,.3],m0:[-.2,H-.06,-.42],m1:[-.2,H-.06,.42],p0:[.3,.119,-.15],p1:[.32,.119,.15]})],
   [2.6,pose({h:[.02,H+.03],b:[.62,0],r:[0,-.1],m0:[-.12,H,-.42],m1:[-.12,H,.42],p0:[.3,.119,-.15],p1:[.32,.119,.15]})],[3.6,pose({h:[.3,1.17],b:[.06,0],r:[0,.05],m0:[.36,1,-.4],m1:[.36,1,.4],p0:[.3,.119,-.15],p1:[.32,.119,.15]})]);

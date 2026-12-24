@@ -45,8 +45,7 @@ const maisonnee=(()=>{
   const bande=(i,j)=>j===0?0xf6ead2:j%3===2?0xc8442e:CO,corps=v=>v<.08?.35:.35+.16*max(0,sin(PI*min(1,v*1.7)))-.13*v;
   k.lieu.dort=k.live(-3.7,0,-2.98,b=>O.drap(b,-1.06,0,1.06,2.06,(u,v)=>{const a=abs(u-.5)*2;return a>.93?.3:.67+corps(v)*max(0,1-(a/.62)**2)+.025*sin(u*21+v*8)*sin(v*13)+.02*noise(floor(u*9)+floor(v*10)*7)},bande,14,14),(o,t)=>{o.scale.y=1+.012*sin(t*1.9)},30);
   k.lieu.leve=k.live(-3.7,0,-2.05,b=>O.drap(b,-1.05,0,1.1,1.2,(u,v)=>{const a=abs(u-.5)*2;return a>.93?.24+.1*v:.68+.3*sin(PI*min(1,v*1.15))*(.55+.45*sin(u*7+1.2))+.09*sin(u*15+v*11)},(i,j)=>j===0||i===9?0xf6ead2:j%3===2?0xc8442e:CO,13,10),()=>{},30);
-  // Assis dans le lit : la couette retombe sur les jambes, chiffonnée contre le ventre.
-  k.lieu.mi=k.live(-3.7,0,-2.42,b=>O.drap(b,-1.06,0,1.06,1.5,(u,v)=>{const a=abs(u-.5)*2,l=max(0,1-(a/.5)**2);return a>.93?.28:.67+l*(.3+.14*max(0,sin(PI*min(1,v*2.4)))-.12*v)+.2*max(0,1-v*4.5)*(.6+.4*sin(u*19))*max(.35,l)+.03*sin(u*23+v*15)},bande,15,12),()=>{},30);k.lieu.mi.userData.range=k.lieu.dort.userData.range=true;
+  k.lieu.dort.userData.range=true;
   // Chevet : réveil à deux cloches, lampe, verre d'eau, un roman ouvert à plat, jamais fini.
   b.box(-2.34,0,-3.55,.64,.52,.6,BO);b.box(-2.34,.5,-3.53,.7,.05,.66,0xc88a4c);b.box(-2.34,.16,-3.24,.5,.24,.03,0xc88a4c);b.blob(-2.34,.28,-3.2,.035,.035,.035,OR,1,0);
   b.at(-2.5,.55,-3.42,.25,()=>{b.cyl(0,.03,0,.02,.02,.0,3,CO);const P=(r,a,z)=>[r*sin(a),.17+r*cos(a),z];for(let i=0;i<12;i++){const a=i/12*TAU,c=(i+1)/12*TAU;b.quad(P(.14,a,.05),P(.14,c,.05),P(.14,c,-.05),P(.14,a,-.05),CO);b.tri([0,.17,.055],P(.14,c,.05),P(.14,a,.05),PAP)}b.bar([0,.17,.07],[0,.26,.07],.018,0x26283a);b.bar([0,.17,.07],[.06,.13,.07],.018,0x26283a);for(const s of [-1,1]){b.blob(s*.09,.34,0,.06,.045,.05,OR,2,.05);b.bar([s*.08,.05,0],[s*.12,0,0],.03,0x5a3420)}});
