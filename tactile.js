@@ -60,7 +60,7 @@ const touch=(()=>{
    if(!box)return;const next=lastDevice!==INDEX||screenId==='intro'?'':screenId==='fight'?'fight':innerHeight>innerWidth?'menu':'';
    if(next!==shown){
     shown=next;box.style.display=next?'':'none';if(!next){pad.axes.fill(0);pad.buttons.forEach((_,i)=>press(i,false))}
-    for(const {b,field,menu} of faces){const name=next==='fight'?field:menu;b.style.display=name?'':'none';if(name){b.style.backgroundPositionX=iconNames.indexOf(name)/11*100+'%';b.dataset.k=name;b.setAttribute('aria-label',next==='fight'?bindNames[fields.indexOf(field)]:{ok:'Valider',back:'Retour',info:'Fiche ou aide',reset:'Autre choix'}[menu])}}
+    for(const {b,field,menu} of faces){const name=next==='fight'?field:menu;b.style.display=name?'':'none';if(name){b.style.backgroundPositionX=iconNames.indexOf(name)/11*100+'%';b.dataset.k=name;b.setAttribute('aria-label',tr(next==='fight'?bindNames[fields.indexOf(field)]:{ok:'menu.confirm',back:'menu.back',info:'touch.info',reset:'touch.other'}[menu]))}}
    }
    // « Fiche » et « autre choix » n'apparaissent que sur les écrans qui s'en servent.
    if(shown==='menu')for(const {b,menu} of faces)if(menu==='info'||menu==='reset')b.style.display=zones.some(z=>z.cmd===menu)?'':'none';

@@ -42,7 +42,7 @@ const upright=({x,y})=>y!==0&&(Math.abs(y)===Math.abs(x)||Math.abs(y)>=Math.abs(
 // Match à deux camps : qui a touché la balle retrouve ses appuis plus tôt, l'échange continue.
 const freeAt=a=>a.m.prep+a.m.active+(a.sport==='camp'?Math.round(a.m.recovery*.35):familyOf(a.key)&&familyOf(a.key)!=='special'?Math.round(a.m.recovery*(1-feel.faf)):a.m.recovery);
 // Pourquoi une commande n'est pas partie (vue des commandes, à l'entraînement).
-const blocker=p=>p.held?'saisi':p.down?'au sol':p.stun?'étourdi':p.hold?'projection en cours':p.act?'coup en cours : '+p.act.m.name:p.block?'choc de garde':p.lag?'réception':p.guard?'en garde':p.ledge?'au rebord':'indisponible ici';
+const blocker=p=>p.held?'refuse.held':p.down?'refuse.down':p.stun?'refuse.stun':p.hold?'refuse.throwing':p.act?'refuse.busy'+'|'+p.act.m.name:p.block?'refuse.blockstun':p.lag?'refuse.landing':p.guard?'refuse.shielding':p.ledge?'refuse.ledge':'refuse.unavailable';
 // Étapes d'un smash, déduites de son avancée : le son, les effets et la vue des commandes lisent la même.
 function smashState(a){
  if(!a?.key.startsWith('heavy'))return '';
@@ -677,7 +677,7 @@ class Duel{
  pot(p){
   const h=p.hole,n=h.n,m=books[8].well;
   p.ball=null;
-  p.bolt={x:h.x,y:h.y,age:-6,hit:false,w:2.2+.7*n,h:2.1+.5*n,m:{...m,name:'Implosion × '+n,damage:m.damage+4*n,base:m.base+.04*n}};
+  p.bolt={x:h.x,y:h.y,age:-6,hit:false,w:2.2+.7*n,h:2.1+.5*n,m:{...m,name:'move.implosion_n'+'|'+n,damage:m.damage+4*n,base:m.base+.04*n}};
   this.emit('pot',p,n,h.x,h.y);
   if(++h.n>3)p.hole=null;
  }
@@ -987,7 +987,7 @@ class Duel{
    }
    b.hit=true;
    const m=books[p.id].ball,more=(b.level||1)-1,dir=Math.sign(b.vx);
-   this.hit(p,q,more||b.plunge?{...m,damage:m.damage+4*more,base:m.base+.03*more,angle:b.plunge?-68:m.angle,name:golf?b.plunge?'Chute libre':'Longue portée':'Volée × '+b.level}:m,dir||p.face,0,false);
+   this.hit(p,q,more||b.plunge?{...m,damage:m.damage+4*more,base:m.base+.03*more,angle:b.plunge?-68:m.angle,name:golf?b.plunge?'move.free_fall':'move.long_shot':'move.volley_n'+'|'+b.level}:m,dir||p.face,0,false);
    // Le ballon de Téo remonte après le choc : il reste jouable pour la reprise suivante.
    if(p.id===2&&p.ball)Object.assign(b,{vx:-dir*.05,vy:.23,age:0});
   }
@@ -1149,10 +1149,10 @@ class Duel{
   if(n<end)return;
   p.hold=null;q.held=false;
   const t=manual&&books[p.id].throws?.[d===2?'up':d===-2?'down':side===p.face?'fwd':'back'];
-  const m=manual?{...books[p.id].throw,name:'Projection '+(d===2?'haute':d===-2?'basse':side===p.face?'avant':'arrière'),angle:d===2?83:d===-2?-60:30,...t}:h.m;
+  const m=manual?{...books[p.id].throw,name:d===2?'move.throw_up':d===-2?'move.throw_down':side===p.face?'move.throw_forward':'move.throw_back',angle:d===2?83:d===-2?-60:30,...t}:h.m;
   this.start(p,'throw');p.act.releaseKey=h.key;p.act.releaseDirection=d;p.act.back=Math.abs(d)===1&&side!==p.face;p.act.x=h.x;p.act.y=h.y;
   const low=p.id===1&&h.key==='specialF'&&h.dir===-2;
-  this.hit(p,q,low?{...m,angle:-62,name:'Hanche plongeante'}:m,side,0,ult);p.face=side;
+  this.hit(p,q,low?{...m,angle:-62,name:'move.diving_hip'}:m,side,0,ult);p.face=side;
   if(t?.bounce)q.techLock=30;
  }
  hit(p,q,m,dir,charge,ult){
@@ -1170,7 +1170,7 @@ class Duel{
   }
   let burst=0;
   if(p.id===5&&q.mark&&(m.key==='specialF'||m.key==='specialU'||m===books[5].follow)){
-   burst=q.seals;q.mark=q.seals=0;damage+=2+6*burst;m={...m,base:m.base+.03+.045*burst,name:'Rupture × '+burst};
+   burst=q.seals;q.mark=q.seals=0;damage+=2+6*burst;m={...m,base:m.base+.03+.045*burst,name:'move.seal_break'+'|'+burst};
    this.emit('detonate',p,burst,q.x,q.y+1.1);
   }
   if(p.id===5&&m.key==='special')this.seal(p,q);
@@ -1460,12 +1460,12 @@ class Duel{
  // shortcut: attribution pensée pour un duel (un seul adversaire, pas d'équipe ni d'alley-oop), à étendre si le moteur passe à 2 contre 2 ou 4 joueurs.
  score(p,kind,points){
   const by=this.clock-(p.launchedAt??-1e9)<240&&p.launchedBy!==p.i?p.launchedBy:-1;
-  this.lastScore={goal:'But !',dunk:'Slam dunk',ringout:'Sortie du ring',spike:'Smash'}[kind];
+  this.lastScore={goal:'tech.goal',dunk:'tech.dunk',ringout:'tech.ring_out',spike:'tech.spike'}[kind];
   if(this.rules.win===1&&by>=0)this.points[by]+=points;
   // But, panier : le corps finit sa course dans le filet avant la remise en jeu.
   const deep=kind==='goal'||kind==='dunk';p.kod=kind;p.netted=deep?34:0;if(deep)p.stun=Math.max(p.stun,40);
   p.vx*=kind==='goal'?.5:.2;p.vy*=.2;p.rx=p.ry=0;this.stop=Math.max(this.stop,kind==='ringout'?6:16);
-  this.goalBanner={text:{goal:'GOAL !',dunk:'SLAM DUNK !',ringout:'RING OUT !',spike:'SMASH !'}[kind],by,points:this.rules.win===1&&by>=0?points:0,at:this.clock};
+  this.goalBanner={text:{goal:'call.goal',dunk:'call.slam_dunk',ringout:'call.ring_out',spike:'call.smash'}[kind],by,points:this.rules.win===1&&by>=0?points:0,at:this.clock};
   this.emit(kind,p,points,p.x,p.y+1.1,{by,points:this.points.slice()});
  }
  arenaTick(){
@@ -1507,10 +1507,10 @@ class Duel{
   if(this.ps.every(p=>!p.lives)){this.suddenDeath();return}
   const lead=this.points[0]-this.points[1];
   if(points&&this.mode!==2&&!this.match?.wait&&((this.match?matchWon(this):Math.max(...this.points)>=this.rules.target)||this.sudden&&lead)){
-   const w=lead>0?0:1;this.winner=w;this.tech=this.lastScore||'Au score';const p=this.ps[1-w];this.exit={x:p.x,y:p.y,side:p.kod||this.out(p)};return;
+   const w=lead>0?0:1;this.winner=w;this.tech=this.lastScore||'tech.points';const p=this.ps[1-w];this.exit={x:p.x,y:p.y,side:p.kod||this.out(p)};return;
   }
   for(const p of dead){
-   if(!p.lives){this.winner=1-p.i;this.tech=p.kod?this.lastScore:this.clock-p.lastFrame<150&&p.last||'Sortie du cadre';this.exit={x:p.x,y:p.y,side:p.kod||this.out(p)};return}
+   if(!p.lives){this.winner=1-p.i;this.tech=p.kod?this.lastScore:this.clock-p.lastFrame<150&&p.last||'tech.out';this.exit={x:p.x,y:p.y,side:p.kod||this.out(p)};return}
    const r=this.born(p.id,p.i,p.lives);
    // Aux points, aucune vie ne se perd : le terrain garde son retour rapide.
    if(feel.rebirth&&!points){startRebirth(this,p,r,dead.length>1);this.ps[p.i]=r;continue}
@@ -1522,7 +1522,7 @@ class Duel{
   if(this.limit&&this.time<=0&&!this.sudden&&this.mode!==2){
    const [a,b]=this.ps,spare=p=>p.lives-modOf(p,'lives',0),score=points?lead:spare(a)-spare(b)||b.hp-a.hp;
    if(!score)this.suddenDeath();
-   else {this.winner=score>0?0:1;this.tech='Au temps'}
+   else {this.winner=score>0?0:1;this.tech='tech.time'}
   }
  }
  tick(inputs=[]){

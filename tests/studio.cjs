@@ -4,7 +4,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
 global.window=global;require('../vendor/three.js');
 const read=f=>fs.readFileSync(__dirname+'/../'+f+'.js','utf8');
 (0,eval)(read('studio/squelette'));
-const L=new Function(['moves','silhouettes-data','collisions','chutes','renaissance','duel','studio/moteur'].map(read).join('\n')+';global.feel=feel;return {Duel,books,moveFrames,roster,feel,setFeel,fitBody,hitVolumes,hurtVolumes,silhouettes}')();
+const L=new Function(['langue','locales/fr','locales/en','moves','silhouettes-data','collisions','chutes','renaissance','duel','studio/moteur'].map(read).join('\n')+';global.feel=feel;global.tr=tr;global.cfg={lang:"fr"};return {Duel,books,moveFrames,roster,feel,setFeel,fitBody,hitVolumes,hurtVolumes,silhouettes}')();
 (0,eval)(read('athletes'));
 const C=sparkClips,M=sparkMods,only=process.argv[2];
 const dist=(a,b)=>Math.hypot(...a.slice(0,3).map((v,i)=>v-b[i])),far=(p,q)=>Math.max(...['hips','armL','armR','legL','legR'].map(k=>dist(p[k],q[k])));

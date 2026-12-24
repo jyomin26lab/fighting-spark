@@ -9,8 +9,14 @@ const decode=(bank,name,data)=>new window.OfflineAudioContext(2,1,48000).decodeA
 const soundsReady=window.OfflineAudioContext?Promise.all([
  ...Object.entries(openingSound).map(([name,data])=>decode(soundBank,name,data)),
  ...Object.entries(samples).map(([name,data])=>decode(soundBank,name,data)),
- ...Object.entries(songs).map(([name,{data}])=>decode(songBank,name,data))
+ ...Object.entries(songs).map(([name,{data}])=>decode(songBank,name,data)),
+ loadVoices()
 ]):Promise.resolve();
+// Répliques : seule la langue choisie est décodée, et elle remplace la précédente.
+function loadVoices(){
+ const l=voiceLanguage(),bank=new Map(),takes=Object.entries(voiceTakes[l]||{});
+ return window.OfflineAudioContext?Promise.all(takes.map(([name,data])=>decode(bank,name,data))).then(()=>{if(voiceLanguage()===l)for(const [name,take] of bank)soundBank.set(name,take)}):Promise.resolve();
+}
 const {audioOn,sound,music,duck,reelSound}=(()=>{
  const voices=new Set();
  // ko : couches du zoom de KO, qui passent au-dessus du reste du mixage.
@@ -80,7 +86,7 @@ const {audioOn,sound,music,duck,reelSound}=(()=>{
  // Chaque événement empile des prises ElevenLabs : [nom, volume, vitesse, retard].
  // Un coup raté ne déclenche jamais le corps du choc.
  const elements=['foudre','eau','vent','roche','feu','ombre','esprit','abysse','gravite','chimere'];
- const signals={ready:.34,ult:1,finish:.8,ko:.8,sudden:.9,win:3.2,start:.5,quake:.46,slam:.3,bolt:.4,detonate:.6,barrage:.5,geyser:.4,pot:.45};
+ const signals={ready:.34,ult:1,finish:.8,ko:.8,sudden:.9,win:3.2,start:.5,announce:1.2,quake:.46,slam:.3,bolt:.4,detonate:.6,barrage:.5,geyser:.4,pot:.45};
  const pace=[1.12,1,1.18,.84,1.06,1.26,.96,1.02,.9,.72];
  const juggles={foot:['frappe_ballon',1],basket:['rebond',1],volley:['manchette',1.05],tennis:['balle',1.05],rugby:['frappe_ballon',.82],medecine:['reception',.7],spark:['renait_lache',1.25],pasteque:['pasteque',1],bombe:['boing',.85],haltere:['poteau',.75],poulet:['poulet',1],tete:['boing',1.2]};
  function mixFor(type,id,n,key,feel){
@@ -93,14 +99,16 @@ const {audioOn,sound,music,duck,reelSound}=(()=>{
    case 'count':return [['compte',.5,1.15],...(key?[['voix_'+key,1]]:[])];
    case 'start':return [['debut',.8],...(key?[['voix_'+key,1]]:[])];
    case 'ready':return [['pret',.5]];
-   case 'sudden':return [['mort_subite',.85]];
+   // L'annonceur (n : retard) : une phrase aux moments qui comptent, jamais pendant un échange. Une nouvelle annonce coupe la précédente.
+   case 'announce':return key==='vainqueur'?[['annonce_vainqueur',.95,1,n],[getLocalizedVoice(id,'name'),1,1,n+.15+(soundBank.get('annonce_vainqueur')?.duration||0)]]:[[key==='game'?'voix_game':'annonce_'+key,.95,1,n]];
+   case 'sudden':return [['mort_subite',.85],['annonce_subite',.95,1,.15]];
    // Arcade. n suit l'intensité : chaque cran de la jauge monte d'un ton.
    case 'dial':return [['jauge_cran',.3+.45*n,.7+1.2*n],...(n>.55?[['souffle_lourd',.3*n,.8+.5*n]]:[])];
    case 'overspark':return [['overspark',1]];
    case 'dialGo':return [['valider',.55,1.2],['charge_lache',.5,1.1]];
    case 'upgrade':return [['amelioration',.9]];
    case 'surgeUp':return [['energie_monte',.7]];
-   case 'versus':return [['vs_choc',1],['ko_foudre',.45,1.1,.02]];
+   case 'versus':return [['vs_choc',1],['ko_foudre',.45,1.1,.02],['annonce_'+key,.95,1,.35]];
    case 'seconds':return [['jongle_perfect',.35,.55],['lourd',.35,.8]];
    case 'stamp':return [['rang',1]];
    case 'win':return [['victoire',.85]];
@@ -189,7 +197,7 @@ const {audioOn,sound,music,duck,reelSound}=(()=>{
    case 'finConfirm':return key==='ko'?[['ko_annonce',ko.S.volume,1,.3],['foule',.9*ko.S.volume,1,.1]]:[['foule',.6*ko.S.volume,1,.1]];
    // Arènes : objectifs, surfaces et public.
    case 'goal':return [['but',1],['foule',.95],['final',.45,.92],['voix_goal',1,1,.12]];
-   case 'dunk':return [['panier',1],['foule',.95],['final',.45,.92],...(key==='PANIER !'?[]:[['voix_dunk',1,1,.12]])];
+   case 'dunk':return [['panier',1],['foule',.95],['final',.45,.92],...(key==='call.basket'?[]:[['voix_dunk',1,1,.12]])];
    // Matchs de ballon. feel est l'événement complet : passe, frappe, smash ou retour parfait ; plus c'est fort, plus c'est grave.
    case 'touch':{
     const kind=game?.match?.kind,k=feel?.force||0,pitch=1.18-.3*k;
@@ -230,11 +238,12 @@ const {audioOn,sound,music,duck,reelSound}=(()=>{
  }
  function sound(type,id=0,n=1,key='',feel=null){
   if(!ac||document.hidden||ac.state==='closed')return;
-  const bus=['go','menu','win','dial','overspark','dialGo','upgrade','surgeUp','versus','seconds','stamp'].includes(type)?'ui':type.startsWith('fin')?'ko':'match';
+  const bus=['go','menu','win','announce','dial','overspark','dialGo','upgrade','surgeUp','versus','seconds','stamp'].includes(type)?'ui':type.startsWith('fin')?'ko':'match';
   const now=ac.currentTime;
   if(signals[type]&&cfg.fx)duckUntil=Math.max(duckUntil,now+signals[type]);
   syncMix();
   if(!level[bus])return;
+  if(type==='announce')for(const src of voices)if(src.said){src.stop();voices.delete(src)}
   for(const [name,volume,speed=1,delay=0,pan=0] of mixFor(type,id,n,key,feel)){
    const buffer=soundBank.get(name);
    if(!buffer||voices.size>=38)continue;
@@ -244,7 +253,7 @@ const {audioOn,sound,music,duck,reelSound}=(()=>{
    const out=pan&&ac.createStereoPanner?ac.createStereoPanner():null;
    if(out){out.pan.setValueAtTime(-pan*.35,now+delay);out.pan.linearRampToValueAtTime(pan*.9,now+delay+.5);env.connect(out);out.connect(channels[bus])}else env.connect(channels[bus]);
    src.connect(env);env.gain.value=volume*.72;
-   src.channel=bus;voices.add(src);
+   src.channel=bus;src.said=type==='announce'||name.startsWith('annonce_');voices.add(src);
    src.onended=()=>{voices.delete(src);src.disconnect();env.disconnect();out?.disconnect()};
    src.start(now+delay);src.stop(now+delay+buffer.duration/src.playbackRate.value+.01);
   }

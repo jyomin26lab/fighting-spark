@@ -74,7 +74,7 @@ for(const id of [0,2]){
 }
 for(const [x,y] of [[0,1],[0,-1],[1,0],[-1,0]]){
  const [g,p,q]=pair(1);g.tick([u(0,0,'grab'),u(0,0,'guard')]);advance(g,17,()=>u(x,y),()=>u(0,0,'guard'));
- assert(q.hp>0&&q.last.startsWith('Projection'));if(x)assert.equal(Math.sign(q.vx),x);
+ assert(q.hp>0&&q.last.startsWith('move.throw_'));if(x)assert.equal(Math.sign(q.vx),x);
 }
 {
  const [g,p,q]=pair(1);g.time=1;g.tick();assert(g.sudden&&g.ps.every(p=>p.lives===1&&p.hp===120));

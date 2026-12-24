@@ -9,33 +9,33 @@ window.sparkMods=(()=>{
  const slotKey=(char,slot)=>char+'/'+slot;
  // ── Postures sans attaque : comment elles avancent dans le jeu, et comment les relever (state : ce que le moteur fournit à l'image f sur n).
  const once=o=>({...o,loop:false}),postures={
-  idle:{name:'Repos',cat:'Repos',dur:id=>[80,80,80,108,65,80,80,80,80][id]??80,loop:true},
-  guard:{name:'Bouclier',cat:'Bouclier',dur:()=>60,loop:true,state:()=>({guard:true})},
-  crouch:{name:'Accroupi',cat:'Garde',dur:()=>60,loop:true},
-  run:{name:'Course',cat:'Course',dur:()=>30,loop:true,state:(f,n,id)=>({vx:.2,x:f/n*cycles[id],travelled:f/n*cycles[id]})},
-  jump:once({name:'Saut (montée)',cat:'Saut',dur:()=>18,state:(f,n)=>({ground:false,vy:.43*(1-f/n)})}),
-  fall:once({name:'Chute',cat:'Chute',dur:()=>18,state:(f,n)=>({ground:false,vy:-.5*f/n})}),
-  land:once({name:'Atterrissage',cat:'Atterrissage',dur:()=>12,state:(f,n)=>({anim:'idle',land:n-f,landMax:n,fell:.4})}),
-  hurt:once({name:'Touché, projeté',cat:'Réactions',dur:()=>20,state:(f,n)=>({ground:false,stun:n-f+1,vx:-.2,vy:.1})}),
-  flinch:once({name:'Touché, au sol',cat:'Réactions',dur:()=>14,state:(f,n)=>({stun:n-f+1,reactMax:n})}),
-  stagger:once({name:'Chancelant',cat:'Réactions',dur:()=>20,state:(f,n)=>({stun:n-f+1,reactMax:n})}),
-  held:once({name:'Saisi',cat:'Réactions',dur:()=>20,state:(f,n)=>({ground:false,held:true,heldPhase:f/n})}),
-  tumble:{name:'Culbute',cat:'Réactions',dur:()=>30,loop:true,state:(f,n)=>({ground:false,spin:f/n*2*PI})},
-  supine:{name:'Au sol, sur le dos',cat:'Knockdown',dur:()=>30,loop:true,state:()=>({anim:'lying',down:{side:'supine',t:60,from:0}})},
-  prone:{name:'Au sol, sur le ventre',cat:'Knockdown',dur:()=>30,loop:true,state:()=>({anim:'lying',down:{side:'prone',t:60,from:0}})},
-  ledge:{name:'Accroché au bord',cat:'Saut',dur:()=>60,loop:true,state:()=>({ground:false})},
-  throw:once({name:'Projection',cat:'Projections',dur:()=>36}),
-  win:{name:'Victoire',cat:'Victoires',dur:()=>90,loop:true},poster:{name:'Pose d’affiche',cat:'Victoires',dur:()=>60,loop:true}
+  idle:{name:'studio.idle',cat:'studio.idle',dur:id=>[80,80,80,108,65,80,80,80,80][id]??80,loop:true},
+  guard:{name:'studio.shield',cat:'studio.shield',dur:()=>60,loop:true,state:()=>({guard:true})},
+  crouch:{name:'studio.crouch',cat:'studio.guard',dur:()=>60,loop:true},
+  run:{name:'studio.run',cat:'studio.run',dur:()=>30,loop:true,state:(f,n,id)=>({vx:.2,x:f/n*cycles[id],travelled:f/n*cycles[id]})},
+  jump:once({name:'studio.jump_rising',cat:'studio.jump',dur:()=>18,state:(f,n)=>({ground:false,vy:.43*(1-f/n)})}),
+  fall:once({name:'studio.fall',cat:'studio.fall',dur:()=>18,state:(f,n)=>({ground:false,vy:-.5*f/n})}),
+  land:once({name:'studio.landing',cat:'studio.landing',dur:()=>12,state:(f,n)=>({anim:'idle',land:n-f,landMax:n,fell:.4})}),
+  hurt:once({name:'studio.hit_launched',cat:'studio.hit_reactions',dur:()=>20,state:(f,n)=>({ground:false,stun:n-f+1,vx:-.2,vy:.1})}),
+  flinch:once({name:'studio.hit_grounded',cat:'studio.hit_reactions',dur:()=>14,state:(f,n)=>({stun:n-f+1,reactMax:n})}),
+  stagger:once({name:'studio.staggered',cat:'studio.hit_reactions',dur:()=>20,state:(f,n)=>({stun:n-f+1,reactMax:n})}),
+  held:once({name:'studio.grabbed',cat:'studio.hit_reactions',dur:()=>20,state:(f,n)=>({ground:false,held:true,heldPhase:f/n})}),
+  tumble:{name:'studio.tumble',cat:'studio.hit_reactions',dur:()=>30,loop:true,state:(f,n)=>({ground:false,spin:f/n*2*PI})},
+  supine:{name:'studio.down_on_back',cat:'studio.knockdown',dur:()=>30,loop:true,state:()=>({anim:'lying',down:{side:'supine',t:60,from:0}})},
+  prone:{name:'studio.down_on_stomach',cat:'studio.knockdown',dur:()=>30,loop:true,state:()=>({anim:'lying',down:{side:'prone',t:60,from:0}})},
+  ledge:{name:'studio.ledge_hang',cat:'studio.jump',dur:()=>60,loop:true,state:()=>({ground:false})},
+  throw:once({name:'studio.throw',cat:'studio.throws',dur:()=>36}),
+  win:{name:'studio.victory',cat:'studio.victories',dur:()=>90,loop:true},poster:{name:'studio.poster_pose',cat:'studio.victories',dur:()=>60,loop:true}
  };
- const attackCats=[[/^(jab|side|up|down)/,'Attaques normales'],[/^dash$/,'Dash'],[/^air/,'Attaques aériennes'],[/^heavy/,'Smashs'],[/^(special|follow)/,'Attaques spéciales'],[/^ult$/,'Ultimes'],[/^grab/,'Projections'],[/^dodge/,'Esquive'],[/^(rise|getup|tech)/,'Relevées']];
- const slotNames={jab:'Neutre 1',jab2:'Neutre 2',jab3:'Neutre 3',side:'Avant',up:'Haut',down:'Bas',dash:'En course',air:'Aérien neutre',airF:'Aérien avant',airB:'Aérien arrière',airU:'Aérien haut',airD:'Aérien bas',
-  heavy:'Smash avant',heavyU:'Smash haut',heavyD:'Smash bas',special:'Spécial neutre',specialF:'Spécial avant',specialU:'Spécial haut',specialD:'Spécial bas',follow:'Suite du spécial',ult:'Ultime',grab:'Saisie',dodge:'Esquive',
-  rise:'Se relever',riseroll:'Se relever en roulant',getup:'Attaque de relevée',tech:'Réception',techroll:'Réception en roulant'};
+ const attackCats=[[/^(jab|side|up|down)/,'studio.normal_attacks'],[/^dash$/,'studio.dash'],[/^air/,'studio.aerial_attacks'],[/^heavy/,'studio.smash_attacks'],[/^(special|follow)/,'studio.special_moves'],[/^ult$/,'studio.ultimates'],[/^grab/,'studio.throws'],[/^dodge/,'studio.dodge'],[/^(rise|getup|tech)/,'studio.get_ups']];
+ const slotNames={jab:'studio.neutral_1',jab2:'studio.neutral_2',jab3:'studio.neutral_3',side:'studio.tilt_side',up:'studio.tilt_up',down:'studio.tilt_down',dash:'studio.dash_attack',air:'studio.neutral_air',airF:'studio.forward_air',airB:'studio.back_air',airU:'studio.up_air',airD:'studio.down_air',
+  heavy:'studio.forward_smash',heavyU:'studio.up_smash',heavyD:'studio.down_smash',special:'studio.neutral_special',specialF:'studio.side_special',specialU:'studio.up_special',specialD:'studio.down_special',follow:'studio.special_follow_up',ult:'studio.ultimate',grab:'studio.grab',dodge:'studio.dodge',
+  rise:'studio.get_up',riseroll:'studio.get_up_roll',getup:'studio.get_up_attack',tech:'studio.tech',techroll:'studio.tech_roll'};
  const isAttack=(id,slot)=>!postures[slot]&&!!(books[id]?.[slot]&&moveFrames[id]?.[slot])&&!['ball','bolt','well'].includes(slot);
  // Tout ce que le jeu sait jouer pour un athlète : [clé, nom, catégorie].
  function slotsOf(id){
   return [...Object.entries(postures).map(([k,o])=>[k,o.name,o.cat]),
-   ...Object.keys(moveFrames[id]).filter(k=>isAttack(id,k)).map(k=>[k,(slotNames[k]||k)+' · '+books[id][k].name,attackCats.find(([r])=>r.test(k))?.[1]||'Attaques spéciales'])];
+   ...Object.keys(moveFrames[id]).filter(k=>isAttack(id,k)).map(k=>[k,tr(slotNames[k]||k)+' · '+tr(books[id][k].name),attackCats.find(([r])=>r.test(k))?.[1]||'studio.special_moves'])];
  }
  const airborne=(id,k)=>k.startsWith('air')||k==='specialU'||k==='ult'&&id===0;
  // Ce que le moteur donnerait à dessiner à l'image f d'une posture ou d'une attaque.
@@ -69,8 +69,8 @@ window.sparkMods=(()=>{
   return {anim,f:anim.loop?looped(still??t*60,n):once};
  }
  // ── Zones. Les articulations sont celles du relevé des collisions : le plan de jeu X/Y, comme tout le moteur.
- const joints={head:[HEAD,'Tête'],hips:[PELVIS,'Bassin'],'armL.s':[SHOULDER,'Épaule G'],'armR.s':[SHOULDER+1,'Épaule D'],'armL.k':[ELBOW,'Coude G'],'armR.k':[ELBOW+1,'Coude D'],'armL.e':[HAND,'Main G'],'armR.e':[HAND+1,'Main D'],
-  'legL.k':[KNEE,'Genou G'],'legR.k':[KNEE+1,'Genou D'],'legL.e':[TOE,'Pied G'],'legR.e':[TOE+1,'Pied D'],tool:[TOOL,'Ballon / club'],body:[-1,'Corps (fixe)']};
+ const joints={head:[HEAD,'studio.head'],hips:[PELVIS,'studio.hips'],'armL.s':[SHOULDER,'studio.l_shoulder'],'armR.s':[SHOULDER+1,'studio.r_shoulder'],'armL.k':[ELBOW,'studio.l_elbow'],'armR.k':[ELBOW+1,'studio.r_elbow'],'armL.e':[HAND,'studio.l_hand'],'armR.e':[HAND+1,'studio.r_hand'],
+  'legL.k':[KNEE,'studio.l_knee'],'legR.k':[KNEE+1,'studio.r_knee'],'legL.e':[TOE,'studio.l_foot'],'legR.e':[TOE+1,'studio.r_foot'],tool:[TOOL,'studio.ball_club'],body:[-1,'studio.body_fixed']};
  const NOWHERE=-20,near=(b,f)=>f>=b.from&&f<=b.to;
  // Une zone à une image : une capsule du moteur. sphere : un point ; capsule : une longueur et un angle ; segment : d'une articulation à une autre.
  function volumeOf(b,s,x,y,face){
@@ -142,9 +142,9 @@ window.sparkMods=(()=>{
  const marks=new WeakMap();let count=0;
  const key=id=>{const l=byId.get(id);return l?Object.values(l).map(a=>{if(!marks.has(a))marks.set(a,++count);return marks.get(a)}).join('.'):''};
  // ── Effets et sons.
- const fxTypes={trainee:['Traînée lumineuse',null,12],eclat:['Explosion','BURST',18],onde:['Onde de choc','RING',20],etoile:['Étoile d’impact','STAR',14],croissant:['Croissant tranchant','SLASH',14],aura:['Aura','AURA',30],lueur:['Lueur','GLOW',20],
-  eclair:['Éclair','BOLT',12],vitesse:['Ligne de vitesse','STREAK',14],tornade:['Tornade','TORNADO',30],tourbillon:['Tourbillon au sol','SPIRAL',30],fumee:['Fumée','SMOKE',26],colonne:['Colonne d’énergie','BEAM',22],cercle:['Cercle','CIRCLE',30],
-  bille:['Bille d’énergie','ORB',20],fissure:['Fissure au sol','CRACK',30],bulle:['Bulle','BUBBLE',30],tigre:['Tête de tigre','TIGER',20],trou:['Trou noir','HOLE',30],machoires:['Mâchoires','JAW',18],losange:['Éclat','SHARD',14]};
+ const fxTypes={trainee:['studio.light_trail',null,12],eclat:['studio.explosion','BURST',18],onde:['studio.shockwave','RING',20],etoile:['studio.impact_star','STAR',14],croissant:['studio.cutting_crescent','SLASH',14],aura:['studio.aura','AURA',30],lueur:['studio.glow','GLOW',20],
+  eclair:['studio.lightning_bolt','BOLT',12],vitesse:['studio.speed_line','STREAK',14],tornade:['studio.tornado','TORNADO',30],tourbillon:['studio.ground_whirl','SPIRAL',30],fumee:['studio.smoke','SMOKE',26],colonne:['studio.energy_column','BEAM',22],cercle:['studio.circle','CIRCLE',30],
+  bille:['studio.energy_orb','ORB',20],fissure:['studio.ground_crack','CRACK',30],bulle:['studio.bubble','BUBBLE',30],tigre:['studio.tiger_head','TIGER',20],trou:['studio.black_hole','HOLE',30],machoires:['studio.jaws','JAW',18],losange:['studio.shard','SHARD',14]};
  const pointAt=(anim,f,joint,dims)=>{const P=sparkClips.points(sparkClips.adapt(sparkClips.sample(anim,clamp(f,0,anim.dur)),anim.dims,dims),dims);return joint==='body'?{x:0,y:1,z:0}:P[joint==='tool'?(P.club?'club':'ball'):joint]||P.hips};
  // Dessine les effets d'une création à l'image f. Tout se déduit de l'image : ralenti, pause et relecture montrent la même chose.
  function paintAnim(anim,f,p,quad,M,hitAt=null){
@@ -179,12 +179,12 @@ window.sparkMods=(()=>{
  const row=(v,k)=>{const [n,q,s]=sparkClips.layout[k],size=n+(q?4:0)+(s||0);return Array.isArray(v)&&v.length===size&&v.every(x=>typeof x==='number'&&Number.isFinite(x)&&Math.abs(x)<1e5)?v:null};
  const curve=c=>typeof c==='string'&&has(sparkClips.eases,c)?c:c==='step'?c:Array.isArray(c)&&c.length===4&&c.every(Number.isFinite)?[num(c[0],0,1),num(c[1],-2,3),num(c[2],0,1),num(c[3],-2,3)]:'naturel';
  function cleanAnim(a){
-  if(!a||typeof a!=='object')throw Error('Ce fichier ne contient pas d’animation.');
-  const char=int(a.char,0,roster.length-1,-1);if(char<0||a.char!==char)throw Error('Athlète inconnu.');
+  if(!a||typeof a!=='object')throw Error('studio.theres_no_animation_in_this');
+  const char=int(a.char,0,roster.length-1,-1);if(char<0||a.char!==char)throw Error('studio.unknown_fighter');
   const slot=typeof a.slot==='string'&&(has(postures,a.slot)||isAttack(char,a.slot))?a.slot:null,dur=int(a.dur,1,1200,40),base={};
-  for(const k of sparkClips.names){const v=row(a.base?.[k],k);if(v)base[k]=v;else if(!['ball','club'].includes(k))throw Error('Pose de départ incomplète ('+k+').')}
+  for(const k of sparkClips.names){const v=row(a.base?.[k],k);if(v)base[k]=v;else if(!['ball','club'].includes(k))throw Error(tr('studio.start_pose_incomplete',{part:k}))}
   const d=a.dims||{},pair=k=>Array.isArray(d[k])&&d[k].length===2&&d[k].every(v=>v>0&&v<5),triple=k=>Array.isArray(d[k])&&d[k].length===3&&d[k].every(Number.isFinite);
-  if(!['L1','L2','K1','K2'].every(pair)||!triple('hip')||!triple('sho')||!(d.head>0&&d.head<5))throw Error('Mesures du corps illisibles.');
+  if(!['L1','L2','K1','K2'].every(pair)||!triple('hip')||!triple('sho')||!(d.head>0&&d.head<5))throw Error('studio.the_body_measurements_cant_be');
   const tracks={};for(const k of sparkClips.names){if(!base[k])continue;const seen=new Map();for(const key of Array.isArray(a.tracks?.[k])?a.tracks[k]:[]){const v=row(key?.v,k),f=int(key?.f,0,dur,-1);if(v&&f>=0)seen.set(f,{f,v,c:curve(key.c)})}tracks[k]=[...seen.values()].sort((x,y)=>x.f-y.f)}
   const list=(l,fn)=>(Array.isArray(l)?l.slice(0,200):[]).filter(o=>o&&typeof o==='object').map(fn).filter(Boolean),jt=(k,d)=>has(joints,k)?k:d,A=a.attack;
   const own=slot&&!postures[slot]?attackOf(char,slot):null;
@@ -192,9 +192,9 @@ window.sparkMods=(()=>{
    stun:num(A.stun,0,5,1),gel:int(A.gel,-10,60,0),shield:num(A.shield,0,10,1),prio:int(A.prio,-9,9,0),chargeMax:int(A.chargeMax,5,300,60),chargeK:num(A.chargeK,0,5,1),land:A.land==null?null:int(A.land,0,120,0),push:A.push==null?null:num(A.push,-1,1,0),lift:num(A.lift,0,1,0),
    hits:A.hits&&typeof A.hits==='object'?{n:int(A.hits.n,1,12,1),gap:int(A.hits.gap,1,60,4)}:null,cancel:list(A.cancel,c=>({from:int(c.from,0,dur,0),to:int(c.to,0,dur,dur),hit:!!c.hit})),shake:num(A.shake,0,1,0),rumble:num(A.rumble,0,1,0),quiet:!!A.quiet}:null;
   const when=v=>v==='hit'?'hit':'always';
-  return {v:1,uid:typeof a.uid==="string"&&/^[\w-]{4,40}$/.test(a.uid)?a.uid:newId(),name:text(a.name,'Animation'),char,slot,fps:60,dur:attack?attack.prep+attack.active+attack.recovery:dur,loop:!!a.loop,dims:JSON.parse(JSON.stringify(d)),
+  return {v:1,uid:typeof a.uid==="string"&&/^[\w-]{4,40}$/.test(a.uid)?a.uid:newId(),name:text(a.name,tr('studio.animation')),char,slot,fps:60,dur:attack?attack.prep+attack.active+attack.recovery:dur,loop:!!a.loop,dims:JSON.parse(JSON.stringify(d)),
    fk:Object.fromEntries(Object.keys(sparkClips.limbs).filter(l=>a.fk?.[l]).map(l=>[l,true])),base,tracks,
-   markers:list(a.markers,m=>({f:int(m.f,0,dur,0),name:text(m.name,'Repère',30)})),attack,
+   markers:list(a.markers,m=>({f:int(m.f,0,dur,0),name:text(m.name,tr('studio.marker'),30)})),attack,
    boxes:list(a.boxes,b=>({kind:['hit','hurt','safe'].includes(b.kind)?b.kind:'hit',shape:['sphere','capsule','segment'].includes(b.shape)?b.shape:'sphere',a:jt(b.a,'hips'),b:jt(b.b,'hips'),x:num(b.x,-6,6,0),y:num(b.y,-6,6,0),r:num(b.r,.03,4,.25),len:num(b.len,0,8,.6),ang:num(b.ang,-360,360,0),
     from:int(b.from,0,dur,0),to:int(b.to,0,dur,dur),damage:b.damage==null?null:num(b.damage,0,200,0),angle:b.angle==null?null:num(b.angle,-180,180,0),power:b.power==null?null:num(b.power,0,5,1),name:text(b.name,'',30)})),
    fx:list(a.fx,e=>has(fxTypes,e.type)&&{type:e.type,f:int(e.f,0,dur,0),life:int(e.life,1,300,14),joint:jt(e.joint,'body'),x:num(e.x,-8,8,0),y:num(e.y,-8,8,0),size:num(e.size,.1,20,1.5),alpha:num(e.alpha,0,1,1),pal:int(e.pal,0,19,char),rot:num(e.rot,-360,360,0),speed:num(e.speed,.1,5,1),follow:!!e.follow,back:!!e.back,when:when(e.when)}),
@@ -212,7 +212,7 @@ window.sparkMods=(()=>{
     poses.push(rig.body.visible||!f?sparkClips.read(rig):poses.at(-1));
    }
    const frames=sparkClips.reduce(poses,tolerance,attack?[attack.prep,attack.prep+attack.active]:postures[slot].loop?[1,2,3].map(i=>round(dur*i/4)):[]);
-   return {v:1,uid:newId(),name:(postures[slot]?.name||slotNames[slot]||slot)+(attack?' · '+attack.name:''),char:id,slot,fps:60,dur,loop:!!postures[slot]?.loop,fk:{},...sparkClips.fromPoses(poses,frames,rig.dims),markers:[],attack,boxes:[],fx:[],sounds:[],events:[]};
+   return {v:1,uid:newId(),name:tr(postures[slot]?.name||slotNames[slot]||slot)+(attack?' · '+tr(attack.name):''),char:id,slot,fps:60,dur,loop:!!postures[slot]?.loop,fk:{},...sparkClips.fromPoses(poses,frames,rig.dims),markers:[],attack,boxes:[],fx:[],sounds:[],events:[]};
   }finally{use(was)}
  }
  const newId=()=>'a'+Date.now().toString(36)+Math.floor(Math.random()*1e9).toString(36);

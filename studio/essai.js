@@ -7,8 +7,8 @@
  S.enterTest=()=>{
   if(S.loose)S.key();S.play.on=false;at=S.frame;own={ids:[...ids],arena,mode,infos:cfg.infos,devices:[...devices]};S.compare=null;
   M.use([...[...S.applied.values()].filter(a=>a.char!==S.doc.char||a.slot!==S.doc.slot),...(S.doc.slot?[M.cleanAnim(S.copy(S.doc))]:[])]);audioOn();restart();S.stageBox(true);
-  if(!S.doc.slot)S.say('Cette animation n’a pas de commande : choisis-en une dans ATTACK pour la voir en combat.',true);
-  else if(!M.isAttack(S.doc.char,S.doc.slot)&&S.doc.slot!=='idle')S.say('« '+S.doc.name+' » se voit quand l’athlète le fait : joue au clavier ou à la manette.');
+  if(!S.doc.slot)S.say('studio.this_animation_has_no_input',true);
+  else if(!M.isAttack(S.doc.char,S.doc.slot)&&S.doc.slot!=='idle')S.say(tr('studio.shown_when_done',{name:S.doc.name}));
  };
  function restart(){
   ids=[S.doc.char,o.foe];arena=o.stage;mode=o.who==='joueur'?0:2;score=[0,0];assign(mode,-1);setupMatch();intro=0;slow=0;frozen=false;acc=0;wait=20;
@@ -29,11 +29,11 @@
  }
  S.testTick=()=>{if(missing)missing=false;if(frozen&&!once)return;acc+=once?1:o.speed;once=false;while(acc>=1){acc--;if(screenId==='fight')again();S.game.tick();if(screenId==='end'||screenId==='results'||screenId==='pause'){if(screenId==='results')restart();else if(screenId==='pause')screenId='fight'}}};
  const set=(k,v)=>{o[k]=v;restart()};
- S.pages.test=()=>[section('Adversaire',choice('Qui',roster.map(f=>[f.id,f.name]),()=>o.foe,v=>set('foe',+v),{quiet:true}),choice('Que fait-il ?',[['fixe','Mannequin immobile'],['garde','Il se protège'],['saut','Il saute'],['ordi','Il se bat (ordinateur)'],['joueur','Deuxième joueur']],()=>o.who,v=>set('who',v),{quiet:true}),live('Dégâts au départ','hp',0,200,1,'%'),live('Distance','gap',.6,8,.05,'m'),btn('reset','Replacer les deux',place,{cls:'wide'})),
-  section('Terrain',choice('Arène',maps.map((m,i)=>[i,m.name]),()=>o.stage,v=>set('stage',+v),{quiet:true})),
-  section('Ton attaque',check('La répéter toute seule',()=>o.repeat,v=>o.repeat=v,{quiet:true}),live('Une fois toutes les','every',20,240,1,'im.'),btn('bolt','Remplir les jauges',()=>{for(const p of game.ps)p.meter=100},{cls:'wide'})),
-  section('Regarder',S.segments([[.1,'0,1×'],[.25,'0,25×'],[.5,'0,5×'],[1,'1×']],()=>o.speed,v=>{o.speed=v;frozen=false},'Vitesse'),el('div.grid2',{},btn(frozen?'play':'pause',frozen?'Reprendre':'Figer',()=>{frozen=!frozen;S.dirty('right')}),btn('next','Image suivante',()=>{frozen=once=true;S.dirty('right')})),check('Voir les zones',()=>o.boxes,v=>{o.boxes=v;cfg.infos=v?cfg.infos|24:cfg.infos&~24},{quiet:true})),
-  el('div.row',{},btn('back','Retour à l’éditeur',()=>S.setMode(S.before),{cls:'primary wide',tip:'Échap'})),el('p.hint',{},'Tu peux aussi jouer : flèches ou manette, avec tes touches habituelles.')];
+ S.pages.test=()=>[section('studio.opponent',choice('studio.who',roster.map(f=>[f.id,f.name]),()=>o.foe,v=>set('foe',+v),{quiet:true}),choice('studio.behavior',[['fixe','studio.stands_still'],['garde','studio.shields'],['saut','studio.jumps'],['ordi','studio.fights_back_cpu'],['joueur','studio.second_player']],()=>o.who,v=>set('who',v),{quiet:true}),live('studio.starting_damage','hp',0,200,1,'%'),live('studio.distance','gap',.6,8,.05,'m'),btn('reset','studio.reset_positions',place,{cls:'wide'})),
+  section('studio.terrain',choice('studio.arena',maps.map((m,i)=>[i,m.name]),()=>o.stage,v=>set('stage',+v),{quiet:true})),
+  section('studio.your_attack',check('studio.repeat_automatically',()=>o.repeat,v=>o.repeat=v,{quiet:true}),live('studio.repeat_every','every',20,240,1,'studio.unit_frames'),btn('bolt','studio.fill_the_meters',()=>{for(const p of game.ps)p.meter=100},{cls:'wide'})),
+  section('studio.watch',S.segments([.1,.25,.5,1].map(v=>[v,formatLocalizedNumber(v)+'×']),()=>o.speed,v=>{o.speed=v;frozen=false},'studio.speed'),el('div.grid2',{},btn(frozen?'play':'pause',frozen?'studio.resume':'studio.freeze',()=>{frozen=!frozen;S.dirty('right')}),btn('next','studio.next_frame',()=>{frozen=once=true;S.dirty('right')})),check('studio.show_boxes',()=>o.boxes,v=>{o.boxes=v;cfg.infos=v?cfg.infos|24:cfg.infos&~24},{quiet:true})),
+  el('div.row',{},btn('back','studio.back_to_the_editor',()=>S.setMode(S.before),{cls:'primary wide',tip:'studio.esc'})),el('p.hint',{},'studio.you_can_play_too_arrows')];
  const live=(n,k,lo,hi,s,unit)=>{const r=slider(n,()=>o[k],v=>{o[k]=v;if(k==='hp'){p2().hp=v;game.percent=v}if(k==='gap')place()},lo,hi,s,{unit});return r};
  S.testState=()=>({...o,frozen,p:game?.ps});
 })(Studio);

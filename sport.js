@@ -7,10 +7,10 @@
 // touches : par équipe avant de renvoyer. bounces : rebonds permis dans son camp. pace : accélération du jeu à chaque échange.
 // time : rythme de la balle, sans changer sa trajectoire. reach : marge autour de la balle pour la frapper ; filet et sol gardent radius.
 const sports={
- volley:{name:'VOLLEYBALL',radius:.6,mass:1,gravity:.0072,drag:.004,e:.7,maxSpeed:.72,power:1,magnus:.02,grip:.2,touches:3,bounces:0,time:.65,pace:.02,paceMax:1.4,reach:.4},
- tennis:{name:'TENNIS',radius:.36,mass:.8,gravity:.0105,drag:.002,e:.74,maxSpeed:.82,power:1,magnus:.03,grip:.28,touches:1,bounces:1,time:.62,pace:.05,paceMax:1.9,reach:.5},
- foot:{name:'FOOTBALL',radius:.5,mass:1,gravity:.0105,drag:.011,e:.58,maxSpeed:.56,power:.5,magnus:.03,grip:.2,roll:.94},
- basket:{name:'BASKETBALL',radius:.52,mass:1.1,gravity:.0095,drag:.002,e:.84,maxSpeed:.7,power:1.05,magnus:.012,grip:.25,roll:.98}};
+ volley:{name:'sport.volleyball',title:'rules.volleyball_match',radius:.6,mass:1,gravity:.0072,drag:.004,e:.7,maxSpeed:.72,power:1,magnus:.02,grip:.2,touches:3,bounces:0,time:.65,pace:.02,paceMax:1.4,reach:.4},
+ tennis:{name:'sport.tennis',title:'rules.tennis_match',radius:.36,mass:.8,gravity:.0105,drag:.002,e:.74,maxSpeed:.82,power:1,magnus:.03,grip:.28,touches:1,bounces:1,time:.62,pace:.05,paceMax:1.9,reach:.5},
+ foot:{name:'sport.football',radius:.5,mass:1,gravity:.0105,drag:.011,e:.58,maxSpeed:.56,power:.5,magnus:.03,grip:.2,roll:.94},
+ basket:{name:'sport.basketball',radius:.52,mass:1.1,gravity:.0095,drag:.002,e:.84,maxSpeed:.7,power:1.05,magnus:.012,grip:.25,roll:.98}};
 // Frappes : [angle au-dessus de l'horizon, vitesse, effet]. Effet positif : lifté (la balle plonge) ; négatif : coupé (elle flotte).
 // Une frappe « passe » monte pour soi tant qu'il reste une touche, et part chez l'adversaire à la dernière.
 // Réglages d'origine : l'éditeur (#arene) change le ballon d'un terrain en taille PERSO, les autres tailles gardent ceux-ci.
@@ -77,12 +77,12 @@ function newPoint(g){
  placeBall(g);
  if(m.camps)announce(g,[0,1].some(i=>matchPoint(g,i))?'match':'service',m.server);
 }
-const pointNames={ground:'Au sol',out:'Dehors',touches:'Trop de touches',net:'Filet',serve:'Faute de service',bounce:'Deuxième rebond'};
+const pointNames={ground:'point.ground',out:'point.out',touches:'point.touches',net:'point.net',serve:'point.serve',bounce:'point.bounce'};
 function givePoint(g,by,why){
  const m=g.match,b=m.ball;if(m.wait)return;
  // Au tennis, un premier service raté se rejoue.
  if(m.serving&&why!=='ground'&&why!=='bounce'){
-  if(m.kind==='tennis'&&!m.faults){m.faults=1;m.wait=60;b.state='Out Of Bounds';m.replay=true;announce(g,'fault',1-by,'SECOND SERVICE');b.pace*=.4;m.seq++;return}
+  if(m.kind==='tennis'&&!m.faults){m.faults=1;m.wait=60;b.state='Out Of Bounds';m.replay=true;announce(g,'fault',1-by);b.pace*=.4;m.seq++;return}
   why='serve';
  }
  g.points[by]++;m.faults=0;m.wait=105;m.why=why;b.state='Scored';b.pace*=.35;m.seq++;m.serving=false;
@@ -306,11 +306,11 @@ function openGoal(g,was){
  const m=g.match,b=m.ball,r=sports[m.kind].radius;if(m.wait)return;
  if(b.y<-5||Math.abs(b.x)>g.map.edge+7){placeBall(g);return}
  const slam=b.hitAt>g.clock-50&&b.vy<-.3,goal=(by,n,kind,text)=>{
-  if(g.rules.win===1)g.points[by]+=n;m.wait=95;b.state='Scored';b.pace=.5;m.seq++;g.lastScore=kind==='goal'?'But !':'Panier !';g.stop=Math.max(g.stop,14);
+  if(g.rules.win===1)g.points[by]+=n;m.wait=95;b.state='Scored';b.pace=.5;m.seq++;g.lastScore=kind==='goal'?'tech.goal':'tech.basket';g.stop=Math.max(g.stop,14);
   g.goalBanner={text,by,points:n,at:g.clock};g.emit(kind,g.ps[1-by],n,b.x,b.y,{by,points:g.points.slice(),ball:true,key:text});
  };
- for(const z of g.env.goals)if(z.s*b.x-r>z.mouth&&z.s*was.x-r<=z.mouth&&b.y+r<z.height+.2){z.bulge=1.6;z.at=b.y;goal(z.s>0?0:1,1,'goal','GOAL !');return}
- for(const h of g.env.hoops)if(was.y>=h.y&&b.y<h.y&&Math.abs(was.x+(b.x-was.x)*(was.y-h.y)/(was.y-b.y)-h.x)<h.r-.12){h.shake=1;goal(h.s>0?0:1,2,'dunk',slam?'SLAM DUNK !':'PANIER !');return}
+ for(const z of g.env.goals)if(z.s*b.x-r>z.mouth&&z.s*was.x-r<=z.mouth&&b.y+r<z.height+.2){z.bulge=1.6;z.at=b.y;goal(z.s>0?0:1,1,'goal','call.goal');return}
+ for(const h of g.env.hoops)if(was.y>=h.y&&b.y<h.y&&Math.abs(was.x+(b.x-was.x)*(was.y-h.y)/(was.y-b.y)-h.x)<h.r-.12){h.shake=1;goal(h.s>0?0:1,2,'dunk',slam?'call.slam_dunk':'call.basket');return}
 }
 // ORDINATEUR. Il lit la trajectoire prédite, se place, puis frappe quand la balle croisera sa zone à la première image active.
 // Hauteur des pieds à chaque pas d'un saut tenu, relevée une fois sur le vrai moteur.

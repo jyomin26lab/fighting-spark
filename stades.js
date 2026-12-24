@@ -508,8 +508,8 @@
     function update(t,g){
       const E=g?.env&&g.map.look===look?g.env:env
       if(g)for(const e of g.events){
-        if(e.type==='call'&&e.call!=='service'){flash=96;flashLabel=(callText[e.call]||e.call.toUpperCase()).replace(/ !$/,'').replace('MATCH POINT','MATCH PT')}
-        if(cheers[e.type]){people?.cheer(cheers[e.type]);roda?.cheer(cheers[e.type]);if(['goal','dunk','ringout','spike'].includes(e.type)){flash=96;flashLabel={goal:'GOAL !',dunk:'DUNK !',ringout:'DEHORS',spike:'SMASH'}[e.type]}}
+        if(e.type==='call'&&e.call!=='service'){flash=96;flashLabel=e.call==='match'?'MATCH PT':tr(callText[e.call]||e.call.toUpperCase()).replace(/ ?!$/,'')}
+        if(cheers[e.type]){people?.cheer(cheers[e.type]);roda?.cheer(cheers[e.type]);if(['goal','dunk','ringout','spike'].includes(e.type)){flash=96;flashLabel=tr({goal:'GOAL',dunk:'DUNK',ringout:'board.ring_out',spike:'board.spike'}[e.type])}}
         if(e.type==='wallbreak'&&debris)for(let i=0;i<20;i++)debris.bits.push({x:e.x+Math.random()*.6-.3,y:e.y+Math.random()*3-1.5,z:Math.random()*2-.5,vx:Math.sign(e.x)*(.05+Math.random()*.2),vy:Math.random()*.25,vz:Math.random()*.1-.02,r:Math.random()*6,life:110})
       }
       if(flash>0)flash--

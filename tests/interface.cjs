@@ -5,14 +5,14 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
 const read=f=>fs.readFileSync(__dirname+'/../'+f+'.js','utf8').replace(/^'use strict';/,'');
 const texts=[],any=new Proxy(function(){},{get:(_,k)=>k===Symbol.toPrimitive?()=>0:k==='measureText'?s=>({width:20*String(s).length,actualBoundingBoxAscent:150}):k==='fillText'?s=>texts.push(String(s)):any,set:()=>true,apply:()=>any,construct:()=>any});
 const U=new Function('ctx','bg','Image','Path2D','document','addEventListener','localStorage','navigator',`
- let mode=1,screenId='fight',intro=0,outro=0,fx=[],drill=null,slow=0,game=null,viewSpan=20;const fxLife=34;
+ let mode=1,screenId='fight',intro=0,outro=0,fx=[],drill=null,slow=0,game=null,viewSpan=20;const fxLife=34,percent=n=>tr('unit.percent',{n});
  const project=(x,y)=>[800+x*40,500-y*40],pass=new Proxy(function(){},{get:(_,k)=>k===Symbol.toPrimitive?()=>0:pass,apply:()=>pass,construct:()=>pass});
  const cosmosImage='',vfx={palettes:Array(9).fill(['#000','#111','#222','#333'])},getPortrait=()=>pass,arenaThumbs=[],THREE=pass,world=pass,sound=()=>{},audioOn=()=>{},pauseGame=()=>{},film={on:false};
- ${['moves','techniques','silhouettes-data','collisions','chutes','renaissance','sport','duel','input','ui','match','screens','volumes'].map(read).join('\n')}
- return {Duel,cpu,cfg,roster,books,hudLevels,infoNames,toggleInfo,shown,stageDefs,sportRules,
+ ${['langue','locales/fr','locales/en','moves','techniques','silhouettes-data','collisions','chutes','renaissance','sport','duel','input','ui','match','screens','volumes'].map(read).join('\n')}
+ return {tr,Duel,cpu,cfg,roster,books,hudLevels,infoNames,toggleInfo,shown,stageDefs,sportRules,
   draw(g,m){game=g;mode=m;tallyCombo(g);hud(g,g.clock/60)},level(h,infos=7){cfg.hud=h;cfg.infos=infos}}
-`)(any,any,any,any,any,()=>{},{getItem:()=>null,setItem(){}},{getGamepads:()=>[]});
-assert.equal(U.cfg.hud,1,'STANDARD par défaut');assert.equal(U.hudLevels[1],'STANDARD');
+`)(any,any,any,any,any,()=>{},{getItem:()=>null,setItem(){}},{getGamepads:()=>[],language:'fr-FR'});
+assert.equal(U.cfg.hud,1,'STANDARD par défaut');assert.equal(U.tr(U.hudLevels[1]),'STANDARD');
 const names=new Set(U.roster.map(f=>f.name.toUpperCase()));
 const basic=/^(J1|J2|CPU|%|–|\d+|\d+ : \d\d|SUDDEN DEATH|(GOAL|SLAM DUNK|RING OUT|SMASH|MATCH POINT|OUT|FAULT) !|TROP DE TOUCHES|FILET|FAUTE DE SERVICE|DEUXIÈME REBOND|SECOND SERVICE|DEHORS)$/;
 // Un duel entier entre deux CPU, dessiné à chaque pas au niveau demandé.
@@ -29,7 +29,7 @@ for(const [n,ids] of pairs.entries())for(const stage of [n,n+5,n+10]){
  for(const s of play(1,ids,stage,900))assert(basic.test(s)||names.has(s),'STANDARD écrit « '+s+' »');
 }
 // DÉTAILLÉ nomme les techniques et compte les coups ; ENTRAÎNEMENT montre chaque donnée choisie, et elle seule.
-const rich=[...play(2,[4,5],0,1500)],moves=new Set([4,5].flatMap(id=>Object.values(U.books[id]).map(m=>m.name?.toUpperCase())));
+const rich=[...play(2,[4,5],0,1500)],moves=new Set([4,5].flatMap(id=>Object.values(U.books[id]).map(m=>m.name&&U.tr(m.name).toUpperCase())));
 assert(rich.some(s=>moves.has(s)),'aucune technique nommée');assert(rich.some(s=>/COUPS/.test(s)),'aucun enchaînement compté');
 const seen=infos=>[...play(3,[4,5],0,600,{infos})];
 assert(seen(1).some(s=>moves.has(s))&&!seen(1).some(s=>/Prépa|COUPS/.test(s)));assert(seen(2).some(s=>/^Prépa/.test(s)));assert(seen(4).some(s=>/^\+|COUPS/.test(s)));

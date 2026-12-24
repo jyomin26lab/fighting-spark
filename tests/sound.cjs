@@ -2,12 +2,12 @@
 // node tests/sound.cjs — horloge audio simulée, aucune sortie matérielle requise.
 const fs=require('node:fs');
 const assert=require('node:assert/strict');
-const text=['sounds-data.js','music-data.js','ouverture-son.js','sound.js'].map(f=>fs.readFileSync(__dirname+'/../'+f,'utf8')).join('\n');
+const text=['langue.js','sounds-data.js','voix/fr-data.js','voix/en-data.js','music-data.js','ouverture-son.js','sound.js'].map(f=>fs.readFileSync(__dirname+'/../'+f,'utf8')).join('\n');
 globalThis.ko={S:{volume:1}};globalThis.arcade={on:false,final:false,heat:.3};
 const env=new Function('document','window','cfg','game',`
- let screenId='home',intro=0,tape={paused:false};
+ const navigator={language:'fr-FR'},save=()=>{};let screenId='home',intro=0,tape={paused:false};
  ${text}
- return {audioOn,sound,music,duck,game,cfg,soundBank,songs,songBank,soundsReady,get ctx(){return ac},
+ return {audioOn,sound,music,duck,game,cfg,soundBank,songs,songBank,soundsReady,samples,openingSound,voiceTakes,setVoiceLanguage,get ctx(){return ac},
   scene(name,count=0,paused=false){screenId=name;intro=count;tape.paused=paused;music()}}
 `);
 class Param{
@@ -59,7 +59,7 @@ class OfflineAudioContext{
 }
 async function create(AudioContext=Context){
  const doc={hidden:false,addEventListener(key,handler){this[key]=handler}};
- const api=env(doc,{AudioContext,OfflineAudioContext},{fx:7,music:4},{stage:0,ps:[{lives:3},{lives:3}],mode:1});
+ const api=env(doc,{AudioContext,OfflineAudioContext},{fx:7,music:4,lang:'fr',voice:''},{stage:0,ps:[{lives:3},{lives:3}],mode:1});
  await api.soundsReady;return {doc,api}
 }
 (async()=>{
@@ -86,7 +86,12 @@ assert.notDeepEqual(voices('ko'),voices('win'));
 assert.notDeepEqual(voices('ult'),voices('ready'));
 // Chaque prise existe et sert ; chaque élément garde sa propre voix ; la direction change la hauteur.
 const used=new Set(),names=new Map([...api.soundBank].map(([name,buffer])=>[buffer,name]));
-assert.equal(names.size,221);
+assert.equal(names.size,Object.keys({...api.samples,...api.openingSound,...api.voiceTakes.fr}).length);
+// Annonceur : chaque annonce a sa voix, une nouvelle coupe la précédente, et le vainqueur est suivi de son nom.
+for(const key of 'choix terrain arcade adversaire finale continuer bravo perdu temps ko joueur1 joueur2 vainqueur game'.split(' ')){const b=ctx.sources.length;assert(voices('announce',9,.1,key).length,key);for(const v of ctx.sources.slice(b))used.add(names.get(v.buffer))}
+{const b=ctx.sources.length;api.sound('announce',3,.1,'vainqueur');const [said,name]=ctx.sources.slice(b);assert.equal(names.get(name.buffer),'voix_malo');assert(name.begin>said.begin);
+ api.sound('announce',0,.1,'terrain');assert(said.end<=ctx.currentTime&&name.end<=ctx.currentTime);ctx.advance(3)}
+for(const key of ['adversaire','finale']){const b=ctx.sources.length;api.sound('versus',0,1,key);for(const v of ctx.sources.slice(b))used.add(names.get(v.buffer));ctx.advance(3)}
 // READY, SET, GO! : la voix de l'annonceur sur le signal.
 for(const [type,key] of [['count','ready'],['count','set'],['start','go']]){const b=ctx.sources.length;assert.equal(voices(type,0,1,key).length,2,key);for(const v of ctx.sources.slice(b))used.add(names.get(v.buffer))}
 // Jongle du chargement : chaque objet a sa frappe, chaque événement son signal.

@@ -452,7 +452,7 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
     if(d.spent)quad(GLOW,x,f0+.3,.5,3+d.spent*1.5,2+d.spent*.8,7,0,{alpha:.25*d.spent});
    }
    // Le geyser reste planté là où elle est sortie.
-   if(key==='follow'&&a.m.name==='Geyser'){
+   if(key==='follow'&&a.m.name==='move.geyser'){
     const k=a.t/28,e=(a.spent||0),w=1.7+.5*e,hh=4.2+1.3*e;
     if(k<.75){quad(BEAM,a.x,a.y+hh*.5-.2,-.6,w*1.5,hh*1.15,7,k*1.25,{seed:1});quad(TORNADO,a.x,a.y+hh*.42,.8,w*1.25,hh*.85,7,.12+k*.8,{seed:3,alpha:.9})}
     for(let i=0;i<9+e*4;i++){const c=(k*1.5+rand(i)*.35),a0=PI*(.2+.6*rand(i+4)),r=hh*.62*c;if(c<1)quad(ORB,a.x+cos(a0)*r*.8,a.y+sin(a0)*r*1.5-4*c*c,1.4,.3*(1-c)+.06,.36*(1-c)+.06,7)}

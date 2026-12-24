@@ -5,7 +5,7 @@ function techniqueText(text,x,y,w,size,color){
  text=text.replace(/ (?=[:;!?»])/g,'\u00a0');
  const key=w+'|'+size+'|'+text;
  if(!sheetLines.has(key)){
-  c.font='bold '+size+'px "Bahnschrift", Arial';
+  c.font='bold '+size+'px '+typeface('"Bahnschrift", Arial');
   const measure=s=>c.measureText(s).width;
   let lines=[text];
   if(measure(text)>w){
@@ -81,21 +81,21 @@ function moveSheet(id){
  const m=books[id][slots[moveIndex]],entry=g.moves[moveIndex];
  zones=[];
  // Titre de la planche et cartouche de la discipline.
- label(f.sport.toUpperCase(),76,52,24,paper,'left',283);
- const name=f.name.toUpperCase(),width=Math.min(340,74*name.length);
+ label(tr(f.sport).toUpperCase(),76,52,24,paper,'left',283);
+ const name=tr(f.name).toUpperCase(),width=Math.min(340,74*name.length);
  title(name,77,86,width,76,red);title(name,71,80,width,76);
  track(421,72,351,88,ink);techniqueEmblem(id,454,116,accent);
- label(g.role.toUpperCase(),499,103,30,paper,'left',238,'big');
- label(g.element.toUpperCase(),500,138,20,accent,'left',212);
+ label(tr(g.role).toUpperCase(),499,103,30,paper,'left',238,'big');
+ label(tr(g.element).toUpperCase(),500,138,20,accent,'left',212);
  track(60,690,735,108,ink);track(60,690,10,108,accent);
- label(g.mechanic.toUpperCase(),92,716,31,paper,'left',460,'big');
+ label(tr(g.mechanic).toUpperCase(),92,716,31,paper,'left',460,'big');
  for(let i=0;i<3;i++){const x=712+i*27;poly([x,704,x+10,715,x,726,x-10,715],accent);poly([x,709,x+5,715,x,721,x-5,715],paper)}
- techniqueText(g.style,92,763,672,20,paper);
+ techniqueText(tr(g.style),92,763,672,20,paper);
  // Commandes du profil actif, même après réaffectation.
  box(815,32,735,761,ink,18);
- label('TECHNIQUES',857,77,36,paper,'left',323,'big');
+ label(tr('sheet.techniques'),857,77,36,paper,'left',323,'big');
  const [left,right,up,down,,,sp,,,,ult]=b.map(keyName);
- const commands=[sp+' seul',left+' / '+right+'  +  '+sp,up+'  +  '+sp,down+'  +  '+sp,ult+'    •    Jauge pleine'];
+ const commands=[tr('sheet.neutral',{key:sp}),left+' / '+right+'  +  '+sp,up+'  +  '+sp,down+'  +  '+sp,tr('sheet.full_gauge',{key:ult})];
  f.names.forEach((name,i)=>{
   const y=114+i*58,chosen=moveIndex===i;
   if(chosen)track(855,y,668,54,accent);
@@ -103,121 +103,120 @@ function moveSheet(id){
   const color=chosen?ink:paper;
   label(['●','↔','↑','↓','★'][i],882,y+28,25,chosen?ink:accent,'center',34);
   label(commands[i],920,y+29,24,color,'left',238);
-  label(name,1495,y+29,27,color,'right',322);
+  label(tr(name),1495,y+29,27,color,'right',322);
   zones.push({x:845,y,w:676,h:58,cmd:'move'+i});
  });
  // Le détail sélectionné reste au même endroit, quelle que soit sa longueur.
  box(847,423,671,252,paper,8);
- label('EFFET',873,455,26,ink,'left',260,'big');
- label(entry.kind.toUpperCase(),1490,455,20,red,'right',480);
- techniqueText(entry.effect,873,508,618,25,ink);
+ label(tr('sheet.effect'),873,455,26,ink,'left',260,'big');
+ label(tr(entry.kind).toUpperCase(),1490,455,20,red,'right',480);
+ techniqueText(tr(entry.effect),873,508,618,25,ink);
  box(873,549,616,2,'#17182122');
- label('À ESSAYER',873,577,26,ink,'left',260,'big');
- techniqueText(entry.tip,873,629,618,25,ink);
+ label(tr('sheet.tip'),873,577,26,ink,'left',260,'big');
+ techniqueText(tr(entry.tip),873,629,618,25,ink);
  const frames=[m.prep,m.active,m.recovery],total=frames.reduce((a,b)=>a+b,0);
  let x=852;
  frames.forEach((n,j)=>{
   const w=n/total*661;box(x,699,w-2,9,[accent,paper,'#9695ac'][j]);x+=w;
-  label(['Préparation','Action','Reprise'][j]+'   '+n,960+222*j,745,21,paper,'center',200);
+  label(tr(['sheet.startup','sheet.active','sheet.recovery'][j],{n}),960+222*j,745,21,paper,'center',200);
  });
- directions([['← →','← →','Changer d’athlète'],backHelp]);
+ directions([['← →','← →','sheet.change_fighter'],backHelp]);
 }
 function guide(){
  box(62,45,1476,746,'#150d28f0',32);
- title(cursor?'LES COMMANDES':'LE DUEL',132,100,cursor?670:378,87);
+ title(tr(cursor?'guide.controls':'guide.basics'),132,100,cursor?560:440,87);
  for(const i of [0,1])disk(1420+i*36,149,9,i===cursor?fire:'#4a4854');
  const b=cfg.binds;
  if(cursor===0){
   const sections=[
-   ['01','ÉJECTER L’ADVERSAIRE','Plus le pourcentage monte, plus tu voles loin.','Touché ? Incline le stick pour dévier ton vol.','Une sortie du cadre coûte une vie.'],
-   ['02','REVENIR','Garde un saut pour revenir.','Déclenche le spécial haut une fois en vol.','Vers le centre, tu remontes du rebord.'],
-   ['03','DÉFENDRE','La garde bloque les coups et se fatigue.','Ajoute une direction pour esquiver.','Une saisie traverse la garde.'],
-   ['04','SMASHER','Direction vive + attaque : smash. Incline doucement : coup léger.','Garde le bouton pour charger, relâche pour frapper.','À jauge pleine, déclenche ton ultime.'],
-   ['05','SE RATTRAPER','Projeté ? Presse la garde juste avant le sol ou un mur.','Ajoute gauche ou droite pour rouler.','Trop tôt ou en martelant, tu t’écrases.'],
-   ['06','SE RELEVER','Au sol : haut pour te lever, gauche ou droite pour rouler.','L’attaque frappe des deux côtés en se relevant.','Attendre fait varier ton moment, pas trop longtemps.']
+   ['01','guide.launch','guide.launch_1','guide.launch_2','guide.launch_3'],
+   ['02','guide.recover','guide.recover_1','guide.recover_2','guide.recover_3'],
+   ['03','guide.defend','guide.defend_1','guide.defend_2','guide.defend_3'],
+   ['04','guide.smash','guide.smash_1','guide.smash_2','guide.smash_3'],
+   ['05','guide.tech','guide.tech_1','guide.tech_2','guide.tech_3'],
+   ['06','guide.getup','guide.getup_1','guide.getup_2','guide.getup_3']
   ];
   sections.forEach(([n,title,...lines],i)=>{
    const x=127+i%2*707,y=236+Math.floor(i/2)*166;
-   badge(x+14,y-6,29,fire);label(n+'   '+title,x+62,y+4,33,paper,'left',520,'big');
-   lines.forEach((l,k)=>label(l,x,y+47+k*32,24,'#ede3d4','left',630,'500'));
+   badge(x+14,y-6,29,fire);label(n+'   '+tr(title),x+62,y+4,33,paper,'left',520,'big');
+   lines.forEach((l,k)=>label(tr(l),x,y+47+k*32,24,'#ede3d4','left',630,'500'));
   });
  }else{
-  ['Action','Clavier 1','Clavier 2','Manette'].forEach((s,i)=>label(s.toUpperCase(),[134,753,1059,1364][i],241,25,fire,i?'center':'left',243,'big'));
+  [tr('guide.action'),tr('device.keyboard',{n:1}),tr('device.keyboard',{n:2}),tr('device.pad')].forEach((s,i)=>label(s.toUpperCase(),[134,753,1059,1364][i],241,25,fire,i?'center':'left',243,'big'));
   bindNames.forEach((s,i)=>{
    const y=289+i*39;
    if(i%2===0)box(119,y-21,1350,38,'#ffffff0d');
-   label(s,135,y,24,paper);
+   label(tr(s),135,y,24,paper);
    b.forEach((r,j)=>label(keyName(r[i]),753+j*306,y,23,paper,'center',266));
   });
  }
- directions([['← →','✚','Page suivante'],backHelp]);
-}
-function timeLabel(seconds){
- return Math.floor(seconds/60)+' : '+String(seconds%60).padStart(2,'0');
+ directions([['← →','✚','guide.next_page'],backHelp]);
 }
 function ruleSummary(){
  const m=stageDefs[cursor],r=sportRules(cfg,cursor);
- if(r.sport&&m.match.half)return sports[m.match.kind].name+'    /    '+(mode===2?'Session libre':r.target+(r.target===1?' point':' points')+(r.two?', deux d’écart':''));
+ if(r.sport&&m.match.half)return tr(sports[m.match.kind].name)+'    /    '+(mode===2?tr('rules.free_play'):tr(r.two?'rules.points_two':'rules.points_n',{n:r.target}));
  const points=r.sport||cfg.win&&(m.goals||m.hoops||m.ropes);
- return arenaSizes[cfg.size].name+'    /    '+(points?cfg.target+(cfg.target===1?' point':' points'):cfg.stocks+(cfg.stocks===1?' vie':' vies'))+'    /    '+(cfg.minutes?cfg.minutes+' min':'Sans limite');
+ return tr(arenaSizes[cfg.size].name)+'    /    '+(points?tr('rules.points_n',{n:cfg.target}):tr('rules.stocks_n',{n:cfg.stocks}))+'    /    '+(cfg.minutes?tr('rules.minutes',{n:cfg.minutes}):tr('rules.no_limit'));
 }
-function arenaPitch(m){
+function arenaPitch(m){return tr(pitchKey(m))}
+function pitchKey(m){
  if(sportOn(cfg,stageDefs.indexOf(m)))return {
-  volley:'Match : chacun son camp, trois touches, le ballon ne doit pas tomber chez vous. Saut + attaque vers l’avant : smash.',
-  tennis:'Match : un seul renvoi, un rebond permis. Bas : slice, haut : lob, saut + attaque : volée. Tapez au dernier moment : retour parfait.',
-  foot:'Un ballon entre en jeu : frappez-le dans la cage adverse, ou envoyez-y l’adversaire.',
-  basket:'Un ballon entre en jeu : faites-le passer dans le cercle par le haut, ou claquez-y l’adversaire.'}[m.match.kind];
+  volley:'pitch.volley_match',
+  tennis:'pitch.tennis_match',
+  foot:'pitch.foot_match',
+  basket:'pitch.basket_match'}[m.match.kind];
  const pitch={
-  plage:'Smashez par-dessus le filet : un coup plongeant qui le fait toucher le sable d’en face marque.',
-  tennis:'Chaque renvoi allonge l’échange : les projections accélèrent, jusqu’à +48 %.',
-  skate:'Les rampes changent la vitesse en hauteur : prenez de l’élan, ou envoyez-y l’adversaire.',
-  glace:'La glace ne freine presque pas : on glisse, on garde son élan, les bandes renvoient. Cages de hockey.',
-  octogone:'Cage fermée : rebonds, collages et sauts muraux. On n’en sort que par le haut.',
-  tatami:'Des cloisons de papier qui cèdent vite, et une poutre au-dessus du tatami.',
-  roda:'Le cercle renvoie au centre. Dès 3 coups enchaînés, la roda remplit la jauge d’ultime.',
-  piscine:'L’eau rattrape, mais étourdi on coule. Plongeoirs élastiques, bouées qui tanguent.',
-  parkour:'Trois toits séparés par le vide : rattrapez-vous aux façades, sautez de mur en mur.',
-  trampo:'Le sol est un trampoline : chaque chute repart vers le haut. Flèche bas pour amortir.'}[m.look];
+  plage:'pitch.beach',
+  tennis:'pitch.tennis',
+  skate:'pitch.skate',
+  glace:'pitch.ice',
+  octogone:'pitch.octagon',
+  tatami:'pitch.tatami',
+  roda:'pitch.roda',
+  piscine:'pitch.pool',
+  parkour:'pitch.parkour',
+  trampo:'pitch.trampoline'}[m.look];
  if(pitch)return pitch;
- return m.goals?'Envoyez l’adversaire dans la cage : BUT ! Les poteaux et la barre renvoient les corps.'
-  :m.hoops?'Faites-le passer dans le cercle par le haut : 2 points, 3 de loin, +1 sur un coup plongeant.'
-  :m.walls?'Murs cassables : rebonds, rattrapages et saut mural, jusqu’à ce qu’ils cèdent.'
-  :m.ropes?'Les cordes retiennent puis renvoient : rebondissez, sautez des coins, ou passez par-dessus.'
-  :m.look==='toit'?'Deux plateformes traversables au-dessus de la ville.':m.look==='cour'?'Une plateforme haute au-dessus de la cour du dojo.'
-  :'Une plateforme, deux rebords, rien d’autre : l’arène de référence.';
+ return m.goals?'pitch.goals'
+  :m.hoops?'pitch.hoops'
+  :m.walls?'pitch.walls'
+  :m.ropes?'pitch.ropes'
+  :m.look==='toit'?'pitch.rooftop':m.look==='cour'?'pitch.courtyard'
+  :'pitch.neutral';
 }
 function scoreboard(t){
- const winner=game.ps[game.winner],id=winner.id,name=fighters[id].name.toUpperCase(),w=winner.i;
+ const winner=game.ps[game.winner],id=winner.id,name=tr(fighters[id].name).toUpperCase(),w=winner.i,word=tr('results.victory');
  c=bg;printed();retro.backdrop=true;
- title('VICTOIRE',96-810*Math.pow(1-clamp((t-resultStart)*2.4,0,1),3),78,1408,220);
+ title(word,96-810*Math.pow(1-clamp((t-resultStart)*2.4,0,1),3),78,1408,220);
  displayAthletes([id],t,true);c=ctx;
  outlined(name,112,392,118,paper,'left',620);
  // Score du match aux points, sinon de la série.
  const pts=game.rules.win===1||game.match?.camps?game.points:score[0]+score[1]>1&&score;
- c.font='74px Impact, Haettenschweiler, sans-serif';
+ c.font='74px '+typeface('Impact, Haettenschweiler, sans-serif');
  if(pts)[pts[0],'–',pts[1]].forEach((s,i)=>outlined(s,800+(i-1)*74,400,74,paper,'center'));
  if(rich()){
   const stats=game.stats[w];
-  label((game.match?.camps?stats.hits+' frappes     •     '+game.match.perfects[w]+' parfaites':game.tech+'     •     '+stats.damage+' % infligés     •     '+stats.hits+' impacts')+'     •     '+timeLabel(Math.floor(game.frame/60)),116,478,24,paper,'left',740);
+  label(tr(game.match?.camps?'results.match_stats':'results.stats',
+   {finish:tr(game.tech),damage:stats.damage,n:stats.hits,perfects:game.match?.perfects?.[w],time:formatLocalizedTime(Math.floor(game.frame/60))}),116,478,24,paper,'left',740);
  }
- ['Revanche','Ralenti','Changer de combattant','Accueil'].forEach((s,i)=>menuItem(s,i,104,520+i*65,600,61));
+ ['battle.rematch','results.replay','battle.change_fighter','menu.home'].forEach((s,i)=>menuItem(s,i,104,520+i*65,600,61));
 }
 function replayBar(){
  const pct=tape.index/Math.max(1,tape.count-1);
- disk(112,64,9,fire);outlined('× '+String(tape.speed).replace('.',','),136,64,46);
+ disk(112,64,9,fire);outlined('× '+formatLocalizedNumber(tape.speed),136,64,46);
  box(0,760,1600,140,(()=>{const f=c.createLinearGradient(0,760,0,900);f.addColorStop(0,'#150d2800');f.addColorStop(.55,'#150d28e0');return f})());
  box(74,812,1452,6,'#ffffff40');box(74,812,1452*pct,6,fire);disk(74+1452*pct,815,10,paper);
- directions([['Entrée','A',tape.paused?'Lecture':'Pause'],['← →','✚',tape.paused?'Image par image':'Parcourir'],['J','X','Vitesse'],['R','Y','Début'],backHelp]);
+ directions([['Enter','A',tape.paused?'replay.play':'battle.pause'],['← →','✚',tape.paused?'replay.frame':'replay.scrub'],['J','X','training.speed'],['R','Y','replay.restart'],backHelp]);
 }
 // Données techniques choisies par le joueur (pause de l'entraînement, ou niveau ENTRAÎNEMENT).
 function techHud(g){
  if(drill){
   const actor=g.ps[0],bind=cfg.binds[bindingBank(devices[0])],cue=drill.tick>=12&&drill.tick<=26;
-  const prompt=drill.result||(drill.tick<0?'Au rebond, esquive avec  ↓ + '+keyName(bind[8]):
-   actor.hold||g.ps[1].hp>126?'Projection en cours':
-   actor.anim==='dodge'&&actor.act?.t<23?'Relâche la garde et la direction':
-   drill.tick<12?'Attends le rebond…':cue?'Maintenant !    ↓ + '+keyName(bind[8]):
-   'Pose les pieds et presse '+keyName(bind[6])+' sans direction');
+  const prompt=drill.result?tr(drill.result):(drill.tick<0?tr('drill.on_bounce',{key:keyName(bind[8])}):
+   actor.hold||g.ps[1].hp>126?tr('drill.throwing'):
+   actor.anim==='dodge'&&actor.act?.t<23?tr('drill.release'):
+   drill.tick<12?tr('drill.wait'):cue?tr('drill.now',{key:keyName(bind[8])}):
+   tr('drill.pivot',{key:keyName(bind[6])}));
   outlined(prompt,800,74,40,cue&&!drill.result?'#ffbc47':paper,'center',1000);
   for(let i=0;i<drill.wins;i++)star(800+(i-(drill.wins-1)/2)*34,150,10,cyan);
   if(!drill.result&&drill.tick<=29){
@@ -226,7 +225,7 @@ function techHud(g){
   return;
  }
  const m=g.lastMove;
- if(m&&shown(0))outlined(m.name.toUpperCase(),92,46,38,paper,'left',430);
- if(m&&shown(1))label('Prépa. '+m.prep+'     Action '+m.active+'     Reprise '+m.recovery,94,82,20,ink,'left',430),label('Prépa. '+m.prep+'     Action '+m.active+'     Reprise '+m.recovery,92,80,20,paper,'left',430);
+ if(m&&shown(0))outlined(tr(m.name).toUpperCase(),92,46,38,paper,'left',430);
+ if(m&&shown(1)){const s=tr('data.frame_line',m);label(s,94,82,20,ink,'left',430);label(s,92,80,20,paper,'left',430)}
  if(mode===2&&slow)outlined(speedName(),800,52,46,'#ffbc47','center');
 }

@@ -1,8 +1,8 @@
 'use strict';
-const bindNames=['Gauche','Droite','Haut','Bas','Saut','Attaque','Spécial','Puissante','Garde','Saisie','Ultime','Pause'];
+const bindNames=['bind.left','bind.right','bind.up','bind.down','bind.jump','bind.attack','bind.special','bind.smash','bind.shield','bind.grab','bind.ultimate','bind.pause'];
 const fields=['left','right','up','down','jump','light','special','heavy','guard','grab','ult','pause'];
 const defaults=()=>({
- music:4,fx:7,shake:true,rumble:true,flash:true,trails:true,films:true,opening:true,dead:15,cstick:0,juggle:2,hud:1,infos:7,level:1,stocks:3,minutes:5,size:2,win:0,target:5,walls:0,ropes:0,sport:1,ballon:0,format:1,points:7,two:0,
+ music:4,fx:7,shake:true,rumble:true,flash:true,trails:true,films:true,opening:true,subs:true,lang:'',voice:'',dead:15,cstick:0,juggle:2,hud:1,infos:7,level:1,stocks:3,minutes:5,size:2,win:0,target:5,walls:0,ropes:0,sport:1,ballon:0,format:1,points:7,two:0,
  binds:[['KeyA','KeyD','KeyW','KeyS','Space','KeyJ','KeyK','KeyL','ShiftLeft','KeyU','KeyI','Escape'],
  ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Numpad0','Numpad1','Numpad2','Numpad3','ControlRight','Numpad4','Numpad5','Enter'],
  [14,15,12,13,0,2,1,3,7,6,5,9]]});
@@ -33,7 +33,8 @@ function readSettings(){
  }
  // Ancienne zone morte par défaut, trop large pour lire une impulsion.
  if(stored.cstick===undefined&&out.dead===20)out.dead=15;
- for(const name of ['flash','rumble','shake','trails','films','opening'])if(typeof stored[name]==='boolean')out[name]=stored[name];
+ for(const name of ['flash','rumble','shake','trails','films','opening','subs'])if(typeof stored[name]==='boolean')out[name]=stored[name];
+ for(const name of ['lang','voice'])if(Object.hasOwn(languages,stored[name]))out[name]=stored[name];
  if([2,3,5,8,0].includes(stored.minutes))out.minutes=stored.minutes;
  if([1,3,5,10].includes(stored.target))out.target=stored.target;
  const taken=new Set();
@@ -54,19 +55,23 @@ function resetBindings(bank){
  defaults().binds[bank].forEach((key,i)=>setBinding(cfg.binds,bank,i,key));
  save();
 }
+// Les lettres suivent le clavier, pas la langue du jeu : la région décide au départ, puis la première lettre pressée fait foi.
+let azerty=/^fr(?!-CA)/i.test(region);
+const azertyNames={KeyA:'Q',KeyW:'Z',KeyQ:'A',KeyZ:'W',KeyM:',',Semicolon:'M',Comma:';',Period:':',Slash:'!'};
 const keyboardNames={
- KeyA:'Q',KeyW:'Z',KeyQ:'A',KeyZ:'W',KeyM:',',Semicolon:'M',Comma:';',Period:':',Slash:'!',
- Space:'Espace',ShiftLeft:'Maj G',ShiftRight:'Maj D',ControlLeft:'Ctrl G',ControlRight:'Ctrl D',
- ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',Escape:'Échap',Enter:'Entrée',
- NumpadEnter:'Entrée pavé',Backspace:'Retour',CapsLock:'Verr. maj',Delete:'Suppr',Tab:'Tab'
+ Semicolon:';',Comma:',',Period:'.',Slash:'/',
+ Space:'key.space',ShiftLeft:'key.shift_left',ShiftRight:'key.shift_right',ControlLeft:'key.ctrl_left',ControlRight:'key.ctrl_right',
+ ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',Escape:'key.escape',Enter:'key.enter',
+ NumpadEnter:'key.numpad_enter',Backspace:'key.backspace',CapsLock:'key.caps_lock',Delete:'key.delete',Tab:'Tab'
 };
+const padNames=['A','B','X','Y','LB','RB','LT','RT','pad.view','Menu','L3','R3','↑','↓','←','→'];
 function keyName(k){
- if(typeof k==='number')return typeof touch!=='undefined'&&touch.glyph(k)||['A','B','X','Y','LB','RB','LT','RT','Vue','Menu','L3','R3','↑','↓','←','→'][k]||'B'+k;
- return keyboardNames[k]||String(k).replace('Key','').replace('Numpad','Num ').replace('Digit','');
+ if(typeof k==='number')return typeof touch!=='undefined'&&touch.glyph(k)||tr(padNames[k]||'B'+k);
+ return azerty&&azertyNames[k]||tr(keyboardNames[k]||'')||String(k).replace('Key','').replace('Numpad','Num ').replace('Digit','');
 }
 
 const bindingBank=d=>d>=0&&d!==null?2:d===-2?1:0;
-const deviceLabel=d=>d===null?'CPU':d>=0?'Manette '+(d+1):'Clavier '+(-d);
+const deviceLabel=d=>d===null?'CPU':d>=0?tr('device.gamepad',{n:d+1}):tr('device.keyboard',{n:-d});
 function trainingShortcut(d,name){
  const b=bindingBank(d),reset=name==='resetTraining';
  const k=b===2?(reset?4:8):(reset?'KeyR':'KeyT');
@@ -77,7 +82,7 @@ const keys=new Set(),taps=new Set(),oldPads=new Map(),menuLocks=new Map();
 let lastDevice=-1,devices=[-1,-2],capture=null,missing=false;
 function rebind(k){
  const {bank,index}=capture;
- if(bank===2?k>=32:!usableKey(k)){capture.error='Touche indisponible';return}
+ if(bank===2?k>=32:!usableKey(k)){capture.error='options.key_unavailable';return}
  setBinding(cfg.binds,bank,index,k);capture=null;save();sound('menu');
 }
 function pressedKey(k){return keys.has(k)||taps.has(k)}
@@ -87,6 +92,7 @@ addEventListener('keydown',e=>{
  const ctrl=e.code.startsWith('Control'),ctrlUsed=devices.some(d=>
   d!==null&&d<0&&cfg.binds[bindingBank(d)].some(k=>k.startsWith('Control')&&(k===e.code||keys.has(k))));
  if(e.ctrlKey&&!capture&&(!ctrlUsed||screenId!=='fight'))return;
+ if(/^Key[AQWZ]$/.test(e.code)&&/^[aqwz]$/i.test(e.key))azerty='Key'+e.key.toUpperCase()!==e.code;
  e.preventDefault();
  if(e.repeat||keys.has(e.code))return;
  audioOn();

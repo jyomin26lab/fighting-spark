@@ -13,7 +13,7 @@ if(location.hash==='#boss')addEventListener('load',()=>{
  const row=(name,html,read,again)=>{const l=document.createElement('label');l.style.cssText='display:flex;justify-content:space-between;gap:8px;margin:4px 0';l.innerHTML=name+html;const el=l.lastElementChild;el.style.width='130px';
   el.onchange=()=>{read(el);const b=game.boss;if(again||!b)start();else Object.assign(b,{only:S.only,idle:S.idle});el.blur()};box.append(l)};
  const pick=list=>`<select>${list.map(([v,n])=>`<option value="${v}">${n}</option>`).join('')}</select>`,num=(v,lo,hi,step)=>`<input type="number" value="${v}" min="${lo}" max="${hi}" step="${step}">`,check=v=>`<input type="checkbox" ${v?'checked':''}>`;
- const moves=Object.entries(books[9]).filter(([k,m])=>m?.name&&!/^(dodge|throw|glitch|kneel|jab2|jab3|ball.|rise.*|tech.*)$/.test(k)).map(([k,m])=>[k,m.name+(k.startsWith('air')?' (air)':'')]);
+ const moves=Object.entries(books[9]).filter(([k,m])=>m?.name&&!/^(dodge|throw|glitch|kneel|jab2|jab3|ball.|rise.*|tech.*)$/.test(k)).map(([k,m])=>[k,tr(m.name)+(k.startsWith('air')?' (air)':'')]);
  row('Athlète',pick(roster.map(f=>[f.id,f.name])),e=>S.who=+e.value,true);
  row('Phase',pick([[1,'1'],[2,'2']]),e=>S.phase=+e.value,true);
  row('Intensité',num(5,0,10,.5),e=>S.intensity=clamp(+e.value||0,0,10),true);

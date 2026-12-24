@@ -238,7 +238,7 @@ function fightScene(g,t,advance){
  if(veil>=1&&ko.S.burst>.5)for(const s of Object.values(stages))s.root.visible=false;
  lighting.mood(g,hot);
  for(const p of g.ps){
-  if(screenId!=='replay'&&drill?.result==='Pivot réussi !'&&p.i===1||g.boss?.fallen&&p.i===g.boss.i)continue;
+  if(screenId!=='replay'&&drill?.result==='drill.success'&&p.i===1||g.boss?.fallen&&p.i===g.boss.i)continue;
   if(final&&p.i!==g.winner){
    if(elapsed<12){
     const dx=g.exit.side==='left'?-1:g.exit.side==='right'?1:0;
@@ -281,7 +281,7 @@ function displayAthletes(ids,t,result=false){
  clearWorld();positionCamera(0,1.38,6.1,0);
  ids.forEach((id,i)=>{
   const p=player(id,i);p.anim=result?'win':'poster';
-  if(result&&id===1&&game.tech==='Pivot arrière'&&t-resultStart<.5){
+  if(result&&id===1&&game.tech===books[1].special.name&&t-resultStart<.5){
    p.anim='throw';p.phase=.73+(t-resultStart)*.4;p.contact=1;
   }
   actor(p,t,result?1.12:i?1.91:-1.91,result?-.2:.046,result?1:1.04,

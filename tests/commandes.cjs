@@ -2,10 +2,10 @@
 // node tests/commandes.cjs — la chaîne complète, d'une vraie manette (simulée) ou d'un clavier jusqu'au coup qui part.
 // Les scénarios sont numérotés comme la demande : 01 à 24.
 const fs=require('node:fs'),assert=require('node:assert/strict');
-const src=['moves','silhouettes-data','collisions','chutes','renaissance','duel','input'].map(f=>fs.readFileSync(__dirname+'/../'+f+'.js','utf8')).join('\n');
+const src=['langue','locales/fr','locales/en','moves','silhouettes-data','collisions','chutes','renaissance','duel','input'].map(f=>fs.readFileSync(__dirname+'/../'+f+'.js','utf8')).join('\n');
 const pad={index:0,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false}))},on={};
 const L=new Function('localStorage','addEventListener','navigator',`let screenId='fight',mode=1;function pauseGame(){}function audioOn(){}function sound(){}
- ${src};return {Duel,sample,assign,cfg,books,feel,roster,readLog,smashState,freeAt,familyOf,hurtVolumes,cpu,inputLogs,hitch:v=>stale=v}`)({getItem(){return null},setItem(){}},(n,f)=>on[n]=f,{getGamepads:()=>[pad]});
+ ${src};return {Duel,sample,assign,cfg,books,feel,roster,readLog,smashState,freeAt,familyOf,hurtVolumes,cpu,inputLogs,hitch:v=>stale=v}`)({getItem(){return null},setItem(){}},(n,f)=>on[n]=f,{getGamepads:()=>[pad],language:'fr-FR'});
 const {Duel,sample,assign,cfg,books,feel,smashState}=L;
 let g,p,q;
 // La cible reste hors de portée, sauf demande contraire.
@@ -72,7 +72,7 @@ setup();R(true);step(5);A(true);step();assert.equal(act(),'grab');setup();R(true
 {const end=(k,go,wait=5)=>{setup();g.start(p,k);step(L.freeAt(p.act)-wait);go();let n=0;while(act()===k&&n++<30)step();return act()};
  assert.equal(end('side',()=>{stick(1);A(true)}),'heavy');assert.equal(end('side',()=>{stick(0,1);A(true)}),'heavyU');
  setup();g.start(p,'side');step(L.freeAt(p.act)-6);button(0,true);step(9);assert(p.vy>0&&!p.act,'saut mémorisé');
- setup();g.start(p,'side');step(3);stick(1);A(true);step();A(false);step(60);assert.equal(p.act,null,'commande périmée');assert.equal(p.cmd.lost,'smash');assert.match(p.cmd.why,/coup en cours/);
+ setup();g.start(p,'side');step(3);stick(1);A(true);step();A(false);step(60);assert.equal(p.act,null,'commande périmée');assert.equal(p.cmd.lost,'smash');assert.match(p.cmd.why,/^refuse.busy/);
  // La fin d'un geste se coupe, jamais avant : la fenêtre de punition reste.
  for(const {id} of L.roster)for(const k of ['side','up','down','heavy','heavyU','heavyD']){const m=books[id][k];assert(L.freeAt({key:k,m})>=m.prep+m.active+m.recovery*.88-1)}
  // Un coup demandé en l'air bien avant le sol ne sort pas au sol.

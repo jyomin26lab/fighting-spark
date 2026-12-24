@@ -6,19 +6,22 @@ const path = require('node:path')
 const vm = require('node:vm')
 const assert = require('node:assert/strict')
 const root = path.join(__dirname, '..')
-const source = ['moves', 'techniques', 'input']
+const source = ['langue', 'locales/fr', 'locales/en', 'moves', 'techniques', 'input']
   .map(name => fs.readFileSync(path.join(root, name + '.js'), 'utf8')).join('\n')
-const { roster, slots, books, moveGuide, keys } = vm.runInNewContext(
-  source + '\n;({roster, slots, books, moveGuide, keys:defaults().binds.map(row=>row.map(keyName))})',
-  { addEventListener() {} }
+const { roster, slots, books, moveGuide, keys, tr, cfg } = vm.runInNewContext(
+  source + '\n;({roster, slots, books, moveGuide, tr, cfg, keys:defaults().binds.map(row=>row.map(keyName))})',
+  { addEventListener() {}, navigator: { language: 'fr-FR' }, Intl }
 )
 
 // Neuf athlètes, plus Chimère-09 (fiche en jeu seulement : le carnet présente l'effectif)
 assert.equal(moveGuide.length, roster.length + 1)
-assert.equal(new Set(moveGuide.map(g => g.role)).size, moveGuide.length)
-assert.equal(new Set(moveGuide.map(g => g.element)).size, moveGuide.length)
-assert.equal(new Set(moveGuide.map(g => g.mechanic)).size, moveGuide.length)
-assert.equal(new Set(moveGuide.flatMap(g => g.moves.map(m => m.kind))).size, moveGuide.length * slots.length)
+// Rôles, éléments, mécaniques et types de coups restent distincts dans chaque langue
+for (cfg.lang of ['en', 'fr']) {
+  for (const part of ['role', 'element', 'mechanic']) assert.equal(new Set(moveGuide.map(g => tr(g[part]))).size, moveGuide.length, cfg.lang + ' ' + part)
+  assert.equal(new Set(moveGuide.flatMap(g => g.moves.map(m => tr(m.kind)))).size, moveGuide.length * slots.length, cfg.lang)
+  const names = roster.flatMap(f => slots.map(key => tr(books[f.id][key].name)))
+  assert.equal(names.filter((n, i) => names.indexOf(n) !== i).join(), '', cfg.lang)
+}
 const lines = [
   '# FIGHTING SPARK · Les techniques',
   '',
@@ -53,18 +56,18 @@ for (const f of roster) {
   assert.equal(g.moves.length, slots.length)
   lines.push(
     '',
-    '## ' + f.name + ' · ' + g.role,
+    '## ' + f.name + ' · ' + tr(g.role),
     '',
-    '**' + f.sport + ' / ' + g.element + '**',
+    '**' + tr(f.sport) + ' / ' + tr(g.element) + '**',
     '',
-    '**Mécanique · ' + g.mechanic + '** — ' + g.style,
+    '**Mécanique · ' + tr(g.mechanic) + '** — ' + tr(g.style),
     '',
     '| Geste | Technique | Type | Effet | À essayer |',
     '|---|---|---|---|---|'
   )
   slots.forEach((key, i) => {
-    const m = books[f.id][key], { kind, effect, tip } = g.moves[i]
-    assert.equal(m.name, f.names[i])
+    const m = { name: tr(books[f.id][key].name) }, [kind, effect, tip] = ['kind', 'effect', 'tip'].map(k => tr(g.moves[i][k]))
+    assert.equal(books[f.id][key].name, f.names[i])
     assert(m.name && !names.has(m.name), 'Nom de technique en double ' + m.name)
     assert(kind && effect && tip && !/[|\n]/.test(kind + effect + tip), m.name)
     names.add(m.name)

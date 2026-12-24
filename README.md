@@ -79,6 +79,10 @@ L’écran montre les combattants. Le reste se lit d’un coup d’œil : dégâ
 - **Options › Image › Affichage en combat** — MINIMAL retire les noms et les ressources. STANDARD est le réglage de départ. DÉTAILLÉ ajoute le nom des techniques, les coups enchaînés, les dégâts et la vitesse des échanges. ENTRAÎNEMENT ajoute les données techniques que tu choisis une à une.
 - **En entraînement** — Pause › Données affichées : nom et durées du coup, combo, zones de coup et du corps, états et recul, historique des commandes, banc d’essai des collisions.
 
+## Langues
+
+Le jeu existe en français et en anglais, textes et voix. **Options › Langue** choisit séparément la langue des textes, celle des voix et les sous-titres ; le changement est immédiat et gardé sur l’appareil. Au premier lancement, le jeu suit la langue du navigateur : français pour les francophones, anglais pour tous les autres.
+
 ## Chargement : Spark Juggle
 
 Après le choix de l’arène, le match se prépare pendant que tu gardes un objet en l’air avec **un seul bouton** : A, Croix, Espace ou clic gauche.

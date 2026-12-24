@@ -9,7 +9,7 @@ function poly(points,color){
 }
 function label(s,x,y,size,color=paper,align='left',max=1500,font='bold'){
  if(/[\uE000-\uE01F]/.test(s))return iconLabel(s,x,y,size,color,align,max,font);
- c.fillStyle=color;c.font=font==='big'?size+'px Impact, Haettenschweiler, sans-serif':font+' '+size+'px "Bahnschrift", Arial';
+ c.fillStyle=color;c.font=font==='big'?size+'px '+typeface('Impact, Haettenschweiler, sans-serif'):font+' '+size+'px '+typeface('"Bahnschrift", Arial');
  c.textAlign=align;c.textBaseline='middle';c.fillText(s,x,y,max);
 }
 // Texte mêlé d'icônes de boutons (tactile.js), chacune à la taille des lettres.
@@ -21,7 +21,7 @@ function iconLabel(s,x,y,size,color,align,max,font){
  c.restore();
 }
 function title(s,x,y,w,h,color=paper,skew=-.065){
- c.save();c.translate(x,y);c.transform(1,0,skew,1,0,0);c.font='200px Impact, Haettenschweiler, sans-serif';
+ c.save();c.translate(x,y);c.transform(1,0,skew,1,0,0);c.font='200px '+typeface('Impact, Haettenschweiler, sans-serif');
  c.textAlign='left';c.textBaseline='alphabetic';const m=c.measureText(s);
  c.scale(w/m.width,h/(m.actualBoundingBoxAscent||158));c.fillStyle=color;c.fillText(s,0,m.actualBoundingBoxAscent);c.restore();
 }
@@ -33,30 +33,30 @@ function track(x,y,w,h,col){
 function badge(x,y,size,col){
  for(let j=0;j<3;j++)poly([x+j*size*.4,y,x+j*size*.4+size*.26,y,x+j*size*.4-size*.05,y+size*.53,x+j*size*.4-size*.31,y+size*.53],col)
 }
-// Rappels de touches : seulement ce qu'on ne devine pas. Choisir et valider se passent d'explication.
+// Rappels de touches [touche, bouton, clé du texte] : seulement ce qu'on ne devine pas. Choisir et valider se passent d'explication.
 function directions(list,x=74){
- for(const [kb,pad,what] of list){
-  const k=lastDevice>=0?touch.menu(pad):kb,w=Math.max(34,k.length*12+19);
+ for(const [kb,pad,name] of list){
+  const what=tr(name),k=lastDevice>=0?touch.menu(pad):keyName(kb),w=Math.max(34,k.length*12+19);
   if(iconSplit.test(k))label(k,x+w/2,855,28,paper,'center');else{box(x,838,w,33,paper,8);label(k,x+w/2,856,19,ink,'center',w-6)}
   label(what,x+w+12,856,21,paper);
   const size=w+12+c.measureText(what).width;
-  const cmd={Entrée:'ok',Échap:'back',J:'info',R:'reset','← →':'right','↑ ↓':'down',Flèches:'right'}[kb];
+  const cmd={Enter:'ok',Escape:'back',J:'info',R:'reset','← →':'right','↑ ↓':'down'}[kb];
   if(cmd)zones.push({x,y:825,w:size,h:58,cmd});
   x+=size+30;
  }
 }
-const backHelp=['Échap','B','Retour'];
+const backHelp=['Escape','B','menu.back'];
 // NIVEAUX D'AFFICHAGE (Options › Image). Une mécanique se montre d'abord sur le corps, le terrain et par le son ; un texte de combat
 // passe par rich() (DÉTAILLÉ) ou shown() (donnée technique, choisie une par une en entraînement ou au niveau ENTRAÎNEMENT).
-const hudLevels=['MINIMAL','STANDARD','DÉTAILLÉ','ENTRAÎNEMENT'];
-const infoNames=['Nom de l’attaque','Durées du coup','Combo et dégâts','Zones de coup','Zones du corps','États et recul','Historique des commandes','Banc d’essai des collisions'];
+const hudLevels=['hud.minimal','hud.standard','hud.detailed','hud.training'];
+const infoNames=['data.move_name','data.frames','data.combo','data.hitboxes','data.hurtboxes','data.states','data.inputs','data.lab'];
 let zonesOn=false; // zones forcées par l'accès de test du boss
 const rich=()=>cfg.hud===2,shown=k=>(mode===2||cfg.hud===3)&&!drill&&!!(cfg.infos>>k&1)||zonesOn&&(k===3||k===4);
 const toggleInfo=k=>{cfg.infos^=1<<k;if(k===7&&cfg.infos>>7)cfg.infos|=24;save()};
-const who=i=>mode===1&&i?'CPU':'J'+(i+1);
+const who=i=>mode===1&&i?'CPU':tr('battle.player',{n:i+1});
 // Texte cerné d'encre : lisible sur n'importe quel décor, sans cadre derrière.
 function outlined(s,x,y,size,color=paper,align='left',max=1500){
- c.font=size+'px Impact, Haettenschweiler, sans-serif';c.textAlign=align;c.textBaseline='middle';c.lineJoin='round';
+ c.font=size+'px '+typeface('Impact, Haettenschweiler, sans-serif');c.textAlign=align;c.textBaseline='middle';c.lineJoin='round';
  c.lineWidth=size*.2;c.strokeStyle=ink;c.strokeText(s,x,y+size*.03,max);c.fillStyle=color;c.fillText(s,x,y,max);
 }
 // Grands moments du match (READY, GO!, GAME!…) : le mot claque, puis s'en va. À garder rare.
@@ -69,7 +69,7 @@ const starPath=new Path2D('M0 -1 L.24 -.24 L1 0 L.24 .24 L0 1 L-.24 .24 L-1 0 L-
 function star(x,y,r,col,turn=0){c.save();c.translate(x,y);c.rotate(turn);c.scale(r,r);c.fillStyle=ink;c.save();c.scale(1.45,1.45);c.fill(starPath);c.restore();c.fillStyle=col;c.fill(starPath);c.restore()}
 // Losange de ressource : trois au plus, sur le bord du portrait.
 function gem(x,y,on,col){poly([x,y-12,x+11,y,x,y+12,x-11,y],ink);poly([x,y-8,x+7,y,x,y+8,x-7,y],on?col:'#4a4854');if(on)poly([x,y-4,x+3.5,y,x,y+4,x-3.5,y],'#ffffff')}
-const modes=['Arcade','Duel local','Contre le CPU','Entraînement','Liste des coups','Options'];
+const modes=['menu.arcade','menu.versus','menu.cpu','menu.training','menu.move_list','menu.options'];
 const grain=document.createElement('canvas');grain.width=grain.height=240;
 {const g=grain.getContext('2d');for(let i=0;i<14000;i++){g.fillStyle=i%2?'#ffffff13':'#43110314';g.fillRect(Math.random()*240,Math.random()*240,1.3,1.3)}}
 // Fond de tous les menus : le ciel du film, peint. Le dégradé tient lieu d'image tant qu'elle n'est pas lue.
@@ -98,7 +98,7 @@ let homeAt=-9,homeFrom='',homeLast=0,sparkY=0,paradeAt=0,starring=0,screenAt=-9;
 function arrive(from=''){homeFrom=from;homeAt=performance.now()/1000;paradeAt=0;sparkY=0;homeLit.fill(0)}
 // Lettres penchées comme le logo ; k : 0 au repos, 1 choisie, avec le même flanc rose.
 function logoText(s,x,y,size,k){
- c.save();c.translate(x,y);c.transform(1,-.035*k,-.2,1,0,0);c.font=size+'px Impact, Haettenschweiler, sans-serif';c.textAlign='left';c.textBaseline='middle';c.lineJoin='round';
+ c.save();c.translate(x,y);c.transform(1,-.035*k,-.2,1,0,0);c.font=size+'px '+typeface('Impact, Haettenschweiler, sans-serif');c.textAlign='left';c.textBaseline='middle';c.lineJoin='round';
  c.lineWidth=size*.16;c.strokeStyle='#0d0918';c.strokeText(s,0,0);
  if(k>.02){c.fillStyle=c.strokeStyle='#ff4f97';c.lineWidth=2;for(let i=7;i>0;i--){c.fillText(s,i*.9*k,i*k);c.strokeText(s,i*.9*k,i*k)}}
  c.fillStyle=k>.5?'#ffffff':'#e9dcf4';c.fillText(s,0,0);c.restore();
@@ -106,7 +106,7 @@ function logoText(s,x,y,size,k){
 // Ligne de menu isolée, même allure que l'accueil.
 function menuItem(text,i,x,y,w,h){
  const on=cursor===i;if(on){const g=c.createLinearGradient(x,0,x+w,0);g.addColorStop(0,fire+'d0');g.addColorStop(1,fire+'00');track(x,y+2,w,h-4,g)}
- logoText(text.toUpperCase(),x+(on?26:14),y+h/2,on?46:40,on?1:0);zones.push({x,y,w,h,i});
+ logoText(tr(text).toUpperCase(),x+(on?26:14),y+h/2,on?46:40,on?1:0);zones.push({x,y,w,h,i});
 }
 function homeMenu(t,a){
  const film=!!homeFrom,dt=clamp(t-homeLast,0,.05);homeLast=t;
@@ -118,12 +118,12 @@ function homeMenu(t,a){
   if(k<=0)continue;
   c.globalAlpha=k;const at=x-150*(1-k)+30*lit;
   if(lit>.02){const col=vfx.palettes[starring][2],g=c.createLinearGradient(x-60,0,x+640,0);g.addColorStop(0,col+'c8');g.addColorStop(1,col+'00');track(x-70,y-25,560*lit,49,g)}
-  logoText(modes[i].toUpperCase(),at,y,42+9*lit,lit);c.globalAlpha=1;
+  logoText(tr(modes[i]).toUpperCase(),at,y,42+9*lit,lit);c.globalAlpha=1;
   if(k>.6)zones.push({x:x-60,y:y-step/2,w:620,h:step,i});
  }
  // Le curseur est l'étincelle du logo : elle vole d'une ligne à l'autre.
  const s=settle((a-first-.35)/.4);if(s>0)star(x-30,top+(sparkY-1)*step,(25+3*Math.sin(t*5))*s,'#00ffff',(1-s)*3+Math.sin(t*2)*.12);
- c.globalAlpha=settle((a-first-.5)/.4);if(c.globalAlpha)directions([['J','X','Guide']],108);c.globalAlpha=1;
+ c.globalAlpha=settle((a-first-.5)/.4);if(c.globalAlpha)directions([['J','X','menu.guide']],108);c.globalAlpha=1;
 }
 function home(t){
  const a=Math.max(0,t-homeAt),k=homeFrom?settle((a-.05)/.95)**1.4:1,mix=(p,q)=>p+(q-p)*k,film=homeFrom==='film';
@@ -180,12 +180,12 @@ function selectView(t){
  if(arcade.on)displaySolo(ids[0],t);else displayAthletes(ids,t);
  c=ctx;
  for(let i=0;i<(arcade.on?1:2);i++){
-  const f=fighters[ids[i]],name=f.name.toUpperCase(),w=Math.min(430,name.length*92),x=i?1530-w:80,edge=i?1530:80,side=i?'right':'left';
+  const f=fighters[ids[i]],name=tr(f.name).toUpperCase(),w=Math.min(430,name.length*92),x=i?1530-w:80,edge=i?1530:80,side=i?'right':'left';
   // Le nom, la discipline, le joueur : rien d'autre. Celui qui choisit a son étiquette qui bat, celui qui a choisi, une coche.
-  const tag=(i&&mode===2?'MANNEQUIN':who(i))+(i<turn?'  ✓':''),beat=i===turn?1+.06*Math.sin(t*6):1;
+  const tag=(i&&mode===2?tr('select.dummy'):who(i))+(i<turn?'  ✓':''),beat=i===turn?1+.06*Math.sin(t*6):1;
   title(name,x+6,676,w,122,ink);title(name,x,670,w,122);
   if(!arcade.on){c.save();c.translate(edge,636);c.scale(beat,beat);outlined(tag,0,0,46,colors[i],side,330);c.restore()}
-  label(f.sport.toUpperCase()+(mode===0?'   ·   '+deviceLabel(devices[i]):i&&mode===1?'   ·   ‹  '+levels[cfg.level]+'  ›':''),edge,822,24,paper,side,460);
+  label(tr(f.sport).toUpperCase()+(mode===0?'   ·   '+deviceLabel(devices[i]):i&&mode===1?'   ·   ‹  '+tr(levels[cfg.level])+'  ›':''),edge,822,24,paper,side,460);
  }
  const sel=ids[turn],S=128,X=arcade.on?1130:800;
  for(const f of cast()){
@@ -196,18 +196,18 @@ function selectView(t){
   for(let j=0;j<(arcade.on?0:2);j++)if(ids[j]===i){box(x+(j?74:0),y+94,42,30,colors[j],4);label(who(j),x+(j?95:21),y+110,j&&mode===1?16:19,ink,'center')}
   zones.push({x,y,w:116,h:124,i});
  }
- directions([['J','X','Fiche'],...(mode===1&&!arcade.on?[['R','Y','Niveau']]:[]),backHelp],arcade.on?1010:mode===1?614:670);
+ directions([['J','X','select.sheet'],...(mode===1&&!arcade.on?[['R','Y','select.level']]:[]),backHelp],arcade.on?1010:mode===1?614:670);
 }
 function arenaView(t){
  clearWorld();positionCamera(0,2.4,26);{const id=rules?arena:cursor;stageFor(id,t,null,sportOn(cfg,id)?makeMap(id,2,true):maps[id])};present(world,cam);
  if(rules){
-  panel('RÈGLES',ruleRows());
+  panel('rules.title',ruleRows());
   techniqueText(arenaPitch(stageDefs[arena]),129,770,840,22,'#d9d2c8');
   return;
  }
  // L'arène remplit l'écran ; son nom et la bande de vignettes suffisent à choisir.
  const g=c.createLinearGradient(0,560,0,900);g.addColorStop(0,'#150d2800');g.addColorStop(.5,'#150d28d8');g.addColorStop(1,'#150d28');box(0,560,1600,340,g);
- const name=maps[cursor].name.toUpperCase(),W=80,step=86,open=stagesOpen(),x0=800-(open*step-6)/2;
+ const name=tr(maps[cursor].name).toUpperCase(),W=80,step=86,open=stagesOpen(),x0=800-(open*step-6)/2;
  outlined(name,x0,690,84,paper,'left',1000);
  if(mode!==2||sportOn(cfg,cursor))label(ruleSummary(),x0+open*step-6,700,28,paper,'right',480);
  maps.slice(0,open).forEach((m,i)=>{
@@ -218,7 +218,7 @@ function arenaView(t){
  });
  // La vignette choisie passe devant ses voisines.
  {const x=x0+cursor*step+W/2-W*.66;if(thumbs[cursor]?.naturalWidth)c.drawImage(thumbs[cursor],x,747,W*1.32,66);border(x,747,W*1.32,66,6,fire,4)}
- directions([...(mode===2&&!stageDefs[cursor].match?[]:[['J','X','Règles']]),backHelp],x0);
+ directions([...(mode===2&&!stageDefs[cursor].match?[]:[['J','X','rules.title']]),backHelp],x0);
 }
 const thumbs=arenaThumbs.map(src=>Object.assign(new Image(),{src}));
 // Pourcentage : du blanc au rouge sombre, comme la chaleur d'un métal.
@@ -241,26 +241,26 @@ function fighterPanel(g,p,t){
  if(cfg.hud&&p.id<9)for(let i=0;i<3;i++)gem(at(119-i*4),770+i*29,i<stock,glow);
  // Dégâts : l'information la plus grande. Le nombre sursaute quand il monte.
  const old=seen[p.i];if(p.hp!==old.hp){old.at=p.hp>old.hp?t:-9;old.hp=p.hp}
- if(camps)outlined(fighters[p.id].name.toUpperCase(),at(146),794,58,paper,side,250);
+ if(camps)outlined(tr(fighters[p.id].name).toUpperCase(),at(146),794,58,paper,side,250);
  else{
   const k=Math.max(0,1-(t-old.at)*5),hot=heat(p.hp),size=94*(1+.15*k),y=787+(cfg.shake?Math.sin(t*90)*7*k:0);
-  c.font=size+'px Impact, Haettenschweiler, sans-serif';const nw=c.measureText(p.hp).width,pw=size*.42;
+  c.font=size+'px '+typeface('Impact, Haettenschweiler, sans-serif');const nw=c.measureText(p.hp).width,pw=size*.42;
   outlined(p.hp,p.i?at(146)-pw:at(146),y,size,hot,side);outlined('%',p.i?at(146):at(150)+nw,y+size*.2,size*.5,hot,side);
  }
  // Vies, ou touches qui restent dans un match de ballon. Aux points, le score est en haut de l'écran.
  if(camps)matchTouches(g,p,at,838);
  else if(g.mode!==2&&g.rules?.win!==1)for(let i=0;i<(g.sudden?1:g.stocks+modOf(p,'lives',0));i++){disk(at(156+i*23),840,10,ink);disk(at(156+i*23),840,7,i<p.lives?col:'#5a5866')}
- if(cfg.hud&&!camps)outlined(fighters[p.id].name.toUpperCase(),at(392),836,25,paper,p.i?'left':'right',130);
+ if(cfg.hud&&!camps)outlined(tr(fighters[p.id].name).toUpperCase(),at(392),836,25,paper,p.i?'left':'right',130);
  // Jauge Spark : l'étoile s'allume quand l'ultime est prêt.
  slab(141,406,856,13,ink);slab(144,403,859,7,'#5a5866');if(p.meter)slab(144,144+2.59*p.meter,859,7,full?glow:col);
  star(at(420),862,full?17+3*beat:10,full?'#ffffff':'#5a5866',full?t*.8:0);
  if(rich()){
   // Dernière technique lancée.
   const call=p.callout,since=call?g.clock-call.at:99;
-  if(since<52){c.save();c.globalAlpha*=clamp((52-since)/10,0,1);outlined(call.name.toUpperCase(),at(0),648,28,glow,side,420);c.restore()}
+  if(since<52){c.save();c.globalAlpha*=clamp((52-since)/10,0,1);outlined(tr(call.name).toUpperCase(),at(0),648,28,glow,side,420);c.restore()}
  }
  const f=g.feedback;
- if((rich()||shown(2))&&f?.i===p.i&&g.clock-f.at<60)outlined((f.count>1?f.count+' COUPS     ':'')+'+'+combo.sum+' %',at(0),684,30,paper,side,420);
+ if((rich()||shown(2))&&f?.i===p.i&&g.clock-f.at<60)outlined((f.count>1?tr('hud.combo',{n:f.count})+'     ':'')+'+'+percent(combo.sum),at(0),684,30,paper,side,420);
 }
 // Au-dessus de chaque combattant : qui il est, et ce qui lui reste de temps quand cela compte.
 function fighterTag(g,p){
@@ -268,7 +268,7 @@ function fighterTag(g,p){
  const other=g.ps[1-p.i],nearby=Math.abs(p.x-other.x)<1.02&&Math.abs(p.y-other.y)<.62;
  const offset=nearby?(p.x===other.x?(p.i?1:-1):Math.sign(p.x-other.x))*34:p.hold?-p.face*65:0;
  const sx=clamp(x+offset,53,1547),sy=clamp(y,45,696);
- if(phase?.name==='DISINTEGRATION'||g.cine||(g.exit&&g.winner!==p.i||drill?.result==='Pivot réussi !'&&p.i===1)&&screenId!=='replay')return;
+ if(phase?.name==='DISINTEGRATION'||g.cine||(g.exit&&g.winner!==p.i||drill?.result==='drill.success'&&p.i===1)&&screenId!=='replay')return;
  if(cfg.hud)outlined(who(p.i),sx,sy-3,24,col,'center');
  poly([sx-13,sy+11,sx+13,sy+11,clamp(x,sx-20,sx+20),sy+(y<35?-35:27)],ink);poly([sx-8,sy+13,sx+8,sy+13,clamp(x,sx-20,sx+20),sy+(y<35?-29:22)],col);
  if(y>710||y<0||x<0||x>1600){
@@ -286,8 +286,8 @@ function fighterTag(g,p){
   if(p.protect)gauge(p.protect/p.protectMax,paper);
   if(p.guard||p.act?.charging)gauge(p.guard?p.shield/100:p.act.charge/60,col);
   if(!p.ground&&!p.ledge&&!p.held&&!phase)for(let j=0;j<2;j++)box(sx-20+j*22,sy+30,18,5,(j===0?p.jumps:!p.upUsed)?paper:'#17182172',2);
-  if(p.mark||p.rhythm)outlined(p.mark?'SCEAU × '+p.seals:'RELANCE',clamp(sx,70,1530),sy<77?sy+54:sy-46,21,p.mark?'#dca5ff':'#ffb56a','center');
-  if(phase?.name==='REBIRTH_HOVER'&&(g.mode!==1||!p.i)&&screenId==='fight'){const [hx,hy]=project(p.x,p.y-.75);outlined('PROTECTION '+(protectionFor(p.reborn.wait)/60).toFixed(1).replace('.',',')+' S',hx,hy+16,20,paper,'center')}
+  if(p.mark||p.rhythm)outlined(p.mark?tr('hud.seals',{n:p.seals}):tr('hud.chain'),clamp(sx,70,1530),sy<77?sy+54:sy-46,21,p.mark?'#dca5ff':'#ffb56a','center');
+  if(phase?.name==='REBIRTH_HOVER'&&(g.mode!==1||!p.i)&&screenId==='fight'){const [hx,hy]=project(p.x,p.y-.75);outlined(tr('hud.protection',{s:formatLocalizedNumber(protectionFor(p.reborn.wait)/60,1)}),hx,hy+16,20,paper,'center')}
  }
  if(p.ball){
   const b=p.ball,[bx,by]=project(b.x,b.y);
@@ -317,10 +317,10 @@ function debugZones(g,p){
  const m=p.act?.m,o=g.ps[1-p.i];
  if(m?.impacts&&p.showZone){
   const [zx,zy]=project(p.showZone.x,p.showZone.y+p.showZone.h/2),i=impactAt(p.act);
-  label((i<0?'—':i+1)+' / '+m.impacts.length+(i>=0&&m.impacts[i].fin?' FIN':'')+'  · '+(p.act.got?.length||0)+' touché(s)',zx,zy-8,15,'#ff1231','center');
+  label((i<0?'—':i+1)+' / '+m.impacts.length+(i>=0&&m.impacts[i].fin?' '+tr('data.last_hit'):'')+'  · '+tr('data.landed',{n:p.act.got?.length||0}),zx,zy-8,15,'#ff1231','center');
  }
  if(p.linkTo&&g.clock<=p.linkTo.until){const [lx,ly]=project(p.linkTo.x,p.linkTo.y);disk(lx,ly,6,'#ffd400')}
- if(o.stun||o.hitlag){const [ox,oy]=project(o.x,o.y-.35);label('étourdi '+o.stun+(g.stop?' · gel '+g.stop:''),ox,oy,14,cyan,'center')}
+ if(o.stun||o.hitlag){const [ox,oy]=project(o.x,o.y-.35);label(tr('data.stun',{n:o.stun})+(g.stop?' · '+tr('data.freeze',{n:g.stop}):''),ox,oy,14,cyan,'center')}
 }
 // Chimère-09 : une seule barre, en haut. L'étoile marque la moitié, là où il change de phase ; ensuite la jauge vire au blanc et se fissure.
 const bossLife={game:null,lag:1,over:0};
@@ -336,7 +336,7 @@ function bossBar(g,t){
   if(L.over){c.save();c.globalAlpha*=L.over;c.lineWidth=3;c.lineJoin='miter';for(let i=0;i<9;i++){const u=(i+.5)/18;if(u>k-.01)break;const x=x0+u*W,j=Math.floor(t*7+i*3)%3*2-2;c.strokeStyle='#'+chimeraNine[i].getHexString();c.beginPath();c.moveTo(x+6,y);c.lineTo(x-3+j,y+h*.4);c.lineTo(x+7,y+h*.55);c.lineTo(x-4,y+h);c.stroke()}c.restore()}
  }
  star((x0+x1)/2,y+h/2,14+(b.core>0?4+3*Math.sin(t*22):0),mix('#ff3b2e','#ffffff'),b.phase>1?t*.6:0);
- outlined('CHIMÈRE-09',800,y-22,27,paper,'center');
+ outlined(tr(fighters[9].name).toUpperCase(),800,y-22,27,paper,'center');
 }
 function hud(g,t){
  if(typeof areneDebug!=='undefined'&&areneDebug&&g.env)areneOverlay(g);
@@ -354,18 +354,18 @@ function hud(g,t){
  if(g.match?.camps)matchBoard(g,t);
  else if(g.mode!==2){
   const secs=Math.max(0,Math.ceil(g.time/60)),last=secs<=10;
-  if(g.limit&&!g.sudden)outlined(timeLabel(secs),800,52,last?60+10*(1-(g.time/60)%1):54,last?'#ff5a34':paper,'center');
+  if(g.limit&&!g.sudden)outlined(formatLocalizedTime(secs),800,52,last?60+10*(1-(g.time/60)%1):54,last?'#ff5a34':paper,'center');
   if(g.rules?.win===1)for(const i of [0,1])score2(g,i,t,800+(i?1:-1)*(g.limit&&!g.sudden?128:52),56);
-  if(rich()&&g.rules?.win===1)outlined('EN '+g.rules.target,800,100,22,'#ffb56a','center');
+  if(rich()&&g.rules?.win===1)outlined(tr('hud.first_to',{n:g.rules.target}),800,100,22,'#ffb56a','center');
  }
- if(intro>0&&intro<=105){const [word,k,col,life]=intro>62?['READY',105-intro,paper,43]:intro>30?['SET',62-intro,'#ffd23f',32]:['GO!',30-intro,fire,30];moment(word,k,col,life)}
- const sudden=fx.find(e=>e.type==='sudden');if(sudden)moment('SUDDEN DEATH',sudden.age,'#ff5a34',fxLife);
- if(screenId==='end'&&!g.boss?.fallen)moment(game.tech==='Au temps'?'TIME!':'GAME!',50-outro,paper,50,300);
+ if(intro>0&&intro<=105){const [word,k,col,life]=intro>62?['battle.ready',105-intro,paper,43]:intro>30?['battle.set',62-intro,'#ffd23f',32]:['battle.go',30-intro,fire,30];moment(tr(word),k,col,life)}
+ const sudden=fx.find(e=>e.type==='sudden');if(sudden)moment(tr('battle.sudden_death'),sudden.age,'#ff5a34',fxLife);
+ if(screenId==='end'&&!g.boss?.fallen)moment(tr(game.tech==='tech.time'?'battle.time':'battle.game'),50-outro,paper,50,300);
  // Échange de tennis en cours : sa longueur, donc la vitesse des projections.
- if(rich()&&g.rally>1&&g.clock-g.rallyAt<180)outlined('ÉCHANGE ×'+g.rally+'  •  +'+Math.round(8*Math.min(g.rally,6))+' %',800,150,30,colors[g.rallyBy]||paper,'center',600);
+ if(rich()&&g.rally>1&&g.clock-g.rallyAt<180)outlined(tr('hud.rally_bonus',{n:g.rally,p:Math.round(8*Math.min(g.rally,6))}),800,150,30,colors[g.rallyBy]||paper,'center',600);
  // Objectif réussi : BUT, DUNK ou sortie du ring, à la couleur de celui qui marque.
  const goal=g.goalBanner;
- if(goal&&g.clock-goal.at<70)moment(goal.text,g.clock-goal.at,goal.by>=0?colors[goal.by]:paper,70);
+ if(goal&&g.clock-goal.at<70)moment(tr(goal.text),g.clock-goal.at,goal.by>=0?colors[goal.by]:paper,70);
  if(g.exit&&['left','right','top','bottom'].includes(g.exit.side)){
   const [px,py]=g.exit.screen??=project(g.exit.x,g.exit.y+1);
   const gap=clamp((50-outro)*.12,.15,1);
@@ -389,33 +389,34 @@ function score2(g,i,t,x,y){
 }
 // Menus en liste : une dalle sombre à gauche, le jeu ou l'affiche restent visibles à droite.
 function panel(name,rows){
+ name=tr(name).toUpperCase();
  poly([0,0,1120,0,1003,900,0,900],'#150d28f0');title(name,126,82,Math.min(720,name.length*66),82);
  const h=Math.min(66,(screenId==='arena'?520:580)/rows.length);
- rows.forEach(([s,v],i)=>{
+ rows.forEach(([s,v,,hint=''],i)=>{
   const y=212+i*h;
   if(i===cursor)track(129,y,862,h-3,fire);
-  label(s,157,y+h/2,Math.min(31,h*.65),paper,'left',v==null?800:480);
+  label(tr(s)+hint,157,y+h/2,Math.min(31,h*.65),paper,'left',v==null?800:480);
   if(v!=null)label(screenId==='bind'&&i?v:'‹   '+v+'   ›',955,y+h/2,Math.min(28,h*.57),paper,'right',360);
   zones.push({x:125,y,w:866,h,i,adjustable:v!=null&&(screenId!=='bind'||!i),mid:800});
  });
- directions([...(rules?[['R','Y','Par défaut']]:[]),backHelp],129);
- if(missing&&screenId==='pause')label('Manette déconnectée. Rebranche-la pour reprendre.',129,800,25,'#ffb56a','left',850);
- if(capture){box(300,335,1000,220,ink,16);label(capture.error||(capture.bank===2?'Appuie sur un bouton':'Appuie sur une touche'),800,421,48,paper,'center');label('Échap pour annuler',800,492,23,paper,'center')}
+ directions([...(rules?[['R','Y','rules.default']]:[]),backHelp],129);
+ if(missing&&screenId==='pause')label(tr('battle.gamepad_lost'),129,800,25,'#ffb56a','left',850);
+ if(capture){box(300,335,1000,220,ink,16);label(tr(capture.error||(capture.bank===2?'options.press_button':'options.press_key')),800,421,48,paper,'center');label(tr('options.cancel'),800,492,23,paper,'center')}
 }
 // Réglages graphiques : la scène reste visible à droite du panneau pour juger chaque changement en direct.
 function gfxRows(){
  const S=retro.S,list=retro.FIELDS.filter(f=>f[2]===(screenId==='crt'?'c':'g')).map(([key,name,,range,unit])=>({key,name,
-  value:typeof range[0]==='string'?range[S[key]]:S[key]+(unit?' '+unit:'')}));
- if(screenId==='graphics')list.unshift({key:'preset',name:'Préréglage',value:retro.PRESETS[S.preset]?.[0]??'CUSTOM'});
- return [...list,{name:'Valeurs par défaut'},{name:'Retour'}];
+  value:typeof range[0]==='string'?tr(range[S[key]]):unit?percent(S[key]):S[key]}));
+ if(screenId==='graphics')list.unshift({key:'preset',name:'options.preset',value:retro.PRESETS[S.preset]?.[0]??tr('preset.custom')});
+ return [...list,{name:'options.defaults'},{name:'menu.back'}];
 }
 function gfxPanel(){
  const rows=gfxRows(),h=Math.min(44,640/rows.length);
- box(0,0,760,900,'#150d28ee');title(screenId==='crt'?'FILTRE CRT':'GRAPHISMES',60,70,screenId==='crt'?560:600,80);
+ box(0,0,760,900,'#150d28ee');title(tr(screenId==='crt'?'options.crt':'options.graphics').toUpperCase(),60,70,screenId==='crt'?560:600,80);
  rows.forEach(({name,value},i)=>{
   const y=190+i*h;
   if(i===cursor)track(52,y,676,h-3,fire);
-  label(name,72,y+h/2,Math.min(24,h*.62),paper,'left',400);
+  label(tr(name),72,y+h/2,Math.min(24,h*.62),paper,'left',400);
   if(value!=null)label('‹  '+value+'  ›',712,y+h/2,Math.min(22,h*.58),paper,'right',260);
   zones.push({x:50,y,w:680,h,i,adjustable:value!=null,mid:580});
  });
@@ -445,12 +446,12 @@ function drawScreen(t,advance){
   if(reel)film.draw();else fightScene(g,(g.clock-Math.max(0,intro-30))/60,screenId==='pause'?0:advance);
   // Pendant le fond du zoom de KO, l'affichage s'efface : seuls les combattants et l'impact restent.
   if(!reel&&screenId!=='pause'){effects(g);if(screenId==='replay'||ko.veil()<.5)hud(g,t);if(screenId!=='replay')ko.overlay()}
-  if(screenId==='pause')panel('PAUSE',pauseRows());
+  if(screenId==='pause')panel('battle.pause',pauseRows());
  }
  if(screenId==='results')scoreboard(t);
  if(['options','bind','infos'].includes(screenId)){
   if(pausedOption&&game)fightScene(game,game.clock/60,0);else printed();
-  slideIn(t);panel(...(screenId==='bind'?['TOUCHES',bindRows()]:screenId==='infos'?['DONNÉES',infoRows()]:[(optionPage||'Options').toUpperCase(),optionsRows()]));c.restore();
+  slideIn(t);panel(...(screenId==='bind'?['options.bindings',bindRows()]:screenId==='infos'?['data.title',infoRows()]:[optionPage||'menu.options',optionsRows()]));c.restore();
  }
  if(screenId==='graphics'||screenId==='crt'){
   if(pausedOption&&game)fightScene(game,game.clock/60,0);else previewScene(t);

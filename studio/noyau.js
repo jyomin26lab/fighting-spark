@@ -15,8 +15,8 @@ const Studio={};
  S.dirty=(...names)=>{for(const n of names.length?names:Object.keys(parts))due.add(n)};
  S.flush=()=>{const now=[...due];due.clear();for(const n of now)parts[n]?.()};
  // ── Messages courts, en bas de la vue. Les erreurs restent plus longtemps.
- S.say=(text,bad=false)=>{S.note={text,bad,until:performance.now()+(bad?7000:2600)};S.dirty('note')};
- S.guard=fn=>async(...a)=>{try{return await fn(...a)}catch(e){console.error(e);S.say(e.message||'Action impossible.',true)}};
+ S.say=(text,bad=false)=>{S.note={text:tr(text),bad,until:performance.now()+(bad?7000:2600)};S.dirty('note')};
+ S.guard=fn=>async(...a)=>{try{return await fn(...a)}catch(e){console.error(e);S.say(e.message||'studio.that_didnt_work',true)}};
  // ── Historique. Un geste continu (glisser une main, tirer un curseur) appelle commit() une seule fois, au relâchement.
  const past=[],future=[];let now=null;
  const shot=()=>({doc:JSON.stringify(S.doc),frame:S.frame,loose:S.loose?JSON.stringify(S.pose):null,morph:JSON.stringify(morphology.custom(S.doc.char)||null),sel:S.sel});
@@ -29,16 +29,16 @@ const Studio={};
  }
  S.reset=()=>{past.length=future.length=0;now=S.doc?shot():null};
  S.commit=label=>{const s=shot();if(now&&s.doc===now.doc&&s.loose===now.loose&&s.morph===now.morph){now=s;return}if(now)past.push({...now,label});if(past.length>150)past.shift();now=s;future.length=0;S.save();S.dirty()};
- S.undo=()=>{const s=past.pop();if(!s)return S.say('Rien à annuler.');future.push({...now,label:s.label});now=s;restore(s);S.say('Annulé : '+s.label)};
- S.redo=()=>{const s=future.pop();if(!s)return S.say('Rien à rétablir.');past.push({...now,label:s.label});now=s;restore(s);S.say('Rétabli : '+s.label)};
+ S.undo=()=>{const s=past.pop();if(!s)return S.say('studio.nothing_to_undo');future.push({...now,label:s.label});now=s;restore(s);S.say(tr('studio.undone',{what:tr(s.label)}))};
+ S.redo=()=>{const s=future.pop();if(!s)return S.say('studio.nothing_to_redo');past.push({...now,label:s.label});now=s;restore(s);S.say(tr('studio.redone',{what:tr(s.label)}))};
  S.can=()=>[past.length>0,future.length>0];
  // ── Brouillon : gardé tout seul, une seconde après le dernier geste. Il ne change jamais le jeu.
  let timer=0;
  S.save=()=>{if(!S.doc)return;S.drafts.set(S.doc.uid,S.doc);S.saving=true;clearTimeout(timer);timer=setTimeout(S.flushSave,900);S.dirty('top')};
- S.flushSave=async()=>{clearTimeout(timer);if(!S.saving||!S.doc)return;const doc=copy(S.doc);try{await M.store.set('brouillons',doc.uid,{...doc,at:Date.now()});S.saving=false;S.lost=false}catch{if(!S.lost)S.say('Ce navigateur refuse l’enregistrement : exporte ton travail en fichier avant de fermer.',true);S.lost=true}S.dirty('top')};
+ S.flushSave=async()=>{clearTimeout(timer);if(!S.saving||!S.doc)return;const doc=copy(S.doc);try{await M.store.set('brouillons',doc.uid,{...doc,at:Date.now()});S.saving=false;S.lost=false}catch{if(!S.lost)S.say('studio.this_browser_wont_save_export',true);S.lost=true}S.dirty('top')};
  // ── Pose courante : lue sur l'animation, ou retouchée et pas encore enregistrée (loose).
  S.sample=f=>C.adapt(C.sample(S.doc,f),S.doc.dims,S.rig.dims);
- S.seek=(f,keep=false)=>{const n=S.doc.dur;S.frame=clamp(f,0,n);if(!keep||!S.loose){S.pose=S.sample(S.frame);if(S.loose){S.loose=false;S.say('Pose non enregistrée abandonnée (Ctrl+Z pour la retrouver).')}}S.dirty('time','frame')};
+ S.seek=(f,keep=false)=>{const n=S.doc.dur;S.frame=clamp(f,0,n);if(!keep||!S.loose){S.pose=S.sample(S.frame);if(S.loose){S.loose=false;S.say('studio.unsaved_pose_discarded_ctrl_z')}}S.dirty('time','frame')};
  S.dims=()=>S.rig.dims;S.height=()=>S.rig.dims.height;
  // Images où au moins une piste a une clé.
  S.frames=(doc=S.doc)=>[...new Set(Object.values(doc.tracks).flatMap(l=>l.map(k=>k.f)))].sort((a,b)=>a-b);
@@ -52,7 +52,7 @@ const Studio={};
  // Le corps affiché peut différer de celui de l'animation (morphologie changée) : la pose y revient avant d'être écrite.
  S.home=p=>{const q=C.adapt(p,S.rig.dims,S.doc.dims);return JSON.parse(JSON.stringify(q))};
  // Enregistre la pose à l'image courante. Les poses voisines d'une animation du jeu, très serrées, suivent en douceur (soft).
- S.key=(tracks=S.bodyTracks(),label='Pose enregistrée')=>{
+ S.key=(tracks=S.bodyTracks(),label='studio.pose_saved')=>{
   const f=round(S.frame),p=S.home(S.pose),was=S.soft?C.sample(S.doc,f):null;S.frame=f;
   if(was)for(const k of tracks){
    const [n,rot]=C.layout[k];
@@ -158,30 +158,30 @@ const Studio={};
  S.ops={
   key:()=>S.key(S.simple||!S.sel?S.bodyTracks():S.tracksOf(S.sel)),
   keyAll:()=>S.key(S.bodyTracks()),
-  copyPose(){S.clip={pose:copy(S.pose),dims:copy(S.rig.dims)};S.say('Pose copiée.');S.dirty('right')},
-  pastePose(){if(!S.clip?.pose)return S.say('Aucune pose copiée.');S.setPose(wear(C.adapt(S.clip.pose,S.clip.dims,S.rig.dims)),'Pose collée')},
-  mirror(){S.setPose(wear(C.mirror(S.pose)),'Pose en miroir')},
-  guard(){S.setPose(wear(from(S.source(S.doc.char,'idle'))(0)),'Pose de garde')},
-  original(){if(!S.doc.slot)return S.say('Cette animation n’a pas de modèle dans le jeu.');const a=S.source(S.doc.char,S.doc.slot,true);S.setPose(wear(from(a)(S.frame/S.doc.dur*a.dur)),'Pose d’origine')},
-  neighbour(step){const l=S.frames(),f=round(S.frame),g=step<0?l.filter(x=>x<f).at(-1):l.find(x=>x>f);if(g==null)return S.say(step<0?'Pas de pose avant.':'Pas de pose après.');S.setPose(S.sample(g),step<0?'Pose précédente recopiée':'Pose suivante recopiée')},
+  copyPose(){S.clip={pose:copy(S.pose),dims:copy(S.rig.dims)};S.say('studio.pose_copied');S.dirty('right')},
+  pastePose(){if(!S.clip?.pose)return S.say('studio.no_pose_copied_yet');S.setPose(wear(C.adapt(S.clip.pose,S.clip.dims,S.rig.dims)),'studio.paste_pose')},
+  mirror(){S.setPose(wear(C.mirror(S.pose)),'studio.mirror_pose')},
+  guard(){S.setPose(wear(from(S.source(S.doc.char,'idle'))(0)),'studio.guard_pose')},
+  original(){if(!S.doc.slot)return S.say('studio.the_game_has_no_original');const a=S.source(S.doc.char,S.doc.slot,true);S.setPose(wear(from(a)(S.frame/S.doc.dur*a.dur)),'studio.original_pose')},
+  neighbour(step){const l=S.frames(),f=round(S.frame),g=step<0?l.filter(x=>x<f).at(-1):l.find(x=>x>f);if(g==null)return S.say(step<0?'studio.no_earlier_pose':'studio.no_later_pose');S.setPose(S.sample(g),step<0?'studio.copy_previous_pose':'studio.copy_next_pose')},
   // Deux poses choisies dans la timeline échangent leur contenu ; sinon la pose courante s'échange avec la suivante.
   swap(){const l=S.frames(),f=round(S.frame),pick=[...new Set([...S.tsel].filter(k=>k.startsWith('k:')).map(k=>+k.split(':')[2]))].sort((a,b)=>a-b),[a,b]=pick.length===2?pick:[l.filter(x=>x<=f).at(-1),l.find(x=>x>f)];
-   if(a==null||b==null)return S.say('Choisis deux poses dans la timeline.');
-   for(const k in S.doc.tracks){const l=S.doc.tracks[k],x=l.find(o=>o.f===a),y=l.find(o=>o.f===b);if(x&&y)[x.v,y.v]=[y.v,x.v]}S.seek(S.frame);S.commit('Poses échangées')},
+   if(a==null||b==null)return S.say('studio.select_two_poses_in_the');
+   for(const k in S.doc.tracks){const l=S.doc.tracks[k],x=l.find(o=>o.f===a),y=l.find(o=>o.f===b);if(x&&y)[x.v,y.v]=[y.v,x.v]}S.seek(S.frame);S.commit('studio.swap_poses')},
   reverse(){const n=S.doc.dur,flip=c=>{const b=Array.isArray(c)?c:C.eases[c];return b?[1-b[2],1-b[3],1-b[0],1-b[1]].map(v=>+v.toFixed(3)):c};
    for(const k in S.doc.tracks){const l=S.doc.tracks[k];S.doc.tracks[k]=l.map((o,i)=>({f:n-o.f,v:o.v,c:i?flip(l[i-1].c):o.c})).reverse()}
-   for(const o of [...S.doc.boxes])[o.from,o.to]=[n-o.to,n-o.from];S.seek(S.frame);S.commit('Animation inversée')},
+   for(const o of [...S.doc.boxes])[o.from,o.to]=[n-o.to,n-o.from];S.seek(S.frame);S.commit('studio.reverse_animation')},
   mirrorAll(){for(const f of S.frames()){const own=Object.keys(S.doc.tracks).filter(k=>S.doc.tracks[k].some(o=>o.f===f)),m=C.mirror(C.sample(S.doc,f));own.keep=m;for(const k of own){const src=C.other[k]&&!own.includes(C.other[k])?null:m[k];if(src)(own.out||={})[k]=copy(src)}S.doc._m=(S.doc._m||[]).concat([[f,own.out||{}]])}
    for(const [f,out] of S.doc._m)for(const k in out)put(k,f,out[k]);delete S.doc._m;S.doc.base=C.mirror(S.doc.base);
-   const flip=k=>k?.replace(/(arm|leg)([LR])/,(_,a,s)=>a+(s==='L'?'R':'L'));for(const o of S.doc.boxes){o.a=flip(o.a);o.b=flip(o.b)}for(const o of S.doc.fx)o.joint=flip(o.joint);S.seek(S.frame);S.commit('Animation en miroir')},
+   const flip=k=>k?.replace(/(arm|leg)([LR])/,(_,a,s)=>a+(s==='L'?'R':'L'));for(const o of S.doc.boxes){o.a=flip(o.a);o.b=flip(o.b)}for(const o of S.doc.fx)o.joint=flip(o.joint);S.seek(S.frame);S.commit('studio.mirror_animation')},
   // Transition entre deux poses voisines : douce (les membres décrivent un arc) ou avec élan (recul avant, dépassement après).
-  bridge(kind){const l=S.frames(),f=round(S.frame),a=l.filter(x=>x<=f).at(-1),b=l.find(x=>x>max(f,a??-1));if(a==null||b==null||b-a<3)return S.say('Place-toi entre deux poses séparées d’au moins 3 images.');
+  bridge(kind){const l=S.frames(),f=round(S.frame),a=l.filter(x=>x<=f).at(-1),b=l.find(x=>x>max(f,a??-1));if(a==null||b==null||b-a<3)return S.say('studio.move_between_two_poses_at');
    const A=C.sample(S.doc,a),B=C.sample(S.doc,b),add=(f,u)=>{const p=arcPose(A,B,u);for(const k of S.bodyTracks())put(k,f,p[k])},n=b-a;
    if(kind==='elan'){add(a+max(1,round(n*.35)),-.16);if(n>5)add(b-max(1,round(n*.15)),1.05)}else{add(a+round(n/2),.5)}
-   for(const k of S.bodyTracks())for(const o of S.doc.tracks[k])if(o.f>=a&&o.f<b)o.c=kind==='elan'&&o.f>a?'explosion':'io';S.seek(S.frame);S.commit('Transition ajoutée')},
+   for(const k of S.bodyTracks())for(const o of S.doc.tracks[k])if(o.f>=a&&o.f<b)o.c=kind==='elan'&&o.f>a?'explosion':'io';S.seek(S.frame);S.commit('studio.add_transition')},
   // Ne garder que les poses qui comptent.
   thin(tolerance){const n=S.doc.dur,poses=Array.from({length:n+1},(_,f)=>C.sample(S.doc,f)),A=S.doc.attack,before=S.frames().length,frames=C.reduce(poses,tolerance,A?[A.prep,A.prep+A.active]:[]),t=C.fromPoses(poses,frames,S.doc.dims,'io').tracks;
-   if(frames.length>=before)return S.say('Déjà réduite : '+before+' poses.');t.move=S.doc.tracks.move||[];S.doc.tracks=t;S.doc.fk={};S.tsel.clear();S.seek(S.frame);S.commit('Animation simplifiée');S.say(before+' poses réduites à '+frames.length+'.')}
+   if(frames.length>=before)return S.say(tr('studio.already_simple',{before}));t.move=S.doc.tracks.move||[];S.doc.tracks=t;S.doc.fk={};S.tsel.clear();S.seek(S.frame);S.commit('studio.simplify_animation');S.say(tr('studio.simplified',{before,after:frames.length}))}
  };
  // Mélange de deux poses où les membres tournent autour de leur attache (u hors de 0-1 : recul ou dépassement).
  function arcPose(A,B,u){
@@ -226,7 +226,7 @@ const Studio={};
   S.useRig(doc.char);S.seek(0);S.reset();S.dirty();
  };
  // Animation neuve, à partir de la garde : une première pose, prête à être modifiée.
- S.create=(char,slot=null,name='Nouvelle animation')=>{
+ S.create=(char,slot=null,name=tr('studio.new_animation'))=>{
   const g=S.source(char,'idle'),base=C.sample(g,0),attack=slot&&M.isAttack(char,slot)?{...M.attackOf(char,slot)}:null;
   if(attack)attack.hits??={n:1,gap:4};
   const dur=attack?attack.prep+attack.active+attack.recovery:40,tracks={};for(const k of C.names)if(base[k])tracks[k]=k==='move'?[]:[{f:0,v:base[k],c:'naturel'}];

@@ -96,7 +96,7 @@ ko.ko.arm();ko.ko.event(fake(),{type:'hit',i:1,x:2,y:1.1});assert.equal(ko.ko.se
 ko.ko.set('preset',0);env.prediction={share:1,runs:Array(9).fill({ko:true,final:true})};
 ko.ko.event(fake(),{type:'hit',i:1,x:2,y:1.1});assert.equal(ko.ko.seq,null);
 // Réglages relus du navigateur, bornés ; un réglage touché passe en CUSTOM.
-ko.ko.set('zoom',9);assert.equal(ko.ko.presetName(),'CUSTOM');
+ko.ko.set('zoom',9);assert.equal(ko.ko.presetName(),'preset.custom');
 const saved=JSON.parse(env.store['hors-cadre-ko']);assert.equal(saved.zoom,9);
 env.store['hors-cadre-ko']=JSON.stringify({zoom:99,freeze:'x',preset:2});
 const again=new Function('env',`const cfg={},clamp=(x,a,b)=>Math.max(a,Math.min(x,b)),localStorage={getItem:k=>env.store[k],setItem(){}},location={hash:''};${read('ko.js')};return ko`)(env);

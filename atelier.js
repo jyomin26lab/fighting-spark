@@ -179,7 +179,7 @@ function atelier(){
   const phase=a.hold?'Prise':!act?'Repos':act.charging?'Charge '+act.charge:act.t<m.prep?'Armé '+act.t+'/'+m.prep:active(act)?'ACTIF'+(i>=0?' · impact '+(i+1)+'/'+m.impacts.length:''):'Récupération';
   box(10,10,560,150,ink,10);
   label(e.ref+'  '+e.name.toUpperCase(),26,44,30,paper,'left',530,'big');
-  label(roster[S.id].name+' · '+(books[S.id][act?.key||e.key]?.name||'')+' · '+phase,26,76,20,'#ffd28a','left',530);
+  label(roster[S.id].name+' · '+tr(books[S.id][act?.key||e.key]?.name||'')+' · '+phase,26,76,20,'#ffd28a','left',530);
   label('Image '+floor(S.frame)%S.info.span+' / '+S.info.span+'   Vitesse × '+speeds[S.speed]+(S.play?'':'   ⏸ PAUSE')+'   Caméra : '+name,26,104,18,paper,'left',530);
   label('Effets '+(S.fx?'oui':'non')+' · Zones '+(S.boxes?'oui':'non')+' · Squelette '+(S.bones?'oui':'non')+' · Trajets '+(S.paths?'oui':'non')+' · Cible '+(S.rival?'oui':'non')+' · Fiche '+['non','à côté','superposée '+Math.round(S.alpha*100)+' %'][S.ref],26,130,16,paper,'left',530);
   if(S.compare===2){c=ctx;S.info&&lineupOrder.forEach((id,j)=>{const [x]=project((j-4)*1.85,0);label(roster[id].name.toUpperCase(),x,870,20,S.look===1?'#111':ink,'center',170,'big')});return}

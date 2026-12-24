@@ -1,48 +1,51 @@
 'use strict';
 let mode=1,screenId='home',ids=[0,1],arena=0,turn=0,cursor=0,info=false,game=null,bank=0,intro=0,outro=0,pausedOption=false;
-const levels=['Découverte','Sportif','Expert'],durations=[2,3,5,8,0];
-const yn=x=>x?'Oui':'Non',wrap=(v,n)=>(v+n)%n;
+const levels=['level.rookie','level.pro','level.expert'],durations=[2,3,5,8,0];
+const yn=x=>tr(x?'menu.on':'menu.off'),percent=n=>tr('unit.percent',{n}),wrap=(v,n)=>(v+n)%n;
 let suppressConfirm=false,resultStart=0,moveIndex=0,infoStart=0,pauseHeld=false,rules=false,helpFrom='home';
 let ficheSeat=0,ficheId=0,ficheRival=1,ficheOrigin=null;
 // slow : un pas de duel tous les n passages (0 : vitesse normale).
 // Début de match : entrées des deux athlètes, puis READY, SET, GO! sur les derniers pas. Les commandes répondent dès le GO.
 const countdown=110,calls={105:['count','ready'],62:['count','set'],30:['start','go']};
 let score=[0,0],slow=0,slowTick=0,storedInput=null,drill=null;
-const slows=[0,2,4,10],speedName=()=>Math.round(100/(slow||1))+' %';
-// Page ouverte des options ('' : sommaire). Une ligne : [nom, valeur, effet(sens)] ; sans valeur, elle ouvre quelque chose.
+const slows=[0,2,4,10],speedName=()=>percent(Math.round(100/(slow||1)));
+// Page ouverte des options ('' : sommaire). Une ligne : [clé du nom, valeur, effet(sens)] ; sans valeur, elle ouvre quelque chose.
 let optionPage='',infosFrom='options';
 function optionsRows(){
  const ring=(k,n)=>s=>{cfg[k]=wrap(cfg[k]+s,n)},flip=k=>()=>{cfg[k]=!cfg[k]},span=(k,by,lo,hi)=>s=>{cfg[k]=clamp(cfg[k]+by*s,lo,hi)},page=p=>[p,null,()=>{optionPage=p;go('options')}];
  return [...{
-  '':()=>['Jeu','Image','Son','Commandes','Accessibilité'].map(page),
-  Jeu:()=>[...(arcade.on?[]:[['Niveau du CPU',levels[cfg.level],ring('level',3)]]),['Intro au lancement',yn(cfg.opening),flip('opening')],['Cinématiques',yn(cfg.films),flip('films')],
-   ['Zoom de KO',ko.presetName(),s=>ko.set('preset',wrap((ko.S.preset>=ko.PRESETS.length?(s>0?-1:0):ko.S.preset)+s,ko.PRESETS.length))],
-   ['Ressenti',feelPresets[feelName].name,s=>{const l=Object.keys(feelPresets);setFeel(l[wrap(l.indexOf(feelName)+s,l.length)]);saveFeel()}],
-   ['Jongle du chargement',['Bref','Série : 10 s de plus','Série : 20 s de plus','Jusqu’à START'][cfg.juggle],ring('juggle',4)]],
-  Image:()=>[['Affichage en combat',hudLevels[cfg.hud],ring('hud',4)],...(cfg.hud===3?[['Données affichées',null,()=>{infosFrom='options';go('infos')}]]:[]),
-   ['Traînées de mouvement',yn(cfg.trails),flip('trails')],['Graphismes',null,()=>go('graphics')],['Filtre CRT',null,()=>go('crt')]],
-  Son:()=>[['Musique',cfg.music*10+' %',span('music',1,0,10)],['Effets',cfg.fx*10+' %',span('fx',1,0,10)]],
-  Commandes:()=>[['Touches',null,()=>go('bind')],['Stick droit au sol',cfg.cstick?'Directionnels':'Smashs',ring('cstick',2)],['Zone morte',cfg.dead+' %',span('dead',5,5,60)]],
-  'Accessibilité':()=>[['Flashs réduits',yn(!cfg.flash),flip('flash')],['Secousses',yn(cfg.shake),flip('shake')],['Vibrations',yn(cfg.rumble),flip('rumble')]]
- }[optionPage](),['Retour']];
+  '':()=>['options.game','options.video','options.audio','options.controls','options.language','options.accessibility'].map(page),
+  'options.game':()=>[...(arcade.on?[]:[['options.cpu_level',tr(levels[cfg.level]),ring('level',3)]]),['options.opening',yn(cfg.opening),flip('opening')],['options.films',yn(cfg.films),flip('films')],
+   ['options.ko_zoom',tr(ko.presetName()),s=>ko.set('preset',wrap((ko.S.preset>=ko.PRESETS.length?(s>0?-1:0):ko.S.preset)+s,ko.PRESETS.length))],
+   ['options.feel',tr(feelPresets[feelName].name),s=>{const l=Object.keys(feelPresets);setFeel(l[wrap(l.indexOf(feelName)+s,l.length)]);saveFeel()}],
+   ['options.juggle',tr(['juggle.short','juggle.streak_10','juggle.streak_20','juggle.until_start'][cfg.juggle]),ring('juggle',4)]],
+  'options.video':()=>[['options.hud',tr(hudLevels[cfg.hud]),ring('hud',4)],...(cfg.hud===3?[['options.data',null,()=>{infosFrom='options';go('infos')}]]:[]),
+   ['options.trails',yn(cfg.trails),flip('trails')],['options.graphics',null,()=>go('graphics')],['options.crt',null,()=>go('crt')]],
+  'options.audio':()=>[['options.music',percent(cfg.music*10),span('music',1,0,10)],['options.effects',percent(cfg.fx*10),span('fx',1,0,10)]],
+  'options.controls':()=>[['options.bindings',null,()=>go('bind')],['options.right_stick',tr(cfg.cstick?'options.tilts':'options.smashes'),ring('cstick',2)],['options.dead_zone',percent(cfg.dead),span('dead',5,5,60)]],
+  'options.language':()=>[['options.text_language',languages[language()].name,s=>setLanguage(after(language(),s))],['options.voice_language',languages[voiceLanguage()].name,s=>setVoiceLanguage(after(voiceLanguage(),s))],['options.subtitles',yn(cfg.subs),flip('subs')]],
+  'options.accessibility':()=>[['options.reduced_flashes',yn(!cfg.flash),flip('flash')],['options.shake',yn(cfg.shake),flip('shake')],['options.rumble',yn(cfg.rumble),flip('rumble')]]
+ }[optionPage](),['menu.back']];
 }
+const after=(l,s)=>{const all=Object.keys(languages);return all[wrap(all.indexOf(l)+s,all.length)]};
 const optionAt=name=>go('options',optionsRows().findIndex(r=>r[0]===name));
-const infoRows=()=>[...infoNames.map((s,k)=>[s,yn(cfg.infos>>k&1)]),['Retour']];
-function bindRows(){return [['Périphérique',['Clavier 1','Clavier 2','Manettes'][bank]],...bindNames.map((s,i)=>[s,keyName(cfg.binds[bank][i])]),['Réinitialiser'],['Retour']]}
+const infoRows=()=>[...infoNames.map((s,k)=>[s,yn(cfg.infos>>k&1)]),['menu.back']];
+function bindRows(){return [['options.device',bank===2?tr('device.gamepads'):tr('device.keyboard',{n:bank+1})],...bindNames.map((s,i)=>[s,keyName(cfg.binds[bank][i])]),['options.reset'],['menu.back']]}
 // Raccourci d'entraînement du premier joueur, entre parenthèses.
 const shortcutOf=k=>{const code=trainingShortcut(devices[0],k);return code===null?'':'   ('+keyName(code)+')'};
 function pauseRows(){
- const training=drill?[['Réessayer'],['Quitter le défi']]:[
-  ['Mannequin',['Fixe','Garde','Saut','CPU'][game.dummy]],['Dégâts du mannequin',game.ps[1].hp+' %'],
-  ['Remplir les jauges'],['Replacer les athlètes'+shortcutOf('resetTraining')],['Données affichées'],
-  ['Vitesse'+shortcutOf('slowTraining'),speedName()],['Défi du pivot']
+ const training=drill?[['training.retry'],['training.leave_drill']]:[
+  ['training.dummy',tr(['dummy.stand','dummy.shield','dummy.jump','CPU'][game.dummy])],['training.dummy_damage',percent(game.ps[1].hp)],
+  ['training.fill'],['training.reset',,,shortcutOf('resetTraining')],['options.data'],
+  ['training.speed',speedName(),,shortcutOf('slowTraining')],['training.pivot']
  ];
- return [['Reprendre'],...(mode===2?training:[]),['Liste des coups'],['Guide de jeu'],['Options'],[arcade.on?'Abandonner':'Changer de combattant'],['Accueil']];
+ return [['battle.resume'],...(mode===2?training:[]),['menu.move_list'],['menu.guide'],['menu.options'],[arcade.on?'arcade.give_up':'battle.change_fighter'],['menu.home']];
 }
 function go(s,i=0){
  if(s==='fight'){suppressConfirm=true;lockMenuButtons();storedInput=null}
  if(s==='results')resultStart=performance.now()/1000;
- cursor=i;screenId=s;screenAt=performance.now()/1000;if(s==='home'){homeAt=screenAt;homeFrom='';if(arcade.on)arcade.leave()}info=false;capture=null;rules=false;sound('go');
+ const from=screenId;cursor=i;screenId=s;screenAt=performance.now()/1000;if(s==='home'){homeAt=screenAt;homeFrom='';if(arcade.on)arcade.leave()}info=false;capture=null;rules=false;sound('go');
+ if(s==='select'&&(from==='home'||!arcade.on))sound('announce',0,.1,arcade.on?'arcade':'choix');else if(s==='arena'&&from==='select')sound('announce',0,.1,'terrain');
 }
 function choose(){ids=ids.map((id,i)=>cast()[id]?id:i);if(arena>=stagesOpen())arena=0;turn=0;score=[0,0];drill=null;go('select')}
 function setupMatch(){
@@ -94,22 +97,22 @@ function openGuide(){helpFrom=screenId;go('guide')}
 // Règles de l'arène choisie : seules les lignes qui ont un effet sur ce terrain apparaissent.
 const targets=[1,3,5,10];
 function ruleRows(){
- const m=stageDefs[arena],camps=m.match?.half,rows=[['Taille de l’arène',arenaSizes[cfg.size].name+(cfg.size===4?' (éditeur)':''),'size']];
+ const m=stageDefs[arena],camps=m.match?.half,rows=[['rules.size',tr(arenaSizes[cfg.size].name),'size']];
  if(camps&&cfg.sport)rows.pop();  // le terrain de match a ses propres dimensions
- if(camps)rows.unshift(['Mode',cfg.sport?'Match de '+sports[m.match.kind].name.toLowerCase():'Combat','sport']);
- else if(m.match)rows.unshift(['Ballon en jeu',yn(cfg.ballon),'ballon']);
+ if(camps)rows.unshift(['rules.mode',tr(cfg.sport?sports[m.match.kind].title:'rules.fight'),'sport']);
+ else if(m.match)rows.unshift(['rules.ball',yn(cfg.ballon),'ballon']);
  if(sportOn(cfg,arena)&&camps){
-  rows.push(['Points à marquer',matchFormats[cfg.format]||'Personnalisé','format']);
-  if(cfg.format===matchFormats.length)rows.push(['Nombre de points',cfg.points,'points']);
-  return [...rows,['Écart de deux points',yn(cfg.two),'two'],['Retour à l’arène']];
+  rows.push(['rules.target',matchFormats[cfg.format]||tr('rules.custom'),'format']);
+  if(cfg.format===matchFormats.length)rows.push(['rules.points',cfg.points,'points']);
+  return [...rows,['rules.win_by_two',yn(cfg.two),'two'],['rules.back']];
  }
  const ball=sportOn(cfg,arena),goal=ball||m.goals||m.hoops||m.ropes||m.net?.spike,win=ball||cfg.win;
- if(goal&&!ball)rows.push(['Victoire',cfg.win?'Aux points':'Aux vies','win']);
- rows.push(goal&&win?['Points à marquer',cfg.target===1?'1 • but en or':cfg.target,'target']:['Vies par joueur',cfg.stocks,'stocks']);
- rows.push(['Durée',cfg.minutes?cfg.minutes+' min':'Sans limite','minutes']);
- if(m.walls?.hp)rows.push(['Murs détruits',['Pour la manche','Rebâtis après 10 s','Rebâtis à chaque sortie'][cfg.walls],'walls']);
- if(m.ropes)rows.push(['Cordes',['Rebond','Sortie éliminatoire','Cassables'][cfg.ropes],'ropes']);
- rows.push(['Retour à l’arène']);
+ if(goal&&!ball)rows.push(['rules.win',tr(cfg.win?'rules.by_points':'rules.by_stocks'),'win']);
+ rows.push(goal&&win?['rules.target',cfg.target===1?tr('rules.golden_goal'):cfg.target,'target']:['rules.stocks',cfg.stocks,'stocks']);
+ rows.push(['rules.time',cfg.minutes?tr('rules.minutes',{n:cfg.minutes}):tr('rules.no_limit'),'minutes']);
+ if(m.walls?.hp)rows.push(['rules.walls',tr(['walls.stay','walls.timed','walls.each_ko'][cfg.walls]),'walls']);
+ if(m.ropes)rows.push(['rules.ropes',tr(['ropes.bounce','ropes.ring_out','ropes.breakable'][cfg.ropes]),'ropes']);
+ rows.push(['rules.back']);
  return rows;
 }
 function cycleRule(step){
@@ -144,10 +147,10 @@ function runDrill(inputs){
 }
 function judgeDrill(){
  const [aya]=game.ps;
- const success=game.events.some(e=>e.type==='ko'&&e.i===1)&&game.feedback?.name==='Pivot arrière'&&game.feedback.i===0;
+ const success=game.events.some(e=>e.type==='ko'&&e.i===1)&&game.feedback?.name===books[1].special.name&&game.feedback.i===0;
  if(success||aya.hp||drill.tick>=152||game.events.some(e=>e.type==='ko')){
   if(success)drill.wins++;
-  drill.result=success?'Pivot réussi !':aya.hp?(drill.dodge<books[0].special.prep+5?'Trop tôt ! Attends le rebond.':'Esquive dès le rebond.'):'Reste à portée et lance le pivot';
+  drill.result=success?'drill.success':aya.hp?(drill.dodge<books[0].special.prep+5?'drill.too_early':'drill.dodge_on_bounce'):'drill.stay_close';
   drill.again=drill.tick+76;
  }
 }
@@ -234,11 +237,11 @@ function nav(cmd,d=lastDevice){
   }else if(row[1]==null){if(ok)row[2]()}
   else if(ok||horizontal){row[2](step);save();sound('menu')}
  }else if(screenId==='infos'){
-  if(back||ok&&cursor===infoNames.length){if(infosFrom==='pause')go('pause',5);else optionAt('Données affichées')}
+  if(back||ok&&cursor===infoNames.length){if(infosFrom==='pause')go('pause',5);else optionAt('options.data')}
   else if(ok||horizontal){toggleInfo(cursor);sound('menu')}
  }else if(screenId==='graphics'||screenId==='crt'){
   const rows=gfxRows(),n=rows.length,row=rows[cursor];
-  if(back||ok&&cursor===n-1){optionAt(screenId==='graphics'?'Graphismes':'Filtre CRT');return}
+  if(back||ok&&cursor===n-1){optionAt(screenId==='graphics'?'options.graphics':'options.crt');return}
   if(ok&&cursor===n-2){retro.reset();sound('menu');return}
   if((ok||horizontal)&&row.key){
    // Chaque changement est appliqué tout de suite et enregistré ; toucher un réglage passe en CUSTOM.
@@ -249,7 +252,7 @@ function nav(cmd,d=lastDevice){
    sound('menu');
   }
  }else if(screenId==='bind'){
-  if(back||ok&&cursor===14)optionAt('Touches');
+  if(back||ok&&cursor===14)optionAt('options.bindings');
   else if(!cursor&&(ok||horizontal))bank=wrap(bank+step,3);
   else if(ok&&cursor===13)resetBindings(bank);
   else if(ok)capture={bank,index:cursor-1};
@@ -330,7 +333,11 @@ function fightStep(inputs){
  // La manette gronde avec la charge, puis bat doucement une fois pleine.
  for(const {i,act:a} of game.ps)if(a?.charging&&a.loadAt&&a.held%(a.charge<60?6:20)===0)vibrate(i,1+9*a.charge/60,100);
  tape.record(game);
- if(game.winner!==-1){score[game.winner]++;screenId='end';outro=game.boss?.fallen?1:50}
+ if(game.winner!==-1){
+  score[game.winner]++;screenId='end';outro=game.boss?.fallen?1:50;
+  // Le dernier K.-O. filmé (ko.js) et les matchs de ballon (sport.js) ont déjà leur annonce.
+  const said=game.boss?.fallen||game.match||ko.said()?'':game.tech==='tech.time'?'temps':game.rules.win===1?'game':'ko';if(said)sound('announce',0,said==='game'?.9:.15,said);
+ }
  return true;
 }
 // Tout ce qu'un pas de duel donne à voir, à entendre et à sentir.
@@ -365,7 +372,7 @@ function tick(){
   if(typed.some(k=>k==='Enter'||k==='NumpadEnter')||pressed(9))loading.join();
   loading.step();
  }else if(screenId==='intro'){if(typed.length||commands.length)opening.press();
- }else if(screenId==='end'){ko.step(game);if(!--outro){if(arcade.on)arcade.ended();else{go('results');sound('win')}}}
+ }else if(screenId==='end'){ko.step(game);if(!--outro){if(arcade.on)arcade.ended();else{go('results');sound('win');if(!game.boss?.fallen)sound('announce',game.ids[game.winner],.8,mode?'vainqueur':'joueur'+(game.winner+1))}}}
  else {
   for(const [cmd,d] of commands){
    const before=screenId,first=turn,open=info;
@@ -383,6 +390,7 @@ function tick(){
 }
 // L'ouverture précède le menu, sauf avec un outil de réglage (#…) dans l'adresse.
 // Les matières du combat se compilent au menu : pendant le film, Firefox figerait l'image plusieurs secondes.
+dressPage();
 if(cfg.opening&&!location.hash){screenId='intro';opening.begin()}else compileShaders()
 let lastTime=performance.now(),accum=0,frames=0,fxClock=0;
 function loop(now){

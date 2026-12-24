@@ -1,5 +1,6 @@
 # Bruitages ElevenLabs du jeu. python sons/generer.py enregistre les sons manquants dans sons/originaux
-# (supprimer un fichier pour le refaire), les rogne, les égalise et écrit ../sounds-data.js.
+# (supprimer un fichier pour le refaire), les rogne, les égalise et écrit ../sounds-data.js,
+# plus ../voix/fr-data.js et ../voix/en-data.js pour les répliques propres à une langue.
 import base64, json, os, subprocess, sys, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
@@ -146,34 +147,9 @@ SOUNDS = {
     "tigre": ("giant ghostly tiger roaring at full power, monstrous deep feline roar with a golden shimmering tail", 1.8, .15),
     "profondeurs": ("deep underwater pressure, slow dark ocean rumble with muffled bubbles, ominous, something huge passing by", 2.6, .1),
     "cosmos": ("floating in deep space, slow glassy shimmering drone with a soft low gravitational hum, ethereal", 2.6, .1),
-    "ko_annonce": ("", 0, .2),
-    # Matchs de ballon : frappes propres, sifflet et annonces (les textes sont dans VOICES).
+    # Matchs de ballon : frappes propres et sifflet.
     "manchette": ("volleyball forearm pass, single soft leather bump on skin, dry", .5, .3),
     "sifflet": ("sports referee whistle, one sharp short blast", .6, .2),
-    "voix_service": ("", 0, .2),
-    "voix_perfect": ("", 0, .2),
-    "voix_smash": ("", 0, .2),
-    "voix_block": ("", 0, .2),
-    "voix_out": ("", 0, .2),
-    "voix_point": ("", 0, .2),
-    "voix_match": ("", 0, .2),
-    "voix_game": ("", 0, .2),
-    "voix_fault": ("", 0, .2),
-    "voix_goal": ("", 0, .2),
-    "voix_dunk": ("", 0, .2),
-    # Début de match : compte à rebours et nom de chaque athlète pendant son entrée.
-    "voix_ready": ("", 0, .2),
-    "voix_set": ("", 0, .2),
-    "voix_go": ("", 0, .2),
-    "voix_nael": ("", 0, .2),
-    "voix_aya": ("", 0, .2),
-    "voix_teo": ("", 0, .2),
-    "voix_malo": ("", 0, .2),
-    "voix_yara": ("", 0, .2),
-    "voix_lin": ("", 0, .2),
-    "voix_arun": ("", 0, .2),
-    "voix_mako": ("", 0, .2),
-    "voix_ewan": ("", 0, .2),
     # Entrées : une réplique par athlète, et les gestes qui n'avaient pas de son.
     "toc": ("polite single knuckle knock on a thick stone door, dry, close", .5, .3),
     "goutte": ("single water drop falling into a still pond in a quiet cave, clear plink with short echo", 1.2, .3),
@@ -195,18 +171,6 @@ SOUNDS = {
     "energie_monte": ("energy meter charging up quickly, rising electric synth sweep ending with a snappy spark, single", 1.2, .1),
     "vs_choc": ("two huge blades of lightning clashing together, massive cinematic electric impact with short metallic ring", 1.8, .15),
     "rang": ("heavy metal stamp slammed on a steel plate with a flash of fire, triumphant impact, single", 1.3, .2),
-    "voix_feu": ("", 0, .2),
-    "voix_pret": ("", 0, .2),
-    "voix_annule": ("", 0, .2),
-    "dit_nael": ("", 0, .06),
-    "dit_aya": ("", 0, .06),
-    "dit_teo": ("", 0, .06),
-    "dit_malo": ("", 0, .06),
-    "dit_yara": ("", 0, .06),
-    "dit_lin": ("", 0, .06),
-    "dit_arun": ("", 0, .06),
-    "dit_mako": ("", 0, .06),
-    "dit_ewan": ("", 0, .06),
     # Chimère-09 : ses coups, son corps, son noyau.
     "chimere_appel": ("corrupted artificial energy gathering, glitchy electric growl with a reversed swell, short, sci-fi monster", .8, .1),
     "chimere_choc": ("colossal stone fist impact with a corrupted electric burst, crushing low crack with glitch tail, single hit", 1, .3),
@@ -247,63 +211,37 @@ SOUNDS = {
     "boss_desagrege": ("body dissolving into thousands of tiny luminous glass polygons floating away, wide delicate crystalline cascade", 3.4, .05),
     "boss_calme": ("empty laboratory falling silent, machines powering down one last time, soft room tone and a single water drop", 3, .03),
     "boss_etincelle": ("tiny last spark going out, one faint pure high chime with long delicate tail, single", 1.8, .1),
-    "dit_chimere": ("", 0, .06),
-    "dit_ressentir": ("", 0, .06),
 }
 HUMS = {"charge_boucle", "renait_souffle", "jauge_flamme"}
 LOOPS = {name for name in SOUNDS if name.startswith("amb_") or name in HUMS}
-# Voix d'annonce (synthèse vocale ElevenLabs) : identifiant de voix et texte.
-ANNOUNCER = "3Tp5mYhT9wrfnry9pzvV"
-VOICES = {"ko_annonce": (ANNOUNCER, "FIGHTING... SPARK !!!"),
-          "voix_service": (ANNOUNCER, "SERVICE!"),
-          "voix_perfect": (ANNOUNCER, "PERFECT!!"),
-          "voix_smash": (ANNOUNCER, "SMASH!!!"),
-          "voix_block": (ANNOUNCER, "BLOCK!!"),
-          "voix_out": (ANNOUNCER, "OUT!"),
-          "voix_point": (ANNOUNCER, "POINT!!"),
-          "voix_match": (ANNOUNCER, "MATCH POINT!!"),
-          "voix_game": (ANNOUNCER, "GAME!!!"),
-          "voix_fault": (ANNOUNCER, "SECOND SERVICE!"),
-          "voix_goal": (ANNOUNCER, "GOAL!!!"),
-          "voix_dunk": (ANNOUNCER, "SLAM DUNK!!!"),
-          "voix_ready": (ANNOUNCER, "READY?"),
-          "voix_set": (ANNOUNCER, "SET!"),
-          "voix_go": (ANNOUNCER, "GO!!!"),
-          "voix_nael": (ANNOUNCER, "Naël !"),
-          "voix_aya": (ANNOUNCER, "AYA!!"),
-          "voix_teo": (ANNOUNCER, "TAY-O!!"),
-          "voix_malo": (ANNOUNCER, "[shouting] Malo !!"),
-          "voix_yara": (ANNOUNCER, "YARA!!"),
-          "voix_lin": (ANNOUNCER, "LIN!!"),
-          "voix_arun": (ANNOUNCER, "A-ROON!!"),
-          "voix_mako": (ANNOUNCER, "[shouting] Mako !!"),
-          "voix_ewan": (ANNOUNCER, "Éwane !"),
-          "voix_feu": (ANNOUNCER, "ON FIRE!!!"),
-          "voix_pret": (ANNOUNCER, "Match prêt !!"),
-          "voix_annule": (ANNOUNCER, "Le match est annulé !!!"),
-          # Chaque athlète parle avec sa propre voix ; [entre crochets], le ton.
-          "dit_nael": ("TX3LPaxmHKxFdv7VOQHJ", "[playfully] T'as cligné des yeux ? [chuckles] Dommage."),
-          "dit_aya": ("EXAVITQu4vr4xnSDxMaL", "[calm] La mer est calme... Pas pour longtemps."),
-          "dit_teo": ("bIHbv24MWmeRgasZH58o", "[playfully] Regarde bien le ballon... Enfin, essaie !"),
-          "dit_malo": ("nPczCjzI2devNBz1zQrb", "[sheepishly] Oh... Désolé pour le mur."),
-          "dit_yara": ("cgSgspJ2msm6clMCkdW9", "[excited] La musique a commencé ! Alors, tu danses ?"),
-          "dit_lin": ("N2lVS1w4EtoT3dr4eOWO", "[cold] Un seul pas... suffit."),
-          "dit_arun": ("pNInz6obpgDQGcFmaJgB", "[serious] D'abord, je salue. Ensuite... je mords."),
-          "dit_mako": ("pFZP5JQG7iQjIQuC4Bku", "[menacingly] J'entends ton cœur... Il accélère."),
-          "dit_ewan": ("JBFqnCBsd6RMkjVDRZzb", "[politely] Silence, je vous prie.")}
-
+# Répliques : sons/voix.json en est le manifeste. Une ligne par réplique, avec son texte français et anglais, ce qui est vraiment
+# joué (« joue » : [ton] entre crochets et orthographe qui guide la prononciation) et sa durée cible. « commun » : une seule prise
+# pour toutes les langues. « enregistre » retient le texte des prises : changer un texte refait cette prise et elle seule.
+# « statut » : « validé » par une écoute humaine, ou « à écouter » ; une prise refaite repasse à écouter.
+LINES_FILE = os.path.join(HERE, "voix.json")
+LINES = {e["id"]: e for e in json.load(open(LINES_FILE, encoding="utf-8"))}
+LANGS = ("fr", "en")
 # Chimère-09 parle avec les neuf voix qu'on lui a données : chacune dit la phrase, une plus grave mène.
-CHOIR = {"dit_chimere": "Je possède toutes vos passions...",
-         "dit_ressentir": "Alors, pourquoi est-ce que je ne ressens rien ?"}
+CHOIR = [k for k, e in LINES.items() if e["voix"] == "chœur"]
+CAST = [k for k in LINES if k.startswith("dit_") and k not in CHOIR]
 LEAD = "dit_arun"
 
 
-def choir(name):
+def spoken(name, lang):
+    e = LINES[name]
+    return e.get("joue", e)[lang].replace("’", "'").replace("…", "...")
+
+
+def raw(name, lang="fr"):
+    return os.path.join(RAW, "" if lang == "fr" or name not in LINES or LINES[name].get("commun") else lang, name + ".mp3")
+
+
+def choir(name, lang):
     takes = {}
-    for who in [k for k in VOICES if k.startswith("dit_") and k not in CHOIR]:
-        path = os.path.join(RAW, name + "_" + who[4:] + ".mp3")
+    for who in CAST:
+        path = raw(name, lang)[:-4] + "_" + who[4:] + ".mp3"
         if not os.path.exists(path):
-            fetch(path, "text-to-speech/" + VOICES[who][0], {"text": CHOIR[name], "model_id": "eleven_multilingual_v2",
+            fetch(path, "text-to-speech/" + LINES[who]["voix"], {"text": spoken(name, lang), "model_id": "eleven_multilingual_v2",
                   "voice_settings": {"stability": .6, "similarity_boost": .8, "style": .2, "use_speaker_boost": True}})
         x = pcm(path)
         loud = np.flatnonzero(np.abs(x).max(1) > .04 * np.abs(x).max())
@@ -320,7 +258,7 @@ def choir(name):
             y = y[:len(mix) - at]
             mix[at:at + len(y)] += volume * y * pan
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ac", "2", "-ar", str(RATE), "-i", "-", "-af",
-                    "aecho=.9:.6:45|110:.28|.18", "-b:a", "192k", os.path.join(RAW, name + ".mp3")],
+                    "aecho=.9:.6:45|110:.28|.18", "-b:a", "192k", raw(name, lang)],
                    input=(mix * .4 / np.abs(mix).max()).astype(np.float32).tobytes(), check=True)
 
 
@@ -335,23 +273,44 @@ def filtered(x, af):
     return np.frombuffer(raw, np.float32).reshape(-1, 2).copy()
 
 
-def record(name):
-    path = os.path.join(RAW, name + ".mp3")
-    if os.path.exists(path):
-        return
-    if name in CHOIR:
-        return choir(name)
-    prompt, seconds, _ = SOUNDS[name]
-    if name in VOICES:
-        voice, text = VOICES[name]
-        fetch(path, "text-to-speech/" + voice, {"text": text, "model_id": "eleven_v3", "language_code": "fr", "voice_settings": {"stability": .5}} if text[0] == "[" else
-              {"text": text, "model_id": "eleven_multilingual_v2",
-               "voice_settings": {"stability": .3, "similarity_boost": .8, "style": .9, "use_speaker_boost": True}})
+def record(job):
+    name, lang = job
+    path = raw(name, lang)
+    if name not in LINES:
+        if os.path.exists(path):
+            return
+        prompt, seconds, _ = SOUNDS[name]
+        fetch(path, "sound-generation", {"text": prompt if name == "victoire" else prompt + NO, "duration_seconds": seconds, "prompt_influence": .6})
     else:
-        if name != "victoire":
-            prompt += NO
-        fetch(path, "sound-generation", {"text": prompt, "duration_seconds": seconds, "prompt_influence": .6})
-    print("enregistré", name)
+        text, done = spoken(name, lang), LINES[name].setdefault("enregistre", {})
+        if os.path.exists(path) and done.get(lang) == text:
+            return
+        if name in CHOIR:
+            for who in CAST:  # une phrase changée se refait avec les neuf voix
+                old = path[:-4] + "_" + who[4:] + ".mp3"
+                if done.get(lang) != text and os.path.exists(old):
+                    os.remove(old)
+            choir(name, lang)
+        else:
+            fetch(path, "text-to-speech/" + LINES[name]["voix"], {"text": text, "model_id": "eleven_v3", "language_code": lang, "voice_settings": {"stability": .5}} if text[0] == "[" else
+                  {"text": text, "model_id": "eleven_multilingual_v2",
+                   "voice_settings": {"stability": .3, "similarity_boost": .8, "style": .9, "use_speaker_boost": True}})
+        done[lang] = text
+        LINES[name].setdefault("statut", {})[lang] = "à écouter"
+    print("enregistré", lang, name)
+
+
+# Les sous-titres et la mise en scène attendent chaque phrase à un instant précis (« debuts ») : seul le silence entre deux phrases
+# s'allonge ou se raccourcit, jamais la voix.
+def place(x, starts):
+    level = np.convolve(np.abs(x).max(1), np.ones(480) / 480, "same")
+    quiet = np.flatnonzero(np.diff(np.concatenate([[0], level < .02 * level.max(), [0]]).astype(int)))
+    gaps = sorted((g for g in zip(quiet[::2], quiet[1::2]) if g[0] > RATE // 5 and g[1] < len(x) - RATE // 5), key=lambda g: g[0] - g[1])[:len(starts)]
+    cuts, out = sorted(gaps), x[:sorted(gaps)[0][0]] if gaps else x
+    for i, (a, b) in enumerate(cuts):
+        rest = max(RATE // 8, int(starts[i] * RATE) - len(out))
+        out = np.concatenate([out, np.zeros((rest, 2), np.float32), x[b:cuts[i + 1][0] if i + 1 < len(cuts) else len(x)]])
+    return out
 
 
 def fetch(path, service, body):
@@ -369,19 +328,22 @@ def highpass(x, cut):
     return np.fft.irfft(np.fft.rfft(x, axis=0) * (f ** 2 / (f ** 2 + cut ** 2))[:, None], len(x), axis=0).astype(np.float32)
 
 
-def prepare(name):
-    x = pcm(os.path.join(RAW, name + ".mp3"))
+def prepare(job):
+    name, lang = job
+    x = pcm(raw(name, lang))
     # Les graves extrêmes mangent le volume sans s'entendre sur un ordinateur portable.
     air = name.endswith("_appel") or name in ("souffle", "souffle_lourd", "esquive", "saut", "fumee")
     x = highpass(np.concatenate([x, np.zeros((RATE // 10, 2), np.float32)]), 220 if air else 70)
     level = np.abs(x).max(1)
     peak = level.max()
-    start = max(0, int(np.argmax(level > SOUNDS[name][2] * peak)) - 120)
+    start = max(0, int(np.argmax(level > (SOUNDS[name][2] if name in SOUNDS else .06 if name.startswith("dit_") else .2) * peak)) - 120)
     end = len(level) - int(np.argmax(level[::-1] > .012 * peak))
     # Les ambiances bouclent : ni coupe ni fondu long, seulement de quoi éviter un clic.
     if name in LOOPS:
         start, end = 0, len(level)
     x = x[start:end]
+    if lang != "fr" and name in LINES and LINES[name].get("debuts"):
+        x = place(x, LINES[name]["debuts"])
     if name in HUMS:  # la fin fondue dans le début : la boucle ne s'entend pas
         n = RATE // 2
         w = np.linspace(0, 1, n, dtype=np.float32)[:, None]
@@ -400,19 +362,34 @@ def prepare(name):
     x = np.tanh(x * .95) * .95
     ogg = subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ac", "2", "-ar", str(RATE), "-i", "-", "-c:a", "libopus", "-b:a", "80k", "-f", "ogg", "-"],
                          input=x.astype(np.float32).tobytes(), capture_output=True, check=True).stdout
-    return name, ogg, len(x) / RATE, (start / RATE)
+    return name, lang, ogg, len(x) / RATE, (start / RATE)
+
+
+def write(path, title, items):
+    with open(os.path.join(HERE, "..", path), "w", encoding="utf-8", newline="\n") as f:
+        f.write("'use strict';\n// Fichier produit par sons/generer.py : " + title + " en Ogg Opus.\n" + items[0])
+        f.write(",\n".join(f" {name}:'{base64.b64encode(ogg).decode()}'" for name, ogg in items[1]) + "\n};\n")
 
 
 if __name__ == "__main__":
-    os.makedirs(RAW, exist_ok=True)
-    # Quatre enregistrements à la fois : l'abonnement ElevenLabs en refuse au-delà de six.
+    os.makedirs(os.path.join(RAW, "en"), exist_ok=True)
+    jobs = [(name, "fr") for name in SOUNDS] + [(name, lang) for name, e in LINES.items() for lang in LANGS if lang == "fr" or not e.get("commun")]
+    # Quatre enregistrements à la fois : l'abonnement ElevenLabs en refuse au-delà de six. Le chœur passe après les voix qu'il reprend.
     with ThreadPoolExecutor(4) as pool:
-        list(pool.map(record, SOUNDS))
-        done = list(pool.map(prepare, SOUNDS))
-    for name, ogg, seconds, cut in done:
+        list(pool.map(record, [j for j in jobs if j[0] not in CHOIR]))
+        list(pool.map(record, [j for j in jobs if j[0] in CHOIR]))
+        done = list(pool.map(prepare, jobs))
+    for name, lang, ogg, seconds, cut in done:
         assert seconds > .03, name  # le craquement du zoom de KO dure 50 ms
-        print(f"{name:15} {seconds:5.2f} s  coupe {cut:4.2f}  {len(ogg) // 1024} Ko")
-    with open(os.path.join(HERE, "..", "sounds-data.js"), "w", encoding="utf-8", newline="\n") as f:
-        f.write("'use strict';\n// Fichier produit par sons/generer.py : bruitages ElevenLabs en Ogg Opus.\nconst samples={\n")
-        f.write(",\n".join(f" {name}:'{base64.b64encode(ogg).decode()}'" for name, ogg, *_ in done) + "\n};\n")
-    print(sum(len(d[1]) for d in done) // 1024, "Ko,", len(done), "sons")
+        if name in LINES:
+            e = LINES[name]
+            e.setdefault("duree", {})[lang] = round(seconds, 2)
+            e.setdefault("fichier", {})[lang] = os.path.relpath(raw(name, lang), os.path.join(HERE, "..")).replace(os.sep, "/")
+        print(f"{lang} {name:18} {seconds:5.2f} s  coupe {cut:4.2f}  {len(ogg) // 1024} Ko")
+    shared = [d for d in done if d[0] not in LINES or LINES[d[0]].get("commun")]
+    write("sounds-data.js", "bruitages ElevenLabs et annonces communes à toutes les langues", ("const samples={\n", [(d[0], d[2]) for d in shared]))
+    for lang in LANGS:
+        write(f"voix/{lang}-data.js", "répliques", (f"voiceTakes.{lang}={{\n", [(d[0], d[2]) for d in done if d not in shared and d[1] == lang]))
+    with open(LINES_FILE, "w", encoding="utf-8", newline="\n") as f:
+        f.write("[\n" + ",\n".join(" " + json.dumps(e, ensure_ascii=False) for e in LINES.values()) + "\n]\n")
+    print(sum(len(d[2]) for d in done) // 1024, "Ko,", len(done), "prises")

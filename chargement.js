@@ -10,11 +10,11 @@ const juggleKinds={
  rugby:{r:1.02,g:1,spin:1.7,wild:2.2,bounce:.55,son:'rugby',color:'#8a4a2a'},
  medecine:{r:.9,g:1.3,spin:.3,wild:.3,bounce:.16,son:'medecine',color:'#a8432a'},
  spark:{r:.76,g:.7,spin:1.4,wild:.8,bounce:.6,son:'spark',color:'#ffb23e'},
- pasteque:{r:.98,g:1.12,spin:.6,wild:.7,bounce:.2,son:'pasteque',color:'#2fa45a',rare:'UNE PASTÈQUE ?!'},
- bombe:{r:.86,g:1.05,spin:.8,wild:.9,bounce:.35,son:'bombe',color:'#2a2a3a',rare:'NE LA LÂCHE PAS !'},
- haltere:{r:1.12,g:1.35,spin:.35,wild:.2,bounce:.12,son:'haltere',color:'#ca2535',rare:'120 KG, FACILE'},
- poulet:{r:1.05,g:.9,spin:2.4,wild:2.4,bounce:.6,son:'poulet',color:'#ffd23a',rare:'COT ?'},
- tete:{r:1.12,g:.95,spin:.55,wild:.8,bounce:.5,son:'tete',color:'#ffb48a',rare:'ÇA VA, LÀ-HAUT ?'}
+ pasteque:{r:.98,g:1.12,spin:.6,wild:.7,bounce:.2,son:'pasteque',color:'#2fa45a',rare:'juggle.watermelon'},
+ bombe:{r:.86,g:1.05,spin:.8,wild:.9,bounce:.35,son:'bombe',color:'#2a2a3a',rare:'juggle.bomb'},
+ haltere:{r:1.12,g:1.35,spin:.35,wild:.2,bounce:.12,son:'haltere',color:'#ca2535',rare:'juggle.dumbbell'},
+ poulet:{r:1.05,g:.9,spin:2.4,wild:2.4,bounce:.6,son:'poulet',color:'#ffd23a',rare:'juggle.chicken'},
+ tete:{r:1.12,g:.95,spin:.55,wild:.8,bounce:.5,son:'tete',color:'#ffb48a',rare:'juggle.head'}
 };
 // top : plafond de l'image ; lock : pas de repos entre deux pressions ; perfect : fenêtre avant le sol ; late : pressions encore bonnes, objet écrasé ;
 // reach : au-delà, l'objet est trop haut. Une chute complète dure environ 35 pas.
@@ -61,7 +61,7 @@ function stepJuggle(s){
 }
 const loading=(()=>{
  const KEY='hors-cadre-jongle',G=688,U=125,limits=[0,10,20,Infinity],waitMax=30*60;
- const lines={5:'NICE !',10:'ÇA CHAUFFE !',15:'SPARK !',20:'ON FIRE !',30:'INCROYABLE !',40:'TU COMPTES JOUER AU COMBAT ?',50:'SPARK BALL !!!',60:'LE MATCH PEUT ATTENDRE...',75:'IL EST ENCORE LÀ ?!',90:'L’ARBITRE S’EST ENDORMI',100:'LE MATCH EST ANNULÉ !!!',101:'NON, JE PLAISANTE',125:'VRAIMENT ?',150:'TU AS UNE VIE ?',200:'OK, TU AS GAGNÉ LE JEU'};
+ const lines={5:'juggle.5',10:'juggle.10',15:'juggle.15',20:'juggle.20',30:'juggle.30',40:'juggle.40',50:'juggle.50',60:'juggle.60',75:'juggle.75',90:'juggle.90',100:'juggle.100',101:'juggle.101',125:'juggle.125',150:'juggle.150',200:'juggle.200'};
  // Sur PlayStation, le bouton du bas porte une croix.
  const padName=()=>/054c|dualsense|dualshock|playstation|^wireless controller/i.test(pads().find(p=>p.index===lastDevice)?.id||'')?'✕':'A';
  function readRecord(){try{const n=+localStorage.getItem(KEY);return Number.isInteger(n)&&n>0&&n<1e6?n:0}catch{return 0}}
@@ -116,10 +116,10 @@ const loading=(()=>{
   for(const e of s.events){
    if(e.type==='touch'){
     L.pop=1;sound('juggle',0,e.power,kind.son);vibrate(0,e.perfect?12:4,e.perfect?90:45);
-    if(e.perfect){sound('juggle',0,e.streak,'perfect');burst(14,s.x,.1,.16,['#ffffff','#ffe66a','#ffb42a']);say(e.streak>2?'PERFECT ×'+e.streak:'PERFECT !','#ffe66a')}
+    if(e.perfect){sound('juggle',0,e.streak,'perfect');burst(14,s.x,.1,.16,['#ffffff','#ffe66a','#ffb42a']);say(e.streak>2?'juggle.perfect_n'+'|'+e.streak:'juggle.perfect','#ffe66a')}
     else if(s.count>=5)burst(7,s.x,.1,.11,['#ffe66a','#fff1d8']);
     if(lines[s.count])say(lines[s.count],s.count>=20?'#ffe66a':paper);
-    if(s.count>L.record){if(L.record&&!L.beaten&&!lines[s.count])say('NOUVEAU RECORD !','#ffe66a');L.beaten=true;L.record=s.count;try{localStorage.setItem(KEY,L.record)}catch{}}
+    if(s.count>L.record){if(L.record&&!L.beaten&&!lines[s.count])say('juggle.record','#ffe66a');L.beaten=true;L.record=s.count;try{localStorage.setItem(KEY,L.record)}catch{}}
    }else if(e.type==='tier'){
     sound('juggle',0,juggleTiers.indexOf(e.tier),e.tier===100?'fete':e.tier===20?'feu':'palier');burst(26,s.x,s.y+s.r,.2,['#fff1d8','#ffb42a','#ff6a2a']);
     if(e.tier===50)swap('spark');
@@ -251,17 +251,17 @@ const loading=(()=>{
  // Mots d'arcade à droite de l'objet, sur deux ou trois lignes, qui claquent puis se posent.
  function reaction(){
   const m=L.say;if(!m)return;
-  const rows=[''];for(const w of m.text.split(' '))rows.at(-1)&&(rows.at(-1)+' '+w).length>13?rows.push(w):rows[rows.length-1]=(rows.at(-1)+' '+w).trim();
+  const rows=[''];for(const w of tr(m.text).split(' '))rows.at(-1)&&(rows.at(-1)+' '+w).length>13?rows.push(w):rows[rows.length-1]=(rows.at(-1)+' '+w).trim();
   const k=m.age<6?1.7-.7*m.age/6:m.age>77?(85-m.age)/8:1,size=Math.min(92,900/Math.max(...rows.map(w=>w.length)));
   c.save();c.translate(1278,300);c.rotate(-.09);c.scale(k,k);c.lineJoin='round';
-  rows.forEach((w,i)=>{const y=(i-(rows.length-1)/2)*size*1.02;c.font=size+'px Impact, Haettenschweiler, sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineWidth=size*.24;c.strokeStyle=ink;c.strokeText(w,0,y,560);c.fillStyle=m.color===ink?paper:m.color;c.fillText(w,0,y,560)});
+  rows.forEach((w,i)=>{const y=(i-(rows.length-1)/2)*size*1.02;c.font=size+'px '+typeface('Impact, Haettenschweiler, sans-serif');c.textAlign='center';c.textBaseline='middle';c.lineWidth=size*.24;c.strokeStyle=ink;c.strokeText(w,0,y,560);c.fillStyle=m.color===ink?paper:m.color;c.fillText(w,0,y,560)});
   c.restore();
  }
  function prompt(t,s){
   // La touche s'allume au bon moment : c'est tout le mode d'emploi.
-  const pad=lastDevice>=0,name=touch.device>=0?iconChar('tap'):pad?padName():L.mouse?'CLIC':'ESPACE',w=pad?62:60+name.length*19,now=L.burst<0&&juggleFall(s)<=9&&s.vy<=0,down=L.key>0?5:0,x=800-w/2,y=757;
+  const pad=lastDevice>=0,name=touch.device>=0?iconChar('tap'):pad?padName():tr(L.mouse?'juggle.click':'juggle.space'),w=pad?62:60+name.length*19,now=L.burst<0&&juggleFall(s)<=9&&s.vy<=0,down=L.key>0?5:0,x=800-w/2,y=757;
   box(x,y+7,w,54,'#0a0a10',pad?31:12);box(x,y+down,w,54,now?'#ffe66a':paper,pad?31:12);label(name,x+w/2,y+down+29,34,ink,'center',w-14,'big');
-  if(L.ready&&L.burst<0){const go=touch.device>=0?iconChar('tap'):pad?'START':'ENTRÉE',gw=go.length*17+28;box(1530-gw,836,gw,38,paper,8);label(go,1530-gw/2,856,22,ink,'center');label('COMBATTRE',1512-gw,856,26,paper,'right',300,'big')}
+  if(L.ready&&L.burst<0){const go=touch.device>=0?iconChar('tap'):pad?'START':tr('key.enter').toUpperCase(),gw=go.length*17+28;box(1530-gw,836,gw,38,paper,8);label(go,1530-gw/2,856,22,ink,'center');label(tr('juggle.fight'),1512-gw,856,26,paper,'right',300,'big')}
  }
  // Une seule jauge : elle se remplit pendant la préparation, puis se vide si une série en cours retient le départ.
  function bar(t){

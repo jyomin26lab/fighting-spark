@@ -59,13 +59,13 @@ function toCustom(){
 function feelSlider(box,label,v,old,lo,hi,step,set,apply,done){
  const row=document.createElement('label'),n=step>=1?0:step<.005?4:step<.1?2:1,show=x=>x.toFixed(n)+(old==null?'':` <i style="opacity:.6">(${old.toFixed(n)})</i>`);
  row.style.cssText='display:block;margin:3px 0';
- row.innerHTML=`${label} <span style="float:right">${show(v)}</span><input type="range" min="${lo}" max="${hi}" step="${step}" value="${v}" style="width:100%">`;
+ row.innerHTML=`${tr(label)} <span style="float:right">${show(v)}</span><input type="range" min="${lo}" max="${hi}" step="${step}" value="${v}" style="width:100%">`;
  const input=row.querySelector('input');
  input.oninput=()=>{const x=clamp(+input.value,lo,hi);set(x);apply();row.querySelector('span').innerHTML=show(x)};
  input.onchange=done;box.append(row);
 }
 function feelButton(box,text,fn,on,done){
- const b=document.createElement('button');b.textContent=text;b.style.cssText='margin:2px;padding:4px 7px;'+(on?'background:#ffb56a':'');b.onclick=()=>{fn();done()};box.append(b);
+ const b=document.createElement('button');b.textContent=tr(text);b.style.cssText='margin:2px;padding:4px 7px;'+(on?'background:#ffb56a':'');b.onclick=()=>{fn();done()};box.append(b);
 }
 // Éditeur de ressenti (mode développement) : ouvrir le jeu avec #feel à la fin de l'adresse.
 // Tout s'applique au pas suivant, sans relancer le combat. Modifier une valeur passe sur le préréglage CUSTOM.
@@ -92,7 +92,7 @@ function feelEditor(){
   const head=t=>`<tr><th style="text-align:left;padding-top:8px">${t}</th><th style="opacity:.6">origine</th><th>actuel</th></tr>`;
   at.innerHTML='<table style="width:100%;border-spacing:0 2px">'+head('Mouvement')+Object.keys(now).map(k=>line(k,old[k],now[k])).join('')
    +`<tr><td colspan="3" style="opacity:.75">Montée équivalente : gravité 2h/t² = ${phys.gravity.toFixed(4)}, impulsion 2h/t = ${phys.velocity.toFixed(3)} par pas</td></tr>`
-   +head('Coups : démarrage / actif / retour')+Object.entries(moveFrames[id]).filter(([k])=>familyOf(k)).map(([k,o])=>{const m=books[id][k];return line(m.name||k,[o.prep,o.active,o.recovery].join(' / '),[m.prep,m.active,m.recovery].join(' / '))}).join('')+'</table>';
+   +head('Coups : démarrage / actif / retour')+Object.entries(moveFrames[id]).filter(([k])=>familyOf(k)).map(([k,o])=>{const m=books[id][k];return line(tr(m.name||k),[o.prep,o.active,o.recovery].join(' / '),[m.prep,m.active,m.recovery].join(' / '))}).join('')+'</table>';
  }
  function render(){
   const top=panel.scrollTop;panel.innerHTML='<b style="font-size:15px">Éditeur de ressenti</b><div style="opacity:.75">Entre parenthèses : la valeur du jeu d’origine.</div>';
@@ -110,7 +110,7 @@ function feelEditor(){
    button(d,feelDebug?'Masquer les tracés':'Afficher les tracés',()=>feelDebug=!feelDebug);
   });
   const who=document.createElement('select');who.setAttribute('aria-label','Athlète');who.style.width='100%';
-  for(const f of roster)who.add(new Option(f.name+' · '+f.sport,f.id,false,f.id===id));
+  for(const f of roster)who.add(new Option(tr(f.name)+' · '+tr(f.sport),f.id,false,f.id===id));
   who.onchange=()=>{id=+who.value;mode=2;ids[0]=id;startGame();render()};panel.append(who);
   group('Avant / après',d=>{const t=document.createElement('div');t.dataset.k='table';d.append(t)});
   // Gravités : la hauteur du saut ne change pas, seule la durée suit (g = 2h/t²).
@@ -120,7 +120,7 @@ function feelEditor(){
    slider(d,'Gravité de montée ×',g(feel.rise),1,.32,2,.01,x=>feelCustom.set.rise=time(x));
    slider(d,'Gravité de chute ×',g(feel.fall),1,.32,2,.01,x=>feelCustom.set.fall=time(x));
   });
-  for(const [title,...rows] of feelFields)group(title,d=>{for(const [k,label,old,lo,hi,step] of rows)slider(d,label,feel[k],old,lo,hi,step,x=>feelCustom.set[k]=x)});
+  for(const [title,...rows] of feelFields)group(tr(title),d=>{for(const [k,label,old,lo,hi,step] of rows)slider(d,label,feel[k],old,lo,hi,step,x=>feelCustom.set[k]=x)});
   group('Identité de '+roster[id].name,d=>{const P=profileOf(id);
    for(const [k,label] of profileFields)slider(d,label+' ×',P[k]??1,feelProfiles[id]?.[k]??1,.5,1.8,.01,x=>(feelCustom.profiles[id]??={})[k]=x)});
   group('Coups aériens de '+roster[id].name,d=>{
@@ -163,7 +163,7 @@ function feelOverlay(g){
   const {prep,active:on,recovery}=a.m,total=prep+on+recovery,o=moveFrames[p.id][a.key];let x=X+12;
   for(const [n,col] of [[prep,'#4fc96b'],[on,'#ff4d4d'],[recovery,'#4d8dff']]){const w=n/total*(W-24);box(x,Y+190,w-1,16,col);x+=w}
   box(X+12+clamp(a.t/total,0,1)*(W-24)-2,Y+186,4,24,paper);
-  label(`${a.m.name||a.key} : ${prep} / ${on} / ${recovery}`+(o?`   (origine ${o.prep} / ${o.active} / ${o.recovery})`:''),X+12,Y+176,16,paper,'left',W-24);
+  label(`${tr(a.m.name||a.key)} : ${prep} / ${on} / ${recovery}`+(o?`   (origine ${o.prep} / ${o.active} / ${o.recovery})`:''),X+12,Y+176,16,paper,'left',W-24);
   label('Démarrage / actif / retour, en pas de 1/60 s',X+12,Y+222,14,'#ffffffa0','left',W-24);
  }
  c.restore();

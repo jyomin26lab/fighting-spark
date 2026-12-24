@@ -17,11 +17,11 @@ const ko=(()=>{
  // slow : les étincelles du coup continuent au ralenti pendant le gel, assez vite pour ne pas masquer les corps.
  const base={on:1,predict:1,horizon:180,confidence:1,slow:.45,volume:1,confirm:1};
  const PRESETS=[
-  ['OFF',{...base,on:0,zoom:1.8,zoomIn:120,freeze:300,yaw:8,roll:3,shake:.5,bolts:5,boltPower:.7,burst:.6,flash:1,distort:0,particles:.6,bloom:.3,duck:10,trail:14}],
-  ['LÉGER',{...base,zoom:1.8,zoomIn:120,freeze:300,yaw:8,roll:3,shake:.5,bolts:5,boltPower:.7,burst:.6,flash:1,distort:0,particles:.6,bloom:.3,duck:10,trail:14}],
-  ['ARCADE',{...base,zoom:2.3,zoomIn:90,freeze:480,yaw:14,roll:5,shake:.8,bolts:7,boltPower:.9,burst:.85,flash:2,distort:.5,particles:.8,bloom:.6,duck:13,trail:20}],
-  ['CINÉMA',{...base,zoom:2.8,zoomIn:60,freeze:700,yaw:20,roll:6,shake:1,bolts:9,boltPower:1,burst:1,flash:2,distort:.8,particles:1,bloom:.8,duck:16,trail:26}],
-  ['EXTRÊME',{...base,zoom:3.5,zoomIn:40,freeze:950,yaw:30,roll:10,shake:1.4,bolts:12,boltPower:1.3,burst:1,flash:2,distort:1.2,particles:1.5,bloom:1.2,duck:18,trail:36}]];
+  ['preset.off',{...base,on:0,zoom:1.8,zoomIn:120,freeze:300,yaw:8,roll:3,shake:.5,bolts:5,boltPower:.7,burst:.6,flash:1,distort:0,particles:.6,bloom:.3,duck:10,trail:14}],
+  ['preset.light',{...base,zoom:1.8,zoomIn:120,freeze:300,yaw:8,roll:3,shake:.5,bolts:5,boltPower:.7,burst:.6,flash:1,distort:0,particles:.6,bloom:.3,duck:10,trail:14}],
+  ['preset.arcade',{...base,zoom:2.3,zoomIn:90,freeze:480,yaw:14,roll:5,shake:.8,bolts:7,boltPower:.9,burst:.85,flash:2,distort:.5,particles:.8,bloom:.6,duck:13,trail:20}],
+  ['preset.cinema',{...base,zoom:2.8,zoomIn:60,freeze:700,yaw:20,roll:6,shake:1,bolts:9,boltPower:1,burst:1,flash:2,distort:.8,particles:1,bloom:.8,duck:16,trail:26}],
+  ['preset.extreme',{...base,zoom:3.5,zoomIn:40,freeze:950,yaw:30,roll:10,shake:1.4,bolts:12,boltPower:1.3,burst:1,flash:2,distort:1.2,particles:1.5,bloom:1.2,duck:18,trail:36}]];
  const KEY='hors-cadre-ko',S={...PRESETS[3][1],preset:3};
  // Valeurs relues du navigateur : bornées une à une, une valeur absurde reprend celle du préréglage.
  try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s==='object'){
@@ -31,7 +31,7 @@ const ko=(()=>{
  function store(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
  // Un préréglage remplace tout ; toucher un réglage passe en CUSTOM (indice PRESETS.length).
  function set(k,v){if(k==='preset'){Object.assign(S,PRESETS[v]?.[1]||{});S.preset=v}else{S[k]=v;S.preset=PRESETS.length}store()}
- const presetName=()=>PRESETS[S.preset]?.[0]??'CUSTOM';
+ const presetName=()=>PRESETS[S.preset]?.[0]??'preset.custom';
 
  const ease={outExpo:x=>x>=1?1:1-2**(-10*x),inOutCubic:x=>x<.5?4*x*x*x:1-(-2*x+2)**3/2,outQuad:x=>1-(1-x)*(1-x)};
  const ticks=ms=>round(ms*.06);
@@ -151,7 +151,7 @@ const ko=(()=>{
  function overlay(){
   if(!debug)return;
   c.save();c.font='600 20px system-ui';c.fillStyle='#fff';
-  c.fillText(`ZOOM DE KO  ${presetName()}  •  ${phase()}${seq?' • '+round(seq.t/.06)+' ms':''}${armed?'  •  ARMÉ':''}`,520,120);
+  c.fillText(`ZOOM DE KO  ${tr(presetName())}  •  ${phase()}${seq?' • '+round(seq.t/.06)+' ms':''}${armed?'  •  ARMÉ':''}`,520,120);
   if(last?.pred){
    for(const r of last.pred.runs){
     c.strokeStyle=r.ko?r.final?'#ff2a3a':'#ffb23a':'#3ac8ff';c.lineWidth=r.ko?3:2;c.beginPath();
@@ -232,7 +232,7 @@ const ko=(()=>{
   }
  }
  const reset=()=>{seq=null;drift=0};
- return {S,FIELDS,PRESETS,set,presetName,event,step,rate,veil,hot,frame,camera,kick,focus,overlay,reset,phase,draw,
+ return {S,FIELDS,PRESETS,said:()=>S.confirm&&seq?.level==='final'&&seq.confirmed!=null,set,presetName,event,step,rate,veil,hot,frame,camera,kick,focus,overlay,reset,phase,draw,
   arm(){armed=true},get armed(){return armed},get drift(){return drift},get seq(){return live()?seq:null},set debug(v){debug=v}};
 })();
 // Palette de l'explosion par athlète (vfx.js, après les palettes d'éléments).
@@ -245,7 +245,7 @@ function koPanel(){
  for(const t of ['keydown','keyup'])panel.addEventListener(t,e=>e.stopPropagation());
  document.body.append(panel);
  function render(){
-  panel.innerHTML='<b style="font-size:15px">Zoom de KO</b><div style="margin:6px 0">'+[...ko.PRESETS.map(p=>p[0]),'CUSTOM'].map((n,i)=>
+  panel.innerHTML='<b style="font-size:15px">Zoom de KO</b><div style="margin:6px 0">'+[...ko.PRESETS.map(p=>tr(p[0])),'CUSTOM'].map((n,i)=>
    `<button data-p="${i}" style="margin:2px;${ko.S.preset===i?'background:#ffb56a':''}" ${i===ko.PRESETS.length?'disabled':''}>${n}</button>`).join('')+'</div>'
    +'<button data-k="arm" style="width:100%;padding:6px;margin:4px 0">Forcer la séquence au prochain coup</button>'
    +'<button data-k="train" style="width:100%;padding:6px;margin:0 0 8px">Entraînement : mannequin à 160 %</button>';

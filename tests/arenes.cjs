@@ -1,7 +1,8 @@
 // Arènes : limites par taille, murs, cordes, poteaux, buts, paniers et règles de score.
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const {Duel,books,maps,makeMap,arenaSizes,stageDefs,floorsOf}=new Function(['moves','silhouettes-data','collisions','chutes','renaissance','duel'].map(x=>fs.readFileSync(__dirname+'/../'+x+'.js','utf8')).join('\n')+';return {Duel,books,maps,makeMap,arenaSizes,stageDefs,floorsOf}')();
-const idle=()=>({x:0,y:0}),stage=name=>stageDefs.findIndex(s=>s.name===name);
+const locales={};new Function('locales',fs.readFileSync(__dirname+'/../locales/fr.js','utf8'))(locales);const {fr}=locales;
+const idle=()=>({x:0,y:0}),stage=name=>stageDefs.findIndex(s=>fr[s.name]===name);
 // Un combattant projeté à vitesse donnée, sans attaquant ni gravité de coup : on observe seulement l'arène.
 function fling(g,p,vx,vy,by=1-p.i){
  Object.assign(p,{vx,vy,rx:vx*.6,ry:vy*.6,stun:60,flung:2,ground:false,launchedBy:by,launchedAt:g.clock,launchX:p.x});

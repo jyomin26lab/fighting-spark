@@ -152,14 +152,14 @@
   }
  }
  // Cube d'orientation : chaque face est un bouton.
- const faces=[[V(1,0,0),V(0,0,-1),V(0,1,0),'FACE',1],[V(-1,0,0),V(0,0,1),V(0,1,0),'DOS',3],[V(0,0,1),V(1,0,0),V(0,1,0),'PROFIL',2],[V(0,0,-1),V(-1,0,0),V(0,1,0),'AUTRE',0],[V(0,1,0),V(1,0,0),V(0,0,-1),'DESSUS',4]];
+ const faces=[[V(1,0,0),V(0,0,-1),V(0,1,0),'studio.cube_front',1],[V(-1,0,0),V(0,0,1),V(0,1,0),'studio.cube_back',3],[V(0,0,1),V(1,0,0),V(0,1,0),'studio.cube_side',2],[V(0,0,-1),V(-1,0,0),V(0,1,0),'studio.cube_other',0],[V(0,1,0),V(1,0,0),V(0,0,-1),'studio.cube_top',4]];
  function cube(){
   S.cube=[];const cx=W-58,cy=62,s=30,flat=v=>[cx+v.dot(right)*s,cy-v.dot(up)*s];
   for(const [n,u,v,name,view] of faces.filter(f=>f[0].dot(front)>.02).sort((a,b)=>a[0].dot(front)-b[0].dot(front))){
    const pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>flat(n.clone().addScaledVector(u,a).addScaledVector(v,b))),k=n.dot(front);
    g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fillStyle='rgba('+[58+60*k,60+60*k,70+62*k].map(round).join()+',.94)';g.fill();g.strokeStyle='#15161a';g.lineWidth=1.5;g.stroke();
-   if(k>.35){const [x,y]=flat(n),[a,b]=flat(n.clone().add(u)),[c,d]=flat(n.clone().add(v));g.save();g.transform((a-x)/s,(b-y)/s,-(c-x)/s,-(d-y)/s,x,y);g.fillStyle='#fff';g.font='700 13px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(name,0,0,54);g.restore()}
-   S.cube.push({pts,view,yaw:name==='AUTRE'?PI:null});
+   if(k>.35){const [x,y]=flat(n),[a,b]=flat(n.clone().add(u)),[c,d]=flat(n.clone().add(v));g.save();g.transform((a-x)/s,(b-y)/s,-(c-x)/s,-(d-y)/s,x,y);g.fillStyle='#fff';g.font='700 13px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(tr(name),0,0,54);g.restore()}
+   S.cube.push({pts,view,yaw:name==='studio.cube_other'?PI:null});
   }
  }
  function axisMark(){const x=34,y=H-34;for(const a of ['x','y','z']){const d=unit[a],u=d.dot(right)*22,v=-d.dot(up)*22;if(hypot(u,v)<3)continue;g.strokeStyle=g.fillStyle=axisColor[a];g.lineWidth=2.5;g.beginPath();g.moveTo(x,y);g.lineTo(x+u,y+v);g.stroke();g.font='700 11px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(a.toUpperCase(),x+u*1.35,y+v*1.35)}}
@@ -229,14 +229,14 @@
   });
   const end=e=>{
    const d=drag;drag=null;if(!d)return;
-   if(d.kind==='pose'){if(d.moved){const n=S.names[d.sel]||'Pose';S.posed((d.turn?'Rotation · ':'Déplacement · ')+n,S.tracksOf(d.sel==='body'&&!d.turn?'move':d.sel))}S.dirty()}
+   if(d.kind==='pose'){if(d.moved){const n=S.names[d.sel]||'studio.pose';S.posed((d.turn?'studio.rotation_of':'studio.move_of')+'|'+n,S.tracksOf(d.sel==='body'&&!d.turn?'move':d.sel))}S.dirty()}
    else if(d.kind==='orbit'){if(d.tap&&!(d.far>4)){S.sel=null;S.unpick?.();S.dirty()}}else d.end?.();
   };
   el.addEventListener('pointerup',end);el.addEventListener('pointercancel',()=>S.cancel());
   el.addEventListener('dblclick',e=>{const [x,y]=at(e);if(!S.cube.some(f=>inside(f.pts,x,y))&&!pick(x,y))S.recentre()});
   el.addEventListener('wheel',e=>{e.preventDefault();goal.dist=clamp(goal.dist*Math.exp(clamp(e.deltaY,-120,120)*.0016),.6,60);S.dirty('view')},{passive:false});
  }
- S.names={body:'Corps entier',hips:'Bassin',torso:'Buste',head:'Tête','armL.s':'Épaule gauche','armL.k':'Coude gauche','armL.e':'Main gauche','armR.s':'Épaule droite','armR.k':'Coude droit','armR.e':'Main droite',
-  'legL.s':'Hanche gauche','legL.k':'Genou gauche','legL.e':'Pied gauche','legR.s':'Hanche droite','legR.k':'Genou droit','legR.e':'Pied droit',ball:'Ballon',club:'Club',tool:'Ballon / club',move:'Déplacement global',spin:'Corps entier',
-  armL:'Bras gauche',armR:'Bras droit',legL:'Jambe gauche',legR:'Jambe droite'};
+ S.names={body:'studio.full_body',hips:'studio.hips',torso:'studio.torso',head:'studio.head','armL.s':'studio.left_shoulder','armL.k':'studio.left_elbow','armL.e':'studio.left_hand','armR.s':'studio.right_shoulder','armR.k':'studio.right_elbow','armR.e':'studio.right_hand',
+  'legL.s':'studio.left_hip','legL.k':'studio.left_knee','legL.e':'studio.left_foot','legR.s':'studio.right_hip','legR.k':'studio.right_knee','legR.e':'studio.right_foot',ball:'studio.ball',club:'studio.club',tool:'studio.ball_club',move:'studio.overall_movement',spin:'studio.full_body',
+  armL:'studio.left_arm',armR:'studio.right_arm',legL:'studio.left_leg',legR:'studio.right_leg'};
 })(Studio);

@@ -18,6 +18,7 @@ node tests/renaissance.cjs
 node tests/sound.cjs --browser
 node tests/lumiere.cjs
 node tests/interface.cjs
+node tests/langues.cjs
 node build.mjs
 node tests/browser.mjs 720 dist
 node tests/browser.mjs 1080 dist
@@ -42,6 +43,26 @@ Règle permanente, valable pour toute fonctionnalité à venir :
 - **Accessibilité** : sous-titres, flashs réduits, secousses, vibrations et rappels de touches utiles restent.
 - **Contrôle** : `node tests/interface.cjs` joue trente duels et refuse tout texte hors liste en MINIMAL et en STANDARD. S’il échoue après un ajout, c’est l’ajout qu’il faut revoir, pas la liste.
 - **Vignettes des arènes** : après un nouveau terrain, ouvrir le jeu avec `#vignettes` et remplacer vignettes-data.js.
+
+## Langues : tout existe en français et en anglais
+
+Règle permanente, valable pour toute fonctionnalité à venir :
+
+- **Aucun texte vu par le joueur n’est écrit dans le code.** On ajoute une clé dans `locales/fr.js` et `locales/en.js`, puis on l’affiche avec `tr('clé')`. Les tables du jeu (coups, arènes, options) ne gardent que la clé.
+- **Tout nouveau texte arrive en français et en anglais, dans la même modification.** Si le britannique diffère, une ligne dans `locales/en-GB.js`.
+- **Toute nouvelle réplique a son script français et anglais** dans `sons/voix.json`, avec sa durée cible et son événement. Tout nouveau personnage a sa fiche dans `sons/VOIX.md`.
+- **Les termes et les noms d’attaques suivent `locales/GLOSSAIRE.md`.**
+- **Traduire n’ajoute rien à l’écran** : ni bandeau, ni description. Une traduction trop longue se reformule ; on ne réduit pas la police.
+- **Le duel ne connaît pas la langue.** Il ne lit et ne compare que des identifiants et des clés, jamais un texte. Les sauvegardes non plus.
+- **Contrôle** : `node tests/langues.cjs` refuse une clé manquante, vide ou inconnue, des variables différentes, du français resté dans l’anglais ou écrit dans le code, une voix absente, trop longue ou sans événement, et un glossaire qui contredit le jeu.
+
+`tr('rules.stocks_n',{n:2})` remplace `{n}`, écrit le nombre comme dans la langue et choisit entre `.one` et `.other`. Une valeur que le duel doit nommer s’écrit `'move.implosion_n|3'`. Écris la phrase entière dans la clé ; ne colle jamais deux morceaux traduits. `formatLocalizedNumber` et `formatLocalizedTime` servent aux nombres et aux durées, `getLocalizedVoice(personnage, 'name' ou 'intro')` donne la prise d’un personnage.
+
+La langue des textes (`cfg.lang`), celle des voix (`cfg.voice`) et les sous-titres (`cfg.subs`) sont indépendants. Tant que le joueur n’a rien choisi, le navigateur décide : français pour les francophones, anglais pour tous les autres. Seules les voix de la langue choisie sont décodées.
+
+**Ajouter une langue** : une ligne dans `languages` (langue.js), avec `font` si les polices du jeu n’ont pas ses caractères et `dir:'rtl'` pour l’arabe ; un fichier `locales/xx.js` ; `xx` dans LANGS (sons/generer.py) si elle est doublée, sinon elle garde les voix anglaises ; les `<script>` dans index.html. Limite connue : en lecture de droite à gauche, les phrases s’écrivent dans le bon sens, mais les écrans ne se retournent pas encore en miroir.
+
+Les panneaux de réglage ouverts par une adresse (`#feel`, `#ko`, `#lighting`, `#arene`, `#atelier`, `#morpho`, `#boss`) sont des outils de développement et restent en partie en français.
 
 ## Ouverture
 
@@ -147,7 +168,7 @@ Tout est dans `feelFields`, à la fin de moves.js : une ligne par réglage, avec
 
 ## Bruitages et musiques
 
-`python sons/generer.py` enregistre les prises manquantes avec ElevenLabs (variable ELEVENLABS_API_KEY), les rogne, les égalise et réécrit sounds-data.js. Supprime un fichier de sons/originaux pour le refaire. La table de mixage est dans mixFor (sound.js).
+`python sons/generer.py` enregistre les prises manquantes avec ElevenLabs (variable ELEVENLABS_API_KEY), les rogne, les égalise et réécrit sounds-data.js, voix/fr-data.js et voix/en-data.js. Les répliques et l’annonceur ont leur manifeste, `sons/voix.json` ; la marche à suivre est dans `sons/VOIX.md`. Supprime un fichier de sons/originaux pour le refaire. La table de mixage est dans mixFor (sound.js).
 
 `python sons/musique.py` fait de même pour les trois thèmes : il cherche les deux endroits les plus ressemblants du morceau, fond la couture et écrit music-data.js avec les points de boucle. LOUDNESS règle leur force face aux coups.
 

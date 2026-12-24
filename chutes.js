@@ -76,4 +76,4 @@ function hitDowned(g,p,q,power,dir,details,damage){
  return true;
 }
 // Ce que le joueur peut faire maintenant, pour la vue des collisions.
-const wakeOptions=p=>p.down?p.down.t<feel.downMin?'attendre '+(feel.downMin-p.down.t):'← → rouler · ↑ se relever · coup : attaque · rien : '+(feel.downMax-p.down.t):p.tumble?'garde : rattrapage':'';
+const wakeOptions=p=>p.down?p.down.t<feel.downMin?'wake.wait'+'|'+(feel.downMin-p.down.t):'wake.choices'+'|'+(feel.downMax-p.down.t):p.tumble?'wake.tech':'';

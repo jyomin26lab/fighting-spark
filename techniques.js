@@ -3,315 +3,315 @@
 // Dans chaque discipline, l'ordre suit « slots » dans moves.js.
 const moveGuide=[
  {
-  role:'Assassin de foudre',element:'Foudre',color:'#ffdc52',mechanic:'La balise',
-  style:'Son ballon marque un point du terrain. Naël s’y téléporte et la foudre y tombe.',
+  role:'moves.nael.role',element:'moves.nael.element',color:'#ffdc52',mechanic:'moves.nael.mechanic',
+  style:'moves.nael.style',
   moves:[
    {
-    kind:'Projectile et balise',
-    effect:'Naël lance son ballon. Tant qu’il est en jeu, il marque un point où se téléporter.',
-    tip:'Le spécial seul le rappelle. Rattrapé au premier rebond, il offre une seconde traversée en vol.'
+    kind:'moves.nael.neutral_kind',
+    effect:'moves.nael.neutral_effect',
+    tip:'moves.nael.neutral_tip'
    },
    {
-    kind:'Déséquilibre',
-    effect:'Naël traverse la cible en dribblant. Au sol, elle trébuche et tourne le dos 0,6 s, sans recul.',
-    tip:'Profite du trébuchement pour saisir ta cible ou charger une puissante dans son dos.'
+    kind:'moves.nael.side_kind',
+    effect:'moves.nael.side_effect',
+    tip:'moves.nael.side_tip'
    },
    {
-    kind:'Remontée en éclair brisé',
-    effect:'Naël file en diagonale, puis l’éclair se brise : tout droit vers le haut, ou du côté de ton stick.',
-    tip:'Garde le côté enfoncé pour traverser le terrain, relâche-le pour gagner en hauteur.'
+    kind:'moves.nael.up_kind',
+    effect:'moves.nael.up_effect',
+    tip:'moves.nael.up_tip'
    },
    {
-    kind:'Téléportation',
-    effect:'Naël apparaît sur son ballon et la foudre y frappe. Sans ballon, il freine et esquive un instant.',
-    tip:'Attends que le ballon passe près de la cible, puis déclenche le relais sur elle.'
+    kind:'moves.nael.down_kind',
+    effect:'moves.nael.down_effect',
+    tip:'moves.nael.down_tip'
    },
    {
-    kind:'Ultime aérien',
-    effect:'Naël surgit au-dessus d’une cible à mi-distance, l’attrape et la rabat comme pour un dunk.',
-    tip:'Intercepte un retour au bord. Au-dessus du vide, la cible plonge sans rebondir.'
+    kind:'moves.nael.ultimate_kind',
+    effect:'moves.nael.ultimate_effect',
+    tip:'moves.nael.ultimate_tip'
    }
   ]
  },
  {
-  role:'Maître du contre',element:'Eau',color:'#70e2ff',mechanic:'Le courant',
-  style:'Bloque, esquive de justesse ou contre pour remplir 3 gouttes. Ta projection suivante les dépense : +3 dégâts et plus de recul chacune.',
+  role:'moves.aya.role',element:'moves.aya.element',color:'#70e2ff',mechanic:'moves.aya.mechanic',
+  style:'moves.aya.style',
   moves:[
    {
-    kind:'Saisie',
-    effect:'Aya attrape la cible devant elle, même en garde, et la projette derrière son dos.',
-    tip:'Dos au vide, esquive une attaque vers le bas. Relâche la direction et lance le pivot.'
+    kind:'moves.aya.neutral_kind',
+    effect:'moves.aya.neutral_effect',
+    tip:'moves.aya.neutral_tip'
    },
    {
-    kind:'Attraction',
-    effect:'Une vague rase le sol, touche à distance et ramène la cible devant Aya.',
-    tip:'Dès que la vague ramène la cible, enchaîne avec une saisie ou le Pivot arrière.'
+    kind:'moves.aya.side_kind',
+    effect:'moves.aya.side_effect',
+    tip:'moves.aya.side_tip'
    },
    {
-    kind:'Vague et saisie',
-    effect:'Aya déferle en longue vague, saisit une manche au passage et lance sa cible en l’air.',
-    tip:'Elle va loin mais monte peu. Déferle sur un adversaire qui saute pour éviter tes prises au sol.'
+    kind:'moves.aya.up_kind',
+    effect:'moves.aya.up_effect',
+    tip:'moves.aya.up_tip'
    },
    {
-    kind:'Contre et renvoi',
-    effect:'Aya retourne une frappe au contact ou renvoie un ballon. Chaque réussite donne une goutte.',
-    tip:'Lance Ressac juste avant le choc. Si l’adversaire tente une saisie, esquive plutôt.'
+    kind:'moves.aya.down_kind',
+    effect:'moves.aya.down_effect',
+    tip:'moves.aya.down_tip'
    },
    {
-    kind:'Ultime d’attraction',
-    effect:'Un tourbillon aspire la cible. Aya la verrouille et la projette du côté que tu choisis.',
-    tip:'Arrive avec trois gouttes et maintiens la direction du bord le plus proche.'
+    kind:'moves.aya.ultimate_kind',
+    effect:'moves.aya.ultimate_effect',
+    tip:'moves.aya.ultimate_tip'
    }
   ]
  },
  {
-  role:'Canonnier',element:'Vent',color:'#5b8cff',mechanic:'La volée',
-  style:'Frappe ton ballon en plein vol pour monter sa puissance, de 1 à 3. Chaque niveau ajoute 4 dégâts et du recul. Au sol, le ballon libre roule puis revient.',
+  role:'moves.teo.role',element:'moves.teo.element',color:'#5b8cff',mechanic:'moves.teo.mechanic',
+  style:'moves.teo.style',
   moves:[
    {
-    kind:'Tir à effet',
-    effect:'Maintiens pour charger. Le stick choisit l’effet au départ : tendu, enroulé en cloche (haut), trivela qui plonge puis remonte (bas), flottant (arrière).',
-    tip:'Saute et reprends le ballon avec une attaque aérienne. Le spécial seul le rappelle.'
+    kind:'moves.teo.neutral_kind',
+    effect:'moves.teo.neutral_effect',
+    tip:'moves.teo.neutral_tip'
    },
    {
-    kind:'Dribble à quatre touches',
-    effect:'Double passement, elastico, double contact, puis rabona : quatre touches en avançant, la dernière éjecte.',
-    tip:'Lance-la au contact : les trois premières touches gardent la cible jusqu’à la rabona.'
+    kind:'moves.teo.side_kind',
+    effect:'moves.teo.side_effect',
+    tip:'moves.teo.side_tip'
    },
    {
-    kind:'Remontée à double appui',
-    effect:'Téo pince le ballon, le lève d’un coup de talon, prend appui dessus en plein vol, puis finit en salto.',
-    tip:'La seconde impulsion arrive tard : attends-la avant de corriger ta trajectoire.'
+    kind:'moves.teo.up_kind',
+    effect:'moves.teo.up_effect',
+    tip:'moves.teo.up_tip'
    },
    {
-    kind:'Amorti et renvoi',
-    effect:'Au bon moment, Téo amortit le coup ou le ballon (pied, cuisse, poitrine ou tête) et le renvoie avec la moitié de sa force en plus.',
-    tip:'Plus le coup reçu est lourd, plus le renvoi fait mal. Il renvoie aussi les projectiles.'
+    kind:'moves.teo.down_kind',
+    effect:'moves.teo.down_effect',
+    tip:'moves.teo.down_tip'
    },
    {
-    kind:'Ultime à distance',
-    effect:'Téo lève le ballon puis décoche un tir cyclone qui balaie une longue diagonale.',
-    tip:'Vise une réception sur une plateforme. Déclenche le tir avant que la cible se pose.'
+    kind:'moves.teo.ultimate_kind',
+    effect:'moves.teo.ultimate_effect',
+    tip:'moves.teo.ultimate_tip'
    }
   ]
  },
  {
-  role:'Forteresse',element:'Roche',color:'#ffb360',mechanic:'La carapace',
-  style:'Cours ou encaisse en te campant pour amasser 3 rochers. Chacun annule le recul d’un coup, puis se brise.',
+  role:'moves.malo.role',element:'moves.malo.element',color:'#ffb360',mechanic:'moves.malo.mechanic',
+  style:'moves.malo.style',
   moves:[
    {
-    kind:'Armure et charge',
-    effect:'Maintiens pour te camper : chaque coup léger encaissé devient un rocher. Relâche pour charger.',
-    tip:'Charge avec tes rochers : chacun ajoute 3 dégâts et du recul, puis se brise sur la cible.'
+    kind:'moves.malo.neutral_kind',
+    effect:'moves.malo.neutral_effect',
+    tip:'moves.malo.neutral_tip'
    },
    {
-    kind:'Saisie en course',
-    effect:'Malo saisit en pleine course, emporte la cible puis la projette devant lui.',
-    tip:'Lance le plaquage face à une garde. Garde assez de terrain pour finir ta course.'
+    kind:'moves.malo.side_kind',
+    effect:'moves.malo.side_effect',
+    tip:'moves.malo.side_tip'
    },
    {
-    kind:'Bond vertical et météore',
-    effect:'Malo monte tout droit, plus haut que tous. Rappuie sur le spécial : il retombe en météore.',
-    tip:'Incline le stick pour faire tomber le météore en diagonale. L’impact ouvre une petite faille.'
+    kind:'moves.malo.up_kind',
+    effect:'moves.malo.up_effect',
+    tip:'moves.malo.up_tip'
    },
    {
-    kind:'Séisme',
-    effect:'Immobile, Malo résiste au recul. Après 0,4 s, le sol éclate des deux côtés.',
-    tip:'Tes rochers allongent la faille et la renforcent. Une cible en l’air y échappe.'
+    kind:'moves.malo.down_kind',
+    effect:'moves.malo.down_effect',
+    tip:'moves.malo.down_tip'
    },
    {
-    kind:'Ultime en percée',
-    effect:'Malo porte son adversaire dans une longue percée, puis l’éjecte à l’horizontale.',
-    tip:'Démarre face au bord le plus proche pour réduire la distance qui reste à parcourir.'
+    kind:'moves.malo.ultimate_kind',
+    effect:'moves.malo.ultimate_effect',
+    tip:'moves.malo.ultimate_tip'
    }
   ]
  },
  {
-  role:'Danseuse de combos',element:'Feu',color:'#ff9075',mechanic:'La cadence',
-  style:'Un spécial qui touche laisse 0,3 s pour en lancer un différent, 4 à la suite. La flamme bleuit, chaque maillon frappe plus fort.',
+  role:'moves.yara.role',element:'moves.yara.element',color:'#ff9075',mechanic:'moves.yara.mechanic',
+  style:'moves.yara.style',
   moves:[
    {
-    kind:'Frappe des deux côtés',
-    effect:'Yara pivote sur un appui. Son talon frappe devant elle et derrière son dos.',
-    tip:'Dès que le talon touche, enchaîne avec la Roue vers ta cible.'
+    kind:'moves.yara.neutral_kind',
+    effect:'moves.yara.neutral_effect',
+    tip:'moves.yara.neutral_tip'
    },
    {
-    kind:'Avancée',
-    effect:'Yara avance sur les mains en frappant des pieds. Maintiens le côté pour aller plus loin.',
-    tip:'Après la Roue, relance vers le haut : la Vrille suit la cible qui s’envole.'
+    kind:'moves.yara.side_kind',
+    effect:'moves.yara.side_effect',
+    tip:'moves.yara.side_tip'
    },
    {
-    kind:'Vrille en crochet, 3 touches',
-    effect:'Yara part au ras du sol, puis sa vrille se redresse à la verticale et emporte la cible.',
-    tip:'Termine ta série avec la Vrille, ou garde-la pour revenir sur le terrain.'
+    kind:'moves.yara.up_kind',
+    effect:'moves.yara.up_effect',
+    tip:'moves.yara.up_tip'
    },
    {
-    kind:'Esquive puis balayage',
-    effect:'Yara esquive au ras du sol. Une seconde pression sur le spécial déclenche un balayage.',
-    tip:'Pendant l’esquive, ajoute une direction latérale au spécial pour partir en Roue.'
+    kind:'moves.yara.down_kind',
+    effect:'moves.yara.down_effect',
+    tip:'moves.yara.down_tip'
    },
    {
-    kind:'Ultime tournoyant',
-    effect:'Yara attire la cible, la fait tournoyer dans un cercle de feu et l’expulse vers l’avant.',
-    tip:'Déclenche la danse quand l’adversaire passe dans ton dos. Elle prend des deux côtés.'
+    kind:'moves.yara.ultimate_kind',
+    effect:'moves.yara.ultimate_effect',
+    tip:'moves.yara.ultimate_tip'
    }
   ]
  },
  {
-  role:'Ninja des sceaux',element:'Ombre',color:'#ccb0ff',mechanic:'Les sceaux',
-  style:'Pose jusqu’à 3 sceaux, valables 4 s. La Percée, l’Ascension ou le Retour les brise tous : +8, +14 ou +20 dégâts.',
+  role:'moves.lin.role',element:'moves.lin.element',color:'#ccb0ff',mechanic:'moves.lin.mechanic',
+  style:'moves.lin.style',
   moves:[
    {
-    kind:'Pose un sceau',
-    effect:'Un coude très rapide à bout portant pose un sceau et relance les 4 secondes.',
-    tip:'Trois coudes, puis la Percée d’ombre. Plus il y a de sceaux, plus la rupture éjecte loin.'
+    kind:'moves.lin.neutral_kind',
+    effect:'moves.lin.neutral_effect',
+    tip:'moves.lin.neutral_tip'
    },
    {
-    kind:'Téléportation, brise les sceaux',
-    effect:'Lin disparaît et surgit au contact d’une cible sur sa ligne, épaule en tête.',
-    tip:'Marque la cible, laisse-la fuir, puis rattrape-la pour briser les sceaux.'
+    kind:'moves.lin.side_kind',
+    effect:'moves.lin.side_effect',
+    tip:'moves.lin.side_tip'
    },
    {
-    kind:'Téléportation visée',
-    effect:'Lin frappe de la paume, disparaît et surgit là où pointe ton stick, presque à plat ou à la verticale.',
-    tip:'Change d’angle à chaque fois : il n’y a aucune trajectoire à intercepter. Brise les sceaux.'
+    kind:'moves.lin.up_kind',
+    effect:'moves.lin.up_effect',
+    tip:'moves.lin.up_tip'
    },
    {
-    kind:'Contre, pose un sceau',
-    effect:'Si un coup le touche, Lin laisse une ombre, surgit dans le dos de l’attaquant et le marque.',
-    tip:'Sans attaque à contrer, rappuie sur le spécial : le Retour frappe et brise les sceaux.'
+    kind:'moves.lin.down_kind',
+    effect:'moves.lin.down_effect',
+    tip:'moves.lin.down_tip'
    },
    {
-    kind:'Ultime au contact',
-    effect:'Lin concentre toute sa force dans une frappe très courte qui éjecte violemment.',
-    tip:'Attends que la cible rate une grande attaque. Approche au contact avant de frapper.'
+    kind:'moves.lin.ultimate_kind',
+    effect:'moves.lin.ultimate_effect',
+    tip:'moves.lin.ultimate_tip'
    }
   ]
  },
  {
-  role:'Gardien à huit bras',element:'Esprit',color:'#ff9ccf',mechanic:'Les huit bras',
-  style:'Le souffle du tigre ou le coude final de la série éveille 2 bras, 6 au plus. Chargé à fond, le souffle en éveille 4. Le spécial suivant frappe avec : +4 dégâts par paire.',
+  role:'moves.arun.role',element:'moves.arun.element',color:'#ff9ccf',mechanic:'moves.arun.mechanic',
+  style:'moves.arun.style',
   moves:[
    {
-    kind:'Projectile chargé',
-    effect:'Arun ramène le poing à la hanche, puis souffle un tigre d’esprit droit devant lui.',
-    tip:'Maintiens le spécial pour charger : plus de dégâts, et deux paires de bras à pleine charge.'
+    kind:'moves.arun.neutral_kind',
+    effect:'moves.arun.neutral_effect',
+    tip:'moves.arun.neutral_tip'
    },
    {
-    kind:'Ruée en trois temps',
-    effect:'Arun fond sur la cible : un direct, un coude retourné, puis un genou volant dans une traînée de flammes. Il passe au-dessus des balayages.',
-    tip:'Éveille tes bras avec le souffle du tigre, puis rattrape la cible avec le genou pour les déchaîner.'
+    kind:'moves.arun.side_kind',
+    effect:'moves.arun.side_effect',
+    tip:'moves.arun.side_tip'
    },
    {
-    kind:'Envol et rebond',
-    effect:'Arun s’élève presque à la verticale, genou en premier, dans une spirale de flammes. S’il touche, il rebondit en arrière et retrouve son double saut.',
-    tip:'Au-dessus du vide, rebondis sur l’adversaire, puis saute pour revenir.'
+    kind:'moves.arun.up_kind',
+    effect:'moves.arun.up_effect',
+    tip:'moves.arun.up_tip'
    },
    {
-    kind:'Contre',
-    effect:'Arun lève le tibia en garde. Un coup qui le touche à ce moment est bloqué et puni d’un teep qui repousse presque autant à 0 % qu’à 150 %.',
-    tip:'Lance-le juste avant une attaque. Près du bord, le teep suffit à sortir la cible du terrain.'
+    kind:'moves.arun.down_kind',
+    effect:'moves.arun.down_effect',
+    tip:'moves.arun.down_tip'
    },
    {
-    kind:'Ultime en rafale',
-    effect:'Un gardien se dresse derrière Arun. Ses huit bras criblent la cible, puis l’éjectent.',
-    tip:'Garde tes bras éveillés : chaque paire ajoute 4 dégâts et du recul au dernier coup.'
+    kind:'moves.arun.ultimate_kind',
+    effect:'moves.arun.ultimate_effect',
+    tip:'moves.arun.ultimate_tip'
    }
   ]
  },
  {
-  role:'Prédatrice des abysses',element:'Abysses',color:'#ff9d90',mechanic:'L’apnée',
-  style:'Mako porte 3 bulles d’air. Chaque bulle dépensée sous le sol ajoute 4 dégâts et du recul au geyser. L’air revient à la surface.',
+  role:'moves.mako.role',element:'moves.mako.element',color:'#ff9d90',mechanic:'moves.mako.mechanic',
+  style:'moves.mako.style',
   moves:[
    {
-    kind:'Plongée sous le sol',
-    effect:'Maintiens le spécial : Mako nage sous le sol, seul son aileron dépasse. Relâche : elle surgit dans un geyser.',
-    tip:'Les frappes hautes passent au-dessus d’elle. Les coups bas, les vagues et les failles l’atteignent.'
+    kind:'moves.mako.neutral_kind',
+    effect:'moves.mako.neutral_effect',
+    tip:'moves.mako.neutral_tip'
    },
    {
-    kind:'Ruée et repli',
-    effect:'Mako fonce comme une torpille, pousse des pieds sur la cible et repart en arrière, même sur une garde.',
-    tip:'Chaque virage réussi rend une bulle d’air. Dans le vide, la reprise est longue.'
+    kind:'moves.mako.side_kind',
+    effect:'moves.mako.side_effect',
+    tip:'moves.mako.side_tip'
    },
    {
-    kind:'Nage libre en plein ciel',
-    effect:'Mako nage dans l’air. Rappuie sur le spécial : chaque brassée suit ton stick et coûte une bulle.',
-    tip:'Garde de l’air pour revenir. Sans bulle, tu n’as droit qu’à une seule brassée.'
+    kind:'moves.mako.up_kind',
+    effect:'moves.mako.up_effect',
+    tip:'moves.mako.up_tip'
    },
    {
-    kind:'Piège flottant',
-    effect:'Une bulle dérive et enferme qui la touche. La cible flotte sans défense et martèle ses boutons pour sortir.',
-    tip:'Plonge dès que la bulle se referme, puis surgis sous la cible. Une frappe adverse crève la bulle vide.'
+    kind:'moves.mako.down_kind',
+    effect:'moves.mako.down_effect',
+    tip:'moves.mako.down_tip'
    },
    {
-    kind:'Ultime traqueur',
-    effect:'Une ombre suit la cible, se fige, puis un requin géant jaillit du sol, la croque et la recrache.',
-    tip:'L’ombre s’arrête juste avant la morsure. Lance-la quand la cible atterrit ou rate un coup.'
+    kind:'moves.mako.ultimate_kind',
+    effect:'moves.mako.ultimate_effect',
+    tip:'moves.mako.ultimate_tip'
    }
   ]
  },
  {
-  role:'Stratège des astres',
-  element:'Gravité',
+  role:'moves.ewan.role',
+  element:'moves.ewan.element',
   color:'#ffb84a',
-  mechanic:'Trou noir',
-  style:'Son drapeau ouvre un trou noir qui attire l’adversaire. Chaque balle rentrée le fait imploser et grossir.',
+  mechanic:'moves.ewan.mechanic',
+  style:'moves.ewan.style',
   moves:[
    {
-    kind:'Tir en cloche',
-    effect:'Maintiens pour régler la distance, relâche pour lober. Rappuie en vol : la balle tombe à pic.',
-    tip:'Suis le pointillé, puis fais plonger la balle quand elle passe au-dessus de la cible ou du trou.'
+    kind:'moves.ewan.neutral_kind',
+    effect:'moves.ewan.neutral_effect',
+    tip:'moves.ewan.neutral_tip'
    },
    {
-    kind:'Club et balle tendue',
-    effect:'Le club frappe de près. S’il ne touche rien, la balle part tout droit et gagne en force avec la distance.',
-    tip:'De l’autre bout du terrain, elle fait 8 dégâts de plus. Rappuie sur le spécial pour la faire tomber.'
+    kind:'moves.ewan.side_kind',
+    effect:'moves.ewan.side_effect',
+    tip:'moves.ewan.side_tip'
    },
    {
-    kind:'Saut en apesanteur',
-    effect:'Un petit bond dans une gerbe de sable. Maintiens le spécial en retombant : il plane longtemps.',
-    tip:'Plane pour revenir de loin ou pour rester hors de portée. Une attaque interrompt le vol.'
+    kind:'moves.ewan.up_kind',
+    effect:'moves.ewan.up_effect',
+    tip:'moves.ewan.up_tip'
    },
    {
-    kind:'Zone d’attraction',
-    effect:'Ewan plante un trou noir. Chaque balle rentrée le fait imploser plus fort, la troisième l’effondre.',
-    tip:'Plante-le près de la cible, puis vise le trou. Trois frappes adverses sur le drapeau le referment.'
+    kind:'moves.ewan.down_kind',
+    effect:'moves.ewan.down_effect',
+    tip:'moves.ewan.down_tip'
    },
    {
-    kind:'Ultime swing cosmique',
-    effect:'La cible s’élève sur un tee de lumière, devant un trou noir géant. Ewan arme son swing et la frappe.',
-    tip:'Portée moyenne : déclenche-la quand ton trou noir rapproche la cible.'
+    kind:'moves.ewan.ultimate_kind',
+    effect:'moves.ewan.ultimate_effect',
+    tip:'moves.ewan.ultimate_tip'
    }
   ]
  },
  {
-  role:'Fusion instable',element:'Spark artificiel',color:'#ff5a4a',mechanic:'L’assimilation',
-  style:'Lent, immense, il emprunte aux neuf disciplines. Son bras de pierre porte loin mais met longtemps à revenir.',
+  role:'moves.chimera.role',element:'moves.chimera.element',color:'#ff5a4a',mechanic:'moves.chimera.mechanic',
+  style:'moves.chimera.style',
   moves:[
    {
-    kind:'Ballon de Spark',
-    effect:'Il fait naître un ballon, puis le tire, le courbe, le frappe du pied, le garde en orbite ou le fait imploser.',
-    tip:'Le ballon en jeu, relance le spécial pour réapparaître près de lui.'
+    kind:'moves.chimera.neutral_kind',
+    effect:'moves.chimera.neutral_effect',
+    tip:'moves.chimera.neutral_tip'
    },
    {
-    kind:'Charge et capture',
-    effect:'L’épaule attrape la cible, les bras spectraux la rouent de coups, un sceau explose.',
-    tip:'Manquée, elle le laisse sans défense : lance-la sur une cible qui retombe.'
+    kind:'moves.chimera.side_kind',
+    effect:'moves.chimera.side_effect',
+    tip:'moves.chimera.side_tip'
    },
    {
-    kind:'Remontée en geyser',
-    effect:'Il monte dans une colonne d’eau en tournant, plusieurs impacts jusqu’au sommet.',
-    tip:'C’est son seul vrai retour : garde-la pour revenir du vide.'
+    kind:'moves.chimera.up_kind',
+    effect:'moves.chimera.up_effect',
+    tip:'moves.chimera.up_tip'
    },
    {
-    kind:'Contre adaptatif',
-    effect:'Un coup reçu pendant la garde est détourné : saisie, projection, sceau.',
-    tip:'Rien ne vient ? Il reste ouvert une demi-seconde.'
+    kind:'moves.chimera.down_kind',
+    effect:'moves.chimera.down_effect',
+    tip:'moves.chimera.down_tip'
    },
    {
-    kind:'Ultime des neuf disciplines',
-    effect:'S’il attrape sa cible, neuf techniques s’enchaînent, puis un seul poing les réunit.',
-    tip:'Les bras partent loin devant, mais lentement : attends une réception.'
+    kind:'moves.chimera.ultimate_kind',
+    effect:'moves.chimera.ultimate_effect',
+    tip:'moves.chimera.ultimate_tip'
    }
   ]
  }

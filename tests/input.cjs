@@ -2,13 +2,13 @@
 // node tests/input.cjs — clavier physique, profils, manettes et raccourcis sans DOM
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
-const source=['moves','input'].map(f=>fs.readFileSync(__dirname+'/../'+f+'.js','utf8')).join('\n');
+const source=['langue','locales/fr','locales/en','moves','input'].map(f=>fs.readFileSync(__dirname+'/../'+f+'.js','utf8')).join('\n');
 const makePad=index=>({index,buttons:Array.from({length:17},()=>({pressed:false})),axes:[0,0,0,0]});
 function setup(saved=null){
  const handlers={},all=[];
  const add=(name,cb)=>handlers[name]=cb;
  const store={value:saved,getItem(){return this.value},setItem(_,v){this.value=v}};
- const nav={getGamepads:()=>all};
+ const nav={getGamepads:()=>all,language:'fr-FR'};
  const controls=new Function('localStorage','addEventListener','navigator',`
   let screenId='home',mode=1;
   function pauseGame(){screenId='pause'}

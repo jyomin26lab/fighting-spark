@@ -51,7 +51,7 @@ function play(left, right, level) {
   assert(game.winner === 0 || game.winner === 1, 'Match bloqué ' + label)
   const round = rounds[level]
   round.matchs++
-  round.auTemps += Number(game.tech === 'Au temps')
+  round.auTemps += Number(game.tech === 'tech.time')
   round.secondes += game.frame / 60
   round.plusCourt = Math.min(round.plusCourt, game.frame / 60)
   round.plusLong = Math.max(round.plusLong, game.frame / 60)
