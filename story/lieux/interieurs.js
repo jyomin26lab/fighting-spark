@@ -40,18 +40,18 @@ const interieurs=(()=>{
  };
  // ── Salle d'essai, derrière le laboratoire.
  lieu('essai',dedans('labo',{sol:()=>0,cam:{dist:12,pitch:.36,yaw:0,fov:42,haut:1.3,bx0:-4,bx1:4,bz0:-3,bz1:3},morceaux:[{x:0,z:0,r:20,make(k){const b=k.b;
-  b.at(0,0,7.4,0,()=>{salle(k,-8.5,-14.5,8.5,-.0,4.4,{mur:0xdce6ec,bas:0x5a7a92,sol:[0x9cb4c4,0x8ca6b8],carreaux:1.7});for(let i=0;i<5;i++)b.lum(()=>b.box(-6.8+i*3.4,3.5,-14.3,2.2,.18,.08,0xd0f4ff));for(const x of [-5.5,5.5])F.ecran(b,x,1.4,-14.3,2.4,1.4,0x58d8ff);b.disc(0,-7.4,4.6,.02,0xc8d8e2,24);b.lum(()=>b.ring(0,-7.4,4.4,4.55,.03,0x4ae8f0,24));F.etoileSol(b,0,-7.4,2.2,.03,0xf08a2a);for(const s of [-1,1]){b.box(s*7.6,0,-12,1.1,.5,3,0x3a7ac8);b.box(s*7.6,.5,-12,1.1,.12,3,0x58a0e0);k.solid(s*7.6,-12,1.1,3,.8)}});F.sortie(k,0,7.34,2.2,['labo',6.6,-7.6,-PI/2]);
+  b.at(0,0,7.4,0,()=>{salle(k,-8.5,-14.5,8.5,-.0,4.4,{mur:0xdce6ec,bas:0x5a7a92,sol:[0x9cb4c4,0x8ca6b8],carreaux:1.7});for(let i=0;i<5;i++)b.lum(()=>b.box(-6.8+i*3.4,3.5,-14.3,2.2,.18,.08,0xd0f4ff));b.disc(0,-7.4,4.6,.02,0xc8d8e2,24);b.lum(()=>b.ring(0,-7.4,4.4,4.55,.03,0x4ae8f0,24));F.etoileSol(b,0,-7.4,2.2,.03,0xf08a2a);for(const s of [-1,1]){b.box(s*7.6,0,-12,1.1,.5,3,0x3a7ac8);b.box(s*7.6,.5,-12,1.1,.12,3,0x58a0e0);k.solid(s*7.6,-12,1.1,3,.8)}});F.sortie(k,0,7.34,2.2,['labo',6.6,-7.6,-PI/2]);salles.essai(k);
  }}]}));
  // ── Boutique de vêtements.
  lieu('boutique',dedans('foyer',{sol:()=>0,cam:{dist:9.6,pitch:.44,yaw:0,fov:42,haut:1.1,bx0:-2.6,bx1:2.6,bz0:-1.4,bz1:1.4},morceaux:[{x:0,z:0,r:20,make(k){const b=k.b;
-  salle(k,-6.4,-4.4,6.4,4.2,3.4,{mur:0xfaeedd,bas:0x3a8a8a,sol:[0xe0b078,0xd8a468,0xe8bc88]});F.tapis(b,0,.8,4.6,3,0xe8604a);b.box(0,2.9,-4.3,12.8,.3,.1,0xff8a3a);
+  salle(k,-6.4,-4.4,6.4,4.2,3.4,{mur:0xfaeedd,bas:0x3a8a8a,sol:[0xe0b078,0xd8a468,0xe8bc88]});b.box(0,2.9,-4.3,12.8,.3,.1,0xff8a3a);
   const portant=(x,z,ry,seed)=>b.at(x,0,z,ry,()=>{for(const s of [-1,1])b.box(s*1.1,0,0,.07,1.5,.07,0x3a4050);b.box(0,1.5,0,2.3,.06,.06,0x3a4050);for(let i=0;i<8;i++){const c=[0xe8502e,0x2f6ad0,0xffc23a,0x3aa878,0xf4f0ea,0x7a5ac0,0xf07ab0][floor(noise(i+seed)*7)];b.box(-.92+i*.26,.72,0,.14,.74,.5,c,{tz:.75})}k.solid(0,0,2.4,.6,1.6,0,{clear:1})});
   portant(-4.4,-.4,PI/2,1);portant(4.4,-.4,PI/2,9);portant(-3.6,-3.6,0,21);
   const etagere=(x,seed)=>{b.box(x,0,-4.1,2.2,2.5,.5,0xc88a4a);for(let j=0;j<4;j++){b.box(x,.14+j*.6,-3.88,2.04,.5,.08,0x7a4a2a);for(let i=0;i<4;i++)b.box(x-.75+i*.5,.14+j*.6,-3.85,.4,.2+.12*noise(i+j*3+seed),.3,[0xe8502e,0x2f6ad0,0xffc23a,0xf4f0ea,0x3aa878][floor(noise(i*3+j+seed)*5)])}k.solid(x,-4.1,2.2,.5,2.5)};etagere(-.7,2);
   b.box(3.6,0,-3,2.6,1,.8,0xb0703c);b.box(3.6,1,-3,2.7,.08,.9,0xf0dcb8);b.box(4.3,1.08,-3,.5,.3,.4,0x3a4050);k.solid(3.6,-3,2.7,.9,1.2,0,{clear:1});
   for(const [x,c,d] of [[-5.4,0xe8502e,0x26346a],[5.4,0xffc23a,0x3a7a5a]]){b.cyl(x,0,2.6,.36,.36,.1,9,0xd8c8b0);b.box(x,.1,2.6,.12,.6,.12,0xa88a68);b.box(x,.6,2.6,.42,.4,.28,d);b.box(x,.95,2.6,.52,.62,.32,c,{tx:.86});b.box(x,1.6,2.6,.24,.3,.24,0xf0e4d0);k.round(x,2.6,.4,2,{clear:1})}
   b.at(6.2,0,1.2,-PI/2,()=>{b.box(0,.1,0,1.3,2.3,.1,0xb0703c);b.lum(()=>b.box(0,.2,.05,1.1,2.1,.03,0xc4e4f4))});F.plante(k,-5.8,-3.8,1);F.lampe(b,0,2.9,.8);F.lampe(b,-3.6,2.9,-1.4);F.lampe(b,3.6,2.9,-1.4);
-  F.sortie(k,0,4.14,1.7,['centre',-66,-10.4,-PI/2]);k.spot({x:5.5,z:1.2,r:.9,y:1.6,id:'miroir'});
+  F.sortie(k,0,4.14,1.7,['centre',-66,-10.4,-PI/2]);k.spot({x:5.5,z:1.2,r:.9,y:1.6,id:'miroir'});salles.boutique(k);
  }}]}));
  // ── Seichō Academy : le couloir et ses salles.
  lieu('ecole',dedans('foyer',{sol:()=>0,cam:{dist:11.4,pitch:.46,yaw:0,fov:43,haut:1.2,bz0:-5.6,bz1:2},
@@ -62,7 +62,7 @@ const interieurs=(()=>{
    // Cloisons vitrées entre le couloir et les salles : allège basse, cadre fin, on voit tout.
    const cloison=(x0,x1,portes)=>{let x=x0;for(const [a,c] of [...portes,[x1,x1]]){const L=a-x,m=(x+a)/2;if(L>0){b.box(m,0,-.1,L,.8,.2,mu,{top:0xe0a060});b.box(m,2.5,-.1,L,.14,.2,0xc8823e);const n=max(1,round(L/1.9));for(let i=0;i<=n;i++)b.box(x+L*i/n,.8,-.1,.09,1.7,.14,0xc8823e);k.solid(m,-.1,L,.24,3,0,{clear:1})}if(a!==x1){b.box((a+c)/2,2.5,-.1,c-a,.14,.2,0xc8823e);for(const X of [a,c])b.box(X,0,-.1,.13,2.5,.26,0xa8622e)}x=c}};
    cloison(-50,-8,[[-46.8,-45.2],[-33.6,-32],[-13.2,-11.6]]);cloison(8,38,[[12.2,13.8],[25.2,27.6]]);
-   for(const x of [-41,-24,-8,8,18.3]){b.box(x,0,-5.5,.24,3.4,11,mu,{top:0xe0a060});k.solid(x,-5.5,.24,11,3.4,0,{clear:1})}
+   for(const [x,c] of [[-41,0xcfe0ea],[-24,0xd8e6d0],[-8,0xf4dca8],[8,0xf4dca8],[18.3,0xf6d0b8]])salles.refend(k,x,-11,0,c);
    // Hall : étoile, trophées, panneau, escalier d'honneur.
    b.disc(0,-1,4.6,.02,0xf4e4c4,26);b.ring(0,-1,4.3,4.6,.03,0xc8823e,26);F.etoileSol(b,0,-1,3.6,.035,0xf0a83a);
    for(let i=0;i<7;i++)b.box(0,0,-10.4+i*.42,7.2,1.75-i*.25,.44,i%2?0xf0e2c8:0xe4d2b2,{top:0xe8502e});k.solid(0,-9.4,7.2,2.6,3);k.spot({x:0,z:-7.7,r:1,vers:['etage',-17,2,0]});b.lum(()=>{b.box(0,1.9,-10.86,5.4,1.3,.1,0x9ad8f6);b.etoile(0,2.55,-10.7,.6,0xffffff,.08)});for(const x of [-3.9,3.9]){b.cyl(x,0,-7,.34,.3,3.4,10,0xfffaf0);k.round(x,-7,.36,4,{clear:1})}
@@ -83,7 +83,7 @@ const interieurs=(()=>{
    for(const x of [21.6,27,32.4])for(const z of [-6.4,-3])  {F.table(k,x+1,z,3.6,1,.74,0xe0a868);for(const s of [-1,0,1])for(const q of [-1,1])F.chaise(k,x+1+s*1.15,z+q*.86,q>0?PI:0,[0xf08a2a,0x3a8ac8][(s+3)%2],.92);b.cyl(x+.5,.74,z,.22,.24,.03,9,0xffffff);b.blob(x+.5,.82,z,.15,.08,.15,0xf0b040,x,.2)}F.plante(k,37.2,-1,1.1);
    for(const x of [-44,-26,-19,15,24,34])b.box(x,2.9,4.4,1.4,.02,.02,0xffffff);
    k.spot({x:0,z:4.4,r:.8,vers:['academie',0,23,-PI/2],porte:1});b.rect(-1.6,3.9,1.6,4.7,.03,0xb86a3a);b.rect(-1.5,4,1.5,4.6,.04,0xe0884a);
-   k.spot({x:-6.6,z:.9,r:1,y:1.9,lire:'ecole_panneau'});k.spot({x:6.2,z:-9,r:1.2,y:2,lire:'ecole_trophees'});k.sound('ecole',0,0,50,.7);
+   k.spot({x:-6.6,z:.9,r:1,y:1.9,lire:'ecole_panneau'});k.spot({x:6.2,z:-9,r:1.2,y:2,lire:'ecole_trophees'});k.sound('ecole',0,0,50,.7);salles.ecole(k);
   }}]}));
  // ── Gymnase : parquet de basket, ring, gradins.
  lieu('gymnase',dedans('foyer',{sol:()=>0,cam:{dist:13,pitch:.38,yaw:0,fov:44,haut:1.5,bx0:-13,bx1:13,bz0:-4,bz1:3},morceaux:[{x:0,z:0,r:24,make(k){const b=k.b;
@@ -93,7 +93,7 @@ const interieurs=(()=>{
   b.at(12.6,0,-2.8,0,()=>{b.box(0,0,0,7.4,.7,7.4,0x26304a);b.box(0,.7,0,7.2,.08,7.2,0xf4efe4);for(const i of [-1,1])for(const j of [-1,1]){b.box(i*3.4,.7,j*3.4,.22,1.7,.22,i===j?0xe8402a:0x2f6ad0)}for(const y of [1.2,1.65,2.1])for(const s of [-1,1]){b.bar([-3.4,y,s*3.4],[3.4,y,s*3.4],.07,0xffffff);b.bar([s*3.4,y,-3.4],[s*3.4,y,3.4],.07,0xe8402a)}F.etoileSol(b,0,0,1.6,.8,0xf0a030);k.solid(0,0,7.4,7.4,1.2,0,{clear:1})});
   for(const x of [17.6,18.6]){b.cyl(x,1.4,3.4,.3,.3,1.6,8,0xc8402a);b.bar([x,3,3.4],[x,5,3.4],.05,0x3a4050);k.round(x,3.4,.4,3,{clear:1})}
   for(let i=0;i<5;i++)b.lum(()=>b.box(-16+i*8,3.6,-9.95,4,1.1,.06,0x9ad8f6));for(let i=0;i<6;i++)b.blob(-19,.25+.4*(i>2?1:0),4.4+(i%3)*.5,.24,.24,.24,0xf0802a,3,.02);b.box(-19,0,4.9,.9,.12,1.8,0x3a4050);k.solid(-19,4.9,.9,1.8,1,0,{clear:1});
-  F.sortie(k,0,7.94,2.4,['academie',130,13,-PI/2]);
+  F.sortie(k,0,7.94,2.4,['academie',130,13,-PI/2]);salles.gymnase(k);
  }}]}));
  // ── Dojo : tatamis, calligraphie, bois sombre.
  lieu('dojo',dedans('foyer',{sol:()=>0,cam:{dist:11,pitch:.42,yaw:0,fov:42,haut:1.2,bx0:-5,bx1:5,bz0:-3,bz1:2},morceaux:[{x:0,z:0,r:24,make(k){const b=k.b;
@@ -104,7 +104,7 @@ const interieurs=(()=>{
   b.box(0,1.1,-6.8,1.1,2.3,.06,0xfffdf4);b.box(0,3.36,-6.76,1.3,.1,.12,0x5a3020);b.box(0,1.04,-6.76,1.3,.1,.12,0x5a3020);b.at(0,2.25,-6.75,0,()=>{b.etoile(0,.1,0,.46,0x26283a,.01);b.bar([-.3,-.7,0],[.3,-.62,0],.09,0x26283a)});
   b.box(0,.0,-6.3,3.2,.35,.8,0x7a4024);b.cyl(-1,.35,-6.3,.12,.18,.3,8,0x3a7a8a);b.blob(-1,.86,-6.3,.26,.24,.24,0xf4aadc,3,.2);k.solid(0,-6.3,3.2,.8,1);
   for(const s of [-1,1]){b.at(s*9.9,0,-1,-s*PI/2,()=>{b.box(0,1.3,.1,2.4,.1,.14,0x5a3020);b.box(0,1.9,.1,2.4,.1,.14,0x5a3020);for(let i=0;i<5;i++)b.box(-.9+i*.45,.9,.2,.08,1.5,.08,0xd8a86a)})}F.plante(k,-9.2,5,1);F.plante(k,9.2,5,1);
-  F.sortie(k,0,5.94,2.2,['academie',-130,20.5,-PI/2]);
+  F.sortie(k,0,5.94,2.2,['academie',-130,20.5,-PI/2]);salles.dojo(k);
  }}]}));
  return {F,salle,dedans};
 })();

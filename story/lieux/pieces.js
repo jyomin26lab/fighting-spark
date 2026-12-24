@@ -29,15 +29,6 @@ const pieces=(()=>{
   k.floor({x0:-w/2,x1:w/2,z0:-d-.4,z1:.2,y0:h,y1:0,axe:'z'});
   if(rampe)for(const s of [-1,1]){const x=s*(w/2+.5),m=round(d/2.2);for(let i=0;i<m;i++){const z=-d*(i+.5)/m,H=h*(i+.8)/m+.9;b.box(x,-1,z,1,H+1,d/m+.02,C.pierre[i%3],{top:0xf0e4d0});k.solid(x,z,1,d/m+.05,H+1.4,0,{clear:1})}}
  }
- // Immeuble : étages, balcons, commerce au pied, réservoir et linge sur le toit.
- function immeuble(k,{w=12,d=10,n=4,mur=0xf2e2cc,tons=C.bleu,boutique,seed=1}={}){
-  const b=k.b,h=3,H=n*h+.4;k.solid(0,-d/2,w,d,H+2);b.box(0,-.4,-d/2,w+.3,.7,d+.3,C.pierre[0]);b.box(0,.3,-d/2,w,H-.3,d,mur);
-  if(boutique){M.boutique(k,w,h,boutique);b.box(0,h-.1,.1,w,.3,.3,shade(mur,.8))}else{M.porte(b,0,0,.03,1.6,2.4,0x3a6a78);b.box(0,2.6,.7,3,.16,1.5,tons[0]);for(const s of [-1,1])M.fenetre(b,s*w*.32,.95,.03,w*.22,1.3)}
-  const m=max(2,round(w/3.6));for(let j=1;j<n;j++){b.box(0,j*h+.02,.04,w+.1,.16,.16,shade(mur,.82));for(let i=0;i<m;i++){const x=-w/2+w*(i+.5)/m;M.fenetre(b,x,j*h+.85,.03,1.5,1.4);if((i+j+seed)%2){b.box(x,j*h+.35,.55,2.4,.12,1.1,shade(mur,.9),{under:1});b.box(x,j*h+.47,1.06,2.4,.62,.07,[tons[1],0xffffff,0x5ab0c0][seed%3]);for(const s of [-1,1])b.box(x+s*1.17,j*h+.47,.55,.07,.62,1.1,0xffffff);if(noise(i*3+j*5+seed)>.62)for(let q=0;q<4;q++)b.box(x-.75+q*.5,j*h+1.15,.9,.4,.55,.04,[0xffffff,0xf07a2a,0x5a9ad8,0xffd23a][(q+i)%4]);else if(noise(i+j*7+seed)>.4)b.blob(x+.7,j*h+.75,.6,.34,.4,.3,0,i+j,.3,C.feuille)}}}
-  for(const s of [-1,1])for(let j=0;j<n;j++)b.at(s*w/2,0,-d/2,s*PI/2,()=>M.fenetre(b,0,j*h+.95,.03,1.6,1.3));
-  b.box(0,H,-d/2,w+.5,.5,d+.5,shade(mur,.86),{top:0xc8bcac});b.box(0,H+.5,-d/2,w-.2,.02,d-.2,0xb8ac9c);
-  if(seed%2){b.cyl(w*.25,H+.5,-d*.65,1.3,1.3,1.8,10,0x8ab0c0,{top:0xb0d0dc});for(const i of [-1,1])b.box(w*.25+i,H+.4,-d*.65,.14,.4,.14,C.fonte)}else{b.box(-w*.2,H+.5,-d*.6,3,2,2.6,shade(mur,.95));b.box(w*.24,H+.5,-d*.5,1.6,.9,1.2,0xc8d0d8)}
- }
  // Arche de pierre et de tuiles au-dessus d'une rue : la porte d'un quartier.
  function arche(k,{l=11,h=5.2,tons=C.tuile,mur=0xf0e4cc,etoile=1}={}){
   const b=k.b;for(const s of [-1,1]){const x=s*(l/2+1.1);b.box(x,-.6,0,2.2,h+.6,2.6,mur);b.box(x,-.6,0,2.6,1.3,3,C.pierre[1]);b.box(x,h*.55,1.34,.9,1.3,.08,0x5a7ab0);k.solid(x,0,2.4,2.8,h+3)}
@@ -78,7 +69,7 @@ const pieces=(()=>{
  // Camionnette sombre : vitres teintées, une fêlure violette à peine visible sur la portière.
  function camionnette(k){const b=k.b;b.box(0,.35,0,4.6,1.5,1.9,0x24222e);b.box(-.5,1.85,0,3.4,.5,1.8,0x2c2a38,{tx:.96,tz:.92});b.box(1.7,1.75,0,1.1,.6,1.7,0x14141c,{tx:.4,tz:.9});for(const x of [-1.4,1.4])for(const z of [-.92,.92])b.at(x,.36,z,0,()=>b.box(-.36,-.36,-.08,.72,.72,.16,0x14121a));M.symboleNull(b,-.6,1.2,.97,.34,0x4a3a6a);for(const z of [-.6,.6])b.box(2.31,.7,z,.06,.24,.4,0xd8d0f0);k.solid(0,0,4.7,2,2.4)}
  // Cabane de plage : planches, comptoir, guirlande.
- function cabane(k,c=0x3ab0d8){const b=k.b;b.box(0,0,-2.5,8,.4,6.4,0xb8905c);b.box(0,.4,-3,7,2.9,4.4,0xf8ecd4);for(let i=0;i<8;i++)b.box(-3.1+i*.89,.4,-.78,.08,2.9,.06,0xe0cca8);b.box(0,1.4,-.76,4.6,1.3,.06,0x4a3428);b.lum(()=>b.box(0,1.6,-.74,4.3,1,.04,0xffd890));b.box(0,1.2,-.4,5,.14,.9,0xc88a4a);M.toit(b,0,3.3,-3,7,1.6,4.4,[c,shade(c,1.2),shade(c,.85)],.9);for(let i=0;i<9;i++)b.lum(()=>b.blob(-3.6+i*.9,3-.2*sin(i/8*PI),.3,.12,.14,.12,[0xffd23a,0xff7a5a,0x7af0c0][i%3],i,.05));k.solid(0,-2.8,7.4,5,4.4);k.solid(0,-.4,5,.8,1.4,0,{clear:1});k.floor({x0:-4,x1:4,z0:-5.7,z1:.7,y0:.4,y1:.4})}
+ function cabane(k,c=0x3ab0d8,g){const b=k.b;if(g!=null)scenes.enseigne(k,g);b.box(0,0,-2.5,8,.4,6.4,0xb8905c);b.box(0,.4,-3,7,2.9,4.4,0xf8ecd4);for(let i=0;i<8;i++)b.box(-3.1+i*.89,.4,-.78,.08,2.9,.06,0xe0cca8);b.box(0,1.4,-.76,4.6,1.3,.06,0x4a3428);b.lum(()=>b.box(0,1.6,-.74,4.3,1,.04,0xffd890));b.box(0,1.2,-.4,5,.14,.9,0xc88a4a);M.toit(b,0,3.3,-3,7,1.6,4.4,[c,shade(c,1.2),shade(c,.85)],.9);for(let i=0;i<9;i++)b.lum(()=>b.blob(-3.6+i*.9,3-.2*sin(i/8*PI),.3,.12,.14,.12,[0xffd23a,0xff7a5a,0x7af0c0][i%3],i,.05));k.solid(0,-2.8,7.4,5,4.4);k.solid(0,-.4,5,.8,1.4,0,{clear:1});k.floor({x0:-4,x1:4,z0:-5.7,z1:.7,y0:.4,y1:.4})}
  // Sanctuaire de la clairière et sa pierre d'étincelle.
  function sanctuaire(k){const b=k.b;b.disc(0,2.4,4.6,.05,0xa8d85a,12);b.disc(0,2.4,2.4,.07,0xd0c8b8,9);b.box(0,0,0,1.8,.5,1.4,C.pierre[1]);for(const s of [-1,1])b.box(s*.6,.5,.2,.16,1.3,.16,0x8a4a26);b.box(0,.5,-.3,1.3,1.3,.5,0x7a4024);b.box(0,1.8,0,2.1,.16,1.6,0x44589c);b.box(0,1.96,0,2.1,.5,1.6,0x3a4a88,{tx:.2,tz:.1});b.lum(()=>b.etoile(0,1.05,.08,.34,0xfff4b0,.1));k.solid(0,0,1.8,1.4,2);k.put('lanterne',-2.8,3.4,.4);k.put('lanterne',3,-.6,.4);
   k.live(0,1.6,2.4,b=>{b.lum(()=>{for(let i=0;i<9;i++)b.blob(2*cos(i*2.4),.9*sin(i*3.1),2*sin(i*2.4),.05,.05,.05,0xfff2a0,i,0)})},(o,t)=>{o.rotation.y=t*.4},40)}
@@ -143,5 +134,5 @@ const pieces=(()=>{
  // Un champion figé dans la pierre : la pose d'affiche de l'athlète, d'une seule couleur.
  const pierreStatue=new THREE.MeshStandardMaterial({color:0xc8c0b4,flatShading:true,roughness:.9});
  function statue(k,x,y,z,id){const f=monde.figure('statue'+id,{athlete:id,adulte:1},null,{n:1}),g=f.geo.clone();g.morphAttributes={};const m=new THREE.Mesh(g,pierreStatue);m.castShadow=true;const [X,Y,Z]=k.b.v([x,y,z]);m.position.set(X,Y,Z);m.rotation.y=-PI/2+.35+atan2(k.b.f[4],k.b.f[3]);m.scale.setScalar(1.05*k.b.f[5]);k.root.add(m)}
- return {pont,escalier,immeuble,arche,abribus,jeux,cascade,etal,terrasse,kiosque,skate,terrains,gradins,camionnette,cabane,sanctuaire,fontaine,fils,labo,cerisier,petales,entrepot,affiche,principal,dojo,gymnase,statue};
+ return {pont,escalier,immeuble:M.immeuble,arche,abribus,jeux,cascade,etal,terrasse,kiosque,skate,terrains,gradins,camionnette,cabane,sanctuaire,fontaine,fils,labo,cerisier,petales,entrepot,affiche,principal,dojo,gymnase,statue};
 })();

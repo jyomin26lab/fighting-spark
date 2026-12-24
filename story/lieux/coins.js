@@ -19,7 +19,11 @@ const coins=(()=>{
   for(const s of [-1,1]){const c=cos(PI/2+s*.62),q=sin(PI/2+s*.62);b.en('metal',()=>{b.bar([12.7*c,.3,12.7*q],[12.7*c,4.9,12.7*q],.26,LA);b.bar([12.7*c,4.9,12.7*q],[9.6*c,6.6,9.6*q],.26,LA)});for(const y of [1,2.4,3.8])b.cyl(12.7*c,y,12.7*q,.2,.2,.14,8,shade(LA,.7))}
  };
  const cageot=(b,x,z,a,fruits,y=0)=>b.at(x,y,z,a,()=>{for(const s of [-1,1]){for(let i=0;i<2;i++){b.box(0,.04+i*.15,s*.24,.8,.1,.03,0xd0a064);b.box(s*.4,.04+i*.15,0,.03,.1,.48,0xc09054)}}b.box(0,.02,0,.8,.03,.48,0xb08448);for(let i=0;i<10;i++)b.blob(-.28+(i%5)*.14,.26+.04*(i%2),-.1+.2*floor(i/5),.085,.08,.085,fruits[i%fruits.length],i,.06)});
- return {labo,panneauInfo,velos,cageot,
+ // Seuil d'un commerce : carreaux du trottoir, ligne de couleur, plaque d'eau.
+ const seuil=(b,w,av,g=1)=>{b.en('dalle',()=>{const n=round(w/1.25),m=round((av-.1)/1.05);for(let i=0;i<n;i++)for(let j=0;j<m;j++)b.rect(-w/2+w*i/n+.02,.1+(av-.1)*j/m+.02,-w/2+w*(i+1)/n-.02,.1+(av-.1)*(j+1)/m-.02,.075,[0xdccfbc,0xd0c2ae,0xe6dac8][floor(noise(i*3.1+j*7+g)*3)])});b.rect(-w/2,.05,w/2,av,.055,0xa89a88);b.rect(-w/2+.1,av-.34,w/2-.1,av-.2,.085,[0xd8683a,0x3a8a9a,0xd8a03a][floor(noise(g)*3)]);b.disc(w/2-1.2,av-1,.3,.085,0x4a5260,10)};
+ // Terrasse : des tables rondes, des parasols qui n'ont pas la même couleur, une jardinière qui tient la rue à distance.
+ const terrasse=(k,n,g=1)=>{for(let i=0;i<n;i++)k.put('parasol',(i-(n-1)/2)*3.9,.1+(i%2)*.5,i+g,1,[0xffffff,0xa8dce8,0xffd890][i%3]);for(const s of [-1,1])k.put('jardiniere',s*(n*1.95+.9),.4,N);};
+ return {labo,panneauInfo,velos,cageot,seuil,terrasse,
   // Placette : tout le quartier s'y donne rendez-vous, donc tout y est usé du même côté, celui du banc à l'ombre.
   placette(k){const b=k.b;b.en('dalle',()=>{b.disc(0,0,5.3,.05,C.dalle[1],26);b.ring(0,0,4.7,5.1,.06,C.pierre[0],26);b.ring(0,0,2.35,2.6,.06,C.pierre[1],22)});for(let i=0;i<16;i++){const a=i/16*TAU;b.at(3.65*cos(a),.06,3.65*sin(a),-a,()=>b.rect(-1,-.035,1,.035,0,0xc4a888))}
    b.en('dalle',()=>b.cyl(0,0,0,1.75,1.7,.5,14,0xc8bcae));b.cyl(0,.44,0,1.4,1.4,.02,14,0x6a5438);k.put('cerisier',0,0,1,1.5,undefined,.3);k.round(0,0,1.75,.7,{clear:1});for(let i=0;i<7;i++)k.put('touffe',1.05*cos(i),1.05*sin(i),i,.7,undefined,.45);

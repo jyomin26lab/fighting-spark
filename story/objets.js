@@ -29,7 +29,7 @@ const mobilier=(()=>{
 
  // ── Constructions. Toutes reçoivent le kit du morceau et travaillent dans son repère courant.
  const M={
-  // Commerce : devanture au rez-de-chaussée, logement au-dessus. Les autres maisons, les toits, portes et fenêtres : architecture.js.
+  // Commerce : devanture au rez-de-chaussée, logement au-dessus. Les devantures : batiments.js ; les autres maisons, les toits, portes et fenêtres : architecture.js.
   maison(k,x,z,{w=9,d=7,h=3,tons=C.bleu,etages=1,ry=0,porte=0,mur=C.mur,solide=true,boutique,ouverte}={}){
    const b=k.b;b.at(x,0,z,ry,()=>{
     if(solide)k.solid(0,-d/2,w,d,etages*h+2.6);
@@ -40,22 +40,13 @@ const mobilier=(()=>{
     if(etages===2){const s=.86,W=w*s,D=d*.8;M.auvent(b,w,h,tons);b.box(0,h,-d/2-.2,W,h*.94,D,mur);for(const X of [-W*.27,W*.27])M.fenetre(b,X,h+.85,-d/2-.2+D/2+.03,W*.3);for(const q of [-1,1])b.box(q*(W/2-.12),h,-d/2-.18+D/2,.24,h*.94,.1,C.bois);top=h*1.94;b.at(0,0,-d/2-.2,0,()=>M.toit(b,0,top,0,W,w>10?2.6:2,D,tons,.6,{mur}))}
     else M.toit(b,0,top,-d/2,w,min(2.6,d*.32),d,tons,.6,{mur});
     // Côtés : une fenêtre chacun, une descente de gouttière.
-    for(const s of [-1,1])b.at(s*w/2,0,-d/2,s*PI/2,()=>M.fenetre(b,0,1.1,.03,1.4));
+    for(const s of [-1,1])b.at(s*w/2,0,-d/2,s*PI/2,()=>{M.fenetre(b,d*.2,1.1,.03,1.4);b.box(-d*.24,.35,.3,.9,.7,.55,C.bois);M.clim(b,-d*.24,1.9,.02,0)});
+    b.at(0,0,-d,PI,()=>{M.porte(b,-w*.26,.15,.03,1,2.1,0x6a7a84);M.fenetre(b,w*.05,1.1,.03,1.2);M.fenetre(b,w*.3,1.1,.03,1.2);for(let i=0;i<3;i++)k.put(i%2?'carton':'caisse',w*.12+i*1.05,-.8,.2*i);b.box(-w*.42,0,.5,.7,.95,.6,0x4a8a5a,{tx:1.08});b.box(-w*.42,.95,.53,.78,.08,.7,0x3a7a4a)});
+    if(etages===2)b.at(0,h,-d/2-.2-d*.4,PI,()=>{for(const X of [-w*.24,w*.24])M.fenetre(b,X,.85,.03,1.3)});
     b.bar([w/2-.1,.2,.16],[w/2-.1,h,.16],.12,shade(tons[0],.5));
    });
   },
   auvent(b,w,y,tons){const n=round(w/.95),W=w/2+.5;for(let i=0;i<2;i++){const c=tons[i];b.quad([-W,y-.42+i*.36,1.25-i*.72],[W,y-.42+i*.36,1.25-i*.72],[W,y-.02+i*.3,.5-i*.62],[-W,y-.02+i*.3,.5-i*.62],c)}b.quad([-W,y-.52,1.25],[W,y-.52,1.25],[W,y-.42,1.25],[-W,y-.42,1.25],shade(tons[0],.6));b.quad([W,y-.44,1.24],[-W,y-.44,1.24],[-W,y-.1,-.1],[W,y-.1,-.1],shade(C.bois,.8));for(let i=0;i<=n;i++){const X=-W+.08+(2*W-.16)*i/n;b.bar([X,y-.34,1.26],[X,y+.3,-.2],.13,tons[2-i%2],.1)}},
-  // Devanture : store rayé, vitrine éclairée, étal selon le commerce.
-  boutique(k,w,h,{store=[0xff7a2a,0xfff4e0],genre,porte=0}){
-   const b=k.b,W=w-.8,n=round(W/.55),px=porte*w*.3;b.box(0,.35,.02,W,1.95,.1,C.bois);b.lum(()=>b.box(0,.5,.06,W-.3,1.62,.06,0xffdf9a));for(let i=1;i<5;i++)b.box(-W/2+W*i/5,.5,.1,.1,1.62,.06,C.bois2);
-   M.porte(b,px,0,.08,1.3,2.2,0x3a6a78);
-   for(let i=0;i<n;i++){const x0=-W/2+W*i/n,x1=x0+W/n,c=store[i%2];b.quad([x0,2.35,1.5],[x1,2.35,1.5],[x1,2.95,.05],[x0,2.95,.05],c);b.quad([x0,2.12,1.52],[x1,2.12,1.52],[x1,2.36,1.5],[x0,2.36,1.5],shade(c,.9));b.quad([x1,2.34,1.5],[x0,2.34,1.5],[x0,2.94,.04],[x1,2.94,.04],shade(c,.6))}
-   const etal=(X,cols)=>{b.box(X,0,.95,1.9,.6,.8,0xb87a40);for(let i=0;i<12;i++)b.blob(X-.75+(i%6)*.3,.7+.06*(i%2),.75+.36*floor(i/6),.15,.14,.15,cols[i%cols.length],i,.12);k.solid(X,.95,1.9,.8,.8,0,{clear:1})};
-   if(genre==='primeur'){etal(-w*.3,[0xe8402a,0xffb02a,0x7ac23a]);etal(w*.3,[0xffd23a,0xff7a3a,0xa84ac8])}
-   if(genre==='boulanger')etal(w*.3,[0xe0a050,0xc8803a,0xf0c070]);
-   if(genre==='vetements')for(const X of [-w*.32,w*.32]){b.box(X,.55,.12,.1,1.2,.08,0x8a5a34);b.box(X,1,.16,.72,.8,.14,X<0?0xe8503a:0x2a6fd8,{tx:.8});b.box(X,.62,.16,.6,.4,.12,0x26304a);b.blob(X,1.98,.14,.17,.19,.14,0xf6e6d0,4,.05)}
-   if(genre==='livres')for(let i=0;i<9;i++)b.box(-w*.4+i*.2,.62,.16,.15,.55+.1*(i%3),.1,[0xc84a3a,0x3a7ac8,0xffc23a,0x3a9a6a][i%4]);
-  },
   // Muret de pierre claire le long d'un segment, avec chaperon.
   muret(k,x0,z0,x1,z1,h=1,o={}){const b=k.b,L=hypot(x1-x0,z1-z0),a=atan2(-(z1-z0),x1-x0),n=max(1,round(L/1.3));b.at((x0+x1)/2,o.y||0,(z0+z1)/2,a,()=>{for(let i=0;i<n;i++)b.box(-L/2+L*(i+.5)/n,-.2,0,L/n-.03,h+.2,o.e||.42,(o.tons||C.pierre)[floor(noise(i+x0*3+z0)*3)]);b.box(0,h,0,L+.1,.14,(o.e||.42)+.16,o.cap??0xe8dccc);if(!o.libre)k.solid(0,0,L,o.e||.42,h+.2+(o.pas||0),0,{clear:h<2.2})})},
   barriere(k,x0,z0,x1,z1,o={}){const b=k.b,L=hypot(x1-x0,z1-z0),a=atan2(-(z1-z0),x1-x0),n=max(1,round(L/2.1)),y=o.y||0,h=o.h||1,c=o.c??0xa8622e;b.at((x0+x1)/2,y,(z0+z1)/2,a,()=>{for(let i=0;i<=n;i++){const X=-L/2+L*i/n;b.box(X,-.1,0,.22,h+.14,.22,shade(c,.85));b.box(X,h,0,.27,.13,.27,C.encre)}for(const q of [.38,.76])b.box(0,h*q,0,L,.13,.1,q<.5?c:shade(c,1.18));if(!o.libre)k.solid(0,0,L,.3,h+.2,0,{clear:1})})},

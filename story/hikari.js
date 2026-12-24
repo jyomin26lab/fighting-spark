@@ -6,7 +6,7 @@ const hikari=(()=>{
  const PAS=3,TUILE=42,MARGE=66,PRES=92,LOIN=150,doux=k=>{k=max(0,min(1,k));return k*k*(3-2*k)};
  const BITUME=[0x62687a,0x5a6072],TROTTOIR=[0xe6dccb,0xdcd0bc,0xeee4d2],TERRE=[0xd8b27a,0xcfa66c,0xe0bc88],PLANCHE=[0xc08a52,0xb07a44,0xcc9862];
  // Teintes du sol, en lumière linéaire pour se fondre l'une dans l'autre.
- const TEINTES=Object.fromEntries(Object.entries({herbe:0x7db648,ombre:0x4f9a4c,soleil:0xb4c956,terre:0xb59a5c,talus:0x8f9a50,roc:0x948ea0,sable:0xf6dca4,sable2:0xf0cf90}).map(([k,c])=>[k,new T.Color(c).toArray()]));
+ const TEINTES=Object.fromEntries(Object.entries({herbe:0x7db648,ombre:0x4f9a4c,soleil:0xb4c956,terre:0xb59a5c,talus:0x8f9a50,roc:0x948ea0,sable:0xf6dca4,sable2:0xf0cf90,mouille:0xc09a68}).map(([k,c])=>[k,new T.Color(c).toArray()]));
  const all={};
  class Zone{
   constructor(id,def){
@@ -81,18 +81,20 @@ const hikari=(()=>{
     for(const r of this.rivieres)for(const [x,z] of r.ax){const w=ceil(r.larg/2+1.5);for(let i=-w;i<=w;i++)for(let j=-w;j<=w;j++)if(i*i+j*j<=w*w)mark(x+i,z+j)}
     for(const r of this.plan.routes)for(const [x,z] of r.ax){const w=ceil(r.larg/2+(r.trot?r.trot+.4:.5));for(let i=-w;i<=w;i++)for(let j=-w;j<=w;j++)if(i*i+j*j<=w*w)mark(x+i,z+j,2)}
     yield;
-    for(const s of this.semis)for(let i=0;i<s.n*(s.occupe===0?2.6:1.9);i++){const x=mix(s.x0,s.x1,noise(i*1.37+s.seed)),z=mix(s.z0,s.z1,noise(i*2.71+s.seed*3.1));if(!this.libre(x,z,s.marge??1)||this.noye(x,z)||s.si&&!s.si(x,z)||this.pente(x,z)>(s.pente??.9))continue;
+    for(const s of this.semis)for(let i=0;i<s.n*(s.occupe===0?2.6:1.9);i++){const x=mix(s.x0,s.x1,noise(i*1.37+s.seed)),z=mix(s.z0,s.z1,noise(i*2.71+s.seed*3.1));if(!this.libre(x,z,s.marge??1)||this.noye(x,z)||s.occupe!==0&&this.eaux.some(e=>hypot((x-e.x)/e.rx,(z-e.z)/e.rz)<1.16)||s.si&&!s.si(x,z)||this.pente(x,z)>(s.pente??.9))continue;
      const q=s.quoi[floor(noise(i*5.3+s.seed)*s.quoi.length)];this.items.push({x,z,ry:0,prop:q,a:noise(i)*TAU,s:(s.s||1)*(.8+.42*noise(i*3.3+s.seed)),tint:s.tint});if(s.occupe!==0)mark(x,z)}
     // Berge et eau des rivières.
     for(const r of this.rivieres){const w=r.larg/2+2.2;for(let i=0;i<r.ax.length-1;i+=5){const l=r.ax.slice(i,i+6),[X,Z]=l[l.length>>1];this.items.push({x:X,z:Z,ry:0,abs:1,fn:(k)=>{const b=new Moule();for(let j=1;j<l.length;j++){const [a,e]=[l[j-1],l[j]],n=4,P=(p,u)=>[p[0]-p[3]*u*w,p[4],p[1]+p[2]*u*w];for(let m=0;m<n;m++){const u=-1+2*m/n,v=u+2/n;b.quad(P(a,v),P(e,v),P(e,u),P(a,u),[0x2f9ec4,0x38b0d0,0x2a90bc][floor(noise(i+j*3+m*7)*3)])}}
      const m=new T.Mesh(b.geo(),monde.eau);m.receiveShadow=true;k.root.add(m)}})}}
-    for(const e of this.eaux)this.items.push({x:e.x,z:e.z,ry:0,abs:1,fn:k=>{const b=new Moule(),n=28,R=[0,.35,.7,1.12];for(let j=1;j<R.length;j++)for(let i=0;i<n;i++){const P=(r,i)=>[e.x+e.rx*r*cos(i/n*TAU),e.niveau,e.z+e.rz*r*sin(i/n*TAU)];b.quad(P(R[j-1],i+1),P(R[j-1],i),P(R[j],i),P(R[j],i+1),[0x2f9ec4,0x38b0d0,0x2a90bc][floor(noise(i+j*9)*3)])}const m=new T.Mesh(b.geo(),monde.eau);m.receiveShadow=true;k.root.add(m)}});
+    for(const e of this.eaux)this.items.push({x:e.x,z:e.z,ry:0,abs:1,fn:k=>{const b=new Moule(),n=28,R=[0,.35,.7,1.12];for(let j=1;j<R.length;j++)for(let i=0;i<n;i++){const P=(r,i)=>[e.x+e.rx*r*cos(i/n*TAU),e.niveau,e.z+e.rz*r*sin(i/n*TAU)];b.quad(P(R[j-1],i),P(R[j-1],i+1),P(R[j],i+1),P(R[j],i),[0x2f9ec4,0x38b0d0,0x2a90bc][floor(noise(i+j*9)*3)])}const m=new T.Mesh(b.geo(),monde.eau);m.receiveShadow=true;k.root.add(m)}});
     yield;
     // Rangement par tuiles.
     const tiles=this.tiles=new Map(),tile=(x,z)=>{const i=floor((x-this.X0)/TUILE),j=floor((z-this.Z0)/TUILE),k=i+','+j;let q=tiles.get(k);if(!q){q={i,j,x:this.X0+(i+.5)*TUILE,z:this.Z0+(j+.5)*TUILE,r:TUILE*.7,items:[],rubans:[]};q.make=kit=>this.batir(kit,q);tiles.set(k,q)}return q};
     for(let j=0;j*TUILE<this.nz*PAS;j++)for(let i=0;i*TUILE<this.nx*PAS;i++)tile(this.X0+i*TUILE+1,this.Z0+j*TUILE+1);
-    for(const it of this.items)tile(it.x,it.z).items.push(it);
+    for(const it of this.items){const q=tile(it.x,it.z);q.items.push(it);if(it.phare)q.r=max(q.r,it.phare)}
     for(const r of this.plan.routes)for(let i=0;i<r.ax.length-1;i+=6){const [x,z]=r.ax[min(r.ax.length-1,i+3)];tile(x,z).rubans.push([r,i,min(r.ax.length-1,i+6)])}
+    // Une tuile chargée se bâtit en plusieurs images, par paquets ; la tuile elle-même vient en dernier, c'est elle qui efface la silhouette du lointain.
+    for(const q of tiles.values()){q.tous=q.items;let part=q,n=0;q.items=[];for(const it of q.tous){if(n>=5){part={x:q.x,z:q.z,r:q.r,items:[],rubans:[]};const p=part;p.make=kit=>this.batir(kit,p);this.def.morceaux.push(p);n=0}part.items.push(it);n+=it.masse?2.6:it.prop?.12:1}}
     this.def.morceaux.push(...tiles.values());this.items=null;yield;
    }
    const L=monde.open(this.id);if(!this.lieu){for(const s of this.spots||[])L.spots.push(s);for(const [name,x,z,r,k] of this.sons||[])L.sounds.push({name,x,z,r,k})}this.lieu=L;
@@ -121,7 +123,7 @@ const hikari=(()=>{
    const teinte=(i,j)=>{const x=this.X0+i*PAS,z=this.Z0+j*PAS,q=j*n+i,h=(a,b)=>H[max(0,min(this.nz,j+b))*n+max(0,min(this.nx,i+a))],gx=(h(1,0)-h(-1,0))/(2*PAS),gz=(h(0,1)-h(0,-1))/(2*PAS),raide=hypot(gx,gz),k=noise(i*2.3+j*5.9),l=hypot(gx,1,gz);
     let use=0,rue=0;for(const [a,b] of [[-2,0],[2,0],[0,2],[0,-2],[0,0]]){const o=round(z-this.Z0+b)*this.ow+round(x-this.X0+a);if(this.occ[o])use++;if(this.occ[o]===2)rue++}use=use&&use<5?.22+.08*use:0;
     const sable=this.bord&&z>this.bord.z-6||this.def.teinte?.(x,z,H[q],raide)===C.sable,u=.5+.5*sin(x*.052+2*sin(z*.031)),v=.5+.5*sin(z*.074+x*.02+1.7*sin(x*.017)),m=(a,b,k)=>a.map((q,i)=>q+(b[i]-q)*k);
-    let c=sable?m(TEINTES.sable,TEINTES.sable2,k*.7+.3*v):m(m(TEINTES.ombre,TEINTES.herbe,.35+.65*u),TEINTES.soleil,.5*v*v+.12*k);if(!sable)c=m(c,TEINTES.terre,use);
+    let c=sable?m(TEINTES.sable,TEINTES.sable2,k*.7+.3*v):m(m(TEINTES.ombre,TEINTES.herbe,.35+.65*u),TEINTES.soleil,.5*v*v+.12*k);if(!sable)c=m(c,TEINTES.terre,use);else if(this.bord)c=m(c,TEINTES.mouille,.75*doux((z-this.bord.z+7+1.6*sin(x*.11))/3));
     c=m(c,TEINTES.talus,doux((raide-.5)/.35));c=m(c,TEINTES.roc,doux((raide-.95)/.4));return [c.map(q=>q*(.93+.1*k)),[-gx/l,1/l,-gz/l],raide,sable,use,rue===5?.13:0]};
    const vus=new Map(),S=(i,j)=>{const k=j*n+i;let q=vus.get(k);if(!q)vus.set(k,q=teinte(i,j));return q};
    for(let j=t.j*c;j<min(this.nz,(t.j+1)*c);j++)for(let i=t.i*c;i<min(this.nx,(t.i+1)*c);i++){const a=[i,j+1],e=[i+1,j+1],f=[i+1,j],g=[i,j];
@@ -130,7 +132,7 @@ const hikari=(()=>{
    const m=new T.Mesh(b.geo(),monde.terre);m.receiveShadow=true;m.matrixAutoUpdate=false;this.sols.add(m);
   }
   silhouettes(t){
-   const b=new Moule();for(const it of t.items){const y=this.sol(it.x,it.z);
+   const b=new Moule();for(const it of t.tous){const y=this.sol(it.x,it.z);
     if(it.prop){const f=profils[it.prop];if(f)b.at(it.x,y,it.z,it.a,()=>f(b),it.s)}
     else if(it.masse){const [w,h,d,col,toit,dz=0]=it.masse;b.at(it.x,y,it.z,it.ry,()=>{b.box(0,-.5,dz,w,h+.5,d,col);if(toit)b.box(0,h,dz,w+1,min(3.4,d*.4),d+1,toit,{tx:.96,tz:.06})})}}
    if(b.empty)return;const g=new T.Group();b.mesh(g,monde.pierre,false);g.traverse(o=>{o.matrixAutoUpdate=false});g.visible=!this.lieu.built.has(t);t.loin=g;this.sols.add(g);
