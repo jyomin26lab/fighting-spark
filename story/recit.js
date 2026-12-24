@@ -12,6 +12,7 @@ const recit=(()=>{
 
  // ── Entrer dans un lieu. Le voile est baissé pendant qu'on construit ce qui se voit tout de suite.
  function entrer(id,x,z,dir=-PI/2){
+  if(['chambre','foyer','palier'].includes(id))creation.souvenirs(P.fiche);
   if(L){L.root.visible=false;for(const h of gens)h.hide()}
   if(hikari.all[id]){while(!hikari.avancer(id,1e9,x,z));hikari.menage(id)}
   L=monde.here=monde.open(id);const big=L.def.morceaux.length>1;

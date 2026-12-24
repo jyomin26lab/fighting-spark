@@ -31,16 +31,25 @@ const matieres=(()=>{
   // Papier peint : rayures larges et une petite étincelle à quatre branches, l'emblème du monde, semée en quinconce.
   ['papier',1.3,(x,y)=>{const [u,v]=case_(x,y,2,2,.5),a=abs(u-.5),b=abs(v-.5),s=a*b<.0022&&a+b<.24;return (floor(x/16)%2?.028:-.028)+(s?-.13:0)+.03*br(x,y,14,14,2)}]
  ];
+ // Matières peintes (assets/, 256 × 256) : [mètres par motif, sens]. Elles remplacent le lavis du même nom dès qu'elles sont décodées ; mousse, gravier et tatami n'existent que peints.
+ const peintes={herbe:[2.3],terre:[2.6],sable:[2.4],roche:[2.6],ecorce:[1.5,1],feuille:[1.7],mousse:[2.4],gravier:[1.6],beton:[2.8],asphalte:[2.2],dalle:[2.6],metal:[1.8],brique:[1.4],crepi:[2.4],tuile:[1.5],bois:[1.3],carreau:[2.2],tatami:[1.3],papier:[1.7],tissu:[.42]};
+ if(art.a('matieres')){for(const n in peintes){const l=L.find(l=>l[0]===n);l?l[1]=peintes[n][0]:L.push([n,peintes[n][0],()=>0])}}
  const data=new Uint8Array(N*N*4*L.length),rang={},taille=L.map(l=>1/l[1]),long=L.map(l=>!!l[3]);
  L.forEach(([nom,,fn],n)=>{rang[nom]=n;let m=0;const v=new Float32Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++)m+=v[y*N+x]=fn(x,y);m/=N*N;
   // Centrée : vue de loin, une matière rend exactement la couleur d'origine. Le creux tire vers le froid, le relief vers le chaud.
   for(let i=0;i<N*N;i++){const q=v[i]-m;for(let c=0;c<3;c++)data[(n*N*N+i)*4+c]=max(0,min(255,128*(1+q*(1+[.12,0,-.16][c]*Math.sign(q)))));data[(n*N*N+i)*4+3]=255}});
  const tex=new THREE.DataArrayTexture(data,N,N,L.length);Object.assign(tex,{format:THREE.RGBAFormat,wrapS:THREE.RepeatWrapping,wrapT:THREE.RepeatWrapping,magFilter:THREE.LinearFilter,minFilter:THREE.LinearMipmapLinearFilter,generateMipmaps:true,anisotropy:4,needsUpdate:true});
+ // Les matières peintes prennent la place des lavis à la première compilation : une image à étages de 256 × 256.
+ let demande=false;
+ const peindre=()=>{if(demande||!art.a('matieres'))return;demande=true;art.image('matieres').then(i=>{if(!i)return;
+  const M=256,noms=art.D.matieres.noms,c=document.createElement('canvas');c.width=M;c.height=M*noms.length;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(i,0,0);const px=g.getImageData(0,0,M,c.height).data,out=new Uint8Array(M*M*4*L.length);
+  L.forEach(([nom],n)=>{const k=noms.indexOf(nom),tourne=peintes[nom]?.[1];for(let y=0;y<M;y++)for(let x=0;x<M;x++){const o=((n*M+y)*M+x)*4,a=tourne?y:x,b=tourne?x:M-1-y,q=k<0?((n*N+(y>>2))*N+(x>>2))*4:((k*M+b)*M+a)*4,S=k<0?data:px;out[o]=S[q];out[o+1]=S[q+1];out[o+2]=S[q+2];out[o+3]=255}});
+  tex.dispose();tex.image={data:out,width:M,height:M,depth:L.length};tex.needsUpdate=true})};
  // Matière d'une couleur : les bruns clairs sont du bois, les crèmes du crépi, les gris du béton ou du métal, les verts de l'herbe.
  const deduire=(r,g,b)=>{const M=max(r,g,b),m=min(r,g,b),s=M?(M-m)/M:0,H=M===m?0:M===r?((g-b)/(M-m)+6)%6*60:M===g?(b-r)/(M-m)*60+120:(r-g)/(M-m)*60+240;
   if(H>=14&&H<=41&&s>.4&&s<.82&&M<.9&&M>.24)return rang.bois;if(s<.36&&M>.62&&H>20&&H<56&&s>.04)return rang.crepi;if(s<.24&&M>.28&&M<.9)return H>190&&H<260&&s>.06?rang.metal:rang.beton;if(H>70&&H<165&&s>.4)return rang.feuille;return 0};
  // Pose la matière sur un matériau de la région.
- const habiller=m=>{const was=m.onBeforeCompile;m.onBeforeCompile=function(s,r){was.call(this,s,r);s.uniforms.uMat={value:tex};
+ const habiller=m=>{const was=m.onBeforeCompile;m.onBeforeCompile=function(s,r){was.call(this,s,r);peindre();s.uniforms.uMat={value:tex};
   s.vertexShader='attribute vec3 grain;varying vec3 vGr;\n'+s.vertexShader.replace('#include <begin_vertex>','vGr=grain;\n#include <begin_vertex>');
   s.fragmentShader='uniform sampler2DArray uMat;varying vec3 vGr;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=2.*texture(uMat,vec3(vGr.xy,floor(vGr.z+.5))).rgb;')}};
  return {rang,taille,long,deduire,habiller,tex};

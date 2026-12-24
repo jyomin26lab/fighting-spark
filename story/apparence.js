@@ -288,7 +288,8 @@ const wardrobe=(()=>{
  }
  const build=window.makeAthlete;
  window.makeAthlete=(id,alt,M)=>{const rig=build(id,alt,M);return M?.look?addFace(rig,M):rig};
- return {FIELDS,MOODS,LOOKS,TOPS,LOWS,SHOES,STYLES,EXTRAS,SKINS,HAIRS,EYES,PALETTES,fresh,clean,morphOf,tones,piece,hex,dark,light,
+ const signe=M=>{const h=M.look.haut;return {uniforme:'seicho',sport:'course',capuche:'etoile'}[typeof h==='number'?TOPS[h]:h]};
+ return {signe,FIELDS,MOODS,LOOKS,TOPS,LOWS,SHOES,STYLES,EXTRAS,SKINS,HAIRS,EYES,PALETTES,fresh,clean,morphOf,tones,piece,hex,dark,light,
   // Un fighter habillé : son numéro donne les gestes et les coups, la fiche donne le corps.
   person:(d,id=5)=>makeAthlete(id,false,morphOf(d))};
 })();

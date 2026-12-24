@@ -193,6 +193,8 @@
       return plane
     }
     const pano=mural('Panorama',skyline(dojo),48,32,0,3-16*Math.tan(PI/20),-16)
+    // Comme les toiles peintes : en miroir sur les côtés, le bord prolongé en haut et en bas, la caméra n'en voit jamais la fin.
+    {const g=pano.geometry,u=g.attributes.uv,m=pano.material.map;m.wrapS=T.MirroredRepeatWrapping;m.needsUpdate=true;g.scale(3,3,1);for(let i=0;i<4;i++)u.setXY(i,.5+(u.getX(i)-.5)*3,.5+(u.getY(i)-.5)*3)}
 
     // Maillage commun des volumes opaques avec ombrage précalculé par face.
     const xyz=[],rgb=[],tint=new T.Color()

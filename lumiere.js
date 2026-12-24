@@ -178,7 +178,7 @@ const lighting=(()=>{
  function dress(s){
   s.lit=[];s.painted=[];
   s.root.traverse(o=>{
-   const m=o.material;if(!o.isMesh||o===s.back||!m.isMeshBasicMaterial||m.transparent)return;
+   const m=o.material;if(o.name==='Panorama'){s.painted.push(m);return}if(!o.isMesh||o===s.back||!m.isMeshBasicMaterial||m.transparent)return;
    const floor=!!m.map&&o.rotation.x<-1;
    if(o.isInstancedMesh||!floor&&!m.vertexColors||o.name==='Cadre écran'){if(o===s.pano||o.name==='Public')s.painted.push(m);return}
    if(!o.geometry.attributes.normal)o.geometry.computeVertexNormals();

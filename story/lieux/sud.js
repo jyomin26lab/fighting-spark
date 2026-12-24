@@ -1,7 +1,7 @@
 'use strict';
 // HISTOIRE, LE SUD DE LA RÉGION : quartier résidentiel, centre-ville, plage. Chaque zone a son propre repère ; le nord est vers -z, l'est vers +x.
 // Les positions relatives viennent de SPARK-Concepts/Hikari-Acte-1.zip ; les distances sont celles d'un vrai quartier (voir CONCEPTION.md, « L'échelle du monde »).
-const HEURES={aube:{light:'aube',fog:0xf4c8a8,ciel:['aube',{haut:0x5a8ad8,bas:0xffd0a0,sol:0xe8a890,soleil:[.9,26,0xfff2c8],nuages:0xffe4d4}]},matin:{light:'matin',fog:0xc4e6f4,ciel:['matin',{haut:0x2a86e0,bas:0xbfe8fa,sol:0xa8d8f0}]},soir:{light:'soir',fog:0xe89a80,ciel:['soir',{haut:0x4a4aa0,bas:0xffa466,sol:0xc86a70,soleil:[Math.PI+.7,22,0xffe08a],nuages:0xff9a8a}]}};
+const HEURES={aube:{light:'aube',fog:0xf4c8a8,ciel:['aube',{peint:'ciel-matin',haut:0x5a8ad8,bas:0xffd0a0,sol:0xe8a890,soleil:[.9,26,0xfff2c8],nuages:0xffe4d4}]},matin:{light:'matin',fog:0xc4e6f4,ciel:['matin',{peint:'ciel-soleil',haut:0x2a86e0,bas:0xbfe8fa,sol:0xa8d8f0}]},soir:{light:'soir',fog:0xe89a80,ciel:['soir',{peint:'ciel-couchant',haut:0x4a4aa0,bas:0xffa466,sol:0xc86a70,soleil:[Math.PI+.7,22,0xffe08a],nuages:0xff9a8a}]}};
 const sud=(()=>{
  const {C,M}=mobilier,{noise,mix}=monde,{zone}=hikari,{sin,cos,PI,max,min,abs,floor}=Math,TAU=PI*2,E=0,S=PI/2,O=PI,N=-PI/2,D=pieces,doux=k=>{k=max(0,min(1,k));return k*k*(3-2*k)};
  const CAM={dist:11.5,pitch:.3,yaw:0,fov:46,haut:1.9},T3=[C.bleu,C.tuile,C.bleu,[0x4a8a7a,0x3a7a6a,0x5a9a88]],MURS=[0xf4e6cc,0xf6ecd8,0xeadcc8,0xe4e4ea,0xf6dcc4];

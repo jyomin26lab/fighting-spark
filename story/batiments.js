@@ -68,19 +68,22 @@
  };
  // Une devanture : soubassement, baies profondes, bandeau, store. Le caractère vient du métier.
  const N=PI/2,METIER={primeur:[0x3f8a4a,'raye',[0x4a9a54,PAP]],livres:[0x2e5a8a,'toile',0x2e5a8a],boulanger:[0xc8843a,'feston',0xe8a04a],vetements:[0xc84a5a,'toile',0xd85a64],sport:[0x2f6ad0,'marquise'],cafe:[0x7a3e2a,'raye',[0xb84a34,PAP]],bol:[0x5a2e22,'noren',0xc8382c],fleuriste:[0x5a9a8a,'feston',0x7ac0a8],disques:[0x4a3a6a,'marquise'],superette:[0x2f9a5a,'raye',[0x3aa85a,PAP]],papeterie:[0xe0a030,'toile',0xf0b43a],cycles:[0xd8582e,'marquise'],coiffeur:[0xb83a4a,'toile',0xf4ead8],poisson:[0x2a7aa0,'raye',[0x2f8ab8,PAP]],outils:[0x5a6a4a,'toile',0x6a7a52]};
+ // Commerces dont l'intérieur est peint derrière la vitre, et marques du monde : elles reviennent sur les publicités, les vêtements, au stade.
+ const PEINTE={primeur:'primeur',boulanger:'boulanger',sport:'sport',livres:'livres',cafe:'cafe',vetements:'mode',fleuriste:'fleurs',papeterie:'jouets'},MARQUE={sport:'logo-volt',vetements:'logo-pulse',superette:'logo-mart'};
+ const emblemeDe=(b,g)=>art.zone(MARQUE[g])?b.art(MARQUE[g],0,-.27,0,.54,.54):SIGNE[g](b);
  function boutique(k,w,h,{genre='superette',porte=0,store}={}){
   const b=k.b,[c,type,ton]=METIER[genre],px=porte*w*.3,W=w-.5,sb=shade(c,.72),t=type==='raye'&&store?store:ton;
   // Baies de part et d'autre de la porte, coupées en travées.
   b.box(0,.1,.03,W,h-.4,.08,sb);const baies=[[-W/2+.12,px-.82],[px+.82,W/2-.12]].filter(([a,e])=>e-a>.5);
   for(const [a,e] of baies){const L=e-a,m=(a+e)/2;b.en(genre==='bol'||genre==='cafe'?'brique':genre==='poisson'||genre==='coiffeur'?'carreau':'bois',()=>b.box(m,.1,.12,L,.52,.28,genre==='poisson'||genre==='coiffeur'?0xe4eef0:genre==='bol'||genre==='cafe'?0xa85a40:c));b.box(m,.62,.16,L+.1,.07,.42,shade(c,1.25));
-   b.lum(()=>b.quad([a,.69,.075],[e,.69,.075],[e,2.3,.075],[a,2.3,.075],0xf0c888,.5,.86));b.at(m,.69,0,0,()=>VITRINE[genre](b,L-.16));
+   b.lum(()=>b.quad([a,.69,.075],[e,.69,.075],[e,2.3,.075],[a,2.3,.075],0xf0c888,.5,.86));const V=art.zone('vitrine-'+PEINTE[genre]);if(V){const n=max(1,round(L/2)),w=(L-.1)/n,p=min(1,w/1.6*V[3]/V[2]);b.lum(()=>{for(let i=0;i<n;i++){const x=a+.05+i*w,q=(i%2)*(1-p);b.image('vitrine-'+PEINTE[genre],[x,.69,.09],[x+w,.69,.09],[x+w,2.3,.09],[x,2.3,.09],{part:[q,0,p,1],ton:0xe8dcd0})}})}else b.at(m,.69,0,0,()=>VITRINE[genre](b,L-.16));
    const q=max(1,round(L/1.5));for(let i=0;i<=q;i++)b.box(a+L*i/q,.69,.3,.08,1.63,.08,c);b.box(m,2.24,.3,L+.08,.09,.1,c);
    b.lum(()=>{for(let i=0;i<q;i+=2){const x=a+L*(i+.2)/q;b.quad([x,.72,.31],[x+.05,.72,.31],[x+.37,2.22,.31],[x+.32,2.22,.31],0xf4e8d0,.7,1.05)}})}
   M.porte(b,px,.02,.1,1.25,2.15,shade(c,.86),{cadre:shade(c,1.15)});b.en('dalle',()=>b.box(px,-.12,.5,1.9,.18,.6,0xd8ccbc));
   // Bandeau et enseigne en volume ; une autre, plantée en drapeau, se lit de loin dans la rue.
   b.box(0,2.34,.16,W+.1,.58,.2,c);b.box(0,2.9,.2,W+.3,.1,.34,shade(c,1.25));
-  const X=porte?-porte*w*.12:0;rond(b,X,2.63,.36,.27,PAP,18);b.at(X,2.62,.29,0,()=>SIGNE[genre](b),.86);for(const s of [-1,1])for(let i=0;i<3;i++)b.box(X+s*(.62+i*.24),2.6,.27,.14,.05,.02,i%2?OR:PAP);
-  const ex=porte>0?-W/2+.1:W/2-.1;b.bar([ex,3.36,.1],[ex,3.36,1.12],.05,ENC);b.bar([ex,3.36,.9],[ex,3.05,.1],.03,ENC);b.at(ex,2.94,.74,0,()=>{for(const s of [1,-1])b.at(0,0,0,s*N,()=>{rond(b,0,0,.36,.045,c,16);rond(b,0,0,.31,.05,PAP,16);b.at(0,-.02,.05,0,()=>SIGNE[genre](b),.78)});b.bar([0,.36,0],[0,.42,0],.04,ENC)});
+  const X=porte?-porte*w*.12:0;rond(b,X,2.63,.36,.27,PAP,18);b.at(X,2.62,.29,0,()=>emblemeDe(b,genre),.86);for(const s of [-1,1])for(let i=0;i<3;i++)b.box(X+s*(.62+i*.24),2.6,.27,.14,.05,.02,i%2?OR:PAP);
+  const ex=porte>0?-W/2+.1:W/2-.1;b.bar([ex,3.36,.1],[ex,3.36,1.12],.05,ENC);b.bar([ex,3.36,.9],[ex,3.05,.1],.03,ENC);b.at(ex,2.94,.74,0,()=>{for(const s of [1,-1])b.at(0,0,0,s*N,()=>{rond(b,0,0,.36,.045,c,16);rond(b,0,0,.31,.05,PAP,16);b.at(0,-.02,.07,0,()=>emblemeDe(b,genre),.78)});b.bar([0,.36,0],[0,.42,0],.04,ENC)});
   // Stores : chacun sa coupe.
   const y0=2.28,y1=2.86,Z=1.35;
   if(type==='raye'||type==='toile'||type==='feston'){const n=round(W/.46);b.en('tissu',()=>{for(let i=0;i<n;i++){const x=-W/2+W*i/n,e=x+W/n,m=(x+e)/2,u=type==='raye'?t[i%2]:type==='feston'?(i%2?shade(t,1.18):t):t;b.quad([x,y0,Z],[e,y0,Z],[e,y1,.24],[x,y1,.24],u,1,.9);b.quad([e,y0-.01,Z],[x,y0-.01,Z],[x,y1-.02,.24],[e,y1-.02,.24],shade(u,.55));

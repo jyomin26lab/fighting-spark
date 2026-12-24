@@ -5,7 +5,9 @@
 const fxLife=34;
 const vfx=(()=>{
  const {sin,cos,PI,abs,min,max,hypot,atan2,floor,sqrt,round}=Math,TAU=PI*2,MAX=1400;
- const AURA=0,BURST=1,RING=2,STREAK=3,BOLT=4,SLASH=5,TORNADO=6,SPIRAL=7,SMOKE=8,BEAM=9,CIRCLE=10,GLOW=11,DOMAIN=12,FRAME=13,ORB=14,CRACK=15,BUBBLE=16,JAW=17,HOLE=18,TIGER=19,KOBURST=20,SEG=21,STAR=22,SHARD=23;
+ const AURA=0,BURST=1,RING=2,STREAK=3,BOLT=4,SLASH=5,TORNADO=6,SPIRAL=7,SMOKE=8,BEAM=9,CIRCLE=10,GLOW=11,DOMAIN=12,FRAME=13,ORB=14,CRACK=15,BUBBLE=16,JAW=17,HOLE=18,TIGER=19,KOBURST=20,SEG=21,STAR=22,SHARD=23,PEINT=24;
+ // Effets dessinés (art.js) : une rangée par effet, quatre dessins (naissance, éclat, dispersion, derniers traits), teintés comme les autres.
+ const planche=art.D.effets?.noms||[];
  // Ombre, corps, lumière, point chaud. Un élément par athlète, puis la flamme bleue et la poussière.
  const palettes=[
   ['#12205e','#2f6bff','#ffd92e','#fffde0'],['#0b2a66','#1583e0','#4be6ff','#f2ffff'],
@@ -44,7 +46,7 @@ return mix(mix(H(i),H(i+vec2(1,0)),f.x),mix(H(i+vec2(0,1)),H(i+vec2(1,1)),f.x),f
 float F(vec2 v){return N(v)*.54+N(v*2.07+17.)*.3+N(v*4.3+5.)*.16;}
 vec3 K(int i){return C[int(D.y+.5)*4+i];}
 float st(float a,float w){return smoothstep(-w,w,a);}`;
- const fragment=`precision highp float;varying vec2 p,S,E;varying vec4 D;${tools}
+ const fragment=`precision highp float;varying vec2 p,S,E;varying vec4 D;uniform sampler2D P;${tools}
 // Quatre aplats francs, comme une cellule d'animation.
 vec4 cel(float h){float w=max(fwidth(h),.002),a=st(h,w);vec3 c=K(0);
 c=mix(c,K(1),st(h-.09,w));c=mix(c,K(2),st(h-.3,w));c=mix(c,K(3),st(h-.58,w));return vec4(c*a,a);}
@@ -78,7 +80,7 @@ if(m==0){ // aura en langues de feu
  float b=((N(vec2(v*2.1,q+9.))-.5)*2.1)*smoothstep(0.1,.6,y),u=S.x*.5;
  float w=.2*(1.-t)+.02,d=abs(p.x-k)*u,d2=abs(p.x-b)*u;
  float h=max((w-d)/.2,(w*.42-d2)/.13);o=cel(h*.95);
- float g=exp(-d*3.2)*.55*(1.-t);o+=vec4(K(2)*g,0.)*(1.-o.a);
+ float g=exp(-d*3.2)*.55*(1.-t)*smoothstep(0.,.14,y)*smoothstep(1.,.86,abs(p.x));o+=vec4(K(2)*g,0.)*(1.-o.a);
 }else if(m==5){ // croissant tranchant
  float hd=mix(1.75,-1.75,smoothstep(0.,.55,t)),u=(a-hd)/2.9;
  float body=u<0.||u>1.?0.:sin(PI_*pow(u,.45));
@@ -176,6 +178,9 @@ if(m==0){ // aura en langues de feu
  vec3 col=mix(mix(K(0),K(1),st(I-.2,w)),K(2),st(I-.27,w));col=mix(col,vec3(1),st(I-.46,w));o=mix(o,vec4(col,1.),st(I-.13,w));
 }else if(m==23){ // éclat d'énergie : un losange franc, plus lourd à l'avant
  o=cel((1.-abs(p.x)-abs(p.y+.25*p.x*(fract(s)-.5)))*.95);
+}else if(m==24){ // dessin de la planche, rangée E.y
+ float f=t<.08?0.:t<.42?1.:t<.72?2.:3.;vec2 v=clamp(p*.5+.5,.006,.994);
+ o=cel(textureLod(P,vec2((f+v.x)*.25,1.-(E.y+1.-v.y)/${max(1,planche.length)}.),0.).r*.76-.2);
 }else{ // fissure au sol
  float n=N(vec2(p.x*9.+s,1.))-.5,d=abs(p.y-n*.8*(1.-abs(p.x))),w=.22*(1.-abs(p.x))*(1.-t);
  float h=(w-d)*3.2;o=cel(h);
@@ -190,7 +195,7 @@ o*=E.x;if(o.a<.004&&max(o.r,max(o.g,o.b))<.004)discard;gl_FragColor=o;}`
  });
  const material=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,transparent:true,depthWrite:false,toneMapped:false,side:THREE.DoubleSide,
   blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,
-  uniforms:{T:{value:0},B:{value:0},C:{value:palettes.flat().map(c=>{const n=parseInt(c.slice(1),16);return new THREE.Vector3((n>>16)/255,(n>>8&255)/255,(n&255)/255)})}}});
+  uniforms:{T:{value:0},B:{value:0},P:{value:planche.length?art.tex('effets',{brut:true}):null},C:{value:palettes.flat().map(c=>{const n=parseInt(c.slice(1),16);return new THREE.Vector3((n>>16)/255,(n>>8&255)/255,(n&255)/255)})}}});
  const mesh=new THREE.Mesh(geo,material);mesh.frustumCulled=false;mesh.renderOrder=5;world.add(mesh);
  // Décor de cinématique (decors.js), plein écran : le rayon de vue V retrouve le ciel et le sol. D : athlète, temps, réglage du décor.
  // Matière à part, rejointe au premier match : fondue dans celle des effets, elle bloquait Firefox sept secondes au lancement.
@@ -208,10 +213,12 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
  let n=0,rocks=0,slope=0,skew=0,clock=0;
  function quad(mode,x,y,z,w,h,pal,t=0,{rot=0,seed=0,alpha=1,extra=1}={}){
   // Une largeur négative retourne un croissant vers la gauche.
-  if(n>=MAX||alpha<=0||(mode===SLASH?!w:w<=0)||h===0)return;
+  if(n>=MAX||alpha<=0||(mode===SLASH||mode===PEINT?!w:w<=0)||h===0)return;
   // La caméra plonge légèrement : compenser pour que l'effet reste centré sur sa cible.
   data[0].setXYZW(n,x+z*skew,y+z*slope,z,rot);data[1].setXYZW(n,w,h,mode,pal);data[2].setXYZW(n,t,seed,alpha,extra);n++;
  }
+ // Une largeur négative retourne le dessin.
+ const peint=(nom,x,y,z,w,h,pal,t,o)=>{if(t<1&&planche.includes(nom))quad(PEINT,x,y,z,w,h,pal,t,{...o,extra:planche.indexOf(nom)})};
  function stone(x,y,z,s,spin,col=0){
   if(rocks>=90||s<=.01)return;
   matrix.compose(spot.set(x,y,z),turn.setFromEuler(euler.set(spin,spin*1.7,spin*.6)),size.set(s,s*.82,s*.9));
@@ -546,7 +553,7 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
      const rise=clamp((z.r-at)/.9,0,1),fall=clamp((z.age-9-k*3)/7,0,1);
      stone(z.x+d*at,z.y+(.12+.55*rise*(.6+.7*rand(i+3)))*(1-fall)-fall*.5,.5-rand(i+8),(.22+.34*rand(i+1))*(.6+.5*k),i*1.3+d,i);
     }
-    quad(CRACK,z.x+d*z.r*.5,z.y+.06,.62,z.r*1.05,.34,3,clamp(z.age/22,0,1),{seed:d+2});
+    quad(CRACK,z.x+d*z.r*.5,z.y+.06,.62,z.r*1.05,.34,3,clamp(z.age/22,0,1),{seed:d+2});peint('fissure',z.x+d*z.r*.5,z.y+.1,.64,z.r*1.5*d,1.3,3,clamp(z.age/24,0,1));
    }
   }
  }
@@ -562,7 +569,7 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
  // murs, poteaux, cercles et cordes réutilisent l'impact d'un coup selon la vitesse du choc.
  const finale=new Set(['goal','dunk','ringout','spike','point']),knocks=new Set(['wallbreak','splat','wallhit','post','rim','board','rope','ropebreak']);
  function event(g,e){
-  if(e.type==='tread'){const c=min(1,e.age/20);if(c<1){quad(SMOKE,e.x,e.y+.2+c*.15,1,.9+c*1.1,.5+c*.5,DUST,.2+c*.75,{seed:e.seed&31});debris(e.x,e.y,2,e.age,1.3,e.seed&63,.08)}return}
+  if(e.type==='tread'){const c=min(1,e.age/20);if(c<1){peint('poussiere',e.x,e.y+.42,1,(1.5+c)*(e.seed&1?1:-1),1.5+c,DUST,c);debris(e.x,e.y,2,e.age,1.3,e.seed&63,.08)}return}
   if(finale.has(e.type))return event(g,{...e,type:'finish'});
   // Frappe de ballon : l'impact d'un coup, à la mesure de la balle, aux couleurs de l'athlète.
   if(e.type==='touch')return event(g,{...e,type:'hit',source:e.id,dir:Math.sign(e.vx)||e.dir,famille:e.perfect||e.smash?'critique':e.force>.55?'lourd':'leger',intensite:Math.max(.15,e.set?.25:e.force)});
@@ -579,10 +586,11 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
    for(let i=0;i<10;i++){const c=PI*(.05+.9*rand(i+seed)),d=3.2*q*(.5+.6*rand(i+2));quad(ORB,x+cos(c)*(1+d),y+sin(c)*d-2.5*q*q,1.5,.34*(1-q)+.02,.4*(1-q)+.02,7)}
   }else if(k==='hit'||k==='combo'){
    const big=k==='hit'?e.famille!=='leger':e.power>=12,z=k==='hit'?1.4+3.2*e.intensite:clamp(1.15+e.power*.13,1.4,4.6);
-   if(q<1)quad(BURST,x,y,1.3,z,z,pal,q,{seed,rot:seed});
-   quad(RING,x,y,1.4,z*1.55,z*1.55,pal,min(1,e.age/(big?20:13)),{seed});
+   // Le pied fauche dans le sens du coup, le poing éclate en étoile ; un gros coup chasse l'air en éclats.
+   const kick=src===2||src===4;peint(kick?'pied':'poing',x,y,1.3,z*(kick?1.9*dir:1.6),z*(kick?1.9:1.6),pal,q,{rot:kick?0:seed});
+   if(big)peint('anneau',x,y,1.4,z*2.3,z*2.3,pal,min(1,.1+e.age/20),{rot:seed});else quad(RING,x,y,1.4,z*1.55,z*1.55,pal,min(1,e.age/13),{seed});
    sparks(x,y,big?13:7,q,big?3.6:2,pal,seed,big?1.35:.95,big?null:(dir>0?.25:PI-.25));
-   if(big){quad(GLOW,x,y,.9,z*2.6,z*2.6,pal,0,{alpha:(1-q)*.9});debris(x,max(0,y-.8),7,e.age,3.2,seed,.14,dir*.5);quad(SMOKE,x+dir*q*1.4,y-.2,1,z*.8+s*1.6,z*.7+s*1.4,DUST,s,{seed,alpha:.85})}
+   if(big){quad(GLOW,x,y,.9,z*2.6,z*2.6,pal,0,{alpha:(1-q)*.9});debris(x,max(0,y-.8),7,e.age,3.2,seed,.14,dir*.5);peint('fumee',x+dir*(.4+q*1.4),y-.1,-.6,(z*.8+s*1.4)*dir,z*.8+s*1.4,DUST,.1+s*.9,{alpha:.85})}
    element(g,src,pal,x,y,q,big?1:.6,seed,dir,e.key);
    // L'énergie accumulée éclate sur la cible ; la pointe ajoute son étoile.
    if((e.charge>0||e.pointe)&&q<1&&foe){
@@ -594,7 +602,7 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
   }else if(k==='finish'){
    const z=8.5;
    quad(BURST,x,y,1.3,z,z,pal,q*.95,{seed,rot:1});quad(BURST,x,y,1.5,z*.5,z*.5,pal,min(1,q*1.25),{seed:seed+2});
-   for(let i=0;i<3;i++)quad(RING,x,y,1.4-i,z*(1.15+i*.45),z*(1.15+i*.45)*(i===1?.3:1),pal,clamp(e.age/(18+i*7),0,1),{seed:seed+i,rot:i===1?dir*.5:0});
+   peint('trait',x+dir*(2+4*q),y+.3,1.45,9*dir,7,pal,q);for(let i=0;i<3;i++)quad(RING,x,y,1.4-i,z*(1.15+i*.45),z*(1.15+i*.45)*(i===1?.3:1),pal,clamp(e.age/(18+i*7),0,1),{seed:seed+i,rot:i===1?dir*.5:0});
    sparks(x,y,24,min(1,e.age/24),6.5,pal,seed,2.1);debris(x,max(0,y-1),18,e.age,5,seed,.24,dir*.35);
    quad(GLOW,x,y,.9,17,17,pal,0,{alpha:(1-t)});
    for(let i=0;i<6;i++){const d=i%2?1:-1,w=.9+(i>>1)*.8;quad(SMOKE,x+d*w*(.5+2.2*q),y-.7+(i>>1)*.5*t,i<2?1:-.8,1.3+t*1.8,1.1+t*1.5,src===1||src===2||src>=5?src:DUST,.12+t*.95,{seed:i+seed})}
@@ -615,7 +623,7 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
    if(k==='charge'){quad(RING,cx,cy,1.4,2.6*(1-.8*u),2.6*(1-.8*u),hot,.42,{seed});sparks(cx,cy,5,u,1.2,hot,seed,.6)}
    else if(k==='full'){
     // Le signal de pleine puissance : une seule grande ouverture, un seul flash sur le membre.
-    const z=build(p);quad(RING,cx,cy,-.6,7.5*z,7.5*z,hot,u,{seed});quad(RING,x,f,.5,8.5*z,1.7*z,hot,u,{seed:seed+1});quad(STAR,cx,cy,1.7,5*z*(1-u*.6),5*z*(1-u*.6),hot,0,{rot:.785,extra:1,alpha:(1-u)*.9});
+    const z=build(p);quad(RING,cx,cy,-.6,7.5*z,7.5*z,hot,u,{seed});quad(RING,x,f,.5,8.5*z,1.7*z,hot,u,{seed:seed+1});peint('spark',cx,cy,1.7,5.4*z,5.4*z,hot,u);
     quad(GLOW,cx,cy,-.55,5*z,5*z,hot,0,{alpha:(1-u)*.8});sparks(cx,cy,14,u,3.4,hot,seed,1.2);
    }else if(k==='release'){
     // L'énergie se resserre trois images, l'étoile éclate, puis l'air est chassé.
@@ -624,7 +632,7 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
     quad(GLOW,cx,cy,1.1,3.5*w+1,3.5*w+1,hot,0,{alpha:(1-u)*w*.9});
     quad(RING,x,y,-.6,4+5*w,4+5*w,hot,u,{seed});quad(RING,x,f,.5,4+6.5*w,.9+1.2*w,hot,u,{seed:seed+1});
     sparks(cx,cy,round(6+15*w),u,1.6+3.2*w,hot,seed,.7+.7*w);if(e.power>=.5)debris(x,f,round(4+8*e.power),e.age,2+2.4*e.power,seed,.13);
-    for(const d of [1,-1])if(e.power>=.25)quad(SMOKE,x+d*(.5+2.4*u*w),f+.2,.9,1+1.4*u,.6+.5*u,DUST,.15+.8*u,{seed:d+seed});
+    for(const d of [1,-1])if(e.power>=.25)peint('poussiere',x+d*(.9+2.4*u*w),f+.55+.5*w,.9,(1.8+1.6*w)*d,1.8+1.6*w,DUST,.1+.9*u);
    }else for(let i=0;i<8+10*e.power;i++){const c=TAU*rand(i+seed),d=(.4+1.6*rand(i+9))*u;quad(SHARD,x+cos(c)*d,y+.3+sin(c)*d-1.6*u*u,1.3,.4*(1-u),.13*(1-u),hot,0,{rot:c+u*3,seed:i})}
   }else if(k==='cast'){
    quad(RING,x,y,-.6,3.6,3.6,pal,.25+.75*min(1,e.age/13),{seed});if(q<1)quad(GLOW,x,y,-.6,4.6,4.6,pal,0,{alpha:(1-q)*.8});
@@ -722,7 +730,7 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
   }else if(k==='catch'&&q<1)quad(RING,x,y,1.1,2.4,2.4,e.id,q,{seed});
   else if(k==='land'||k==='jump'||k==='turn'||k==='dodge'||k==='bounce'){
    const f=k==='jump'||k==='dodge'?y-1:y,z=k==='land'?(e.id===3?1.35:e.id===9?2:1)*(feel.landing&&e.fell!=null?.55+1.2*e.fell:1):.75,c=min(1,e.age/22);
-   if(c<1&&ground(g,x,f)!==null)for(let d=-1;d<=1;d+=2)quad(SMOKE,x+d*(.3+c*1.1)*z,f+.2+c*.16,1,(.7+c*.8)*z,(.5+c*.5)*z,DUST,.15+c*.8,{seed:seed+d});
+   if(c<1&&ground(g,x,f)!==null)for(let d=-1;d<=1;d+=2)peint('poussiere',x+d*(.55+c*1.2)*z,f+.38*z,1,(1.15+c*.6)*z*d,(1.15+c*.6)*z,DUST,.06+c*.94);
    if(k==='jump')quad(RING,x,f+.1,.8,2,.5,DUST,min(1,e.age/12),{seed,alpha:.8});
   }
  }
@@ -730,8 +738,9 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
  function element(g,id,pal,x,y,t,s,seed,dir,key){
   if(t>=1)return;
   const f=ground(g,x,y);
+  if(id===0)peint('foudre',x,y,1.45,3.6*s,3.6*s,0,t,{rot:seed});if(id===7)peint('eclabousse',x,y+.5*s,1.4,3*s*dir,3*s,7,t);if(id===4||id===6)peint('flamme',x+dir*.2,y+.8*s+t*.5,1.42,2.9*s*dir,2.9*s,pal,t);if(id===2)peint('arc',x+dir*(.2+t),y,1.42,2.6*s*dir,2.6*s,2,t);
   if(id===0)for(let i=0;i<3+s*2;i++){const a=i*2.4+seed,r=(1.1*s+.5)*(.6+t);quad(BOLT,x+cos(a)*r,y+sin(a)*r,1.5,.9*s+.4,2.2*s+.9,0,t,{rot:a-PI/2,seed:seed+i+floor(t*9)})}
-  else if(id===1){for(let i=0;i<2;i++)quad(SLASH,x+dir*t*s,y+.1,1.4,dir*(2.4+i)*s,(2.6+i)*s,1,.1+t*.8,{rot:.6*dir-i*.9,seed:i});for(let i=0;i<9*s;i++){const a=PI*rand(i+seed),d=t*2.6*s*(.5+rand(i+4));quad(ORB,x+cos(a)*d,y+sin(a)*d-3.4*t*t*s,1.5,.3*s*(1-t),.36*s*(1-t),1)}}
+  else if(id===1){peint('eclabousse',x+dir*.3,y+.4*s,1.45,3.4*s*dir,3.4*s,1,t);for(let i=0;i<2;i++)quad(SLASH,x+dir*t*s,y+.1,1.4,dir*(2.4+i)*s,(2.6+i)*s,1,.1+t*.8,{rot:.6*dir-i*.9,seed:i});for(let i=0;i<9*s;i++){const a=PI*rand(i+seed),d=t*2.6*s*(.5+rand(i+4));quad(ORB,x+cos(a)*d,y+sin(a)*d-3.4*t*t*s,1.5,.3*s*(1-t),.36*s*(1-t),1)}}
   // Fiche de Téo : une traînée fine au pied et un éclat bref, jamais un tourbillon qui cache le corps.
   else if(id===2)for(let i=0;i<2;i++)quad(SLASH,x+dir*t*.8*s,y,1.4,dir*(1.1+i*.45)*s,(1.1+i*.45)*s,2,.1+t*.85,{rot:(i-.5)*.8+seed,seed:i});
   else if(id===3){if(f!==null&&y-f<2)for(let i=-3;i<=3;i++)stone(x+i*.5*s,f+(.75-abs(i)*.16)*s*min(1,t*5)*(1-t*t*1.4),.4-rand(i+9)*.9,.36*s*(1-t*.7),i+seed,i+4)}
@@ -786,7 +795,7 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
   if(!preview)ko.draw(quad,{KOBURST,SEG,SLASH,RING,BURST,GLOW,STREAK,BEAM,AURA,SPIRAL,TORNADO,CRACK},sparks);
   flush();return hit;
  }
- const kinds={AURA,BURST,RING,STREAK,BOLT,SLASH,TORNADO,SPIRAL,SMOKE,BEAM,CIRCLE,GLOW,ORB,CRACK,BUBBLE,JAW,HOLE,TIGER,SEG,STAR,SHARD};
+ const kinds={AURA,BURST,RING,STREAK,BOLT,SLASH,TORNADO,SPIRAL,SMOKE,BEAM,CIRCLE,GLOW,ORB,CRACK,BUBBLE,JAW,HOLE,TIGER,SEG,STAR,SHARD,PEINT};
  const tools9={quad,stone,arc,gather,sparks,debris,fist,limb,ground};
  const dye=(slot,list)=>list.forEach((h,j)=>{const v=parseInt(h.slice(1),16);palettes[slot][j]=h;material.uniforms.C.value[slot*4+j].set((v>>16)/255,(v>>8&255)/255,(v&255)/255)});
  // Cinématiques d'ultime (cinematiques.js) : même maillage, caméra libre, rien ne vient de l'état du duel.

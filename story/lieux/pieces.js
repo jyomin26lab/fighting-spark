@@ -7,7 +7,7 @@ const pieces=(()=>{
  prop('champignon',b=>{b.cyl(0,0,0,.07,.05,.2,5,0xf6ead8);b.cyl(0,.18,0,.2,.05,.13,7,0xe8482e,{under:1})},{flat:1});
  prop('chaise_longue',b=>{b.box(0,.28,.2,.8,.09,1.5,0xffffff);b.bar([0,.33,-.5],[0,.95,-1.05],.8,0x3ab0d8,.08);for(const x of [-.32,.32])for(const z of [-.4,.8])b.box(x,0,z,.08,.3,.08,0xb8a080)},{box:[.8,1.9],h:.6,clear:1});
  prop('rocher2',b=>{b.blob(0,1,0,1.9,1.9,1.7,0,13,.3,C.roc);b.blob(1.5,.5,.6,1.1,.9,1,0,7,.32,C.roc);b.blob(-1.2,.35,.9,.8,.6,.8,0,5,.32,C.roc)},{r:1.8,h:2.4,clear:1});
- prop('roseau',b=>{for(let i=0;i<7;i++){const a=i*2.4,x=.3*cos(a)*(i/7),z=.3*sin(a)*(i/7);b.bar([x,0,z],[x*1.4,1+.5*noise(i),z*1.4],.05,0x6aa040);if(i%2)b.box(x*1.4,1+.4*noise(i),z*1.4,.09,.3,.09,0x7a4a26)}},{wind:1,flat:1});
+ prop('roseau',b=>{b.plante('v-roseaux',0,0,1.6,{n:3});b.plante('v-roseaux',.4,.25,1.15,{ry:.8})},{wind:1,flat:1});
  prop('vasque',b=>{b.cyl(0,0,0,.5,.35,.5,8,0xe8dccc);b.cyl(0,.5,0,.4,.8,.4,8,0xf0e6d8);for(let i=0;i<7;i++)b.blob(.4*cos(i*2.4),1,.4*sin(i*2.4),.26,.24,.26,C.hortensia[i%3],i,.2);b.blob(0,1.05,0,.4,.3,.4,0,3,.3,C.feuille)},{r:.8,h:1.1,wind:1,clear:1});
 
  // ── Ponts. Une travée bombée le long de z, tablier dallé ou planches ; L longueur, l largeur, A flèche.
@@ -35,7 +35,7 @@ const pieces=(()=>{
   b.box(0,h,0,l+5,1.5,2.4,mur);M.toit(b,0,h+1.5,0,l+5,1.7,2.4,tons,.7);if(etoile)for(const s of [-1,1])b.at(0,h+.75,s*1.22,s>0?0:PI,()=>b.lum(()=>b.etoile(0,0,.04,.62,0xffd23a,.12)));
   for(const s of [-1,1]){b.box(s*l*.34,h-.75,0,.5,.75,.5,0xffffff);b.lum(()=>b.box(s*l*.34,h-.62,0,.54,.4,.54,0xffb45a))}
  }
- function abribus(k){const b=k.b;for(const x of [-1.7,1.7])b.box(x,0,-.5,.14,2.5,.14,C.fonte);b.box(0,2.5,0,4.2,.14,1.8,0x3a9ad0);b.box(0,.7,-.62,3.4,1.5,.06,0x9ad4ea);b.box(0,.42,-.2,2.8,.1,.5,0xb06a30);b.cyl(2.8,0,.4,.06,.06,2.7,6,C.fonte);b.cyl(2.8,2.3,.4,.42,.42,.08,12,0xf07a2a,{under:1});b.at(2.8,2.66,.46,0,()=>{b.box(0,-.4,0,.8,.8,.06,0xffffff);b.box(0,-.22,.04,.5,.26,.03,0x2f6ad0);for(const x of [-.14,.14])b.box(x,-.32,.04,.12,.1,.03,C.encre)});k.solid(0,-.5,4,.9,2.6,0,{clear:1});k.round(2.8,.4,.2,2.6,{clear:1})}
+ function abribus(k){const b=k.b;for(const x of [-1.7,1.7])b.box(x,0,-.5,.14,2.5,.14,C.fonte);b.box(0,2.5,0,4.2,.14,1.8,0x3a9ad0);b.box(0,.7,-.62,3.4,1.5,.06,0x9ad4ea);for(const [x,n] of [[-1.12,'pub-soda'],[1.12,'pub-volt']]){b.box(x,.74,-.58,1.04,1.32,.03,0xf6ecd8);b.art(n,x,.78,-.56,.96,1.24)}b.box(0,.42,-.2,2.8,.1,.5,0xb06a30);b.cyl(2.8,0,.4,.06,.06,2.7,6,C.fonte);b.cyl(2.8,2.3,.4,.42,.42,.08,12,0xf07a2a,{under:1});b.at(2.8,2.66,.46,0,()=>{b.box(0,-.4,0,.8,.8,.06,0xfff4dc);b.art('logo-transit',0,-.36,.04,.72,.72)});k.solid(0,-.5,4,.9,2.6,0,{clear:1});k.round(2.8,.4,.2,2.6,{clear:1})}
  // Aire de jeux : balançoires qui bougent, toboggan, bac à sable, ressorts.
  function jeux(k){
   const b=k.b;b.disc(0,0,9,.03,0xf0d8a0,20,7);for(const s of [-1,1])for(const q of [-1,1])b.bar([-4+s*2,0,q],[-4+s*2,3,0],.14,0x2f6ad0);b.bar([-6.2,3,0],[-1.8,3,0],.16,0x2f6ad0);for(const x of [-6,-2])k.round(x,0,.5,3,{clear:1});
@@ -102,7 +102,7 @@ const pieces=(()=>{
  function petales(k,x,y,z){for(let g=0;g<4;g++)k.live(x,y,z,b=>{for(let i=0;i<16;i++){const a=noise(i+g*20)*TAU,r=3+15*noise(i+g*20+7),h=7*noise(i*3+g);b.at(r*cos(a),h,r*sin(a),a,()=>{b.tri([-.09,0,0],[.09,.03,0],[0,.02,.16],0xffc4e8);b.tri([.09,.03,0],[-.09,0,0],[0,.02,.16],0xf09ad0)})}},(o,t)=>{const u=(t*.09+g*.25)%1;const p=o.userData.p??=o.position.clone();o.position.set(p.x+4*u+sin(t+g),p.y+6*(1-u)-1.5,p.z+2*u);o.rotation.y=.4*sin(t*.4+g)},55)}
  function entrepot(k,x,z,w,mur,p){const b=k.b;b.at(x,0,z,0,()=>{b.box(0,-.2,-3,w,3.4,6,mur);b.box(0,0,.03,w,.5,.06,0xa8a0a4);M.toit(b,0,3.2,-3,w,1.6,6,C.bleu,.45);const g=p*w*.16;b.box(g,0,.05,w*.42,2.4,.08,0x7a7c8a);for(let i=0;i<7;i++)b.box(g,.12+i*.32,.1,w*.4,.05,.04,0x9a9cac);M.porte(b,p>0?-w*.3:w*.3,0,.03,1,2.1,0x6a7090);k.solid(0,-3,w,6,4.6)})}
  // Avis de recherche : un portrait, une étincelle effacée. Pas un mot sur l'affiche ; ceux qui l'examinent en parlent.
- function affiche(k,x,z,ry){const b=k.b;b.at(x,0,z,ry,()=>{for(const s of [-1,1])b.box(s*.8,0,0,.12,2.1,.12,0x7a4526);b.box(0,.8,0,1.7,1.25,.1,0xb87a40);b.box(-.36,.92,.06,.72,.98,.02,0xfffaf0);b.box(-.36,1.3,.08,.5,.5,.02,0xc8d8e8);b.box(-.36,1.34,.1,.2,.26,.02,0xe8b890);b.box(-.36,1.52,.11,.24,.12,.02,0x3a2a3a);b.box(-.36,1.3,.1,.36,.08,.02,0x26346a);for(const y of [1.1,1.2])b.box(-.36,y,.08,.5,.03,.02,0xa8a098);b.box(.42,1.3,.06,.5,.6,.02,0xffe08a);b.box(.36,.9,.06,.62,.3,.02,0x9ad8c8);k.solid(0,0,1.7,.2,2,0,{clear:1})})}
+ function affiche(k,x,z,ry){const b=k.b;b.at(x,0,z,ry,()=>{for(const s of [-1,1])b.box(s*.8,0,0,.12,2.1,.12,0x7a4526);b.box(0,.8,0,1.7,1.25,.1,0xb87a40);b.box(-.36,.92,.06,.72,.98,.02,0xfffaf0);b.box(-.36,1.3,.08,.5,.5,.02,0xc8d8e8);b.box(-.36,1.34,.1,.2,.26,.02,0xe8b890);b.box(-.36,1.52,.11,.24,.12,.02,0x3a2a3a);b.box(-.36,1.3,.1,.36,.08,.02,0x26346a);for(const y of [1.1,1.2])b.box(-.36,y,.08,.5,.03,.02,0xa8a098);b.art('pub-fete',.42,1.14,.06,.62,.76);k.solid(0,0,1.7,.2,2,0,{clear:1})})}
 
  // Le campus : bâtiment principal et tour de l'horloge, dojo, gymnase et piscine.
  // Le bâtiment principal de l'académie et sa tour de l'horloge : origine au pied du perron.

@@ -57,6 +57,7 @@ Règle permanente, valable pour tout décor et tout personnage à venir. On doit
 - **Matière** : textures dessinées de 64 à 256 pixels (`matieres.js`), couleurs par sommet, jamais de photo ni de grande surface unie.
 - **Lumière** : un profil par lieu dans lumiere.js. Un vêtement blanc garde ses plis. L’image tient avec le filtre cathodique et sans lui.
 - **Mise en scène** : aucune tête coupée, aucun visage sous le dialogue, rien qui traverse l’objectif. La caméra change pour une émotion ou une action, pas à chaque phrase. Un geste de scène avance avec la scène (`yield`), jamais avec l’affichage.
+- **Images peintes** : toute nouvelle image suit la bible `assets/BIBLE.md` et passe par `assets/atelier.py`. Une image n’est finie que vue en jeu, à la vraie distance, avec et sans filtre cathodique.
 - **Méthode** : une zone à la fois. Capture avant, intention, travail, capture après, comparaison, corrections. Une zone finie vaut mieux que sept ébauches.
 
 ## Langues : tout existe en français et en anglais

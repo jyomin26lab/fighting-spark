@@ -74,20 +74,28 @@ function backdrop([top,bottom]){
 }
 // Nom du décor d'une arène : c'est aussi celui de son profil d'éclairage (lumiere.js).
 const lookOf=id=>['toit','cour'][id]||maps[id].look;
+let stageKey;
 function stageFor(id,t,g,map=g?.map||maps[id]){
  // Une arène PERSO réglée dans l'éditeur se reconstruit quand ses réglages changent.
  const key=id+(map.match?'match':'')+(map.size===4?JSON.stringify(arenaCustom[id]||{}):'');
  if(!stages[key]){
   const s=stages[key]=id<2?makeStage(id):makeArena(id,map);
-  s.back=backdrop(s.sky);s.root.add(s.back);s.panoY=s.pano.position.y;s.panoW=s.pano.geometry.parameters.width;
+  s.back=backdrop(s.sky);s.root.add(s.back);if(!s.toiles){s.panoY=s.pano.position.y;s.panoW=s.pano.geometry.parameters.width}
   world.add(s.root);retro.scene();
  }
- const s=stages[key];s.root.visible=true;s.update(t,g);retro.fog(s.fog);lighting.stage(s,lookOf(id));s.after?.();
+ const s=stages[key];
+ // Les toiles des autres terrains quittent la mémoire graphique ; elles y reviennent d'elles-mêmes au prochain affichage.
+ if(stageKey!==key){for(const q of Object.values(stages))if(q!==s)for(const m of q.toiles||[])m.material.map.dispose();stageKey=key}
+ s.root.visible=true;s.update(t,g);retro.fog(s.fog);lighting.stage(s,lookOf(id));s.after?.();
  // Parallaxe : le panorama suit un tiers du mouvement de la caméra, il paraît donc plus lointain.
  // Il grandit avec l'arène pour couvrir le cadre le plus large (taille, distance maximale de caméra).
  const V=map.view,lookX=cam.userData.lookX??cam.position.x,lookY=cam.userData.lookY??cam.position.y-35*Math.tan(Math.PI/20);
- s.pano.scale.setScalar(Math.max(1,2*(.175*V.max+.65*Math.max(V.right,-V.left))/s.panoW));
- s.pano.position.x=lookX*.35;s.pano.position.y=s.panoY+(lookY-2.5)*.35;
+ if(s.toiles)for(const m of s.toiles){const {x,y,suit}=m.userData;m.scale.setScalar(Math.max(1,V.max/46));m.position.x=x+lookX*suit[0];m.position.y=y+(lookY-2.5)*suit[1]}
+ else{
+  s.pano.scale.setScalar(Math.max(1,2*(.175*V.max+.65*Math.max(V.right,-V.left))/s.panoW));
+  s.pano.position.x=lookX*.35;s.pano.position.y=s.panoY+(lookY-2.5)*.35;
+ }
+ s.avant?.place(cam,lookX,lookY,g?.ps);
  s.back.position.x=lookX;s.back.position.y=lookY;
 }
 // Ombres au sol : disque lisse ou octogone rétro selon le réglage « Ombres ».
@@ -132,7 +140,7 @@ function ghostModel(k,i,id){
  const name='ghost'+k+'/'+modelKey({i,id},'');
  if(!models.has(name)){
   const obj=makeAthlete(id,false,castMorph(i)),flat=obj.flat=new THREE.MeshBasicMaterial({color:ghostTint[id],transparent:true,opacity:.5-.12*k,toneMapped:false,wireframe:!k,depthWrite:!!k});
-  obj.root.traverse(m=>{if(m.isMesh){m.material=flat;m.castShadow=false}});obj.root.visible=false;models.set(name,obj);world.add(obj.root);
+  obj.root.traverse(m=>{if(m.isMesh){m.material=flat;m.castShadow=false}if(m.name==='ecusson')m.visible=false});obj.root.visible=false;models.set(name,obj);world.add(obj.root);
  }
  return models.get(name);
 }

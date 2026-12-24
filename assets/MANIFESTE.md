@@ -1,0 +1,72 @@
+# Manifeste des images
+
+Fabriqué par `atelier.py preparer` depuis `catalogue.json`, qui garde la consigne complète de chaque image. Toutes viennent de Codex ImageGen (outil intégré `image_gen`), décembre 2026.
+
+| Image | Famille | Original | Références | Dans le jeu | Emploi |
+|---|---|---|---|---|---|
+| `ciel-soleil` | ciel | `originaux/ciel-soleil.webp` 1536×1024 | hikari-rue.jpg, jeu-parc.jpg | fond | arènes parc et pont ; ciel de jour |
+| `horizon-hikari` | horizon | `originaux/horizon-hikari.webp` 2172×724 | hikari-atlas.jpg, hikari-rue.jpg | fond | arène du parc |
+| `affiches-1` | affiches | `originaux/affiches-1.webp` 1536×1024 | hikari-rue.jpg, chimere.jpg | grille : affiche-tournoi, affiche-basket, affiche-groupe | chambre |
+| `ciel-matin` | ciel | `originaux/ciel-matin.webp` 1536×1024 | hikari-rue.jpg | fond | ciel du matin de Hikari Town |
+| `ciel-nuages` | ciel | `originaux/ciel-nuages.webp` 1536×1024 | hikari-rue.jpg | fond | arène du marché |
+| `ciel-couchant` | ciel | `originaux/ciel-couchant.webp` 1536×1024 | hikari-rue.jpg, null.jpg | fond | ciel du soir de Hikari Town |
+| `ciel-nuit` | ciel | `originaux/ciel-nuit.webp` 1536×1024 | hikari-rue.jpg, null.jpg | fond | haut des terrains de nuit (finale, stade, roda) |
+| `ciel-orage` | ciel | `originaux/ciel-orage.webp` 1536×1024 | hikari-rue.jpg, chimere.jpg | fond | haut du chantier |
+| `fond-finale` | fond d'arène | `originaux/fond-finale.webp` 1536×1024 | null.jpg | fond | arène finale |
+| `fond-stade` | fond d'arène | `originaux/fond-stade.webp` 1536×1024 | hikari-rue.jpg, null.jpg | fond | arène stade |
+| `fond-salle` | fond d'arène | `originaux/fond-salle.webp` 1536×1024 | null.jpg | fond | arène salle |
+| `fond-chantier` | fond d'arène | `originaux/fond-chantier.webp` 1536×1024 | null.jpg | fond | arène chantier |
+| `fond-ring` | fond d'arène | `originaux/fond-ring.webp` 1536×1024 | null.jpg | fond | arène ring |
+| `fond-plage` | fond d'arène | `originaux/fond-plage.webp` 1536×1024 | hikari-atlas.jpg | fond | arène plage |
+| `fond-tennis` | fond d'arène | `originaux/fond-tennis.webp` 1536×1024 | hikari-rue.jpg | fond | arène tennis |
+| `fond-skate` | fond d'arène | `originaux/fond-skate.webp` 1536×1024 | null.jpg | fond | arène skate |
+| `fond-glace` | fond d'arène | `originaux/fond-glace.webp` 1536×1024 | hikari-rue.jpg | fond | arène glace |
+| `fond-octogone` | fond d'arène | `originaux/fond-octogone.webp` 1536×1024 | chimere.jpg | fond | arène octogone |
+| `fond-tatami` | fond d'arène | `originaux/fond-tatami.webp` 1536×1024 | hikari-atlas.jpg | fond | arène tatami |
+| `fond-roda` | fond d'arène | `originaux/fond-roda.webp` 1536×1024 | null.jpg, hikari-rue.jpg | fond | arène roda |
+| `fond-piscine` | fond d'arène | `originaux/fond-piscine.webp` 1536×1024 | hikari-atlas.jpg | fond | arène piscine |
+| `fond-parkour` | fond d'arène | `originaux/fond-parkour.webp` 1536×1024 | null.jpg | fond | arène parkour |
+| `fond-trampo` | fond d'arène | `originaux/fond-trampo.webp` 1536×1024 | hikari-atlas.jpg | fond | arène trampo |
+| `rue-marche` | horizon | `originaux/rue-marche.webp` 2172×724 | hikari-rue.jpg, jeu-centre.jpg | fond | arène du marché |
+| `berges` | horizon | `originaux/berges.webp` 2172×724 | hikari-atlas.jpg, hikari-academie.jpg | fond | arène du pont |
+| `labo-baies` | horizon | `originaux/labo-baies.webp` 1536×1024 | jeu-labo.jpg, hikari-rue.jpg | fond | arène de la salle d'essai |
+| `charpente` | horizon | `originaux/charpente.webp` 1536×1024 | hikari-rue.jpg, null.jpg | fond | haut des terrains couverts, teinté à la couleur de chacun |
+| `gens-parc` | silhouettes | `originaux/gens-parc.webp` 1536×1024 | hikari-rue.jpg, jeu-parc.jpg | grille : gens-corde, gens-taichi, gens-chien, gens-judo, gens-etire, gens-foot, gens-badminton, gens-coach | arène du parc |
+| `premier-plan` | premier plan | `originaux/premier-plan.webp` 1536×1024 | hikari-rue.jpg, jeu-parc.jpg | grille : avant-cerisier, avant-hortensia, avant-etal, avant-erable, avant-roseaux, avant-tuyaux | arènes de l’histoire |
+| `affiches-2` | affiches | `originaux/affiches-2.webp` 1518×1036 | hikari-academie.jpg, chimere.jpg | grille : affiche-manga, affiche-espace, affiche-seicho | chambre, académie |
+| `livres` | livres | `originaux/livres.webp` 1536×1024 | hikari-rue.jpg | grille : livre-course, livre-gardien, livre-ninja, livre-robot, livre-geo, livre-volcan, livre-fleur, livre-ciel, livre-carnet, livre-guitare, livre-jeu, livre-bolide | chambre, bibliothèque, librairie |
+| `dessins` | dessins | `originaux/dessins.webp` 1536×1024 | hikari-rue.jpg, jeu-maman.jpg | grille : dessin-maman, dessin-spark, dessin-ville, dessin-champion | chambre, réfrigérateur |
+| `tele` | écrans | `originaux/tele.webp` 1536×1024 | hikari-rue.jpg, affiche-essai.jpg | grille : tele-tournoi, tele-jeu, tele-dessin, tele-infos | télévisions |
+| `photos` | photographies | `originaux/photos.webp` 1536×1024 | jeu-kanda.jpg, jeu-maman.jpg, hikari-rue.jpg | grille : photo-plage, photo-ecole, photo-parc, photo-maison, photo-equipe | maison, laboratoire |
+| `planches` | science | `originaux/planches.webp` 1536×1024 | jeu-labo.jpg, hikari-atlas.jpg | grille : planche-machine, planche-formes, planche-noyau, planche-cellules, planche-corps, planche-ville | laboratoire |
+| `ecrans-labo` | science | `originaux/ecrans-labo.webp` 1536×1024 | jeu-labo.jpg | grille : ecran-onde, ecran-signature, ecran-noyau, ecran-corps, ecran-circuit, ecran-courbes | écrans du laboratoire |
+| `recit-labo` | récit | `originaux/recit-labo.webp` 1536×1024 | chimere.jpg, null.jpg, jeu-labo.jpg | grille : recit-noyau, recit-main | laboratoire, indices discrets |
+| `pictos` | signalétique | `originaux/pictos.webp` 1536×1024 | jeu-labo.jpg | grille : picto-lunettes, picto-spark, picto-chaud, picto-gants, picto-fragile, picto-boire, picto-aimant, picto-froid, picto-sortie, picto-machine, picto-recycler, picto-yeux | laboratoire |
+| `mat-1` | matières | `originaux/mat-1.webp` 1254×1254 | hikari-rue.jpg | matieres : herbe, terre, sable, roche | toute la ville et les intérieurs |
+| `mat-2` | matières | `originaux/mat-2.webp` 1254×1254 | hikari-rue.jpg | matieres : ecorce, feuille, mousse, gravier | toute la ville et les intérieurs |
+| `mat-3` | matières | `originaux/mat-3.webp` 1254×1254 | hikari-rue.jpg | matieres : beton, asphalte, dalle, metal | toute la ville et les intérieurs |
+| `mat-4` | matières | `originaux/mat-4.webp` 1254×1254 | hikari-rue.jpg | matieres : brique, crepi, tuile, bois | toute la ville et les intérieurs |
+| `mat-5` | matières | `originaux/mat-5.webp` 1254×1254 | jeu-chambre.jpg | matieres : carreau, tatami, papier, tissu | toute la ville et les intérieurs |
+| `vegetation` | végétation | `originaux/vegetation.webp` 1536×1024 | hikari-rue.jpg, jeu-parc.jpg | grille : v-herbe, v-herbes, v-marguerite, v-tulipes, v-hortensia, v-hortensia2, v-folle, v-fougere, v-bambou, v-lavande, v-roseaux, v-trefle | extérieurs |
+| `plantes-pot` | végétation | `originaux/plantes-pot.webp` 1536×1024 | jeu-chambre.jpg | grille : v-monstera, v-langue, v-suspendu, v-cactus, v-petales, v-erable, v-feuilles, v-craie | intérieurs et sols |
+| `marques` | marques | `originaux/marques.webp` 1536×1024 | hikari-rue.jpg, affiche-essai.jpg | grille : logo-volt, logo-mart, logo-pulse, logo-kickoff, logo-seicho, logo-league, logo-transit, logo-kanda | stades, commerces, vêtements |
+| `pubs` | marques | `originaux/pubs.webp` 1536×1024 | hikari-rue.jpg, affiche-essai.jpg | grille : pub-volt, pub-soda, pub-pulse, pub-kickoff, pub-mart, pub-transit, pub-league, pub-fete | affiches de la ville |
+| `vitrines` | commerces | `originaux/vitrines.webp` 1536×1024 | hikari-rue.jpg, jeu-centre.jpg | grille : vitrine-primeur, vitrine-boulanger, vitrine-sport, vitrine-livres, vitrine-cafe, vitrine-mode, vitrine-fleurs, vitrine-jouets | devantures |
+| `academie` | affiches | `originaux/academie.webp` 1536×1024 | hikari-academie.jpg, affiche-essai.jpg | grille : acad-clubs, acad-relais, acad-repas, acad-livres, acad-fondatrice, acad-champions | académie |
+| `vetements` | écussons | `originaux/vetements.webp` 1536×1024 | affiche-essai.jpg, chimere.jpg | grille : ecusson-basket, ecusson-vague, ecusson-comete, ecusson-sanglier, ecusson-soleil, ecusson-dragon, ecusson-tigre, ecusson-requin, ecusson-lune, ecusson-seicho, ecusson-etoile, ecusson-course | tenues des combattants et des élèves |
+| `terre` | cinématique | `originaux/terre.webp` 1774×887 | hikari-rue.jpg | fond | planète du prologue et de l’ouverture |
+| `terre-nuages` | cinématique | `originaux/terre-nuages.webp` 1774×887 | hikari-rue.jpg | masque | nuages de la planète |
+| `terre-nuit` | cinématique | `originaux/terre-nuit.webp` 1774×887 | hikari-rue.jpg | masque | villes la nuit |
+| `espace` | cinématique | `originaux/espace.webp` 1536×1024 | null.jpg | fond | fond spatial |
+| `foot-objets` | cinématique | `originaux/foot-objets.webp` 1536×1024 | affiche-essai.jpg | grille : foot-coq, foot-ancre, foot-ballon, foot-mains, foot-velo, foot-pain, foot-bottes, foot-radio | souvenir du football |
+| `foot-dehors` | cinématique | `originaux/foot-dehors.webp` 2172×724 | hikari-atlas.jpg, hikari-rue.jpg | fond | autour du stade |
+| `jardin` | cinématique | `originaux/jardin.webp` 1536×1024 | hikari-atlas.jpg, hikari-rue.jpg | fond | jardin du dojo |
+| `dojo-objets` | cinématique | `originaux/dojo-objets.webp` 1536×1024 | affiche-essai.jpg | grille : dojo-voie, dojo-coeur, dojo-cercle, dojo-embleme, dojo-heron, dojo-papier | souvenir du dojo |
+| `croquis` | cinématique | `originaux/croquis.webp` 1536×1024 | hikari-rue.jpg | grille : croquis-ailes, croquis-coureurs, croquis-couleurs, croquis-port, croquis-portrait, croquis-mur | souvenir de l’artiste |
+| `oiseau` | cinématique | `originaux/oiseau.webp` 1536×1024 | hikari-rue.jpg | grille : oiseau-1, oiseau-2, oiseau-3, oiseau-4 | souvenir de l’artiste |
+| `vfx-1` | effets | `originaux/vfx-1.webp` 1254×1254 | affiche-essai.jpg | effets : poing, pied, fumee, flamme | combat |
+| `vfx-2` | effets | `originaux/vfx-2.webp` 1254×1254 | affiche-essai.jpg | effets : arc, foudre, eclabousse, poussiere | combat |
+| `vfx-3` | effets | `originaux/vfx-3.webp` 1254×1254 | affiche-essai.jpg | effets : spark, anneau, fissure, trait | combat |
+| `roda` | silhouettes | `originaux/roda.webp` 1536×1024 | jeu-parc.jpg, fond-roda.jpg | grille : ronde-berimbau, ronde-pandeiro, ronde-atabaque, ronde-chant, ronde-bras, ronde-femme, ronde-ancien, ronde-enfant | arène roda |
+| `photo-kanda` | photographies | `originaux/photo-kanda.webp` 1448×1086 | photos.jpg, jeu-kanda.jpg, null.jpg | grille : photo-kanda | bureau et laboratoire du docteur Kanda |
+| `photo-ville` | photographies | `originaux/photo-ville.webp` 1448×1086 | photos.jpg, hikari-atlas.jpg, hikari-academie.jpg | grille : photo-ville | palier de la maison |

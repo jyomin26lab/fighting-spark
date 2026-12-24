@@ -44,6 +44,18 @@ const chargePoses=[
   const cache=new Map();
   // Facettes : chaque section garde au plus `facets` de ses côtés (4 = boîte, 3 = prisme). Les rayons sont agrandis
   // à mi-chemin entre polygone inscrit et circonscrit, pour garder la largeur de la silhouette.
+  // Écusson brodé sur le cœur, le grand emblème du dojo dans le dos. Une grille projetée sur la veste : il en suit les facettes, le corps qui plie et les morphologies.
+  // Ajouté après le relevé des pièces : ni le contact au sol, ni les gestes, ni la charge ne le connaissent.
+  const SIGNES=['basket','vague','comete','sanglier','soleil','dragon','tigre','requin','lune'],DOS=new Set([1,5]);let brode;
+  function ecusson(trunk,signe,M){
+    const Z=signe&&typeof art==='object'&&art.zone('ecusson-'+signe);if(!Z)return;const {w:W,h:H}=art.D.planche,N=4,ray=new T.Raycaster(),pos=[],uv=[],index=[];
+    const pose=(cx,cy,l,d)=>{const h=l*Z[3]/Z[2],o=pos.length/3;for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){
+      const x=cx+d*(i/N-.5)*l,y=cy+(j/N-.5)*h;ray.set(new T.Vector3(x,y,d*2),new T.Vector3(0,0,-d));const t=ray.intersectObject(trunk)[0];if(!t){pos.length=o*3;uv.length=o*2;index.length=0;return}
+      pos.push(x,y,t.point.z+d*.012);uv.push((Z[0]+Z[2]*i/N)/W,1-(Z[1]+Z[3]*(1-j/N))/H);if(i&&j){const a=o+j*(N+1)+i,b=a-1,c=a-N-1;index.push(c-1,c,a,c-1,a,b)}}};
+    trunk.updateMatrixWorld();const k=M.width*M.chest;for(const x of [.13,.1,.07,.04]){pose(-x*k,.45*M.torso,.24*min(1.15,k),1);if(index.length)break}if(DOS.has(M.look?-1:SIGNES.indexOf(signe)))pose(0,.36*M.torso,.36*k,-1);if(!index.length)return;
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(index);g.computeVertexNormals();
+    const m=new T.Mesh(g,brode??=new T.MeshStandardMaterial({map:art.tex('planche'),alphaTest:.5,roughness:.9,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.name='ecusson';m.receiveShadow=true;trunk.add(m);
+  }
   function sculpt(key,build,{warp=null,facets=.5,sides=0,contrast=1,surface=()=>[.8,0]}={}){
     if (!cache.has(key)){
       const pos=[],rgb=[],surf=[],tint=new T.Color();
@@ -2070,6 +2082,7 @@ const chargePoses=[
     pivot.traverse(o=>{if(o.isMesh&&!/ballon|club|esprit/.test(o.name))solid.push(o)});
     const rawPose=pose;
     const parts={};pivot.traverse(o=>{if(o.isMesh)parts[o.name]=o});
+    ecusson(trunk,M.look?wardrobe.signe(M):kit===skin?null:SIGNES[id],M);
     const rig={id,root,body,pivot,parts,dims:window.sparkClips?.dimsOf(M),extras:pivot.children.filter(o=>/^ceinture|^esprit/.test(o.name))};
     pose=(p,t)=>{
       rawPose(p,t);

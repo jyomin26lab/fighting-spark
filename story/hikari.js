@@ -100,7 +100,7 @@ const hikari=(()=>{
    const L=monde.open(this.id);if(!this.lieu){for(const s of this.spots||[])L.spots.push(s);for(const [name,x,z,r,k] of this.sons||[])L.sounds.push({name,x,z,r,k})}this.lieu=L;
    if(!this.sols){this.sols=new T.Group();L.root.add(this.sols);this.fini=0}
    const l=[...this.tiles.values()];while(this.fini<l.length){this.terrain(l[this.fini]);this.silhouettes(l[this.fini]);if(++this.fini%6===0)yield}
-   if(this.bord&&!this.merMesh){const b=new Moule(),z=this.bord.z,[a,,c]=this.def.bornes;for(let i=0;i<46;i++)for(let j=0;j<18;j++){const x=(a+c)/2-460+i*20,Z=z-2+j*18;b.quad([x,0,Z+18],[x+20,0,Z+18],[x+20,0,Z],[x,0,Z],[0x22a8c8,0x2cb8d4,0x1c98bc][floor(noise(i*3+j*5)*3)])}this.merMesh=new T.Mesh(b.geo(),monde.eau);this.merMesh.position.y=this.bord.niveau;this.sols.add(this.merMesh)}
+   if(this.bord&&!this.merMesh){const b=new Moule(),z=this.bord.z,[a,,c]=this.def.bornes;for(let i=0;i<46;i++)for(let j=0;j<18;j++){const x=(a+c)/2-460+i*20,Z=z-2+j*18;b.quad([x,0,Z+18],[x+20,0,Z+18],[x+20,0,Z],[x,0,Z],new T.Color(0x3cc0d2).lerp(new T.Color(0x1a92ba),min(1,j/9)).getHex())}this.merMesh=new T.Mesh(b.geo(),monde.eau);this.merMesh.position.y=this.bord.niveau;this.sols.add(this.merMesh)}
    this.etat=2;
   }
   // Rend tout ce que la zone occupe, sauf son plan : y revenir ne coûte que les maillages.

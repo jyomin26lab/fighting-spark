@@ -280,4 +280,6 @@ Par défaut, chaque joueur dispose de trois vies et le duel dure cinq minutes. L
 
 ## Crédits
 
+Les images peintes du jeu (fonds, ciels, affiches, végétation, effets) viennent de Codex ImageGen ; liste complète dans `assets/MANIFESTE.md`, règles dans `assets/BIBLE.md`.
+
 Jeu, modèles articulés, animation procédurale, terrains, effets réalisés pour FIGHTING SPARK. Bruitages et musiques générés avec ElevenLabs. Illustration originale de Naël générée avec OpenAI ImageGen. Deux références locales de basket et rugby consultées, les autres directions proviennent du descriptif. Les images de référence ne sont pas redistribuées. Three.js r169 est inclus sous [licence MIT](vendor/three.LICENSE). Impact et Bahnschrift sont utilisés lorsqu’ils sont présents sur le système.

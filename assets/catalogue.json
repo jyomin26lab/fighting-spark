@@ -1,0 +1,1453 @@
+{
+ "styles": {
+  "peint": "ART BIBLE — FIGHTING SPARK, a Japanese low-poly 3D console game of 2002 (GameCube / PS2 / Dreamcast era). Hand-painted background art by the game's own art team. Big simple shapes, flat angular facets, 3 values per colour (light, mid, shade), hard-edged brush planes, NO black outlines, very few soft gradients. Medium-low detail: readable at 480p. Warm cream light from the upper left, shadows shift to blue-violet, never grey or black. Palette: cream #F6E7C4, tangerine #FF8A2A, vermilion #E8482A, gold #FFD23A, sakura pink #F4A0CC, leaf green #7CB83A, deep green #3E7A3A, aquamarine #2FB6C8, sky #5AB4F0, slate-blue roofs #3F5AA0, indigo #2A2A5E. Moderate contrast, no HDR, no bloom.",
+  "imprime": "ART BIBLE — FIGHTING SPARK, a Japanese low-poly 3D console game of 2002. This is PRINTED 2D ARTWORK that exists inside the game world: early-2000s Japanese anime graphic design, screen-print feel, bold flat colour areas, angular confident shapes, clean 3-value cel shading, thick-to-thin dark indigo line art, strong silhouette, limited palette of 4 to 6 inks picked from: cream #F6E7C4, tangerine #FF8A2A, vermilion #E8482A, gold #FFD23A, sakura pink #F4A0CC, leaf green #7CB83A, aquamarine #2FB6C8, sky #5AB4F0, slate blue #3F5AA0, indigo #2A2A5E. Must read at 256 pixels tall. The recurring emblem of this world is a sharp FOUR-POINTED STAR called the Spark. Kids and teens are 11 to 16, fully dressed in sports or school clothes, chunky sneakers.",
+  "crayon": "ART BIBLE — FIGHTING SPARK, a Japanese console game of 2002. These are REAL CHILDREN'S DRAWINGS found inside the game world: wax crayon and felt pen on slightly yellowed drawing paper, clumsy but full of love, wobbly lines, big heads, scribbled fills that leave paper visible, naive perspective, 5 or 6 crayon colours (vermilion, orange, sun yellow, leaf green, sky blue, indigo). Bold enough to read at 200 pixels wide.",
+  "science": "ART BIBLE — FIGHTING SPARK, a Japanese low-poly 3D console game of 2002. These are HAND-DRAWN SCIENTIFIC PLATES by an inventor who draws well: technical pen and flat gouache, clean geometry, angular faceted volumes, 3 to 4 flat inks per plate, thick confident lines, lots of empty paper. Warm, handmade, slightly eccentric, never sci-fi hologram. The recurring emblem is a sharp FOUR-POINTED STAR called the Spark. Callout lines may end in small plain circles, but with absolutely no letters, digits or squiggles pretending to be writing. Must read at 256 pixels.",
+  "matiere": "ART BIBLE — FIGHTING SPARK, a Japanese low-poly 3D console game of 2002 (GameCube / PS2). HAND-PAINTED TILEABLE MATERIAL TEXTURES by the game's own texture artist: perfectly frontal orthographic flat swatch, perfectly even lighting, no cast shadow, no perspective, no vignette, gouache-like flat brush facets, 3 to 4 close values of one hue, big simple shapes, very little micro detail, pattern fills each swatch edge to edge and repeats seamlessly. Must look good at 128 pixels.",
+  "effet": "ART BIBLE — FIGHTING SPARK, a Japanese arcade fighting game of 2002. HAND-DRAWN 2D ANIME COMBAT EFFECT SPRITES: bold angular graphic shapes, sharp tapered points, flat fills in only three values (pure white core, light grey, mid grey) on a PURE BLACK background, no glow, no blur, no gradient, no soft halo, no colour. Like ink-cut effects animation from a 1990s-2000s Japanese TV anime. Readable in one frame at high speed."
+ },
+ "jamais": "NEVER: any letter, digit, word, fake writing, signature, watermark or logo text; photorealism; glossy 3D render; lens flare; bloom; HDR; busy micro-detail; frame, border or mockup of the image; UI.",
+ "images": [
+  {
+   "id": "ciel-soleil",
+   "refs": [
+    "hikari-rue.jpg",
+    "jeu-parc.jpg"
+   ],
+   "format": "landscape 3:2",
+   "prompt": "SKY ONLY, seen straight ahead from the ground, used as the far background plane of a fighting game stage. Sunny late morning. Clear deep azure at the top turning to pale warm aqua at the bottom. Six to eight big iconic cumulus clouds with sculpted, faceted, chunky low-poly shapes: creamy white tops, pale peach mid plane, lavender-blue flat undersides, each cloud a memorable silhouette, arranged at different sizes on several levels (large ones lower, small ones higher), with generous empty blue between them. No sun disc, no ground, no birds, no horizon line, the lowest 10% is plain pale haze.",
+   "jeu": {
+    "type": "fond",
+    "famille": "ciel",
+    "emploi": "arènes parc et pont ; ciel de jour",
+    "l": 1024,
+    "q": 80,
+    "haut": 0.1
+   }
+  },
+  {
+   "id": "horizon-hikari",
+   "refs": [
+    "hikari-atlas.jpg",
+    "hikari-rue.jpg"
+   ],
+   "format": "very wide landscape, 3:1 if possible",
+   "prompt": "Distant horizon layer for a side-view fighting game stage, on a fully TRANSPARENT background above the skyline. Eye-level panorama of the hillside town of Hikari: in the centre-right on a green hill the white Seicho Academy (long white building, slate-blue roofs, tall central clock tower with a blank clock face, two orange banners), around it terraces of tiny Japanese houses with slate-blue and orange tile roofs, pink cherry trees and round faceted green trees; behind, two ranges of big faceted mountains in pale blue and lavender. Atmospheric perspective: everything slightly pale and bluish, low contrast, because fighters stand in front. The bottom edge is a continuous mass of dark-to-mid green treetops that fills the full width. The skyline touches both left and right edges. Sky area = real alpha transparency.",
+   "jeu": {
+    "type": "fond",
+    "famille": "horizon",
+    "emploi": "arène du parc",
+    "l": 2048,
+    "alpha": 1,
+    "voile": 0.2,
+    "vues": {
+     "vue-ville": [
+      [
+       0.0,
+       0.14,
+       0.42,
+       0.86
+      ],
+      256
+     ]
+    }
+   }
+  },
+  {
+   "id": "affiches-1",
+   "style": "imprime",
+   "refs": [
+    "hikari-rue.jpg",
+    "chimere.jpg"
+   ],
+   "format": "landscape 3:2",
+   "prompt": "Three separate vintage posters side by side on a flat plain mid-grey background, each exactly the same size, portrait 2:3, perfectly front-on, evenly spaced, not touching, square corners, no shadow, no frame. LEFT: an old Spark tournament poster — two young athletes seen from a low angle leaping at each other, a boxer kid with red gloves and a karate kid in white gi, an enormous golden four-pointed star bursting where their fists meet, radiating flat rays in cream and vermilion. MIDDLE: a basketball poster — a teenage girl player with a high ponytail seen from under the hoop in mid dunk, extreme foreshortening, orange ball wrapped in one thin aquamarine electric ribbon, indigo night court and tangerine sky. RIGHT: a fictional rock band poster — four teenagers in mismatched colourful clothes with guitar, bass, drums and keytar standing on a floating chunk of rooftop with cherry petals, flat sakura pink and indigo background. Leave a calm flat area at the top of each poster where a title could be printed later.",
+   "jeu": {
+    "type": "grille",
+    "famille": "affiches",
+    "emploi": "chambre",
+    "c": 3,
+    "r": 1,
+    "h": 320,
+    "noms": [
+     "affiche-tournoi",
+     "affiche-basket",
+     "affiche-groupe"
+    ]
+   }
+  },
+  {
+   "id": "ciel-matin",
+   "refs": [
+    "hikari-rue.jpg"
+   ],
+   "format": "landscape 3:2",
+   "prompt": "SKY ONLY, seen straight ahead from the ground, used as the far background plane of a game stage. Early morning. Soft lavender-blue at the top through pale peach to luminous cream near the bottom. Four or five long low clouds, cream lit side, lilac shade, plus a few tiny flat strips. Clouds are sculpted, faceted, chunky low-poly shapes with memorable silhouettes and flat undersides, on several levels, with generous empty sky between them. No ground, no birds, no mountains, no horizon line; the lowest 10% is plain haze.",
+   "jeu": {
+    "type": "fond",
+    "famille": "ciel",
+    "emploi": "ciel du matin de Hikari Town",
+    "l": 1024,
+    "q": 80,
+    "haut": 0.1
+   }
+  },
+  {
+   "id": "ciel-nuages",
+   "refs": [
+    "hikari-rue.jpg"
+   ],
+   "format": "landscape 3:2",
+   "prompt": "SKY ONLY, seen straight ahead from the ground, used as the far background plane of a game stage. Slightly cloudy spring day. Medium soft blue, two thirds covered by broad friendly cream and pale-grey-lilac cumulus banks overlapping in layers, with blue gaps. Clouds are sculpted, faceted, chunky low-poly shapes with memorable silhouettes and flat undersides, on several levels, with generous empty sky between them. No ground, no birds, no mountains, no horizon line; the lowest 10% is plain haze.",
+   "jeu": {
+    "type": "fond",
+    "famille": "ciel",
+    "emploi": "arène du marché",
+    "l": 1024,
+    "q": 80,
+    "haut": 0.1
+   }
+  },
+  {
+   "id": "ciel-couchant",
+   "refs": [
+    "hikari-rue.jpg",
+    "null.jpg"
+   ],
+   "format": "landscape 3:2",
+   "prompt": "SKY ONLY, seen straight ahead from the ground, used as the far background plane of a game stage. Sunset. Indigo-violet at the top, magenta-coral in the middle, tangerine and pale gold at the bottom. Six long faceted clouds, undersides lit tangerine and pink, tops deep violet. Clouds are sculpted, faceted, chunky low-poly shapes with memorable silhouettes and flat undersides, on several levels, with generous empty sky between them. No ground, no birds, no mountains, no horizon line; the lowest 10% is plain haze.",
+   "jeu": {
+    "type": "fond",
+    "famille": "ciel",
+    "emploi": "ciel du soir de Hikari Town",
+    "l": 1024,
+    "q": 80,
+    "haut": 0.1
+   }
+  },
+  {
+   "id": "ciel-nuit",
+   "refs": [
+    "hikari-rue.jpg",
+    "null.jpg"
+   ],
+   "format": "landscape 3:2",
+   "prompt": "SKY ONLY, seen straight ahead from the ground, used as the far background plane of a game stage. Clear early night. Deep indigo at the top to dusty violet-blue at the bottom, a few dark blue-violet faceted clouds rimmed by moonlight, sparse small stars, four or five of them drawn as tiny four-pointed stars. No moon. Clouds are sculpted, faceted, chunky low-poly shapes with memorable silhouettes and flat undersides, on several levels, with generous empty sky between them. No ground, no birds, no mountains, no horizon line; the lowest 10% is plain haze.",
+   "jeu": {
+    "type": "fond",
+    "famille": "ciel",
+    "emploi": "haut des terrains de nuit (finale, stade, roda)",
+    "l": 1024,
+    "q": 80,
+    "haut": 0.1
+   }
+  },
+  {
+   "id": "ciel-orage",
+   "refs": [
+    "hikari-rue.jpg",
+    "chimere.jpg"
+   ],
+   "format": "landscape 3:2",
+   "prompt": "SKY ONLY, seen straight ahead from the ground, used as the far background plane of a game stage. Storm brewing. Dark slate-indigo and blue-violet, massive heavy faceted anvil clouds stacked like cliffs, one gap of pale sickly aquamarine light low in the picture. No lightning bolt. Clouds are sculpted, faceted, chunky low-poly shapes with memorable silhouettes and flat undersides, on several levels, with generous empty sky between them. No ground, no birds, no mountains, no horizon line; the lowest 10% is plain haze.",
+   "jeu": {
+    "type": "fond",
+    "famille": "ciel",
+    "emploi": "haut du chantier",
+    "l": 1024,
+    "q": 80,
+    "haut": 0.1
+   }
+  },
+  {
+   "id": "fond-finale",
+   "refs": [
+    "null.jpg"
+   ],
+   "format": "landscape 3:2",
+   "prompt": "Painted backdrop placed far BEHIND the floor of a side-view 2.5D fighting game stage, perfectly frontal eye-level view, symmetrical and calm. The ground/floor line of the scene sits exactly at the vertical middle of the picture; the lower half is only a simple dark continuation of the ground or structure (mostly hidden by the stage). The important scenery is in the band between 15% and 50% from the top. Low contrast in the centre because bright fighters stand in front. Theme: legendary final arena floating at night above the clouds. A sea of faceted violet clouds, floating rock islands with broken antique columns and small shrines, a huge pale peach full moon slightly right of centre and high, long pink-violet dawn glow on the horizon, sparse four-pointed stars.",
+   "jeu": {
+    "type": "fond",
+    "famille": "fond d'arène",
+    "emploi": "arène finale",
+    "zone": [
+     0,
+     0,
+     1,
+     0.512
+    ],
+    "q": 82,
+    "haut": 0.16
+   }
+  },
+  {
+   "id": "fond-stade",
+   "refs": [
+    "hikari-rue.jpg",
+    "null.jpg"
+   ],
+   "format": "landscape 3:2",
+   "prompt": "Painted backdrop placed far BEHIND the floor of a side-view 2.5D fighting game stage, perfectly frontal eye-level view, symmetrical and calm. The ground/floor line of the scene sits exactly at the vertical middle of the picture; the lower half is only a simple dark continuation of the ground or structure (mostly hidden by the stage). The important scenery is in the band between 15% and 50% from the top. Low contrast in the centre because bright fighters stand in front. Theme: big football stadium at night, seen from the pitch. Two tiers of stands filled with a simplified crowd made of small rounded faceted heads and shoulders in blocks of supporter colours (blue section, cream section, orange section), supporter flags and plain cloth banners with simple geometric emblems, stadium roof with trusses, four floodlight masts, deep blue sky above.",
+   "jeu": {
+    "type": "fond",
+    "famille": "fond d'arène",
+    "emploi": "arène stade",
+    "zone": [
+     0,
+     0,
+     1,
+     0.572
+    ],
+    "q": 82,
+    "haut": 0.16
+   }
+  },
+  {
+   "id": "fond-salle",
+   "refs": [
+    "null.jpg"
+   ],
+   "format": "landscape 3:2",
+   "prompt": "Painted backdrop placed far BEHIND the floor of a side-view 2.5D fighting game stage, perfectly frontal eye-level view, symmetrical and calm. The ground/floor line of the scene sits exactly at the vertical middle of the picture; the lower half is only a simple dark continuation of the ground or structure (mostly hidden by the stage). The important scenery is in the band between 15% and 50% from the top. Low contrast in the centre because bright fighters stand in front. Theme: basketball arena interior. Two tiers of stands full of simplified faceted spectators in violet and warm orange light, team pennants hanging from the roof trusses, a central tunnel with warm light, big blank four-sided scoreboard at the top, dark plum ceiling.",
+   "jeu": {
+    "type": "fond",
+    "famille": "fond d'arène",
+    "emploi": "arène salle",
+    "zone": [
+     0,
+     0,
+     1,
+     0.577
+    ],
+    "q": 82,
+    "haut": 0.16,
+    "voile": 0.06
+   }
+  },
+  {
+   "id": "fond-chantier",
+   "refs": [
+    "null.jpg"
+   ],
+   "format": "landscape 3:2",
+   "prompt": "Painted backdrop placed far BEHIND the floor of a side-view 2.5D fighting game stage, perfectly frontal eye-level view, symmetrical and calm. The ground/floor line of the scene sits exactly at the vertical middle of the picture; the lower half is only a simple dark continuation of the ground or structure (mostly hidden by the stage). The important scenery is in the band between 15% and 50% from the top. Low contrast in the centre because bright fighters stand in front. Theme: secret fight club in an unfinished concrete building site at night. Raw concrete pillars and floors with rebar, scaffolding, tarpaulins, a yellow tower crane and city windows visible through the open wall, one red and one blue neon tube, oil barrels, a small group of simplified teen spectators sitting on beams.",
+   "jeu": {
+    "type": "fond",
+    "famille": "fond d'arène",
+    "emploi": "arène chantier",
+    "zone": [
+     0,
+     0,
+     1,
+     0.523
+    ],
+    "q": 82,
+    "haut": 0.16
+   }
+  },
+  {
+   "id": "fond-ring",
+   "refs": [
+    "null.jpg"
+   ],
+   "format": "landscape 3:2",
+   "prompt": "Painted backdrop placed far BEHIND the floor of a side-view 2.5D fighting game stage, perfectly frontal eye-level view, symmetrical and calm. The ground/floor line of the scene sits exactly at the vertical middle of the picture; the lower half is only a simple dark continuation of the ground or structure (mostly hidden by the stage). The important scenery is in the band between 15% and 50% from the top. Low contrast in the centre because bright fighters stand in front. Theme: boxing hall. Dark hall with steep stands, simplified faceted spectators barely lit in navy, blue and red corner banners (plain cloth), big hanging round lamps, light cones falling softly, brick arches at the back.",
+   "jeu": {
+    "type": "fond",
+    "famille": "fond d'arène",
+    "emploi": "arène ring",
+    "zone": [
+     0,
+     0,
+     1,
+     0.567
+    ],
+    "q": 82,
+    "haut": 0.16
+   }
+  },
+  {
+   "id": "fond-plage",
+   "refs": [
+    "hikari-atlas.jpg"
+   ],
+   "format": "landscape 3:2",
+   "prompt": "Painted backdrop placed far BEHIND the floor of a side-view 2.5D fighting game stage, perfectly frontal eye-level view, symmetrical and calm. The ground/floor line of the scene sits exactly at the vertical middle of the picture; the lower half is only a simple dark continuation of the ground or structure (mostly hidden by the stage). The important scenery is in the band between 15% and 50% from the top. Low contrast in the centre because bright fighters stand in front. Theme: Hikari beach. Turquoise ocean band with flat faceted waves, white-and-red lighthouse on a rocky cape at the left, pine-covered faceted islands at the right, two little sailing boats, wooden pier, sunny azure sky with big faceted cream cumulus clouds, golden sand in the lower half.",
+   "jeu": {
+    "type": "fond",
+    "famille": "fond d'arène",
+    "emploi": "arène plage",
+    "zone": [
+     0,
+     0,
+     1,
+     0.582
+    ],
+    "q": 82,
+    "haut": 0.16,
+    "voile": 0.08
+   }
+  },
+  {
+   "id": "fond-tennis",
+   "refs": [
+    "hikari-rue.jpg"
+   ],
+   "format": "landscape 3:2",
+   "prompt": "Painted backdrop placed far BEHIND the floor of a side-view 2.5D fighting game stage, perfectly frontal eye-level view, symmetrical and calm. The ground/floor line of the scene sits exactly at the vertical middle of the picture; the lower half is only a simple dark continuation of the ground or structure (mostly hidden by the stage). The important scenery is in the band between 15% and 50% from the top. Low contrast in the centre because bright fighters stand in front. Theme: small-town summer tennis tournament. Green wooden stands with simplified faceted spectators with sun hats and parasols, clipped hedges, white umpire tower, cream club house with slate-blue roof and clock, round green trees and hills behind, soft blue sky with a few faceted clouds.",
+   "jeu": {
+    "type": "fond",
+    "famille": "fond d'arène",
+    "emploi": "arène tennis",
+    "zone": [
+     0,
+     0,
+     1,
+     0.557
+    ],
+    "q": 82,
+    "haut": 0.16,
+    "voile": 0.15
+   }
+  },
+  {
+   "id": "fond-skate",
+   "refs": [
+    "null.jpg"
+   ],
+   "format": "landscape 3:2",
+   "prompt": "Painted backdrop placed far BEHIND the floor of a side-view 2.5D fighting game stage, perfectly frontal eye-level view, symmetrical and calm. The ground/floor line of the scene sits exactly at the vertical middle of the picture; the lower half is only a simple dark continuation of the ground or structure (mostly hidden by the stage). The important scenery is in the band between 15% and 50% from the top. Low contrast in the centre because bright fighters stand in front. Theme: skatepark under an elevated railway at sunset. Concrete viaduct arches covered with bold abstract murals (big shapes, stars, waves, sneakers; no letters), a small train on top, tangerine-to-violet sky, silhouettes of Japanese city rooftops with water tanks, power lines, vending machine glow, palm-like street trees.",
+   "jeu": {
+    "type": "fond",
+    "famille": "fond d'arène",
+    "emploi": "arène skate",
+    "zone": [
+     0,
+     0,
+     1,
+     0.567
+    ],
+    "q": 82,
+    "haut": 0.16,
+    "voile": 0.08
+   }
+  },
+  {
+   "id": "fond-glace",
+   "refs": [
+    "hikari-rue.jpg"
+   ],
+   "format": "landscape 3:2",
+   "prompt": "Painted backdrop placed far BEHIND the floor of a side-view 2.5D fighting game stage, perfectly frontal eye-level view, symmetrical and calm. The ground/floor line of the scene sits exactly at the vertical middle of the picture; the lower half is only a simple dark continuation of the ground or structure (mostly hidden by the stage). The important scenery is in the band between 15% and 50% from the top. Low contrast in the centre because bright fighters stand in front. Theme: ice hockey rink interior. Cold blue stands full of simplified faceted spectators in scarves and bobble hats, blue and white pennants, big curved timber roof beams, plexiglass boards, two warm orange snack windows in the concourse.",
+   "jeu": {
+    "type": "fond",
+    "famille": "fond d'arène",
+    "emploi": "arène glace",
+    "zone": [
+     0,
+     0,
+     1,
+     0.547
+    ],
+    "q": 82,
+    "haut": 0.16,
+    "voile": 0.1
+   }
+  },
+  {
+   "id": "fond-octogone",
+   "refs": [
+    "chimere.jpg"
+   ],
+   "format": "landscape 3:2",
+   "prompt": "Painted backdrop placed far BEHIND the floor of a side-view 2.5D fighting game stage, perfectly frontal eye-level view, symmetrical and calm. The ground/floor line of the scene sits exactly at the vertical middle of the picture; the lower half is only a simple dark continuation of the ground or structure (mostly hidden by the stage). The important scenery is in the band between 15% and 50% from the top. Low contrast in the centre because bright fighters stand in front. Theme: martial arts octagon arena. Near-black hall with deep red light, circular stands with simplified faceted spectators in dark wine red and cream highlights, huge hanging ring-shaped lamp, tall plain red cloth banners with a simple octagon emblem.",
+   "jeu": {
+    "type": "fond",
+    "famille": "fond d'arène",
+    "emploi": "arène octogone",
+    "zone": [
+     0,
+     0,
+     1,
+     0.517
+    ],
+    "q": 82,
+    "haut": 0.16
+   }
+  },
+  {
+   "id": "fond-tatami",
+   "refs": [
+    "hikari-atlas.jpg"
+   ],
+   "format": "landscape 3:2",
+   "prompt": "Painted backdrop placed far BEHIND the floor of a side-view 2.5D fighting game stage, perfectly frontal eye-level view, symmetrical and calm. The ground/floor line of the scene sits exactly at the vertical middle of the picture; the lower half is only a simple dark continuation of the ground or structure (mostly hidden by the stage). The important scenery is in the band between 15% and 50% from the top. Low contrast in the centre because bright fighters stand in front. Theme: traditional dojo open onto a garden. Dark honey wooden pillars and beams, sliding paper shoji panels half open, through the wide central opening a painted Japanese garden: pond, small red bridge, stone lantern, maple and pine with faceted foliage, misty hill. Warm golden interior light, weapon rack and folded mats at the sides.",
+   "jeu": {
+    "type": "fond",
+    "famille": "fond d'arène",
+    "emploi": "arène tatami",
+    "zone": [
+     0,
+     0,
+     1,
+     0.582
+    ],
+    "q": 82,
+    "haut": 0.16,
+    "voile": 0.14
+   }
+  },
+  {
+   "id": "fond-roda",
+   "refs": [
+    "null.jpg",
+    "hikari-rue.jpg"
+   ],
+   "format": "landscape 3:2",
+   "prompt": "Painted backdrop placed far BEHIND the floor of a side-view 2.5D fighting game stage, perfectly frontal eye-level view, symmetrical and calm. The ground/floor line of the scene sits exactly at the vertical middle of the picture; the lower half is only a simple dark continuation of the ground or structure (mostly hidden by the stage). The important scenery is in the band between 15% and 50% from the top. Low contrast in the centre because bright fighters stand in front. Theme: capoeira circle in a small colourful hillside square at night. Colourful stucco houses in ochre, teal, coral and sky blue with shutters and balconies, warm string lights and paper lanterns between them, palm trees, stairs climbing in the centre, a chapel tower far up, deep blue starry sky.",
+   "jeu": {
+    "type": "fond",
+    "famille": "fond d'arène",
+    "emploi": "arène roda",
+    "zone": [
+     0,
+     0,
+     1,
+     0.57
+    ],
+    "q": 82,
+    "haut": 0.16,
+    "voile": 0.06
+   }
+  },
+  {
+   "id": "fond-piscine",
+   "refs": [
+    "hikari-atlas.jpg"
+   ],
+   "format": "landscape 3:2",
+   "prompt": "Painted backdrop placed far BEHIND the floor of a side-view 2.5D fighting game stage, perfectly frontal eye-level view, symmetrical and calm. The ground/floor line of the scene sits exactly at the vertical middle of the picture; the lower half is only a simple dark continuation of the ground or structure (mostly hidden by the stage). The important scenery is in the band between 15% and 50% from the top. Low contrast in the centre because bright fighters stand in front. Theme: olympic swimming pool hall. Large bright glass roof with white steel arches, morning light, glass wall showing green trees outside, white stands with simplified faceted spectators, diving tower at the left, lane-colour pennants strings, pale aquamarine tiles, light turquoise reflections.",
+   "jeu": {
+    "type": "fond",
+    "famille": "fond d'arène",
+    "emploi": "arène piscine",
+    "zone": [
+     0,
+     0,
+     1,
+     0.577
+    ],
+    "q": 82,
+    "haut": 0.16,
+    "voile": 0.15
+   }
+  },
+  {
+   "id": "fond-parkour",
+   "refs": [
+    "null.jpg"
+   ],
+   "format": "landscape 3:2",
+   "prompt": "Painted backdrop placed far BEHIND the floor of a side-view 2.5D fighting game stage, perfectly frontal eye-level view, symmetrical and calm. The ground/floor line of the scene sits exactly at the vertical middle of the picture; the lower half is only a simple dark continuation of the ground or structure (mostly hidden by the stage). The important scenery is in the band between 15% and 50% from the top. Low contrast in the centre because bright fighters stand in front. Theme: rooftops of a dense Japanese city at dusk. Layers of apartment buildings, stairs, water tanks, laundry lines, air conditioners, antennas and warm lit windows in violet and coral light, a distant tower, tangerine-magenta sky with long faceted clouds, one crescent moon.",
+   "jeu": {
+    "type": "fond",
+    "famille": "fond d'arène",
+    "emploi": "arène parkour",
+    "zone": [
+     0,
+     0,
+     1,
+     0.542
+    ],
+    "q": 82,
+    "haut": 0.16
+   }
+  },
+  {
+   "id": "fond-trampo",
+   "refs": [
+    "hikari-atlas.jpg"
+   ],
+   "format": "landscape 3:2",
+   "prompt": "Painted backdrop placed far BEHIND the floor of a side-view 2.5D fighting game stage, perfectly frontal eye-level view, symmetrical and calm. The ground/floor line of the scene sits exactly at the vertical middle of the picture; the lower half is only a simple dark continuation of the ground or structure (mostly hidden by the stage). The important scenery is in the band between 15% and 50% from the top. Low contrast in the centre because bright fighters stand in front. Theme: sunny gymnastics hall. Warm wood and cream walls, high arched windows with green trees outside, wall bars, gym mats in blue and orange stacked at the sides, climbing ropes, parallel bars, coaches bench with simplified faceted spectators on a low wooden stand, colourful plain pennants.",
+   "jeu": {
+    "type": "fond",
+    "famille": "fond d'arène",
+    "emploi": "arène trampo",
+    "zone": [
+     0,
+     0,
+     1,
+     0.595
+    ],
+    "q": 82,
+    "haut": 0.16,
+    "voile": 0.14
+   }
+  },
+  {
+   "id": "rue-marche",
+   "refs": [
+    "hikari-rue.jpg",
+    "jeu-centre.jpg"
+   ],
+   "format": "very wide landscape, 3:1 if possible",
+   "prompt": "Distant layer behind a side-view fighting game stage set on a market square, on a real fully TRANSPARENT background above the roofline. One-point perspective straight into a lively Japanese shopping street: cream paved street in the centre running away to a small vanishing point where a tiny white clock tower stands on a green hill; on both sides rows of two-storey shops with striped awnings (orange-cream, green-cream, blue-cream), hanging paper lanterns, blank wooden signboards carrying only simple pictures (fish, bread, book, sneaker), crates of fruit, cherry trees, power poles; about ten small chunky low-poly townspeople walking, shopping, carrying bags. Slightly pale and low contrast. The street floor reaches the bottom edge along the full width; buildings touch both side edges.",
+   "jeu": {
+    "type": "fond",
+    "famille": "horizon",
+    "emploi": "arène du marché",
+    "l": 2048,
+    "alpha": 1,
+    "voile": 0.1
+   }
+  },
+  {
+   "id": "berges",
+   "refs": [
+    "hikari-atlas.jpg",
+    "hikari-academie.jpg"
+   ],
+   "format": "very wide landscape, 3:1 if possible",
+   "prompt": "Distant layer behind a side-view fighting game stage set on a stone bridge, on a real fully TRANSPARENT background above the skyline. Wide calm turquoise river in the lower third with flat faceted reflections and a few four-pointed glints, stone embankments with stairs and moored little boats, cherry trees and round green trees along both banks; above on the left bank terraces of Japanese houses with slate-blue and orange roofs climbing a hill; centre-right on the highest terrace the white Seicho Academy with slate roofs, central clock tower with a blank clock face and orange banners; far behind, pale blue and lavender faceted mountains with one snowy peak. Slightly pale atmospheric perspective. Water fills the full width at the bottom edge.",
+   "jeu": {
+    "type": "fond",
+    "famille": "horizon",
+    "emploi": "arène du pont",
+    "l": 2048,
+    "alpha": 1,
+    "voile": 0.18
+   }
+  },
+  {
+   "id": "labo-baies",
+   "refs": [
+    "jeu-labo.jpg",
+    "hikari-rue.jpg"
+   ],
+   "format": "landscape 3:2",
+   "prompt": "Painted backdrop far BEHIND the floor of a side-view 2.5D fighting game stage: the great underground hall of a benevolent inventor's laboratory, seen frontally through five very tall window bays with ivory rounded frames and orange trim. Through the glass: three storeys of walkways, other test rooms with lit windows, big brass and teal machines with pipes and gauges, a tall central cylinder of calm aquamarine liquid with a golden four-pointed star floating inside, two tiny scientists in white coats leaning on a railing, hanging round lamps, a yellow crane arm. Colours: ivory, soft teal, brass, orange accents; low contrast, slightly misty; ground line exactly at the vertical middle, below it only dark teal structure and pipes going down into shade.",
+   "jeu": {
+    "type": "fond",
+    "famille": "horizon",
+    "emploi": "arène de la salle d'essai",
+    "q": 82,
+    "voile": 0.06
+   }
+  },
+  {
+   "id": "charpente",
+   "refs": [
+    "hikari-rue.jpg",
+    "null.jpg"
+   ],
+   "format": "landscape 3:2",
+   "prompt": "MONOCHROME WARM GREY painting, no other hue at all. The upper inside of a very large sports hall, seen perfectly frontally and flat like an elevation drawing, no perspective, no vanishing point: rows of long wide roof panels between big simple triangular roof trusses, three horizontal levels of trusses one above the other, a few hanging cables, round ventilation ducts and unlit round lamps, a narrow maintenance walkway. Large plain faceted shapes, very low contrast, mid-grey overall, evenly lit, calm: it is only seen far away behind small fighters. The picture is filled edge to edge by the roof structure, the lowest 15% fades to plain mid-grey with nothing in it. No floor, no people, no windows, no light beams, no text.",
+   "jeu": {
+    "type": "fond",
+    "famille": "horizon",
+    "emploi": "haut des terrains couverts, teinté à la couleur de chacun",
+    "l": 1024,
+    "q": 78
+   }
+  },
+  {
+   "id": "gens-parc",
+   "refs": [
+    "hikari-rue.jpg",
+    "jeu-parc.jpg"
+   ],
+   "format": "landscape 3:2",
+   "prompt": "Sprite sheet on a real fully TRANSPARENT background: 8 separate cut-out groups in a 4 columns by 2 rows grid, generous empty space around each, none touching, all seen from the side at eye level, full bodies, feet at the same height inside each row, no ground shadow. Chunky low-poly townspeople training outdoors, fully dressed: 1 teen skipping rope; 2 grandmother doing tai chi; 3 jogger with a dog; 4 two kids in judo gi gripping each other; 5 girl stretching with a leg on a low rail; 6 boy practising football keep-up; 7 two friends playing badminton; 8 coach with a whistle sitting on a folding stool with a water cooler.",
+   "jeu": {
+    "type": "grille",
+    "famille": "silhouettes",
+    "emploi": "arène du parc",
+    "c": 4,
+    "r": 2,
+    "h": 192,
+    "noms": [
+     "gens-corde",
+     "gens-taichi",
+     "gens-chien",
+     "gens-judo",
+     "gens-etire",
+     "gens-foot",
+     "gens-badminton",
+     "gens-coach"
+    ]
+   }
+  },
+  {
+   "id": "premier-plan",
+   "refs": [
+    "hikari-rue.jpg",
+    "jeu-parc.jpg"
+   ],
+   "format": "landscape 3:2",
+   "prompt": "Sprite sheet on a real fully TRANSPARENT background: 6 separate foreground framing elements in a 3 columns by 2 rows grid, generous empty space around each, none touching. Chunky faceted low-poly hand-painted look, slightly darker than usual because they are close to the camera. 1 a cherry blossom branch entering from the left edge, drooping; 2 a dense clump of pink and violet hydrangeas with big leaves; 3 a pile of market crates with oranges, leeks and apples and a folded striped awning; 4 a maple branch with orange leaves entering from the left; 5 a cluster of tall grass, reeds and small yellow flowers; 6 a bundle of ivory and orange laboratory pipes with a brass valve and a round gauge without markings.",
+   "jeu": {
+    "type": "grille",
+    "famille": "premier plan",
+    "emploi": "arènes de l’histoire",
+    "c": 3,
+    "r": 2,
+    "h": 256,
+    "noms": [
+     "avant-cerisier",
+     "avant-hortensia",
+     "avant-etal",
+     "avant-erable",
+     "avant-roseaux",
+     "avant-tuyaux"
+    ]
+   }
+  },
+  {
+   "id": "affiches-2",
+   "style": "imprime",
+   "refs": [
+    "hikari-academie.jpg",
+    "chimere.jpg"
+   ],
+   "prompt": "On a flat plain mid-grey background, perfectly front-on, evenly spaced with clear gaps, square corners, no shadow, no frame: three separate vintage posters side by side, each exactly the same size, portrait 2:3. LEFT: cover-like poster of a fictional shonen manga: a wild-haired kid hero with a bandage on the nose and a patched scarf rides a round grumpy robot cat, shadows of rivals behind, sun-yellow and vermilion. MIDDLE: retro space adventure film poster: a small orange rocket with fins, a teen pilot in a bubble helmet and her dog floating above a teal ringed planet, indigo sky with four-pointed stars. RIGHT: open-day poster of the Seicho Academy: the white academy with slate-blue roofs and clock tower seen from below at the top of a long staircase, nine students of different sports running up from behind, orange banners with a white four-pointed star, big clean sky. Leave a calm flat area at the top or bottom of each where a title could be printed later.",
+   "jeu": {
+    "type": "grille",
+    "famille": "affiches",
+    "emploi": "chambre, académie",
+    "c": 3,
+    "r": 1,
+    "h": 320,
+    "noms": [
+     "affiche-manga",
+     "affiche-espace",
+     "affiche-seicho"
+    ]
+   }
+  },
+  {
+   "id": "livres",
+   "style": "imprime",
+   "refs": [
+    "hikari-rue.jpg"
+   ],
+   "prompt": "On a flat plain mid-grey background, perfectly front-on, evenly spaced with clear gaps, square corners, no shadow, no frame: twelve separate small book, magazine and game covers in a strict 4 columns by 3 rows grid, each exactly the same size, portrait 3:4. Row 1: sports magazine with a sprinter; football magazine with a goalkeeper dive; manga with a ninja girl and a frog; manga with a robot boxer. Row 2: school maths textbook (protractor and cubes); science textbook (volcano cutaway); plants encyclopedia (hydrangea); astronomy book (telescope and ringed planet). Row 3: kraft-paper sketchbook with a crayon star; music magazine with an electric guitar; fictional retro video game box with a small knight facing a slime; fictional racing game box with a hover kart. Each cover has a plain coloured band where a title could go, left empty.",
+   "jeu": {
+    "type": "grille",
+    "famille": "livres",
+    "emploi": "chambre, bibliothèque, librairie",
+    "c": 4,
+    "r": 3,
+    "h": 160,
+    "noms": [
+     "livre-course",
+     "livre-gardien",
+     "livre-ninja",
+     "livre-robot",
+     "livre-geo",
+     "livre-volcan",
+     "livre-fleur",
+     "livre-ciel",
+     "livre-carnet",
+     "livre-guitare",
+     "livre-jeu",
+     "livre-bolide"
+    ]
+   }
+  },
+  {
+   "id": "dessins",
+   "style": "crayon",
+   "refs": [
+    "hikari-rue.jpg",
+    "jeu-maman.jpg"
+   ],
+   "prompt": "On a flat plain mid-grey background, perfectly front-on, evenly spaced with clear gaps, square corners, no shadow, no frame: four separate children's drawings in a strict 2 columns by 2 rows grid, each exactly the same size, landscape 4:3, each on its own sheet. 1 a mother with brown hair in a bun and yellow cardigan holding the hand of a child drawn from BEHIND (only dark hair and a blue backpack visible, no face), in front of a cream house with an orange roof and a big smiling sun; 2 a clumsy big golden four-pointed star falling from the night sky over little houses, scribbled rays; 3 the hill town with the white clock tower school on top, pink trees, a red bridge and a blue river; 4 an attempt to draw a famous boxer champion: red gloves far too big, tiny legs, huge muscles, cape, lightning.",
+   "jeu": {
+    "type": "grille",
+    "famille": "dessins",
+    "emploi": "chambre, réfrigérateur",
+    "c": 2,
+    "r": 2,
+    "h": 192,
+    "noms": [
+     "dessin-maman",
+     "dessin-spark",
+     "dessin-ville",
+     "dessin-champion"
+    ]
+   }
+  },
+  {
+   "id": "tele",
+   "style": "imprime",
+   "refs": [
+    "hikari-rue.jpg",
+    "affiche-essai.jpg"
+   ],
+   "prompt": "On a flat plain mid-grey background, perfectly front-on, evenly spaced with clear gaps, square corners, no shadow, no frame: four separate television picture stills in a strict 2 columns by 2 rows grid, each exactly the same size, landscape 4:3, broadcast look of 2002, simple and bold because they are shown on a tiny CRT. 1 live sports: two athletes facing each other on a rooftop court seen from the stands, crowd as colour dots; 2 a retro 16-bit side-scrolling platform game in chunky pixels: little hero with a scarf, floating islands, coins shaped like four-pointed stars; 3 a children's cartoon: a round grumpy robot cat chasing a flying fish; 4 local news: a smiling presenter at a desk with a picture of the hill town with clock tower and a sun icon behind.",
+   "jeu": {
+    "type": "grille",
+    "famille": "écrans",
+    "emploi": "télévisions",
+    "c": 2,
+    "r": 2,
+    "h": 108,
+    "noms": [
+     "tele-tournoi",
+     "tele-jeu",
+     "tele-dessin",
+     "tele-infos"
+    ]
+   }
+  },
+  {
+   "id": "photos",
+   "refs": [
+    "jeu-kanda.jpg",
+    "jeu-maman.jpg",
+    "hikari-rue.jpg"
+   ],
+   "prompt": "On a flat plain mid-grey background, perfectly front-on, evenly spaced with clear gaps, square corners, no shadow, no frame: six separate photographs taken INSIDE the low-poly game world, in a strict 3 columns by 2 rows grid, each exactly the same size, landscape 4:3, faded early-2000s print colours, thin cream border on each. 1 EMPTY sunny beach with sea, red-white lighthouse, a striped parasol and a bucket at the sides, empty sand in the centre; 2 EMPTY school gate in spring with cherry petals, white wall, empty path in the centre; 3 EMPTY picnic blanket under a big cherry tree with a lunch box and a ball at the side, empty grass in the centre; 4 an older sepia photograph of a small cream Japanese house with orange roof, newly built, a young bare tree, a wheelbarrow, nobody; 5 two young scientists side by side laughing in a cluttered workshop laboratory at night: a man with messy black hair, round glasses, light brown skin, white coat over turquoise shirt, and a woman with long straight dark plum hair, white coat, holding up a small jar with a tiny golden four-pointed star; 6 a formal older sepia group photograph of seven researchers of different ages and origins in white coats in front of a strange round brass machine, one stool in the middle left empty.",
+   "jeu": {
+    "type": "grille",
+    "famille": "photographies",
+    "emploi": "maison, laboratoire",
+    "c": 3,
+    "r": 2,
+    "h": 176,
+    "noms": [
+     "photo-plage",
+     "photo-ecole",
+     "photo-parc",
+     "photo-maison",
+     "",
+     "photo-equipe"
+    ]
+   }
+  },
+  {
+   "id": "planches",
+   "style": "science",
+   "refs": [
+    "jeu-labo.jpg",
+    "hikari-atlas.jpg"
+   ],
+   "prompt": "On a flat plain mid-grey background, perfectly front-on, evenly spaced with clear gaps, square corners, no shadow, no frame: six separate plates in a strict 3 columns by 2 rows grid, each exactly the same size, landscape 4:3, on cream paper. 1 technical cutaway blueprint of a walk-in ring-shaped scanning machine with a platform, seen from the front and from the side; 2 comparative plate of the Spark in five passions: five four-pointed stars, each deformed by its element: blue ribbon of electricity, red ember, green leaf-like flow, violet ink splash, golden sound wave; 3 cross-section of an energy core: concentric faceted shells around a small star; 4 round fictional energy cells under the microscope in four stages of division, each with a tiny star nucleus; 5 anatomical front view of a stylised young athlete as a flat neutral mannequin in sportswear with energy paths running from the heart to hands and feet; 6 illustrated bird's-eye plan of a hillside town: river with two bridges, park with a big pink tree, round laboratory, white academy on top, beach at the bottom.",
+   "jeu": {
+    "type": "grille",
+    "famille": "science",
+    "emploi": "laboratoire",
+    "c": 3,
+    "r": 2,
+    "h": 224,
+    "noms": [
+     "planche-machine",
+     "planche-formes",
+     "planche-noyau",
+     "planche-cellules",
+     "planche-corps",
+     "planche-ville"
+    ]
+   }
+  },
+  {
+   "id": "ecrans-labo",
+   "style": "science",
+   "refs": [
+    "jeu-labo.jpg"
+   ],
+   "prompt": "On a flat plain mid-grey background, perfectly front-on, evenly spaced with clear gaps, square corners, no shadow, no frame: six separate monitor pictures in a strict 3 columns by 2 rows grid, each exactly the same size, landscape 4:3. Drawn as chunky old CRT laboratory displays: dark petrol-teal screen background, thick luminous aquamarine, orange and cream flat lines, low resolution feel. 1 the signature of a Spark: one long expressive wave that bursts into a star shape; 2 circular radar signature: nine petals of different lengths around a centre, one of them missing; 3 rotating energy core drawn as nested wireframe polyhedra around a star; 4 body scan: front silhouette of a standing kid with bright nodes at heart, hands, feet; 5 control view: schematic map of rooms linked by pipes with valves and three glowing dots; 6 three tidy stacked analysis curves, calm, then one sudden peak, with a small star at the peak.",
+   "jeu": {
+    "type": "grille",
+    "famille": "science",
+    "emploi": "écrans du laboratoire",
+    "c": 3,
+    "r": 2,
+    "h": 160,
+    "noms": [
+     "ecran-onde",
+     "ecran-signature",
+     "ecran-noyau",
+     "ecran-corps",
+     "ecran-circuit",
+     "ecran-courbes"
+    ]
+   }
+  },
+  {
+   "id": "recit-labo",
+   "style": "science",
+   "refs": [
+    "chimere.jpg",
+    "null.jpg",
+    "jeu-labo.jpg"
+   ],
+   "prompt": "On a flat plain mid-grey background, perfectly front-on, evenly spaced with clear gaps, square corners, no shadow, no frame: two separate old documents side by side, each exactly the same size, portrait 3:4, aged folded paper. LEFT: an early prototype sketch of an artificial energy core: a cracked red faceted crystal held by nine mechanical claws, each claw fed by a cable of a different colour, one correction crossed out in red pencil; unsettling but restrained. RIGHT: an ordinary research sheet with a small diagram of a hand holding light, a coffee ring, a paper clip with a small blank photo square, and very discreetly, in the bottom right corner, a tiny stamped emblem in violet ink: a black four-pointed star cut diagonally by a thin gap.",
+   "jeu": {
+    "type": "grille",
+    "famille": "récit",
+    "emploi": "laboratoire, indices discrets",
+    "c": 2,
+    "r": 1,
+    "h": 256,
+    "noms": [
+     "recit-noyau",
+     "recit-main"
+    ]
+   }
+  },
+  {
+   "id": "pictos",
+   "style": "imprime",
+   "refs": [
+    "jeu-labo.jpg"
+   ],
+   "prompt": "On a flat plain mid-grey background, perfectly front-on, evenly spaced with clear gaps, square corners, no shadow, no frame: twelve separate laboratory safety stickers in a strict 4 columns by 3 rows grid, each the same size, each a rounded square or a circle or a triangle with one thick simple pictogram, two or three flat colours (orange, cream, petrol teal, indigo, gold), slightly worn edges: safety goggles; energy hazard (four-pointed star in a triangle); hot surface; gloves; fragile glass; no drinks; magnet; frozen; please close the door; rotating machine; recycle bottle; eye wash.",
+   "jeu": {
+    "type": "grille",
+    "famille": "signalétique",
+    "emploi": "laboratoire",
+    "c": 4,
+    "r": 3,
+    "h": 96,
+    "noms": [
+     "picto-lunettes",
+     "picto-spark",
+     "picto-chaud",
+     "picto-gants",
+     "picto-fragile",
+     "picto-boire",
+     "picto-aimant",
+     "picto-froid",
+     "picto-sortie",
+     "picto-machine",
+     "picto-recycler",
+     "picto-yeux"
+    ],
+    "detoure": 1
+   }
+  },
+  {
+   "id": "mat-1",
+   "style": "matiere",
+   "format": "square 1:1",
+   "refs": [
+    "hikari-rue.jpg"
+   ],
+   "prompt": "Square sheet split EXACTLY into 2 columns by 2 rows, four full-bleed square swatches touching each other with no gap and no border: top-left: short lawn GRASS (overlapping small faceted tufts); top-right: packed EARTH path (few flat pebbles); bottom-left: beach SAND (soft long wind ripples); bottom-right: ROCK face (big angular chipped planes).",
+   "jeu": {
+    "type": "matieres",
+    "famille": "matières",
+    "emploi": "toute la ville et les intérieurs",
+    "noms": [
+     "herbe",
+     "terre",
+     "sable",
+     "roche"
+    ]
+   }
+  },
+  {
+   "id": "mat-2",
+   "style": "matiere",
+   "format": "square 1:1",
+   "refs": [
+    "hikari-rue.jpg"
+   ],
+   "prompt": "Square sheet split EXACTLY into 2 columns by 2 rows, four full-bleed square swatches touching each other with no gap and no border: top-left: tree BARK (long vertical angular plates); top-right: dense tree FOLIAGE (overlapping pointed leaf clumps, no gaps); bottom-left: MOSS and forest floor (small leaves, clover, twigs); bottom-right: garden GRAVEL (rounded flat stones packed tight).",
+   "jeu": {
+    "type": "matieres",
+    "famille": "matières",
+    "emploi": "toute la ville et les intérieurs",
+    "noms": [
+     "ecorce",
+     "feuille",
+     "mousse",
+     "gravier"
+    ]
+   }
+  },
+  {
+   "id": "mat-3",
+   "style": "matiere",
+   "format": "square 1:1",
+   "refs": [
+    "hikari-rue.jpg"
+   ],
+   "prompt": "Square sheet split EXACTLY into 2 columns by 2 rows, four full-bleed square swatches touching each other with no gap and no border: top-left: poured CONCRETE wall (faint cloudy planes, tiny pits, no seams); top-right: ASPHALT (coarse flat grains, two hairline repairs); bottom-left: irregular flat PAVING STONES, warm cream, thin joints; bottom-right: painted METAL sheet (brushed horizontal strokes, a few chips, no rivets).",
+   "jeu": {
+    "type": "matieres",
+    "famille": "matières",
+    "emploi": "toute la ville et les intérieurs",
+    "noms": [
+     "beton",
+     "asphalte",
+     "dalle",
+     "metal"
+    ]
+   }
+  },
+  {
+   "id": "mat-4",
+   "style": "matiere",
+   "format": "square 1:1",
+   "refs": [
+    "hikari-rue.jpg"
+   ],
+   "prompt": "Square sheet split EXACTLY into 2 columns by 2 rows, four full-bleed square swatches touching each other with no gap and no border: top-left: BRICK wall, regular running bond, exactly 4 bricks wide by 8 rows high; top-right: rough lime PLASTER facade (broad trowel strokes); bottom-left: Japanese CERAMIC ROOF TILES, regular overlapping rounded rows, exactly 4 tiles wide by 4 rows high; bottom-right: long horizontal WOOD planks grain (3 planks, few soft knots).",
+   "jeu": {
+    "type": "matieres",
+    "famille": "matières",
+    "emploi": "toute la ville et les intérieurs",
+    "noms": [
+     "brique",
+     "crepi",
+     "tuile",
+     "bois"
+    ]
+   }
+  },
+  {
+   "id": "mat-5",
+   "style": "matiere",
+   "format": "square 1:1",
+   "refs": [
+    "jeu-chambre.jpg"
+   ],
+   "prompt": "Square sheet split EXACTLY into 2 columns by 2 rows, four full-bleed square swatches touching each other with no gap and no border: top-left: glazed square CERAMIC FLOOR TILES, exactly 4 by 4, thin joints, hand-painted sheen as flat facets; top-right: TATAMI straw weave (fine horizontal rush, no border); bottom-left: cream WALLPAPER with a sparse small four-pointed star motif in staggered rows; bottom-right: thick woven COTTON cloth (big simple basket weave).",
+   "jeu": {
+    "type": "matieres",
+    "famille": "matières",
+    "emploi": "toute la ville et les intérieurs",
+    "noms": [
+     "carreau",
+     "tatami",
+     "papier",
+     "tissu"
+    ]
+   }
+  },
+  {
+   "id": "vegetation",
+   "refs": [
+    "hikari-rue.jpg",
+    "jeu-parc.jpg"
+   ],
+   "format": "landscape 3:2",
+   "prompt": "Sprite sheet on a real fully TRANSPARENT background: twelve separate small plants in a strict 4 columns by 3 rows grid, generous empty space around each, none touching, seen exactly from the side, each growing up from its bottom centre, no ground, no shadow. Row 1: tuft of grass; tuft of tall wild grass with seed heads; white daisies with leaves; yellow and red tulips. Row 2: pink hydrangea clump; violet-blue hydrangea clump; weeds with small round leaves; fern. Row 3: leafy bamboo shoots; lavender; reeds; clover with small white flowers. Chunky faceted leaves, crisp hard silhouettes.",
+   "jeu": {
+    "type": "grille",
+    "famille": "végétation",
+    "emploi": "extérieurs",
+    "c": 4,
+    "r": 3,
+    "h": 144,
+    "noms": [
+     "v-herbe",
+     "v-herbes",
+     "v-marguerite",
+     "v-tulipes",
+     "v-hortensia",
+     "v-hortensia2",
+     "v-folle",
+     "v-fougere",
+     "v-bambou",
+     "v-lavande",
+     "v-roseaux",
+     "v-trefle"
+    ]
+   }
+  },
+  {
+   "id": "plantes-pot",
+   "refs": [
+    "jeu-chambre.jpg"
+   ],
+   "format": "landscape 3:2",
+   "prompt": "Sprite sheet on a real fully TRANSPARENT background: eight separate cut-outs in a strict 4 columns by 2 rows grid, generous empty space around each, none touching, no shadow. Row 1, indoor plants in simple pots seen from the side: monstera in terracotta; snake plant in cream pot; trailing pothos hanging from a rope hanger; small cactus trio in a blue tray. Row 2, seen flat from above as ground decals: scattered cherry blossom petals; scattered orange maple leaves; scattered green leaves and twigs; a faded chalk hopscotch-like drawing made only of circles, stars and arrows.",
+   "jeu": {
+    "type": "grille",
+    "famille": "végétation",
+    "emploi": "intérieurs et sols",
+    "c": 4,
+    "r": 2,
+    "h": 144,
+    "noms": [
+     "v-monstera",
+     "v-langue",
+     "v-suspendu",
+     "v-cactus",
+     "v-petales",
+     "v-erable",
+     "v-feuilles",
+     "v-craie"
+    ]
+   }
+  },
+  {
+   "id": "marques",
+   "style": "imprime",
+   "refs": [
+    "hikari-rue.jpg",
+    "affiche-essai.jpg"
+   ],
+   "prompt": "On a flat plain mid-grey background, perfectly front-on, evenly spaced with clear gaps, square corners, no shadow, no frame: eight separate original brand SYMBOLS (no names) in a strict 4 columns by 2 rows grid, each centred in its own plain cream square, one or two flat inks, extremely simple, bold and geometric like early-2000s Japanese corporate marks. Row 1: sports equipment brand: an angular lightning bolt folded like a ribbon forming a V (tangerine); convenience store: a rising sun over a little shop awning (green and orange); clothing label: a heartbeat line becoming a wave inside a rounded square (pink-red); football equipment: a ball made of three spinning blades (blue). Row 2: academy crest: a shield with a clock tower and a white four-pointed star (navy and gold); sport league: a four-pointed star crossed by a swoosh ring (gold and indigo); public transport: a tram front inside a circle with two rails (teal); research laboratory: a round flask containing a four-pointed star (teal and orange).",
+   "jeu": {
+    "type": "grille",
+    "famille": "marques",
+    "emploi": "stades, commerces, vêtements",
+    "c": 4,
+    "r": 2,
+    "h": 128,
+    "noms": [
+     "logo-volt",
+     "logo-mart",
+     "logo-pulse",
+     "logo-kickoff",
+     "logo-seicho",
+     "logo-league",
+     "logo-transit",
+     "logo-kanda"
+    ]
+   }
+  },
+  {
+   "id": "pubs",
+   "style": "imprime",
+   "refs": [
+    "hikari-rue.jpg",
+    "affiche-essai.jpg"
+   ],
+   "prompt": "On a flat plain mid-grey background, perfectly front-on, evenly spaced with clear gaps, square corners, no shadow, no frame: eight separate advertising posters of the game world in a strict 4 columns by 2 rows grid, each exactly the same size, square. 1 chunky white and orange high-top sneaker flying with angular speed shapes; 2 melon soda bottle bursting with bubbles; 3 teen in a big colourful windbreaker jumping over a puddle; 4 football shaped like three spinning blades hitting a net; 5 smiling rice ball and steaming bun mascots; 6 teal tram climbing a flower-lined hill to the clock tower; 7 summer sports tournament: nine raised hands of different skin tones each holding a different sport object, golden four-pointed star in the centre; 8 beach festival fireworks shaped like four-pointed stars over a pier. Leave one calm flat band at the bottom of each.",
+   "jeu": {
+    "type": "grille",
+    "famille": "marques",
+    "emploi": "affiches de la ville",
+    "c": 4,
+    "r": 2,
+    "h": 224,
+    "noms": [
+     "pub-volt",
+     "pub-soda",
+     "pub-pulse",
+     "pub-kickoff",
+     "pub-mart",
+     "pub-transit",
+     "pub-league",
+     "pub-fete"
+    ]
+   }
+  },
+  {
+   "id": "vitrines",
+   "refs": [
+    "hikari-rue.jpg",
+    "jeu-centre.jpg"
+   ],
+   "format": "landscape 3:2",
+   "prompt": "On a flat plain mid-grey background, perfectly front-on, evenly spaced with clear gaps, square corners, no shadow, no frame: eight separate shop window displays seen perfectly front-on, in a strict 4 columns by 2 rows grid, each exactly the same size, landscape 4:3, warm inside light, only the inside of the window (no window frame, no awning, no sign), objects chunky and few. 1 greengrocer: tilted crates of oranges, apples, aubergines, leeks; 2 bakery: round loaves, melon buns, croissants on wooden shelves; 3 sports shop: sneakers on steps, balls, a jersey on a stand; 4 bookshop: piles and facing covers, a paper lantern; 5 cafe: coffee machine, cake dome, hanging lamps; 6 clothes: two mannequins without heads in colourful jackets, hats; 7 florist: buckets of tulips, sunflowers, hydrangeas; 8 toy and game shop: robot toy, plush cat, kites, spinning tops.",
+   "jeu": {
+    "type": "grille",
+    "famille": "commerces",
+    "emploi": "devantures",
+    "c": 4,
+    "r": 2,
+    "h": 160,
+    "noms": [
+     "vitrine-primeur",
+     "vitrine-boulanger",
+     "vitrine-sport",
+     "vitrine-livres",
+     "vitrine-cafe",
+     "vitrine-mode",
+     "vitrine-fleurs",
+     "vitrine-jouets"
+    ]
+   }
+  },
+  {
+   "id": "academie",
+   "style": "imprime",
+   "refs": [
+    "hikari-academie.jpg",
+    "affiche-essai.jpg"
+   ],
+   "prompt": "On a flat plain mid-grey background, perfectly front-on, evenly spaced with clear gaps, square corners, no shadow, no frame: six separate pieces in a strict 3 columns by 2 rows grid, each exactly the same size, portrait 3:4. 1 noticeboard poster of the nine sports clubs: nine simple bold sport icons around a star; 2 school sports festival poster: relay runner passing a baton, two team colours; 3 healthy lunch poster: tray with bento, cheerful; 4 library poster: a cat asleep on a stack of open books, moon window; 5 woodblock-style founder portrait: dignified old woman with silver bun and tracksuit jacket, holding a whistle; 6 vintage photo-like poster of a champion team lifting a cup in front of the clock tower.",
+   "jeu": {
+    "type": "grille",
+    "famille": "affiches",
+    "emploi": "académie",
+    "c": 3,
+    "r": 2,
+    "h": 224,
+    "noms": [
+     "acad-clubs",
+     "acad-relais",
+     "acad-repas",
+     "acad-livres",
+     "acad-fondatrice",
+     "acad-champions"
+    ]
+   }
+  },
+  {
+   "id": "vetements",
+   "style": "imprime",
+   "refs": [
+    "affiche-essai.jpg",
+    "chimere.jpg"
+   ],
+   "prompt": "Embroidered PATCH sheet on a real fully TRANSPARENT background: twelve separate embroidered sport emblems in a strict 4 columns by 3 rows grid, generous empty space around each, none touching, each a bold compact shape in 2 or 3 flat colours with a thick cream outer edge, readable at 40 pixels. Row 1: basketball with a lightning ribbon (orange, blue); breaking wave in a circle (blue, white); angular comet football (lime, blue); charging boar head (rust, sand). Row 2: spinning sun with leaf blades (red, yellow, green); coiled dragon head (violet, gold); roaring tiger head (magenta, gold); shark jaw fin (navy, coral). Row 3: crescent moon and golf flag (indigo, gold); shield with a clock tower and star (navy, gold); four-pointed star in a ring (gold, white); running shoe with wings (vermilion, cream).",
+   "jeu": {
+    "type": "grille",
+    "famille": "écussons",
+    "emploi": "tenues des combattants et des élèves",
+    "c": 4,
+    "r": 3,
+    "h": 112,
+    "noms": [
+     "ecusson-basket",
+     "ecusson-vague",
+     "ecusson-comete",
+     "ecusson-sanglier",
+     "ecusson-soleil",
+     "ecusson-dragon",
+     "ecusson-tigre",
+     "ecusson-requin",
+     "ecusson-lune",
+     "ecusson-seicho",
+     "ecusson-etoile",
+     "ecusson-course"
+    ]
+   }
+  },
+  {
+   "id": "terre",
+   "refs": [
+    "hikari-rue.jpg"
+   ],
+   "format": "exactly 2:1 landscape",
+   "prompt": "Flat EQUIRECTANGULAR WORLD MAP texture of planet Earth to be wrapped on a low-poly sphere (plate carree projection, longitude -180 at the left edge to +180 at the right edge, latitude +90 top to -90 bottom, edge to edge, left and right edges match). Real, geographically correct recognisable continents in their correct positions and proportions, coastlines simplified into angular facets. Land: 4 values of leaf green, sand yellow deserts (Sahara, Arabia, Australia, Gobi), lavender-brown mountain ranges as small faceted ridges, white ice at both poles and Greenland. Oceans: 4 flat bands of azure to deep blue, lighter aquamarine along the coasts, a few big calm brush facets. No clouds, no lines, no grid, even lighting.",
+   "jeu": {
+    "type": "fond",
+    "famille": "cinématique",
+    "emploi": "planète du prologue et de l’ouverture",
+    "l": 2048
+   }
+  },
+  {
+   "id": "terre-nuages",
+   "style": "effet",
+   "refs": [
+    "hikari-rue.jpg"
+   ],
+   "format": "exactly 2:1 landscape",
+   "prompt": "Flat equirectangular map of only the CLOUD LAYER of a stylised planet: about twenty long angular faceted cloud bands and three big commas swirls following the trade winds, pure white and light grey flat shapes on pure black, black covers about 65%, left and right edges match, nothing at the very poles.",
+   "jeu": {
+    "type": "masque",
+    "famille": "cinématique",
+    "emploi": "nuages de la planète",
+    "l": 1024
+   }
+  },
+  {
+   "id": "terre-nuit",
+   "style": "effet",
+   "refs": [
+    "hikari-rue.jpg"
+   ],
+   "format": "exactly 2:1 landscape",
+   "prompt": "Flat equirectangular world map showing ONLY the CITY LIGHTS of planet Earth at night, geographically correct positions: small white angular dots and short threads clustered where real big cities are (Europe, eastern North America, Japan, India, eastern China, Brazil coast, Nile), on pure black. No coastlines, no continents fill, no grid. Same projection as a plate carree map, longitude -180 left to +180 right.",
+   "jeu": {
+    "type": "masque",
+    "famille": "cinématique",
+    "emploi": "villes la nuit",
+    "l": 2048
+   }
+  },
+  {
+   "id": "espace",
+   "refs": [
+    "null.jpg"
+   ],
+   "format": "landscape 3:2",
+   "prompt": "Very subtle deep space backdrop: almost black indigo, two broad flat faceted veils of slightly lighter violet-blue and blue-teal crossing diagonally, very sparse tiny cream stars of three sizes, six of them small four-pointed stars. Calm, empty centre. No planet, no galaxy, no lens glow.",
+   "jeu": {
+    "type": "fond",
+    "famille": "cinématique",
+    "emploi": "fond spatial",
+    "l": 1024
+   }
+  },
+  {
+   "id": "foot-objets",
+   "style": "imprime",
+   "refs": [
+    "affiche-essai.jpg"
+   ],
+   "prompt": "On a flat plain mid-grey background, perfectly front-on, evenly spaced with clear gaps, square corners, no shadow, no frame: eight separate printed supporter items from a 1950s-style small-town football club in a strict 2 columns by 4 rows grid, each exactly the same size, very wide 4:1 banners, faded cloth and paint. 1 red and cream painted cloth banner with a rooster in the centre; 2 blue and cream banner with an anchor; 3 mustard banner with laurel and a ball; 4 patchwork banner sewn by kids with hand prints and a sun; 5 painted wooden advert with a bicycle; 6 painted wooden advert with a loaf and a wheat ear; 7 painted wooden advert with leather boots and a brush; 8 painted wooden advert with a radio set and sound waves.",
+   "jeu": {
+    "type": "grille",
+    "famille": "cinématique",
+    "emploi": "souvenir du football",
+    "c": 2,
+    "r": 4,
+    "h": 96,
+    "noms": [
+     "foot-coq",
+     "foot-ancre",
+     "foot-ballon",
+     "foot-mains",
+     "foot-velo",
+     "foot-pain",
+     "foot-bottes",
+     "foot-radio"
+    ]
+   }
+  },
+  {
+   "id": "foot-dehors",
+   "refs": [
+    "hikari-atlas.jpg",
+    "hikari-rue.jpg"
+   ],
+   "format": "very wide landscape, 3:1 if possible",
+   "prompt": "Distant layer on a real fully TRANSPARENT background above the skyline: what can be seen outside an old small-town football ground on a late 1950s Sunday afternoon: rows of brick houses with chimneys, a church-like bell tower, a gasometer, poplars, allotment gardens, soft hills behind, all in warm faded cream, brick, dusty green and pale blue. Low contrast. Bottom edge is a continuous hedge and wooden fence filling the full width; skyline touches both side edges.",
+   "jeu": {
+    "type": "fond",
+    "famille": "cinématique",
+    "emploi": "autour du stade",
+    "l": 2048,
+    "alpha": 1
+   }
+  },
+  {
+   "id": "jardin",
+   "refs": [
+    "hikari-atlas.jpg",
+    "hikari-rue.jpg"
+   ],
+   "format": "landscape 3:2",
+   "prompt": "Painted view of a small Japanese autumn garden seen at eye level from inside a dojo through an open sliding door: raked pale gravel with three rocks, a mossy stone lantern, a big red-orange maple leaning over a small pond, a low bamboo fence, a misty pine hill and a pale peach morning sky. Calm, large simple faceted shapes, painted like a Japanese animation background of 2002.",
+   "jeu": {
+    "type": "fond",
+    "famille": "cinématique",
+    "emploi": "jardin du dojo",
+    "l": 1024
+   }
+  },
+  {
+   "id": "dojo-objets",
+   "style": "imprime",
+   "refs": [
+    "affiche-essai.jpg"
+   ],
+   "prompt": "On a flat plain mid-grey background, perfectly front-on, evenly spaced with clear gaps, square corners, no shadow, no frame: six separate pieces in a strict 3 columns by 2 rows grid, each exactly the same size, portrait 1:2, cream washi paper with visible fibre. 1 hanging scroll with ONE single large brush calligraphy of the kanji 道, correct stroke structure; 2 hanging scroll with ONE single large brush calligraphy of the kanji 心, correct stroke structure; 3 hanging scroll with one ink circle (enso) brushed in a single stroke; 4 dojo emblem in deep red: a round crest with three interlocking waves; 5 sumi-e ink painting of a heron on one leg among reeds; 6 plain translucent shoji paper panel texture with soft fibres and a faint maple branch shadow. This image is allowed to contain only the two kanji 道 and 心, no other writing, no signature, no red seal.",
+   "jeu": {
+    "type": "grille",
+    "famille": "cinématique",
+    "emploi": "souvenir du dojo",
+    "c": 3,
+    "r": 2,
+    "h": 256,
+    "noms": [
+     "dojo-voie",
+     "dojo-coeur",
+     "dojo-cercle",
+     "dojo-embleme",
+     "dojo-heron",
+     "dojo-papier"
+    ]
+   }
+  },
+  {
+   "id": "croquis",
+   "style": "crayon",
+   "refs": [
+    "hikari-rue.jpg"
+   ],
+   "prompt": "On a flat plain mid-grey background, perfectly front-on, evenly spaced with clear gaps, square corners, no shadow, no frame: six separate sheets from the studio of a talented young adult artist (NOT childish: confident pencil and gouache studies on toned paper), in a strict 3 columns by 2 rows grid, each exactly the same size, landscape 4:3. 1 pencil studies of bird wings in six positions; 2 charcoal gesture drawings of runners; 3 colour research: squares of paint and a small landscape; 4 unfinished painting: a harbour, only half coloured, the rest underdrawing; 5 unfinished portrait of a girl laughing, brush strokes missing at the bottom; 6 mural sketch: a long wall where birds turn into kites.",
+   "jeu": {
+    "type": "grille",
+    "famille": "cinématique",
+    "emploi": "souvenir de l’artiste",
+    "c": 3,
+    "r": 2,
+    "h": 176,
+    "noms": [
+     "croquis-ailes",
+     "croquis-coureurs",
+     "croquis-couleurs",
+     "croquis-port",
+     "croquis-portrait",
+     "croquis-mur"
+    ]
+   }
+  },
+  {
+   "id": "oiseau",
+   "style": "crayon",
+   "refs": [
+    "hikari-rue.jpg"
+   ],
+   "prompt": "On a flat plain mid-grey background, perfectly front-on, evenly spaced with clear gaps, square corners, no shadow, no frame: four separate stages of the SAME painting by a talented adult artist, in a strict 2 columns by 2 rows grid, each exactly the same size, landscape 4:3, on cream canvas, same bird in the same position: a swallow with spread wings flying up to the right. 1 a few pencil construction lines; 2 clean ink line drawing; 3 half painted, blue wing and orange throat filled, the rest line; 4 finished gouache painting, deep blue back, orange throat, cream belly, energetic brush strokes around it.",
+   "jeu": {
+    "type": "grille",
+    "famille": "cinématique",
+    "emploi": "souvenir de l’artiste",
+    "c": 2,
+    "r": 2,
+    "h": 192,
+    "noms": [
+     "oiseau-1",
+     "oiseau-2",
+     "oiseau-3",
+     "oiseau-4"
+    ]
+   }
+  },
+  {
+   "id": "vfx-1",
+   "style": "effet",
+   "format": "square 1:1",
+   "refs": [
+    "affiche-essai.jpg"
+   ],
+   "prompt": "Animation sprite sheet, strict 4 columns by 4 rows, 16 frames, each effect centred in its cell with black space around it, nothing crossing cell borders. Each ROW is one effect over 4 successive frames, left to right: first compact and mostly white, then at its largest, then breaking into pieces, then only a few thin remains. ROW 1 punch impact: jagged asymmetric star burst with long uneven spikes. ROW 2 kick impact: flattened burst with a crescent-shaped cut through it. ROW 3 smoke puff: round chunky billows with angular shade shapes, growing then torn into wisps. ROW 4 flame: pointed fire tongues rising, then splitting.",
+   "jeu": {
+    "type": "effets",
+    "famille": "effets",
+    "emploi": "combat",
+    "noms": [
+     "poing",
+     "pied",
+     "fumee",
+     "flamme"
+    ]
+   }
+  },
+  {
+   "id": "vfx-2",
+   "style": "effet",
+   "format": "square 1:1",
+   "refs": [
+    "affiche-essai.jpg"
+   ],
+   "prompt": "Animation sprite sheet, strict 4 columns by 4 rows, 16 frames, each effect centred in its cell with black space around it, nothing crossing cell borders. Each ROW is one effect over 4 successive frames, left to right: first compact and mostly white, then at its largest, then breaking into pieces, then only a few thin remains. ROW 1 slash: a tapered crescent blade stroke opening to the left, tail breaking into slivers. ROW 2 electricity: angular forked discharge radiating from the centre. ROW 3 water splash: crown of pointed drops seen from the side. ROW 4 ground dust: low wide cloud hugging a horizontal floor line, spreading to both sides.",
+   "jeu": {
+    "type": "effets",
+    "famille": "effets",
+    "emploi": "combat",
+    "noms": [
+     "arc",
+     "foudre",
+     "eclabousse",
+     "poussiere"
+    ]
+   }
+  },
+  {
+   "id": "vfx-3",
+   "style": "effet",
+   "format": "square 1:1",
+   "refs": [
+    "affiche-essai.jpg"
+   ],
+   "prompt": "Animation sprite sheet, strict 4 columns by 4 rows, 16 frames, each effect centred in its cell with black space around it, nothing crossing cell borders. Each ROW is one effect over 4 successive frames, left to right. ROW 1 four-pointed SPARK energy star: small sharp star, big star with long needles, star splitting into four shards, tiny shards. ROW 2 shock ring: broken angular ring of brush strokes, expanding and thinning. ROW 3 ground crack seen from above, flattened horizontally: grows from the centre into branching angular fissures, all four frames get wider. ROW 4 speed streak: horizontal tapered brush stroke, thick head at the right, splitting into parallel strips to the left.",
+   "jeu": {
+    "type": "effets",
+    "famille": "effets",
+    "emploi": "combat",
+    "noms": [
+     "spark",
+     "anneau",
+     "fissure",
+     "trait"
+    ]
+   }
+  },
+  {
+   "id": "roda",
+   "refs": [
+    "jeu-parc.jpg",
+    "fond-roda.jpg"
+   ],
+   "format": "landscape 3:2",
+   "jeu": {
+    "type": "grille",
+    "famille": "silhouettes",
+    "emploi": "arène roda",
+    "c": 4,
+    "r": 2,
+    "h": 176,
+    "noms": [
+     "ronde-berimbau",
+     "ronde-pandeiro",
+     "ronde-atabaque",
+     "ronde-chant",
+     "ronde-bras",
+     "ronde-femme",
+     "ronde-ancien",
+     "ronde-enfant"
+    ]
+   },
+   "prompt": "Sprite sheet on a real fully TRANSPARENT background: eight separate full-body people of a capoeira circle, strict 4 columns by 2 rows grid, generous empty space around each, none touching, seen from the FRONT, standing with feet on the same line, same scale, chunky low-poly early-2000s game characters like the reference (big hands and shoes, small body, large head), varied ages, body types and skin tones, white trousers with coloured cord belts, colourful plain tops, warm evening light. Row 1: man playing a berimbau; woman shaking a pandeiro tambourine; man standing behind a tall atabaque drum; man singing with open arms. Row 2: man clapping hands; woman clapping hands with a headscarf; old man with white beard clapping; child clapping and smiling. No text."
+  },
+  {
+   "id": "photo-kanda",
+   "refs": [
+    "photos.jpg",
+    "jeu-kanda.jpg",
+    "null.jpg"
+   ],
+   "format": "landscape 4:3",
+   "jeu": {
+    "type": "grille",
+    "famille": "photographies",
+    "emploi": "bureau et laboratoire du docteur Kanda",
+    "c": 1,
+    "r": 1,
+    "h": 176,
+    "noms": [
+     "photo-kanda"
+    ]
+   },
+   "prompt": "One photograph taken INSIDE the low-poly game world, full bleed inside a thin cream border, on a flat plain mid-grey background, faded early-2000s print colours, same style as the reference sheet: two young scientists side by side laughing in a cluttered workshop laboratory at night: at the left a man with messy black hair, round glasses, light brown skin, white coat over a turquoise shirt; at the right a woman with long straight SILVER-GREY hair and dark eyes, white coat over a plum shirt, holding up a small glass jar with a tiny golden four-pointed star inside. Both faces fully visible, warm lamp light. No text."
+  },
+  {
+   "id": "photo-ville",
+   "refs": [
+    "photos.jpg",
+    "hikari-atlas.jpg",
+    "hikari-academie.jpg"
+   ],
+   "format": "landscape 4:3",
+   "jeu": {
+    "type": "grille",
+    "famille": "photographies",
+    "emploi": "palier de la maison",
+    "c": 1,
+    "r": 1,
+    "h": 176,
+    "noms": [
+     "photo-ville"
+    ]
+   },
+   "prompt": "One old SEPIA photograph taken INSIDE the low-poly game world, full bleed inside a thin cream border, on a flat plain mid-grey background, same style as the reference sheet: a small Japanese seaside hill town fifteen years ago, few houses with tiled roofs, young bare cherry trees, a dirt road, and on top of the hill a big academy still UNDER CONSTRUCTION: bare clock tower wrapped in wooden scaffolding, one crane, piles of planks. Nobody. No text."
+  }
+ ],
+ "force": {
+  "feuille": 0.42,
+  "herbe": 0.6,
+  "mousse": 0.6,
+  "ecorce": 0.65,
+  "brique": 0.7,
+  "tuile": 0.65,
+  "tissu": 0.55,
+  "roche": 0.7,
+  "bois": 0.8,
+  "gravier": 0.7
+ }
+}

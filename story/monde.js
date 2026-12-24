@@ -9,7 +9,7 @@ const monde=(()=>{
  const lueur=new T.MeshBasicMaterial({vertexColors:true});
  // Le feuillage plie sous le vent selon sa hauteur ; la carte d'ombres l'ignore, le décalage ne se voit pas.
  const feuille=new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.95});
- feuille.onBeforeCompile=function(s){T.Material.prototype.onBeforeCompile.call(this,s);s.uniforms.uT=uT;
+ feuille.pli=feuille.onBeforeCompile=function(s){T.Material.prototype.onBeforeCompile.call(this,s);s.uniforms.uT=uT;
   s.vertexShader='uniform float uT;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat gust=uT*1.7+instanceMatrix[3].x*.35+instanceMatrix[3].z*.27;transformed.xz+=vec2(sin(gust),cos(gust*.8))*.011*position.y*position.y/(1.+.12*position.y);\n#endif')};
  const eau=new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.55,transparent:true,opacity:.92});
  eau.onBeforeCompile=function(s){T.Material.prototype.onBeforeCompile.call(this,s);s.uniforms.uT=uT;
@@ -17,21 +17,28 @@ const monde=(()=>{
   s.fragmentShader='uniform float uT;varying vec3 vW;\n'+s.fragmentShader.replace('#include <opaque_fragment>','vec2 q=floor(vW.xz*2.6+vec2(uT*.5,uT*.22));float h=fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);float tw=step(.965,h)*(.5+.5*sin(uT*3.+h*90.));outgoingLight+=vec3(.75,.95,1.)*tw*.8;\n#include <opaque_fragment>')};
 
  // Ce qui s'interpose entre la caméra et le joueur s'ajoure, au lieu de le cacher : arbres, toits, enseignes. w : rayon, 0 pendant les plans du récit.
- const coupe={value:new T.Vector4(0,0,0,0)};
- for(const m of [pierre,feuille,lueur]){const was=m.onBeforeCompile;m.onBeforeCompile=function(s,r){was.call(this,s,r);s.uniforms.uCut=coupe;
+ const coupe={value:new T.Vector4(0,0,0,0)},ajourer=m=>{const was=m.onBeforeCompile;m.onBeforeCompile=function(s,r){was.call(this,s,r);s.uniforms.uCut=coupe;
   s.vertexShader='varying vec3 vP;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec4 wP=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nwP=instanceMatrix*wP;\n#endif\nvP=(modelMatrix*wP).xyz;');
-  s.fragmentShader='uniform vec4 uCut;varying vec3 vP;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(uCut.w>0.&&vP.y>uCut.y-.6){vec3 d=uCut.xyz-cameraPosition;float L=length(d);d/=L;vec3 q=vP-cameraPosition;float t=dot(q,d);if(t<L-.9){float n=1.-t/L,e=.35+uCut.w*t/L+5.*n*n,k=smoothstep(e*.72,e,length(q-d*t));if(k<.02+.96*fract(sin(dot(floor(gl_FragCoord.xy),vec2(12.9898,78.233)))*43758.5453))discard;}}')}}
+  s.fragmentShader='uniform vec4 uCut;varying vec3 vP;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(uCut.w>0.&&vP.y>uCut.y-.6){vec3 d=uCut.xyz-cameraPosition;float L=length(d);d/=L;vec3 q=vP-cameraPosition;float t=dot(q,d);if(t<L-.9){float n=1.-t/L,e=.35+uCut.w*t/L+5.*n*n,k=smoothstep(e*.72,e,length(q-d*t));if(k<.02+.96*fract(sin(dot(floor(gl_FragCoord.xy),vec2(12.9898,78.233)))*43758.5453))discard;}}')};return m};
+ for(const m of [pierre,feuille,lueur])ajourer(m);
 
  for(const m of [pierre,terre,feuille])matieres.habiller(m);
  // Exposition des décors en plein jour : sans elle, un dallage clair brûle et l'ombre du joueur disparaît.
  const gain={value:new T.Vector3(.64,.63,.62)},front={value:new T.Vector3(.86,.86,.88)};for(const m of [pierre,terre,feuille,eau])Object.assign(m.userData,{gain,front,sheen:{value:m===eau?.6:.1}});
 
+ // Images de la planche : papier (affiches, toiles), plante (la même, qui plie au vent), vitre (écrans et vitrines, qui éclairent d'eux-mêmes). Créées à la première image posée.
+ const faits={},image=(nom,make)=>()=>faits[nom]??=ajourer(make()),carte=o=>({map:art.tex('planche'),vertexColors:true,alphaTest:.5,...o});
+ const papier=image('papier',()=>Object.assign(new T.MeshStandardMaterial(carte({roughness:.95})),{userData:{gain,front,sheen:{value:.1}}})),vitre=image('vitre',()=>new T.MeshBasicMaterial(carte()));
+ const plante=image('plante',()=>{const m=new T.MeshStandardMaterial(carte({roughness:.95}));Object.assign(m.userData,{gain:{value:new T.Vector3(.8,.8,.78)},front:{value:new T.Vector3(.8,.8,.78)},sheen:{value:0}});m.onBeforeCompile=feuille.pli;return m});
+
  // ── Maçonnerie : des facettes colorées, dans un repère qu'on déplace avec at().
  const tone=new T.Color(),cache=new Map(),rgb=h=>{let q=cache.get(h);if(!q){tone.set(h);cache.set(h,q=[tone.r,tone.g,tone.b]);q.m=matieres.deduire((h>>16&255)/255,(h>>8&255)/255,(h&255)/255)}return q};
  const shade=(h,k)=>{const f=v=>max(0,min(255,round(k<=1?v*k:255-(255-v)/k)));return f(h>>16)<<16|f(h>>8&255)<<8|f(h&255)};
  class Moule{
-  constructor(){this.solid={p:[],c:[],g:[]};this.light={p:[],c:[]};this.to=this.solid;this.f=[0,0,0,1,0,1];this.m=null}
+  constructor(){this.solid={p:[],c:[],g:[]};this.light={p:[],c:[]};this.img={p:[],c:[],n:[],u:[]};this.vue={p:[],c:[],n:[],u:[]};this.to=this.solid;this.f=[0,0,0,1,0,1];this.m=null}
   // Impose une matière à ce que fn construit ; sinon elle se déduit de la couleur.
+  // Matière déduite d'une couleur. Entre quatre murs, un vert est une peinture, pas un feuillage.
+  nat(col){const m=rgb(col).m;return this.interieur&&m===matieres.rang.feuille?0:m}
   en(nom,fn){const o=this.m;this.m=nom?matieres.rang[nom]:null;fn();this.m=o}
   at(x,y,z,ry,fn,s=1){const o=this.f,[X,Y,Z,C,S,k]=o;this.f=[X+(x*C+z*S)*k,Y+y*k,Z+(z*C-x*S)*k,C*cos(ry)-S*sin(ry),S*cos(ry)+C*sin(ry),k*s];fn();this.f=o}
   lum(fn){this.to=this.light;fn();this.to=this.solid}
@@ -39,7 +46,7 @@ const monde=(()=>{
   // ka, kb, kc : clarté peinte à chaque sommet. G : repère de matière déjà calculé (les deux moitiés d'un quadrilatère partagent le leur).
   tri(a,b,c,col,ka=1,kb=1,kc=1,G){
    const q=rgb(col),{p,c:k,g}=this.to,[r,v,l]=q;p.push(...this.v(a),...this.v(b),...this.v(c));k.push(r*ka,v*ka,l*ka,r*kb,v*kb,l*kb,r*kc,v*kc,l*kc);if(!g)return;
-   const m=this.m??q.m;if(!m){g.push(0,0,0,0,0,0,0,0,0);return}
+   const m=this.m??this.nat(col);if(!m){g.push(0,0,0,0,0,0,0,0,0);return}
    const [X,Y,Z,U,V,W]=G||this.repere(a,b,c,m),s=matieres.taille[m];for(const e of [a,b,c])g.push((e[0]*X+e[1]*Y+e[2]*Z)*s,(e[0]*U+e[1]*V+e[2]*W)*s,m);
   }
   // Repère d'une facette : l'horizontale et la montée, ou le sens de la longueur pour le bois et l'écorce.
@@ -49,7 +56,7 @@ const monde=(()=>{
    l=sqrt(p*p+q*q+r*r)||1;p/=l;q/=l;r/=l;return [p,q,r,ny*r-nz*q,nz*p-nx*r,nx*q-ny*p];
   }
   // bas, haut : clarté des deux bords, du premier côté (a,b) au second (d,c).
-  quad(a,b,c,d,col,bas=1,haut=1){const m=this.m??rgb(col).m,G=m&&this.to.g?this.repere(a,b,c,m):null;this.tri(a,b,c,col,bas,bas,haut,G);this.tri(a,c,d,col,bas,haut,haut,G)}
+  quad(a,b,c,d,col,bas=1,haut=1){const m=this.m??this.nat(col),G=m&&this.to.g?this.repere(a,b,c,m):null;this.tri(a,b,c,col,bas,bas,haut,G);this.tri(a,c,d,col,bas,haut,haut,G)}
   // Boîte posée à y. o : tx,tz rétrécissement du haut, top couleur du dessus, front couleur de façade, under : dessous visible.
   box(x,y,z,w,h,d,col,o={}){
    const a=w/2,b=d/2,A=a*(o.tx??1),B=b*(o.tz??1),t=y+h,P=[[x-a,y,z+b],[x+a,y,z+b],[x+a,y,z-b],[x-a,y,z-b]],Q=[[x-A,t,z+B],[x+A,t,z+B],[x+A,t,z-B],[x-A,t,z-B]];
@@ -82,10 +89,25 @@ const monde=(()=>{
   }
   // Étoile à quatre branches du jeu, debout face à +z.
   etoile(x,y,z,r,col,deep=.12,lens=.34){const P=[...Array(8)].map((_,i)=>{const a=i*PI/4,k=i%2?r*lens*.62:i%4?r*.72:r;return [x+sin(a)*k,y+cos(a)*k,z]});for(let i=0;i<8;i++){const a=P[i],b=P[(i+1)%8];this.tri([x,y,z+deep],b,a,i%2?col:shade(col,1.35))}}
-  get empty(){return !this.solid.p.length&&!this.light.p.length}
+  // Image de la planche (art.js) sur quatre coins : bas gauche, bas droite, haut droite, haut gauche. Recadrée pour remplir son support sans se déformer.
+  // Dans lum(), elle brille d'elle-même (écran, vitrine). haut : normale imposée, vers le ciel pour les plantes, visibles des deux côtés.
+  image(nom,A,B,C,D,{ton=0xffffff,haut,plein,part}={}){
+   // part : fraction de l'image à montrer, [gauche, haut, largeur, hauteur].
+   const Z=art.zone(nom);if(!Z)return;let [x,y,w,h]=Z;if(part){x+=w*part[0];y+=h*part[1];w*=part[2];h*=part[3]}const L=(p,q)=>hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2]),r=L(A,B)/L(A,D),{w:W,h:H}=art.D.planche;
+   if(!plein){if(w/h>r){x+=(w-h*r)/2;w=h*r}else{y+=(h-w/r)/2;h=w/r}}
+   const o=this.to===this.light?this.vue:this.img,q=rgb(ton),P=[A,B,C,D].map(e=>this.v(e)),U=[[x,y+h],[x+w,y+h],[x+w,y],[x,y]],[a,b,c]=P,u=b.map((v,i)=>v-a[i]),v=c.map((v,i)=>v-b[i]);let n=haut?[0,1,0]:[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const l=hypot(...n)||1;
+   for(const i of haut?[0,1,2,0,2,3,2,1,0,3,2,0]:[0,1,2,0,2,3]){o.p.push(...P[i]);o.c.push(q[0],q[1],q[2]);o.n.push(n[0]/l,n[1]/l,n[2]/l);o.u.push(U[i][0]/W,1-U[i][1]/H)}
+  }
+  // Affiche, photo, écran : à plat face à +z, posée à y (son bas).
+  art(nom,x,y,z,w,h,o){this.image(nom,[x-w/2,y,z],[x+w/2,y,z],[x+w/2,y+h,z],[x-w/2,y+h,z],o)}
+  // Au sol, comme une feuille tombée ou une trace de craie.
+  sol(nom,x,z,w,d,y,ry=0,o){this.at(x,y,z,ry,()=>this.image(nom,[-w/2,0,d/2],[w/2,0,d/2],[w/2,0,-d/2],[-w/2,0,-d/2],o))}
+  // Plante : n plans croisés, de hauteur h.
+  plante(nom,x,z,h,{n=2,ry=0,y=0,ton,part=[0,0,1,1]}={}){const Z=art.zone(nom);if(!Z)return;const w=h*Z[2]/Z[3]/part[3]/2;for(let i=0;i<n;i++)this.at(x,y,z,ry+i*PI/n,()=>this.image(nom,[-w,0,0],[w,0,0],[w,h,0],[-w,h,0],{haut:1,plein:1,ton,part}))}
+  get empty(){return !this.solid.p.length&&!this.light.p.length&&!this.img.p.length&&!this.vue.p.length}
   geo(b=this.solid,origin){const g=new T.BufferGeometry(),p=new Float32Array(b.p);if(origin)for(let i=0;i<p.length;i+=3){p[i]-=origin[0];p[i+1]-=origin[1];p[i+2]-=origin[2]}
-   g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(b.c,3));if(b.g?.length)g.setAttribute('grain',new T.Float32BufferAttribute(b.g,3));if(b.n)g.setAttribute('normal',new T.Float32BufferAttribute(b.n,3));else g.computeVertexNormals();g.computeBoundingSphere();return g}
-  mesh(parent,mat=pierre,cast=true){for(const [b,m] of [[this.solid,mat],[this.light,lueur]])if(b.p.length){const o=new T.Mesh(this.geo(b),m);o.castShadow=cast&&m!==lueur;o.receiveShadow=m!==lueur;parent.add(o)}return parent}
+   g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(b.c,3));if(b.g?.length)g.setAttribute('grain',new T.Float32BufferAttribute(b.g,3));if(b.u)g.setAttribute('uv',new T.Float32BufferAttribute(b.u,2));if(b.n)g.setAttribute('normal',new T.Float32BufferAttribute(b.n,3));else g.computeVertexNormals();g.computeBoundingSphere();return g}
+  mesh(parent,mat=pierre,cast=true){for(const [b,m] of [[this.solid,mat],[this.light,lueur],[this.img,papier()],[this.vue,vitre()]])if(b.p.length){const o=new T.Mesh(this.geo(b),m);o.castShadow=cast&&m===mat;o.receiveShadow=!m.isMeshBasicMaterial;parent.add(o)}return parent}
  }
  {const t=(1+sqrt(5))/2,v=[[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]].map(a=>{const n=hypot(...a);return a.map(x=>x/n)}),f=[[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]],mid=new Map(),out=[];
   const m=(a,b)=>{const k=a<b?a+'_'+b:b+'_'+a;if(!mid.has(k)){const w=v[a].map((x,i)=>x+v[b][i]),n=hypot(...w);mid.set(k,v.push(w.map(x=>x/n))-1)}return mid.get(k)};
@@ -96,10 +118,10 @@ const monde=(()=>{
  const prop=(name,make,o={})=>{props[name]={make,r:0,h:1,...o}};
  function instances(parent,name,list){
   const P=props[name],b=new Moule();P.make(b);
-  for(const [buf,mat] of [[b.solid,P.wind?feuille:pierre],[b.light,lueur]]){if(!buf.p.length)continue;
-   const g=P[mat===lueur?'geoL':'geo']??=b.geo(buf),o=new T.InstancedMesh(g,mat,list.length),m=new T.Matrix4(),q=new T.Quaternion(),Y=new T.Vector3(0,1,0),col=new T.Color();
-   list.forEach(([x,y,z,ry,s,tint],i)=>{m.compose(new T.Vector3(x,y,z),q.setFromAxisAngle(Y,ry),new T.Vector3(s,s,s));o.setMatrixAt(i,m);if(mat!==lueur)o.setColorAt(i,col.set(tint??0xffffff))});
-   o.castShadow=mat!==lueur&&!P.flat;o.receiveShadow=mat!==lueur;o.computeBoundingSphere();parent.add(o)}
+  for(const [buf,mat,geo] of [[b.solid,P.wind?feuille:pierre,'geo'],[b.light,lueur,'geoL'],[b.img,P.wind?plante():papier(),'geoI'],[b.vue,vitre(),'geoV']]){if(!buf.p.length)continue;const vif=mat.isMeshBasicMaterial;
+   const g=P[geo]??=b.geo(buf),o=new T.InstancedMesh(g,mat,list.length),m=new T.Matrix4(),q=new T.Quaternion(),Y=new T.Vector3(0,1,0),col=new T.Color();
+   list.forEach(([x,y,z,ry,s,tint],i)=>{m.compose(new T.Vector3(x,y,z),q.setFromAxisAngle(Y,ry),new T.Vector3(s,s,s));o.setMatrixAt(i,m);if(!vif)o.setColorAt(i,col.set(tint??0xffffff))});
+   o.castShadow=geo==='geo'&&!P.flat;o.receiveShadow=!vif;o.computeBoundingSphere();parent.add(o)}
  }
 
  // ── Lieux. def : {morceaux:[{x,z,r,make(kit)}], sol, vues, …} ; un morceau se construit quand on s'en approche, un par image.
@@ -159,6 +181,8 @@ const monde=(()=>{
   floor(f){if(this.lieu.part?.connu)return f;const F=this.b.f;if(F[0]||F[1]||F[2]||F[4]||F[3]!==1||F[5]!==1)f.F=F;this.lieu.floors.push(f);return f}
   put(name,x,z,ry=0,s=1,tint,y=0){const [X,Y,Z]=this.b.v([x,y,z]),a=ry+atan2(this.b.f[4],this.b.f[3]),P=props[name],k=s*this.b.f[5];(this.sets[name]??=[]).push([X,Y,Z,a,k,tint]);if(P.r)this.lieu.addSolid({x:X,z:Z,y:Y-.5,h:P.h*k+.5,r:P.r*k,clear:P.clear});if(P.box)this.lieu.addSolid({x:X,z:Z,y:Y-.5,h:P.h*k+.5,a:P.box[0]/2*k,b:P.box[1]/2*k,c:cos(a),s:sin(a),clear:P.clear})}
   // Objet qui bouge : son propre groupe, animé par fn(o,t) à chaque image dessinée quand il est assez près.
+  // Grand tableau peint hors de la planche, posé sur son bas dans le repère courant.
+  tableau(nom,x,y,z,w,h,part){const o=art.tableau(nom,w,h,part);o.position.set(...this.b.v([x,y,z]));o.rotation.y=atan2(this.b.f[4],this.b.f[3]);this.root.add(o);return o}
   live(x,y,z,make,fn,far=45,mat){const o=new T.Group(),b=new Moule(),[X,Y,Z]=this.b.v([x,y,z]);make(b);b.mesh(o,mat);o.position.set(X,Y,Z);o.rotation.y=atan2(this.b.f[4],this.b.f[3]);o.scale.setScalar(this.b.f[5]);o.traverse(q=>q.userData.live=1);this.root.add(o);this.lieu.anims.push({part:this.lieu.part,o,fn,far,x:X,z:Z,y:Y,ry:o.rotation.y});return o}
   water(x0,z0,x1,z1,y,cols=[0x2f9ec4,0x38b0d0,0x2a90bc],cell=1.8){const b=new Moule(),nx=max(1,round((x1-x0)/cell)),nz=max(1,round((z1-z0)/cell)),N=(i,j)=>[mix(x0,x1,i/nx),y,mix(z0,z1,j/nz)];for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const c=cols[floor(noise(i*3.7+j*9.1)*cols.length)];b.quad(N(i,j+1),N(i+1,j+1),N(i+1,j),N(i,j),c)}const o=new T.Mesh(b.geo(),eau);o.receiveShadow=true;this.root.add(o)}
   spot(o){if(!this.lieu.part?.connu)this.lieu.spots.push(o);return o}
@@ -261,7 +285,7 @@ const monde=(()=>{
   if(baked.has(key))return baked.get(key);if(typeof id!=='number')id=5; // le nom d'un passant n'est pas un numéro d'athlète
   const rig=look.athlete!=null?makeAthlete(look.athlete):wardrobe.person(look,id),frames=[],v=new T.Vector3(),m=new T.Matrix4();let base;rig.mood?.(look.humeur||'joie');
   const p={id:rig.id,i:0,anim:'idle',ground:true,face:1,play:null,ball:look.athlete!=null?undefined:{},now:0},list=[];
-  rig.root.traverse(o=>{if(o.isMesh&&!/ballon|esprit/.test(o.name))list.push(o)});
+  rig.root.traverse(o=>{if(o.isMesh&&!/ballon|esprit|ecusson/.test(o.name))list.push(o)});
   for(let f=0;f<n;f++){
    const u=f/n;if(geste){p.play={v:gestes.G[geste](fast?u:u*loop)}}else{p.phase=p.gesture=u;p.travelled=u*3}
    rig.pose(p,f*5);rig.pose(p,f*5+2);rig.root.updateMatrixWorld(true);
@@ -308,16 +332,19 @@ const monde=(()=>{
  }
  // ── Ciel : un dôme en dégradé qui suit la caméra, avec le soleil et des nuages à facettes.
  const domes={};
- function ciel(key,{haut,bas,sol,soleil,nuages=0xffffff,n=9}){
+ // peint : panorama posé sur la voûte ; il se fond dans la brume en bas, dans la couleur du zénith en haut.
+ function ciel(key,{haut,bas,sol,soleil,nuages=0xffffff,n=9,peint}){
   if(domes[key])return domes[key];const g=new T.Group(),b=new Moule(),N=24,R=400,row=[[-.25,sol],[-.02,bas],[.1,bas],[.32,null],[.7,haut],[1,haut]];
   const mixc=(a,b,k)=>{const f=s=>round(mix(a>>s&255,b>>s&255,k));return f(16)<<16|f(8)<<8|f(0)},cols=row.map(([y,c])=>c??mixc(bas,haut,.6)),P=(y,i)=>{const r=sqrt(max(0,1-y*y));return [R*r*cos(i/N*TAU),R*y,R*r*sin(i/N*TAU)]};
   const pos=[],col=[];for(let j=1;j<row.length;j++)for(let i=0;i<N;i++){const q=[[j-1,i],[j-1,i+1],[j,i+1],[j-1,i],[j,i+1],[j,i]];for(const [a,e] of q){pos.push(...P(row[a][0],e));col.push(...rgb(cols[a]))}}
   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('color',new T.Float32BufferAttribute(col,3));
   const basic=new T.MeshBasicMaterial({vertexColors:true,fog:false,side:T.DoubleSide,depthWrite:false});const dome=new T.Mesh(geo,basic);dome.renderOrder=-5;g.add(dome);
+  if(art.a(peint)){n=0;const p=[],u=[],c=[],E=[[-.03,.02,0],[.03,.12,.9],[.1,.24,1],[.36,.6,1],[.58,.86,1],[.7,1,0]],M=48;for(let j=1;j<E.length;j++)for(let i=0;i<M;i++)for(const [a,e] of [[j-1,i],[j-1,i+1],[j,i+1],[j-1,i],[j,i+1],[j,i]]){p.push(...P(E[a][0],e/2).map(v=>v*.99));u.push(e/M*4,E[a][1]);c.push(1,1,1,E[a][2])}
+   const v=new T.BufferGeometry();v.setAttribute('position',new T.Float32BufferAttribute(p,3));v.setAttribute('uv',new T.Float32BufferAttribute(u,2));v.setAttribute('color',new T.Float32BufferAttribute(c,4));const m=new T.Mesh(v,new T.MeshBasicMaterial({map:art.tex(peint),vertexColors:true,transparent:true,fog:false,side:T.DoubleSide,depthWrite:false}));m.renderOrder=-4.5;g.add(m)}
   for(let i=0;i<n;i++){const a=i/n*TAU+noise(i)*.6,h=60+60*noise(i+3),r=330;for(let j=0;j<4;j++)b.blob(r*cos(a+j*.045),h+5*sin(j*2.1+i),r*sin(a+j*.045),15+7*noise(i+j),6+5*noise(j+i*2),8,nuages,i*7+j,.16,[shade(nuages,.86),nuages,nuages])}
   if(soleil){const [a,h,c]=soleil;b.at(350*cos(a),h,350*sin(a),-a-PI/2,()=>{b.disc?.call;const q=[...Array(18)].map((_,i)=>[17*cos(i/18*TAU),17*sin(i/18*TAU)]);for(let i=0;i<18;i++){const e=q[i],f=q[(i+1)%18];b.tri([0,0,0],[e[0],e[1],0],[f[0],f[1],0],c);b.tri([0,0,0],[f[0],f[1],0],[e[0],e[1],0],c)}})}
   const m=new T.Mesh(b.geo(),basic);m.renderOrder=-4;g.add(m);g.visible=false;world.add(g);return domes[key]=g;
  }
- return {T,Moule,Kit,instances,Habitant,Figurant,figure,cuit:f=>baked.has(f.key||JSON.stringify([f.look,f.geste,f.id])),props,prop,lieu,places,connu,open,lens,eye,cadre,suivre,vueAt,ciel,attach,dress,shade,noise,mix,ease,uT,pierre,terre,lueur,feuille,eau,coupe,fiche,WALK,RUN,SPRINT,
+ return {T,Moule,Kit,instances,Habitant,Figurant,figure,cuit:f=>baked.has(f.key||JSON.stringify([f.look,f.geste,f.id])),props,prop,lieu,places,connu,open,lens,eye,cadre,suivre,vueAt,ciel,attach,dress,shade,noise,mix,ease,uT,pierre,terre,lueur,feuille,papier,vitre,eau,coupe,fiche,WALK,RUN,SPRINT,
   get here(){return here},set here(v){here=v},get shot(){return shot},set shot(v){shot=v}};
 })();

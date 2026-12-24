@@ -38,7 +38,7 @@ for(const fps of [30,120,144])assert.equal(play(fps),play(60),fps+' i/s');
  const noop=()=>{},node=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>0:k===Symbol.iterator?undefined:k==='children'?[]:k==='geometry'||k==='boundingSphere'?node:node,apply:()=>node,construct:()=>node,set:()=>true});
  const cfg={juggle:2,flash:true,shake:true},box={frames:0};let ended=0;
  const loading=new Function('box','THREE','world','sculpt','makeBall','matchView','models','ids','cfg','clamp','sound','vibrate','audioOn','localStorage','pads','console',
-  "let lastDevice=-1;const getPortrait=()=>{},paper='',ink='',fire='',red='';"+pure+cut.replaceAll('frames','box.frames')+';return loading')
+  "let lastDevice=-1;const casting=null,player=()=>0,modelKey=()=>0,getPortrait=()=>{},paper='',ink='',fire='',red='';"+pure+cut.replaceAll('frames','box.frames')+';return loading')
   (box,node,{add:noop,remove:noop},()=>node,()=>node,{skins:{}},{get:()=>node,values:()=>[]},[0,1],cfg,(v,a,b)=>Math.min(b,Math.max(a,v)),noop,noop,noop,{getItem:()=>'12',setItem(k,v){this[k]=v}},()=>[],{warn:noop});
  const run=(jobs,n,each=noop)=>{ended=0;loading.init(jobs,()=>ended++);let at=0;for(let i=0;i<n&&!ended;i++){box.frames++;loading.step();each(i);at=i+1}return at};
  const quick=run([['a',noop],['b',()=>{throw Error('panne')}],['c',noop]],400);assert.equal(ended,1);assert(quick<130,'chargement rapide : '+quick);

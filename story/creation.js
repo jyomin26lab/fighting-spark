@@ -28,16 +28,39 @@ const creation=(()=>{
  // Pièce du corps visée, hauteur en plus, recul, angle.
  const CADRES={corps:['cuisse1',.08,6.6,.1],tete:['visage',.1,2.2,.25],sourcils:['visage',.06,1.4,.12],yeux:['visage',.0,1.35,.12],coiffure:['visage',.13,2.8,.45],haut:['veste',.32,2.5,.25],bas:['jambe1',.02,3,.25],chaussures:['pied1',.02,1.5,.75],accessoire:['visage',.12,2.7,.35]},TAILLE=112;
  const photos=new Map();let studio=null;
+ const modele=(look,geste,t,dir,{x=0,K=1,humeur='calme'}={})=>{const r=W.person(look);r.pose({id:r.id,i:0,anim:'idle',ground:true,face:1,play:{v:gestes.G[geste](t)},ball:{},now:0},t);r.mood?.(humeur,false,false);r.root.traverse(o=>{if(/ballon|esprit/.test(o.name))o.visible=false});r.root.rotation.y=dir;r.root.position.x=x;r.root.scale.setScalar(K);r.root.updateMatrixWorld(true);return r};
+ // Un tirage : de vrais modèles, un fond transparent, rendus hors de l'écran.
+ function tirer(corps,l,h,oeil,vers){
+  studio??=(()=>{const T=THREE,scene=new T.Scene(),cam=new T.PerspectiveCamera(24,1,.1,30),a=new T.DirectionalLight(0xfff2e0,2.9),b=new T.DirectionalLight(0x5ad8e8,1.5);a.position.set(-2,3,4);b.position.set(3,2,-2);scene.add(new T.HemisphereLight(0xe8f4ff,0x6a7a90,1.7),a,b);return {scene,cam,rt:new T.WebGLRenderTarget(l,h)}})();
+  studio.image=frames;const {scene,cam,rt}=studio,px=new Uint8Array(l*h*4);rt.setSize(l,h);cam.aspect=l/h;cam.updateProjectionMatrix();cam.position.set(...oeil);cam.lookAt(...vers);cam.updateMatrixWorld();for(const r of corps)scene.add(r.root);
+  const cible=renderer.getRenderTarget(),fond=renderer.getClearAlpha(),teinte=renderer.getClearColor(new THREE.Color()),auto=renderer.autoClear;renderer.autoClear=true;renderer.setClearColor(0,0);renderer.setRenderTarget(rt);renderer.render(scene,cam);renderer.readRenderTargetPixels(rt,0,0,l,h,px);renderer.setRenderTarget(cible);renderer.setClearColor(teinte,fond);renderer.autoClear=auto;for(const r of corps){scene.remove(r.root);r.root.traverse(o=>o.isMesh&&o.geometry.dispose())}
+  const o=document.createElement('canvas');o.width=l;o.height=h;const g=o.getContext('2d'),im=g.createImageData(l,h);for(let j=0;j<h;j++)for(let i=0;i<l;i++){const s=((h-1-j)*l+i)*4,n=(j*l+i)*4;for(let c=0;c<3;c++)im.data[n+c]=255*Math.pow(px[s+c]/255,1/2.2);im.data[n+3]=px[s+3]}g.putImageData(im,0,0);return o;
+ }
+ // ── Les photos de famille : le paysage est peint, les gens sont les vrais modèles, l'enfant est celui du joueur. Elles prennent leur place dans la planche d'images.
+ // [photo, personnages : [qui, geste, instant, x, taille, angle, humeur], œil, visée]
+ const POSES=[['photo-parc',[['maman','attente',.4,-.42,1,.25,'joie'],['moi','joie',.5,.55,.62,-.2,'rire']],[0,1.5,5.4],[0,1.32,0]],
+  ['photo-plage',[['moi','victoire',.6,-.35,.6,.15,'joie'],['maman','salut',.5,.75,1,-.25,'content']],[0,1.5,8.2],[.1,1.25,0]],
+  ['photo-ecole',[['ecolier','salut',.5,.0,.66,.1,'timide']],[0,1,5.6],[0,.95,0]]];
+ let album='';
+ function souvenirs(fiche){
+  const cle=JSON.stringify(fiche),D=art.D.planche;if(!D||cle===album)return;album=cle;const maman=distribution.gens.maman.look,petit={...fiche,taille:0,accessoire:0},QUI={maman,moi:{...petit,haut:0,bas:0},ecolier:{...petit,haut:W.TOPS.indexOf('uniforme'),bas:0}};
+  art.image('planche').then(im=>{if(!im||cle!==album)return;const cible=art.tex('planche');
+   const pose=(nom,peindre)=>{const [x,y,l,h]=D.z[nom],c=document.createElement('canvas');c.width=l;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,x,y,l,h,0,0,l,h);peindre(g,l,h);renderer.initTexture(cible);if(cible.image.width===D.w)renderer.copyTextureToTexture(new THREE.CanvasTexture(c),cible,null,new THREE.Vector2(x,D.h-y-h))};
+   for(const [nom,gens,oeil,vers] of POSES)pose(nom,(g,l,h)=>{
+    const o=tirer(gens.map(([q,geste,t,x,K,a,humeur])=>modele(QUI[q],geste,t,-PI/2+a,{x,K,humeur})),l,h,oeil,vers),B=5;g.save();g.beginPath();g.rect(B,B,l-2*B,h-2*B);g.clip();
+    g.shadowColor='rgba(40,30,60,.45)';g.shadowBlur=5;g.shadowOffsetY=2;g.drawImage(o,0,0);g.restore();g.fillStyle='rgba(255,214,150,.16)';g.fillRect(0,0,l,h)});
+   // Le dessin aux crayons gras : l'enfant vu de dos y prend les cheveux et la peau du joueur.
+   pose('dessin-maman',(g,l,h)=>{const d=g.getImageData(0,0,l,h),rgb=c=>new THREE.Color(c).getRGB({},THREE.SRGBColorSpace),C=rgb(W.HAIRS[fiche.cheveux]),S=rgb(W.SKINS[fiche.peau]);
+    for(let j=h*.35|0;j<h*.95;j++)for(let i=l*.43|0;i<l*.69;i++){const n=(j*l+i)*4,[r,v,b]=[d.data[n],d.data[n+1],d.data[n+2]],q=(r*.3+v*.59+b*.11)/255;let T;
+     if(j<h*.68&&q<.5&&r>v*.95&&r<150)T=[C,1.35*q+.55];else if(j>h*.66&&r>215&&v>140&&v<205&&b>90&&b<170)T=[S,q+.28];if(T){const [c,k]=T;d.data[n]=min(255,c.r*255*k);d.data[n+1]=min(255,c.g*255*k);d.data[n+2]=min(255,c.b*255*k)}}g.putImageData(d,0,0)});
+  });
+ }
  // Ce qui se voit sur une photo : changer la voix ne refait pas les coiffures.
  const VOIT={corps:['peau','taille','jambes','epaules','haut','bas','palette','coiffure','cheveux','chaussures'],tete:['peau','cheveux','coiffure','yeux','iris','sourcils','accessoire'],coiffure:['peau','cheveux','tete','iris','yeux','sourcils'],yeux:['peau','iris','tete','sourcils','cheveux'],sourcils:['peau','iris','tete','yeux','cheveux'],haut:['palette','peau','corps'],bas:['palette','peau','corps'],chaussures:['palette','peau'],accessoire:['peau','cheveux','coiffure','palette','tete','yeux','iris']};
  function photo(fiche,k,v){
   const cle=k+v+'|'+VOIT[k].map(f=>fiche[f]).join();if(photos.has(cle))return photos.get(cle);if(studio&&frames-studio.image<3&&frames>=studio.image)return null;
-  studio??=(()=>{const T=THREE,scene=new T.Scene(),cam=new T.PerspectiveCamera(24,1,.1,30),a=new T.DirectionalLight(0xfff2e0,2.9),b=new T.DirectionalLight(0x5ad8e8,1.5);a.position.set(-2,3,4);b.position.set(3,2,-2);scene.add(new T.HemisphereLight(0xe8f4ff,0x6a7a90,1.7),a,b);return {scene,cam,rt:new T.WebGLRenderTarget(TAILLE,TAILLE),px:new Uint8Array(TAILLE*TAILLE*4)}})();
-  studio.image=frames;const {scene,cam,rt,px}=studio,d={...fiche,[k]:v};if(['tete','sourcils','yeux'].includes(k))d.accessoire=0;if(k==='coiffure')d.accessoire=0;
-  const r=W.person(d),[ou,dy,z,q]=CADRES[k];r.pose({id:r.id,i:0,anim:'idle',ground:true,face:1,play:{v:gestes.G.attente(.4)},ball:{},now:0},.4);r.mood?.('calme',false,false);r.root.traverse(o=>{if(/ballon|esprit/.test(o.name))o.visible=false});
-  r.root.rotation.y=-PI/2+q*.9;scene.add(r.root);r.root.updateMatrixWorld(true);const y=new THREE.Vector3().setFromMatrixPosition(r.parts[ou].matrixWorld).y+dy;cam.position.set(0,y+.08,z);cam.lookAt(0,y,0);cam.updateMatrixWorld();
-  const cible=renderer.getRenderTarget(),fond=renderer.getClearAlpha(),teinte=renderer.getClearColor(new THREE.Color()),auto=renderer.autoClear;renderer.autoClear=true;renderer.setClearColor(0,0);renderer.setRenderTarget(rt);renderer.render(scene,cam);renderer.readRenderTargetPixels(rt,0,0,TAILLE,TAILLE,px);renderer.setRenderTarget(cible);renderer.setClearColor(teinte,fond);renderer.autoClear=auto;scene.remove(r.root);r.root.traverse(o=>o.isMesh&&o.geometry.dispose());
-  const o=document.createElement('canvas');o.width=o.height=TAILLE;const g=o.getContext('2d'),im=g.createImageData(TAILLE,TAILLE);for(let j=0;j<TAILLE;j++)for(let i=0;i<TAILLE;i++){const s=((TAILLE-1-j)*TAILLE+i)*4,n=(j*TAILLE+i)*4;for(let c=0;c<3;c++)im.data[n+c]=255*Math.pow(px[s+c]/255,1/2.2);im.data[n+3]=px[s+3]}g.putImageData(im,0,0);
+  const d={...fiche,[k]:v};if(['tete','sourcils','yeux','coiffure'].includes(k))d.accessoire=0;
+  const [ou,dy,z,q]=CADRES[k],r=modele(d,'attente',.4,-PI/2+q*.9);const y=new THREE.Vector3().setFromMatrixPosition(r.parts[ou].matrixWorld).y+dy,o=tirer([r],TAILLE,TAILLE,[0,y+.08,z],[0,y,0]);
   if(photos.size>140)photos.delete(photos.keys().next().value);photos.set(cle,o);return o;
  }
  // Glyphes des catégories : dessinés, pour qu'on les trouve sans lire.
@@ -109,5 +132,5 @@ const creation=(()=>{
    }};
   refaire();return pan;
  }
- return {prenom,editeur};
+ return {prenom,editeur,souvenirs};
 })();

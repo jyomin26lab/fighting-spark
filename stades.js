@@ -283,14 +283,25 @@
     })
   }
 
+  // Public peint sur la toile : ses appareils photo crépitent, plus fort aux grands moments.
+  function flashs(pano){
+    const n=26,mesh=new T.InstancedMesh(new T.CircleGeometry(.17,4),new T.MeshBasicMaterial({color:'#fffbe8',toneMapped:false}),n),m=new T.Matrix4();mesh.position.z=.1;pano.add(mesh);let excite=0
+    return {cheer(v){excite=Math.max(excite,v)},update(t){
+      excite*=.985
+      for(let i=0;i<n;i++){const u=t*(1.6+excite*2)+i*.37,k=Math.floor(u),r=q=>{const v=Math.sin(k*12.9+i*78.2+q)*43758.5;return v-Math.floor(v)},on=r(0)<.08+.8*excite&&u-k<.16,s=on?.6+r(1)*.8:0;m.makeScale(s,s,s).setPosition(r(2)*30-15,1+r(3)*4.5,0);mesh.setMatrixAt(i,m)}
+      mesh.instanceMatrix.needsUpdate=true
+    }}
+  }
+
   window.arenaKit={mesher,lines}
   window.makeArena = function(id,map){
     // Description neuve : le moteur ajoute ses propres plateformes (toits de but, bouées) à celle du duel en cours.
     map=makeMap(id,map.size,!!map.match)
     const look=map.look,L=looks[look],root=new T.Group(),M=mesher(),edge=map.edge,env=arenaParts({...map,shelves:[...map.shelves]})
     root.name=map.name
-    const pano=new T.Mesh(new T.PlaneGeometry(64,40),new T.MeshBasicMaterial({map:panorama(look),toneMapped:false}))
-    pano.position.set(0,4-16*Math.tan(PI/20),-16);root.add(pano)
+    // La toile peinte (assets/) ; sans elle, le panorama et le public dessinés par le code.
+    const peint=art.a('fond-'+look),pano=peint?art.toile('fond-'+look,27,{sol:.03,y:look==='finale'?-4.5:-.9,haut:{finale:'ciel-nuit',stade:'ciel-nuit',chantier:'ciel-orage',roda:'ciel-nuit',plage:'ciel-soleil',tennis:'ciel-soleil',skate:'ciel-couchant',parkour:'ciel-couchant'}[look]||'charpente'}):new T.Mesh(new T.PlaneGeometry(64,40),new T.MeshBasicMaterial({map:panorama(look),toneMapped:false}))
+    if(!peint)pano.position.set(0,4-16*Math.tan(PI/20),-16);root.add(pano)
     function mural(tex,w,d,z){const p=new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshBasicMaterial({map:tex,toneMapped:false}));p.rotation.x=-PI/2;p.position.set(0,0,z);root.add(p);return p}
     const tex=floorPaint(look,2*edge,map);tex.anisotropy=4
     const parts={},crowdRows=[]
@@ -329,15 +340,11 @@
         // Le reste du bloc est plein lui aussi : une teinte sombre du terrain, pas un vide noir.
         else{const deep='#'+new T.Color(front).multiplyScalar(.3).getHexString();M.block(deep,0,-1.2,1.44,2*edge,60,4.98,deep,deep)}
         if(['stade','salle','tennis','glace'].includes(look)||map.match?.half){
-          // Panneaux publicitaires fictifs derrière le terrain.
-          const ads=['TURBO','POLY COLA','ARCADE 2000','NEON FIZZ','KO RADIO','PIXEL BANK']
-          const can=document.createElement('canvas');can.width=512;can.height=32;const c=can.getContext('2d')
-          ads.forEach((a,i)=>{c.fillStyle=['#d8402f','#2f6fd8','#f2c230','#7a3fc0','#e8edf5','#ff8a2a'][i];c.fillRect(i*86,0,86,32);c.fillStyle=i===4?'#14141c':'#f8f8f0';c.font='bold 15px monospace';c.textAlign='center';c.fillText(a,i*86+43,21)})
-          const t=new T.CanvasTexture(can);t.colorSpace=T.SRGBColorSpace;t.wrapS=T.RepeatWrapping;t.repeat.x=2*edge/24
-          const board=new T.Mesh(new T.PlaneGeometry(2*edge+6,.7),new T.MeshBasicMaterial({map:t,color:'#9a9a9a',toneMapped:false}));board.position.set(0,.35,-3.8);root.add(board);parts.ads=t
+          // Panneaux publicitaires : les marques de Hikari Town (art.js).
+          if(art.a('planche')){const t=art.bandeau();t.repeat.x=(2*edge+6)/17;const board=new T.Mesh(new T.PlaneGeometry(2*edge+6,.8),new T.MeshBasicMaterial({map:t,color:'#b8b8b8',toneMapped:false}));board.position.set(0,.4,-3.8);root.add(board);parts.ads=t}
           crowdRows.push({x0:-edge-10,x1:edge+10,y:.9,z:-7.5,levels:8,count:look==='plage'?420:300})
           // La plage n'a pas de tribunes en fond : gradins de bois pour le match.
-          if(look==='plage')for(let l=0;l<8;l++)M.block(l%2?'#8a5f3a':'#7a5230',0,.72+.5*l,-7.2-.55*l,2*edge+22,l?.5:3,.6,'#a87848')
+          if(look==='plage'&&!peint)for(let l=0;l<8;l++)M.block(l%2?'#8a5f3a':'#7a5230',0,.72+.5*l,-7.2-.55*l,2*edge+22,l?.5:3,.6,'#a87848')
         }
         if(look==='octogone')crowdRows.push({x0:-edge-12,x1:edge+12,y:-.6,z:-6,levels:7,count:280})
         if(look==='plage'&&!map.match)crowdRows.push({x0:-edge-8,x1:edge+8,y:-.4,z:-6.5,levels:2,count:60})
@@ -420,8 +427,13 @@
     if(look==='roda'){
       const rows=[{x0:edge+.25,x1:edge+.9,y:.85,z0:1.4,z1:-2.6,levels:1,count:9},{x0:-edge-.9,x1:-edge-.25,y:.85,z0:1.4,z1:-2.6,levels:1,count:9},{x0:-edge,x1:edge,y:.85,z0:-3,z1:-3.6,levels:1,count:16}]
       const bodies=crowd(root,L.crowd,rows.map(r=>({...r,y:.6})),new T.Color(L.sky[1]),[.5,1.2,.4]),heads=crowd(root,['#8a5a3a','#c8946a','#5a3a2a','#e0b088'],rows.map(r=>({...r,y:1.45})),new T.Color(L.sky[1]),[.34,.34,.34])
-      roda={cheer(v){bodies.cheer(v);heads.cheer(v)},update(t){bodies.update(t);heads.update(t)}}
-      for(const x of [-2.4,0,2.4]){M.block('#5a3a22',x,2.6,-2.9,.06,2,.06);M.block('#c89a5a',x+.12,1.1,-2.9,.3,.3,.3)}
+      if(art.zone('ronde-berimbau')){
+        // La ronde peinte : musiciens au fond, le reste frappe dans les mains sur les côtés.
+        root.remove(...root.children.filter(o=>o.name==='Public'))
+        const N=['bras','berimbau','femme','chant','atabaque','pandeiro','ancien','enfant'],ronde=[...Array(12)].map((_,i)=>{const n=N[(i*3+(i>7))%8],m=art.decoupe('ronde-'+n,n==='enfant'?1.35:1.95+.12*(i%3),{miroir:i%2});m.position.set((i-5.5)*(2*edge/12.4),-.05,-3.1-.35*(i%2));m.material.color.setScalar(.8);root.add(m);return m});let vie=0
+        roda={cheer(v){vie=Math.max(vie,v)},update(t){vie*=.985;ronde.forEach((m,i)=>{const u=t*(5+vie*4)+i*.9;m.position.y=-.05+Math.abs(Math.sin(u))*(.05+.3*vie);m.rotation.z=Math.sin(u)*.035})}}
+      }else roda={cheer(v){bodies.cheer(v);heads.cheer(v)},update(t){bodies.update(t);heads.update(t)}}
+      if(!art.zone('ronde-berimbau'))for(const x of [-2.4,0,2.4]){M.block('#5a3a22',x,2.6,-2.9,.06,2,.06);M.block('#c89a5a',x+.12,1.1,-2.9,.3,.3,.3)}
     }
     // Piscine : plan d'eau des deux côtés du bord, face avant plus sombre, bouées flottantes.
     if(map.water!=null){
@@ -501,7 +513,7 @@
       spots=[0,1].map(i=>{const g=new T.ConeGeometry(1.8,22,8,1,true);g.translate(0,-11,0);const m=new T.Mesh(g,new T.MeshBasicMaterial({color:'#fffbe8',transparent:true,opacity:.03,depthWrite:false,side:T.DoubleSide,toneMapped:false,blending:T.AdditiveBlending}));m.position.set(i?7:-7,20,-2);root.add(m);return m})
     }
     const deck=M.mesh('Terrain');root.add(deck)
-    const people=L.crowd&&crowdRows.length?crowd(root,L.crowd,crowdRows,new T.Color(L.sky[1])):null
+    const people=L.crowd&&crowdRows.length?peint?flashs(pano):crowd(root,L.crowd,crowdRows,new T.Color(L.sky[1])):null
     const board=L.crowd&&look!=='roda'?screen(root,0,look==='ring'?14:12.5,-12,9,{stade:'#f2c230',salle:'#ff8a2a',ring:'#d82f3a',glace:'#2f5fd8',octogone:'#d82f3a',plage:'#2fb8d8'}[look]||'#f2c230'):null
     let flash=0,flashLabel=''
     const cheers={point:1,goal:1,dunk:1,ringout:.9,wallbreak:.8,ko:.8,finish:.6,splat:.4,ropebreak:.7,spike:1,rally:.4,roda:.6,ramp:.3,splash:.25,spring:.12}
@@ -571,6 +583,7 @@
         if(spots)spots.forEach((m,i)=>{m.rotation.z=Math.sin(t*.5+i*2)*.35;m.rotation.x=Math.cos(t*.37+i)*.12})
       }
     }
-    return {root,update,pano,fog:L.fog,sky:L.sky}
+    const avant=peint&&{tatami:'avant-erable',finale:'avant-cerisier'}[look],pres=avant&&art.branches(avant);if(pres)root.add(pres)
+    return {root,update,pano,avant:pres,toiles:peint&&[pano],fog:L.fog,sky:L.sky}
   }
 })()

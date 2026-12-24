@@ -93,7 +93,7 @@ const opening=(()=>{
 
  // ── La Terre
  // Propagation : d est la distance angulaire au point d'impact ; w, l'avance de l'onde sur ce point de la sphère.
- const SURFACE=`uniform float uT,uFront,uEnergy,uPulse,uSuck,uDay;uniform vec3 uImpact,uSun;varying vec3 vO,vN,vW,vBase,vTone;varying float vGloss;${NOISE}
+ const SURFACE=`uniform float uT,uFront,uEnergy,uPulse,uSuck,uDay;uniform vec3 uImpact,uSun;uniform sampler2D uTerre,uNuit;varying vec3 vO,vN,vW,vBase,vTone;varying float vGloss;${NOISE}
   float vein(vec3 p,float w){float n=abs(vn(p)*2.-1.+.5*(vn(p*2.7+5.)-.5));return smoothstep(w,w*.25,n);}`;
  const TOUCH=`vec3 o=normalize(position);float d0=acos(clamp(dot(o,uImpact),-1.,1.)),q0=uFront-d0;`;
  function earth(){
@@ -105,7 +105,8 @@ const opening=(()=>{
   const vert=`uniform float uFront;uniform vec3 uImpact;attribute vec3 aC,aB,aT;attribute float aG;varying vec3 vO,vN,vW,vBase,vTone;varying float vGloss;
    void main(){${TOUCH}vO=o;vBase=aB;vTone=aT;vGloss=aG;vec3 p=position*(1.+.014*exp(-q0*q0*160.)*step(-.5,uFront)*(1.-smoothstep(1.6,3.,uFront)));vN=normalize(mat3(modelMatrix)*aC);vec4 w=modelMatrix*vec4(p,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
   const frag=`${SURFACE}void main(){vec3 o=normalize(vO),n=normalize(vN),v=normalize(cameraPosition-vW);float l=dot(n,uSun),day=smoothstep(-.12,.5,l)*uDay;
-    vec3 c=vBase*(day*1.25+vec3(.012,.016,.04))+vGloss*vec3(1.,.85,.65)*pow(max(0.,dot(reflect(-uSun,n),v)),36.)*.16*uDay;
+    vec2 uv=vec2(atan(o.x,o.z)/6.28318+.5,asin(clamp(o.y,-1.,1.))/3.14159+.5);
+    vec3 c=textureLod(uTerre,uv,0.).rgb*vBase*.62*(day*1.25+vec3(.03,.036,.07))+textureLod(uNuit,uv,0.).r*vec3(1.,.6,.24)*(1.-smoothstep(-.1,.2,l))*.9+vGloss*vec3(1.,.85,.65)*pow(max(0.,dot(reflect(-uSun,n),v)),36.)*.16*uDay;
     float d=acos(clamp(dot(o,uImpact),-1.,1.)),w=uFront-d+.22*(vn(o*3.)-.5);
     if(uFront>0.&&uEnergy>0.){
      vec3 tone=vTone;float in1=smoothstep(0.,.5,w),in2=smoothstep(.25,1.1,w),in3=smoothstep(.6,1.9,w);
@@ -120,7 +121,7 @@ const opening=(()=>{
     }
     float rim=pow(1.-max(0.,dot(n,v)),3.);c+=vec3(.1,.3,.8)*rim*(.06+.5*day);
     gl_FragColor=vec4(c,1.);`;
-  const mat=shader(vert,frag);
+  const mat=shader(vert,frag,{uTerre:{value:art.tex('terre')},uNuit:{value:art.tex('terre-nuit')}});
   // Facettes : chaque triangle a une seule teinte et une seule normale ; ceux des terres sont posés un peu au-dessus de la mer.
   const facets=(detail,keep,lift,paint)=>{
    const src=new T.IcosahedronGeometry(R,detail).attributes.position,P=[],N=[],B=[],G=[],Z=[],a=V(),b=V(),e=V(),m=V();
@@ -133,11 +134,8 @@ const opening=(()=>{
    }
    return buffer({position:[3,P],aC:[3,N],aB:[3,B],aT:[3,Z],aG:[1,G]});
   };
-  add(facets(20,()=>true,p=>1-.004*grain(p.x|0,p.y|0,p.z|0),(lon,lat,m)=>{const k=.75+.5*grain(m.x,m.y,m.z);return [.008*k,.045*k,.16*k,1]}),mat,g);
-  const key=v=>Math.round(v*50)/50;
-  add(facets(44,(x,y)=>W.isLand(x,y),p=>1.012+.0045*grain(key(p.x),key(p.y),key(p.z)),(lon,lat,m)=>{
-   const k=.86+.28*grain(m.x,m.y,m.z),L=abs(lat+6*grain(m.y,m.x,3)),dry=lat>14&&lat<33&&lon>-18&&lon<62||lat<-19&&lat>-31&&lon>117&&lon<145||lat>36&&lat<46&&lon>60&&lon<108||lat<-18&&lat>-28&&lon<21&&lon>10;
-   const c=L>72||lon>-56&&lon<-20&&lat>62?[.5,.6,.72]:L>58?[.07,.12,.09]:dry?[.36,.19,.06]:L<14?[.02,.12,.035]:[.06,.15,.04];return [...c.map(v=>v*k),.05]}),mat,g);
+  // Un seul globe à facettes : la carte peinte donne la couleur, l'ombre et la lumière restent calculées.
+  add(facets(32,()=>true,p=>1-.004*grain(p.x|0,p.y|0,p.z|0),(lon,lat,m)=>[1,1,1,.4*(.75+.5*grain(m.x,m.y,m.z))]),mat,g);
   // Villes : visibles seulement dans la nuit.
   const P=[],S=[],C=[];for(let i=0;i<W.cities.length;i+=2)for(let j=0;j<9;j++){const d=place(W.cities[i]+(rnd()-.5)*(j&&5),W.cities[i+1]+(rnd()-.5)*(j&&5)).multiplyScalar(R*1.028);P.push(d.x,d.y,d.z);S.push(rnd(),j?.55:1,0,0);C.push(1,.62,.25)}
   kit.cities=sparkles({position:[3,P],aS:[4,S],aC:[3,C]},'vec3 wn=normalize(mat3(modelMatrix)*p);a=smoothstep(.06,-.22,dot(wn,uSun))*step(0.,dot(wn,normalize(cameraPosition-(modelMatrix*vec4(p,1.)).xyz)))*1.2*aS.y;s=.075+.05*aS.y;',{},g);
