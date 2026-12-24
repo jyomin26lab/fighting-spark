@@ -38,6 +38,7 @@ const lighting=(()=>{
   piscine:{az:-34,el:56,keyC:'#f8fdff',key:3.2,fillC:'#30c8f0',fill:1,rimC:'#e0faff',rim:3.2,bounceC:'#30e0ff',bounce:1.5,floorRough:.24,temp:-.08},
   parkour:{az:60,el:26,keyC:'#ffb48c',key:3.4,fillC:'#5048e0',fill:1.5,rimC:'#ffa878',rim:4.8,raz:-148,bounceC:'#a05080',bounce:.4,edge:.45,lift:.08},
   trampo:{az:-34,el:54,keyC:'#fff0d4',key:3.1,fillC:'#7a90d0',fill:.6,rimC:'#e8f0ff',rim:3,bounceC:'#ffa860',bounce:.8},
+  omega:{az:-34,el:50,keyC:'#e6fff8',key:3.3,fillC:'#ff4456',fill:1.1,rimC:'#58ffe6',rim:4.4,raz:150,bounceC:'#1fc0ae',bounce:.5,edge:.42,lift:.14,back:.8,floorRough:.4,contrast:1.1,vig:.26,shadow:1,bloom:.55},
   studio:{az:-42,el:40,keyC:'#fff0dc',key:3,fillC:'#6a5cff',fill:1.1,rimC:'#ff9048',rim:4.6,raz:142,bounceC:'#ff9a70',bounce:.5,edge:.3}
  };
  // Lecture validée : un réglage inconnu, hors bornes ou d'un mauvais type est ignoré (navigateur et fichiers importés).
@@ -112,11 +113,11 @@ const lighting=(()=>{
  world.add(fill,...pool,sun.target);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
  sun.shadow.normalBias=.035;sun.shadow.bias=-.0006;sun.shadow.camera.near=1;sun.shadow.camera.far=70;
  const fire=new T.Color().setRGB(1,.117,.06),tint=new T.Color(),aim=new T.Vector3(),look=new T.Vector3();
- let name='studio',hot=0,ult=null,film=null,ink=0,live=false,hdri=true;
+ let name='studio',flick=1,hot=0,ult=null,film=null,ink=0,live=false,hdri=true;
  const toward=(light,az,el,x,y,z=0)=>{const a=az*D,e=el*D;light.position.set(x+30*sin(a)*cos(e),y+30*sin(e),z+30*cos(a)*cos(e))};
  // Appelé avant chaque rendu de la scène : l'état des lumières ne dépend que du profil et du moment, jamais de l'image d'avant.
  function light(camera){
-  const q=retro.S.quality,P=profile(name),power=retro.S.light/100,dim=film?film.dim:1;
+  const q=retro.S.quality,P=profile(name),power=retro.S.light/100,dim=film?film.dim:flick;
   U.uGloss.value=q&&!ink?1:0;U.uLift.value=q&&!ink?P.lift:0;U.uRough.value=P.rough;U.uBody.value.set(...q?body(P):[1,1,1]);U.uMetal.value=P.metal;
   U.uEdge.value.set(P.rimC).multiplyScalar(q&&!ink?P.edge*2:0);
   renderer.toneMapping=q?T.NeutralToneMapping:T.NoToneMapping;
@@ -166,7 +167,7 @@ const lighting=(()=>{
   });
  }
  function stage(s,look){
-  name=look;if(!s.lit)dress(s);
+  name=look;flick=s.flick??1;if(!s.lit)dress(s);
   const q=retro.S.quality,P=profile(look),M=measure(P.hdri),e=P.env*2**P.ev;
   // Le décor peint garde sa clarté moyenne, et la moitié de ses teintes, sous n'importe quel éclairage : on divise par la lumière qu'il reçoit,
   // mesurée sur ses faces du dessus et de devant.
@@ -178,7 +179,7 @@ const lighting=(()=>{
 
  // ── Lumières Spark : quatre lampes réutilisées sans fin. Chaque source garde la sienne tant qu'elle brille.
  // Couleur de la lumière de chaque élément : foudre, eau, électricité, terre, feu, ombre, esprit, abysses, crépuscule.
- const SPARK=['#5a7dff','#3ac4ff','#5ad0ff','#ffa040','#ff7a2a','#a050ff','#ff4fb0','#35e0ff','#ffb84a'];
+ const SPARK=['#5a7dff','#3ac4ff','#5ad0ff','#ffa040','#ff7a2a','#a050ff','#ff4fb0','#35e0ff','#ffb84a','#ff3a3a'];
  function sparks(g,list){
   live=true;const found=[],add=(key,x,y,color,k)=>{if(k>.2)found.push({key,x,y,color,k})},quiet=cfg.flash?1:.35;
   for(const p of g.ps){
@@ -204,7 +205,7 @@ const lighting=(()=>{
  }
  return {FIELDS,TONES,BASE,PROFILES,profile,clean,light,stage,sparks,
   // Début de composition d'une scène : lumière de studio, celle des menus, des portraits et des cinématiques.
-  studio(){name='studio';hot=0;ult=film=null;live=false},
+  studio(){name='studio';hot=0;flick=1;ult=film=null;live=false},
   mood(g,h){hot=h;ult=vfx.domain(g)},
   cinema(o){film=o},
   ink(level){ink=level},

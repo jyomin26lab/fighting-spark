@@ -281,11 +281,14 @@ const arcade=(()=>{
  function fight(direct){const e=run.currentEncounter;dim();ids=[run.playerId,e.id];arena=e.stage;score=[0,0];mode=1;S={direct};launch()}
  // Le chargement est fini : présentation, puis combat. Un Continue y retourne tout droit.
  function enter(){
-  if(S.direct){go('fight');return}
-  const e=run.currentEncounter;show('versus',0,{ps:seat(run.playerId,e.id),end:e.type==='final'?190:140});
+  const e=run.currentEncounter;
+  // Le boss n'est pas annoncé : le laboratoire s'ouvre tout droit.
+  if(S.direct||e.type==='boss'){go('fight');return}
+  show('versus',0,{ps:seat(run.playerId,e.id),end:e.type==='final'?190:140});
  }
  function ended(){
   const g=game,[me]=g.ps,had=g.stocks+modOf(me,'lives',0),won=g.winner===0;
+  if(won&&g.boss)data.boss=true;
   ArcadeRun.finish(run,{won,lives:won?max(1,min(3,me.lives)):0,lost:had-me.lives,damage:Math.round(g.stats[1].damage),seconds:Math.round(g.frame/60),points:g.points.slice()});next();
  }
  function restart(id,v,locked){run=ArcadeRun.create(id,v,locked);next()}
@@ -328,5 +331,7 @@ const arcade=(()=>{
   leave(){dim();on=false;run=null},
   get on(){return on},get run(){return run},get state(){return {D,S,age,data}},record:id=>data.records[id],
   // Pour la musique et le souffle des flammes (sound.js).
-  get heat(){return screenId==='intensity'?D.v===10&&D.over<17?0:D.heat:run?run.currentIntensity/10:.3},get final(){return run?.currentEncounter?.type==='final'}};
+  get heat(){return screenId==='intensity'?D.v===10&&D.over<17?0:D.heat:run?run.currentIntensity/10:.3},get final(){return ['final','boss'].includes(run?.currentEncounter?.type)},
+  // Vaincu une fois : Chimère-09 et son laboratoire s'ouvrent au Versus.
+  get boss(){return data.boss}};
 })();

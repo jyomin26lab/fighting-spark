@@ -25,7 +25,8 @@ const chargePoses=[
  {heavy:{s:[-.24,.88,.1,1.25],h:[[.2,2.12,-.12],[-.12,.86,.32]],f:[[.55,.119,-.2],[-.55,.119,.24]],part:'main-1'},     // Mako : la mâchoire grande ouverte
   heavyU:{s:[0,.66,.5,1.25],h:[[.4,.5,-.06],[.36,.42,.1]],f:[[.36,.119,-.2],[-.36,.119,.22]],part:'main1'},            // plié comme avant un plongeon
   heavyD:{s:[-.05,.7,.3,1.2],h:[[.55,1.2,-.22],[-.5,1.2,.34]],f:[[-.8,.28,-.28],[.12,.119,.15]],leg:0,toe:.2,part:'pied-1'}},
- {heavy:{s:[-.08,1,.05,.6],part:'club'},heavyU:{s:[-.06,.8,.3,.7],part:'club'},heavyD:{s:[-.05,.86,.2,.8],part:'club'}} // Ewan : le club est armé par son propre geste
+ {heavy:{s:[-.08,1,.05,.6],part:'club'},heavyU:{s:[-.06,.8,.3,.7],part:'club'},heavyD:{s:[-.05,.86,.2,.8],part:'club'}}, // Ewan : le club est armé par son propre geste
+ {heavy:{part:'main1'},heavyU:{part:'main-1'},heavyD:{part:'main1'}} // Chimère-09 : ses poses sont dans chimere/gestes.js
 ];
 // Anatomie en facettes. Une géométrie colorée par segment mobile.
 (() => {

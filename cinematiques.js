@@ -8,7 +8,8 @@ const film=(()=>{
  const mix=(a,b,u)=>a+(b-a)*u,mix3=(a,b,u)=>a.map((v,i)=>mix(v,b[i],u));
  const io=u=>u<.5?4*u*u*u:1-(-2*u+2)**3/2,out=u=>1-(1-u)**3,into=u=>u*u*u,span=(t,a,b)=>clamp((t-a)/(b-a),0,1);
  const rand=i=>{const x=sin(i*127.1+311.7)*43758.5453;return x-floor(x)};
- let seq=null;
+ // Scènes propres au boss (chimere/cinema.js), déclenchées par un événement du duel et non par un ultime.
+ let seq=null;const scenes={},reelOf=s=>s.reel||(s.enter?entrances:reels)[s.id];
  // ── Outils de mise en scène. Repère : l'attaquant regarde +x, le sol est en y = 0, la caméra vient plutôt de +z.
  const eye=new THREE.Vector3(),va=new THREE.Vector3(),vb=new THREE.Vector3(),used=new Set(),props=new Map();
  let quad,stone,M,F;
@@ -495,6 +496,8 @@ const film=(()=>{
  // Événements d'un pas de duel : vrai quand la cinématique les prend en charge (elle rendra le coup final à la fin).
  function take(g){
   if(seq?.last)return false;
+  const scene=!seq&&cfg.films&&g.events.find(e=>scenes[e.type]);
+  if(scene){const p=g.ps[scene.i],reel=scenes[scene.type];seq={by:scene.i,id:p.id,t:-1,reel,at:{x:clamp(p.x,-10,10),face:p.face},end:reel.shots.reduce((n,[l])=>n+l,0),last:g.events.slice()};duck(seq.end/60,9);return true}
   const e=g.events.find(trigger);
   if(!seq){if(!cfg.films||!e||g.winner>=0)return false;start(g,e.type==='grip'?e.i:1-e.i)}
   if(e?.type==='finish'&&g.winner<0){seq.last=g.events.slice();return true}
@@ -505,7 +508,7 @@ const film=(()=>{
  // Un pas de présentation. 'run' : le duel termine la prise hors champ ; 'wait' : il attend ; un tableau : le coup final à jouer.
  function step(){
   if(!seq)return null;
-  if(++seq.t<seq.end){for(const [at,...cue] of reels[seq.id].cues)if(at===seq.t)sound('finFilm',seq.id,1,cue);return seq.last?'wait':'run'}
+  if(++seq.t<seq.end){for(const [at,...cue] of reelOf(seq).cues)if(at===seq.t)sound('finFilm',seq.id,1,cue);return seq.last?'wait':'run'}
   if(!seq.last){seq.t=seq.end-1;return 'run'}
   const last=seq.last;stop();return last;
  }
@@ -514,18 +517,21 @@ const film=(()=>{
  function warm(g){
   const jobs=[];if(!cfg.films)return jobs;
   for(const enter of intro>countdown?[true,false]:[false])for(const by of [0,1]){const id=g.ids[by],list=enter?entrances:reels;let t=0;for(const [n] of list[id].shots){const s={by,id,t:t+n-6,end:length(id,list),enter};jobs.push(()=>{c=ctx;seq=s;try{draw()}finally{stop()}});t+=n}}
+  if(g.boss)for(const reel of Object.values(scenes)){let t=0;const end=reel.shots.reduce((n,[l])=>n+l,0);for(const [n] of reel.shots){const s={by:g.boss.i,id:9,t:t+n-6,end,reel};jobs.push(()=>{c=ctx;seq=s;try{draw()}finally{stop()}});t+=n}}
   return jobs;
  }
  function draw(){
-  const s=seq||entry(),{id,by}=s,T=max(0,min(s.t,s.end-1)),{shots}=(s.enter?entrances:reels)[id];let t=T,k=0;
+  const s=seq||entry(),{id,by}=s,T=max(0,min(s.t,s.end-1)),{shots,lab}=reelOf(s);let t=T,k=0;
   while(t>=shots[k][0])t-=shots[k++][0];
-  F={T,t,id,by,plate:s.enter&&k===shots.length-1,enter:s.enter,pal:id,e:0,shake:0,flash:0,black:0,jaws:0,words:[]};
+  // Un film de laboratoire peut emprunter le ciel d'une discipline : troisième valeur du plan, quand c'est un nombre.
+  const sky=lab?+(Number.isInteger(shots[k][2])?shots[k][2]:-1):id;
+  F={T,t,id,by,at:s.at,lab,plate:s.enter&&!lab&&k===shots.length-1,enter:s.enter,pal:id,e:0,shake:0,flash:0,black:0,jaws:0,words:[]};
   clearWorld();used.clear();retro.fog();
-  vfx.film(T/60,(q,st,modes)=>{quad=q;stone=st;M=modes;shots[k][1](t);return F.e},id);
+  vfx.film(T/60,(q,st,modes)=>{quad=q;stone=st;M=modes;shots[k][1](t);return F.e},sky);
   // Lumière principale du côté de l'objectif, contre-jour coloré en face.
-  lighting.cinema({eye,tint:vfx.palettes[id][2],dim:id===5||id===7?.62:.95});
+  lighting.cinema({eye,tint:lab&&sky<0?'#58ffe6':vfx.palettes[sky<0?id:sky][2],dim:id===5||id===7?.62:lab&&sky<0?.8:.95});
   present(world,lens);
-  for(const o of used){o.root.rotation.set(0,0,0);o.root.rotation.order='XYZ';o.glow(0,0)}
+  for(const o of used){if(lab)o.skin.color.set(0xffffff);o.root.rotation.set(0,0,0);o.root.rotation.order='XYZ';o.glow(0,0)}
   overlay(T);
  }
  // Calque 2D : bandes de cinéma, mâchoires, éclat, onomatopées.
@@ -539,7 +545,7 @@ const film=(()=>{
   }
   if(F.black){c.fillStyle=`rgba(8,5,12,${F.black})`;c.fillRect(0,0,1600,900)}
   // Volet d'entrée : des lames aux couleurs de l'élément s'ouvrent sur le premier plan.
-  if(T<8)for(let i=0;i<9;i++){const w=210*(1-out(span(T,i*.35,5+i*.35)));if(w>0){c.save();c.translate(-60+i*215,450);c.rotate(.22);c.fillStyle=pal[i%4===3?3:i%3];c.fillRect(-w/2-6,-700,w+12,1400);c.restore()}}
+  if(T<8&&!F.lab)for(let i=0;i<9;i++){const w=210*(1-out(span(T,i*.35,5+i*.35)));if(w>0){c.save();c.translate(-60+i*215,450);c.rotate(.22);c.fillStyle=pal[i%4===3?3:i%3];c.fillRect(-w/2-6,-700,w+12,1400);c.restore()}}
   if(F.flash){c.globalAlpha=min(1,F.flash)*(cfg.flash?1:.35);c.fillStyle=cfg.flash?pal[3]:'#0b0710';c.fillRect(0,0,1600,900);c.globalAlpha=1}
   c.fillStyle='#07040b';c.fillRect(0,0,1600,bar);c.fillRect(0,900-bar,1600,bar);
   if(F.plate)plate(id,F.by,F.t-8);
@@ -548,7 +554,7 @@ const film=(()=>{
  }
  // Le nom de l'athlète glisse depuis le côté de son joueur.
  function plate(id,by,t){
-  if(t<0)return;const pal=vfx.palettes[id],k=out(min(1,t/9)),left=by?900:90,x=left+(by?1:-1)*900*(1-k)+(by?-1:1)*t*.5,{name,sport}=roster[id];
+  if(t<0)return;const pal=vfx.palettes[id],k=out(min(1,t/9)),left=by?900:90,x=left+(by?1:-1)*900*(1-k)+(by?-1:1)*t*.5,{name,sport}=fighters[id];
   track(x+26,772,500,12,colors[by]);title(name.toUpperCase(),x+58,622,Math.min(470,name.length*104),118,ink);title(name.toUpperCase(),x+52,616,Math.min(470,name.length*104),118,paper);
   outlined(sport.toUpperCase(),x+40,752,30,pal[2]);
  }
@@ -557,5 +563,7 @@ const film=(()=>{
   c.font='900 '+size+'px "Yu Gothic UI","Yu Gothic",Meiryo,"MS PGothic",sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
   c.lineWidth=size*.3;c.strokeStyle='#0b0710';c.strokeText(text,size*.04,size*.05,1500);c.lineWidth=size*.13;c.strokeStyle=pal[3];c.strokeText(text,0,0,1500);c.fillStyle=pal[1];c.fillText(text,0,0,1500);c.restore();
  }
- return {curve,take,step,draw,stop,start,warm,length,reels,entrances,opening,enter,get on(){return !!(seq||entry())},get seq(){return seq}};
+ // Outils prêtés à chimere/cinema.js. lab : l'arène elle-même sert de décor, à l'horloge du film.
+ const kit={view,fx,line,bolt,rush,burst,hit,flash,black,say,curve,span,io,out,into,mix,rand,me,foe,hurt,caught,rubble,ball,stone:(...a)=>stone(...a),lab:id=>{stageFor(id,F.T/60);return stages[id]},get F(){return F},get M(){return M}};
+ return {kit,scenes,curve,take,step,draw,stop,start,warm,length,reels,entrances,opening,enter,get on(){return !!(seq||entry())},get seq(){return seq}};
 })();

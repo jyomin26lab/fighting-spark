@@ -152,18 +152,19 @@ window.sparkMods=(()=>{
   for(const e of anim.fx){
    const start=e.when==='hit'?hitAt==null?NaN:max(hitAt,0):e.f,age=(f-start)*e.speed,k=age/e.life;
    if(!(age>=0&&k<1))continue;
+   const pal=e.pal===9?24:e.pal; // la flamme bleue des créations a cédé son numéro au boss
    const J=(at,g)=>{const v=pointAt(anim,g,e.joint,dims);return [p.x+p.face*(v.x*h+e.x),p.y+v.y*h+e.y,v.z*h+.35]};
    const alpha=min(1,e.alpha*min(1,(1-k)*4)),rot=p.face>0?e.rot*D:PI-e.rot*D,opt={rot,seed:e.f+3,alpha};
    if(e.type==='trainee'){
     // La traînée suit le membre là où il est passé, et s'éteint par la queue.
     const n=min(9,Math.floor(f-start+.001));let to=J(0,f);
     for(let i=1;i<=n*2;i++){const from=J(0,f-i/2),d=hypot(to[0]-from[0],to[1]-from[1]),w=e.size*.42*(1-i/(n*2+1));
-     if(d>.004)for(const [layer,s] of [[1,2.1],[2,1.2],[3,.5]])quad(M.SEG,(to[0]+from[0])/2,(to[1]+from[1])/2,max(to[2],.6),d+w*.9,w*s,e.pal,0,{rot:Math.atan2(to[1]-from[1],to[0]-from[0]),extra:layer,alpha:alpha*(1-i/(n*2+2))});
+     if(d>.004)for(const [layer,s] of [[1,2.1],[2,1.2],[3,.5]])quad(M.SEG,(to[0]+from[0])/2,(to[1]+from[1])/2,max(to[2],.6),d+w*.9,w*s,pal,0,{rot:Math.atan2(to[1]-from[1],to[0]-from[0]),extra:layer,alpha:alpha*(1-i/(n*2+2))});
      to=from}
-    quad(M.GLOW,...J(0,f).slice(0,2),.9,e.size*1.5,e.size*1.5,e.pal,0,{alpha:alpha*.8});continue;
+    quad(M.GLOW,...J(0,f).slice(0,2),.9,e.size*1.5,e.size*1.5,pal,0,{alpha:alpha*.8});continue;
    }
    const [x,y,z]=J(0,e.follow?f:start),s=e.size,mode=M[fxTypes[e.type][1]],flat=['SPIRAL','CRACK'].includes(fxTypes[e.type][1]),tall=['AURA','BOLT','TORNADO','BEAM'].includes(fxTypes[e.type][1]),long=fxTypes[e.type][1]==='STREAK';
-   quad(mode,x,y,e.back?-.8:max(1,z),mode===M.SLASH?s*p.face:s*(long?1.8:tall?.7:1),flat?s*.3:long?s*.4:tall?s*1.4:s,e.pal,['GLOW','CIRCLE','STAR'].includes(fxTypes[e.type][1])?0:min(.98,k),{...opt,rot:flat?0:tall?rot-(p.face>0?0:PI):rot,extra:fxTypes[e.type][1]==='STAR'?1-k:1});
+   quad(mode,x,y,e.back?-.8:max(1,z),mode===M.SLASH?s*p.face:s*(long?1.8:tall?.7:1),flat?s*.3:long?s*.4:tall?s*1.4:s,pal,['GLOW','CIRCLE','STAR'].includes(fxTypes[e.type][1])?0:min(.98,k),{...opt,rot:flat?0:tall?rot-(p.face>0?0:PI):rot,extra:fxTypes[e.type][1]==='STAR'?1-k:1});
   }
  }
  function paint(g,quad,M){for(const p of g.ps){const a=p.act;if(a?.m.fx)paintAnim(a.m.fx,frameAt(p,p.gesture??0),p,quad,M,a.hitAt)}}

@@ -94,7 +94,7 @@ function areneOverlay(g){
  // Vecteur vitesse (×10) et trajectoire prévue sur 50 pas : gravité, plafond de chute et recul qui s'use.
  for(const p of g.ps){
   seg(p.x,p.y+1,p.x+p.vx*10,p.y+1+p.vy*10,'#ffffff',3);
-  let {x,y,vx,vy,rx,ry}=p;const w=roster[p.id].weight;c.fillStyle='#ffffffaa';
+  let {x,y,vx,vy,rx,ry}=p;const w=fighters[p.id].weight;c.fillStyle='#ffffffaa';
   for(let i=0;i<50&&(Math.hypot(vx,vy)>.05||!p.ground);i++){
    const n=Math.hypot(rx,ry),k=n>recoil?1-recoil/n:0;vx-=rx*(1-k);vy-=ry*(1-k);rx*=k;ry*=k;
    vy=Math.max(-.57,vy-.018*w);x+=vx;y+=vy;if(y<0&&Math.abs(x)<m.edge)break;

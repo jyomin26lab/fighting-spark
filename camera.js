@@ -113,7 +113,7 @@ function groundShadow(p,floor,rig){
  }
 }
 // Images rémanentes : trois poses passées, en aplat de la couleur de l'élément.
-const ghostTint=[0x3f7dff,0x2fc6ff,0x39e0a0,0xd9772c,0xff5a2e,0x8a3df0,0xff3f9d,0xff6f62,0xe8a53a],pastFrames=[];
+const ghostTint=[0x3f7dff,0x2fc6ff,0x39e0a0,0xd9772c,0xff5a2e,0x8a3df0,0xff3f9d,0xff6f62,0xe8a53a,0xe01a2a],pastFrames=[];
 function remember(g){
  if(pastFrames.at(-1)?.clock===g.clock)return;
  pastFrames.push({clock:g.clock,ps:g.ps.map(p=>({...p,act:p.act&&{...p.act},hold:p.hold&&{...p.hold}})),match:g.match&&{ball:{...g.match.ball}}});
@@ -238,7 +238,7 @@ function fightScene(g,t,advance){
  if(veil>=1&&ko.S.burst>.5)for(const s of Object.values(stages))s.root.visible=false;
  lighting.mood(g,hot);
  for(const p of g.ps){
-  if(screenId!=='replay'&&drill?.result==='Pivot réussi !'&&p.i===1)continue;
+  if(screenId!=='replay'&&drill?.result==='Pivot réussi !'&&p.i===1||g.boss?.fallen&&p.i===g.boss.i)continue;
   if(final&&p.i!==g.winner){
    if(elapsed<12){
     const dx=g.exit.side==='left'?-1:g.exit.side==='right'?1:0;
@@ -253,6 +253,7 @@ function fightScene(g,t,advance){
   if(floor&&retro.S.shadow)groundShadow(p,floor,rig);
   drawBall(p,t);drawShark(p);
  }
+ if(g.things.length||g.ids.includes(9))chimeraView.bodies(g,t);
  if(screenId!=='pause')remember(g);ghosts(g);matchView.draw(g);
  inkWorld(vfx.draw(g,fx,tilt,false,yaw));lighting.sparks(g,fx);
  present(world,cam);

@@ -80,6 +80,7 @@ function cleverCpu(g,p,q){
 }
 function cpu(g,p,q){
  if(p.reborn)return rebirthCpu(g,p,q);
+ if(p.id===9)return chimera.think(g,p,q);
  // La cible tient debout sur un sol hors du terrain (plongeoir, plateforme flottante, toit voisin) : le terrain s'étend jusqu'à elle.
  // shortcut: pas de plan de parcours, l'ordinateur marche ou saute droit vers ce sol ; à revoir s'il se perd sur ces terrains.
  const chase=(q.ground||g.map.water!=null&&q.y<=g.map.water+.3)&&!q.stun&&Math.abs(q.x)>g.map.edge+.3&&p.x*q.x>=0&&q.y>-.5-(g.map.water?2:0);
@@ -284,12 +285,12 @@ class Duel{
   this.mods=rules.mods?.map((m,i)=>modded(m,bodies[ids[i]]));this.gravity=rules.gravity??1;this.clever=!!rules.clever;
   this.frame=0;this.clock=0;this.cine=null;this.seed=rules.seed??32181;this.time=this.limit*3600;this.stop=0;this.winner=-1;this.sudden=false;
   this.stats=[0,1].map(()=>({hits:0,damage:0,blocks:0,best:0,streak:0,lastHit:-999}));
-  this.dummy=0;this.percent=0;this.boxes=false;this.events=[];this.match=null;this.reset();
+  this.dummy=0;this.percent=0;this.boxes=false;this.events=[];this.things=[];this.match=null;this.reset();if(rules.boss)chimera.setup(this,rules.boss);
  }
  rand(){return (this.seed=Math.imul(this.seed,1664525)+1013904223>>>0)/4294967296}
  // Un combattant neuf, avec ses écarts s'il en a.
- born(id,i,lives){const p=player(id,i,lives),mods=this.mods?.[i];if(mods)Object.assign(p,{mods,rest:0,jumps:1+(mods.jumps||0)});return p}
- reset(){this.ps=this.ids.map((id,i)=>this.born(id,i,this.stocks+(this.mods?.[i].lives||0)));this.ps[1].hp=this.percent;this.feedback=null;this.lastMove=null;this.cine=null;this.stop=0;this.events.length=0;if(this.map.match){newMatch(this);newPoint(this)}}
+ born(id,i,lives){const p=player(id,i,lives),mods=this.mods?.[i];if(id===9)chimera.born(p);if(mods)Object.assign(p,{mods,rest:0,jumps:1+(mods.jumps||0)});return p}
+ reset(){this.ps=this.ids.map((id,i)=>this.born(id,i,this.stocks+(this.mods?.[i].lives||0)));this.ps[1].hp=this.percent;this.feedback=null;this.lastMove=null;this.cine=null;this.stop=0;this.events.length=0;this.things.length=0;if(this.map.match){newMatch(this);newPoint(this)}}
  emit(type,p,power=1,x=p.x,y=p.y+1,details){
   this.events.push({type,x,y,power,i:p.i,id:p.id,dir:p.face,key:p.act?.key||p.hold?.key,...details});
  }
@@ -313,7 +314,8 @@ class Duel{
   p.prev={...u};p.u=u;
  }
  start(p,key,charge=false){
-  const m=books[p.id][key],loadAt=charge&&key.startsWith('heavy')?Math.round(m.prep*feel.chargeAt):0;
+  if(p.id===9)key=chimera.route(this,p,key);
+  const m=p.id===9?chimera.tune(this,p,key,books[9][key]):books[p.id][key],loadAt=charge&&key.startsWith('heavy')?Math.round(m.prep*feel.chargeAt):0;
   p.act={key,m,t:0,charging:charge&&!loadAt,charge:0,hit:false,armored:false,loadAt,held:0};p.cmd.sink=p.squat=0;p.guard=false;p.jumping=false;p.run=0;
   if(m.air&&!p.ground){p.vx*=m.air.x;p.vy*=m.air.y}
   if(key!=='dodge'){
@@ -330,9 +332,10 @@ class Duel{
   if(key.startsWith('jab')){p.combo=key==='jab'?1:key==='jab2'?2:0;p.chain=23}
   else p.combo=0;
   p.buf={};
+  if(p.id===9)chimera.begin(this,p,key);
  }
  control(p){
-  const u=p.u,live=feel.flick&&u.flick!==undefined;let b=p.buf;const f=roster[p.id], B=bodyOf(p), edge=this.map.edge;
+  const u=p.u,live=feel.flick&&u.flick!==undefined;let b=p.buf;const f=fighters[p.id], B=bodyOf(p), edge=this.map.edge;
   if(p.bubbled&&Object.keys(b).length){
    // Marteler les boutons perce la bulle plus vite.
    p.bubbled=Math.max(0,p.bubbled-3);p.stun=Math.max(0,p.stun-3);p.buf={};
@@ -429,6 +432,7 @@ class Duel{
   }
   // Un coup demandé en l'air ne ressort pas au sol bien après la réception.
   if(p.ground)for(const k of attacks)if(b[k]?.air&&feel[bufferOf[k]]-b[k].ttl>3)delete b[k];
+  if(p.order&&chimera.obey(this,p))return;
   const key=['ult','grab','special','smash','stick','heavy','tilt','light'].find(k=>b[k]&&(k!=='ult'||p.meter>=100));
   if(key){
    if(feel.flick&&Math.hypot(b[key].x,b[key].y)<feel.tiltAt)b[key].x=b[key].y=0;
@@ -631,6 +635,7 @@ class Duel{
     if(p.ground&&t>m.prep){this.fracture(p,2.4);a.t=m.prep+m.active}
    }
   }
+  if(p.id===9)chimera.act(this,p,a);
   // Déplacement dessiné dans SPARK STUDIO : la vitesse de chaque pas est l'écart entre deux images.
   if(m.path?.[t]){const [dx,dy]=m.path[t];p.vx=p.face*dx;a.fly=!!dy;if(dy){p.vy=dy;if(dy>0)p.ground=false}}
  }
@@ -649,6 +654,7 @@ class Duel{
    if(id===3)p.vy=.56;
    if(id===7){p.vx=u.x*.2;p.vy=.4}
    if(id===8){p.vx=u.x*.1;p.vy=.43}
+   if(id===9){p.vx=a.dir*.1;p.vy=.55}
   }
   if(id===0){
    // L'éclair se brise à mi-course : le stick choisit le second trait.
@@ -656,6 +662,7 @@ class Duel{
    fly(n<12?.46:.2,a.turn??50);
   }
   if(id===3)p.vx=u.x*.05;
+  if(id===9)p.vx=toward(p.vx,u.x*.2,.02);
   // Téo prend appui sur son ballon levé : seconde impulsion, puis le salto.
   if(id===2&&n===8){p.vy=.4;p.vx=a.dir*.16;this.emit('bounce',p,1,p.x,p.y)}
   if(id===5&&n===3){
@@ -694,7 +701,7 @@ class Duel{
  // Petits dégâts sans recul : la bulle qui se referme.
  chip(p,q,n,name,count=1){
   const stats=this.stats[p.i];
-  q.hp+=n;stats.hits++;stats.damage+=n;
+  if(this.boss?.i===q.i)n=chimera.wound(this,p,q,n);else q.hp+=n;stats.hits++;stats.damage+=n;
   p.meter=clamp(p.meter+n*modOf(p,'meter'),0,100);q.meter=clamp(q.meter+n*.5*modOf(q,'meter'),0,100);
   this.feedback={i:p.i,name,at:this.clock,damage:n,count};
  }
@@ -853,6 +860,7 @@ class Duel{
    }
    if(!was){
     // Atterrir coupe une attaque aérienne. Plus elle est lourde, plus la réception est longue.
+    if(p.id===9&&p.act?.key==='airD')chimera.crash(this,p,p.act);
     if(p.act?.key.startsWith('air')){const a=p.act,{m,t}=a,l=m.impacts;p.lag=Math.min(m.land??Math.round((m.damage+2)*feel.landLag*(m.air?m.air.lag:1)),m.prep+m.active+m.recovery-1-t);
      // Un aérien à plusieurs impacts qui a déjà touché frappe son finisher en se posant, si la cible est encore dans la zone.
      // Le contact est résolu avec celui de l'adversaire, dans resolveContacts, pour ne pas dépendre de l'ordre des joueurs.
@@ -869,7 +877,7 @@ class Duel{
  crack(p,f){
   const k=this.env.planks.find(k=>k.s===f),v=-p.vy;
   if(!k||!p.stun||v<.2)return false;
-  k.hp-=v*roster[p.id].weight*60;k.level=k.hp<=0?4:Math.min(3,1+Math.floor((1-k.hp/k.max)*3));
+  k.hp-=v*fighters[p.id].weight*60;k.level=k.hp<=0?4:Math.min(3,1+Math.floor((1-k.hp/k.max)*3));
   if(k.hp>0){this.emit('crack',p,k.level,p.x,f[2]);return false}
   f[5]=1;k.timer=0;this.stop=Math.max(this.stop,6);this.emit('wallbreak',p,v,p.x,f[2]);return true;
  }
@@ -888,7 +896,7 @@ class Duel{
  // Gravité. Un corps étourdi suit la gravité de son poids, sans aucune aide ; sinon elle s'allège en douceur au sommet du saut
  // (budget de pas limité, rendu au sol ou par un saut) et chaque coup aérien peut la régler.
  fall(p,lift){
-  let g=.018*roster[p.id].weight*this.gravity;const a=p.act,air=a?.m.air,B=bodyOf(p);
+  let g=.018*fighters[p.id].weight*this.gravity;const a=p.act,air=a?.m.air,B=bodyOf(p);
   if(p.stun){p.pull=g*lift*lift;p.vy=Math.max(Math.min(-.57,p.vy),p.vy-g*lift);return}
   if(a?.stall>0){a.stall--;p.vy=toward(p.vy,0,.06);return}
   if(feel.apexGravity<1&&(!a||air)&&!p.fast){
@@ -1055,7 +1063,7 @@ class Duel{
  // au moment où il s'ouvre, en suivant l'élan de l'attaquant et en compensant la gravité de son poids. Aucun déplacement instantané :
  // seule la vitesse change, bornée, et le stick de la cible la décale (sortie possible).
  link(p,q,a,i){
-  const l=a.m.impacts,h=l[i],next=l[i+1],dt=Math.max(2,next.at-h.at),g=.018*roster[q.id].weight*this.gravity,k=h.link;
+  const l=a.m.impacts,h=l[i],next=l[i+1],dt=Math.max(2,next.at-h.at),g=.018*fighters[q.id].weight*this.gravity,k=h.link;
   const z=area(p,next.zone||a.m.zone),tx=z.x+p.vx*dt,ty=z.y-1.1+p.vy*dt;
   const vx=(tx-q.x)/dt+.03*(q.u.x||0),vy=(ty-q.y)/dt+g*(dt-1)/2+.03*(q.u.y||0);
   q.vx=clamp(q.vx+(vx-q.vx)*k,-.35,.35);q.vy=clamp(q.vy+(vy-q.vy)*k,-.35,.35);
@@ -1066,6 +1074,7 @@ class Duel{
   a.hit=true;q.struck=on;a.hitAt??=a.t;
   if(m.cues)for(const e of m.cues)if(e.when==='hit')this.emit('cue',p,1,q.x,q.y+1,{cue:e});
   if(q.id===5&&q.act?.key==='specialD'&&active(q.act)){this.substitute(q,p);return}
+  if(q.id===9&&!q.act?.hit&&active(q.act)&&q.act.m.kind==='counter'&&key!=='ult'){chimera.counter(this,q,p);return}
   if(m.kind!=='strike'){
    p.hold={key,m,n:0,dir:0,x:a.x,y:a.y};p.act=null;q.held=true;q.deep=q.down=q.reaction=null;q.tumble=false;q.bubbled=0;q.heldPhase=0;q.heldBy=p.id;q.heldKey=key;q.heldDirection=p.face;q.act=null;q.guard=false;q.stun=q.ledge=0;
    p.vx=q.vx=q.vy=0;this.emit('grip',p,1,p.x,p.y+1,{key});return;
@@ -1095,6 +1104,7 @@ class Duel{
    const sweet=key==='airB'?Math.abs(h.x-p.x)-h.w/2>=reach/2:h.y+h.h/2<=s.y;
    m=sweet?{...m,damage:Math.round(m.damage*1.25),base:m.base*1.15,precise:true}:{...m,damage:m.damage-3,base:m.base*.8,growth:m.growth*.85,angle:key==='airD'?45:m.angle};
   }
+  if(p.id===9)m=chimera.sweet(p,q,a,m);
   // Le second balayage du double tacle frappe derrière : la cible part du côté où elle est.
   const dir=p.id===2&&key==='heavyD'?Math.sign(q.x-p.x)||face:face*(key==='airB'?-1:1);
   this.hit(p,q,weak?{...m,damage:7,base:.149,growth:.00185}:m,dir,a.charge,key==='ult');
@@ -1105,6 +1115,7 @@ class Duel{
  }
  carry(p,q){
   const h=p.hold;if(!h)return;
+  if(p.id===9){chimera.carry(this,p,q,h);return}
   const n=++h.n,ult=h.key==='ult', manual=h.key==='grab';
   if(n>2&&(p.u.x||p.u.y))h.dir=Math.abs(p.u.y)>Math.abs(p.u.x)?2*Math.sign(p.u.y):Math.sign(p.u.x);
   let d=h.dir||p.face;
@@ -1194,6 +1205,7 @@ class Duel{
     *(this.stats[p.i].hits?1:modOf(p,'first'))*(p.hp>=100?modOf(p,'rage'):1)*modOf(q,'taken')+(p.rest||0);
    damage=Math.floor(exact+1e-9);p.rest=exact-damage;
   }
+  if(this.boss?.i===q.i)damage=chimera.wound(this,p,q,damage,m);
   q.rhythm=q.bubbled=q.block=q.lag=0;q.deep=null;
   const duringUltimate=q.act?.key==='ult'||q.hold?.key==='ult';q.thrown=!!q.held;
   if(q.hold){q.hold=null;p.held=false}
@@ -1206,10 +1218,11 @@ class Duel{
   stats.lastHit=this.clock;stats.damage+=damage;
   this.feedback={i:p.i,name:m.name,at:this.clock,damage,count:stats.streak};
   p.landedHit=8;q.impact=12;q.lastFrame=this.clock;
-  q.hp+=damage;
+  if(this.boss?.i!==q.i)q.hp+=damage;
   if(!ult&&p.act?.key!=='ult'&&p.hold?.key!=='ult')p.meter=clamp(p.meter+damage*modOf(p,'meter'),0,100);
   if(!duringUltimate)q.meter=clamp(q.meter+damage*.5*modOf(q,'meter'),0,100);
   const solid=m.kind==='strike'||m.kind==='ball';
+  if(q.id===9&&solid&&!ult&&chimera.armored(q,damage)){this.emit('block',q);this.stop=Math.max(this.stop,3);return}
   if(q.id===3&&q.act?.key==='special'&&damage<=9&&solid&&(q.act.charging||!q.act.armored)){
    // Campé sur ses appuis, il transforme les petits coups en rochers.
    if(q.act.charging)this.gain(q,'rocks');
@@ -1224,7 +1237,7 @@ class Duel{
   // Tennis : chaque renvoi de l'autre joueur en moins de 3 s allonge l'échange et accélère les projections suivantes.
   if(this.map.rally){const live=this.clock-this.rallyAt<180;this.rally=!live?0:this.rallyBy!==p.i?this.rally+1:this.rally;if(live&&this.rallyBy!==p.i&&this.rally>1)this.emit('rally',p,this.rally,q.x,q.y+1);this.rallyBy=p.i;this.rallyAt=this.clock}
   // Les cordes amplifient la capoeira de Yara plus que les autres.
-  const power=feel.knockback*bodies[p.id].power*(anchored&&!ult&&m.kind!=='grab'&&m.kind!=='capture'?.33:1)*(m.base+m.growth*q.hp*this.map.launch)*factor*(p.ropeBoost?p.id===4?1.3:1.15:1)*(1+.08*Math.min(this.rally,6))/roster[q.id].weight
+  const power=feel.knockback*bodies[p.id].power*(anchored&&!ult&&m.kind!=='grab'&&m.kind!=='capture'?.33:1)*(m.base+m.growth*q.hp*this.map.launch)*factor*(p.ropeBoost?p.id===4?1.3:1.15:1)*(1+.08*Math.min(this.rally,6))/fighters[q.id].weight
    *modOf(p,'launch')*(key.startsWith('heavy')?1+(modOf(p,'smash')-1)*charge/60:1)*(thrown?modOf(p,'throws')*modOf(q,'anchor'):1)*(ult?modOf(p,'ult'):1)/modOf(q,'heavy');
   // Attribution des buts et paniers : dernier attaquant, instant et point de départ de la projection.
   q.launchedBy=p.i;q.launchedAt=this.clock;q.launchX=q.x;q.bounces=0;q.rope=null;q.lip=null;
@@ -1243,7 +1256,8 @@ class Duel{
   q.ground=false;q.coyote=0;q.jumping=false;q.act=null;
   // Série : les 3 premiers coups sont libres, ensuite chaque coup donne 12 % d'étourdissement de moins. Aucun enchaînement infini.
   if(fresh)q.serie=q.stun?(q.serie||1)+1:1;
-  q.stun=Math.round((9+power*44)*feel.hitstun*(m.stun??1)*.88**Math.max(0,(q.serie||1)-3));q.guard=false;q.upUsed=false;q.ledge=0;
+  q.stun=Math.round((9+power*44)*feel.hitstun*(m.stun??1)*.88**Math.max(0,(q.serie||1)-3)*(this.boss?.i===q.i?chimera.grit(this.boss):1));q.guard=false;q.upUsed=false;q.ledge=0;
+  if(p.id===9&&p.act)chimera.afterHit(this,p,q,p.act.key);
   q.last=m.name;q.face=-dir;q.buf={};
   if(feel.knockdown){react(this,q,m,m.key||p.act?.key,power,q.thrown?{bounce:m.angle<0,tumble:traits[p.id]?.throw?.tumble}:traitsOf(p.id,p.act?.key||m.key,m),grounded,q.struck);q.struck=null;if(q.bubbled)q.reaction=null}
   // Le gel suit l'intensité. Le choc d'un ultime suspend l'action ; celui de Lin résonne dans le silence avant d'éclater.
@@ -1265,7 +1279,8 @@ class Duel{
  // La cible sortira-t-elle si elle ne fait rien ? 1 encore étourdie, .5 après, 0 non.
  // shortcut: ignore l'influence et la récupération, à refaire si le danger doit décider du jeu et non du ressenti.
  danger(q){
-  let {x,y,vx,vy,stun,rx,ry}=q;const g=.018*roster[q.id].weight*this.gravity,floors=floorsOf(this.map);
+  if(this.boss?.i===q.i)return 0;
+  let {x,y,vx,vy,stun,rx,ry}=q;const g=.018*fighters[q.id].weight*this.gravity,floors=floorsOf(this.map);
   for(let t=0;t<150;t++){
    const last=y;x+=vx;if(rx||ry){const n=Math.hypot(rx,ry),r=recoil*feel.decay,k=n>r?1-r/n:0;vx-=rx*(1-k);vy-=ry*(1-k);rx*=k;ry*=k}vy=Math.max(stun?Math.min(-.57,vy):-.57,vy-g);y+=vy;
    if(this.out({x,y}))return stun?1:.5;
@@ -1296,6 +1311,7 @@ class Duel{
   const n=a&&!p.hold&&!a.charging?this.shown(a):null;
   p.phase=p.hold?Math.min(1,p.hold.n/(p.hold.key==='ult'?p.id===8?36:30:15)):a?n===null?.16:n/(a.m.prep+a.m.active+a.m.recovery):0;
   p.gesture=n===null?p.phase:this.gesture(p,n);
+  if(p.id===9&&this.things)chimera.look(this,p); // une cinématique donne elle-même son apparence
   p.contact=p.hold?Math.sin(p.phase*Math.PI):a&&!a.charging?clamp(Math.min((a.t-a.m.prep+5)/5,(a.m.prep+a.m.active+8-a.t)/8),0,1):0;
  }
  // Surfaces de l'arène. Le corps est une capsule verticale de rayon r, des pieds (y + 0,1) à la tête (y + 2,1).
@@ -1338,11 +1354,11 @@ class Duel{
   // Rattrapage mural : une pression de garde dans la fenêtre colle au mur, brièvement intouchable.
   if(w.tech&&p.techWin){p.vx=p.vy=p.rx=p.ry=0;p.stun=p.techWin=p.flung=0;p.tumble=false;p.inv=Math.max(p.inv,20);p.jumps=airJumps(p);
    // Vers le haut : il repart du mur d'un saut.
-   if(feel.knockdown&&(p.u.y>.5||p.u.jump)){p.vx=w.n*.2;p.vy=.38/Math.sqrt(roster[p.id].weight);p.face=w.n}
+   if(feel.knockdown&&(p.u.y>.5||p.u.jump)){p.vx=w.n*.2;p.vy=.38/Math.sqrt(fighters[p.id].weight);p.face=w.n}
    this.emit('dodge',p,1,w.x,p.y+1);return}
   if(w.hp!=null){
    // Dégâts : vitesse perpendiculaire au-delà d'un seuil, multipliée par le poids du corps projeté.
-   const hurt=Math.max(0,speed-.15)*roster[p.id].weight*60*(this.ps[p.launchedBy]?.id===5?2:1);
+   const hurt=Math.max(0,speed-.15)*fighters[p.id].weight*60*(this.ps[p.launchedBy]?.id===5?2:1);
    if(hurt>0){w.hp-=hurt;w.hit=this.clock;w.level=w.hp<=0?4:Math.min(3,1+Math.floor((1-w.hp/w.max)*3));this.emit('crack',p,w.level,w.x,p.y+1)}
    if(w.hp<=0||speed>w.instant){
     // Le mur cède : le corps garde l'essentiel de son élan et file vers la limite d'élimination.
@@ -1359,7 +1375,7 @@ class Duel{
  // Corde élastique : un ressort amorti qui retient le corps au-delà de la corde puis le renvoie vers le centre.
  rope(p,c){
   if(c.broken){if(p.rope===c)p.rope=null;return}
-  const d=-(p.x-c.x)*c.n,low=p.y<c.height&&p.y+2.1>0,w=roster[p.id].weight;
+  const d=-(p.x-c.x)*c.n,low=p.y<c.height&&p.y+2.1>0,w=fighters[p.id].weight;
   if(p.rope!==c){
    // Accroche : le corps arrive de l'intérieur du ring, sous la corde du haut.
    if(d<=0||-(p.lastX-c.x)*c.n>.05||!low)return;
@@ -1478,6 +1494,7 @@ class Duel{
   this.emit('sudden',this.ps[0]);
  }
  check(){
+  if(this.boss)chimera.edge(this);
   // Un but ou un panier laisse voir le corps dans le filet pendant le ralenti, puis la réapparition suit.
   const dead=this.ps.filter(p=>!p.reborn&&(this.out(p)||p.kod&&!this.stop&&!p.netted)),points=this.rules.win===1;
   for(const p of dead){
@@ -1520,6 +1537,7 @@ class Duel{
   if(this.cine&&++this.cine.t>superFreeze+8)this.cine=null;
   if(this.stop){this.stop--;this.check();return}
   this.clock++;this.arenaTick();
+  if(this.boss){chimera.clock(this);if(this.winner>=0)return}
   for(const p of this.ps){
    // La cible d'un coup reste figée seule pendant son gel propre : ni compteurs, ni action, ni mouvement.
    p.still=!!p.hitlag;if(p.still){p.hitlag--;continue}
@@ -1547,6 +1565,7 @@ class Duel{
   for(const p of this.ps)if(p.act?.landed)p.act=null;
   const launch=p=>{const q=this.target(p,true);this.projectile(p,q);this.fields(p,q)};
   if(this.ps.some(p=>p.ball||p.wave||p.quake||p.bolt||p.bubble||p.hole)){this.remote=true;this.both(launch);this.remote=false}
+  if(this.things.length)chimera.step(this);
   if(this.match){for(const p of this.ps)keepSide(this,p);matchTick(this)}
   for(const p of this.ps){
    // Charge interrompue (coup, saisie, sortie) : un seul endroit pour toutes les causes. Un smash relâché garde la même action.
@@ -1557,7 +1576,7 @@ class Duel{
    p.showZone=active(p.act)&&p.act.m.zone.w>0?strikeBox(p):null;
    // Volumes balayés pendant ce pas, gardés pour la vue des collisions seulement.
    if(this.boxes)p.showHits=p.showZone&&feel.volumes?sweptVolumes(p,this.ps[1-p.i]):null;
-   const a=p.act;if(a&&!a.charging&&++a.t>=a.m.prep+a.m.active+a.m.recovery)p.act=null;
+   const a=p.act;if(a&&!a.charging&&++a.t>=a.m.prep+a.m.active+a.m.recovery){p.act=null;if(p.id===9)chimera.follow(this,p,a)}
    if(p.id===0&&!p.ball&&['idle','run'].includes(p.anim)&&this.clock%(p.anim==='run'?20:32)===0)this.emit('dribble',p);
   }
   this.check();
@@ -1567,7 +1586,7 @@ class Duel{
 // une fois par direction d'influence que la cible peut encore tenir. Rien n'est écrit dans le duel réel.
 // Les fiches de coups et d'athlètes sont partagées (jamais modifiées, comparées par identité dans hit()).
 const sharedData=new WeakSet();
-{const walk=o=>{if(o&&typeof o==='object'&&!sharedData.has(o)){sharedData.add(o);Object.values(o).forEach(walk)}};walk(books);walk(roster)}
+{const walk=o=>{if(o&&typeof o==='object'&&!sharedData.has(o)){sharedData.add(o);Object.values(o).forEach(walk)}};walk(books);walk(fighters)}
 function deepCopy(o,seen=new Map()){
  if(o===null||typeof o!=='object'||sharedData.has(o))return o;
  if(seen.has(o))return seen.get(o);

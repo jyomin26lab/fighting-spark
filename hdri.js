@@ -38,6 +38,8 @@ const hdriSpecs={
  parkour:{top:['#2a2468',.4],mid:['#c05080',.6],low:['#ff8a70',1.1],ground:['#4a4060',.35],lamps:[[64,16,18,10,18,'#ff9066'],[-150,16,40,10,8,'#ffb498'],[-80,24,40,30,1,'#5a50d8']]},
  // Gymnase : verrières et lampes blanches, bois clair.
  trampo:{top:['#fff0d8',.6],mid:['#c8a888',.55],low:['#e8d0b0',.7],ground:['#d08a58',.55],lamps:[[-36,62,34,10,18,'#fff4e0'],[140,54,40,8,14,'#e4efff']]},
+ // Laboratoire Omega : capsule turquoise au fond, plafonnier froid, gyrophares rouges sur les côtés.
+ omega:{top:['#0c3038',.3],mid:['#0f4a50',.4],low:['#2ac8b8',.7],ground:['#0f4a52',.4],lamps:[[180,18,50,36,6,'#4affe4'],[-20,68,60,10,18,'#eafffb'],[-96,22,10,34,10,'#ff3a3a'],[96,22,10,34,7,'#ff4a3a']]},
  // Studio des menus, des portraits et des cinématiques : boîte claire devant, contre-jour orange, fond violet.
  studio:{top:['#6a5ab0',.45],mid:['#3a2a70',.4],low:['#8a5ac0',.55],ground:['#ff8a5a',.45],lamps:[[-42,44,30,24,11,'#fff0dc'],[140,30,16,30,18,'#ff9a50'],[80,10,30,40,1.8,'#5a6aff']]}};
 // Lumière venue de la direction unitaire (x, y, z), en linéaire. Écrit dans out.

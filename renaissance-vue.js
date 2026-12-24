@@ -5,7 +5,7 @@ const rebirthView=(()=>{
  const T=THREE,{sin,cos,PI,min,max,abs,hypot,sqrt}=Math,TAU=PI*2,saturate=x=>max(0,min(1,x)),ease=x=>1-(1-saturate(x))**3,smooth=x=>(x=saturate(x))*x*(3-2*x);
  const hash=i=>abs(sin(i*127.1+11.7)*43758.5453)%1;
  // Couleurs de chaque discipline : enveloppe, anneaux. Le cœur est toujours blanc.
- const hues=[['#ff7a1a','#9a4dff'],['#3f8dff','#e8f6ff'],['#2f7bff','#7fe4ff'],['#c2491c','#ffb24a'],['#12c46a','#ffe03a'],['#e0301a','#ffc23a'],['#ff2a12','#ffc02a'],['#128fd0','#46e0ff'],['#6a3fe0','#ffb84a']];
+ const hues=[['#ff7a1a','#9a4dff'],['#3f8dff','#e8f6ff'],['#2f7bff','#7fe4ff'],['#c2491c','#ffb24a'],['#12c46a','#ffe03a'],['#e0301a','#ffc23a'],['#ff2a12','#ffc02a'],['#128fd0','#46e0ff'],['#6a3fe0','#ffb84a'],['#c0142a','#8ff6ff']];
  const divergent=p=>!!morphology.custom(p.id);
  const chest=1.15,sway=(p,t)=>feel.hoverSway*sin(t*feel.hoverRate+p.i*2);
  // ── Corps en fragments. Chaque géométrie reçoit deux attributs de plus (les siens ne changent pas) : le centre et le tirage du

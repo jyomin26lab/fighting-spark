@@ -2,7 +2,7 @@
 // Ressenti : ORIGINAL reproduit l'ancien moteur au pas près, ULTIMATE FEEL tient les objectifs, et rien ne vole indéfiniment.
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const read=f=>fs.readFileSync(__dirname+'/../'+f+'.js','utf8');
-const L=new Function(['moves','silhouettes-data','collisions','chutes','renaissance','duel','ressenti'].map(read).join('\n')+';return {Duel,cpu,maps,roster,books,bodies,feel,feelOriginal,feelPresets,feelKeys,moveFrames,familyOf,setFeel,readFeel,feelMeasure,feelLab,feelInput,feelJump,feelFull,withFeel,active,setCustom:v=>{feelCustom=v;setFeel("custom")}}')();
+const L=new Function(['moves','silhouettes-data','collisions','chutes','renaissance','duel','ressenti'].map(read).join('\n')+';return {Duel,cpu,maps,roster,fighters,books,bodies,feel,feelOriginal,feelPresets,feelKeys,moveFrames,familyOf,setFeel,readFeel,feelMeasure,feelLab,feelInput,feelJump,feelFull,withFeel,active,setCustom:v=>{feelCustom=v;setFeel("custom")}}')();
 const {Duel,cpu,maps,roster,books,feel,feelMeasure,feelLab,feelInput:u,feelJump,feelFull,withFeel,setFeel}=L;
 const both=fn=>[withFeel('original',fn),withFeel('ultimate',fn)];
 const near=(a,b,k,what)=>assert(Math.abs(a/b-1)<=k,what+' : '+a+' au lieu de '+b);
@@ -12,7 +12,7 @@ const near=(a,b,k,what)=>assert(Math.abs(a/b-1)<=k,what+' : '+a+' au lieu de '+b
 {
  setFeel('original');let h=2166136261,steps=0;
  const add=s=>{for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619)>>>0},n=v=>typeof v==='number'?v.toFixed(6).replace(/^-(0\.0+)$/,'$1'):String(v);
- for(let s=0;s<maps.length;s++)for(let k=0;k<9;k++){
+ for(let s=0;s<17;s++)for(let k=0;k<9;k++){
   const g=new Duel([k,(k+s+1)%9],s,0,k%3,{seed:s*99+k,minutes:1});
   for(let t=0;t<900&&g.winner<0;t++){
    g.tick([cpu(g,g.ps[0],g.ps[1]),cpu(g,g.ps[1],g.ps[0])]);steps++;
@@ -97,7 +97,7 @@ setFeel('ultimate');
  const v=L.readFeel({set:{rise:99,fall:'x',inconnu:3,walk:NaN},profiles:{0:{height:-4}},aerials:{2:{airD:{stall:1e9}}}});
  assert.equal(v.set.rise,1.8);assert.equal(v.set.flick,1);assert.equal(v.profiles[0].height,.4);assert.equal(v.aerials[2].airD.stall,14);assert.deepEqual(L.readFeel(null).set,L.feelPresets.ultimate.set);
  L.setCustom(v);feelMeasure(0);for(const b of L.bodies)for(const [k,n] of Object.entries(b))assert(Number.isFinite(n)&&n>0,k+' '+n);
- setFeel('ultimate');roster.push({...roster[0],id:9,name:'Invité'});books.push(structuredClone(books[0]));L.moveFrames.push(structuredClone(L.moveFrames[0]));setFeel('ultimate');
- const m=feelMeasure(9);assert(m['Saut : temps en l’air (pas)']>40&&m['Retour au terrain (pas)']!=='—');roster.pop();books.pop();L.moveFrames.pop();L.bodies.pop();setFeel('ultimate');
+ setFeel('ultimate');L.fighters[10]={...roster[0],id:10,name:'Invité'};books[10]=structuredClone(books[0]);L.moveFrames[10]=structuredClone(L.moveFrames[0]);setFeel('ultimate');
+ const m=feelMeasure(10);assert(m['Saut : temps en l’air (pas)']>40&&m['Retour au terrain (pas)']!=='—');for(const l of [L.fighters,books,L.moveFrames,L.bodies])l.length=9;setFeel('ultimate');
 }
 console.log('Ressenti OK');

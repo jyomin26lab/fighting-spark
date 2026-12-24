@@ -283,6 +283,7 @@
     })
   }
 
+  window.arenaKit={mesher,lines}
   window.makeArena = function(id,map){
     // Description neuve : le moteur ajoute ses propres plateformes (toits de but, bouées) à celle du duel en cours.
     map=makeMap(id,map.size,!!map.match)

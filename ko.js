@@ -236,7 +236,7 @@ const ko=(()=>{
   arm(){armed=true},get armed(){return armed},get drift(){return drift},get seq(){return live()?seq:null},set debug(v){debug=v}};
 })();
 // Palette de l'explosion par athlète (vfx.js, après les palettes d'éléments).
-const koPal=id=>11+id;
+const koPal=id=>id===9?9:11+id;
 // Panneau de réglages en direct (#ko) : préréglages, curseurs, déclenchement forcé du prochain coup.
 function koPanel(){
  ko.debug=true;

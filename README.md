@@ -41,6 +41,18 @@ Un parcours en solo : tous les autres athlètes, un par un, avec un adversaire d
 - **Pause** — Le parcours s’enregistre avant chaque rencontre. Quitte quand tu veux : « Reprendre » t’attend dans le menu Arcade.
 - **Résultat** — Un rang de D à SPARK, et une médaille sur le portrait de chaque athlète qui a terminé.
 
+## Boss final : Chimère-09
+
+Le dernier adversaire battu, le parcours continue sous terre. Le Laboratoire Omega garde quelque chose dans une capsule.
+
+- **Le combat** — Il n’a pas de pourcentage mais une barre de vie, en haut de l’écran. Toi, tu gardes ton pourcentage et tes vies.
+- **Deux phases** — À la moitié de sa vie, les neuf Sparks prennent le contrôle : six bras spectraux et de nouvelles attaques.
+- **Son point faible** — Après ses plus gros coups, son torse s’ouvre et blanchit. Frappe à ce moment-là : les dégâts sont multipliés par 1,5, et assez de coups le mettent à genoux.
+- **Il t’observe** — Il emprunte la discipline que tu joues. Son noyau et ses fissures prennent alors ta couleur.
+- **La récompense** — Bats-le une fois : il devient jouable en Versus, avec son laboratoire.
+
+Pour le tester tout de suite, ouvre `CHIMERE-09.html` (ou ajoute `#boss` à l’adresse du jeu). Le panneau choisit l’athlète, la phase, l’intensité, sa vie, une attaque à répéter, l’ordinateur et l’affichage des collisions.
+
 ## SPARK STUDIO : créer ses animations
 
 Double-clique sur `SPARK-STUDIO.html`, ou ajoute `#studio` à la fin de l’adresse du jeu. Tout se passe dans le navigateur, sans installation, avec les vrais personnages.

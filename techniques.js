@@ -283,5 +283,36 @@ const moveGuide=[
     tip:'Portée moyenne : déclenche-la quand ton trou noir rapproche la cible.'
    }
   ]
+ },
+ {
+  role:'Fusion instable',element:'Spark artificiel',color:'#ff5a4a',mechanic:'L’assimilation',
+  style:'Lent, immense, il emprunte aux neuf disciplines. Son bras de pierre porte loin mais met longtemps à revenir.',
+  moves:[
+   {
+    kind:'Ballon de Spark',
+    effect:'Il fait naître un ballon, puis le tire, le courbe, le frappe du pied, le garde en orbite ou le fait imploser.',
+    tip:'Le ballon en jeu, relance le spécial pour réapparaître près de lui.'
+   },
+   {
+    kind:'Charge et capture',
+    effect:'L’épaule attrape la cible, les bras spectraux la rouent de coups, un sceau explose.',
+    tip:'Manquée, elle le laisse sans défense : lance-la sur une cible qui retombe.'
+   },
+   {
+    kind:'Remontée en geyser',
+    effect:'Il monte dans une colonne d’eau en tournant, plusieurs impacts jusqu’au sommet.',
+    tip:'C’est son seul vrai retour : garde-la pour revenir du vide.'
+   },
+   {
+    kind:'Contre adaptatif',
+    effect:'Un coup reçu pendant la garde est détourné : saisie, projection, sceau.',
+    tip:'Rien ne vient ? Il reste ouvert une demi-seconde.'
+   },
+   {
+    kind:'Ultime des neuf disciplines',
+    effect:'S’il attrape sa cible, neuf techniques s’enchaînent, puis un seul poing les réunit.',
+    tip:'Les bras partent loin devant, mais lentement : attends une réception.'
+   }
+  ]
  }
 ];

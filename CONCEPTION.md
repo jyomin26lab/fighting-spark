@@ -188,6 +188,16 @@ Ces pistes de conception restent hors des menus.
 - L’intensité règle le comportement de l’ordinateur (`cleverCpu`, `byLevel` dans duel.js). Elle ne touche ni aux dégâts, ni aux ressources, ni aux protections.
 - Le nom des paliers et des rencontres spéciales n’est jamais affiché : la couleur, la taille et le mouvement suffisent. En combat, l’affichage reste celui des autres modes.
 
+## Boss final : Chimère-09
+
+- Combattant n° 9 de `fighters`, jamais de `roster` : aucune liste des neuf athlètes ne le contient par accident. `cast()` l’ajoute au Versus une fois `arcade.boss` vrai.
+- `chimere/fiche.js` : coups et corps. `modele.js`, `gestes.js` : modèle, squelette, poses. `combat.js` : réserve de vie, phases, noyau, assimilation, ordinateur, objets lancés. `effets.js`, `labo.js`, `cinema.js` : effets, laboratoire, scènes. `essai.js` : l’accès `#boss`.
+- `game.boss` n’existe que dans un duel lancé avec la règle `boss:{intensity}`. Sans elle (Versus), c’est un combattant ordinaire, avec pourcentage et vies.
+- L’ordinateur du boss ne lit jamais les touches du joueur : seulement ce qu’il a déjà vu. L’intensité allonge ou raccourcit ses préparations et ses pauses, jamais ses dégâts.
+- Une attaque du boss a toujours une préparation visible, une récupération et une réponse. Aucun texte n’annonce un coup, une phase ou un point faible.
+- Contrôle : `node tests/chimere.cjs` (neuf athlètes, trois intensités, chaque coup, noyau, rupture, tous les terrains).
+- Limites : il n’est pas éditable dans SPARK STUDIO ; il n’a pas de musique à lui, il prend celle du dernier adversaire.
+
 ## SPARK STUDIO
 
 Le studio ajoute une couche au-dessus des gestes écrits en code ; il ne les remplace jamais.

@@ -79,9 +79,9 @@ const {audioOn,sound,music,duck,reelSound}=(()=>{
 
  // Chaque événement empile des prises ElevenLabs : [nom, volume, vitesse, retard].
  // Un coup raté ne déclenche jamais le corps du choc.
- const elements=['foudre','eau','vent','roche','feu','ombre','esprit','abysse','gravite'];
+ const elements=['foudre','eau','vent','roche','feu','ombre','esprit','abysse','gravite','chimere'];
  const signals={ready:.34,ult:1,finish:.8,ko:.8,sudden:.9,win:3.2,start:.5,quake:.46,slam:.3,bolt:.4,detonate:.6,barrage:.5,geyser:.4,pot:.45};
- const pace=[1.12,1,1.18,.84,1.06,1.26,.96,1.02,.9];
+ const pace=[1.12,1,1.18,.84,1.06,1.26,.96,1.02,.9,.72];
  const juggles={foot:['frappe_ballon',1],basket:['rebond',1],volley:['manchette',1.05],tennis:['balle',1.05],rugby:['frappe_ballon',.82],medecine:['reception',.7],spark:['renait_lache',1.25],pasteque:['pasteque',1],bombe:['boing',.85],haltere:['poteau',.75],poulet:['poulet',1],tete:['boing',1.2]};
  function mixFor(type,id,n,key,feel){
   const el=elements[id]||elements[0],force=Math.min(1,Math.max(0,n)/24);
@@ -143,7 +143,7 @@ const {audioOn,sound,music,duck,reelSound}=(()=>{
    case 'turn':return id===0||id===2?[['crisse',.2,id?1.15:1]]:[['pas',.3,1.3]];
    case 'dribble':return [['rebond',.28,id===2?1.3:1]];
    case 'bounce':return [['rebond',id===8?.3:.55,id===8?1.9:id===2?1.25:1]];
-   case 'pass':return id===8?[['swing',.95],['gravite_appel',.35,1.2]]:id===2?[['frappe_ballon',.9],['vent_appel',.45,1.2]]:[['rebond',.6,1.15],['foudre_appel',.4,1.1]];
+   case 'pass':return id===9?[['frappe_ballon',.8,.8],['chimere_appel',.6,1.3]]:id===8?[['swing',.95],['gravite_appel',.35,1.2]]:id===2?[['frappe_ballon',.9],['vent_appel',.45,1.2]]:[['rebond',.6,1.15],['foudre_appel',.4,1.1]];
    case 'catch':return [['reception',.65]];
    // Corps au sol : mat, puis de plus en plus grave ; le plus fort fait craquer le terrain.
    case 'slam':return [[['reception',.8,.7],['pas',.5,.6]],[['lourd',.7,.72],['reception',.7,.6,.02]],[['seisme',.8,1],['lourd',.8,.6],['roche_choc',.55,.8,.05]]][Math.min(2,n)];
@@ -175,6 +175,14 @@ const {audioOn,sound,music,duck,reelSound}=(()=>{
    // Le bajiquan de Lin descend d'un cran : l'impact le plus grave du jeu. n donne le côté de l'éjection.
    case 'finImpact':{const v=ko.S.volume,low=id===5?.84:1;return [['ko_crac',v],['ko_choc',v,low],['ko_foudre',.7*v,1,.015],['ko_resonance',.85*v,low,.04],[el+'_choc',.5*v,.78*low,.008]]}
    case 'finFilm':return [key];
+   // Chimère-09.
+   case 'tread':return [['boss_pas',.3+.2*n]];
+   case 'conjure':return [['boss_ballon',.7,1.15]];
+   case 'coreopen':return [['boss_noyau',.9]];
+   case 'corehit':return [['boss_noyau_choc',.9]];
+   case 'rupture':return [['boss_rupture',1],['boss_genou',.7,1,.1]];
+   case 'breach':return [['boss_genou',.5,1.2],['chimere_appel',.6]];
+   case 'assimilate':return [['boss_assimile',.75]];
    case 'finCritical':{const v=ko.S.volume;return [['ko_crac',.75*v,1.12],['lourd',.75*v,.82],['ko_foudre',.45*v,1.2,.02]]}
    case 'finRelease':{const v=ko.S.volume;return [['ko_depart',v,1,0,n],['ko_choc',.4*v,1.3,.01],[el+'_appel',.35*v,.9,.03]]}
    // Une sortie du cadre s'annonce ; un but, un panier ou un smash ont déjà leur bandeau et leur son.

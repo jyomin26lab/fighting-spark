@@ -1,7 +1,7 @@
 // Mode Arcade : règles du parcours, puis vrais combats joués par l'ordinateur des deux côtés.
 const fs=require('fs'),assert=require('assert/strict'),read=f=>fs.readFileSync(__dirname+'/../'+f+'.js','utf8');
 const memory={};
-const L=new Function('localStorage',['moves','silhouettes-data','collisions','chutes','renaissance','sport','duel','arcade/regles'].map(read).join('\n')+
+const L=new Function('localStorage',['moves','chimere/fiche','silhouettes-data','chimere/silhouette','collisions','chutes','renaissance','sport','duel','chimere/combat','arcade/regles'].map(read).join('\n')+
  `;setFeel('ultimate');return {Duel,roster,bodies,books,cpu,sportCpu,openCpu,hurtVolumes,player,stageDefs,ArcadeRun,ArcadeDifficulty,ArcadeIntensity,ArcadeOpponentPool,ArcadeEncounter,ArcadeRewards,ArcadeModifiers,ArcadeMinigames,ArcadeScore,ArcadeSave,arcadeUpgrades,arcadeHomes,neutral}`)({getItem:k=>memory[k]??null,setItem:(k,v)=>{memory[k]=v}});
 const {ArcadeRun:Run,ArcadeDifficulty:Dif,ArcadeOpponentPool:Pool,ArcadeEncounter:Enc,ArcadeRewards:Rew,ArcadeModifiers:Mods,ArcadeScore:Score,ArcadeSave:Save,arcadeUpgrades:ups,roster}=L;
 const sheets=JSON.stringify([L.bodies,L.books,roster]);
@@ -16,8 +16,8 @@ let moved=0,frames=0;while(moved<100)moved+=Dif.pace(frames++);assert.ok(frames>
 // Parcours entiers, pour chaque athlète et plusieurs graines : chacun battu une fois, aucun doublon, propositions reproductibles.
 for(const f of roster)for(let seed=1;seed<=40;seed++){
  const run=Run.create(f.id,seed%11,seed%3===0,seed),met=[];let guard=0;
- assert.deepEqual(run.plan.filter(k=>k==='volley'||k==='tennis'),['volley','tennis']);assert.equal(run.plan.at(-1),'final');
- if(!run.plan.includes('miroir'))assert.deepEqual(run.plan,['combat','combat','volley','combat','combat','combat','tennis','combat','combat','final']);
+ assert.deepEqual(run.plan.filter(k=>k==='volley'||k==='tennis'),['volley','tennis']);assert.deepEqual(run.plan.slice(-2),['final','boss0']);
+ if(!run.plan.includes('miroir'))assert.deepEqual(run.plan,['combat','combat','volley','combat','combat','combat','tennis','combat','combat','final','boss0']);
  while(run.phase!=='fin'){
   assert.ok(++guard<60);
   Object.assign(run,JSON.parse(JSON.stringify(run)));assert.ok(Save.valid(run));
@@ -42,10 +42,12 @@ for(const f of roster)for(let seed=1;seed<=40;seed++){
  if(run.won){assert.deepEqual(met.sort(),roster.map(x=>x.id).filter(id=>id!==f.id));assert.equal(run.remainingOpponents.length,0)}
 }
 // Le nombre d'adversaires suit le jeu : de 1 à 20, les épreuves restent intercalées et le dernier reste le dernier.
-for(let n=1;n<=20;n++)for(let seed=0;seed<5;seed++){const p=Enc.plan(n,seed);assert.equal(p.filter(k=>k==='combat'||k==='final').length,n);assert.equal(p.at(-1),'final')}
-// Un boss ajouté prend la suite.
-Enc.bosses.push(run=>({type:'boss',id:0,kind:'equilibre',intensity:10,reward:3,mult:3,special:null,stage:2}));
-assert.equal(Enc.plan(8,1).at(-1),'boss0');Enc.bosses.pop();
+for(let n=1;n<=20;n++)for(let seed=0;seed<5;seed++){const p=Enc.plan(n,seed);assert.equal(p.filter(k=>k==='combat'||k==='final').length,n);assert.deepEqual(p.slice(-2),['final','boss0'])}
+// Chimère-09 : une réserve de vie, une seule vie, pas de chronomètre ; vaincu, il termine le parcours sans compter parmi les neuf.
+{const r=Run.create(0,6,true,3);r.step=r.plan.length-1;Run.arrive(r);assert.deepEqual([r.phase,r.currentEncounter.type,r.currentEncounter.id],['combat','boss',9]);assert.ok(Save.valid(JSON.parse(JSON.stringify(r))));
+ const g=new L.Duel([0,9],17,1,1,Enc.rules(r));assert.deepEqual([g.boss.I,g.ps[1].lives,g.limit],[6,1,0]);const beaten=r.defeatedOpponents.length;Run.finish(r,result(true));assert.ok(r.won&&r.defeatedOpponents.length===beaten);
+ // Un parcours enregistré avant son arrivée le reçoit.
+ const old=Run.create(1,3,false,8);old.plan.pop();memory[Save.key]=JSON.stringify({records:{},run:old});assert.equal(Save.read().run.plan.at(-1),'boss0');delete memory[Save.key]}
 
 // Intensité : seul le meilleur exploit compte, jamais au-dessus de 10.
 const gain=o=>L.ArcadeIntensity.gain(result(true,o));
@@ -69,10 +71,11 @@ assert.equal(Score.rank(ace),'SPARK');assert.ok(['D','C'].includes(Score.rank(ea
 assert.ok(ace.totalScore>mid.totalScore&&mid.totalScore>easy.totalScore);ace.continuesUsed=1;assert.notEqual(Score.rank(ace),'SPARK');
 
 // Sauvegarde : aller-retour, records, fichier abîmé.
-const data=Save.read();assert.deepEqual(data,{records:{},run:null});
+const data=Save.read();assert.deepEqual(data,{records:{},run:null,boss:false});
 data.run=JSON.parse(JSON.stringify(Run.create(4,6,true,77)));assert.equal(Save.record(data.records,mid,'B'),true);assert.equal(Save.record(data.records,easy,'D'),false);Save.write(data);
 const back=Save.read();assert.deepEqual(back.run,data.run);assert.deepEqual(back.records[1],{score:mid.totalScore,rank:'B',top:mid.highestIntensity,time:Math.min(mid.totalTime,easy.totalTime),runs:2,clean:2});
-for(const bad of ['{','null','{"run":{"v":1}}','{"records":{"1":{"rank":"Z"}},"run":{"v":1,"playerId":0,"remainingOpponents":[0]}}',JSON.stringify({run:{...data.run,upgrades:['constructor']}}),JSON.stringify({run:{...data.run,remainingOpponents:[0,0]}})]){memory[Save.key]=bad;assert.deepEqual(Save.read(),{records:{},run:null})}
+for(const bad of ['{','null','{"run":{"v":1}}','{"records":{"1":{"rank":"Z"}},"run":{"v":1,"playerId":0,"remainingOpponents":[0]}}',JSON.stringify({run:{...data.run,upgrades:['constructor']}}),JSON.stringify({run:{...data.run,remainingOpponents:[0,0]}})]){memory[Save.key]=bad;assert.deepEqual(Save.read(),{records:{},run:null,boss:false})}
+memory[Save.key]='{"boss":true}';assert.equal(Save.read().boss,true);delete memory[Save.key];
 
 // Moteur : sans écart, le duel de l'Arcade est celui des autres modes, au pas près.
 const track=(g,n=1500)=>{let h=0;for(let k=0;k<n;k++){g.tick([L.cpu(g,g.ps[0],g.ps[1])]);for(const p of g.ps)h=Math.imul(h^Math.round(p.x*1e4)^Math.round(p.y*1e4)^Math.round(p.hp*10),16777619)}return h};
@@ -90,7 +93,7 @@ const duel=(mods,o={})=>new L.Duel([0,1],0,1,1,{seed:5,mods,...o});
 // Vrais combats : toutes les intensités finissent un parcours entier, épreuves comprises, sans blocage.
 const fight=(ids,rules,skill)=>{
  const g=new L.Duel(ids,rules.stage,1,rules.level,rules);let n=0;
- while(g.winner<0&&n++<rules.minutes*3600+4000){const save=g.level;g.level=skill;const u=(g.match?g.match.camps?L.sportCpu:L.openCpu:L.cpu)(g,g.ps[0],g.ps[1]);g.level=save;g.tick([u])}
+ while(g.winner<0&&n++<(rules.minutes||9)*3600+4000){const save=g.level;g.level=skill;const u=(g.match?g.match.camps?L.sportCpu:L.openCpu:L.cpu)(g,g.ps[0],g.ps[1]);g.level=save;g.tick([u])}
  return {g,n};
 };
 const all10=[];

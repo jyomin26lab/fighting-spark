@@ -207,6 +207,48 @@ SOUNDS = {
     "dit_arun": ("", 0, .06),
     "dit_mako": ("", 0, .06),
     "dit_ewan": ("", 0, .06),
+    # Chimère-09 : ses coups, son corps, son noyau.
+    "chimere_appel": ("corrupted artificial energy gathering, glitchy electric growl with a reversed swell, short, sci-fi monster", .8, .1),
+    "chimere_choc": ("colossal stone fist impact with a corrupted electric burst, crushing low crack with glitch tail, single hit", 1, .3),
+    "chimere_ultime": ("monstrous unstable reactor discharge, distorted electric roar with a massive sub impact", 2.6, .2),
+    "boss_pas": ("giant heavy stone footstep on a metal laboratory floor, deep thud with light rattle, single", .7, .3),
+    "boss_coeur": ("one single slow giant artificial heartbeat, deep muffled double thump heard through thick glass and liquid", 1, .3),
+    "boss_noyau": ("mechanical chest plates snapping open, bright unstable electric core exposed, sharp crackle with rising whine", 1.1, .15),
+    "boss_noyau_choc": ("hit on an exposed glass energy core, bright crystalline crack with an electric scream, single hit", .9, .25),
+    "boss_rupture": ("reactor core breaking down, violent electric explosion then power failing with a long descending whine", 2, .2),
+    "boss_assimile": ("energy signature copied and absorbed, quick digital scan sweeping up into a dark resonant pulse, single", 1.2, .08),
+    "boss_ballon": ("energy sphere materialising in a hand, electric ring spinning up with one deep pop, single", 1, .1),
+    "amb_omega": ("abandoned underground laboratory ambience, low machine hum, steam hissing, distant electric buzz and dripping water, ominous, steady", 12, 0),
+    # Chimère-09 : ses cinématiques (chimere/cinema.js).
+    "boss_salle": ("slow eerie reveal of a huge abandoned laboratory, deep cinematic drone with distant metal groans and bubbling liquid", 5, .03),
+    "boss_oeil": ("sinister eye opening in the dark, sharp metallic glint sliding into a deep sub drop, single", 1.5, .15),
+    "boss_vitre": ("gigantic fist slamming against thick glass from inside a water tank, enormous muffled boom, single hit", 1.6, .3),
+    "boss_fissure": ("thick glass slowly cracking, spreading sharp splinters creaking under pressure", 1.6, .08),
+    "boss_explose": ("giant glass water tank exploding, huge burst of shattering glass and liquid with deep blast", 3, .25),
+    "boss_verre": ("many large glass shards raining and shattering on a concrete floor", 2.4, .1),
+    "boss_chute": ("giant monster of stone landing heavily on a metal floor, colossal crash with debris tail, single hit", 2, .3),
+    "boss_souffle": ("huge creature breathing out slowly, low raspy distorted monster breath, close", 1.8, .08),
+    "boss_rire": ("low sinister distorted monster chuckle, several overlapping inhuman throats, short", 1.8, .08),
+    "boss_spectres": ("ghostly spirit arms unfolding one after another, eerie rising ethereal whooshes with low resonance", 1.6, .1),
+    "boss_pret": ("cinematic short dark braam hit fading into silence, single", 2, .2),
+    "boss_panne": ("electronic system malfunction, stuttering electric buzz, power glitching and sparks", 1.8, .1),
+    "boss_genou": ("massive stone body dropping on one knee, heavy ground thud with cracking rock, single hit", 1.2, .3),
+    "boss_aspire": ("enormous energy vacuum sucking everything in, fast rising reversed roar that stops abruptly", 1.6, .05),
+    "boss_surcharge": ("gigantic multi layered energy explosion, reactor overload blast with shimmering electric shockwave tail", 3.4, .25),
+    "boss_cri": ("terrifying monstrous distorted roar of rage, several overlapping beasts, inhuman", 2.4, .1),
+    "boss_neuf": ("nine magical energy orbs igniting one after another in a rising sequence, circling around, ominous shimmer", 2.4, .05),
+    "boss_zero": ("apocalyptic final punch, sudden silence then the biggest explosion possible, sub bass boom with long crystalline shockwave tail", 4, .2),
+    "boss_eboule": ("giant stone arm falling apart, heavy rock blocks crumbling down one by one on a metal floor", 2.6, .1),
+    "boss_spectre_fin": ("ghostly spirit vanishing, soft descending ethereal whisper of air, short, single", 1, .1),
+    "boss_envol": ("souls of light being released, warm slow choir like shimmer rising, bittersweet, ethereal", 4, .03),
+    "boss_spark": ("one small bright spark of light escaping upward, delicate crystalline chime with airy whoosh, single", 1.2, .1),
+    "boss_poussiere": ("stone hand slowly crumbling into sparkling dust, quiet fragile granular crackle, close", 2.4, .05),
+    "boss_adieu": ("very sad distant glass harmonica note with a soft wind, lonely, fading", 3.5, .03),
+    "boss_desagrege": ("body dissolving into thousands of tiny luminous glass polygons floating away, wide delicate crystalline cascade", 3.4, .05),
+    "boss_calme": ("empty laboratory falling silent, machines powering down one last time, soft room tone and a single water drop", 3, .03),
+    "boss_etincelle": ("tiny last spark going out, one faint pure high chime with long delicate tail, single", 1.8, .1),
+    "dit_chimere": ("", 0, .06),
+    "dit_ressentir": ("", 0, .06),
 }
 HUMS = {"charge_boucle", "renait_souffle", "jauge_flamme"}
 LOOPS = {name for name in SOUNDS if name.startswith("amb_") or name in HUMS}
@@ -250,31 +292,76 @@ VOICES = {"ko_annonce": (ANNOUNCER, "FIGHTING... SPARK !!!"),
           "dit_mako": ("pFZP5JQG7iQjIQuC4Bku", "[menacingly] J'entends ton cœur... Il accélère."),
           "dit_ewan": ("JBFqnCBsd6RMkjVDRZzb", "[politely] Silence, je vous prie.")}
 
+# Chimère-09 parle avec les neuf voix qu'on lui a données : chacune dit la phrase, une plus grave mène.
+CHOIR = {"dit_chimere": "Je possède toutes vos passions...",
+         "dit_ressentir": "Alors, pourquoi est-ce que je ne ressens rien ?"}
+LEAD = "dit_arun"
+
+
+def choir(name):
+    takes = {}
+    for who in [k for k in VOICES if k.startswith("dit_") and k not in CHOIR]:
+        path = os.path.join(RAW, name + "_" + who[4:] + ".mp3")
+        if not os.path.exists(path):
+            fetch(path, "text-to-speech/" + VOICES[who][0], {"text": CHOIR[name], "model_id": "eleven_multilingual_v2",
+                  "voice_settings": {"stability": .6, "similarity_boost": .8, "style": .2, "use_speaker_boost": True}})
+        x = pcm(path)
+        loud = np.flatnonzero(np.abs(x).max(1) > .04 * np.abs(x).max())
+        takes[who] = x[loud[0]:loud[-1]]
+    # Toutes les voix calées sur la même durée ; celle qui mène descend de trois demi-tons.
+    length = 1.15 * len(takes[LEAD])
+    mix = np.zeros((int(length) + RATE, 2), np.float32)
+    for i, (who, x) in enumerate(takes.items()):
+        for pitch, volume in [(.84, 1), (.6, .45)] if who == LEAD else [(1 if i % 2 else .92, .24)]:
+            y = filtered(x, f"asetrate={int(RATE * pitch)},aresample={RATE},atempo={min(2, max(.5, len(x) / pitch / length)):.4f}")
+            y /= (y ** 2).mean() ** .5
+            at = int(RATE * .009 * (i % 5)) * (who != LEAD)
+            pan = np.array([1, 1] if who == LEAD else [.4 + .15 * i, 1.6 - .15 * i], np.float32)
+            y = y[:len(mix) - at]
+            mix[at:at + len(y)] += volume * y * pan
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ac", "2", "-ar", str(RATE), "-i", "-", "-af",
+                    "aecho=.9:.6:45|110:.28|.18", "-b:a", "192k", os.path.join(RAW, name + ".mp3")],
+                   input=(mix * .4 / np.abs(mix).max()).astype(np.float32).tobytes(), check=True)
+
+
+def pcm(path):
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-f", "f32le", "-ac", "2", "-ar", str(RATE), "-"], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.float32).reshape(-1, 2).copy()
+
+
+def filtered(x, af):
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ac", "2", "-ar", str(RATE), "-i", "-", "-af", af, "-f", "f32le", "-"],
+                         input=x.astype(np.float32).tobytes(), capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.float32).reshape(-1, 2).copy()
+
 
 def record(name):
     path = os.path.join(RAW, name + ".mp3")
     if os.path.exists(path):
         return
+    if name in CHOIR:
+        return choir(name)
     prompt, seconds, _ = SOUNDS[name]
     if name in VOICES:
         voice, text = VOICES[name]
-        body = json.dumps({"text": text, "model_id": "eleven_v3", "language_code": "fr", "voice_settings": {"stability": .5}} if text[0] == "[" else
-                          {"text": text, "model_id": "eleven_multilingual_v2",
-                           "voice_settings": {"stability": .3, "similarity_boost": .8, "style": .9, "use_speaker_boost": True}}).encode()
-        url = "https://api.elevenlabs.io/v1/text-to-speech/" + voice
+        fetch(path, "text-to-speech/" + voice, {"text": text, "model_id": "eleven_v3", "language_code": "fr", "voice_settings": {"stability": .5}} if text[0] == "[" else
+              {"text": text, "model_id": "eleven_multilingual_v2",
+               "voice_settings": {"stability": .3, "similarity_boost": .8, "style": .9, "use_speaker_boost": True}})
     else:
         if name != "victoire":
             prompt += NO
-        body = json.dumps({"text": prompt, "duration_seconds": seconds, "prompt_influence": .6}).encode()
-        url = "https://api.elevenlabs.io/v1/sound-generation"
-    req = urllib.request.Request(url, body, {"xi-api-key": os.environ["ELEVENLABS_API_KEY"], "Content-Type": "application/json"})
+        fetch(path, "sound-generation", {"text": prompt, "duration_seconds": seconds, "prompt_influence": .6})
+    print("enregistré", name)
+
+
+def fetch(path, service, body):
+    req = urllib.request.Request("https://api.elevenlabs.io/v1/" + service, json.dumps(body).encode(), {"xi-api-key": os.environ["ELEVENLABS_API_KEY"], "Content-Type": "application/json"})
     try:
         data = urllib.request.urlopen(req, timeout=90).read()
     except urllib.error.HTTPError as e:
-        sys.exit(f"{name}: {e.code} {e.read()[:300]}")
+        sys.exit(f"{path}: {e.code} {e.read()[:300]}")
     with open(path, "wb") as f:
         f.write(data)
-    print("enregistré", name)
 
 
 def highpass(x, cut):
@@ -283,9 +370,7 @@ def highpass(x, cut):
 
 
 def prepare(name):
-    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(RAW, name + ".mp3"), "-f", "f32le", "-ac", "2", "-ar", str(RATE), "-"],
-                         capture_output=True, check=True).stdout
-    x = np.frombuffer(raw, np.float32).reshape(-1, 2).copy()
+    x = pcm(os.path.join(RAW, name + ".mp3"))
     # Les graves extrêmes mangent le volume sans s'entendre sur un ordinateur portable.
     air = name.endswith("_appel") or name in ("souffle", "souffle_lourd", "esquive", "saut", "fumee")
     x = highpass(np.concatenate([x, np.zeros((RATE // 10, 2), np.float32)]), 220 if air else 70)

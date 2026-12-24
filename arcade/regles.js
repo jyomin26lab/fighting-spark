@@ -54,8 +54,8 @@ const ArcadeMinigames={
  }
 };
 const ArcadeEncounter={
- // Boss à venir : une fonction par boss, ajoutée ici, prend la suite du dernier adversaire. bosses.push(run=>({type:'combat',id,…})).
- bosses:[],
+ // Une fonction par boss : il prend la suite du dernier adversaire. Chimère-09 (chimere/) garde le laboratoire Omega.
+ bosses:[run=>({type:'boss',id:9,kind:'equilibre',intensity:run.currentIntensity,reward:3,mult:2.5,special:null,stage:17})],
  // Le parcours complet, d'après le nombre d'adversaires : combats, épreuves intercalées, parfois un miroir, puis le dernier.
  plan(total,seed){
   const out=[],draw=arcadeDraw(seed,'parcours'),mirror=total>4&&draw()<.6?3+Math.floor(draw()*(total-4)):0;
@@ -77,9 +77,9 @@ const ArcadeEncounter={
  },
  // Règles données au duel : trois vies pour le joueur, une seule pour chaque adversaire, points, force de l'ordinateur, écarts des deux combattants.
  rules(run){
-  const e=run.currentEncounter,S=arcadeSpecials[e.special],sport=ArcadeMinigames.list.includes(e.type);
-  return {size:2,win:0,walls:0,ropes:0,stocks:3,minutes:5,sport,...(sport?{target:ArcadeMinigames.target,two:0}:{}),
-   level:ArcadeDifficulty.level(e.intensity),clever:true,gravity:S?.gravity??1,mods:[sport?{}:ArcadeModifiers.of(run.upgrades),{...S?.mods,...(sport?{}:{lives:-2})}],seed:Math.floor(arcadeDraw(run.seed,run.step,run.continuesUsed,'duel')()*1e9)};
+  const e=run.currentEncounter,S=arcadeSpecials[e.special],sport=ArcadeMinigames.list.includes(e.type),boss=e.type==='boss';
+  return {size:2,win:0,walls:0,ropes:0,stocks:3,minutes:boss?0:5,sport,...(boss?{boss:{intensity:e.intensity}}:{}),...(sport?{target:ArcadeMinigames.target,two:0}:{}),
+   level:ArcadeDifficulty.level(e.intensity),clever:true,gravity:S?.gravity??1,mods:[sport?{}:ArcadeModifiers.of(run.upgrades),boss?chimera.mods:{...S?.mods,...(sport?{}:{lives:-2})}],seed:Math.floor(arcadeDraw(run.seed,run.step,run.continuesUsed,'duel')()*1e9)};
  }
 };
 // AMÉLIORATIONS : [nom, phrase, famille, rareté, cumul, effets]. Un effet se multiplie d'un exemplaire à l'autre, « + » s'ajoute.
@@ -158,7 +158,10 @@ const ArcadeSave={
   let v=null;try{v=JSON.parse(localStorage.getItem(this.key))}catch{}
   const records={};
   for(const f of roster){const r=v?.records?.[f.id];if(r&&['score','top','time','runs','clean'].every(k=>Number.isFinite(r[k])&&r[k]>=0)&&ArcadeScore.ranks.some(([n])=>n===r.rank))records[f.id]=r}
-  return {records,run:this.valid(v?.run)?v.run:null};
+  const run=this.valid(v?.run)?v.run:null;
+  // Un parcours commencé avant l'arrivée du boss le reçoit aussi.
+  if(run&&!run.plan.includes('boss0'))run.plan.push('boss0');
+  return {records,run,boss:v?.boss===true};
  },
  // Un parcours abîmé, ou d'un jeu dont les athlètes ont changé, est oublié plutôt que de bloquer le mode.
  valid(r){
@@ -167,7 +170,7 @@ const ArcadeSave={
   const met=[...r.remainingOpponents,...r.defeatedOpponents];
   return new Set(met).size===met.length&&!met.includes(r.playerId)&&met.length===roster.length-1&&num(r.initialIntensity,r.currentIntensity,r.highestIntensity,r.step,r.seed,r.totalScore,r.totalTime,r.continuesRemaining,r.continuesUsed)
    &&r.highestIntensity<=10&&r.currentIntensity<=10&&Array.isArray(r.plan)&&r.step<=r.plan.length&&Array.isArray(r.fights)&&Array.isArray(r.completedMinigames)&&Array.isArray(r.upgrades)&&r.upgrades.every(k=>Object.hasOwn(arcadeUpgrades,k))
-   &&['choix','combat','prime','continue'].includes(r.phase)&&(r.phase==='choix'||!!stageDefs[r.currentEncounter?.stage]&&!!roster[r.currentEncounter.id]&&[1,2,3].includes(r.currentEncounter.reward));
+   &&['choix','combat','prime','continue'].includes(r.phase)&&(r.phase==='choix'||!!stageDefs[r.currentEncounter?.stage]&&(!!roster[r.currentEncounter.id]||r.currentEncounter.type==='boss')&&[1,2,3].includes(r.currentEncounter.reward));
  },
  write(data){try{localStorage.setItem(this.key,JSON.stringify(data))}catch{}},
  // Records d'un athlète, après un parcours terminé.
@@ -200,7 +203,7 @@ const ArcadeRun={
    return run;
   }
   if(!s.won){run.phase=run.continuesRemaining?'continue':'fin';return run}
-  if(e.type!=='miroir'){run.remainingOpponents=run.remainingOpponents.filter(id=>id!==e.id);run.defeatedOpponents.push(e.id)}
+  if(!['miroir','boss'].includes(e.type)){run.remainingOpponents=run.remainingOpponents.filter(id=>id!==e.id);run.defeatedOpponents.push(e.id)}
   run.highestIntensity=Math.max(run.highestIntensity,e.intensity);
   run.fights.push({id:e.id,intensity:e.intensity,lives:s.lives,damage:s.damage,seconds:s.seconds});run.totalScore+=ArcadeScore.fight(e,s);
   ArcadeIntensity.shift(run,ArcadeIntensity.gain(s));

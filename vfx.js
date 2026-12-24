@@ -13,7 +13,8 @@ const vfx=(()=>{
   ['#5e0f2c','#f5303f','#ff9526','#fff7b0'],['#16082e','#5b1fc4','#c964ff','#fbe9ff'],
   ['#3d0738','#df1c84','#ffc53a','#fff7dd'],['#071430','#1a5fa0','#ff7d6b','#fff4ec'],
   ['#06030f','#24164f','#ffb84a','#fffaf0'],
-  ['#101a6b','#2257ff','#57c8ff','#ffffff'],['#8d7478','#d9c3b0','#f6e8d2','#fffaf0'],
+  // Chimère-09 : le rouge de son noyau.
+  ['#1a0522','#e01a2a','#ff7a5c','#fff1e4'],['#8d7478','#d9c3b0','#f6e8d2','#fffaf0'],
   // Zoom de KO, un accent par discipline sur le fond rouge et noir commun (koPal, ko.js) :
   // basket orange et violet, judo blanc et bleu, football bleu électrique, rugby terre, capoeira vert et jaune,
   // bajiquan rouge, noir et or, muay-thaï rouge et or, natation abysses, golf violet et or.
@@ -25,8 +26,10 @@ const vfx=(()=>{
   // Charge d'un athlète aux couleurs personnalisées, une par combattant (hotOf).
   ['#000000','#000000','#000000','#ffffff'],['#000000','#000000','#000000','#ffffff'],
   // Intensité de l'Arcade, teintée en continu (dye).
-  ['#000000','#000000','#000000','#ffffff'],['#000000','#000000','#000000','#ffffff']
- ],BLUE=9,DUST=10,HOT=11,CUSTOM=20;
+  ['#000000','#000000','#000000','#ffffff'],['#000000','#000000','#000000','#ffffff'],
+  // Flamme bleue.
+  ['#101a6b','#2257ff','#57c8ff','#ffffff']
+ ],BLUE=24,DUST=10,HOT=11,CUSTOM=20;
  const vertex=`attribute vec4 iA,iB,iC;varying vec2 p,S,E;varying vec4 D;uniform float B;
 void main(){p=uv*2.-1.;S=iB.xy;D=vec4(iB.zw,iC.xy);E=iC.zw;
 float c=cos(iA.w),s=sin(iA.w);vec2 q=position.xy*iB.xy;
@@ -235,6 +238,7 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
  const joint=new THREE.Vector3(),custom=[null,null];
  // Les couleurs de la discipline ; un athlète personnalisé y mêle les siennes.
  function hotOf(p){
+  if(p.id===9)return flameOf(p);
   const own=morphology.custom(p.id)?.colors;if(!own?.edge&&!own?.kit)return HOT+p.id;
   if(custom[p.i]!==(custom[p.i]=[p.id,own.kit,own.edge].join()))[0,1,2].forEach(j=>{
    const c=new THREE.Color().setStyle(palettes[HOT+p.id][j],THREE.LinearSRGBColorSpace),mine=j===1?own.kit||own.edge:j===2?own.edge||own.kit:0;
@@ -318,7 +322,7 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
   }else if(id===7){ // l'eau monte des profondeurs
    quad(SPIRAL,x,floor+.05,.45,2.8+3*k,.7+.6*k,pal,.08,{seed:4});if(k>=.5)quad(TORNADO,x,y+1.6,-.76,2+1.6*k,3.4+k,pal,.12,{seed:2,alpha:.6});
    for(let i=0;i<4+7*k;i++){const c=(t*.018+rand(i+30))%1,z=(.16+.2*rand(i+31))*(1-c*.4);quad(BUBBLE,x+(rand(i+32)-.5)*2.4*(1-c*.5),floor+c*(1.4+1.3*k),1.3,z,z,pal,0,{seed:i})}
-  }else{ // cercle de visée autour de la tête du club
+  }else if(id===8){ // cercle de visée autour de la tête du club
    const z=1.5+1.3*k;quad(CIRCLE,cx,cy,-.5,z,z,pal,0,{rot:t*.02,extra:min(1,.2+k)});if(dense)quad(CIRCLE,cx,cy,-.6,z*1.3,z*1.3,pal,0,{rot:-t*.03,extra:1,alpha:.8});
   }
   quad(STAR,cx,cy,1.5,size,size,pal,0,{rot:t*(.006+.012*k),extra:k});
@@ -479,7 +483,7 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
     quad(RING,o.x,o.y+.1,.9,8,1.8,7,(t%18)/18,{seed:t/18|0});quad(SPIRAL,o.x,o.y+.1,.5,7.5,1.7,7,.1,{seed:2});
     for(let i=0;i<16;i++){const q=(t*.04+rand(i))%1,s=i%2?1:-1;quad(ORB,o.x+s*(.8+q*3.4*rand(i+3)),o.y+6*q*(1.15-q)*(1.1+rand(i+8)),1.4,.36*(1-q)+.05,.42*(1-q)+.05,7)}
    }
-  }else{
+  }else if(id===5){
    if((key==='specialF'&&on)||key==='follow'&&on){quad(STREAK,x-f*2.1,y+1.2,.8,5,1.1,5,u*.35,{rot:f>0?0:PI,seed:2});quad(SLASH,x+f*.4,y+1.2,1.2,3.4*f,3.4,5,.18+.3*u,{seed:3,rot:.3*f})}
    if(key==='special'&&on)quad(SLASH,x+f*.2,y+1.45,1.2,2.5*f,2.5,5,.2+.3*u,{seed:3,rot:-.5*f});
    if(key==='specialD'&&on)quad(SMOKE,x+f*.8,y+1.1,-.7,2.6,3,5,.15+.5*u,{seed:4});
@@ -548,16 +552,17 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
  }
 
  // Un poing d'esprit file de l'épaule à la cible, puis éclate.
- function fist(x,y,tx,ty,t,s,seed){
+ function fist(x,y,tx,ty,t,s,seed,pal=6){
   const a=atan2(ty-y,tx-x),c=min(1,t*1.7),d=hypot(tx-x,ty-y)*c,bx=x+cos(a)*d,by=y+sin(a)*d;
-  quad(STREAK,bx-cos(a)*.9*s,by-sin(a)*.9*s,1.35,2.5*s,.72*s,6,max(0,t-.6)*1.1,{rot:a,seed});
-  quad(ORB,bx,by,1.5,.62*s*(1-max(0,t-.6)),.62*s*(1-max(0,t-.6)),6);
-  if(t>.55)quad(BURST,tx,ty,1.6,1.9*s,1.9*s,6,(t-.55)*1.6,{seed,rot:seed});
+  quad(STREAK,bx-cos(a)*.9*s,by-sin(a)*.9*s,1.35,2.5*s,.72*s,pal,max(0,t-.6)*1.1,{rot:a,seed});
+  quad(ORB,bx,by,1.5,.62*s*(1-max(0,t-.6)),.62*s*(1-max(0,t-.6)),pal);
+  if(t>.55)quad(BURST,tx,ty,1.6,1.9*s,1.9*s,pal,(t-.55)*1.6,{seed,rot:seed});
  }
  // Arènes : un but, un panier ou une sortie du ring explosent comme un coup final aux couleurs de l'attaquant ;
  // murs, poteaux, cercles et cordes réutilisent l'impact d'un coup selon la vitesse du choc.
  const finale=new Set(['goal','dunk','ringout','spike','point']),knocks=new Set(['wallbreak','splat','wallhit','post','rim','board','rope','ropebreak']);
  function event(g,e){
+  if(e.type==='tread'){const c=min(1,e.age/20);if(c<1){quad(SMOKE,e.x,e.y+.2+c*.15,1,.9+c*1.1,.5+c*.5,DUST,.2+c*.75,{seed:e.seed&31});debris(e.x,e.y,2,e.age,1.3,e.seed&63,.08)}return}
   if(finale.has(e.type))return event(g,{...e,type:'finish'});
   // Frappe de ballon : l'impact d'un coup, à la mesure de la balle, aux couleurs de l'athlète.
   if(e.type==='touch')return event(g,{...e,type:'hit',source:e.id,dir:Math.sign(e.vx)||e.dir,famille:e.perfect||e.smash?'critique':e.force>.55?'lourd':'leger',intensite:Math.max(.15,e.set?.25:e.force)});
@@ -565,8 +570,9 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
   if(e.type==='rebirth')return rebirthView.event(g,e,{quad,sparks,debris,pal:hotOf(g.ps[e.i]),floor:(x,y)=>ground(g,x,y)},{GLOW,STAR,RING});
   const k=e.type,t=e.age/fxLife,x=e.x,y=e.y,s=e.age<0?0:t;
   const hurt=k==='hit'||k==='finish'||k==='ko'||k==='combo',src=e.source??(hurt?g.ps[1-e.i].id:e.id);
-  const foe=g.ps.find(p=>p.id===src)||g.ps[e.i],pal=src===4&&foe?flameOf(foe):src,seed=(x*7.3+y*3.1+e.power*1.7)%13+13|0,dir=e.dir||1;
+  const foe=g.ps.find(p=>p.id===src)||g.ps[e.i],pal=src===4&&foe?flameOf(foe):src===9?chimeraView.hue(g,e):src,seed=(x*7.3+y*3.1+e.power*1.7)%13+13|0,dir=e.dir||1;
   const q=min(1,e.age/17);
+  if((e.id===9||src===9)&&chimeraView.event(g,e,tools9,kinds))return;
   if(k==='combo'&&src===7&&e.key==='ult'){
    // Le requin reste visible : chaque morsure n'envoie que des éclats d'eau autour de sa gueule.
    sparks(x,y-.4,16,q,4.4,7,seed,1.5);quad(GLOW,x,y,-1.4,8,8,7,0,{alpha:(1-q)*.8});
@@ -715,7 +721,7 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
    quad(BURST,x,y,1.3,4.2,4.2,k==='break'?e.id:DUST,q,{seed});for(let i=0;i<2;i++)quad(RING,x,y,1.4,5+i*2,5+i*2,e.id,min(1,e.age/(15+i*7)),{seed:i});sparks(x,y,16,q,3.4,DUST,seed,1.5);
   }else if(k==='catch'&&q<1)quad(RING,x,y,1.1,2.4,2.4,e.id,q,{seed});
   else if(k==='land'||k==='jump'||k==='turn'||k==='dodge'||k==='bounce'){
-   const f=k==='jump'||k==='dodge'?y-1:y,z=k==='land'?(e.id===3?1.35:1)*(feel.landing&&e.fell!=null?.55+1.2*e.fell:1):.75,c=min(1,e.age/22);
+   const f=k==='jump'||k==='dodge'?y-1:y,z=k==='land'?(e.id===3?1.35:e.id===9?2:1)*(feel.landing&&e.fell!=null?.55+1.2*e.fell:1):.75,c=min(1,e.age/22);
    if(c<1&&ground(g,x,f)!==null)for(let d=-1;d<=1;d+=2)quad(SMOKE,x+d*(.3+c*1.1)*z,f+.2+c*.16,1,(.7+c*.8)*z,(.5+c*.5)*z,DUST,.15+c*.8,{seed:seed+d});
    if(k==='jump')quad(RING,x,f+.1,.8,2,.5,DUST,min(1,e.age/12),{seed,alpha:.8});
   }
@@ -742,7 +748,7 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
    for(let i=0;i<7*s;i++){const c=TAU*rand(i+seed),d=t*2.4*s*(.5+rand(i+4));quad(ORB,x+cos(c)*d,y+sin(c)*d-2.6*t*t*s,1.5,.26*s*(1-t),.32*s*(1-t),7)}
   }
   else if(id===6)for(let i=0;i<5;i++){const c=(dir>0?0:PI)+(i-2)*.62,d=(.5+1.5*t)*s;quad(AURA,x+cos(c)*d,y+sin(c)*d,1.45,.85*s*(1-t*.5),1.7*s*(1-t*.4),6,0,{rot:c-PI/2,seed:i+seed,alpha:1-t*t})}
-  else for(let i=0;i<3;i++)quad(STREAK,x,y,1.5,(4.6-i)*s,.38*s*(1-t),5,t*.7,{rot:(dir>0?.45:-.45)+(i-1)*.95,seed:i});
+  else for(let i=0;i<3;i++)quad(STREAK,x,y,1.5,(4.6-i)*s,.38*s*(1-t),pal,t*.7,{rot:(dir>0?.45:-.45)+(i-1)*.95,seed:i});
  }
  // Niveau de l'image d'impact : 1 ou 2 pendant quelques images, sinon 0.
  function frameOf(list){
@@ -772,6 +778,7 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
   if(night)quad(DOMAIN,night.p.x,night.p.y+1.3,-9,90,90,night.p.id,0,{alpha:night.k});
   if(hit){const z=hit.e.type==='ko'?1:0;quad(FRAME,hit.e.x,hit.e.y,-8.9,90,90,hit.e.source??(z?g.ps[1-hit.e.i].id:hit.e.id),0,{seed:hit.e.age>>1,extra:hit.dark?1:0})}
   g.ps.forEach((p,i)=>{if(!(g.exit&&g.winner!==p.i)&&!p.act?.m.quiet)fighter(g,p,g.ps[1-i])});
+  if(g.things.length||g.ps.some(p=>p.id===9))chimeraView.paint(g,tools9,kinds);
   globalThis.sparkMods?.paint(g,quad,kinds);
   // Sous le fond du zoom de KO, l'étincelle du coup (figée et grossie par le gel) cède la place à l'étoile d'impact de la séquence.
   const veiled=preview?0:ko.veil();
@@ -780,6 +787,7 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
   flush();return hit;
  }
  const kinds={AURA,BURST,RING,STREAK,BOLT,SLASH,TORNADO,SPIRAL,SMOKE,BEAM,CIRCLE,GLOW,ORB,CRACK,BUBBLE,JAW,HOLE,TIGER,SEG,STAR,SHARD};
+ const tools9={quad,stone,arc,gather,sparks,debris,fist,limb,ground};
  const dye=(slot,list)=>list.forEach((h,j)=>{const v=parseInt(h.slice(1),16);palettes[slot][j]=h;material.uniforms.C.value[slot*4+j].set((v>>16)/255,(v>>8&255)/255,(v&255)/255)});
  // Cinématiques d'ultime (cinematiques.js) : même maillage, caméra libre, rien ne vient de l'état du duel.
  function film(seconds,paint,id=-1){

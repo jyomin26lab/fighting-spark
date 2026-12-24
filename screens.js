@@ -24,7 +24,9 @@ function techniqueText(text,x,y,w,size,color){
 }
 function techniqueEmblem(id,x,y,color){
  c.save();c.translate(x,y);
- if(id===0){
+ if(id===9){ // l'étoile du noyau, fendue
+  poly([0,-32,6,-6,30,0,6,6,0,32,-6,6,-30,0,-6,-6],color);poly([3,-13,-4,0,3,2,-3,14,8,0,2,-2],paper);
+ }else if(id===0){
   poly([-5,-29,22,-29,3,-6,19,-6,-17,30,-5,5,-21,5],color);
   poly([-26,5,-17,-21,-10,-21],paper);
  }else if(id===1){
@@ -74,13 +76,13 @@ function techniqueEmblem(id,x,y,color){
  c.restore();
 }
 function moveSheet(id){
- const f=roster[id],g=moveGuide[id],accent=g.color;
+ const f=fighters[id],g=moveGuide[id],accent=g.color;
  const device=devices[ficheSeat]??devices[0],b=cfg.binds[bindingBank(device)];
  const m=books[id][slots[moveIndex]],entry=g.moves[moveIndex];
  zones=[];
  // Titre de la planche et cartouche de la discipline.
  label(f.sport.toUpperCase(),76,52,24,paper,'left',283);
- const name=f.name.toUpperCase(),width=74*name.length;
+ const name=f.name.toUpperCase(),width=Math.min(340,74*name.length);
  title(name,77,86,width,76,red);title(name,71,80,width,76);
  track(421,72,351,88,ink);techniqueEmblem(id,454,116,accent);
  label(g.role.toUpperCase(),499,103,30,paper,'left',238,'big');
@@ -185,7 +187,7 @@ function arenaPitch(m){
   :'Une plateforme, deux rebords, rien d’autre : l’arène de référence.';
 }
 function scoreboard(t){
- const winner=game.ps[game.winner],id=winner.id,name=roster[id].name.toUpperCase(),w=winner.i;
+ const winner=game.ps[game.winner],id=winner.id,name=fighters[id].name.toUpperCase(),w=winner.i;
  c=bg;printed();retro.backdrop=true;
  title('VICTOIRE',96-810*Math.pow(1-clamp((t-resultStart)*2.4,0,1),3),78,1408,220);
  displayAthletes([id],t,true);c=ctx;

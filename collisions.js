@@ -44,6 +44,8 @@ function spun(s,angle,h){
  for(let i=0;i<s.length;i+=2)if(s[i]>NONE){const x=s[i],y=s[i+1]-h;s[i]=x*c-y*n;s[i+1]=h+x*n+y*c}
  return s;
 }
+// Un corps asymétrique (CHIMÈRE-09) a un bras fin : thin remplace le rayon du côté 0.
+const armOf=(R,o,k)=>!o&&R.thin?R.thin[k]:R[k];
 const capsule=(x1,y1,x2,y2,r,tag)=>({x1,y1,x2,y2,r,tag});
 // Un rectangle devient une capsule dans son grand axe.
 function boxed({x,y,w,h},tag,pad=0){const r=Math.min(w,h)/2,dx=w/2-r,dy=h/2-r;return capsule(x-dx,y-dy,x+dx,y+dy,r+pad,tag)}
@@ -54,7 +56,7 @@ function hurtVolumes(p){
  const pelvis=at(PELVIS),neck=mid(at(SHOULDER),at(SHOULDER,1)),waist=mid(pelvis,neck),head=at(HEAD);
  add(head,mid(head,neck),R.head*G.head,'tête');add(neck,waist,R.torso*G.torso,'buste');add(waist,pelvis,R.torso*G.torso,'ventre');add(pelvis,pelvis,R.pelvis*G.pelvis,'bassin');
  for(const o of [0,1]){
-  add(at(SHOULDER,o),at(ELBOW,o),R.upper*G.arm,'bras',o);add(at(ELBOW,o),at(HAND,o),R.fore*G.arm,'avant-bras',o);
+  add(at(SHOULDER,o),at(ELBOW,o),armOf(R,o,'upper')*G.arm,'bras',o);add(at(ELBOW,o),at(HAND,o),armOf(R,o,'fore')*G.arm,'avant-bras',o);
   add(pelvis,at(KNEE,o),R.thigh*G.leg,'cuisse',o);add(at(KNEE,o),at(ANKLE,o),R.shin*G.leg,'jambe',o);add(at(ANKLE,o),at(TOE,o),R.shin*G.leg,'pied',o);
  }
  return sized(p.act?.m.hurt?sparkMods.hurt(p,out):out,p);
@@ -75,7 +77,7 @@ function hitVolumes(p,f=gestureOf(p),x=p.x,y=p.y){
  // Allonge : le membre frappe un peu plus loin que sa pointe, dans son propre axe.
  const longer=(a,b,by)=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return [b[0]+(b[0]-a[0])/d*by,b[1]+(b[1]-a[1])/d*by]};
  for(const l of info.limbs||''){
-  if(l==='b'||l==='B'){const o=l==='B'?1:0,e=at(ELBOW+o),h=at(HAND+o),t=longer(e,h,reach);const r=Math.max(S.r.fore,.1);add(at(SHOULDER+o),e,Math.max(S.r.upper,.12),'membre');add(e,h,r,'membre');add(h,t,r*1.35,'pointe')}
+  if(l==='b'||l==='B'){const o=l==='B'?1:0,e=at(ELBOW+o),h=at(HAND+o),t=longer(e,h,reach);const r=Math.max(armOf(S.r,o,'fore'),.1);add(at(SHOULDER+o),e,Math.max(armOf(S.r,o,'upper'),.12),'membre');add(e,h,r,'membre');add(h,t,r*1.35,'pointe')}
   if(l==='j'||l==='J'){const o=l==='J'?1:0,k=at(KNEE+o),a=at(ANKLE+o),e=at(TOE+o);add(at(PELVIS),k,S.r.thigh*.8,'membre');const r=Math.max(S.r.shin,.12);add(k,a,r,'membre');add(a,longer(k,e,reach),r*1.25,'pointe')}
   if(l==='o'&&at(TOOL)){const t=at(TOOL),h=at(HAND);if(p.id===8)add(h,t,.09,'membre');add(t,longer(h,t,reach),.2,'pointe')}
   if(l==='t'){const a=at(SHOULDER),b=at(SHOULDER+1);add([Math.max(a[0]*p.face,b[0]*p.face)*p.face,(a[1]+b[1])/2],at(PELVIS),S.r.torso,'membre')}
@@ -147,7 +149,7 @@ function pushApart(g){
  if(!feel.push||!solidBody(a)||!solidBody(b)||Math.abs(a.y-b.y)>1.3)return;
  const dx=b.x-a.x,over=pushWidth(a)+pushWidth(b)-Math.abs(dx);if(over<=0)return;
  // Une plus grande part au plus léger ; aucune à celui dont le coup est en cours.
- const n=Math.min(over*.35,feel.push),s=Math.sign(dx)||a.face,wa=a.act&&!b.act?0:b.act&&!a.act?1:roster[b.id].weight/(roster[a.id].weight+roster[b.id].weight);
+ const n=Math.min(over*.35,feel.push),s=Math.sign(dx)||a.face,wa=a.act&&!b.act?0:b.act&&!a.act?1:fighters[b.id].weight/(fighters[a.id].weight+fighters[b.id].weight);
  const move=(p,d)=>{const x=p.x+d;if(p.ground&&!floorsOf(g.map).some(([l,r,h])=>x>=l&&x<=r&&Math.abs(h-p.y)<.05))return;p.x=x};
  move(a,-s*n*wa);move(b,s*n*(1-wa));
 }
@@ -183,6 +185,7 @@ function bakeBody(id,rig){
  points(base());
  const thick=(n,k=.5)=>{const o=P[n],b=meshBox(o),e=o.matrixWorld.elements,sx=Math.hypot(e[0],e[1],e[2]),sz=Math.hypot(e[8],e[9],e[10]);return +(k*((b.max.x-b.min.x)*sx+(b.max.z-b.min.z)*sz)/2).toFixed(3)};
  const r={head:thick('visage',.46),torso:thick('veste',.42),pelvis:+(thick('veste',.42)*.92).toFixed(3),upper:thick('bras1',.44),fore:thick('avant-bras1',.46),thigh:thick('cuisse1',.46),shin:thick('jambe1',.46)};
+ if(id===9)r.thin={upper:thick('bras-1',.44),fore:thick('avant-bras-1',.46)};
  const poses={},rest=points(base({anim:'idle'}));
  const still=(name,o,times=[0])=>{poses[name]={at:times,pts:times.map(f=>write(points(base(typeof o==='function'?o(f):{...o,phase:f,gesture:f})))).join('')}};
 // La ginga de Yara la porte d'un pied sur l'autre : sa garde se relève sur tout le balancement.
@@ -230,7 +233,7 @@ function strikers(id,key,m,frames,rest,r){
  // Bajiquan et rugby frappent aussi de l'épaule et du buste.
  if((id===3||id===5)&&['dash','heavy','side','specialF','ult','special'].includes(key))limbs+='t';
  // La zone écrite ne dépasse jamais de beaucoup ce que le geste montre. Les spéciaux et ultimes gardent la leur : leur effet la remplit.
- if(!/^(jab|side|up|down|dash|air|heavy|getup)/.test(key))return {limbs};
+ if(m.ghost||!/^(jab|side|up|down|dash|air|heavy|getup)/.test(key))return {limbs};
  const margin=key.startsWith('heavy')?.5:.35,pts=frames.flatMap(f=>[f[PELVIS],...[...limbs].flatMap(l=>l==='o'?[f[TOOL]]:l==='t'?[]:chains[l].map(i=>f[i]))]).filter(p=>p[0]>NONE);
  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
  return {limbs,cut:[Math.min(...xs)-margin,Math.max(...xs)+margin,Math.min(...ys)-margin,Math.max(...ys)+margin].map(n=>+n.toFixed(2))};

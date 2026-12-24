@@ -44,13 +44,13 @@ function go(s,i=0){
  if(s==='results')resultStart=performance.now()/1000;
  cursor=i;screenId=s;screenAt=performance.now()/1000;if(s==='home'){homeAt=screenAt;homeFrom='';if(arcade.on)arcade.leave()}info=false;capture=null;rules=false;sound('go');
 }
-function choose(){turn=0;score=[0,0];drill=null;go('select')}
+function choose(){ids=ids.map((id,i)=>cast()[id]?id:i);if(arena>=stagesOpen())arena=0;turn=0;score=[0,0];drill=null;go('select')}
 function setupMatch(){
  ids.forEach(fitBody);
- const rules=arcade.on&&ArcadeEncounter.rules(arcade.run);
- game=rules?new Duel(ids,arena,mode,rules.level,rules):new Duel(ids,arena,mode,cfg.level,{...sportRules(cfg,arena),seed:32181+(score[0]+score[1])*127});
+ const trial=!arcade.on&&window.bossTrial?.(),rules=arcade.on?ArcadeEncounter.rules(arcade.run):trial;
+ game=rules?new Duel(ids,arena,mode,rules.level,rules):new Duel(ids,arena,mode,cfg.level,{...sportRules(cfg,arena),...(ids.includes(9)?{mods:ids.map(id=>id===9?{size:.85}:{})}:{}),seed:32181+(score[0]+score[1])*127});
  resetCamera();ko.reset();film.stop();tape=new InstantReplay();// La revanche va droit au compte à rebours.
- intro=mode===2?0:countdown+(rules?arcade.overture(game):score[0]+score[1]?0:film.opening(game));outro=0;slow=0;drill=null;
+ intro=mode===2?0:countdown+(trial?trial.film&&film.length(9,film.entrances):rules?arcade.overture(game):score[0]+score[1]?0:film.opening(game));outro=0;slow=0;drill=null;
 }
 // Préparation d'un match en petites étapes [nom, fonction, à attendre]. Une revanche n'a plus rien à préparer.
 const prepared=new Set();
@@ -158,7 +158,7 @@ function nav(cmd,d=lastDevice){
  const vertical=cmd==='up'||cmd==='down',horizontal=cmd==='left'||cmd==='right',step=cmd==='up'||cmd==='left'?-1:1,ok=cmd==='ok',back=cmd==='back';
  if(screenId==='techniques'){
   if(back||ok||cmd==='info'){go(...ficheOrigin);demo=null;return}
-  if(horizontal)ficheId=wrap(ficheId+step,roster.length);
+  if(horizontal)ficheId=wrap(ficheId+step,cast().length);
   else if(vertical)moveIndex=wrap(moveIndex+step,slots.length);
   else if(cmd.startsWith('move'))moveIndex=Number(cmd.slice(4));
   else return;
@@ -177,7 +177,7 @@ function nav(cmd,d=lastDevice){
   if(cmd==='reset'){Object.assign(cfg,{stocks:3,minutes:5,size:2,win:0,target:5,walls:0,ropes:0,sport:1,ballon:0,format:1,points:7,two:0});save()}
   return;
  }
- const len={home:modes.length,options:optionsRows().length,infos:infoNames.length+1,graphics:screenId==='graphics'?gfxRows().length:0,crt:screenId==='crt'?gfxRows().length:0,bind:15,arena:maps.length,pause:screenId==='pause'?pauseRows().length:0,results:4}[screenId];
+ const len={home:modes.length,options:optionsRows().length,infos:infoNames.length+1,graphics:screenId==='graphics'?gfxRows().length:0,crt:screenId==='crt'?gfxRows().length:0,bind:15,arena:stagesOpen(),pause:screenId==='pause'?pauseRows().length:0,results:4}[screenId];
  if((vertical||horizontal&&['arena','home','results'].includes(screenId))&&len){cursor=wrap(cursor+step,len);sound('menu');return}
  if(screenId==='home'){
   if(cmd==='info')openGuide();
@@ -193,7 +193,7 @@ function nav(cmd,d=lastDevice){
   if(mode===0&&d>=0&&devices[turn]!==d&&!back)return;
   if(mode===0&&d<0&&devices[turn]>=0&&!back&&cmd!=='info')return;
   if(cmd==='info'){openTechniques(d);return}
-  if(vertical||horizontal){ids[turn]=vertical?gridStep(ids[turn],step):wrap(ids[turn]+step,roster.length);sound('menu')}
+  if(vertical||horizontal){ids[turn]=vertical?gridStep(ids[turn],step):wrap(ids[turn]+step,cast().length);sound('menu')}
   if(cmd==='reset'&&mode===1&&!arcade.on){cfg.level=wrap(cfg.level+1,3);save();sound('menu')}
   if(ok){if(arcade.on)arcade.dial();else if(turn)go('arena',arena);else {turn=1;sound('go')}}
   if(back){if(turn)turn=0;else go('home',arcade.on?0:mode+1)}
@@ -279,7 +279,7 @@ front.onclick=e=>{
  const [x]=pointAt(e);
  nav(z.cmd||(z.adjustable&&x<z.mid?'left':'ok'),touch.device);
 };
-const visualEvents=new Set(['sudden','cast','rebirth','charge','full','release','fizzle','warp','reflect','quake','slam','seal','detonate','rhythm','hit','finish','combo','block','break','ko','catch','bounce','clash','turn','land','jump','dodge','grip','ult','volley','bolt','swap','surge','shatter','gain','barrage','splash','geyser','stroke','flag','pot','plunge','pass','bubble','trap','pop','touch','point','goal','dunk','ringout','spike','wallbreak','splat','wallhit','post','rim','board','rope','ropebreak']);
+const visualEvents=new Set(['sudden','cast','rebirth','charge','full','release','fizzle','warp','reflect','quake','slam','seal','detonate','rhythm','hit','finish','combo','conjure','coreopen','corehit','rupture','breach','overload','assimilate','block','break','ko','catch','bounce','clash','turn','land','jump','dodge','grip','ult','volley','bolt','swap','surge','shatter','gain','barrage','splash','geyser','stroke','flag','pot','plunge','pass','bubble','trap','pop','touch','point','goal','dunk','ringout','spike','wallbreak','splat','wallhit','post','rim','board','rope','ropebreak']);
 function playCue(g,e){
  if(e.type==='cue'){sparkMods.cue(e.cue,e.i);return}
  const who=e.source??(['hit','finish','combo'].includes(e.type)?g.ids[1-e.i]:e.id);
@@ -330,7 +330,7 @@ function fightStep(inputs){
  // La manette gronde avec la charge, puis bat doucement une fois pleine.
  for(const {i,act:a} of game.ps)if(a?.charging&&a.loadAt&&a.held%(a.charge<60?6:20)===0)vibrate(i,1+9*a.charge/60,100);
  tape.record(game);
- if(game.winner!==-1){score[game.winner]++;screenId='end';outro=50}
+ if(game.winner!==-1){score[game.winner]++;screenId='end';outro=game.boss?.fallen?1:50}
  return true;
 }
 // Tout ce qu'un pas de duel donne à voir, à entendre et à sentir.

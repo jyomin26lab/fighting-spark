@@ -13,11 +13,12 @@ const { roster, slots, books, moveGuide, keys } = vm.runInNewContext(
   { addEventListener() {} }
 )
 
-assert.equal(moveGuide.length, roster.length)
-assert.equal(new Set(moveGuide.map(g => g.role)).size, roster.length)
-assert.equal(new Set(moveGuide.map(g => g.element)).size, roster.length)
-assert.equal(new Set(moveGuide.map(g => g.mechanic)).size, roster.length)
-assert.equal(new Set(moveGuide.flatMap(g => g.moves.map(m => m.kind))).size, roster.length * slots.length)
+// Neuf athlètes, plus Chimère-09 (fiche en jeu seulement : le carnet présente l'effectif)
+assert.equal(moveGuide.length, roster.length + 1)
+assert.equal(new Set(moveGuide.map(g => g.role)).size, moveGuide.length)
+assert.equal(new Set(moveGuide.map(g => g.element)).size, moveGuide.length)
+assert.equal(new Set(moveGuide.map(g => g.mechanic)).size, moveGuide.length)
+assert.equal(new Set(moveGuide.flatMap(g => g.moves.map(m => m.kind))).size, moveGuide.length * slots.length)
 const lines = [
   '# FIGHTING SPARK · Les techniques',
   '',

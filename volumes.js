@@ -51,7 +51,7 @@ function inspect(g,p,x,y){
   ['Étourdi / arrêt',p.stun+' / '+(g.stop+(p.hitlag||0))],['Vitesse x / y',p.vx.toFixed(2)+' / '+p.vy.toFixed(2)],
   ['Rattrapage',p.techWin?'ouvert '+p.techWin:p.techLock?'bloqué '+p.techLock:'prêt'],['Relevée',wakeOptions(p)||'—']];
  c.save();c.globalAlpha=.82;box(x,y,330,34+rows.length*21,ink,8);c.globalAlpha=1;
- label('J'+(p.i+1)+'  '+roster[p.id].name.toUpperCase(),x+12,y+18,19,colors[p.i],'left',300);
+ label('J'+(p.i+1)+'  '+fighters[p.id].name.toUpperCase(),x+12,y+18,19,colors[p.i],'left',300);
  rows.forEach(([k,v],n)=>{label(k,x+12,y+42+n*21,14,'#a9a8b8','left',100);label(String(v),x+112,y+42+n*21,14,paper,'left',208)});
  c.restore();
 }

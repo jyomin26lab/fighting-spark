@@ -10,6 +10,8 @@ const roster = [
  ['Mako','Natation',.204,1,1.05,'Immersion','Virage culbute','Papillon','Bulle-prison','Mégalodon'],
  ['Ewan','Golf',.18,1.03,1.14,'Coup lobé','Drive','Sortie de bunker','Trou noir','Trou en un']
 ].map(([name,sport,speed,weight,reach,...names],id)=>({name,sport,speed,weight,reach,names,id}));
+// Tous les combattants jouables : les neuf athlètes, puis CHIMÈRE-09 (chimere/fiche.js). « roster » reste la liste des neuf.
+const fighters=roster.slice();
 // Durées en pas, coordonnées relatives aux pieds. Angle positif vers le haut.
 function move(name,prep,active,recovery,damage,angle,base,growth,x,y,w,h,kind='strike'){
  return {name,prep,active,recovery,damage,angle,base,growth,zone:{x,y,w,h},kind};
@@ -217,7 +219,9 @@ const stageDefs=[
  {name:'Capoeira Roda',look:'roda',edge:10,shelves:[],out:6,air:11.5,under:6,walls:{height:2.2,e:.9},roda:true},
  {name:'Swimming Pool',look:'piscine',edge:8,shelves:[[-10.6,-8,1.3,0,.95],[8,10.6,1.3,0,.95]],out:5,air:11.5,under:6,water:-1.4,floats:[[-15,-12.4,-.9],[12.4,15,-.9]]},
  {name:'Parkour Rooftops',look:'parkour',edge:7,shelves:[[-13.5,-10,-1.4,1],[10,13.5,1.2,1]],out:5,air:14,under:6,facades:[[-7,-1,0],[7,1,0],[-10,1,-1.4],[10,-1,1.2]]},
- {name:'Trampoline Arena',look:'trampo',edge:11,shelves:[[-6.5,-2.5,3.6,0,.85],[2.5,6.5,3.6,0,.85]],out:6,air:12,under:6,spring:.85}];
+ {name:'Trampoline Arena',look:'trampo',edge:11,shelves:[[-6.5,-2.5,3.6,0,.85],[2.5,6.5,3.6,0,.85]],out:6,air:12,under:6,spring:.85},
+ // Celle du boss (chimere/labo.js) : large, très haute, de la place sur les côtés. Elle ferme la liste, cachée tant qu'il n'est pas battu.
+ {name:'Laboratoire Omega',look:'omega',edge:15,shelves:[],out:7,air:16,under:6.5,viewMax:35}];
 // Réglages d'arène enregistrés par l'éditeur (#arene) : utilisés seulement avec la taille PERSO.
 let arenaCustom={};
 if(typeof document!=='undefined')try{const v=JSON.parse(localStorage.getItem('hors-cadre-arenes'));if(v&&typeof v==='object'&&!Array.isArray(v))arenaCustom=v}catch{}
@@ -373,7 +377,7 @@ const aerialOf=(id,key)=>({...aerialBase[key],...feelAerials[id]?.[key],...(feel
 // Recalcule les corps et la frame data d'après la table. Sans effet de bord : tout repart des valeurs d'origine.
 function applyFeel(){
  globalThis.sparkMods?.off();
- roster.forEach((f,id)=>{
+ fighters.forEach((f,id)=>{
   const P=profileOf(id),k=n=>1+((P[n]??1)-1)*feel.identity,base=.415/Math.sqrt(f.weight),tall=Math.sqrt(feel.jumpHeight*k('height'));
   // Le saut d'origine : v = base, g = .018 × poids. Le moteur garde ces unités et étire le temps vertical : une impulsion
   // quelconque (saut, remontée, ressort, trampoline) atteint donc la même hauteur, plus lentement.
