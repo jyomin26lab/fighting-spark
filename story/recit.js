@@ -16,7 +16,7 @@ const recit=(()=>{
   if(hikari.all[id]){while(!hikari.avancer(id,1e9,x,z));hikari.menage(id)}
   L=monde.here=monde.open(id);const big=L.def.morceaux.length>1;
   if(L.def.vaste);else if(big){for(const m of L.def.morceaux)if(hypot(m.x-x,m.z-z)-m.r<46)L.build(m)}else L.load(0,0,0,true);
-  Object.assign(hero,{x,z,dir,turn:dir,path:null,moved:0,net:true,visible:true,geste:'attente',humeur:'calme',couche:false,haut:0,lx:null,lz:null,trace:[[x,z]],driven:true});hero.y=L.ground(x,z,9);
+  Object.assign(hero,{x,z,dir,turn:dir,path:null,moved:0,net:true,visible:true,geste:'attente',humeur:'calme',couche:false,mime:null,oeilMi:null,haut:0,lx:null,lz:null,trace:[[x,z]],driven:true});hero.y=L.ground(x,z,9);
   seuil=L.spots.find(s=>s.vers&&hypot(s.x-x,s.z-z)<s.r)||null;P.lieu={id,x,z,dir};peupler();
   suite.forEach((h,i)=>{Object.assign(h,{x,z,at:null,rang:i+1,suit:hero,path:null})});monde.shot=null;eye.orbit=0;monde.suivre(L,hero,true);
  }
@@ -44,7 +44,9 @@ const recit=(()=>{
  function turnRail(by=1){if(!rail||!monde.shot)return;const r=rail,s=monde.shot;r.i=min(r.n,r.i+by);const k=r.e(r.i/r.n);s.p.lerpVectors(r.a.p,r.b.p,k);s.l.lerpVectors(r.a.l,r.b.l,k);s.f=mix(r.a.f,r.b.f,k);s.roll=mix(r.a.roll,r.b.roll,k);if(r.i>=r.n)rail=null}
  const rendre=()=>{libreCam=true;rail=null};
  const act2=(id,geste,humeur)=>{const h=who(id);if(!h)return;if(geste)h.geste=geste;if(humeur)h.humeur=humeur};
- const regarde=(id,o)=>{const h=who(id),q=typeof o==='string'?who(o):o;if(!h)return;if(!q){h.lx=h.lz=null;return}h.lx=q.x;h.lz=q.z};
+ const regarde=(id,o)=>{const h=who(id),q=typeof o==='string'?who(o):o;if(!h)return;if(!q){h.lx=h.lz=null;return}h.lx=q.x;h.lz=q.z;h.ly=yeux(q)};
+ // Hauteur du regard de quelqu'un ; un simple point se regarde droit devant, sauf s'il dit sa hauteur (y).
+ const yeux=q=>q instanceof Habitant?q.y+1.95*(q.K||q.size):q.y??null;
  const tourne=(id,o)=>{const h=who(id),q=typeof o==='string'?who(o):o;if(h&&q)h.face(q.x,q.z)};
  // Marcher jusqu'à un point, en passant par d'autres. {run, wait:false, dir}
  const va=function*(id,points,o={}){
@@ -68,27 +70,34 @@ const recit=(()=>{
   const kinds=kind?[kind]:lone?['gros']:['epaule','gros','deux'];
   for(const s of [side,-side])for(const [i,q] of kinds.entries())for(const tight of [1,.72]){
    let p,l,f;
-   if(q==='epaule'){const r=(1.75+max(0,2.3-d))*tight,e=.92+.2*max(0,A.y-B.y);p=[B.x-ux*r+uz*s*e,max(B.y+.16,A.y-.1),B.z-uz*r-ux*s*e];l=[A.x-uz*s*.26,A.y-.2,A.z+ux*s*.26];f=33}
-   else if(q==='gros'){const r=2.35*tight;p=[A.x-ux*r*.88+uz*s*r*.48,A.y+.02,A.z-uz*r*.88-ux*s*r*.48];l=[A.x+uz*s*-.12,A.y-.14,A.z-ux*s*-.12];f=32}
+   if(q==='epaule'){const r=1.8*tight,e=.95+.8*max(0,2.2-d)+.2*max(0,A.y-B.y);p=[B.x-ux*r+uz*s*e,max(B.y+.16,A.y-.1),B.z-uz*r-ux*s*e];l=[A.x-uz*s*.26,A.y-.2,A.z+ux*s*.26];f=33}
+   else if(q==='gros'){const r=2.8*tight;p=[A.x-ux*r*.88+uz*s*r*.48,A.y+.02,A.z-uz*r*.88-ux*s*r*.48];l=[A.x-ux*.3,A.y-(tight<1?-.04:.15),A.z-uz*.3];f=33}
    else{const mx=(A.x+B.x)/2,mz=(A.z+B.z)/2,r=(d*.95+2.5)*tight;p=[mx+uz*s*r,(A.y+B.y)/2+.1,mz-ux*s*r];l=[mx,max(A.y,B.y)-.36,mz];f=34}
    const pv=new V(...p),lv=new V(...l);let cost=i*(plan%3===0?-.4:.35)+(s===side?0:.5)+(tight<1?.6:0);
    if(!clear(pv,lv,q==='epaule'?[a,b]:[a,...(q==='deux'?[b]:[])]))cost+=20;
    // Dedans, le quatrième mur manque : on évite de regarder vers lui.
    if(L.def.interieur&&l[2]>p[2])cost+=9*(l[2]-p[2])/d;
-   if(cost<low){low=cost;best={p,l,f,s}}
+   if(cost<low){low=cost;best={p,l,f,s,q}}
   }
   side=best.s;plan++;return best;
  }
+ // Un plan se tient : tant que les mêmes personnes parlent sans bouger, on ne coupe pas à chaque phrase. Une émotion forte, elle, mérite son gros plan.
+ let tenu=null;const FORTES=new Set(['surprise','triste','peur','colere','pleure']),ici=h=>h?h.x*7+h.z:0;
+ function tenir(a,b,fort){
+  const q=tenu;if(!q||monde.shot!==q.shot||q.n>=3||abs(ici(a)+ici(b)-q.ou)>2)return false;if(!(q.a===a&&q.b===b)&&!(q.f==='deux'&&q.a===b&&q.b===a))return false;if(fort&&q.f!=='gros')return false;q.n++;return true}
  function shoot(a,b,kind){if(typeof a==='string')a=who(a);if(typeof b==='string')b=who(b);const c=cadrer(a,b,kind),was=monde.shot;libreCam=false;
-  if(!L.def.interieur&&(!was||was.k<.05))glide(c.p,c.l,c.f,34);else{cut(c.p,c.l,c.f);const dx=c.l[0]-c.p[0],dz=c.l[2]-c.p[2];rail=null;glide([c.p[0]+dx*.07,c.p[1],c.p[2]+dz*.07],c.l,c.f,320,{e:k=>k})}}
+  if(!L.def.interieur&&(!was||was.k<.05))glide(c.p,c.l,c.f,34);else{cut(c.p,c.l,c.f);const dx=c.l[0]-c.p[0],dz=c.l[2]-c.p[2];rail=null;glide([c.p[0]+dx*.07,c.p[1],c.p[2]+dz*.07],c.l,c.f,320,{e:k=>k})}
+  tenu={a,b,f:c.q,shot:monde.shot,n:0,ou:ici(a)+ici(b)}}
 
+ // La tête ne tourne pas dans le dos : quand l'autre est de côté ou derrière, tout le corps se tourne, sauf assis, couché ou en marche.
+ const virer=(h,b)=>{const a=atan2(-(b.z-h.z),b.x-h.x)-h.dir;if(!h.path&&!h.mime&&!h.couche&&!/^(assis|dort|tele|lit)/.test(h.geste)&&cos(a)<.45)h.face(b.x,b.z)};
  // ── Parole. say('ren','ren_ballon',{humeur,geste,a:'mei',plan:'deux',cam:false})
  const say=function*(id,key,o={}){
   const h=id&&who(id),mot=txt(key,o.mots),nom=id==='hero'?P.nom:id?txt(o.nom||'nom_'+(h?.nom||id)):'';log.push([nom,mot]);if(log.length>60)log.shift();
-  if(h){if(o.geste)h.geste=o.geste;if(o.humeur)h.humeur=o.humeur}
+  if(h){h.autre=!h.autre;if(o.geste)h.geste=o.geste;if(o.humeur)h.humeur=o.humeur}
   if(skip)return;
   const b=o.a?who(o.a):h===hero?null:hero;
-  if(h&&o.cam!==false&&L)shoot(h,b,o.plan);if(h&&b&&h!==b){if(o.regard!==false){h.lx=b.x;h.lz=b.z}if(b.lx==null||b===hero){b.lx=h.x;b.lz=h.z}}
+  if(h&&o.cam!==false&&L){const fort=FORTES.has(o.humeur);if(o.plan||!tenir(h,b,fort))shoot(h,b,o.plan||(fort?'gros':undefined))}if(h&&b&&h!==b){if(o.regard!==false){regarde(h.id,b);virer(h,b);virer(b,h)}if(b.lx==null||b===hero)regarde(b.id,h)}
   const chars=[...mot],took=voix(key);dial={h,nom,chars,n:0,age:0,coul:o.coul||h?.coul||(id==='hero'?'#ff6a3a':'#5ad0e8'),bruit:!took,pitch:h?.timbre||1,sous:o.sous};press.ok=false;
   const pace=o.lent?.22:.62;
   while(!skip){
@@ -192,14 +201,13 @@ const recit=(()=>{
   else if(cmd==='reset')act.carte?.();
  }
  // ── Image.
- // Dedans, un plan rapproché voit au-dessus des murs : un plafond clair remplace la nuit des vues en coupe.
- const PLAFOND=['plafond',{haut:0xe6d8bc,bas:0xf2e8d2,sol:0xd8c8a8,n:0}],NUIT=['plafond_nuit',{haut:0x10182a,bas:0x1a2840,sol:0x141c2c,n:0}];
+ const NUIT=['plafond_nuit',{haut:0x10182a,bas:0x1a2840,sol:0x141c2c,n:0}];
  const near=(h,d=46)=>hypot(h.x-eye.x,h.z-eye.z)<d;
  function mondeVu(t){
   const D=L.def.heures[P.heure]||L.def.heures.matin,free=monde.shot,F=free?.p||hero;
   clearWorld();L.root.visible=true;monde.coupe.value.set(hero.x,hero.y+1,hero.z,free||L.def.interieur?0:1.5);monde.cadre(flou);const cx=lens.position.x,cz=lens.position.z;
-  for(const a of L.anims){const d=hypot(a.x-cx,a.z-cz);a.o.visible=d<a.far+(free?20:8);if(a.o.visible)a.fn(a.o,t)}
-  const sky=monde.ciel(...(L.def.interieur&&free&&free.k>.5?(act.ambiance==='veille'?NUIT:PLAFOND):D.ciel));sky.visible=true;sky.position.set(cx,0,cz);if(L.def.horizon)hikari.horizon(L.id,P.heure).position.set(cx,(L.def.base||0)-1,cz);
+  for(const a of L.anims){const d=hypot(a.x-cx,a.z-cz);a.o.visible=!a.o.userData.range&&d<a.far+(free?20:8);if(a.o.visible)a.fn(a.o,t)}
+  const sky=monde.ciel(...(L.def.interieur&&free&&free.k>.5&&act.ambiance==='veille'?NUIT:D.ciel));sky.visible=true;sky.position.set(cx,0,cz);if(L.def.horizon)hikari.horizon(L.id,P.heure).position.set(cx,(L.def.base||0)-1,cz);
   hero.draw(t);let made=0;for(const h of gens){const seen=hypot(h.x-cx,h.z-cz)<(h.loin||44)*(free?1.9:1);if(!seen){h.hide();continue}if(!h.rig){if(made++&&veil.k<1)continue}h.draw(t,seen)}
   for(const f of foule){const seen=hypot(f.x-cx,f.z-cz)<(f.loin||62)*(free?2:1);if(!seen){if(f.o)f.o.visible=false;continue}if(!f.o&&!monde.cuit(f)&&made++&&veil.k<1)continue;f.draw(t)}
   const on=free&&free.k>.5?free.l:hero,dedans=L.def.interieur;lens.userData.focus={x:on.x,y:on===hero?hero.y:L.ground(on.x,on.z,on.y),z:on.z-(dedans?2:4),w:dedans?12:free&&free.k>.5?(free.w||16):24};

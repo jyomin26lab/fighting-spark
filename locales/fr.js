@@ -2627,5 +2627,12 @@ locales.fr={
  'story.coiffure_10':'Chignon',
  'story.coiffure_11':'Rasés',
  'story.coiffure_12':'Mèche',
+ 'story.cat_corps':'Corps',
+ 'story.cat_visage':'Visage',
+ 'story.cat_cheveux':'Cheveux',
+ 'story.cat_yeux':'Yeux',
+ 'story.cat_vetements':'Vêtements',
+ 'story.cat_accessoires':'Accessoires',
+ 'story.cat_voix':'Voix',
  // Fin du mode Histoire
 };

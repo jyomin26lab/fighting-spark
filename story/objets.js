@@ -6,19 +6,9 @@ const mobilier=(()=>{
  const C={mur:0xf4e6cc,muret:0xcfc4b4,bois:0x7a4526,bois2:0x9a5a30,tuile:[0xe8622a,0xf07a34,0xd8521f],bleu:[0x44589c,0x3a4a88,0x5068b0],vitre:0x9fd4ec,rideau:0xdfe8ff,encre:0x26283a,fonte:0x343a4c,or:0xffc832,
   dalle:[0xf0dcbc,0xe8d0ac,0xf6e6cc,0xdcc4a4,0xead6b8],joint:0xb89c7c,pierre:[0xb8b0ac,0xa8a0a0,0xc8c0b8],herbe:[0x86c03e,0x7eb83a,0x8ec844],roc:[0x7a7488,0x948ea0,0xaca6b4],rouge:0xe8402a,grille:0x1f8a68,sable:[0xf6dca4,0xf0d094,0xfae6b8],
   feuille:[0x3a7a28,0x5a9c2e,0x86bc36,0xb4d844],sombre:[0x2a6030,0x3a7a34,0x549a3a,0x78b444],cerise:[0xc868a8,0xe48cc8,0xf4aadc,0xffd0ee],hortensia:[0xb85cb0,0xd878cc,0xf0a0e0]};
- const tronc=(b,h,r,lean=.1)=>{b.cyl(0,-.1,0,r*1.7,r,h*.28,6,0x6e3f24);b.bar([0,h*.15,0],[lean,h*.8,lean*.4],r*1.7,0x7c4a2a);b.bar([lean*.6,h*.55,0],[-h*.2,h*.92,.1],r,0x7c4a2a);b.bar([lean*.6,h*.5,0],[h*.22,h*.86,-.15],r,0x6e3f24)};
- const couronne=(b,h,R,tones,seed,n=5)=>{b.blob(0,h,0,R,R*.78,R,0,seed,.26,tones);for(let i=0;i<n;i++){const a=i*TAU/n+seed;b.blob(cos(a)*R*.72,h-R*.18+.3*R*noise(i+seed),sin(a)*R*.72,R*.58,R*.46,R*.58,0,seed+i*3,.28,tones)}};
- prop('arbre',b=>{tronc(b,3.4,.2);couronne(b,4,1.75,C.feuille,1)},{r:.42,h:4,wind:1,clear:1});
- prop('arbre2',b=>{tronc(b,4.4,.26,-.15);couronne(b,5.1,2.2,C.feuille,7,6)},{r:.5,h:5,wind:1,clear:1});
- prop('chene',b=>{tronc(b,3,.24);couronne(b,3.7,1.9,C.sombre,4)},{r:.45,h:4,wind:1,clear:1});
- prop('cerisier',b=>{tronc(b,3.2,.2,.2);couronne(b,3.9,1.8,C.cerise,11,6)},{r:.42,h:4,wind:1,clear:1});
  prop('foret',b=>{b.cyl(0,0,0,.4,.3,2.4,5,0x5a3420);b.blob(0,4.6,0,3,3.1,3,0,5,.3,C.sombre)},{r:1.5,h:6,wind:1});
- prop('buisson',b=>{b.blob(0,.5,0,.85,.62,.8,0,3,.28,C.feuille);b.blob(.6,.36,.25,.52,.42,.5,0,8,.28,C.feuille)},{r:.55,h:.9,wind:1,clear:1});
  prop('hortensia',b=>{b.blob(0,.42,0,.8,.52,.72,0,3,.3,C.sombre);for(let i=0;i<7;i++){const a=i*2.4,r=.2+.13*i**.62;b.blob(cos(a)*r*1.4,.72+.16*noise(i),sin(a)*r*1.1,.26,.22,.26,0,i+20,.2,C.hortensia)}},{r:.55,h:.9,wind:1,clear:1});
- prop('fleurs',b=>{for(let i=0;i<9;i++){const a=i*2.4,r=.12*i**.75,x=cos(a)*r,z=sin(a)*r;b.tri([x-.07,0,z],[x+.07,0,z],[x,.3,z],0x5aa032);b.tri([x+.07,0,z],[x-.07,0,z],[x,.3,z],0x4a8c2a);b.blob(x,.34,z,.08,.06,.08,[0xffd23a,0xff8ac0,0xffffff][i%3],i,.1)}},{wind:1,flat:1});
- prop('touffe',b=>{for(let i=0;i<6;i++){const a=i*1.1,x=.16*cos(a),z=.16*sin(a),q=[x*1.9,.34+.1*noise(i),z*1.9];b.tri([x-.05,0,z],[x+.05,0,z],q,0x9ad244);b.tri([x+.05,0,z],[x-.05,0,z],q,0x78b832)}},{wind:1,flat:1});
  prop('palmier',b=>{let p=[0,0,0];for(let i=0;i<6;i++){const q=[.07*i*i*.5,(i+1)*.82,.02*i];b.bar(p,q,.36-.03*i,i%2?0xa87444:0x946238);p=q}for(let i=0;i<9;i++){const a=i/9*TAU,m=[p[0]+1.1*cos(a),p[1]+.35,p[2]+1.1*sin(a)],e=[p[0]+2.3*cos(a),p[1]-.6,p[2]+2.3*sin(a)],w=[-sin(a)*.34,0,cos(a)*.34],L=[m[0]+w[0],m[1]-.1,m[2]+w[2]],R=[m[0]-w[0],m[1]-.1,m[2]-w[2]];const c=i%2?0x6cb430:0x8ccc3c;for(const [u,v,s] of [[p,L,m],[p,m,R],[L,e,m],[m,e,R]]){b.tri(u,v,s,c);b.tri(u,s,v,shade(c,.7))}}b.blob(p[0]+.2,p[1]-.2,.15,.18,.2,.18,0x8a5a2a,2,.1);b.blob(p[0]-.15,p[1]-.25,-.1,.18,.2,.18,0x8a5a2a,5,.1)},{r:.35,h:4,wind:1,clear:1});
- prop('rocher',b=>{b.blob(0,.35,0,1.05,.78,.9,0,9,.34,C.roc);b.blob(.8,.2,.35,.52,.42,.5,0,4,.34,C.roc)},{r:.95,h:1.1,clear:1});
  prop('galet',b=>b.blob(0,.12,0,.42,.26,.36,0,3,.3,C.roc),{flat:0,clear:1});
  prop('lampe',b=>{b.box(0,0,0,.34,.3,.34,C.fonte);b.box(0,.3,0,.17,1.9,.17,C.fonte);b.box(0,2.2,0,.42,.08,.42,C.fonte);b.lum(()=>b.box(0,2.28,0,.3,.44,.3,0xffe08a));for(const [i,j] of [[-1,-1],[1,-1],[1,1],[-1,1]])b.box(i*.17,2.28,j*.17,.05,.44,.05,C.fonte);b.box(0,2.72,0,.52,.2,.52,C.fonte,{tx:.3,tz:.3})},{r:.24,h:2.6,clear:1});
  prop('borne',b=>{b.box(0,0,0,.3,.7,.3,C.fonte);b.lum(()=>b.box(0,.7,0,.24,.3,.24,0xffe08a));b.box(0,1,0,.38,.12,.38,C.fonte,{tx:.5,tz:.5})},{r:.24,h:1,clear:1});
@@ -39,31 +29,16 @@ const mobilier=(()=>{
 
  // ── Constructions. Toutes reçoivent le kit du morceau et travaillent dans son repère courant.
  const M={
-  // Toit à deux pans, faîte le long de x : rangs de tuiles décalés, nervures et faîtière.
-  toit(b,x,y,z,w,h,d,tons,over=.6){
-   const D=d/2+over,W=w/2+over*.8,rows=max(3,round(D/.95)),slope=h/D*(D);for(const s of [1,-1]){
-    for(let i=0;i<rows;i++){const p=i/rows,q=(i+1)/rows,z0=s*D*(1-p),z1=s*D*(1-q),y0=y+slope*p-over*h/(d/2+over)*0,y1=y+slope*q,l=.09,c=tons[(i+(s>0?0:1))%tons.length];const A=[x-W,y0+l,z+z0],B=[x+W,y0+l,z+z0],E=[x+W,y1,z+z1],F=[x-W,y1,z+z1];s>0?b.quad(A,B,E,F,c):b.quad(B,A,F,E,c);const G=[x-W,y0,z+z0],H=[x+W,y0,z+z0];s>0?b.quad(G,H,B,A,shade(c,.62)):b.quad(H,G,A,B,shade(c,.62))}
-    const n=max(3,round(w/.95));for(let i=0;i<=n;i++){const X=x-W+.1+(2*W-.2)*i/n;b.bar([X,y+.13,z+s*D],[X,y+slope+.08,z],.13,tons[(i+1)%tons.length],.1)}
-    const u=[x-W+.2,y-.02,z+s*(D-.1)],v=[x+W-.2,y-.02,z+s*(D-.1)];b.bar(u,v,.14,shade(tons[0],.45));
-   }
-   b.bar([x-W-.1,y+h+.12,z],[x+W+.1,y+h+.12,z],.36,shade(tons[0],.8),.26);for(const s of [-1,1])b.box(x+s*(W+.05),y+h+.05,z,.22,.42,.46,shade(tons[0],.7));
-   // Pignons.
-   for(const s of [-1,1]){const X=x+s*w/2,P=[X,y,z+d/2],Q=[X,y,z-d/2],R=[X,y+h*(d/2)/(d/2+over)+.0+h*over/(d/2+over)-.02,z];s>0?b.tri(P,Q,R,C.mur):b.tri(Q,P,R,C.mur)}
-  },
-  fenetre(b,x,y,z,w=1.5,h=1.2,o={}){b.box(x,y-.1,z,w+.3,h+.2,.08,C.bois);const f=o.nuit?0xffd070:C.vitre;(o.nuit?fn=>b.lum(fn):fn=>fn())(()=>b.box(x,y,z+.02,w,h,.08,f));if(!o.nuit)for(const s of [-1,1])b.box(x+s*w*.33,y,z+.03,w*.26,h,.08,C.rideau);b.box(x,y,z+.05,.08,h,.08,C.bois);b.box(x,y+h*.5,z+.05,w,.06,.08,C.bois);b.box(x,y-.16,z+.08,w+.4,.1,.22,C.bois2)},
-  porte(b,x,y,z,w=1.3,h=2.3,c=C.bois2){b.box(x,y,z,w+.36,h+.2,.12,C.bois);b.box(x,y,z+.04,w,h,.12,c);for(const s of [-1,1])b.box(x+s*w*.24,y+h*.42,z+.07,w*.3,h*.42,.1,C.vitre);b.box(x+w*.36,y+h*.3,z+.12,.08,.3,.08,C.or)},
-  // Maison : façade vers +z. etages 1 ou 2 ; auvent : toit bas sur la façade.
+  // Commerce : devanture au rez-de-chaussée, logement au-dessus. Les autres maisons, les toits, portes et fenêtres : architecture.js.
   maison(k,x,z,{w=9,d=7,h=3,tons=C.bleu,etages=1,ry=0,porte=0,mur=C.mur,solide=true,boutique,ouverte}={}){
    const b=k.b;b.at(x,0,z,ry,()=>{
     if(solide)k.solid(0,-d/2,w,d,etages*h+2.6);
     b.box(0,-.4,-d/2,w+.3,.7,d+.3,C.pierre[0]);b.box(0,.3,-d/2,w,h-.3,d,mur);
     for(const s of [-1,1]){b.box(s*(w/2-.12),.3,.02,.24,h-.3,.12,C.bois)}b.box(0,h-.24,.02,w,.24,.14,C.bois);
-    if(boutique)M.boutique(k,w,h,boutique);
-    else{const px=porte*w*.3;M.porte(b,px,0,.03);b.box(px,0,.6,1.9,.16,1,C.pierre[2]);for(const X of [-w*.3,w*.3,0])if(abs(X-px)>1.7&&w>5)M.fenetre(b,X,1.05,.03,w>8?1.9:1.4);
-     b.box(px,2.62,.5,2.3,.12,1.1,tons[0]);}
+    M.boutique(k,w,h,boutique);
     let top=h;
-    if(etages===2){const s=.86,W=w*s,D=d*.8;M.auvent(b,w,h,tons);b.box(0,h,-d/2-.2,W,h*.94,D,mur);for(const X of [-W*.27,W*.27])M.fenetre(b,X,h+.85,-d/2-.2+D/2+.03,W*.3);for(const q of [-1,1])b.box(q*(W/2-.12),h,-d/2-.18+D/2,.24,h*.94,.1,C.bois);top=h*1.94;b.at(0,0,-d/2-.2,0,()=>M.toit(b,0,top,0,W,w>10?2.6:2,D,tons))}
-    else M.toit(b,0,top,-d/2,w,min(2.6,d*.32),d,tons);
+    if(etages===2){const s=.86,W=w*s,D=d*.8;M.auvent(b,w,h,tons);b.box(0,h,-d/2-.2,W,h*.94,D,mur);for(const X of [-W*.27,W*.27])M.fenetre(b,X,h+.85,-d/2-.2+D/2+.03,W*.3);for(const q of [-1,1])b.box(q*(W/2-.12),h,-d/2-.18+D/2,.24,h*.94,.1,C.bois);top=h*1.94;b.at(0,0,-d/2-.2,0,()=>M.toit(b,0,top,0,W,w>10?2.6:2,D,tons,.6,{mur}))}
+    else M.toit(b,0,top,-d/2,w,min(2.6,d*.32),d,tons,.6,{mur});
     // Côtés : une fenêtre chacun, une descente de gouttière.
     for(const s of [-1,1])b.at(s*w/2,0,-d/2,s*PI/2,()=>M.fenetre(b,0,1.1,.03,1.4));
     b.bar([w/2-.1,.2,.16],[w/2-.1,h,.16],.12,shade(tons[0],.5));

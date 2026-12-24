@@ -1,5 +1,5 @@
 'use strict';
-// HISTOIRE, LES IMAGES. Ce qui ne se joue pas dans un lieu : le passage depuis le menu, les vignettes du prologue, l'espace mental du test,
+// HISTOIRE, LES IMAGES. Ce qui ne se joue pas dans un lieu : le passage depuis le menu, l'espace mental du test,
 // et le choix de la discipline. Chaque décor est une fonction de temps que le récit pose à la place du monde (recit.decor).
 const cine=(()=>{
  const T=THREE,V=T.Vector3,{Moule,Habitant,noise,shade,mix,ease,lens}=monde,{sin,cos,PI,min,max,abs,floor,hypot,atan2}=Math,TAU=PI*2,out=k=>1-(1-clamp(k,0,1))**3;
@@ -33,32 +33,18 @@ const cine=(()=>{
  const passions=()=>plateau('passions',root=>({l:formes.map(f=>bloc(root,f))}));
  const poser=(o,x,y,z,s,t,i=0)=>{o.visible=s>.001;o.position.set(x,y,z);o.scale.setScalar(max(.001,s));o.rotation.set(.25*sin(t*.9+i),t*.9+i,0)};
 
- // ── Prologue. Sept images : le docteur parle, le monde se montre.
- const vignettes={
-  terre(t){debut();fond('#05060f','#0c1236','#2a5ad8a0',800,450,640,90,t);
-   const p=plateau('terre',root=>({g:bloc(root,b=>{const f=Moule.ico;b.blob(0,0,0,2.05,2.05,2.05,0x2a7ad8,1,.01);f.f.forEach((q,i)=>{const [a,e,g]=q.map(j=>f.v[j]),m=noise(floor(a[0]*2+5)*3+floor(a[1]*2+5)*7+floor(a[2]*2+5)*11);if(m>.52)for(let n=0;n<1;n++)b.tri(a.map(v=>v*2.1),e.map(v=>v*2.1),g.map(v=>v*2.1),[0x5ab84a,0x86cc4a,0xe8d080][i%3])})})}));
-   p.g.rotation.set(.35,t*.25,0);const u=(t%4)/4;vue([0,.4,7.4-.6*out(t/5)],[0,0,0],40,.04);
-   vfx.film(t,(q,s,M)=>{q(M.GLOW,0,0,-1.4,7.4,7.4,1,0,{alpha:.8});q(M.STAR,-3.2+6.4*u,1.2*sin(PI*u),2.3,1.6,1.6,1,0,{rot:t});for(let i=0;i<14;i++){const k=clamp(u*1.3-i*.02,0,1),x=-3.2+6.4*k;q(M.STREAK,x-.3,1.2*sin(PI*k)+.24*sin(i*3+t*9),2.2,1.5,.1,i%2?1:0,.2,{seed:i,rot:.5*cos(PI*k)})}q(M.RING,0,0,.4,5+3*u,5+3*u,1,u,{alpha:1-u})});fin('mental')},
-  ballon(t){debut();fond('#10204a','#ff9a4a','#ffd88ac0',800,560,620);const p=passions();poser(p.l[2],0,.1+.5*abs(sin(t*2.4)),0,1.7,t*1.6);vue([.6,.3,4.6],[0,.45,0],40,-.06);
-   vfx.film(t,(q,s,M)=>{const y=.1+.5*abs(sin(t*2.4));q(M.GLOW,0,y,-.6,3.6,3.6,2,0);for(let i=0;i<7;i++){const f=floor(t*12)+i*5,a=TAU*noise(f);eclair(q,M,[.7*cos(a),y+.7*sin(a),.7],[(1.4+noise(f+2))*cos(a+.5),y+(1.4+noise(f+3))*sin(a+.5),.6],.035,0,f)}});fin('soir')},
-  roche(t){debut();fond('#3a1a3a','#ff9a5a','#ffe0a0b0',560,520,560);const h=acteur('roche',{athlete:5,geste:'katas'}),n=t%3.4,hit=n>1.5?n-1.5:0;h.libre=null;h.geste=n<1.1?'garde':'tire';h.x=-.9;h.dir=h.turn=0;h.draw(t);
-   const p=plateau('roche',root=>({g:bloc(root,b=>{for(let i=0;i<5;i++)b.blob(1.1+.5*noise(i),.5+i*.42,.2*(noise(i+4)-.5),.85-.08*i,.55,.8,mobilier.C.roc[i%3],i,.3);b.rect(-8,-8,8,5,0,0xa8745a)}),}));p.g.children[0].visible=true;p.g.scale.set(1,hit?max(.001,1-out(hit*3)):1,1);p.g.position.y=0;
-   vue([1.2-.6*out(hit*2),1.1,5.2],[.3,1.15,0],42,hit&&hit<.4?.03*sin(hit*60):0);vfx.film(t,(q,s,M)=>{if(hit){q(M.BURST,.9,1.4,.6,5,5,5,min(.99,hit*1.4));q(M.RING,.9,1.4,.5,6,6,5,min(.99,hit*1.2));for(let i=0;i<26;i++){const a=noise(i)*TAU,d=hit*(2+4*noise(i+3));s(.9+cos(a)*d,1.3+sin(a)*d+1.4*hit-3.2*hit*hit,.4*(noise(i+8)-.5),.3+.25*noise(i+6),i+hit*6,i)}}});fin('soir')},
-  danseuse(t){debut();fond('#2a0a2a','#c83a2a','#ffb04ac0',800,470,560);const h=acteur('danseuse',{athlete:4,geste:'danse'});h.x=0;h.dir=h.turn=-PI/2+.9*sin(t*1.96);h.draw(t);plateau('scene',root=>({g:bloc(root,b=>{b.disc(0,0,3.4,-.01,0x5a2a3a,26);b.ring(0,0,3.1,3.4,.0,0xffb04a,26)})}));
-   vue([2.4*sin(t*.35),1.2,5.4],[0,1.3,0],38);vfx.film(t,(q,s,M)=>{for(let i=0;i<22;i++){const a=t*3.2+i*.29,r=1.35+.25*sin(i*2),y=.4+1.7*(i/22),z=sin(a)*r;q(M.AURA,cos(a)*r,y,z*.8,.75,1.05,4,0,{seed:i,alpha:.95})}q(M.GLOW,0,1.2,-1.2,5,4,4,0,{alpha:.7})});fin('soir')},
-  vague(t){debut();fond('#0a3a8a','#8ae0f4','#ffffff90',980,380,520);const h=acteur('vague',{look:distribution.passant(41,{adulte:false,age:14,haut:'sport',bas:'short',palette:9,accessoire:4}),geste:'tire'}),n=t%2.8;h.x=-1.3;h.dir=h.turn=0;h.geste=n<.8?'garde':'tire';h.draw(t);plateau('plage',root=>({g:bloc(root,b=>{b.rect(-14,-10,14,5,0,0xf4dca4);b.rect(-30,-40,30,-6,.01,0x3ab8dc)})}));
-   const u=clamp((n-.8)/1.8,0,1);vue([-.4+1.6*u,1.2,6],[.4+1.6*u,1.35,0],40,-.03);vfx.film(t,(q,s,M)=>{if(n>.8){const x=-.6+7*out(u);for(let i=0;i<5;i++)q(M.SLASH,x-.42*i,1.35,.2-.1*i,2.6-.2*i,3.4-.4*i,i%2?1:7,.2+.5*u,{seed:i,alpha:1-u*.8});for(let i=0;i<16;i++)q(M.STREAK,x-1.6-2*noise(i),1.35+(noise(i+4)-.5)*2.4,.3,1.8,.09,1,.3,{seed:i})}else q(M.ORB,-.6,1.4,.4,.5+n,.5+n,1,0)});fin('matin')},
-  enfants(t){debut();fond('#4ab0f0','#fff0c8','#ffffffb0',800,300,560);plateau('cour',root=>({g:bloc(root,b=>{b.rect(-14,-12,14,6,0,0x8ac844);b.disc(0,0,2.6,.01,0xf0dcbc,20);for(let i=0;i<9;i++)b.blob(-9+i*2.3,.6,-6-noise(i),1.5,1.4,1,0x5a9c2e,i,.3,mobilier.C.feuille)})}));
-   [['nana',-1.35,.3,'joie',.2],['jules',0,-.35,'enthousiaste',0],['nino',1.35,.3,'rit',-.2]].forEach(([id,x,z,g,a],i)=>{const h=acteur('enfant_'+id,{...distribution.un(id),geste:g,humeur:i===1?'surprise':'rire'});h.x=x;h.z=z;h.dir=h.turn=-PI/2+a;h.extra=distribution.spark.etincelles;h.draw(t)});
-   vue([.8*sin(t*.4),1.15,5],[0,1.05,0],38);vfx.film(t,(q,s,M)=>{for(let i=0;i<18;i++){const u=(t*.3+noise(i))%1;q(i%3?M.SHARD:M.STAR,(noise(i+4)-.5)*5,.3+2.6*u,1.2*(noise(i+7)-.5),.14,.14,i%9,0,{rot:t+i,alpha:sin(PI*u)})}});fin('matin')},
-  academie(t){const k=ease(min(1,t/9));ville(t,'academie','matin',[-6+34*k,9+26*k,170-26*k],[0,9-3*k,40],50)}
- };
- // Une vue d'une zone sans personne à suivre : les aperçus du menu, la dernière vignette du prologue. Ce qui manque encore se construit.
- function ville(t,id,heure,p,l,f=44,roll=0,gens=[]){
+ // Une vue d'une zone sans personne à suivre : les aperçus du menu, les rues du montage d'introduction. Ce qui manque encore se construit.
+ function ville(t,id,heure,p,l,f=44,roll=0,gens=[],net=46,film){
   const L=monde.open(id);debut();if(!hikari.avancer(id,8,l[0],l[2])){fond('#2a86e0','#bfe8fa');fin('matin');return}
   hikari.menage(id);hikari.suivre(L,l[0],l[2]);const D=L.def.heures[heure];L.root.visible=true;monde.uT.value=t;monde.coupe.value.set(0,0,0,0);
   for(const a of L.anims){a.o.visible=hypot(a.x-p[0],a.z-p[2])<a.far+60;if(a.o.visible)a.fn(a.o,t)}const s=monde.ciel(...D.ciel);s.visible=true;s.position.set(p[0],0,p[2]);hikari.horizon(id,heure).position.set(p[0],(L.def.base||0)-1,p[2]);
-  for(const g of gens)g.draw(t);vue(p,l,f,roll);lens.userData.focus={x:p[0]+(l[0]-p[0])*.4,y:0,z:p[2]+(l[2]-p[2])*.4,w:46};retro.fog(D.fog);if(world.fog){world.fog.near=60;world.fog.far=380}lighting.place(D.light);montrer();
+  for(const g of gens)g.draw(t);vue(p,l,f,roll);lens.userData.focus={x:p[0]+(l[0]-p[0])*.4,y:0,z:p[2]+(l[2]-p[2])*.4,w:net};if(film)vfx.film(t,film);retro.fog(D.fog);if(world.fog){world.fog.near=60;world.fog.far=380}lighting.place(D.light);montrer();
+ }
+
+ // Une pièce déjà construite, éclairée autrement, filmée sans le récit : la création devant le scanner.
+ function piece(t,L,light,gens,p,l,f,film){
+  debut();L.root.visible=true;monde.uT.value=t;monde.coupe.value.set(0,0,0,0);for(const a of L.anims){a.o.visible=!a.o.userData.range;a.fn(a.o,t)}const s=monde.ciel(...L.def.heures.matin.ciel);s.visible=true;s.position.set(p[0],0,p[2]);
+  gens();vue(p,l,f);lens.userData.focus={x:l[0],y:l[1],z:l[2]-2,w:12};if(film)vfx.film(t,film);fin(light);
  }
 
  // ── Passage du menu : l'étincelle court sur l'écran d'accueil, s'ouvre, et la caméra passe à travers. 2,7 s.
@@ -170,6 +156,6 @@ const cine=(()=>{
   }
   dalle.tex.needsUpdate=true;
  }
- return {vignettes,ville,passage,mental,E,battre,choisir,ecran,dalle,passions,fond,vue,plateau,bloc,debut,fin,nues,eclair,acteur,out,
+ return {piece,ville,passage,mental,E,battre,choisir,ecran,dalle,passions,fond,vue,plateau,bloc,debut,fin,nues,eclair,acteur,out,
   quitter(){for(const h of acteurs.values())h.hide();for(const p of plateaux.values())p.root.visible=false}};
 })();

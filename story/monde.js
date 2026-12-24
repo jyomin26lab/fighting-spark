@@ -5,7 +5,7 @@ const monde=(()=>{
  const T=THREE,{sin,cos,PI,max,min,abs,floor,ceil,round,hypot,atan2,sqrt}=Math,TAU=PI*2,mix=(a,b,k)=>a+(b-a)*k,ease=k=>k*k*(3-2*k);
  const noise=n=>{const v=sin(n*127.1+311.7)*43758.5453;return v-floor(v)};
  const uT={value:0};
- const pierre=new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.95}),terre=pierre.clone(); // terre : le terrain, qui ne s'efface jamais devant le personnage
+ const pierre=new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.95}),terre=pierre.clone();terre.flatShading=false; // terre : le terrain, qui ne s'efface jamais devant le personnage
  const lueur=new T.MeshBasicMaterial({vertexColors:true});
  // Le feuillage plie sous le vent selon sa hauteur ; la carte d'ombres l'ignore, le décalage ne se voit pas.
  const feuille=new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.95});
@@ -22,36 +22,52 @@ const monde=(()=>{
   s.vertexShader='varying vec3 vP;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec4 wP=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nwP=instanceMatrix*wP;\n#endif\nvP=(modelMatrix*wP).xyz;');
   s.fragmentShader='uniform vec4 uCut;varying vec3 vP;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(uCut.w>0.&&vP.y>uCut.y-.6){vec3 d=uCut.xyz-cameraPosition;float L=length(d);d/=L;vec3 q=vP-cameraPosition;float t=dot(q,d);if(t<L-.9){float n=1.-t/L,e=.35+uCut.w*t/L+5.*n*n,k=smoothstep(e*.72,e,length(q-d*t));if(k<.02+.96*fract(sin(dot(floor(gl_FragCoord.xy),vec2(12.9898,78.233)))*43758.5453))discard;}}')}}
 
+ for(const m of [pierre,terre,feuille])matieres.habiller(m);
  // Exposition des décors en plein jour : sans elle, un dallage clair brûle et l'ombre du joueur disparaît.
  const gain={value:new T.Vector3(.64,.63,.62)},front={value:new T.Vector3(.86,.86,.88)};for(const m of [pierre,terre,feuille,eau])Object.assign(m.userData,{gain,front,sheen:{value:m===eau?.6:.1}});
 
  // ── Maçonnerie : des facettes colorées, dans un repère qu'on déplace avec at().
- const tone=new T.Color(),cache=new Map(),rgb=h=>{if(!cache.has(h)){tone.set(h);cache.set(h,[tone.r,tone.g,tone.b])}return cache.get(h)};
+ const tone=new T.Color(),cache=new Map(),rgb=h=>{let q=cache.get(h);if(!q){tone.set(h);cache.set(h,q=[tone.r,tone.g,tone.b]);q.m=matieres.deduire((h>>16&255)/255,(h>>8&255)/255,(h&255)/255)}return q};
  const shade=(h,k)=>{const f=v=>max(0,min(255,round(k<=1?v*k:255-(255-v)/k)));return f(h>>16)<<16|f(h>>8&255)<<8|f(h&255)};
  class Moule{
-  constructor(){this.solid={p:[],c:[]};this.light={p:[],c:[]};this.to=this.solid;this.f=[0,0,0,1,0,1]}
+  constructor(){this.solid={p:[],c:[],g:[]};this.light={p:[],c:[]};this.to=this.solid;this.f=[0,0,0,1,0,1];this.m=null}
+  // Impose une matière à ce que fn construit ; sinon elle se déduit de la couleur.
+  en(nom,fn){const o=this.m;this.m=nom?matieres.rang[nom]:null;fn();this.m=o}
   at(x,y,z,ry,fn,s=1){const o=this.f,[X,Y,Z,C,S,k]=o;this.f=[X+(x*C+z*S)*k,Y+y*k,Z+(z*C-x*S)*k,C*cos(ry)-S*sin(ry),S*cos(ry)+C*sin(ry),k*s];fn();this.f=o}
   lum(fn){this.to=this.light;fn();this.to=this.solid}
   v([x,y,z]){const [X,Y,Z,C,S,k]=this.f;return [X+(x*C+z*S)*k,Y+y*k,Z+(z*C-x*S)*k]}
-  tri(a,b,c,col){const q=rgb(col),{p,c:k}=this.to;p.push(...this.v(a),...this.v(b),...this.v(c));k.push(...q,...q,...q)}
-  quad(a,b,c,d,col){this.tri(a,b,c,col);this.tri(a,c,d,col)}
+  // ka, kb, kc : clarté peinte à chaque sommet. G : repère de matière déjà calculé (les deux moitiés d'un quadrilatère partagent le leur).
+  tri(a,b,c,col,ka=1,kb=1,kc=1,G){
+   const q=rgb(col),{p,c:k,g}=this.to,[r,v,l]=q;p.push(...this.v(a),...this.v(b),...this.v(c));k.push(r*ka,v*ka,l*ka,r*kb,v*kb,l*kb,r*kc,v*kc,l*kc);if(!g)return;
+   const m=this.m??q.m;if(!m){g.push(0,0,0,0,0,0,0,0,0);return}
+   const [X,Y,Z,U,V,W]=G||this.repere(a,b,c,m),s=matieres.taille[m];for(const e of [a,b,c])g.push((e[0]*X+e[1]*Y+e[2]*Z)*s,(e[0]*U+e[1]*V+e[2]*W)*s,m);
+  }
+  // Repère d'une facette : l'horizontale et la montée, ou le sens de la longueur pour le bois et l'écorce.
+  repere(a,b,c,m){
+   const x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2],u=c[0]-b[0],v=c[1]-b[1],w=c[2]-b[2];let nx=y*w-z*v,ny=z*u-x*w,nz=x*v-y*u,l=sqrt(nx*nx+ny*ny+nz*nz)||1;nx/=l;ny/=l;nz/=l;
+   let p,q,r;if(matieres.long[m]){[p,q,r]=x*x+y*y+z*z>=u*u+v*v+w*w?[x,y,z]:[u,v,w]}else if(ny*ny>.98){p=1;q=0;r=0}else{p=nz;q=0;r=-nx}
+   l=sqrt(p*p+q*q+r*r)||1;p/=l;q/=l;r/=l;return [p,q,r,ny*r-nz*q,nz*p-nx*r,nx*q-ny*p];
+  }
+  // bas, haut : clarté des deux bords, du premier côté (a,b) au second (d,c).
+  quad(a,b,c,d,col,bas=1,haut=1){const m=this.m??rgb(col).m,G=m&&this.to.g?this.repere(a,b,c,m):null;this.tri(a,b,c,col,bas,bas,haut,G);this.tri(a,c,d,col,bas,haut,haut,G)}
   // Boîte posée à y. o : tx,tz rétrécissement du haut, top couleur du dessus, front couleur de façade, under : dessous visible.
   box(x,y,z,w,h,d,col,o={}){
    const a=w/2,b=d/2,A=a*(o.tx??1),B=b*(o.tz??1),t=y+h,P=[[x-a,y,z+b],[x+a,y,z+b],[x+a,y,z-b],[x-a,y,z-b]],Q=[[x-A,t,z+B],[x+A,t,z+B],[x+A,t,z-B],[x-A,t,z-B]];
-   for(let i=0;i<4;i++){const j=(i+1)%4;this.quad(P[i],P[j],Q[j],Q[i],i===0?o.front??col:col)}
-   this.quad(Q[0],Q[1],Q[2],Q[3],o.top??col);if(o.under)this.quad(P[3],P[2],P[1],P[0],col);
+   const bas=h>.24?.76:.94,haut=h>.24?1.03:1;for(let i=0;i<4;i++){const j=(i+1)%4;this.quad(P[i],P[j],Q[j],Q[i],i===0?o.front??col:col,bas,haut)}
+   this.quad(Q[0],Q[1],Q[2],Q[3],o.top??col);if(o.under)this.quad(P[3],P[2],P[1],P[0],col,.62,.62);
   }
   cyl(x,y,z,r0,r1,h,n,col,o={}){
    const a=i=>[cos(i/n*TAU+(o.turn||0)),sin(i/n*TAU+(o.turn||0))],sz=o.sz??1,P=i=>[x+r0*a(i)[0],y,z+r0*sz*a(i)[1]],Q=i=>[x+r1*a(i)[0],y+h,z+r1*sz*a(i)[1]];
-   for(let i=0;i<n;i++){const k=o.stripe&&i%2?o.stripe:col;if(r1)this.quad(P(i+1),P(i),Q(i),Q(i+1),k);else this.tri(P(i+1),P(i),[x,y+h,z],k);if(r1&&!o.open)this.tri(Q(i+1),Q(i),[x,y+h,z],o.top??col);if(o.under)this.tri(P(i),P(i+1),[x,y,z],col)}
+   for(let i=0;i<n;i++){const k=o.stripe&&i%2?o.stripe:col;if(r1)this.quad(P(i+1),P(i),Q(i),Q(i+1),k,h>.24?.76:.94,1.03);else this.tri(P(i+1),P(i),[x,y+h,z],k,.8,.8,1.06);if(r1&&!o.open)this.tri(Q(i+1),Q(i),[x,y+h,z],o.top??col);if(o.under)this.tri(P(i),P(i+1),[x,y,z],col)}
   }
   // Barre entre deux points.
   bar(a,b,w,col,h=w){const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],n=hypot(...d)||1,u=d.map(v=>v/n),s=abs(u[1])>.95?[1,0,0]:[u[2]/hypot(u[0],u[2]),0,-u[0]/hypot(u[0],u[2])],t=[s[1]*u[2]-s[2]*u[1],s[2]*u[0]-s[0]*u[2],s[0]*u[1]-s[1]*u[0]],P=(q,i,j)=>[q[0]+s[0]*i*w/2+t[0]*j*h/2,q[1]+s[1]*i*w/2+t[1]*j*h/2,q[2]+s[2]*i*w/2+t[2]*j*h/2],k=[[-1,-1],[1,-1],[1,1],[-1,1]];
    for(let i=0;i<4;i++){const j=(i+1)%4;this.quad(P(a,...k[j]),P(a,...k[i]),P(b,...k[i]),P(b,...k[j]),col)}this.quad(P(b,...k[0]),P(b,...k[1]),P(b,...k[2]),P(b,...k[3]),col);this.quad(P(a,...k[3]),P(a,...k[2]),P(a,...k[1]),P(a,...k[0]),col)}
   // Masse à facettes irrégulières : feuillage, rocher, nuage.
   blob(x,y,z,rx,ry,rz,col,seed=1,rough=.22,tones){
-   const g=Moule.ico,q=[];for(const v of g.v){const n=1-rough*noise(v[0]*3.1+v[1]*5.3+v[2]*7.7+seed*13.7);q.push([x+v[0]*rx*n,y+v[1]*ry*n,z+v[2]*rz*n])}
-   g.f.forEach((f,i)=>{const [a,b,c]=f.map(j=>q[j]),h=(a[1]+b[1]+c[1])/3-y,k=tones?tones[min(tones.length-1,max(0,floor((h/ry*.5+.5)*tones.length+noise(i+seed)*.9-.45)))]:shade(col,.9+.2*noise(i*1.7+seed));this.tri(a,b,c,k)});
+   const g=Moule.ico,q=[],was=this.m,K=y=>.82+.24*(y+1)/2,m0=rgb(tones?tones[0]:col).m;if(was==null&&tones&&rough>.15)this.m=matieres.rang[m0===matieres.rang.metal||m0===matieres.rang.beton?'roche':'feuille'];
+   for(const v of g.v){const n=1-rough*noise(v[0]*3.1+v[1]*5.3+v[2]*7.7+seed*13.7);q.push([x+v[0]*rx*n,y+v[1]*ry*n,z+v[2]*rz*n])}
+   g.f.forEach((f,i)=>{const [a,b,c]=f.map(j=>q[j]),h=(a[1]+b[1]+c[1])/3-y,k=tones?tones[min(tones.length-1,max(0,floor((h/ry*.5+.5)*tones.length+noise(i+seed)*.9-.45)))]:shade(col,.9+.2*noise(i*1.7+seed));this.tri(a,b,c,k,...f.map(j=>K(g.v[j][1])))});this.m=was;
   }
   // Polygone horizontal convexe [[x,z]…].
   flat(pts,y,col){for(let i=1;i<pts.length-1;i++){const [a,b,c]=[pts[0],pts[i],pts[i+1]],w=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);const P=q=>[q[0],y,q[1]];w>0?this.tri(P(a),P(c),P(b),col):this.tri(P(a),P(b),P(c),col)}}
@@ -68,7 +84,7 @@ const monde=(()=>{
   etoile(x,y,z,r,col,deep=.12,lens=.34){const P=[...Array(8)].map((_,i)=>{const a=i*PI/4,k=i%2?r*lens*.62:i%4?r*.72:r;return [x+sin(a)*k,y+cos(a)*k,z]});for(let i=0;i<8;i++){const a=P[i],b=P[(i+1)%8];this.tri([x,y,z+deep],b,a,i%2?col:shade(col,1.35))}}
   get empty(){return !this.solid.p.length&&!this.light.p.length}
   geo(b=this.solid,origin){const g=new T.BufferGeometry(),p=new Float32Array(b.p);if(origin)for(let i=0;i<p.length;i+=3){p[i]-=origin[0];p[i+1]-=origin[1];p[i+2]-=origin[2]}
-   g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(b.c,3));g.computeVertexNormals();g.computeBoundingSphere();return g}
+   g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(b.c,3));if(b.g?.length)g.setAttribute('grain',new T.Float32BufferAttribute(b.g,3));if(b.n)g.setAttribute('normal',new T.Float32BufferAttribute(b.n,3));else g.computeVertexNormals();g.computeBoundingSphere();return g}
   mesh(parent,mat=pierre,cast=true){for(const [b,m] of [[this.solid,mat],[this.light,lueur]])if(b.p.length){const o=new T.Mesh(this.geo(b),m);o.castShadow=cast&&m!==lueur;o.receiveShadow=m!==lueur;parent.add(o)}return parent}
  }
  {const t=(1+sqrt(5))/2,v=[[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]].map(a=>{const n=hypot(...a);return a.map(x=>x/n)}),f=[[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]],mid=new Map(),out=[];
@@ -174,7 +190,7 @@ const monde=(()=>{
    if(this.suit)this.follow(L);
    if(L)this.y=L.ground(this.x,this.z,this.y+.3);
    if(!this.driven)this.moved=hypot(this.x-px,this.z-pz);
-   this.turn+=atan2(sin(this.dir-this.turn),cos(this.dir-this.turn))*(this.moved>.01?.22:.14);
+   const vire=atan2(sin(this.dir-this.turn),cos(this.dir-this.turn));this.turn+=vire*(this.moved>.01?.22:.11);this.pivote=mix(this.pivote||0,this.moved<.01&&abs(vire)>.12?1:0,.18);
    if(this.moved>.004)this.u+=this.moved/((this.moved>.095?2.86:1.45)*(this.long||.8));
   }
   // Un compagnon suit les pas du joueur, décalé d'un côté : il passe partout où le joueur est passé sans marcher dans son dos.
@@ -185,21 +201,37 @@ const monde=(()=>{
    while(this.at<want&&left>0){const [x,z]=T[this.at+1],d=hypot(x-this.bx,z-this.bz);if(d<=left){this.bx=x;this.bz=z;this.at++;left-=d}else{this.bx+=(x-this.bx)/d*left;this.bz+=(z-this.bz)/d*left;left=0}const q=T[min(n-1,this.at+2)];this.dir=atan2(-(q[1]-this.bz),q[0]-this.bx);this.cote=min(1,this.cote+.02)}
    const s=(rank%2?1:-1)*(L.def.interieur?.6:1.15)*this.cote,o={x:this.bx+sin(this.dir)*s,z:this.bz+cos(this.dir)*s,y:this.y};L.slide(o,.3,this.bx,this.bz);if(abs(L.ground(o.x,o.z,this.y+.4)-L.ground(this.bx,this.bz,this.y+.4))>.5){o.x=this.bx;o.z=this.bz}this.x+=(o.x-this.x)*.3;this.z+=(o.z-this.z)*.3
   }
+  // Le geste demandé, à la manière de celui qui le fait ; un geste symétrique change de bras d'une phrase à l'autre.
+  joue(t){const n=this.arret&&this.path?this.arret:this.geste,v=(gestes.G[n+'@'+this.id]||gestes.G[n])(t+this.seed);return this.autre&&!this.outil&&gestes.SYMETRIQUES.has(n)?gestes.miroir(v):v}
+  // Clignements : irréguliers, parfois doubles. 1 : paupière à mi-course, 2 : fermée.
+  cligne(t){const q=t*.4+this.seed,i=floor(q),u=(q-i)/.4,a=.3+1.7*noise(i*1.7+this.seed);let d=abs(u-a);if(noise(i*3.1+this.seed)>.74)d=min(d,abs(u-a-.27));return d<.045?2:d<.085?1:0}
   draw(t,near=true){
    const r=this.body();r.root.visible=this.visible;if(!this.visible)return;
-   const K=this.K,g=this.moved>.095?gestes.G.course(this.u):this.moved>.012?gestes.G[this.furtif?'furtif':'marche'](this.u):gestes.G[this.arret&&this.path?this.arret:this.geste](t+this.seed);
+   const K=this.K,g=this.moved>.095?gestes.G.course(this.u):this.moved>.012?gestes.G[this.furtif?'furtif':'marche'](this.u):this.mime?this.mime(t):this.joue(t);
    if(this.libre){this.p.play=null;this.p.anim=this.libre}
    else{
-    if(!this.v||this.net){this.v=g.slice();this.net=false}else{const k=this.moved>.012?.42:.2;for(let i=0;i<g.length;i++)this.v[i]+=(g[i]-this.v[i])*k}
-    const v=this.v.slice();
-    if(this.lx!=null){const a=atan2(-(this.lz-this.z),this.lx-this.x)-this.turn,q=atan2(sin(a),cos(a));this.hx=(this.hx||0)+(max(-1.1,min(1.1,-q))-(this.hx||0))*.14}else this.hx=(this.hx||0)*.86;
-    if(abs(this.hx)>.01)gestes.turnTo(v,-this.hx);
+    if(!this.v||this.net){this.v=g.slice();this.net=false}else{const k=this.mime?.6:this.moved>.012?.42:.2;for(let i=0;i<g.length;i++)this.v[i]+=(g[i]-this.v[i])*k}
+    const v=this.v.slice();if(this.charge&&this.moved>.012){const w=gestes.G.porte_sac(t);for(let i=6;i<12;i++)v[i]=w[i]}
+    if(this.lx!=null){const a=atan2(-(this.lz-this.z),this.lx-this.x)-this.turn,q=atan2(sin(a),cos(a));this.hx=(this.hx||0)+(max(-1.1,min(1.1,-q))-(this.hx||0))*.14;this.oeil=-q-this.hx;
+     // On regarde quelqu'un dans les yeux : plus petit, on baisse la tête ; plus grand, on la lève.
+     const e=this.ly==null?0:atan2(this.y+1.95*K-this.ly,max(.7,hypot(this.lx-this.x,this.lz-this.z)));this.hy=(this.hy||0)+(max(-.3,min(.4,e*.8))-(this.hy||0))*.14}else{this.hx=(this.hx||0)*.86;this.hy=(this.hy||0)*.86;this.oeil=0}
+    if(abs(this.hx)>.01||abs(this.hy)>.01)gestes.turnTo(v,-this.hx,this.hy);
+    if(!this.mime&&this.moved<.012){
+     // Rien n'est jamais immobile : le souffle soulève le buste et les épaules, le poids passe d'une hanche à l'autre, la tête ponctue la parole.
+     const s=sin(t*2.1+this.seed),w=sin(t*.43+this.seed*3);v[1]+=.006*s;v[2]+=.012*s;v[7]+=.008*s;v[10]+=.008*s;if(v[13]<.13&&v[16]<.13&&v[1]>1){v[0]+=.012*w;v[3]+=.03*w}
+     if(this.parle>0){v[5]+=.05*max(0,sin(t*6.3+this.seed))*(noise(floor(t*1.6)+this.seed)>.4);v[4]+=.05*sin(t*2.7+this.seed)}
+     // Tourner sur place se fait avec les pieds.
+     if(this.pivote>.05){const a=t*11;v[13]+=.08*this.pivote*max(0,sin(a));v[16]+=.08*this.pivote*max(0,-sin(a))}}
     this.p.anim='idle';this.p.play={v};
    }
    if(near)r.pose(this.p,t);if(this.sansTete!=null)(r.tete??=r.root.getObjectByName('visage').parent).visible=!this.sansTete;
    r.root.position.set(this.x,this.y+(this.haut||0),this.z);r.root.rotation.set(0,this.turn,0);r.root.scale.setScalar(K);
    if(this.couche){r.root.rotation.set(0,this.turn,PI/2,'YZX');r.root.position.y+=.0}
-   const b=(t*.31+this.seed)%1;r.mood?.(this.humeur,this.parle>0&&sin(t*17)>-.15,b<.035&&this.humeur!=='dort');if(this.parle>0)this.parle--;
+   for(const f of this.suivent||[])f(this,t);
+   // Regard : l'œil part avant la tête ; sans personne à regarder, il se promène ; en parlant, il lui arrive de chercher ses mots.
+   const cherche=this.parle>0&&noise(floor(t*.8)+this.seed*5)>.84,flane=this.lx==null&&this.moved<.012?noise(floor(t*.7)+this.seed*7):.5,oeil=cherche?1:abs(this.oeil||0)>.22?Math.sign(this.oeil):flane<.14?-1:flane>.86?1:0;
+   const syl=noise(floor(t*10.5)+this.seed),bouche=this.parle>0?(syl<.28?0:syl<.72?'ouvert':syl<.86?'o':'petit'):0,coin=!bouche&&noise(floor(t*.35)+this.seed*2)>.55;
+   r.mood?.(this.humeur,bouche,this.humeur==='dort'?0:this.oeilMi??this.cligne(t),oeil,cherche?1:0,coin);if(this.parle>0)this.parle--;
    if(this.eclat){r.glow(this.teinte||'#ffffff',this.eclat)}else if(this.lit)r.glow(0,0);this.lit=!!this.eclat;
    this.extra?.(this,t);
   }
@@ -209,10 +241,13 @@ const monde=(()=>{
  // Accessoires accrochés à une pièce du corps.
  const attach=(h,part,make,pos=[0,0,0],rot=[0,0,0])=>{const b=new Moule(),o=new T.Group();make(b);b.mesh(o);o.position.set(...pos);o.rotation.set(...rot);h.rig.parts[part].add(o);return o};
  const dress={
-  sac:h=>h.pack=attach(h,'veste',b=>{const c=h.sac===true?0x26346a:h.sac;b.box(0,-.02,-.3,.4,.5,.2,c,{tx:.86,tz:.8,top:shade(c,1.3)});b.box(0,.02,-.41,.28,.24,.05,shade(c,.8));b.at(0,.3,-.43,PI,()=>b.etoile(0,0,.02,.12,0xffffff,.03));for(const s of [-1,1]){b.bar([s*.17,.5,-.2],[s*.2,.62,.06],.07,shade(c,.7),.03);b.bar([s*.2,.62,.06],[s*.2,.2,.21],.07,shade(c,.7),.03)}}),
-  tablette:h=>attach(h,'main1',b=>{b.box(.12,.02,-.14,.3,.03,.42,0x2a3040);b.lum(()=>b.box(.12,.052,-.14,.25,.004,.36,0x7af0ff))},[0,0,0],[0,0,.5]),
+  sac:(h,part='veste')=>h.pack=attach(h,part,b=>{const c=h.sac===true?0x26346a:h.sac;b.box(0,-.02,-.3,.4,.5,.2,c,{tx:.86,tz:.8,top:shade(c,1.3)});b.box(0,.02,-.41,.28,.24,.05,shade(c,.8));b.at(0,.3,-.43,PI,()=>b.etoile(0,0,.02,.12,0xffffff,.03));for(const s of [-1,1]){b.bar([s*.17,.5,-.2],[s*.2,.62,.06],.07,shade(c,.7),.03);b.bar([s*.2,.62,.06],[s*.2,.2,.21],.07,shade(c,.7),.03)}}),
+  // Tenue par le bord, dans la main gauche : inclinée vers le visage quand on la lit, le long de la jambe quand le bras retombe.
+  tablette:h=>{const b=new Moule(),o=new T.Group(),v=new T.Vector3();b.box(0,-.016,0,.3,.032,.44,0x2a3040);b.box(0,-.018,0,.33,.022,.47,0xe8843a);b.lum(()=>{b.box(0,.017,0,.25,.003,.37,0x1c6a78);for(let i=0;i<5;i++)b.box(-.08+i*.04,.0195,-.04+.03*(i%3),.014,.003,.16+.05*(i%2),i%2?0x7af0ff:0xb8fff4)});b.mesh(o);h.rig.root.add(o);
+   (h.suivent??=[]).push((h)=>{const r=h.rig;r.root.updateMatrixWorld(true);r.root.worldToLocal(v.setFromMatrixPosition(r.parts['main-1'].matrixWorld));const k=max(0,min(1,(v.y-1.05)/.22));o.position.set(v.x+.03*k,v.y+.05*k-.2*(1-k),v.z+.2*k+.0);o.rotation.set(0,0,mix(1.45,.95,k),'YZX')})},
   arrosoir:h=>attach(h,'main1',b=>{b.cyl(.16,-.24,0,.11,.11,.2,8,0x3a9ad0);b.bar([.26,-.16,0],[.46,.0,0],.05,0x3a9ad0)}),
   pinceau:h=>attach(h,'main1',b=>{b.bar([.05,0,0],[.36,.12,0],.03,0x9a6a3a);b.lum(()=>b.bar([.34,.11,0],[.42,.14,0],.06,0xff6ab0))}),
+  crayon:h=>attach(h,'main1',b=>{b.bar([.02,-.02,0],[.3,.1,0],.025,0xc89a4a);b.bar([.3,.1,0],[.35,.12,0],.018,0x1e1c2a)}),
   balai:h=>attach(h,'main1',b=>{b.bar([.05,.5,0],[.05,-.85,0],.04,0x9a6a3a);b.box(.05,-1.02,0,.3,.2,.1,0xe0c060,{tx:.5})}),
   livre:h=>attach(h,'main1',b=>{b.box(.12,.02,-.13,.2,.05,.3,h.teinteLivre||0xc84a3a);b.box(.12,.05,-.13,.18,.03,.27,0xfff6e0)},[0,0,0],[0,0,.4]),
   telephone:h=>attach(h,'main1',b=>{b.box(.08,-.02,0,.05,.2,.1,0x20242e)}),

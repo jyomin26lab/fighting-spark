@@ -60,7 +60,7 @@
    for(const s of [-1,1])b.at(s*8.4,3,-12.6,0,()=>{b.box(0,0,0,7,3.6,.3,0x24404c);b.lum(()=>{b.box(0,.2,.18,6.4,3.2,.04,0x0f5a68);for(let i=0;i<9;i++)b.box(-2.7+i*.67,.5,.23,.4,.4+2*noise(i+s*3),.03,i%4?0x4ae8e0:0xffb04a)})});
   }
  };
- const ciels={parc:['#2a86e0','#d8f0fa'],marche:['#2a86e0','#e8f2f0'],riviere:['#2f8ae0','#cceaf6'],essai:['#b8d4dc','#b8d4dc']},brume={parc:0xc0e4f2,marche:0xc8e6f0,riviere:0xb8e0f2,essai:0xb8d4dc};
+ const ciels={parc:['#2a86e0','#a4d8f8'],marche:['#2a86e0','#b0dcf4'],riviere:['#2f8ae0','#a8daf4'],essai:['#b8d4dc','#b8d4dc']},brume={parc:0xc0e4f2,marche:0xc8e6f0,riviere:0xb8e0f2,essai:0xb8d4dc};
  function morceau(map,look){
   const s=decor((k,b)=>scenes[look](k,b,map)),pano=new T.Mesh(new T.PlaneGeometry(64,40),new T.MeshBasicMaterial());pano.visible=false;s.root.add(pano);s.root.name=map.name;
   return {root:s.root,pano,fog:brume[look],sky:ciels[look],flick:1,update(t){monde.uT.value=t;for(const a of s.anims)a.fn(a.o,t)},after(){if(world.fog&&look!=='essai'){world.fog.near=70;world.fog.far=330}}};

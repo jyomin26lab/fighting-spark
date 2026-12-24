@@ -1,7 +1,7 @@
 'use strict';
 // HISTOIRE, SE PRÉSENTER. Le clavier du prénom et l'éditeur d'apparence. Tous deux sont des panneaux que le récit ouvre (recit.ouvrir).
 const creation=(()=>{
- const {sin,cos,PI,max,min,floor}=Math,txt=(k,o)=>recit.txt(k,o),W=wardrobe;
+ const {sin,cos,PI,max,min,abs,floor,ceil}=Math,{mix,ease}=monde,txt=(k,o)=>recit.txt(k,o),W=wardrobe;
  // ── Prénom : clavier à l'écran pour la manette et le doigt, vrai clavier pour les autres. Entrée valide, Retour arrière efface.
  function prenom(depart=''){
   const RANGS=['ABCDEFGHI','JKLMNOPQR','STUVWXYZ-','ÀÂÇÈÉÊËÎÏ',"ÔÖÙÛÜŒÑ' "],BAS=['maj','effacer','ok'];let nom=depart,x=0,y=0,bas=0,age=0,secoue=0;
@@ -24,37 +24,88 @@ const creation=(()=>{
   return pan;
  }
 
- // ── Éditeur. p : la partie. champs : tout, ou seulement les vêtements déjà possédés.
- const TOUS=['corps','tete','peau','coiffure','cheveux','yeux','iris','sourcils','taille','jambes','epaules','haut','bas','chaussures','accessoire','palette','voix'],HABITS=['haut','bas','chaussures','accessoire','palette'];
- const FACE=new Set(['tete','peau','coiffure','cheveux','yeux','iris','sourcils','accessoire','voix']),COULEUR={peau:W.SKINS,cheveux:W.HAIRS,iris:W.EYES};
- const VUES=['attente','marche','course','saut','salut','joie'],MINES=['calme','content','rire','surprise','decide','timide'];
- function editeur(p,{habits=false,fond=true}={}){
-  const champs=habits?HABITS:TOUS,avant={...p.fiche},libre=(k,v)=>menus.possede(k,v);let i=0,age=0,a=0,va=0,vue=0,mine=0,zoom=0,bouge=0,corps=null,sale=1,glisse=null;
-  const N=k=>W.FIELDS.find(f=>f[0]===k)[1];
-  const refaire=()=>{if(corps?.rig)world.remove(corps.rig.root);corps=new monde.Habitant({look:{...p.fiche},x:-1.05,z:0,dir:-PI/2,sac:false});sale=0};
-  const change=s=>{const k=champs[i];let v=p.fiche[k];do v=wrap(v+s,N(k));while(!libre(k,v));p.fiche[k]=v;sale=1;bouge=8;sound('menu');if(k==='voix')sound('syllabe',0,[1.12,1.28,1.45,1][v])};
-  const hasard=()=>{for(const k of champs){let v;do v=floor(Math.random()*N(k));while(!libre(k,v));p.fiche[k]=v}sale=1;sound('go')};
-  const fermer=v=>{if(corps?.rig)world.remove(corps.rig.root);corps=null;pan.close(v)};
+ // ── Miniatures : le personnage lui-même, photographié avec chaque choix possible. Une photo par image au plus, gardée tant que rien d'autre ne change.
+ // Pièce du corps visée, hauteur en plus, recul, angle.
+ const CADRES={corps:['cuisse1',.08,6.6,.1],tete:['visage',.1,2.2,.25],sourcils:['visage',.06,1.4,.12],yeux:['visage',.0,1.35,.12],coiffure:['visage',.13,2.8,.45],haut:['veste',.32,2.5,.25],bas:['jambe1',.02,3,.25],chaussures:['pied1',.02,1.5,.75],accessoire:['visage',.12,2.7,.35]},TAILLE=112;
+ const photos=new Map();let studio=null;
+ // Ce qui se voit sur une photo : changer la voix ne refait pas les coiffures.
+ const VOIT={corps:['peau','taille','jambes','epaules','haut','bas','palette','coiffure','cheveux','chaussures'],tete:['peau','cheveux','coiffure','yeux','iris','sourcils','accessoire'],coiffure:['peau','cheveux','tete','iris','yeux','sourcils'],yeux:['peau','iris','tete','sourcils','cheveux'],sourcils:['peau','iris','tete','yeux','cheveux'],haut:['palette','peau','corps'],bas:['palette','peau','corps'],chaussures:['palette','peau'],accessoire:['peau','cheveux','coiffure','palette','tete','yeux','iris']};
+ function photo(fiche,k,v){
+  const cle=k+v+'|'+VOIT[k].map(f=>fiche[f]).join();if(photos.has(cle))return photos.get(cle);if(studio&&frames-studio.image<3&&frames>=studio.image)return null;
+  studio??=(()=>{const T=THREE,scene=new T.Scene(),cam=new T.PerspectiveCamera(24,1,.1,30),a=new T.DirectionalLight(0xfff2e0,2.9),b=new T.DirectionalLight(0x5ad8e8,1.5);a.position.set(-2,3,4);b.position.set(3,2,-2);scene.add(new T.HemisphereLight(0xe8f4ff,0x6a7a90,1.7),a,b);return {scene,cam,rt:new T.WebGLRenderTarget(TAILLE,TAILLE),px:new Uint8Array(TAILLE*TAILLE*4)}})();
+  studio.image=frames;const {scene,cam,rt,px}=studio,d={...fiche,[k]:v};if(['tete','sourcils','yeux'].includes(k))d.accessoire=0;if(k==='coiffure')d.accessoire=0;
+  const r=W.person(d),[ou,dy,z,q]=CADRES[k];r.pose({id:r.id,i:0,anim:'idle',ground:true,face:1,play:{v:gestes.G.attente(.4)},ball:{},now:0},.4);r.mood?.('calme',false,false);r.root.traverse(o=>{if(/ballon|esprit/.test(o.name))o.visible=false});
+  r.root.rotation.y=-PI/2+q*.9;scene.add(r.root);r.root.updateMatrixWorld(true);const y=new THREE.Vector3().setFromMatrixPosition(r.parts[ou].matrixWorld).y+dy;cam.position.set(0,y+.08,z);cam.lookAt(0,y,0);cam.updateMatrixWorld();
+  const cible=renderer.getRenderTarget(),fond=renderer.getClearAlpha(),teinte=renderer.getClearColor(new THREE.Color()),auto=renderer.autoClear;renderer.autoClear=true;renderer.setClearColor(0,0);renderer.setRenderTarget(rt);renderer.render(scene,cam);renderer.readRenderTargetPixels(rt,0,0,TAILLE,TAILLE,px);renderer.setRenderTarget(cible);renderer.setClearColor(teinte,fond);renderer.autoClear=auto;scene.remove(r.root);r.root.traverse(o=>o.isMesh&&o.geometry.dispose());
+  const o=document.createElement('canvas');o.width=o.height=TAILLE;const g=o.getContext('2d'),im=g.createImageData(TAILLE,TAILLE);for(let j=0;j<TAILLE;j++)for(let i=0;i<TAILLE;i++){const s=((TAILLE-1-j)*TAILLE+i)*4,n=(j*TAILLE+i)*4;for(let c=0;c<3;c++)im.data[n+c]=255*Math.pow(px[s+c]/255,1/2.2);im.data[n+3]=px[s+3]}g.putImageData(im,0,0);
+  if(photos.size>140)photos.delete(photos.keys().next().value);photos.set(cle,o);return o;
+ }
+ // Glyphes des catégories : dessinés, pour qu'on les trouve sans lire.
+ const GLYPHES={corps:q=>{disk(0,-13,7,q);poly([-12,-4,12,-4,8,18,-8,18],q)},visage:(q,f)=>{disk(0,0,17,q);disk(-6,-2,2.6,f);disk(6,-2,2.6,f);c.strokeStyle=f;c.lineWidth=3;c.beginPath();c.arc(0,3,7,.3,2.84);c.stroke()},cheveux:q=>{poly([-18,10,-17,-6,-22,-10,-10,-13,-8,-21,0,-14,9,-21,10,-12,21,-9,16,-3,18,10,10,0,3,3,-4,-2,-10,2],q)},
+  yeux:(q,f)=>{c.fillStyle=q;c.beginPath();c.moveTo(-21,0);c.quadraticCurveTo(0,-20,21,0);c.quadraticCurveTo(0,20,-21,0);c.fill();disk(0,0,8,f);disk(-3,-3,2.4,q)},vetements:q=>poly([-8,-16,8,-16,21,-8,15,3,10,0,10,17,-10,17,-10,0,-15,3,-21,-8],q),accessoires:(q,f)=>{for(const s of [-1,1]){disk(s*10,1,9,q);disk(s*10,1,5,f)}box(-3,-2,6,3,q);poly([-19,-2,-24,-7,-22,-9,-16,-4],q);poly([19,-2,24,-7,22,-9,16,-4],q)},voix:q=>{for(let i=0;i<5;i++){const h=[10,22,34,18,12][i];box(-18+i*8,-h/2,5,h,q,2)}},fini:q=>{c.strokeStyle=q;c.lineWidth=7;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(-13,1);c.lineTo(-4,11);c.lineTo(15,-11);c.stroke()}};
+
+ // ── Le scanner du laboratoire. p : la partie. habits : seulement les vêtements déjà possédés.
+ const CATS=[['corps',['corps','taille','jambes','epaules']],['visage',['tete','sourcils','peau']],['cheveux',['coiffure','cheveux']],['yeux',['yeux','iris']],['vetements',['haut','bas','chaussures','palette']],['accessoires',['accessoire']],['voix',['voix']]];
+ const COULEUR={peau:W.SKINS,cheveux:W.HAIRS,iris:W.EYES},REGLE=new Set(['taille','jambes','epaules']),PRES={visage:1,cheveux:1,yeux:1.12,accessoires:.8};
+ const VUES=['attente','marche','course','saut','salut','joie'],MINES=['calme','content','rire','surprise','decide','timide'],PX=0,PZ=-1.4,PY=.25;
+ function editeur(p,{habits=false}={}){
+  const cats=habits?CATS.slice(4,6):CATS,avant={...p.fiche},libre=(k,v)=>menus.possede(k,v);
+  let i=0,j=0,dans=false,age=0,page=0,a=.34,va=.34,vue=0,mine=0,zoom=0,bouge=0,corps=null,sale=1,labo=null,tete=1.55;
+  const choixDe=k=>Array.from({length:W.FIELDS.find(f=>f[0]===k)[1]},(_,v)=>v).filter(v=>libre(k,v)),large=k=>CADRES[k]?5:k==='palette'?5:k==='voix'?2:COULEUR[k]?7:9;
+  // Le nouveau corps se fabrique avant que l'ancien s'efface : le socle n'est jamais vide.
+  const refaire=()=>{const old=corps;corps=new monde.Habitant({look:{...p.fiche},x:PX,z:PZ,y:PY,dir:-PI/2+a,sac:false});if(old){corps.v=old.v;corps.u=old.u;corps.seed=old.seed;if(old.rig)world.remove(old.rig.root)}sale=0};
+  const pose=(k,v)=>{if(v===p.fiche[k])return;p.fiche[k]=v;sale=1;bouge=24;sound('menu');if(k==='voix')sound('syllabe',0,[1.12,1.28,1.45,1][v])};
+  const fermer=v=>{if(corps?.rig)world.remove(corps.rig.root);corps=null;pan.close(v)},ouvre=n=>{if(n!==i){i=n;j=0;page=0}};
   const pan={
-   nav(cmd){if(age<8)return;const n=champs.length+1;if(cmd==='up'||cmd==='down'){i=wrap(i+(cmd==='up'?-1:1),n);sound('menu')}else if((cmd==='left'||cmd==='right')&&i<n-1)change(cmd==='left'?-1:1);else if(cmd==='ok'){if(i===n-1){sound('go');fermer(true)}else change(1)}
-    else if(cmd==='info')va+=PI/2;else if(cmd==='reset'){vue=(vue+1)%VUES.length;mine=(mine+1)%MINES.length;sound('menu')}else if(cmd==='pause'){i=n-1}else if(cmd==='back'){if(habits){p.fiche=avant;fermer(false)}else i=n-1}},
-   step(){age++;if(sale)refaire();if(bouge)bouge--;const u=story.entree;va+=(u?.rx||0)*.055;a+=(va-a)*.14;zoom+=((FACE.has(champs[i])?1:0)-zoom)*.1;
-    const h=corps,g=VUES[vue],n=age%74;h.turn=h.dir=-PI/2+a;h.x=-1.05;h.moved=g==='marche'?.055:g==='course'?.12:0;h.u+=g==='marche'?.021:g==='course'?.028:0;h.geste=g==='saut'?(n<14?'garde':n<44?'joie':'attente'):h.moved?'attente':g;h.haut=g==='saut'&&n>13&&n<45?1.1*sin((n-13)/32*PI):0;h.humeur=bouge?'content':MINES[mine]},
-   hover(z){if(z.ligne!=null)i=z.ligne;if(z.hasard){}},
+   // Pour les essais : où en est l'écran.
+   get etat(){return {cat:i<cats.length?cats[i][0]:'fini',champ:cats[i]?.[1][j],dans,corps:!!corps?.rig?.root.visible}},
+   nav(cmd){if(age<8)return;
+    if(cmd==='info'){va+=PI/2;return}if(cmd==='reset'){vue=(vue+1)%VUES.length;mine=(mine+1)%MINES.length;sound('menu');return}
+    if(cmd==='pause'){i=cats.length;dans=false;page=0;return}
+    if(!dans){
+     if(cmd==='up'||cmd==='down'){ouvre(wrap(i+(cmd==='up'?-1:1),cats.length+1));sound('menu')}
+     else if(i===cats.length){if(cmd==='ok'){sound('go');fermer(true)}else if(cmd==='back'){if(habits){p.fiche=avant;fermer(false)}else ouvre(0)}}
+     else if(cmd==='right'||cmd==='ok'){dans=true;sound('menu')}
+     else if(cmd==='back'){if(habits){p.fiche=avant;fermer(false)}else ouvre(cats.length)}
+     return}
+    const F=cats[i][1],k=F[j],L=choixDe(k),n=max(0,L.indexOf(p.fiche[k])),w=large(k);
+    if(cmd==='back'){dans=false;sound('menu')}
+    else if(cmd==='left'){if(n%w===0){dans=false;sound('menu')}else pose(k,L[n-1])}
+    else if(cmd==='right'){if(n<L.length-1)pose(k,L[n+1])}
+    else if(cmd==='down'){if(!REGLE.has(k)&&floor(n/w)<floor((L.length-1)/w))pose(k,L[min(L.length-1,n+w)]);else if(j<F.length-1){j++;sound('menu')}}
+    else if(cmd==='up'){if(!REGLE.has(k)&&n>=w)pose(k,L[n-w]);else if(j){j--;sound('menu')}}
+    else if(cmd==='ok'){if(k==='voix')sound('syllabe',0,[1.12,1.28,1.45,1][p.fiche.voix]);dans=false;ouvre(i+1);sound('go')}},
+   step(){age++;page++;if(sale)refaire();if(bouge)bouge--;const u=story.entree;va+=(u?.rx||0)*.055;a+=(va-a)*.14;zoom+=((i<cats.length&&PRES[cats[i][0]]||0)-zoom)*.09;
+    const h=corps,g=VUES[vue],n=age%74;h.turn=h.dir=-PI/2+a;h.x=PX;h.z=PZ;h.y=PY;h.moved=g==='marche'?.055:g==='course'?.12:0;h.u+=g==='marche'?.021:g==='course'?.028:0;h.geste=g==='saut'?(n<14?'garde':n<44?'joie':'attente'):h.moved?'attente':g;h.haut=g==='saut'&&n>13&&n<45?1.1*sin((n-13)/32*PI):0;h.humeur=bouge?'content':MINES[mine]},
+   hover(z){if(z.cat!=null&&!dans)ouvre(z.cat)},
+   // Toucher ou cliquer : une catégorie s'ouvre, une vignette se pose.
+   clic(z){if(z.cat!=null){dans=false;ouvre(z.cat);if(z.cat===cats.length){sound('go');fermer(true)}else sound('menu');return true}if(z.champ!=null){dans=true;j=z.champ;pose(cats[i][1][j],z.valeur);return true}},
    scene(t){
-    cine.debut();cine.fond('#2a1a5a','#ff9a6a','#fff0c0a0',560,470,620);cine.plateau('estrade',root=>({g:cine.bloc(root,b=>{b.cyl(0,-.34,0,1.7,1.85,.3,28,0xf4ead6);b.ring(0,0,1.45,1.6,-.03,0xff8a2a,32);b.disc(0,0,1.44,-.035,0xfff8ea,28)})})).g.position.set(-1.05,0,0);
-    if(corps)corps.draw(t);const K=corps?.K||.82,y=.98-.1+zoom*(1.72*K-.62*K);cine.vue([.18-zoom*.5,y+.12,6.1-3.1*zoom],[.18-zoom*.5,y-.02+.12*(1-zoom),0],31);
-    vfx.film(t,(q,s,M)=>{for(let j=0;j<12;j++){const u=(t*.16+monde.noise(j))%1;q(M.STAR,-3.4+5*monde.noise(j+4),.2+2.6*u,-1.2,.13,.13,j%9,0,{alpha:.7*sin(PI*u),rot:t+j})}});cine.fin('matin')},
+    labo??=(()=>{const L=monde.open('labo');L.load(0,0,0,true);return L})();
+    const K=corps?.K||.82,e=ease(min(1,zoom)),H=PY+(tete+=((corps?.tete??tete)-tete)*.12),d=mix(5.5,2.5,e)-.5*max(0,zoom-1),y=mix(PY+.8*K,H,e),x=mix(1.12,.56,e);
+    cine.piece(t,labo,'scanner',()=>{if(corps){corps.draw(t);corps.tete??=corps.point('visage').y-PY-corps.haut+.06}},[x+.25*sin(t*.22)*(1-e),y+mix(.42,.05,e),PZ+d],[x,y,PZ],mix(33,29,e),(q,s,M)=>{
+     q(M.CIRCLE,PX,PY+.04,PZ,3.1,-1.4,1,(t*.35)%1,{alpha:.55});if(bouge){const u=1-bouge/24;q(M.RING,PX,PY+1.75*K*u,PZ,1.7,.42,7,u*.7,{alpha:1-u});q(M.GLOW,PX,PY+1.75*K*u,PZ-.3,2,.7,1,0,{alpha:.5*(1-u)})}
+     for(let n=0;n<14;n++){const u=(t*.14+monde.noise(n))%1,w=n*2.4;q(M.STAR,PX+1.3*cos(w),PY+2.3*u,PZ+1.1*sin(w),.07,.07,n%3?1:7,0,{alpha:.7*sin(PI*u),rot:t+n})}})},
    draw(t){
-    if(fond)pan.scene(t);c=ctx;const k=settle(age/16),x=940,h=habits?74:min(44,690/(champs.length+1)),y=habits?170:62;c.save();c.globalAlpha=k;c.translate(60*(1-k),0);menus.cadre(x-26,y-26,620,h*(champs.length+1)+52);
-    champs.forEach((f,n)=>{const Y=y+n*h,on=n===i,v=p.fiche[f],s=habits?28:25;if(on)poly([x-8,Y,x+578,Y,x+570,Y+h-4,x-16,Y+h-4],'#ff6a3a');const col=on?'#1a0f22':'#fdf6e6';menus.mot(txt('champ_'+f),x+10,Y+h/2-2,s,col);
-     if(COULEUR[f])for(let q=0,m=COULEUR[f].length,w=min(30,300/m);q<m;q++){const u=x+548-(m-1-q)*w;disk(u,Y+h/2-2,q===v?w*.52:w*.36,q===v?'#fff':'rgba(0,0,0,.4)');disk(u,Y+h/2-2,q===v?w*.4:w*.3,COULEUR[f][q])}
-     else if(f==='palette'){W.PALETTES[v].forEach((q,m)=>{box(x+400+m*36,Y+h/2-14,32,24,'#fff',5);box(x+402+m*36,Y+h/2-12,28,20,q,4)})}
-     else if(['taille','jambes','epaules'].includes(f)){for(let q=0;q<5;q++)disk(x+430+q*30,Y+h/2-2,q===v?10:5,on?'#1a0f22':q===v?'#ffd23a':'#8a80a8')}
-     else menus.mot(['haut','bas','chaussures','accessoire'].includes(f)?menus.nomHabit(f,v):f==='corps'||f==='coiffure'?txt(f+'_'+v):f==='voix'?txt('voix_'+v):String(v+1),x+510,Y+h/2-2,s-1,col,'right',270);
-     if(!COULEUR[f]&&f!=='palette'){poly([x+548,Y+h/2-10,x+548,Y+h/2+7,x+559,Y+h/2-1],col)}zones.push({x:x-16,y:Y,w:594,h:h-2,ligne:n,adjustable:true,mid:x+330})});
-    const Y=y+champs.length*h+8,on=i===champs.length;poly([x+100,Y,x+490,Y,x+480,Y+h-4,x+90,Y+h-4],on?'#ff6a3a':'#7a4ae0');menus.mot(txt('valider'),x+290,Y+h/2-2,28,on?'#1a0f22':'#fff','center');zones.push({x:x+90,y:Y-2,w:400,h:h,ligne:champs.length,cmd:'ok'});c.restore();
-    directions([['J','X','story.tourner'],['R','Y','story.animer'],...(habits?[backHelp]:[])],84);
+    pan.scene(t);c=ctx;const k=settle(age/16),X=838,LX=752;c.save();c.globalAlpha=k;c.translate(60*(1-k),0);
+    // Le rail des catégories.
+    const pas=86,y0=450-pas*(cats.length+1)/2;
+    for(let n=0;n<=cats.length;n++){const on=n===i,y=y0+n*pas+pas/2,fin=n===cats.length;poly([LX-30,y-36,LX+44,y-36,LX+34,y+36,LX-40,y+36],on?(dans?'#ffd23a':'#ff6a3a'):fin?'#1f8a86':'rgba(12,26,40,.82)');c.save();c.translate(LX+2,y);GLYPHES[fin?'fini':cats[n][0]](on?'#1a0f22':'#fdf6e6',on?(dans?'#ffd23a':'#ff6a3a'):'#0c1a28');c.restore();zones.push({x:LX-40,y:y-36,w:84,h:72,cat:n,cmd:'ok'})}
+    if(i===cats.length){menus.mot(txt('valider'),X+6,y0+i*pas+pas/2,38,'#fdf6e6');c.restore();aide();return}
+    // La page : un bloc par champ, titre et valeur choisie sur la même ligne.
+    const [nom,F]=cats[i],q=settle(page/12);c.globalAlpha=k*q;c.translate(24*(1-q),0);const W0=640;
+    const haut=F.map(f=>{const L=choixDe(f).length;return 38+(REGLE.has(f)?34:COULEUR[f]?ceil(L/7)*58:f==='palette'?ceil(L/5)*52:f==='voix'?ceil(L/2)*96:ceil(L/5)*(F.length>3?104:124))}),H=haut.reduce((a,b)=>a+b,0)+(F.length-1)*10+86;let Y=max(36,450-H/2);menus.cadre(X,Y,W0,H,'rgba(9,18,30,.84)');menus.mot(txt('cat_'+nom),X+30,Y+36,40,'#ffd23a');Y+=66;
+    F.forEach((f,m)=>{const on=dans&&m===j,L=choixDe(f),v=p.fiche[f],w=large(f),x0=X+28,seul=F.length===1;
+     if(!seul)menus.mot(txt('champ_'+f),x0,Y+16,25,on?'#ffd23a':'#cfe4ea');const val=['haut','bas','chaussures','accessoire'].includes(f)?menus.nomHabit(f,v):f==='corps'||f==='coiffure'?txt(f+'_'+v):f==='voix'?'':null;if(val)menus.mot(val,X+W0-34,Y+16,25,'#fdf6e6','right',320);
+     const V=Y+34;L.forEach((n,o)=>{const sel=n===v,cx=o%w,cy=floor(o/w);let x,y,l,h;
+      if(REGLE.has(f)){l=112;h=30;x=x0+cx*116;y=V;track(x+6,y+10,l-12,12,n<=v?(on?'#ff6a3a':'#4ae0e4'):'rgba(255,255,255,.16)');if(sel)star(x+l-10,y+15,on?19:15,'#fff')}
+      else if(COULEUR[f]){l=h=54;x=x0+cx*82;y=V+cy*58;disk(x+34,y+27,sel?27:21,sel?(on?'#ff6a3a':'#fff'):'rgba(0,0,0,.45)');disk(x+34,y+27,sel?20:18,COULEUR[f][n]);l=78}
+      else if(f==='palette'){l=112;h=46;x=x0+cx*116;y=V+cy*52;if(sel)track(x,y,l,h,on?'#ff6a3a':'#fff');W.PALETTES[n].forEach((r,z)=>track(x+8+z*24,y+7,24,h-14,r))}
+      else if(f==='voix'){l=284;h=88;x=x0+cx*292;y=V+cy*96;track(x,y,l,h,sel?(on?'#ff6a3a':'#4ae0e4'):'rgba(255,255,255,.1)');for(let z=0;z<9;z++){const e=14+34*abs(sin(z*[.5,.9,1.7,.35][n]+n+(sel?t*5:0)));box(x+34+z*10,y+44-e/2,6,e,sel?'#1a0f22':'#fdf6e6',3)}menus.mot(txt('voix_'+n),x+142,y+45,30,sel?'#1a0f22':'#fdf6e6','left',120)}
+      else{l=112;h=F.length>3?98:118;x=x0+cx*116;y=V+cy*(h+6);track(x,y,l,h,sel?(on?'#ff6a3a':'#4ae0e4'):'rgba(150,200,220,.16)');const im=photo(p.fiche,f,n);if(im){c.save();c.beginPath();c.rect(x-14,y+3,l+16,h-6);c.clip();const s=l;c.drawImage(im,x-6,y+h-s+2,s,s);c.restore()}else disk(x+l/2-8,y+h/2,5,'rgba(255,255,255,.4)')}
+      zones.push({x,y,w:l,h,champ:m,valeur:n,cmd:'ok'})});Y+=haut[m]+10});
+    c.restore();aide();
+    function aide(){directions([['J','X','story.tourner'],['R','Y','story.animer'],...(dans||habits?[backHelp]:[])],84)}
    }};
   refaire();return pan;
  }

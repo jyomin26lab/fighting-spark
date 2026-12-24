@@ -276,7 +276,7 @@ front.onpointerdown=e=>{if(screenId==='loading'&&!e.button)loading.click();else 
 front.onclick=e=>{
  audioOn();if(screenId==='boot'){boot.press();return}if(screenId==='intro'){opening.press();return}
  const z=pointer(e);if(!z||capture)return;
- if(story.handles(screenId))story.hover(z);
+ if(story.handles(screenId)){story.hover(z);if(recit.over?.clic?.(z))return}
  if(z.i!=null&&!z.cmd){
   if(screenId==='select'){ids[turn]=z.i}
   // Au doigt, rien ne survole une carte : le premier appui la montre, le second la prend.

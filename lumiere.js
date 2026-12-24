@@ -41,17 +41,22 @@ const lighting=(()=>{
   omega:{az:-34,el:50,keyC:'#e6fff8',key:3.3,fillC:'#ff4456',fill:1.1,rimC:'#58ffe6',rim:4.4,raz:150,bounceC:'#1fc0ae',bounce:.5,edge:.42,lift:.14,back:.8,floorRough:.4,contrast:1.1,vig:.26,shadow:1,bloom:.55},
   // Mode histoire : trois heures du jour, deux intérieurs, l'espace mental du test.
   // Ses quatre arènes (story/arenes.js).
-  parc:{hdri:'plage',az:34,el:46,keyC:'#fff0cc',key:3.5,fillC:'#6ab0ff',fill:.9,rimC:'#fff2d0',rim:2.6,bounceC:'#c8d890',bounce:.8,shadow:.8,env:.5,sat:1.1},
-  marche:{hdri:'plage',az:-32,el:44,keyC:'#ffeac0',key:3.4,fillC:'#7ab4ff',fill:.9,rimC:'#fff2d0',rim:2.6,bounceC:'#e8c8a0',bounce:.8,shadow:.8,env:.5,sat:1.1},
-  riviere:{hdri:'plage',az:40,el:38,keyC:'#ffe8c0',key:3.4,fillC:'#5aa8ff',fill:1,rimC:'#e8f8ff',rim:3,bounceC:'#7ac8e0',bounce:.9,shadow:.8,env:.55,sat:1.1},
-  essai:{hdri:'salle',az:-24,el:56,keyC:'#f4ffff',key:2.8,fillC:'#6ad8e8',fill:1,rimC:'#9af4ff',rim:3.2,raz:150,bounceC:'#bfe0e4',bounce:.8,shadow:.7,env:.45},
-  aube:{hdri:'cour',az:62,el:20,keyC:'#ffc58a',key:3.5,fillC:'#7a86e0',fill:.9,rimC:'#ffb070',rim:3,raz:150,bounceC:'#d8a890',bounce:.7,temp:.12,edge:.3,shadow:.85,soft:1.6,env:.5,sat:1.1},
-  matin:{hdri:'plage',az:38,el:48,keyC:'#fff0cc',key:3.6,fillC:'#6ab0ff',fill:.8,rimC:'#fff2d0',rim:2.2,bounceC:'#c8d890',bounce:.8,shadow:.85,soft:1,env:.5,sat:1.12,temp:.04},
+  parc:{hdri:'plage',az:34,el:46,keyC:'#fff0cc',key:3.5,fillC:'#6ab0ff',fill:.9,rimC:'#fff2d0',rim:2.6,bounceC:'#c8d890',bounce:.8,shadow:.8,env:.5,sat:1.02,contrast:1.04,edge:.15,lift:.02,expo:.84,floor:.82,back:.8},
+  marche:{hdri:'plage',az:-32,el:44,keyC:'#ffeac0',key:3.4,fillC:'#7ab4ff',fill:.9,rimC:'#fff2d0',rim:2.6,bounceC:'#e8c8a0',bounce:.8,shadow:.8,env:.5,sat:1.02,contrast:1.04,edge:.15,lift:.02,expo:.84,floor:.82,back:.8},
+  riviere:{hdri:'plage',az:40,el:38,keyC:'#ffe8c0',key:3.4,fillC:'#5aa8ff',fill:1,rimC:'#e8f8ff',rim:3,bounceC:'#7ac8e0',bounce:.9,shadow:.8,env:.55,sat:1.02,contrast:1.04,edge:.15,lift:.02,expo:.84,floor:.82,back:.8},
+  essai:{hdri:'salle',az:-24,el:56,keyC:'#f4ffff',key:2.8,fillC:'#6ad8e8',fill:1,rimC:'#9af4ff',rim:3.2,raz:150,bounceC:'#bfe0e4',bounce:.8,shadow:.7,env:.36,sat:1.02,expo:.86,floor:.82,vig:.24},
+  aube:{hdri:'cour',az:62,el:20,keyC:'#ffc58a',key:3.1,fillC:'#7a86e0',fill:1,rimC:'#ffb070',rim:3,raz:150,bounceC:'#d8a890',bounce:.7,temp:.12,edge:.3,shadow:.85,soft:1.6,env:.5,sat:1.1},
+  matin:{hdri:'plage',az:38,el:48,keyC:'#ffe9c0',key:3.2,fillC:'#5a8cf0',fill:1,rimC:'#fff2d0',rim:1.6,bounceC:'#a8b8a0',bounce:.6,shadow:.95,soft:1.2,env:.4,sat:1.02,temp:.03,contrast:1.04,edge:.1,lift:.02,expo:.94,vig:.16},
   soir:{hdri:'cour',az:-66,el:17,keyC:'#ff9a52',key:3.6,fillC:'#6a5ad8',fill:1.1,rimC:'#ff7a5a',rim:3.6,raz:-140,bounceC:'#c07a90',bounce:.6,temp:.16,edge:.4,shadow:.9,soft:1.8,env:.42,sat:1.1},
-  foyer:{hdri:'plage',az:-34,el:52,keyC:'#fff0d8',key:2.7,fillC:'#a0b8f0',fill:.8,rimC:'#ffe8c0',rim:1.8,bounceC:'#e0c8b0',bounce:.7,temp:.03,shadow:.75,soft:1.6,env:.42},
-  labo:{hdri:'piscine',az:-24,el:58,keyC:'#f6fbff',key:2.2,fillC:'#58d0f0',fill:.7,rimC:'#d0f4ff',rim:2.4,bounceC:'#c0e0f0',bounce:.6,temp:-.03,shadow:.8,soft:1.6,env:.34,bloom:.4},
+  foyer:{hdri:'plage',az:-22,el:46,keyC:'#ffdca8',key:2.8,fillC:'#b09cc8',fill:.75,rimC:'#ffd8a0',rim:1.2,bounceC:'#d8a078',bounce:.6,temp:.08,shadow:.95,soft:2,env:.3,sat:1,contrast:1.03,edge:.1,lift:.02,expo:.92,vig:.26,ao:.8},
+  labo:{hdri:'piscine',az:-24,el:58,keyC:'#fff4e4',key:1.7,fillC:'#30b8d0',fill:.8,rimC:'#7ae8f0',rim:1.6,bounceC:'#5ac0c8',bounce:.4,temp:-.05,shadow:.95,soft:2,env:.22,bloom:.45,sat:1.02,contrast:1.04,edge:.16,lift:.02,expo:.9,vig:.3,ao:.85},
   // Laboratoire lumières baissées, pendant le test : seules la machine et la vitre éclairent.
   veille:{hdri:'omega',az:-24,el:58,keyC:'#4a90b0',key:.5,fillC:'#2a6a9a',fill:.35,rimC:'#58d8ff',rim:1.6,raz:60,bounceC:'#1a3a5a',bounce:.2,shadow:.3,env:.07,bloom:.7,contrast:1.1,vig:.35},
+  scanner:{hdri:'piscine',az:-32,el:24,keyC:'#fff0dc',key:2.7,fillC:'#5ab0d8',fill:.55,rimC:'#8af0f4',rim:1.7,raz:165,bounceC:'#4ad0d8',bounce:.5,temp:-.03,shadow:.8,soft:2,env:.14,bloom:.5,sat:1.02,contrast:1.06,edge:.08,lift:.05,expo:.86,vig:.46,ao:.85},
+  // Le montage du prologue : le monde d'avant, un peu passé, puis l'orbite.
+  souvenir:{hdri:'cour',az:58,el:30,keyC:'#ffd9a0',key:3,fillC:'#8a90c8',fill:.9,rimC:'#ffe0b0',rim:2,raz:-150,bounceC:'#c8a070',bounce:.6,temp:.12,shadow:.95,soft:1.6,env:.36,sat:.86,contrast:1.05,edge:.15,lift:.03,expo:.9,vig:.32},
+  souvenir_dedans:{hdri:'cour',az:148,el:34,keyC:'#ffd08a',key:3.1,fillC:'#7a86c0',fill:.9,rimC:'#ffe2b0',rim:3,raz:-160,bounceC:'#d8a070',bounce:.7,temp:.1,shadow:.95,soft:2,env:.3,sat:.9,contrast:1.05,edge:.2,lift:.03,expo:.92,vig:.36,ao:.8},
+  orbite:{hdri:'omega',az:-38,el:26,keyC:'#fff4e0',key:3.4,fillC:'#3a5ab0',fill:.9,rimC:'#7ac0ff',rim:2,raz:150,bounceC:'#1a2a5a',bounce:.2,shadow:0,env:.12,bloom:.5,sat:1.06,contrast:1.08,vig:.3},
   mental:{hdri:'omega',az:-30,el:38,keyC:'#e8f0ff',key:2.6,fillC:'#5a4ad0',fill:1,rimC:'#9ad8ff',rim:4.6,raz:150,bounceC:'#4a3aa0',bounce:.6,edge:.5,shadow:0,env:.3,bloom:.6,contrast:1.1,vig:.3},
   studio:{az:-42,el:40,keyC:'#fff0dc',key:3,fillC:'#6a5cff',fill:1.1,rimC:'#ff9048',rim:4.6,raz:142,bounceC:'#ff9a70',bounce:.5,edge:.3}
  };

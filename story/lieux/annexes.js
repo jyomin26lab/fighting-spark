@@ -1,29 +1,51 @@
 'use strict';
 // HISTOIRE, LES AUTRES PIÈCES. Le palier de la maison, les salles du laboratoire, les commerces du centre, l'étage et le toit de l'académie.
 const annexes=(()=>{
- const {F,salle,dedans}=interieurs,{M}=mobilier,{shade,noise,lieu}=monde,{sin,cos,PI,floor}=Math,S=-PI/2,N=PI/2,TAU=PI*2;
+ const {F,salle,dedans}=interieurs,{M}=mobilier,{shade,noise,lieu}=monde,{sin,cos,PI,floor,min}=Math,S=-PI/2,N=PI/2,TAU=PI*2;
  const piece=(id,light,cam,make,o={})=>lieu(id,dedans(light,{sol:()=>0,cam:{dist:10,pitch:.44,yaw:0,fov:42,haut:1.1,...cam},...o,morceaux:[{x:0,z:0,r:24,make}]}));
  // Porte du mur du fond : le battant est ouvert, un emblème au-dessus dit où elle mène.
  const porte=(k,x,z,vers,c,signe)=>{const b=k.b;b.box(x,0,z-1,2,2.5,.1,shade(c,.55));b.at(x,2.86,z+.06,0,()=>{b.box(0,-.26,0,.78,.52,.06,0xffffff);signe(b)});if(vers)k.spot({x,z:z-.05,r:.72,vers,porte:1})};
  const comptoir=(k,x,z,w,c,c2=0xf0dcb8)=>{k.b.box(x,0,z,w,1,.8,c);k.b.box(x,1,z,w+.1,.08,.92,c2);k.solid(x,z,w+.1,.9,1.2,0,{clear:1})};
  // ── Palier de l'étage, entre la chambre et l'escalier.
  piece('palier','foyer',{dist:8.4,bx0:-2.4,bx1:2.4,bz0:-.6,bz1:.4},k=>{const b=k.b;
-  salle(k,-5.4,-2.4,5.4,2.6,3.1,{mur:0xf6ead0,bas:0xc08a58,trous:[[-4.4,-3]],e:[[-.5,1.1]]});F.tapis(b,-.4,.4,7.4,1.5,0x3a7a9a);
+  salle(k,-5.4,-2.4,5.4,2.6,3,{papier:1,mur:0xf0dcb4,bas:0xb07a48,trous:[[-4.4,-3]],e:[[-.5,1.1]]});F.tapis(b,-.4,.4,7.4,1.5,0x3a7a9a);
   F.fenetre(b,-.6,1.15,-2.36,2,1.35,{rideau:0xffb04a});F.affiche(b,1.7,1.4,-2.37,.9,.7,0x9a5a30,b=>{b.box(0,-.29,0,.76,.58,.02,0xa8dcf0);b.box(-.18,-.29,.02,.16,.34,.02,0xe8502e);b.box(.06,-.29,.02,.13,.24,.02,0x2f6ad0);b.box(-.18,.05,.02,.12,.11,.02,0xf0c8a0);b.box(.06,-.05,.02,.1,.1,.02,0xf0c8a0)});
   b.box(3.5,0,-2.3,1.1,2.1,.1,0x9a5a30);b.box(3.5,.1,-2.24,.94,1.94,.04,0xb87440);b.blob(3.12,1.02,-2.18,.06,.06,.06,0xffd04a,2,0);F.livres(k,-4.9,1.6,1.4,1.5,N,31);F.plante(k,2.3,-1.9,.9);F.lampe(b,-.4,2.8,.3);
   for(let i=0;i<7;i++)b.box(5.8+i*.42,-.5-i*.26,.3,.42,.5,1.5,i%2?0xc08850:0xb07a44);b.box(7,-2.6,-.62,3.4,5.7,.3,0xf0e2c6);b.bar([5.6,.9,1.1],[8.6,-.95,1.1],.1,0x8a4c26);for(let i=0;i<5;i++)b.box(5.8+i*.62,-.1-i*.38,1.1,.07,.95,.07,0x9a5a30);
   k.floor({x0:5.4,x1:8.6,z0:-.5,z1:1.1,y0:0,y1:-1.85,axe:'x',creux:1});k.solid(7,-.66,3.4,.3,3);k.solid(7,1.24,3.2,.2,3,0,{clear:1});
-  k.spot({x:7.4,z:.3,r:.9,vers:['foyer',-1.2,-4.1,PI]});k.spot({x:-3.7,z:-2.45,r:.7,vers:['chambre',4.3,-2.45,PI],porte:1});b.box(-3.7,0,-3.4,2,2.5,.1,0x8a6a4a);k.spot({x:3.5,z:-1.7,r:.8,y:1.6,lire:'palier_porte'});k.spot({x:1.7,z:-1.8,r:.8,y:1.9,lire:'palier_photo'});
+  k.spot({x:7.4,z:.3,r:.9,vers:['foyer',-1.2,-4.1,PI]});k.spot({x:-3.7,z:-2.45,r:.7,vers:['chambre',3.4,-2.45,PI],porte:1});b.box(-3.7,0,-3.4,2,2.5,.1,0x8a6a4a);k.spot({x:3.5,z:-1.7,r:.8,y:1.6,lire:'palier_porte'});k.spot({x:1.7,z:-1.8,r:.8,y:1.9,lire:'palier_photo'});
  });
  // ── Laboratoire : accueil, bureau du docteur, salle de recherche.
  const cr=0xf2ece0,am=0xf08a2a,CAR={mur:cr,bas:0xd8d0c0,sol:[0xe6eaee,0xd4dce4],carreaux:1.3};
- piece('labo_accueil','labo',{dist:11,bx0:-3,bx1:3,bz0:-1.6,bz1:1.6},k=>{const b=k.b;
-  salle(k,-8.6,-4.6,8.6,4.8,3.8,{...CAR,trous:[[-6.4,-4.6],[-1,1],[4.6,6.4]]});
-  porte(k,-5.5,-4.6,['labo_bureau',0,2.6,N],0x3a7ac8,b=>{b.box(-.16,-.14,.04,.32,.3,.02,0x3a7ac8);for(let i=0;i<3;i++)b.box(0,-.06+i*.08,.06,.2,.025,.01,0xffffff)});porte(k,0,-4.6,['labo',0,6.2,N],am,b=>b.etoile(0,0,.05,.2,0xffb42a,.02));porte(k,5.5,-4.6,['labo_recherche',0,3.6,N],0x3aa87a,b=>{b.bar([-.05,.16,.05],[-.05,-.02,.05],.07,0x3aa87a);b.tri([-.2,-.18,.05],[.12,-.18,.05],[-.04,.06,.05],0x3aa87a)});
-  b.ring(0,.6,2.4,2.6,.025,am,26);b.lum(()=>b.ring(0,.6,1.9,1.96,.03,0x4ae8f0,26));F.etoileSol(b,0,.6,1.5,.03,0xf08a2a);comptoir(k,-4.6,-.6,3.4,cr,0xc8d2dc);F.ecran(b,-4,1.08,-.7,.8,.55,0x58d8ff);b.box(-5.6,1.08,-.6,.4,.08,.3,0xe8502e);
-  for(const x of [4.2,5.6,7]){b.box(x,0,2.6,1.1,.46,.9,0x3a7ac8);b.box(x,.46,2.98,1.1,.6,.16,0x2f6ab4)}k.solid(5.6,2.7,4.1,1,1,0,{clear:1});F.table(k,5.6,1,1.7,.7,.42);b.box(5.4,.42,1,.36,.03,.46,0xffc23a);b.box(5.9,.42,1.05,.36,.03,.46,0x3aa87a);
-  F.plante(k,-7.8,-3.9,1.2);F.plante(k,7.8,-3.9,1.2);F.plante(k,-7.8,3.9,1.1);F.ecran(b,-2.8,1.5,-4.5,1.5,1,0x58d8ff);F.ecran(b,2.8,1.5,-4.5,1.5,1,0x7af08a);b.box(0,3.5,-4.5,17.2,.24,.12,am);k.sound('labo',0,0,9,.3);
-  F.sortie(k,0,4.74,2.2,['residentiel',-104,-25.6,S]);k.spot({x:2.8,z:-3.9,r:.9,y:2.1,lire:'labo_affichage'});
+ // Le hall : la salle d'attente d'un inventeur que tout le quartier est venu voir un jour. Les enfants y ont laissé des dessins, les adultes une veste. Une ligne peinte mène à l'anneau.
+ piece('labo_accueil','labo',{dist:10.4,bx0:-3,bx1:3,bz0:-1.6,bz1:1.4},k=>{const b=k.b,{ecran,hublot,coude,tube,MUR,CR,AM,LA,TQ,AC,NO}=laboratoire,{O,vapeur}=maisonnee,PAP=0xfffaec,DIX=[0x4aa8ff,0xffc832,0x5af0a0,0xff6a4a,0xb07aff,0x30d8e8,0xff8ac0,0xd8a45a];
+  salle(k,-8.6,-4.6,8.6,4.8,3.8,{...MUR,plinthe:1.1,trous:[[-6.5,-4.5],[-1,1],[4.5,6.5]]});
+  porte(k,-5.5,-4.6,['labo_bureau',0,2.6,N],0x3a7ac8,b=>{b.box(-.16,-.14,.04,.32,.3,.02,0x3a7ac8);for(let i=0;i<3;i++)b.box(0,-.06+i*.08,.06,.2,.025,.01,0xffffff)});porte(k,0,-4.6,['labo',0,6.2,N],AM,b=>b.etoile(0,0,.05,.2,0xffb42a,.02));porte(k,5.5,-4.6,['labo_recherche',0,3.6,N],0x3aa87a,b=>{b.bar([-.05,.16,.05],[-.05,-.02,.05],.07,0x3aa87a);b.tri([-.2,-.18,.05],[.12,-.18,.05],[-.04,.06,.05],0x3aa87a)});
+  // Porte du laboratoire : plus haute, cerclée de laiton comme la machine qu'elle cache.
+  for(let i=0;i<9;i++){const P=i=>[1.42*cos(i/9*PI),2.3+1.12*sin(i/9*PI),-4.42];b.bar(P(i),P(i+1),.17,i%2?AM:LA)}for(const s of [-1,1]){b.box(s*1.42,0,-4.42,.2,2.34,.2,CR);b.box(s*1.42,1.1,-4.34,.24,.16,.14,LA)}
+  for(const x of [-7.6,-3.4,3.4,7.6]){b.box(x,1.1,-4.5,.2,2.7,.2,CR);b.box(x,1.02,-4.46,.3,.18,.26,AM)}
+  // Les plaques du sol sont usées en ligne droite : la bande orange ramène tout le monde au même endroit.
+  for(let i=0;i<11;i++)if(i<4||i>6)b.rect(-.09,-4.1+i*.76,.09,-3.72+i*.76,.018,AM);b.ring(0,.6,1.86,2.06,.02,AM,26);b.ring(0,.6,2.2,2.26,.02,shade(AC,1.3),26);b.lum(()=>b.ring(0,.6,1.66,1.7,.024,TQ,26));F.etoileSol(b,0,.6,1.3,.022,AM);
+  // Comptoir : émail arrondi, registre ouvert, sonnette, thermos entamé.
+  b.at(-4.6,0,-.6,0,()=>{b.en('metal',()=>{b.box(0,0,0,3.4,1,.86,CR);b.box(0,.08,.4,3.2,.2,.08,AC);for(let i=0;i<9;i++)b.box(-1.44+i*.36,.36,.42,.05,.5,.04,shade(CR,.86))});b.en('bois',()=>b.box(0,1,0,3.56,.09,1,0xa8683a));b.box(0,.98,.5,3.5,.05,.03,LA);
+   b.at(0,0,0,0,()=>b.etoile(0,.62,.47,.2,AM,.02));O.cahier(b,.05,1.09,.14,.12);O.crayons(b,.52,1.09,-.12);O.lampe(b,-1.3,1.09,-.1,.5,0x3a8a7a);b.cyl(1.34,1.09,.2,.1,.1,.03,9,LA);b.cyl(1.34,1.12,.2,.09,.03,.06,9,0xffe08a);b.cyl(-.78,1.09,.1,.08,.08,.34,8,0x3a7a9a);b.cyl(-.78,1.43,.1,.06,.06,.08,8,CR);O.feuille(b,.92,1.09,.2,-.3)});k.solid(-4.6,-.6,3.5,.95,1.2,0,{clear:1});
+  ecran(b,-3.72,1.09,-.72,.72,.54,'notes',TQ,PI+.2);O.tasse(b,-5.1,1.09,-.46,0xe8583a);vapeur(k,-5.1,1.26,-.46,.8);
+  // Le tube pneumatique : le courrier file du comptoir jusqu'au bureau du docteur.
+  coude(b,[[-6.1,1.1,-.7],[-6.1,3.2,-.7],[-6.1,3.2,-4.3],[-7.05,3.2,-4.3],[-7.05,1.2,-4.3]],.17,LA);k.live(-6.1,2.1,-.7,b=>b.lum(()=>b.box(0,0,.02,.1,.2,.18,TQ)),(o,t)=>{const u=t%7;o.visible=u<1.4;o.position.y=1.3+min(1.75,u*1.6)},22);
+  // À gauche : la toise où chaque visiteur a été mesuré, et les dessins qu'on lui a offerts.
+  b.box(-3.92,.2,-4.5,.22,2.2,.05,0xd8a45a);for(let i=0;i<12;i++)b.box(-3.92+(i%3?.04:0),.36+i*.17,-4.46,i%3?.1:.18,.018,.02,NO);for(const [y,c] of [[1.12,0xe8583a],[1.3,0x3a7ac8],[1.36,0x3aa87a],[1.74,0xffc238]])b.box(-3.74,y,-4.44,.12,.03,.02,c);
+  const dessin=(x,y,a,i)=>b.at(x,y,-4.47,0,()=>{b.box(0,0,0,.52,.4,.012,i%3===1?0xffeec2:PAP);b.box(a*.1,.36,.012,.08,.06,.008,0x9ad8d0);const c=DIX[i*3%8];if(i===0){b.box(0,.06,.012,.36,.012,.006,0x5aa04a);b.box(-.09,.07,.014,.07,.14,.006,c);b.blob(-.09,.26,.014,.05,.05,.004,0xe8b890,1,.05);b.blob(.12,.24,.014,.07,.07,.004,0xff9a3a,2,.1)}else if(i===1){for(let q=0;q<7;q++)b.bar([.02,.2,.016],[.02+.17*cos(q*.9),.2+.13*sin(q*.9),.016],.02,DIX[q],.004)}else if(i===2){b.blob(-.1,.22,.014,.09,.06,.004,0x3a7ac8,1,.1);b.tri([0,.22,.016],[.09,.29,.016],[.09,.15,.016],0x3a7ac8);b.box(.02,.06,.012,.4,.03,.004,0x8ad8ff)}else if(i===3){b.tri([-.16,.08,.016],[.16,.08,.016],[0,.3,.016],0x8a5ac0);b.etoile(.14,.29,.02,.05,0xffc238,.004)}else{b.box(-.08,.06,.012,.05,.16,.004,0x7a4a2a);b.blob(-.08,.26,.014,.1,.08,.004,0xf49ac0,3,.2);b.box(.12,.06,.014,.07,.12,.006,c);b.blob(.12,.23,.014,.045,.045,.004,0xb07a50,1,.05)}});
+  [[-2.96,2.12,-1],[-2.28,2.2,1],[-1.86,1.62,1],[-3.02,1.56,1],[-2.46,1.5,-1]].forEach(([x,y,a],i)=>dessin(x+.06,y,a,i));
+  // À droite : une courbe, une couleur, un visage. La dernière fiche attend quelqu'un.
+  b.box(2.5,1.3,-4.5,1.62,1.42,.05,0x7a4a2a);b.box(2.5,1.37,-4.47,1.48,1.28,.04,0x3a5a62);for(let i=0;i<9;i++){const x=2.02+(i%3)*.48,y=2.24-floor(i/3)*.41,c=DIX[i];b.at(x,y,-4.43,0,()=>{b.box(0,0,0,.42,.34,.012,i<8?PAP:0xffffff);if(i<8){O.tete(b,-.1,.19,.42,[0xe8b890,0xb07a50,0xf0c8a0,0x8a5a3a][i%4],[0x2a1a14,0x6a3a1a,0xe0b060,0x4a4a56][(i*3+1)%4],c);let p;for(let q=0;q<7;q++){const v=[-.0+q*.025+.02,.13+.07*sin(q*(1+i*.23)+i),.016];if(p)b.bar(p,v,.016,c,.004);p=v}}else b.cyl(0,.29,.01,.02,.02,.01,6,0xe8583a)})}
+  // Le coin d'attente : une banquette d'usine, une veste oubliée depuis l'hiver, le jouet qu'on prête aux petits.
+  b.at(5.6,0,2.7,0,()=>{for(const s of [-1.8,0,1.8])b.box(s,0,0,.1,.36,.7,AC);b.box(0,.3,0,4.1,.07,.86,LA);b.en('tissu',()=>{for(let i=0;i<4;i++){b.box(-1.53+i*1.02,.36,0,.98,.16,.84,0x2a8a92,{tx:.94,tz:.94});b.box(-1.53+i*1.02,.5,.36,.98,.52,.18,0x237882,{tx:.94,tz:.7})}O.drap(b,.95,-.36,1.9,.5,(u,v)=>v>.72?1.05+.02*sin(u*8):v<.12?.4:.55+.02*sin(u*11+v*5),0xd8783a,7,8);O.coussin(b,-1.6,.54,.12,.3,AM,.7)})});k.solid(5.6,2.75,4.2,.95,1,0,{clear:1});
+  b.en('bois',()=>F.table(k,5.6,1.05,1.7,.74,.42,0xa8683a));O.pile(b,5.1,.42,1.1,3,4);b.at(6.05,.42,1.06,.3,()=>{b.box(0,0,0,.4,.05,.26,0x7a4a2a);for(let i=0;i<4;i++){b.cyl(-.13+i*.09,.05,0,.012,.012,.2,5,LA);b.blob(-.13+i*.09,.09+.05*(i%3),0,.035,.035,.035,DIX[i*2],i,.05)}});O.tasse(b,5.62,.42,.86,0x3a8a7a);
+  b.box(7.9,0,.7,.5,1.02,.5,AC);b.cyl(7.9,1.02,.7,.23,.2,.5,10,0x9ae0f0);b.cyl(7.9,1.52,.7,.12,.12,.05,8,CR);b.box(7.62,.72,.7,.08,.08,.12,0xe8583a);k.solid(7.9,.7,.55,.55,1.4);
+  F.plante(k,-7.8,-3.7,1.2);F.plante(k,7.8,-3.7,1.2);F.plante(k,-7.7,3.7,1.1);tube(k,-7.7,1.6,2.6,TQ,1);for(const z of [-2,1.2])hublot(b,-8.55,2.5,z,.62,N);for(const z of [-2,2.4])hublot(b,8.55,2.5,z,.62,-N);
+  // Une pendule de laboratoire, arrêtée sur rien : son balancier est une petite étoile.
+  b.box(7.02,1.7,-4.46,.5,1.3,.14,0x7a4a2a);b.cyl(7.02,2.66,-4.36,.01,.01,.01,4,NO);b.blob(7.02,2.62,-4.38,.2,.2,.03,PAP,1,0);b.bar([7.02,2.62,-4.33],[7.02,2.77,-4.33],.02,NO);b.bar([7.02,2.62,-4.33],[7.12,2.58,-4.33],.025,NO);b.box(7.02,1.78,-4.38,.34,.56,.02,0x4a2c1a);k.live(7.02,2.32,-4.34,b=>{b.bar([0,0,0],[0,-.34,0],.018,LA);b.etoile(0,-.38,0,.08,LA,.01)},(o,t)=>{o.rotation.z=.3*sin(t*2.6)},20);
+  k.sound('labo',0,0,9,.3);F.sortie(k,0,4.74,2.2,['residentiel',-104,-25.6,S]);k.spot({x:2.8,z:-3.9,r:.9,y:2.1,lire:'labo_affichage'});
  });
  piece('labo_bureau','labo',{dist:8.6,bx0:-1.8,bx1:1.8,bz0:-1,bz1:.6},k=>{const b=k.b;
   salle(k,-5,-3.8,5,3.4,3.3,{mur:0xf4e6cc,bas:0x8a5a34});F.tapis(b,0,.3,4.4,2.6,0x3a8a7a);F.table(k,0,-1.7,2.8,1.1,.8,0xb87a44);F.chaise(k,0,-2.7,0,0x3a7ac8,1.1);F.ecran(b,.8,.8,-1.8,.8,.55,0x58d8ff);for(let i=0;i<14;i++)b.at(-.9+.5*noise(i),.8+i*.012,-1.6+.3*noise(i+3),noise(i)*2,()=>b.box(0,0,0,.34,.012,.46,0xfffdf4));

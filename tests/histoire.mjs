@@ -26,7 +26,10 @@ await run(`PIL.vic=${vainqueur};PIL.fl=20;PIL.HIST=[];
 {const v0=PIL.jusque;let der='';
  // Réponses : toujours la même rangée, sauf pour ne pas tourner en rond.
  let nb={};const nav0=recit.nav;window.REPS=${reponse};
- PIL.panneau=o=>{const k=o.nPIL=(o.nPIL||0)+1;if(recit.P.etape==='reveil'){const g={10:'ok',12:'right',14:'ok',16:'down',18:'ok',20:'down',22:'ok',24:'down',26:'ok',28:'ok',30:'down',32:'ok',40:'pause',44:'ok'}[k];if(g)recit.nav(g,-1);return}if(o.decor&&recit.P.etape==="choix"&&!o.vuPIL&&k>30){o.vuPIL=1;for(let i=0;i<${style};i++)recit.nav('right',-1);return}if(k%50===49){PIL.vus.push('[panneau]');recit.nav('ok',-1)}};
+ PIL.panneau=o=>{const k=o.nPIL=(o.nPIL||0)+1;
+  // Le scanner : dans chaque catégorie, on entre, on change une option, on valide ; « fini » referme.
+  if(o.etat&&'corps' in o.etat){if(k>9&&k%4===0){o.rPIL=o.etat.dans&&!o.rPIL;recit.nav(o.rPIL?'right':'ok',-1)}return}
+  if(recit.P.etape==='reveil'){const g={10:'ok',12:'right',14:'ok',16:'down',18:'ok',40:'pause'}[k];if(g)recit.nav(g,-1);return}if(o.decor&&recit.P.etape==="choix"&&!o.vuPIL&&k>30){o.vuPIL=1;for(let i=0;i<${style};i++)recit.nav('right',-1);return}if(k%50===49){PIL.vus.push('[panneau]');recit.nav('ok',-1)}};
  const s0=story.step;story.step=u=>{const a=recit.ask;if(a&&a.age===9){const k=a.list.join('|'),n=nb[k]=(nb[k]||0)+1;let r=Math.min(window.REPS,a.list.length-1);if(n>1)r=(r+n-1)%a.list.length;PIL.reps=[r]}
   ${SAUTE?"if(recit.scene&&screenId==='aventure'&&!recit.ask&&!recit.over)u={x:0,y:0,rx:0,ry:0,pause:true};":''}
   s0(u);const e=recit.P&&recit.P.etape;if(e!==der){der=e;PIL.HIST.push([e,PIL.n])}};}

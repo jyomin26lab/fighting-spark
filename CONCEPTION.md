@@ -46,6 +46,19 @@ Règle permanente, valable pour toute fonctionnalité à venir :
 - **Contrôle** : `node tests/interface.cjs` joue trente duels et refuse tout texte hors liste en MINIMAL et en STANDARD. S’il échoue après un ajout, c’est l’ajout qu’il faut revoir, pas la liste.
 - **Vignettes des arènes** : après un nouveau terrain, ouvrir le jeu avec `#vignettes` et remplacer vignettes-data.js.
 
+## Direction artistique : chaque détail est choisi
+
+Règle permanente, valable pour tout décor et tout personnage à venir. On doit pouvoir reconnaître le jeu sur une capture, sans son logo.
+
+- **Tout nouveau lieu possède** : une identité artistique, une palette cohérente, une architecture reconnaissable, une logique de construction, une histoire racontée par le décor, une composition visuelle, des détails qui n’existent que là, une silhouette intéressante, une raison d’exister dans cet univers.
+- **Tout nouveau personnage possède** : une silhouette reconnaissable, une personnalité, une posture, des gestes distinctifs, des expressions travaillées, une manière à lui d’aborder les autres.
+- **Rien de générique pour remplir.** Un objet est là parce que quelqu’un l’a posé. Avant de construire, écrire en une phrase qui vit ici et ce qui vient de s’y passer ; cette phrase reste en tête de la fonction du lieu.
+- **Trois plans** : un premier plan qui encadre, un plan principal, un arrière-plan avec un repère. On compose depuis la vraie caméra du joueur, pas depuis une vue d’ensemble.
+- **Matière** : textures dessinées de 64 à 256 pixels (`matieres.js`), couleurs par sommet, jamais de photo ni de grande surface unie.
+- **Lumière** : un profil par lieu dans lumiere.js. Un vêtement blanc garde ses plis. L’image tient avec le filtre cathodique et sans lui.
+- **Mise en scène** : aucune tête coupée, aucun visage sous le dialogue, rien qui traverse l’objectif. La caméra change pour une émotion ou une action, pas à chaque phrase. Un geste de scène avance avec la scène (`yield`), jamais avec l’affichage.
+- **Méthode** : une zone à la fois. Capture avant, intention, travail, capture après, comparaison, corrections. Une zone finie vaut mieux que sept ébauches.
+
 ## Langues : tout existe en français et en anglais
 
 Règle permanente, valable pour toute fonctionnalité à venir :
@@ -228,8 +241,8 @@ Ces pistes de conception restent hors des menus.
 
 - `sauvegarde.js` (`Partie`) : la partie, des données seules. `lire()` contrôle chaque champ d’un stockage ou d’un fichier importé. Un champ nouveau s’ajoute dans `neuve()` et `lire()` avec sa valeur de départ. `V` ne monte que si une ancienne partie doit être convertie.
 - `acte1.js` : l’acte, une machine à états. `ETAPES` donne l’ordre ; chaque scène est une fonction génératrice, reprise à chaque pas. Les drapeaux et l’étape sont posés à la fin d’une scène, même passée. L’Acte 2 ajoute ses étapes avant « libre » et son propre fichier.
-- `recit.js` : ce que les scènes savent faire (dire, demander, marcher, cadrer, fondre, changer de lieu), le moteur de dialogue et l’exploration. `cine.js` : les images du prologue, du test et du passage depuis le menu.
-- `monde.js` : décor, collisions, caméra, habitants. `hikari.js` : les zones, leur terrain, leurs rues, leur chargement par morceaux. `objets.js`, `lieux/` : les décors. `habitants.js` : qui est où, et ce qu’il fait.
+- `recit.js` : ce que les scènes savent faire (dire, demander, marcher, cadrer, fondre, changer de lieu), le moteur de dialogue et l’exploration. `cine.js` : les images du test et du passage depuis le menu. `montage.js` : les souvenirs du prologue, de vrais petits lieux filmés.
+- `monde.js` : décor, collisions, caméra, habitants. `hikari.js` : les zones, leur terrain, leurs rues, leur chargement par morceaux. `matieres.js` : les textures. `architecture.js`, `nature.js`, `objets.js`, `lieux/` : les décors. `habitants.js` : qui est où, et ce qu’il fait.
 - `apparence.js`, `creation.js` : le personnage du joueur. Une seule fiche (`P.fiche`) l’habille partout : exploration, scènes, duels, sauvegardes.
 - Textes : `story.*` dans les trois fichiers de langue. Une réplique enregistrée s’appellera `rec_` suivi de sa clé dans la banque de sons ; le texte prend alors sa durée. Aujourd’hui, aucune n’est enregistrée : le texte murmure.
 - Le joueur est un Divergent. **Aucun texte de l’Acte 1 ne le dit**, ni ne l’explique : une machine qui s’affole, une remarque de Mei, un scanner. Les quatre spéciaux (`P.speciaux`) sont déjà indépendants pour la suite.

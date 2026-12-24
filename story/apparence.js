@@ -83,13 +83,14 @@ const wardrobe=(()=>{
  // ── Regards et bouches. [ouverture, inclinaison du haut de la paupière, hauteur des sourcils, inclinaison des sourcils, taille de l'iris]
  const LOOKS={calme:[1,0,0,0,1],joie:['arc',0,.012,.1,1],rire:['arc',0,.022,.18,1],surprise:[1.18,0,.036,.1,.8],colere:[.78,-.5,-.022,-.42,.95],decide:[.88,-.26,-.01,-.26,1],triste:[.82,.3,.012,.4,1],inquiet:[1.05,.14,.018,.42,.88],
   ferme:['trait',0,-.006,0,1],plisse:[.5,0,-.012,-.12,1],malin:[.76,-.1,.008,-.14,1],doux:[.86,.1,.006,.12,1.05],cote:[.9,0,0,0,1,.022],bas:[.6,.1,-.004,.1,1,0,-.02]};
- const MOUTHS=['neutre','sourire','ouvert','cri','moue','o','malin','dents','petit'];
+ const MOUTHS=['neutre','coin','sourire','ouvert','cri','moue','o','malin','dents','petit'];
  // Une expression : un regard, une bouche.
  const MOODS={calme:['calme','neutre'],joie:['calme','sourire'],content:['joie','sourire'],rire:['rire','cri'],surprise:['surprise','o'],colere:['colere','moue'],decide:['decide','neutre'],triste:['triste','moue'],inquiet:['inquiet','moue'],
   ferme:['ferme','neutre'],dort:['ferme','petit'],plisse:['plisse','neutre'],malin:['malin','malin'],doux:['doux','sourire'],fier:['decide','malin'],effort:['colere','dents'],cote:['cote','petit'],bas:['bas','petit'],peur:['surprise','dents'],fatigue:['bas','moue']};
  const EYE_SHAPES=[[.05,.064,0],[.056,.05,.1],[.052,.055,-.16],[.056,.046,.24],[.056,.076,0]]; // largeur, hauteur, inclinaison
- function eyes(d,state){
-  const S=skull(d),C=tones(d),[open,slant,lift,tilt,iris,shift=0,drop=0]=LOOKS[state],adult=d.adulte?.78:1,E=EYE_SHAPES[d.yeux||0],w=E[0]*(d.adulte?.88:1),h=E[1]*adult,X=.09,Y=-.03;
+ function eyes(d,state,g=0,mi=0,haut=0){
+  // g : l'œil tourné d'un côté ; mi : paupière à mi-course ; haut : sourcils levés, regard en l'air.
+  const S=skull(d),C=tones(d);let [open,slant,lift,tilt,iris,shift=0,drop=0]=LOOKS[state];shift+=g*.02;if(haut){lift+=.01;drop+=.014}if(mi&&typeof open==='number')open*=.42;const adult=d.adulte?.78:1,E=EYE_SHAPES[d.yeux||0],w=E[0]*(d.adulte?.88:1),h=E[1]*adult,X=.09,Y=-.03;
   return (L,O,R,F)=>{
    const P=painter(S,F);
    for(const s of [-1,1]){
@@ -120,6 +121,7 @@ const wardrobe=(()=>{
   return (L,O,R,F)=>{
    const P=painter(S,F),line=(pts,w=[.0065,.0065])=>P.ribbon(pts.map(([a,b])=>[a*k,y+b]),w,lip,.006),bowl=(w,h,up=0)=>[...[-1,-.5,0,.5,1].map(u=>[u*w*k,y+up*(1-u*u)*-.01+.012]),...[.72,.25,-.25,-.72].map(u=>[u*w*k,y+.012-h*Math.sqrt(1-u*u)])];
    if(state==='neutre')line([[-.034,0],[0,-.003],[.034,0]]);
+   else if(state==='coin')line([[-.04,-.004],[-.012,-.007],[.024,-.001],[.054,.019]]);
    else if(state==='petit')line([[-.017,0],[.017,0]]);
    else if(state==='sourire')line([[-.056,.014],[-.026,-.006],[.026,-.006],[.056,.014]]);
    else if(state==='malin')line([[-.034,-.002],[.01,-.006],[.05,.018]]);
@@ -280,8 +282,8 @@ const wardrobe=(()=>{
   if(M.look.accessoire==='masque'){rig.mood=()=>{};return rig}
   const d=M.look,look=new T.Mesh(faceGeo(M,'calme',eyes(d,'calme')),rig.skin),lips=new T.Mesh(faceGeo(M,'b-neutre',mouth(d,'neutre')),rig.skin);look.name='regard';lips.name='bouche';rig.parts.visage.add(look,lips);
   // mood(humeur, parle, cligne) : parler ouvre la bouche sans changer le regard.
-  rig.mood=(m='calme',talk=false,blink=false)=>{const [e,b]=MOODS[m]||MOODS.calme,E=blink&&!['joie','rire','ferme'].includes(e)?'ferme':e,B=talk?(b==='cri'||m==='colere'?'cri':'ouvert'):b;
-   if(rig.eyes!==E){rig.eyes=E;look.geometry=faceGeo(M,E,eyes(d,E))}if(rig.lips!==B){rig.lips=B;lips.geometry=faceGeo(M,'b-'+B,mouth(d,B))}};
+  rig.mood=(m='calme',talk=false,blink=false,g=0,haut=0,coin=false)=>{const [e,b]=MOODS[m]||MOODS.calme,fixe=['joie','rire','ferme'].includes(e),E=(blink===true||blink===2)&&!fixe?'ferme':e,mi=blink===1&&!fixe?1:0,B=talk?(b==='cri'||m==='colere'?(talk==='petit'?'dents':'cri'):talk===true?'ouvert':talk):coin&&b==='sourire'?'coin':b,K=fixe||E==='ferme'?E:[E,g,mi,haut].join('/');
+   if(rig.eyes!==K){rig.eyes=K;look.geometry=faceGeo(M,K,eyes(d,E,g,mi,haut))}if(rig.lips!==B){rig.lips=B;lips.geometry=faceGeo(M,'b-'+B,mouth(d,B))}};
   return rig;
  }
  const build=window.makeAthlete;

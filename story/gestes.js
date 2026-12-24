@@ -21,7 +21,7 @@ const gestes=(()=>{
   explique:t=>pose({h:[.02*wave(t,2.4),1.2],b:[.06,.12*wave(t,2.6)],r:[.08*wave(t,3.1),.04*wave(t,1.3)],m0:[.42+.07*wave(t,1.4),1.42+.12*wave(t,1.1),-.34-.08*wave(t,1.7)],m1:[.42+.07*wave(t,1.5,.4),1.4+.12*wave(t,1.2,.35),.34+.08*wave(t,1.6)]}),
   enthousiaste:t=>pose({h:[0,1.18+.05*abs(wave(t,.9))],b:[-.02,.1*wave(t,1.8)],r:[0,-.06],m0:[.34,1.72+.12*wave(t,.9),-.42],m1:[.34,1.72+.12*wave(t,.9,.25),.42]}),
   salut:t=>pose({h:[0,1.2],b:[0,.1],r:[-.06,.05*wave(t,.9)],m1:[.2,2.12,.52+.2*wave(t,.52)]}),
-  etire:t=>pose({h:[0,1.21+.02*wave(t,2)],b:[-.18,.08*wave(t,2.4)],r:[0,-.22],m0:[-.06,2.42,-.26],m1:[-.02,2.4,.24]}),
+  etire:t=>pose({h:[0,1.21+.02*wave(t,2)],b:[-.18,.08*wave(t,2.4)],r:[0,-.22],m0:[-.04,2.3,-.5+.03*wave(t,1.7)],m1:[-.02,2.34,.46+.03*wave(t,1.7)]}),
   hanches:t=>pose({h:[.02,1.2],b:[-.02,.04*wave(t,5)],r:[.05*wave(t,4),0],m0:[.13,1.27,-.33],m1:[.13,1.27,.33],p0:[.04,.119,-.22],p1:[-.02,.119,.22]}),
   bras_croises:t=>pose({h:[0,1.2],b:[-.03,.05],r:[.04*wave(t,6),.02],m0:[.31,1.5+br(t),.12],m1:[.36,1.42+br(t),-.12],p0:[.05,.119,-.2],p1:[-.03,.119,.2]}),
   pense:t=>pose({h:[0,1.2],b:[.05,.1],r:[.12*wave(t,6),.1],m0:[.3,1.36,.08],m1:[.26,1.72+br(t),.05]}),
@@ -37,7 +37,13 @@ const gestes=(()=>{
   incline:t=>pose({h:[-.1,1.18],b:[.62,0],r:[0,.3],m0:[.3,.98,-.2],m1:[.3,.98,.2]}),
   tend:t=>pose({h:[.04,1.19],b:[.12,-.15],r:[0,.05],m1:[.72,1.36+.01*wave(t,1.3),.12],p0:[.18,.119,-.14],p1:[-.12,.119,.15]}),
   donne:t=>pose({h:[.04,1.19],b:[.12,0],r:[0,.12],m0:[.62,1.34,-.13],m1:[.62,1.34,.13],p0:[.12,.119,-.14],p1:[-.06,.119,.15]}),
-  tablette:t=>pose({h:[0,1.2],b:[.06,.05],r:[0,.22+.03*wave(t,2)],m0:[.38,1.42,-.12],m1:[.4+.04*wave(t,.7),1.5+.03*wave(t,.5),.12]}),
+  // La main gauche porte la tablette (monde.js la fait suivre), l'index droit touche vraiment l'écran.
+  tablette:t=>{const n=Math.floor(t/.85),u=t/.85-n,q=k=>.5+.5*sin(k*12.9),a=ease(min(1,u*2.4)),x=mix(q(n-1),q(n),a),z=mix(q(n*1.7-1.7),q(n*1.7),a),d=u>.42&&u<.62?0:1;return pose({h:[.01*wave(t,4.7),1.2],b:[.07,.03*wave(t,6)],r:[.05*wave(t,5.3),.25+.03*wave(t,3.1)],m0:[.4,1.34+br(t),-.17],m1:[.4+.1*x,1.44+.05*d+.05*x,-.02+.14*z]})},
+  // Un objet entre les deux mains : le prendre, le porter, le recevoir, l'enfiler.
+  prend:t=>pose({h:[-.06,.98],b:[.5,0],r:[0,.2],m0:[.5,.86,-.16],m1:[.5,.86,.16],p0:[.1,.119,-.17],p1:[-.12,.119,.17]}),
+  porte_sac:t=>pose({h:[0,1.2],b:[.02,.03*wave(t,4)],r:[0,.06],m0:[.42,1.2+br(t),-.18],m1:[.42,1.2+br(t),.18]}),
+  recoit:t=>pose({h:[.05,1.19],b:[.1,0],r:[0,.02],m0:[.56,1.24+br(t),-.17],m1:[.56,1.24+br(t),.17],p0:[.14,.119,-.15],p1:[-.08,.119,.15]}),
+  endosse:t=>pose({h:[0,1.18+.03*wave(t,.6)],b:[.1,.25*wave(t,.9)],r:[.1,.1],m0:[.16,1.42+.04*wave(t,.6),-.3],m1:[.16,1.42+.04*wave(t,.6,.5),.3]}),
   telephone:t=>pose({h:[.02*wave(t,3),1.2],b:[.05,.1*wave(t,4)],r:[.12*wave(t,5),.08],m1:[.12,1.93,.24],m0:[.3+.08*wave(t,1.3),1.25+.08*wave(t,.9),-.32]}),
   assis:t=>pose({h:[-.18,.62],b:[.04,.03*wave(t,5)],r:[.1*wave(t,7),.03],m0:[.24,.86,-.2],m1:[.24,.86,.2],p0:[.36,.119,-.15],p1:[.36,.119,.15]}),
   assis_parle:t=>pose({h:[-.18,.62],b:[.08+.03*wave(t,1.7),.1*wave(t,2.3)],r:[.14*wave(t,2.1),.03],m0:[.46+.08*wave(t,1.3),1.12+.16*wave(t,1.3),-.34],m1:[.44+.08*wave(t,1.6,.4),1.05+.14*wave(t,1.6,.4),.36],p0:[.36,.119,-.15],p1:[.36,.119,.15]}),
@@ -79,7 +85,44 @@ const gestes=(()=>{
   tape:t=>pose({h:[0,1.18],b:[.14,.1],r:[0,.2],m1:[.52,1.3+.14*Math.abs(wave(t,.42)),.06],m0:[.4,1.12,-.12]}),
   main_visage:t=>pose({h:[0,1.18],b:[.16,0],r:[.1,.3],m1:[.24,1.86,.06]})
  };
+ // Une même intention, le corps de chacun : ce que l'on fait de ses mains quand on n'y pense pas. Clé : geste@personne.
+ Object.assign(G,{
+  // Kanda : penché vers les gens, les doigts qui comptent les idées, les lunettes qui glissent.
+  'attente@kanda':t=>{const u=t%7.5,k=u<1.6?ease(min(1,u*3,(1.6-u)*3)):0;return pose({h:[.015*wave(t,4.6),1.19],b:[.09,.05*wave(t,6)],r:[.1*wave(t,8),.04-.05*k],m0:[.1,.96+br(t),-.38],m1:[mix(.1,.27,k),mix(.97,1.9,k),mix(.38,.05,k)]})},
+  'parle@kanda':t=>pose({h:[.02*wave(t,2.7),1.19],b:[.12,.1*wave(t,3.7)],r:[.06*wave(t,2.3),.03*wave(t,1.4)],m0:[.12,.98,-.37],m1:[.4+.06*wave(t,1.1),1.46+.07*wave(t,.75),.12+.12*wave(t,1.9)]}),
+  'explique@kanda':t=>pose({h:[.02*wave(t,2.4),1.18],b:[.13,.09*wave(t,2.9)],r:[.08*wave(t,3.3),.05*wave(t,1.5)],m0:[.38,1.28+.04*wave(t,1.5),-.2],m1:[.46+.15*wave(t,1.7),1.5+.17*wave(t,1.7,.25),.2]}),
+  'enthousiaste@kanda':t=>pose({h:[.05,1.2+.04*abs(wave(t,.8))],b:[.14,.12*wave(t,1.6)],r:[0,-.08],m0:[.4,1.45+.12*wave(t,.8),-.36],m1:[.24,2.06+.07*wave(t,.8,.2),.26],p0:[.1,.119,-.15],p1:[-.1,.17,.15],o:[0,-.3]}),
+  'pense@kanda':t=>pose({h:[-.02,1.2],b:[-.03,.12],r:[.2*wave(t,7),-.1],m0:[.24,1.32,.12],m1:[.22,1.86+.02*wave(t,.6),.09]}),
+  // Maman : les mains se rejoignent sur le tablier, elle se penche pour être à ta hauteur.
+  'attente@maman':t=>pose({h:[.012*wave(t,5),1.2],b:[.04,.05*wave(t,6.4)],r:[.06*wave(t,7.7),.03],m0:[.27,1.13+br(t),-.05],m1:[.28,1.15+br(t),.04]}),
+  'parle@maman':t=>pose({h:[.01*wave(t,3.4),1.19],b:[.1,.05*wave(t,4.1)],r:[.05*wave(t,3.2),.03*wave(t,1.8)],m0:[.25,1.14,-.06],m1:[.42+.05*wave(t,1.7),1.24+.08*wave(t,1.4),.2]}),
+  'explique@maman':t=>pose({h:[-.04,1.15],b:[.24,.05*wave(t,3)],r:[.04*wave(t,2.6),-.02],m0:[.13,1.2,-.33],m1:[.42+.03*wave(t,.9),1.52+.07*wave(t,.9),.14]}),
+  'enthousiaste@maman':t=>pose({h:[0,1.19+.035*abs(wave(t,.8))],b:[.04,.07*wave(t,1.6)],r:[.08*wave(t,1.6),-.03],m0:[.28,1.6+.03*wave(t,.8),-.04],m1:[.28,1.62+.03*wave(t,.8),.05]}),
+  'rit@maman':t=>pose({h:[-.02,1.18+.02*abs(wave(t,.34))],b:[-.06+.04*wave(t,.34),.1],r:[.1,.06],m0:[.27,1.2,.1],m1:[.23,1.87,.05]}),
+  // Ren ne tient pas en place ; Mei range ses mains dans son dos ; Kai garde les siennes dans ses poches.
+  'attente@ren':t=>pose({h:[.05*wave(t,1.5),1.17+.02*abs(wave(t,.75))],b:[.05,.12*wave(t,1.5)],r:[.12*wave(t,4),-.02],m0:[.16,1.06+.05*wave(t,.75),-.37],m1:[.16,1.06+.05*wave(t,.75,.5),.37],p0:[.06,.119+.03*up(wave(t,1.5)),-.19],p1:[-.04,.119+.03*up(-wave(t,1.5)),.19]}),
+  'parle@ren':t=>pose({h:[.03*wave(t,1.4),1.17],b:[.06,.16*wave(t,1.7)],r:[.06*wave(t,2),-.03],m0:[.13,1.27,-.33],m1:[.3+.1*wave(t,1.2),1.55+.1*wave(t,.8),.1+.18*wave(t,1.2)],p0:[.06,.119,-.2],p1:[-.05,.119,.2]}),
+  'enthousiaste@ren':t=>{const j=up(wave(t,.6));return pose({h:[.03,1.12+.12*j],b:[.05,.2],r:[-.1,-.08],m0:[.16,1.3,-.36],m1:[.26,1.7+.55*j,.3],p0:[.14,.119+.1*j,-.18],p1:[-.12,.119+.1*j,.18],o:[-.3*j,-.3*j]})},
+  'attente@mei':t=>pose({h:[0,1.2],b:[.01,.06*wave(t,6)],r:[.14*wave(t,8),.03],m0:[-.2,1.1+br(t),-.07],m1:[-.2,1.1+br(t),.07],p0:[.03,.119,-.1],p1:[.0,.119,.1]}),
+  'parle@mei':t=>pose({h:[0,1.2],b:[.05,.05*wave(t,4)],r:[.07*wave(t,3.4),.04*wave(t,2.1)],m0:[-.16,1.1,-.1],m1:[.36,1.42+.05*wave(t,1.3),.12+.05*wave(t,2.2)],p0:[.03,.119,-.1],p1:[.0,.119,.1]}),
+  'enthousiaste@mei':t=>pose({h:[0,1.19+.03*abs(wave(t,.7))],b:[.03,0],r:[0,-.06],m0:[.34,1.52,-.06-.09*up(wave(t,.35))],m1:[.34,1.52,.06+.09*up(wave(t,.35))],p0:[.03,.119,-.1],p1:[.0,.119,.1]}),
+  'attente@kai':t=>pose({h:[-.03,1.19],b:[-.05,.08+.03*wave(t,8)],r:[.12*wave(t,10),.05],m0:[.06,1.05+br(t),-.3],m1:[.06,1.05+br(t),.3],p0:[.1,.119,-.17],p1:[-.05,.119,.16]}),
+  'parle@kai':t=>pose({h:[-.02,1.19],b:[-.02,.1*wave(t,5)],r:[.06*wave(t,4),.02],m0:[.06,1.05,-.3],m1:[.34+.03*wave(t,2),1.2+.06*wave(t,1.9),.3],p0:[.1,.119,-.17],p1:[-.05,.119,.16]})
+ });
+ // L'autre bras, pour ne pas refaire deux fois la même phrase.
+ const miroir=v=>{const w=v.slice();w[3]=PI-v[3];w[4]=PI-v[4];for(let i=0;i<2;i++){const a=6+6*i,b=9+6*i;for(let j=0;j<3;j++){const s=j===2?-1:1;w[a+j]=s*v[b+j];w[b+j]=s*v[a+j]}}w[18]=v[19];w[19]=v[18];return w};
+ const SYMETRIQUES=new Set(['parle','explique','nuque','pense','timide','hausse','ecoute','main_visage','rit']);
+
+ // ── LE RÉVEIL. Un seul mouvement, du sommeil au bord du lit : les poses clés posent le poids quelque part (dos, mains, hanches, talons).
+ // Couché, le bassin est l'origine et le matelas le sol : le moteur pose le corps dessus, quelle que soit sa carrure.
+ const suite=(...K)=>u=>{let i=0;while(i<K.length-2&&u>K[i+1][0])i++;const [a,A]=K[i],[b,B]=K[i+1],k=ease(max(0,min(1,(u-a)/(b-a))));return A.map((v,n)=>mix(v,B[n],k))};
+ const L0={h:[0,.1],b:[-1.5,0],r:[.3,.12],m0:[-.02,.12,-.34],m1:[-.06,.12,.34],p0:[1.14,.1,-.1],p1:[1.12,.1,.12],o:[1.1,1.1]};
+ const reveil=suite([0,pose(L0)],[1,pose({...L0,r:[.62,.02],m1:[-.1,.14,.3]})],[2,pose({...L0,h:[0,.12],b:[-1.15,.1],r:[-.1,.45],m0:[-.52,.1,-.4],m1:[-.5,.1,.38]})],[3,pose({...L0,h:[0,.13],b:[-.55,0],r:[0,.32],m0:[-.46,.08,-.42],m1:[-.44,.08,.42]})],[4,pose({...L0,h:[0,.13],b:[.12,0],r:[.05,.3],m0:[.24,.3,-.2],m1:[.2,.34,.18],p0:[1.02,.12,-.12]})],
+  [5,pose({h:[0,.14],b:[.02,0],r:[0,.25],m0:[-.2,.1,-.42],m1:[-.18,.1,.42],p0:[.5,.3,-.13],p1:[.52,.26,.13],o:[.2,.2]})]);
+ // Assis au bord, puis debout : ici le sol est le sol, le bassin part de la hauteur du matelas (H, en unités du corps).
+ const lever=H=>suite([0,pose({h:[-.2,H],b:[.02,0],r:[0,.2],m0:[-.24,H-.06,-.42],m1:[-.24,H-.06,.42],p0:[.34,.42,-.14],p1:[.36,.46,.14],o:[.3,.3]})],[1,pose({h:[-.2,H],b:[.08,0],r:[0,.32],m0:[-.22,H-.06,-.42],m1:[-.22,H-.06,.42],p0:[.3,.119,-.15],p1:[.34,.2,.15],o:[0,.3]})],[1.6,pose({h:[-.2,H],b:[.14,0],r:[0,.3],m0:[-.2,H-.06,-.42],m1:[-.2,H-.06,.42],p0:[.3,.119,-.15],p1:[.32,.119,.15]})],
+  [2.6,pose({h:[.02,H+.03],b:[.62,0],r:[0,-.1],m0:[-.12,H,-.42],m1:[-.12,H,.42],p0:[.3,.119,-.15],p1:[.32,.119,.15]})],[3.6,pose({h:[.3,1.17],b:[.06,0],r:[0,.05],m0:[.36,1,-.4],m1:[.36,1,.4],p0:[.3,.119,-.15],p1:[.32,.119,.15]})]);
  // Où le regard d'une personne se porte : rotation de tête ajoutée, bornée comme un vrai cou.
  const turnTo=(v,a,b=0)=>{v[4]+=max(-1.05,min(1.05,a));v[5]+=max(-.35,min(.45,b))};
- return {G,turnTo,pose,names:Object.keys(G)};
+ return {G,turnTo,pose,reveil,lever,miroir,SYMETRIQUES,names:Object.keys(G)};
 })();

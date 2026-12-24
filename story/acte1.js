@@ -15,16 +15,18 @@ const acte1=(()=>{
 
  // ── 1. PROLOGUE. Le docteur parle au joueur, face à lui.
  function* discours(){
-  const v=R.veil;v.k=v.to=1;v.c='#000';ambiance='labo';yield* R.aller('labo',5.6,5.2,N);H().visible=false;scene({...un('kanda',{x:6.9,z:2.3,dir:N,geste:'tablette',outil:'tablette'})});
-  cut([5.3,1.72,5.9],[6.7,1.6,2.3],33);yield* wait(70);yield* fade(0,100);yield* wait(80);
-  const K='kanda',dit=(k,geste,humeur,o={})=>say(K,'pro_'+k,{geste,humeur,cam:false,...o}),vig=function*(nom,...l){yield* fade(1,8,'#fff');film(cine.vignettes[nom]);yield* fade(0,14,'#fff');for(const [k,o] of l)yield* dit(k,null,null,{regard:false,...o});};
-  tourne(K,H());regarde(K,H());joue(K,'recule','surprise');glide([5.5,1.74,5.7],[6.75,1.62,2.3],32,60);yield* wait(26);
+  const v=R.veil;v.k=v.to=1;v.c='#000';ambiance='labo';yield* R.aller('labo',5.6,5.2,N);H().visible=false;while(!montage.preparer())yield;scene({...un('kanda',{x:6.9,z:2.3,dir:N,geste:'tablette',outil:'tablette'})});
+  cut([5.2,1.72,6.1],[6.65,1.72,2.3],35);yield* wait(70);yield* fade(0,100);yield* wait(80);
+  const K='kanda',dit=(k,geste,humeur,o={})=>say(K,'pro_'+k,{geste,humeur,cam:false,...o}),
+   // Un plan du montage dure le temps de ses répliques. Entre deux souvenirs, une coupe franche ; le blanc est réservé au Spark.
+   vig=function*(nom,blanc,...l){if(blanc)yield* fade(1,8,'#fff');film(montage.plan(nom));if(blanc)yield* fade(0,14,'#fff');else yield* wait(22);for(const [i,[k,o]] of l.entries()){if(i)montage.etat.phase=i;yield* dit(k,null,null,{regard:false,...o})}};
+  tourne(K,H());regarde(K,H());joue(K,'recule','surprise');glide([5.4,1.76,5.9],[6.7,1.74,2.3],34,60);yield* wait(26);
   yield* dit(1,'recule','surprise');yield* dit(2,'nuque','rire');yield* dit(3,'enthousiaste','joie');
   // L'étincelle naît entre ses mains.
-  joue(K,'donne','content');let e=0;const h=R.who(K);fx=t=>{e=min(1,e+.02);const x=h.x+.62*cos(h.turn),z=h.z-.62*sin(h.turn);vfx.film(t,(q,s,M)=>{q(M.GLOW,x,1.42,z,1.3*e,1.3*e,1,0);q(M.STAR,x,1.42,z+.05,(.5+.1*sin(t*9))*e,(.5+.1*sin(t*9))*e,7,0,{rot:t});for(let i=0;i<5;i++)q(M.SHARD,x+.3*cos(t*3+i*1.3),1.42+.3*sin(t*2+i*2),z,.06,.09,i,0,{rot:t+i})})};sound('hist',0,.7,'spark');glide([6.0,1.7,5],[6.85,1.56,2.3],32,120);yield* wait(60);
-  yield* vig('terre',[4,{lent:false}]);yield* vig('ballon',[5]);yield* vig('roche',[6]);yield* vig('danseuse',[7]);yield* vig('vague',[8,{lent:true}]);
-  yield* vig('enfants',[9],[10]);yield* vig('academie',[11,{lent:true}],[12],[13]);
-  yield* fade(1,16,'#fff');R.decor=null;fx=null;cut([5.5,1.74,5.7],[6.75,1.62,2.3],32);joue(K,'pense','calme');yield* fade(0,24,'#fff');yield* wait(44);
+  joue(K,'donne','content');let e=0;const h=R.who(K);fx=t=>{e=min(1,e+.02);const x=h.x+.62*cos(h.turn),z=h.z-.62*sin(h.turn);vfx.film(t,(q,s,M)=>{q(M.GLOW,x,1.42,z,1.3*e,1.3*e,1,0);q(M.STAR,x,1.42,z+.05,(.5+.1*sin(t*9))*e,(.5+.1*sin(t*9))*e,7,0,{rot:t});for(let i=0;i<5;i++)q(M.SHARD,x+.3*cos(t*3+i*1.3),1.42+.3*sin(t*2+i*2),z,.06,.09,i,0,{rot:t+i})})};sound('hist',0,.7,'spark');glide([5.9,1.72,5.3],[6.8,1.7,2.3],34,120);yield* wait(60);
+  yield* vig('terre',1,[4]);yield* vig('stade',0,[5]);yield* vig('dojo',0,[6]);yield* vig('atelier',0,[7],[8,{lent:true}]);
+  yield* vig('rues',1,[9],[10]);yield* vig('spark',1,[11,{lent:true}]);yield* vig('academie',1,[12],[13]);
+  yield* fade(1,16,'#fff');R.decor=null;fx=null;cut([5.4,1.78,5.7],[6.7,1.76,2.3],34);joue(K,'pense','calme');yield* fade(0,24,'#fff');yield* wait(44);
   yield* dit(14,'rit','rire');yield* dit(15,'explique','content');
  }
  function* prologue(){
@@ -36,7 +38,7 @@ const acte1=(()=>{
   for(let encore=true;encore;){
    yield* editer();
    // Le personnage apparaît devant le docteur.
-   const h=H();h.visible=true;place('hero',4.7,2.5,.1);place(K,7.1,2.4,O);regarde('hero',K);regarde(K,'hero');cut([7,1.55,6.1],[5.7,1.2,2.3],36);yield* fade(0,16);joue('hero','salut','joie');yield* wait(50);joue('hero','attente','content');
+   const h=H();h.visible=true;place('hero',4.7,2.5,.1);place(K,7.1,2.4,O);regarde('hero',K);regarde(K,'hero');cut([5.7,1.5,7.2],[5.85,1.42,2.4],36);yield* fade(0,16);joue('hero','salut','joie');yield* wait(50);joue('hero','attente','content');
    yield* dit(21,'enthousiaste','joie',{plan:null});encore=(yield* choix('pro_oui','pro_modifier'))===1;joue('hero','attente','content');if(encore)yield* fade(1,10);
   }
   yield* dit(22,'joie','joie');yield* dit(23,'pense','calme');R.shoot(K,H(),'epaule');yield* wait(20);yield* dit(24,'salut','joie');
@@ -50,11 +52,31 @@ const acte1=(()=>{
   yield* R.aller('centre',0,20,N);H().visible=false;cut([16,7,40],[-4,2,-6],46);glide([-12,11,34],[-34,3,-10],46,270);yield* fade(0,24);yield* wait(210);yield* fade(1,24);
   yield* R.aller('residentiel',-30,100,N);H().visible=false;cut([10,15,176],[-3,2,90],46);glide([-34,18,146],[-62,3,104],42,330);yield* fade(0,24);nommer('titre_1','acte_1',250);yield* wait(230);glide([-58,4.4,125],[-62,3.2,104],40,130);yield* wait(110);yield* fade(1,40);H().visible=true;
  }
+ // Le réveil. Le corps suit une seule courbe (gestes.reveil puis gestes.lever) ; u avance vers but, la scène ne fait que dire jusqu'où.
  function* lever(){
-  const h=H();yield* R.aller('chambre',-2.2,-1.4,0);h.visible=true;place('hero',-3.7,-1.15,S,{couche:true});h.haut=.4;joue('hero','couche','dort');cut([-1.6,2.6,.6],[-3.7,.7,-2.5],36);glide([-2,2.2,-.1],[-3.7,.75,-2.6],32,240);yield* fade(0,60);yield* wait(70);
-  yield* say('maman','reveil_1',{cam:false,coul:distribution.gens.maman.coul});joue('hero',null,'surprise');yield* say('maman','reveil_2',{cam:false,coul:distribution.gens.maman.coul});
-  yield* fade(1,10);place('hero',-2.3,-1.9,S);h.couche=false;h.haut=0;joue('hero','etire','dort');cut([-1.4,1.5,1.6],[-2.3,1.05,-1.9],34);glide([-1.9,1.4,1.2],[-2.3,1.12,-1.9],31,170);yield* fade(0,14);yield* wait(110);joue('hero','attente','content');yield* wait(20);
-  yield* say('maman','reveil_3',{cam:false,coul:distribution.gens.maman.coul});joue('hero','hausse','surprise');yield* wait(40);
+  const h=H(),LIT=[-3.7,-2.6],MAT=.53;yield* R.aller('chambre',-2.2,-1.4,0);const D=R.L,drap=n=>{for(const k of ['dort','mi','leve'])D[k].userData.range=k!==n};
+  let u=0,mime=gestes.reveil;drap('dort');place('hero',...LIT,S,{haut:MAT});
+  // En pyjama, pieds nus : il s'habille une fois debout.
+  if(h.rig){world.remove(h.rig.root);h.rig=null}h.look={...P().fiche,haut:0,bas:2,chaussures:4,accessoire:0,teintes:{haut:'#dfe8f6',accent:'#7f9fd8',bas:'#8fa8d6',chaussures:wardrobe.SKINS[P().fiche.peau]}};
+  h.mime=t=>{const v=mime(u).slice(),s=sin(t*1.9);v[2]+=.012*s;v[7]+=.012*s;v[10]+=.012*s;return v};
+  // Le geste avance avec la scène, jamais avec l'affichage : une machine lente ne le ralentit pas.
+  const va=function*(n,p){while(abs(u-n)>.002&&!R.skip){u+=Math.max(-p,Math.min(p,n-u));yield}};
+  const maman=k=>say('maman',k,{cam:false,coul:distribution.gens.maman.coul}),oeil=function*(...l){for(const [v,n] of l){h.oeilMi=v;yield* wait(n)}};
+  joue('hero',null,'dort');cut([-.9,2.5,.9],[-3.6,.75,-2.5],36);glide([-1.5,2,-.2],[-3.65,.78,-2.7],31,300);yield* fade(0,70);yield* wait(110);
+  // Une voix, en bas. Il se tourne, rentre la tête, puis un œil.
+  joue('hero',null,'dort');{const mot=maman('reveil_1'),geste=va(1,.022);for(;!mot.next().done;){geste.next();yield}yield* geste}
+  cut([-2.62,1.62,-2.5],[-3.62,.86,-3.32],30);glide([-2.72,1.5,-2.62],[-3.62,.87,-3.32],27,200);yield* wait(26);joue('hero',null,'fatigue');yield* oeil([2,16],[1,22],[2,26],[1,14],[2,8],[1,20]);h.oeilMi=null;yield* wait(22);joue('hero',null,'calme');yield* wait(16);
+  yield* maman('reveil_2');
+  // Il prend appui sur le matelas ; la couette glisse sur les genoux.
+  drap('mi');u=1.6;cut([-1.05,1.75,-1.05],[-3.55,1.02,-2.65],35);glide([-1.25,1.6,-1.3],[-3.5,1.05,-2.6],33,220);yield* va(3,.028);yield* wait(8);yield* va(4,.026);joue('hero',null,'dort');yield* wait(30);joue('hero',null,'fatigue');yield* wait(26);
+  // Les jambes passent sur le côté du lit.
+  yield* va(5,.05);drap('leve');h.dir=0;yield* wait(30);
+  // Au ras du sol : un pied, puis l'autre.
+  const K=h.K||h.size;mime=gestes.lever((.63+.13)/K);u=0;place('hero',-2.62,-2.05,0,{haut:0});h.net=true;cut([-1.05,.34,-1.15],[-2.45,.3,-2.02],34);glide([-1.15,.36,-1.05],[-2.42,.34,-2.02],32,150);yield* wait(14);yield* va(1,.045);yield* wait(6);yield* va(1.6,.05);yield* wait(20);
+  cut([.35,1.4,-.3],[-2.35,1.02,-2.05],37);glide([.7,1.5,.1],[-2.2,1.26,-2.05],38,120);yield* wait(12);yield* va(3.6,.04);
+  const X=h.x+.31*K;h.mime=null;place('hero',X,-2.05,0);h.net=false;joue('hero','etire','dort');yield* wait(95);joue('hero','attente','content');h.dir=S+.5;yield* wait(24);
+  yield* maman('reveil_3');joue('hero','hausse','surprise');yield* wait(40);
+  yield* fade(1,16);h.mime=h.oeilMi=null;drap('leve');story.habiller();place('hero',-1.9,-1.7,S,{haut:0});joue('hero','attente','content');R.rendre();yield* fade(0,18);
  }
  function* ouverture(){yield* survol();vu('ouverture');yield* lever();etape('maman')}
 
@@ -65,8 +87,18 @@ const acte1=(()=>{
   const i=yield* choix('maman_a','maman_b','maman_c');flag('reponse_maman',i+1);joue('hero',['joie','timide','pense'][i],['joie','timide','inquiet'][i]);yield* wait(34);
   for(const [k,g,m] of [[['a1','rit','rire'],['a2','montre','content']],[['b1','incline','content'],['b2','ecoute','content']],[['c1','rit','surprise'],['c2','ecoute','content']]][i])yield* say(M,'maman_'+k,{geste:g,humeur:m});
   yield* say(M,'maman_4',{geste:'explique',humeur:'content'});yield* say(M,'maman_5',{geste:'montre',humeur:'content'});yield* say(M,'maman_6',{geste:'enthousiaste',humeur:'joie'});
-  R.shoot(M,H(),'deux');yield* wait(10);yield* va(M,[H().x+1.3*cos(H().turn),H().z-1.3*sin(H().turn)],{pace:.05});tourne(M,'hero');joue(M,'donne','content');joue('hero','tend','content');yield* wait(36);
-  sound('upgrade');flag('sac_recu',true);P().objets.dossier=1;story.habiller();joue('hero','joie','joie');Partie.lier(P(),M,[10,8,8][i]);yield* wait(50);yield* say(M,'maman_7',{geste:'salut',humeur:'joie'});etape('sortir');
+  joue('hero','attente','content');yield* sacDeMaman();flag('sac_recu',true);P().objets.dossier=1;sound('upgrade');story.habiller();joue('hero','endosse','content');Partie.lier(P(),M,[10,8,8][i]);yield* wait(70);joue('hero','joie','joie');joue(M,'attente','joie');yield* wait(46);yield* say(M,'maman_7',{geste:'salut',humeur:'joie'});etape('sortir');
+ }
+ // Le sac attendait sur le plan de travail. Elle va le chercher, le porte à deux mains, le tend ; il passe d'une paire de mains à l'autre.
+ function* sacDeMaman(){
+  const M=R.who('maman'),h=H(),SOL=[3.6,.98,-4.3],v=new THREE.Vector3(),w=new THREE.Vector3(),mains=q=>{const p=q.rig.parts;q.rig.root.updateMatrixWorld(true);v.setFromMatrixPosition(p['main-1'].matrixWorld);w.setFromMatrixPosition(p.main1.matrixWorld);return v.add(w).multiplyScalar(.5).toArray()};
+  const objet=new THREE.Group();{const b=new monde.Moule(),c=0x26346a;b.box(0,-.27,0,.44,.52,.22,c,{tx:.86,tz:.8,top:monde.shade(c,1.3)});b.box(0,-.22,.13,.3,.25,.06,monde.shade(c,.8));b.at(0,.06,.13,0,()=>b.etoile(0,0,.02,.12,0xffffff,.03));b.bar([-.1,.24,0],[0,.36,0],.05,monde.shade(c,.7));b.bar([.1,.24,0],[0,.36,0],.05,monde.shade(c,.7));b.mesh(objet)}objet.scale.setScalar(.86);monde.here.root.add(objet);
+  let ou='meuble',k=0;const suit=fx;fx=t=>{suit?.(t);const m=ou==='meuble'?SOL:mains(M);k=Math.min(1,k+(ou==='enfant'?.035:0));const e=monde.ease(k),n=ou==='enfant'?mains(h):m;objet.visible=ou!=='dos';objet.position.set(m[0]+(n[0]-m[0])*e,m[1]+(n[1]-m[1])*e,m[2]+(n[2]-m[2])*e);const a=ou==='meuble'?.3:M.turn+PI/2;objet.rotation.y=a};
+  try{
+   regarde(M.id,{x:3.6,z:-4.3,y:1});R.cut([1.2,2,.9],[3.3,1.05,-3.6],38);R.glide([.6,1.9,.7],[2.7,1.1,-3.2],38,200);yield* va(M.id,[3.6,-3.55],{pace:.052,dir:N});joue(M.id,'prend','content');yield* wait(30);ou='maman';joue(M.id,'porte_sac');M.arret=null;yield* wait(22);
+   const x=h.x+1.02,z=h.z;regarde(M.id,'hero');M.charge=true;yield* va(M.id,[x,z],{pace:.05,wait:false});yield* wait(20);R.shoot(M.id,h,'deux');while(M.path&&!R.skip)yield;M.charge=false;tourne(M.id,'hero');tourne('hero',M.id);joue(M.id,'donne','content');yield* wait(20);joue('hero','recoit','surprise');yield* wait(26);
+   ou='enfant';k=0;yield* wait(34);joue('hero',null,'content');joue(M.id,'attente','content');yield* wait(34);ou='dos';
+  }finally{objet.removeFromParent();fx=suit}
  }
  // Premier pas dehors : la zone se dévoile, puis le regard glisse jusqu'au dôme du laboratoire.
  function* dehors(s){

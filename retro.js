@@ -107,8 +107,8 @@ const retro=(()=>{
      if(uBlur>0.&&z>45.)for(int i=1;i<=12;i++){float a=float(i)*2.4;vec2 u=vUv+vec2(cos(a),sin(a))*sqrt(float(i)/12.)*uBlur*8./uRes;c+=depthAt(u)>45.?texture2D(tScene,u):c/float(i);if(i==12)c/=13.;}
      // Occlusion : un point plus enfoncé que la moyenne de deux voisins opposés est dans un creux. Le fond, trop loin, ne compte pas.
      if(uAO>0.&&z<uCam.y*.9){
-      float o=0.,high=uCam.z>.5?uCam.w*z:uCam.w;
-      for(int i=0;i<8;i++){if(i>=uSteps)break;float a=float(i)*3.1416/float(uSteps),r=(.1+.32*fract(float(i)*.618))/high;vec2 v=vec2(cos(a)*uRes.y/uRes.x,sin(a))*r;float p=z-depthAt(vUv+v),q=z-depthAt(vUv-v);if(abs(p)<.9&&abs(q)<.9)o+=clamp((p+q)*3.-.03,0.,1.);}
+      float o=0.,lim=uCam.z>.5?.34:.9,high=uCam.z>.5?uCam.w*z:uCam.w;
+      for(int i=0;i<8;i++){if(i>=uSteps)break;float a=float(i)*3.1416/float(uSteps),r=(.1+.32*fract(float(i)*.618))/high;vec2 v=vec2(cos(a)*uRes.y/uRes.x,sin(a))*r;float p=z-depthAt(vUv+v),q=z-depthAt(vUv-v);if(abs(p)<lim&&abs(q)<lim)o+=clamp((p+q)*3.-.03,0.,1.);}
       c.rgb*=1.-min(.75,uAO*o/float(uSteps)*1.6)*(1.-smoothstep(37.,40.,uCam.z>.5?0.:z))*(1.-smoothstep(.8,1.3,max(c.r,max(c.g,c.b))));
      }
      c.rgb=(c.rgb+texture2D(tBloom,vUv).rgb*uBloom)*uExpo;

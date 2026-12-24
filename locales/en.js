@@ -2608,5 +2608,12 @@ locales.en={
  'story.coiffure_10':'Bun',
  'story.coiffure_11':'Shaved',
  'story.coiffure_12':'Side fringe',
+ 'story.cat_corps':'Body',
+ 'story.cat_visage':'Face',
+ 'story.cat_cheveux':'Hair',
+ 'story.cat_yeux':'Eyes',
+ 'story.cat_vetements':'Clothes',
+ 'story.cat_accessoires':'Accessories',
+ 'story.cat_voix':'Voice',
  // Fin du mode Histoire
 };

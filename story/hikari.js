@@ -5,6 +5,8 @@ const hikari=(()=>{
  const T=THREE,{Moule,noise,shade,mix}=monde,{C,M}=mobilier,{sin,cos,PI,max,min,abs,floor,ceil,round,hypot,atan2}=Math,TAU=PI*2;
  const PAS=3,TUILE=42,MARGE=66,PRES=92,LOIN=150,doux=k=>{k=max(0,min(1,k));return k*k*(3-2*k)};
  const BITUME=[0x62687a,0x5a6072],TROTTOIR=[0xe6dccb,0xdcd0bc,0xeee4d2],TERRE=[0xd8b27a,0xcfa66c,0xe0bc88],PLANCHE=[0xc08a52,0xb07a44,0xcc9862];
+ // Teintes du sol, en lumière linéaire pour se fondre l'une dans l'autre.
+ const TEINTES=Object.fromEntries(Object.entries({herbe:0x7db648,ombre:0x4f9a4c,soleil:0xb4c956,terre:0xb59a5c,talus:0x8f9a50,roc:0x948ea0,sable:0xf6dca4,sable2:0xf0cf90}).map(([k,c])=>[k,new T.Color(c).toArray()]));
  const all={};
  class Zone{
   constructor(id,def){
@@ -15,7 +17,8 @@ const hikari=(()=>{
   route(nom,larg,pts,type='dalle',o={}){
    const c=new T.CatmullRomCurve3(pts.map(([x,z])=>new T.Vector3(x,0,z)),false,'centripetal'),L=c.getLength(),n=max(2,round(L/1.4)),ax=[],q=new T.Vector3(),g=new T.Vector3();c.arcLengthDivisions=max(200,round(L));
    for(let i=0;i<=n;i++){c.getPointAt(i/n,q);c.getTangentAt(i/n,g);ax.push([q.x,q.z,g.x,g.z])}
-   const r={nom,larg,type,ax,L,n:this.plan.routes.length,plate:o.plate!==false,secret:o.secret};this.plan.routes.push(r);return r;
+   // route : grande chaussée à deux trottoirs ; rue : chaussée de quartier, trottoirs étroits ; les autres se marchent d'un bord à l'autre.
+   const r={nom,larg,type,ax,L,trot:{route:2,rue:1.15}[type]||0,n:this.plan.routes.length,plate:o.plate!==false,secret:o.secret};this.plan.routes.push(r);return r;
   }
   // Emprise nivelée : [centre, largeur, profondeur, tour, hauteur voulue, fondu].
   plat(x,z,w,d,ry=0,h,m=5){this.plats.push({x,z,a:w/2,b:d/2,c:cos(ry),s:sin(ry),h,m})}
@@ -56,7 +59,7 @@ const hikari=(()=>{
     const {nx,nz}=this;this.H=new Float32Array((nx+1)*(nz+1));this.occ=new Uint8Array((nx*PAS+1)*(nz*PAS+1));this.ow=nx*PAS+1;
     const hash=(l,add)=>{const g=new Map();for(const o of l)add(o,(x,z)=>{const k=floor(x/12)+','+floor(z/12);g.has(k)?g.get(k).push(o):g.set(k,[o])});return g};
     const near=(g,x,z)=>g.get(floor(x/12)+','+floor(z/12)),R=[];
-    for(const r of this.plan.routes)if(r.plate){const hs=r.ax.map(([x,z])=>this.relief(x,z)),sm=hs.map((_,i)=>{let s=0,n=0;for(let j=max(0,i-4);j<=min(hs.length-1,i+4);j++){s+=hs[j];n++}return s/n});r.ax.forEach(([x,z],i)=>{if(i%2===0)R.push({x,z,h:sm[i],w:r.larg/2+(r.type==='route'?2.2:0)})})}
+    for(const r of this.plan.routes)if(r.plate){const hs=r.ax.map(([x,z])=>this.relief(x,z)),sm=hs.map((_,i)=>{let s=0,n=0;for(let j=max(0,i-4);j<=min(hs.length-1,i+4);j++){s+=hs[j];n++}return s/n});r.ax.forEach(([x,z],i)=>{if(i%2===0)R.push({x,z,h:sm[i],w:r.larg/2+(r.trot&&r.trot+.2)})})}
     const spread=(o,put,q)=>{for(let x=o.x-q;x<=o.x+q+11.9;x+=12)for(let z=o.z-q;z<=o.z+q+11.9;z+=12)put(min(x,o.x+q),min(z,o.z+q))};
     const uniq=(o,put,q)=>{const s=new Set();spread(o,(x,z)=>{const k=floor(x/12)+','+floor(z/12);if(!s.has(k)){s.add(k);put(x,z)}},q)};
     const gR=hash(R,(o,p)=>uniq(o,p,o.w+5)),gP=hash(this.plats.map((p,i)=>({...p,i})),(o,p)=>uniq(o,p,hypot(o.a,o.b)+o.m)),W=[];
@@ -73,10 +76,10 @@ const hikari=(()=>{
      if(j%50===49)yield;
     }
     // Occupation du sol, au mètre : rien ne pousse sur une rue ni dans un mur.
-    const mark=(x,z)=>{const i=round(x-this.X0),j=round(z-this.Z0);if(i>=0&&j>=0&&i<this.ow&&j<this.nz*PAS+1)this.occ[j*this.ow+i]=1};
-    for(const r of this.plan.routes)for(const [x,z] of r.ax){const w=ceil(r.larg/2+(r.type==='route'?2.4:.5));for(let i=-w;i<=w;i++)for(let j=-w;j<=w;j++)if(i*i+j*j<=w*w)mark(x+i,z+j)}
+    const mark=(x,z,v=1)=>{const i=round(x-this.X0),j=round(z-this.Z0);if(i>=0&&j>=0&&i<this.ow&&j<this.nz*PAS+1)this.occ[j*this.ow+i]=v};
     for(const [x,z,a,b,co,s] of this.prises||[])for(let u=-a-.6;u<=a+.6;u+=.8)for(let v=-b-.6;v<=b+.6;v+=.8)mark(x+u*co+v*s,z-u*s+v*co);
     for(const r of this.rivieres)for(const [x,z] of r.ax){const w=ceil(r.larg/2+1.5);for(let i=-w;i<=w;i++)for(let j=-w;j<=w;j++)if(i*i+j*j<=w*w)mark(x+i,z+j)}
+    for(const r of this.plan.routes)for(const [x,z] of r.ax){const w=ceil(r.larg/2+(r.trot?r.trot+.4:.5));for(let i=-w;i<=w;i++)for(let j=-w;j<=w;j++)if(i*i+j*j<=w*w)mark(x+i,z+j,2)}
     yield;
     for(const s of this.semis)for(let i=0;i<s.n*(s.occupe===0?2.6:1.9);i++){const x=mix(s.x0,s.x1,noise(i*1.37+s.seed)),z=mix(s.z0,s.z1,noise(i*2.71+s.seed*3.1));if(!this.libre(x,z,s.marge??1)||this.noye(x,z)||s.si&&!s.si(x,z)||this.pente(x,z)>(s.pente??.9))continue;
      const q=s.quoi[floor(noise(i*5.3+s.seed)*s.quoi.length)];this.items.push({x,z,ry:0,prop:q,a:noise(i)*TAU,s:(s.s||1)*(.8+.42*noise(i*3.3+s.seed)),tint:s.tint});if(s.occupe!==0)mark(x,z)}
@@ -113,10 +116,17 @@ const hikari=(()=>{
    for(const [u,v,r] of this.def.clos||[])if(hypot(x-u,z-v)<r)return true;const s=this.sol(x,z);if(L.ground(x,z,y)>s+.02)return false;return this.pente(x,z)>1.25||this.noye(x,z,s)}
   // ── Construction d'une tuile.
   terrain(t){
-   const b=new Moule(),n=this.nx+1,c=TUILE/PAS,H=this.H,tint=this.def.teinte;
-   for(let j=t.j*c;j<min(this.nz,(t.j+1)*c);j++)for(let i=t.i*c;i<min(this.nx,(t.i+1)*c);i++){const x=this.X0+i*PAS,z=this.Z0+j*PAS,q=j*n+i,G=H[q],F=H[q+1],A=H[q+n],E=H[q+n+1],a=[x,A,z+PAS],e=[x+PAS,E,z+PAS],f=[x+PAS,F,z],g=[x,G,z],raide=max(abs(G-F),abs(G-A),abs(E-F),abs(E-A))/PAS,k=noise(i*2.3+j*5.9);
-    let l=raide>.95?C.roc:this.bord&&z>this.bord.z-6?C.sable:tint?.(x+1.5,z+1.5,G,raide)||C.herbe;// Talus de terre d'abord, rocher seulement quand c'est vraiment raide ; d'une seule teinte, à peine nuancée.
-    const o=raide>.95?shade(raide>1.7?C.roc[1]:0x94a052,.93+.12*k):shade(l[floor(k*l.length)],l===C.herbe?.86+.09*sin(x*.052+2*sin(z*.031))+.06*sin(z*.074+x*.02):1);b.tri(a,e,f,o);b.tri(a,f,g,shade(o,.965))}
+   const b=new Moule(),n=this.nx+1,c=TUILE/PAS,H=this.H,{p,c:K,g:R}=b.solid,N=b.solid.n=[],rang=matieres.rang,taille=matieres.taille;
+   // Couleur et normale se calculent au sommet, partagé entre facettes : la prairie roule sans damier. L'herbe jaunit au soleil, s'use au bord des chemins.
+   const teinte=(i,j)=>{const x=this.X0+i*PAS,z=this.Z0+j*PAS,q=j*n+i,h=(a,b)=>H[max(0,min(this.nz,j+b))*n+max(0,min(this.nx,i+a))],gx=(h(1,0)-h(-1,0))/(2*PAS),gz=(h(0,1)-h(0,-1))/(2*PAS),raide=hypot(gx,gz),k=noise(i*2.3+j*5.9),l=hypot(gx,1,gz);
+    let use=0,rue=0;for(const [a,b] of [[-2,0],[2,0],[0,2],[0,-2],[0,0]]){const o=round(z-this.Z0+b)*this.ow+round(x-this.X0+a);if(this.occ[o])use++;if(this.occ[o]===2)rue++}use=use&&use<5?.22+.08*use:0;
+    const sable=this.bord&&z>this.bord.z-6||this.def.teinte?.(x,z,H[q],raide)===C.sable,u=.5+.5*sin(x*.052+2*sin(z*.031)),v=.5+.5*sin(z*.074+x*.02+1.7*sin(x*.017)),m=(a,b,k)=>a.map((q,i)=>q+(b[i]-q)*k);
+    let c=sable?m(TEINTES.sable,TEINTES.sable2,k*.7+.3*v):m(m(TEINTES.ombre,TEINTES.herbe,.35+.65*u),TEINTES.soleil,.5*v*v+.12*k);if(!sable)c=m(c,TEINTES.terre,use);
+    c=m(c,TEINTES.talus,doux((raide-.5)/.35));c=m(c,TEINTES.roc,doux((raide-.95)/.4));return [c.map(q=>q*(.93+.1*k)),[-gx/l,1/l,-gz/l],raide,sable,use,rue===5?.13:0]};
+   const vus=new Map(),S=(i,j)=>{const k=j*n+i;let q=vus.get(k);if(!q)vus.set(k,q=teinte(i,j));return q};
+   for(let j=t.j*c;j<min(this.nz,(t.j+1)*c);j++)for(let i=t.i*c;i<min(this.nx,(t.i+1)*c);i++){const a=[i,j+1],e=[i+1,j+1],f=[i+1,j],g=[i,j];
+    for(const l of [[a,e,f],[a,f,g]]){const q=l.map(v=>S(...v)),d=(q[0][2]+q[1][2]+q[2][2])/3,m=d>.95?rang.roche:q.filter(v=>v[3]).length>1?rang.sable:d>.62||q[0][4]+q[1][4]+q[2][4]>1.6?rang.terre:rang.herbe,s=taille[m];
+     l.forEach(([i,j],o)=>{const x=this.X0+i*PAS,y=H[j*n+i],z=this.Z0+j*PAS;p.push(x,y-q[o][5],z);K.push(...q[o][0]);N.push(...q[o][1]);R.push(x*s,d>.95?(y+z*.3)*s:-z*s,m)})}}
    const m=new T.Mesh(b.geo(),monde.terre);m.receiveShadow=true;m.matrixAutoUpdate=false;this.sols.add(m);
   }
   silhouettes(t){
@@ -132,21 +142,29 @@ const hikari=(()=>{
     const y=it.bas?mix(this.sol(...it.bas[0]),this.sol(...it.bas[1]),.5):it.yf?.()??it.y??this.sol(it.x,it.z);
     b.at(it.x,y,it.z,it.ry,()=>{if(it.prop)k.put(it.prop,0,0,it.a,it.s,it.tint);else it.fn(k,b)});
    }
-   for(const [r,i,j] of t.rubans)this.ruban(b,r,i,j);
+   for(const [r,i,j] of t.rubans)this.ruban(k,r,i,j);
   }
   // Rue : des rangées en travers de la ligne, au ras du terrain.
-  ruban(b,r,i0,i1){
-   const lift=.05+(r.type==='route'?.045:.007*(r.n%6)),w=r.larg/2,H=(x,z,d=0)=>[x,this.sol(x,z)+lift+d,z],at=(i,u)=>{const p=r.ax[i];return [p[0]-p[3]*u,p[1]+p[2]*u]};
+  ruban(k,r,i0,i1){
+   const b=k.b;
+   const lift=.05+(r.trot?.03:.007*(r.n%6)),w=r.larg/2,H=(x,z,d=0)=>[x,this.sol(x,z)+lift+d,z],at=(i,u)=>{const p=r.ax[i];return [p[0]-p[3]*u,p[1]+p[2]*u]};
    const m=max(2,round(r.larg/1.35)),bout=i=>i===0||i===r.ax.length-1;
    for(let i=i0;i<i1;i++){
-    if(r.type==='route'){
-     for(const [u,v,col,d] of [[-w,0,BITUME[i%2],0],[0,w,BITUME[(i+1)%2],0],[-w-2,-w-.22,TROTTOIR[i%3],.1],[w+.22,w+2,TROTTOIR[(i+1)%3],.1],[-w-.22,-w,0xb8b0a8,.11],[w,w+.22,0xb8b0a8,.11]])b.quad(H(...at(i,v),d),H(...at(i+1,v),d),H(...at(i+1,u),d),H(...at(i,u),d),col);
-     if(i%4<2)b.quad(H(...at(i,.09),.012),H(...at(i+1,.09),.012),H(...at(i+1,-.09),.012),H(...at(i,-.09),.012),0xf4ecd8);continue}
-    const brut=r.type==='terre',tons=brut?TERRE:r.type==='planches'?PLANCHE:C.dalle,joint=brut?0xc09a62:r.type==='planches'?0x7a5230:C.joint,node=(i,j)=>{const e=j===0||j===m,u=(j/m-.5)*r.larg+(brut&&e?(noise(i*3.1+j+r.n)-.5)*.9:e?0:(noise(i*3.3+j*7.1+r.n)-.5)*.6),v=bout(i)||r.type==='planches'?0:(noise(i*5.7+j*2.3+r.n)-.5)*.55,p=at(i,u);return [p[0]+r.ax[i][2]*v,p[1]+r.ax[i][3]*v]};
+    if(r.trot){
+     const q=(u,v,c,d,e=d,k=1)=>b.quad(H(...at(i,v),e),H(...at(i+1,v),e),H(...at(i+1,u),d),H(...at(i,u),d),c,k,1),T=w+r.trot,B=0xb0a8a0;
+     b.en('asphalte',()=>{q(-w,0,BITUME[0],0);q(0,w,BITUME[0],0)});
+     // Bordure en relief, caniveau sombre, dalles du trottoir ; de loin en loin, une plaque d'égout ou une reprise d'enrobé.
+     for(const s of [-1,1]){const o=(u,v,...a)=>s>0?q(u,v,...a):q(-v,-u,...a);o(w-.34,w,0x4a5060,.004);b.en('beton',()=>{o(w,w+.22,B,.1);o(w-.01,w,0x8a8480,s>0?0:.1,s>0?.1:0)});b.en('dalle',()=>o(w+.22,T,TROTTOIR[(i*2+(s>0))%3],.09));o(T,T+.05,0x9a9288,s>0?.09:-.1,s>0?-.1:.09)}
+     const n=noise(i*3.1+r.n*7),[X,Z]=at(i,w*(n>.5?.45:-.5)),Y=this.sol(X,Z)+lift+.012;if(n<.05)b.disc(X,Z,.42,Y,0x3e4452,10);else if(n>.95)b.en('asphalte',()=>b.disc(X,Z,.95,Y,0x4c5262,7,.6));else if(n<.09)for(let j=0;j<5;j++){const [x,z]=at(i,w-.22);b.rect(x-.26+j*.11,z-.16,x-.2+j*.11,z+.16,this.sol(x,z)+lift+.02,0x1e222c)}
+     if(r.type==='route'?i%4<2:i%6<2)q(-.07,.07,0xf4ecd8,.012);continue}
+    const brut=r.type==='terre',tons=brut?TERRE:r.type==='planches'?PLANCHE:C.dalle,joint=brut?0xc09a62:r.type==='planches'?0x7a5230:C.joint,node=(i,j)=>{const e=j===0||j===m,u=(j/m-.5)*r.larg+(brut&&e?(noise(i*3.1+j+r.n)-.5)*.5:e?0:(noise(i*3.3+j*7.1+r.n)-.5)*.6),v=bout(i)||r.type==='planches'?0:(noise(i*5.7+j*2.3+r.n)-.5)*.55,p=at(i,u);return [p[0]+r.ax[i][2]*v,p[1]+r.ax[i][3]*v]};
     if(r.type==='planches'){for(const q of [0,.5]){const l=(i,u,k)=>{const a=at(i,u),e=at(i+1,u);return [mix(a[0],e[0],k),mix(a[1],e[1],k)]};b.quad(H(...l(i,w,q+.04)),H(...l(i,w,q+.47)),H(...l(i,-w,q+.47)),H(...l(i,-w,q+.04)),tons[(i*2+q*2)%3])}continue}
     const A=[...Array(m+1)].map((_,j)=>node(i,j)),B=[...Array(m+1)].map((_,j)=>node(i+1,j));
-    if(!brut)for(let j=0;j<m;j++)b.quad(H(...A[j]),H(...A[j+1]),H(...B[j+1]),H(...B[j]),joint);
-    for(let j=0;j<m;j++){const Q=[A[j],A[j+1],B[j+1],B[j]],o=Q.reduce((s,p)=>[s[0]+p[0]/4,s[1]+p[1]/4],[0,0]),R=brut?Q.map(p=>H(...p)):Q.map(p=>{const d=hypot(p[0]-o[0],p[1]-o[1])||1;return H(p[0]-(p[0]-o[0])/d*.05,p[1]-(p[1]-o[1])/d*.05,.014)});b.quad(...R,tons[floor(noise(i*3.7+j*9.1+r.n)*tons.length)])}
+    if(brut){b.en('terre',()=>{const O=(p,q,k)=>[mix(q[0],p[0],k),mix(q[1],p[1],k)];for(let j=0;j<m;j++)b.quad(H(...A[j]),H(...A[j+1]),H(...B[j+1]),H(...B[j]),tons[(j>0&&j<m-1)*1]);for(const [a,e,c,d] of [[A[0],A[1],B[0],B[1]],[A[m],A[m-1],B[m],B[m-1]]]){const u=O(a,e,1.22),v=O(c,d,1.22);a===A[0]?b.quad(H(...u,-.03),H(...a),H(...c),H(...v,-.03),0xa8a05a):b.quad(H(...a),H(...u,-.03),H(...v,-.03),H(...c),0xa8a05a)}});
+     // Le chemin est bordé d'herbes et de cailloux que personne ne coupe.
+     for(const p of [A[0],A[m]])if(noise(i*2.7+p[0])>.55)k.put(noise(i+p[1])>.7?'galet':'touffe',p[0]-0,p[1]-0,i,.7+.3*noise(i),undefined,this.sol(p[0],p[1]));continue}
+    for(let j=0;j<m;j++)b.quad(H(...A[j]),H(...A[j+1]),H(...B[j+1]),H(...B[j]),joint);
+    for(let j=0;j<m;j++){const Q=[A[j],A[j+1],B[j+1],B[j]],o=Q.reduce((s,p)=>[s[0]+p[0]/4,s[1]+p[1]/4],[0,0]),R=Q.map(p=>{const d=hypot(p[0]-o[0],p[1]-o[1])||1;return H(p[0]-(p[0]-o[0])/d*.05,p[1]-(p[1]-o[1])/d*.05,.014)});b.quad(...R,tons[floor(noise(i*3.7+j*9.1+r.n)*tons.length)])}
    }
   }
   // Une rangée de maisons le long d'une rue, façades tournées vers elle. quoi(i) rend les réglages de la maison, ou rien pour laisser un trou.
@@ -156,9 +174,9 @@ const hikari=(()=>{
  const haie=(k,x0,z0,x1,z1,{h=1.1,e=.8}={})=>{const b=k.b,L=hypot(x1-x0,z1-z0),a=atan2(-(z1-z0),x1-x0),n=max(1,round(L/1.5));b.at((x0+x1)/2,0,(z0+z1)/2,a,()=>{for(let i=0;i<n;i++)b.blob(-L/2+L*(i+.5)/n,h*.42,0,L/n*.72,h*.68,e*.62,0,i+x0,.18,C.sombre);k.solid(0,0,L,e,h,0,{clear:1})})};
  // Silhouettes des objets répétés : quelques facettes.
  const boule=(h,r,c,c2)=>b=>{b.cyl(0,0,0,.24,.2,h*.6,3,0x6e3f24,{open:1});b.cyl(0,h*.55,0,r*.8,r,h*.3,5,c,{open:1});b.cyl(0,h*.85,0,r,0,h*.42,5,c2)};
- const profils={arbre:boule(3.6,2,0x4a8c2a,0x7eb83a),arbre2:boule(4.6,2.6,0x4a8c2a,0x86bc36),chene:boule(3.4,2.1,0x326c32,0x549a3a),cerisier:boule(3.6,2.1,0xd47cbc,0xf4aadc),foret:boule(5,3.2,0x2a6030,0x3f7c36),sapin:b=>{b.cyl(0,.4,0,2,0,6.6,5,0x2a6048)},palmier:boule(5.4,1.8,0x4a9a3a,0x6cbc44),rocher:b=>b.cyl(0,-.2,0,1.1,.5,1.1,5,C.roc[1]),lampe:b=>b.box(0,0,0,.2,2.8,.2,C.fonte),poteau:b=>b.box(0,0,0,.28,9,.28,0x8a7c74)};
+ const profils={petit:b=>{b.box(0,0,0,.16,2,.16,0x8a6444);b.cyl(0,1.7,0,.7,.3,1.6,5,0x6aa844)},pommier:boule(2,1.4,0x3f7a34,0x6fa83c),arbre:boule(3.6,2,0x4a8c2a,0x7eb83a),arbre2:boule(4.6,2.6,0x4a8c2a,0x86bc36),chene:boule(3.4,2.1,0x326c32,0x549a3a),cerisier:boule(3.6,2.1,0xd47cbc,0xf4aadc),foret:boule(5,3.2,0x2a6030,0x3f7c36),sapin:b=>{b.cyl(0,.4,0,2,0,6.6,5,0x2a6048)},palmier:boule(5.4,1.8,0x4a9a3a,0x6cbc44),rocher:b=>b.cyl(0,-.2,0,1.1,.5,1.1,5,C.roc[1]),lampe:b=>b.box(0,0,0,.2,2.8,.2,C.fonte),poteau:b=>b.box(0,0,0,.28,9,.28,0x8a7c74)};
  const lots={
-  maison(Z,x,z,ry,o={}){const {w=10,d=8,etages=1,tons=C.bleu,h=3}=o,W=o.jardin===0?w:w+4,H=etages*h*.97+.2;return Z.pose(x,z,ry,k=>{M.maison(k,0,0,{w,d,etages,tons,...o});o.plus?.(k,k.b)},{sol:[W,d+3,-d/2+1],carte:o.boutique?'commerce':'maison',masse:[w,H,d,o.mur||C.mur,tons[0],-d/2]})}
+  maison(Z,x,z,ry,o={}){const {w=10,d=8,etages=1,tons=C.bleu,h=3}=o,W=o.jardin===0?w:w+4,H=o.style==='moderne'?5.6:etages*h*.97+.2;return Z.pose(x,z,ry,k=>{M.maison(k,0,0,{w,d,etages,tons,...o});o.plus?.(k,k.b)},{sol:[W,d+3,-d/2+1],carte:o.boutique?'commerce':'maison',masse:[w,H,d,o.style==='cottage'?0xc8b8a0:o.mur||C.mur,o.style==='moderne'?0:tons[0],-d/2]})}
  };
  const zone=(id,def)=>{def.morceaux=[];def.vaste=1;def.interdit=(x,z,y,L)=>all[id].interdit(x,z,y,L);def.sol=(x,z)=>all[id].sol(x,z);all[id]=new Zone(id,def);monde.lieu(id,def);return all[id]};
  // ── Horizon commun : montagnes, mer, ville, académie sur sa colline, à leur place par rapport à la zone. Il suit la caméra ; sa lumière est peinte dans la couleur.
@@ -175,7 +193,15 @@ const hikari=(()=>{
  const voile=(c,k)=>{const f=(s,q)=>round(mix(c>>s&255,q,k));return f(16,0xbc)<<16|f(8,0xe0)<<8|f(0,0xf4)};
  const paysage={
   plaine(b,c=0x8cbc58){for(let i=0;i<24;i++){const a=i/24*TAU,e=(i+1)/24*TAU,P=(r,w,y)=>[r*cos(w),y,r*sin(w)];b.quad(P(150,e,-7),P(150,a,-7),P(390,a,-5),P(390,e,-5),voile(c,.35))}},
-  monts(b,a0,a1,{R=350,h=80,n=12,c=0x5a86a0,k=.45,seed=1}={}){for(let i=0;i<n;i++){const a=mix(a0,a1,(i+.5)/n),H=h*(.6+.6*noise(i*3.1+seed)),w=R*abs(a1-a0)/n*1.15;b.at(R*cos(a),-8,R*sin(a),-a-PI/2,()=>{const c1=voile(c,k),t=[(noise(i+seed)-.5)*w*.6,H,-6],s=H*.66;b.tri([-w,0,0],[w,0,0],t,c1);b.tri([-w,0,0],t,[-w*1.4,0,-20],voile(shade(c,.8),k));b.tri([w,0,0],[w*1.4,0,-20],t,voile(shade(c,.86),k));if(H>58){const q=(p,u)=>[mix(p[0],t[0],u),mix(p[1],t[1],u),mix(p[2],t[2],u)+.8];b.tri(q([-w,0,0],.68),q([w,0,0],.68),[t[0],t[1]+.4,t[2]+.8],voile(0xffffff,k*.5))}})}},
+  // Trois chaînes l'une derrière l'autre : forêt au pied, strates de roche, neige accrochée aux replats. Un sommet fendu en deux, la Fourche, se reconnaît de partout.
+  monts(b,a0,a1,{h=80,k=.4,seed=1,fourche=.4}={}){
+   const d1=(x,s)=>{const i=floor(x),f=x-i,u=f*f*(3-2*f);return mix(noise(i*1.7+s),noise(i*1.7+1.7+s),u)},crete=(x,s)=>1-abs(2*d1(x,s)-1);
+   for(const [R,H,v,s,ech] of [[384,h*1.2,k+.3,seed,1],[350,h*.92,k+.12,seed+7,1.3],[316,h*.46,k-.02,seed+13,1.9]]){
+    const n=round(abs(a1-a0)*24*ech),m=6,Y=[],base=u=>{const x=u*abs(a1-a0)*5*ech,b=doux(u*7)*doux((1-u)*7),f=(R===350)*(1.25*Math.exp(-(((u-fourche)*26)**2))+1.05*Math.exp(-(((u-fourche-.052)*34)**2)));return H*b*(.26+.44*crete(x,s)+.24*crete(x*2.3,s+3)+.14*crete(x*5.1,s+5))+H*.62*f};
+    const P=(i,j)=>{const q=j/m,u=i/n,y=base(u),e=(noise(i*2.7+j*4.3+s)-.5),a=mix(a0,a1,u+(j<m?e*.5/n:0)),r=R-(1-q)*46+(d1(i*.55+j*.35,s+9)-.5)*30*sin(PI*q);return [r*cos(a),-9+y*(q**1.35)*(1+.1*e*(j<m)),r*sin(a)]};
+    for(let i=0;i<n;i++)for(let j=0;j<m;j++){const A=P(i,j),B=P(i+1,j),E=P(i+1,j+1),F=P(i,j+1);for(const [t,z] of [[[A,B,E],0],[[A,E,F],1]]){const y=(t[0][1]+t[1][1]+t[2][1])/3,o=noise(i*3.1+j*7.7+z+s),bas=y<H*(.2+.16*o),neige=y>H*(.78+.16*(o-.5))&&R>320&&(o>.24||y>H*1.02);
+      const c=neige?0xf4f8ff:bas?(o>.5?0x5a9a58:0x4c8c56):[0x9a92b8,0x8488b4,0xb0a4bc][floor(y/11+o*.4)%3];b.tri(t[0],t[1],t[2],voile(c,neige?v*.55:v))}}
+   }},
   collines(b,a0,a1,{R=270,h=26,n=14,c=0x4e8a48,k=.3,seed=3}={}){for(let i=0;i<n;i++){const a=mix(a0,a1,(i+.5)/n),H=h*(.6+.7*noise(i*2.3+seed));b.blob(R*cos(a),-8,R*sin(a),R*abs(a1-a0)/n*1.1,H,18,voile(c,k),i+seed,.16)}},
   mer(b,a0,a1,{R=170,k=.15}={}){const n=16;for(let i=0;i<n;i++){const a=mix(a0,a1,i/n),e=mix(a0,a1,(i+1)/n),P=(r,w,y)=>[r*cos(w),y,r*sin(w)];b.quad(P(R,e,-4.6),P(R,a,-4.6),P(392,a,-1.6),P(392,e,-1.6),voile(i%2?0x2aa8cc:0x34b2d4,k))}},
   ville(b,a,{R=280,L=90,h=26,n=16,k=.32,seed=5}={}){b.at(R*cos(a),-6,R*sin(a),-a-PI/2,()=>{for(let i=0;i<n;i++){const x=(i/(n-1)-.5)*L,H=h*(.35+.75*noise(i*3.7+seed))*(1-.5*abs(x/L)),w=L/n*(.8+.5*noise(i+seed)),c=voile([0xf0e2cc,0xe8d4c0,0xd8dce8,0xf4ecdc][i%4],k),Z=-10*noise(i*7+seed);b.box(x,0,Z,w,H,7,c);b.box(x,H,Z,w+.6,i%3?1:H*.2,7.6,voile([0x4a5ea0,0xe87a3a,0x6a7ab0][i%3],k),{tx:i%3?1:.1,tz:i%3?1:.1});for(let j=0;j<floor(H/3.4);j++)b.box(x,1.6+j*3.3,Z+3.6,w*.7,1.2,.2,voile(0x5a88b4,k))}})},
