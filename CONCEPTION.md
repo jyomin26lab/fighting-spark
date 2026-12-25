@@ -226,7 +226,7 @@ Règle permanente, valable pour tout effet à venir. Cinq formes bien dessinées
 
 - **encre.js, le dessin** — Une planche de 64 formes peintes (`formes`, assets/), deux maillages : les formes et les rubans. Chaque teinte a cinq valeurs : encre, fond, corps, lumière, cœur. `forme`, `aiguille`, `goutte`, `ruban`, `eclair`, `noyau`.
 - **choc.js, la mise en scène** — `RECETTES[id]` : une liste de couches par athlète, avec plusieurs variantes. `CHOIX[id]` dit quelle variante joue pour quel coup. Un nouvel athlète a ses propres formes ; changer la couleur d’un autre ne suffit pas.
-- **Puissance** — `niveau(e)` : 1 petit coup, 2 coup normal, 3 coup fort, 4 smash chargé, 5 critique, 6 ultime et K.-O. Un petit coup garde deux à quatre couches. Dans une rafale, tous les contacts sauf le dernier restent au niveau 1.
+- **Puissance** — `niveau(e)` : 1 petit coup, 2 coup normal, 3 coup fort, 4 smash chargé, 5 critique, 6 ultime et K.-O. Un petit coup garde deux à quatre couches. Dans une rafale, tous les contacts sauf le dernier restent au niveau 1 (2 pour un smash en deux ou trois temps).
 - **Rythme**, en images : 0 contact, 1-2 éclat, 2-5 expansion, 4-9 étincelles, 6-12 onde, 10-20 usure, 15-30 derniers traits. Rien ne dure plus de 30 images.
 - **Le corps d’abord** — L’encre, l’onde et l’élément passent derrière les athlètes ; l’étoile ne reste devant que quatre images.
 - **Rien au hasard** — Un effet se déduit de l’âge de l’événement : pause, ralenti et revoir montrent la même image. Seules les traînées retiennent la vraie position des mains et des pieds.

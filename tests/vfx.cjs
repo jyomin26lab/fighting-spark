@@ -21,7 +21,7 @@ for(const f of ['choc.js','vfx.js','ko.js','renaissance-vue.js'])for(const [,n] 
 for(let id=0;id<10;id++)for(const k of ['jab','side','up','down','heavy','heavyU','heavyD','airF','airD','special','specialF','ult','inconnu'])for(const v of [-1,0,3])assert(choc.recette(id,k,v)?.length,id+' '+k);
 const n=(o)=>choc.niveau({type:'hit',intensite:.05,...o});
 assert.equal(n({}),1);assert.equal(n({intensite:.2}),2);assert.equal(n({famille:'lourd',key:'heavy'}),3);assert.equal(n({famille:'lourd',key:'heavy',charge:.5}),4);assert.equal(n({famille:'critique'}),5);assert.equal(choc.niveau({type:'finish'}),6);
-assert.equal(n({famille:'lourd',impact:1,of:4}),1);assert(n({impact:4,of:4})>=3);
+assert.equal(n({famille:'lourd',impact:1,of:4}),1);assert.equal(n({famille:'lourd',key:'heavy',impact:1,of:2}),2);assert(n({impact:4,of:4})>=3);
 const p=choc.propre(JSON.parse(garde['hors-cadre-vfx']));
 assert.deepEqual(Object.keys(p),['0/heavy']);assert.deepEqual(p['0/heavy'],{...choc.neutre(),taille:2,sans:['onde']});assert.deepEqual(choc.propre(null),{});
 console.log(`Effets OK • ${couches} couches, 10 athlètes, 64 formes, puissance, réglages filtrés`);

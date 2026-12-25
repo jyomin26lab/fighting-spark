@@ -120,7 +120,8 @@ const effects=(()=>{
   }
   if(preview)return;
   if(k==='finish')shout(cries[id][1],clamp(x-d*unit*1.6,260,1340),clamp(y-unit*2.3,150,560),128,pal,e,-.14*d);
-  else if(k==='detonate')shout('パリィンッ!',clamp(x,230,1370),clamp(y-unit*1.9,130,560),66+12*e.power,pal,e,-.1);
+  // Plusieurs éclats en même temps, ou un coup fort au même instant : un seul mot à l'écran.
+  else if(k==='detonate'){if(fx.find(o=>o.type==='detonate'&&abs(o.age-e.age)<6)===e&&!fx.some(o=>(o.type==='finish'||o.type==='hit'&&o.intensite>=.38)&&abs(o.age-e.age)<6))shout('パリィンッ!',clamp(x,230,1370),clamp(y-unit*1.9,130,560),66+12*e.power,pal,e,-.1)}
   else if(k==='hit'&&e.intensite>=.38&&!(id===7&&e.key==='follow')&&!fx.some(o=>o.type==='barrage'&&o.age===e.age))shout(cries[id][0],clamp(x-d*unit*.8,170,1430),clamp(y-unit*1.5,110,600),62+e.power*1.6,pal,e,-.18*d);
   else if(k==='barrage'&&!fx.some(o=>o.type==='finish'&&o.age===e.age))shout('ドドドドッ',clamp(x-d*unit*.6,240,1360),clamp(y-unit*1.9,130,560),56+12*e.power,pal,e,-.12*d);
   else if(k==='geyser'&&e.power>1&&e.power<5)shout('ザバァッ',clamp(x,200,1400),clamp(y-unit*3.4,130,560),48+11*e.power,pal,e,-.08);

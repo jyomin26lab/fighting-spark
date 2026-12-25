@@ -26,7 +26,8 @@ const choc=(()=>{
  // ── Puissance : 1 petit coup, 2 coup normal, 3 coup fort, 4 smash chargé, 5 critique, 6 ultime et KO.
  function niveau(e){
   if(e.type==='finish')return 6;
-  if(e.impact&&e.impact<e.of)return 1;
+  // Rafale : des touches légères. Un coup fort en deux ou trois temps garde un premier contact qui se voit.
+  if(e.impact&&e.impact<e.of)return e.of<=3&&e.key?.startsWith('heavy')?2:1;
   const n=e.famille==='critique'?5:e.charge>=.25&&e.key?.startsWith('heavy')?4:e.famille==='lourd'||e.famille==='special'&&e.intensite>=.24||e.pointe?3:e.intensite>=.13||e.famille==='special'?2:1;
   return e.impact?max(3,n):n;
  }
@@ -130,7 +131,7 @@ const choc=(()=>{
  const fond=(o,vu)=>o.devant?vu<o.devant?1.45:-.55:o.couche==='encre'?-.8:o.couche==='onde'?-.7:o.couche==='coeur'?o.z:o.couche==='etoile'?vu<4?1.4:-.5:o.z===1.4||o.z>0?-.6:o.z;
  // Joue une recette. ang : direction réelle de l'éjection, dir : côté du coup.
  function jouer(id,key,x,y,ang,d,n,age,{seed=0,pal=id,sol=null,court=0}={}){
-  const R=reglage(id,key),acc=pal===BLUE?BLUE:ACC+id,Z=TAILLE[n]*R.taille*(court?.78:1),l=recette(id,key,R.variante),P=R.teinte?teinteLibre(R.teinte):pal,D=R.duree;
+  const R=reglage(id,key),acc=pal===BLUE?BLUE:ACC+id,Z=TAILLE[n]*R.taille*(court?n>1?.95:.78:1),l=recette(id,key,R.variante),P=R.teinte?teinteLibre(R.teinte):pal,D=R.duree;
   mix.budget=[.6,.8,1,1.3][retro.S.quality]*(.5+.5*E.force);
   // Les coups qui montent ou descendent gardent leur axe ; un coup à plat ne penche pas de plus de 40°.
   let a=ang;const plat=d>0?a:PI-a,q=abs(sin(a))>.9?plat:clamp(plat,-.7,.7);a=d>0?q:PI-q;const pr=q; // angle vu depuis le côté du coup
@@ -139,7 +140,7 @@ const choc=(()=>{
    if(o.couche==='sol'){terrain(o,x,sol,Z,n,age,seed,P,acc,d,R);continue}
    if(o.sorte){if(!(court&&o.sorte!=='aiguilles'&&o.sorte!=='gouttes'))lancer(mix,o,x,y,a,d,court?Z*.8:Z,court?1:n,age,seed,P,acc,R);continue}
    // Un coup plus fort dure plus longtemps ; une touche de série s'efface aussitôt.
-   const k=(court?.62:.82+.06*n)*D,A=o.a,p=max(A+1,A+(o.p-A)*k),dd=A+(o.d-A)*k,F=A+(o.f-A)*k;if(age<A||age>=F)continue;
+   const k=(court&&n<2?.62:.82+.06*n)*D,A=o.a,p=max(A+1,A+(o.p-A)*k),dd=A+(o.d-A)*k,F=A+(o.f-A)*k;if(age<A||age>=F)continue;
    const u=pas(age,A-.6,p),v=pas(age,dd,F),s=o.w*Z*(.5+.5*expo(u))*(u<1?1:1)*(1+(age===floor(A)+1?.07:0))*(1+o.g*doux(pas(age,A,F))),r=(o.droit?0:pr)+o.r,w=v**1.25*.98;
    const X=o.x*Z*(o.droit?1:1),px=o.droit?X:X*cos(pr)-o.y*Z*sin(pr),py=o.droit?o.y*Z:X*sin(pr)+o.y*Z*cos(pr),h=s*(o.h||1)*(o.ferme?max(.45,1-.55*pas(age,0,o.ferme)):1);
    forme(o.nom,x+d*px,y+py,d*s,h,{pal:o.pal==='a'?acc:o.pal||P,rot:d*r,z:fond(o,age-A),t:o.creux?-w:w,style:o.s,seed:seed+o.w*7,alpha:o.alpha??1,tour:o.tour?o.tour*age*d:0,halo:o.s===ENCRE?.12*R.lumiere:.4*R.lumiere,gain:(o.gain??1)*R.lumiere,contour:o.contour??(o.s===ENCRE?.9:1.25),
@@ -317,11 +318,11 @@ const choc=(()=>{
   }
   if(k==='detonate'){
    // Les sceaux de Lin : le signe se resserre, tout s'arrête, puis il casse.
-   const n=e.power,s=2.4+1.1*n;if(age<5){forme('sceau',x,y,s*(1.7-.16*age),s*(1.7-.16*age),{pal:5,z:1.4,gain:1.4,tour:age*.12});return true}
+   const foule=fx.filter(f=>f.type==='detonate'&&abs(f.age-age)<6).length,n=foule>1?min(1,e.power):e.power,s=2.4+1.1*n;if(age<5){forme('sceau',x,y,s*(1.7-.16*age),s*(1.7-.16*age),{pal:5,z:-.55,gain:1.4,tour:age*.12});return true}
    const a=age-5,u=pas(a,0,20);if(u>=1)return true;
-   forme('encre-dechire',x,y,s*2*(.6+.4*expo(u*4)),s*1.3,{pal:5,style:ENCRE,z:1.15,t:pas(a,6,18),seed});forme('sceau-brise',x,y,s*(1+.6*expo(u*2)),s*(1+.6*expo(u*2)),{pal:5,z:1.4,t:pas(a,5,20),gain:1.5});
-   if(a<9)forme('trait-croix',x,y,s*1.7,s*1.5,{pal:30,z:1.55,t:pas(a,3,9),halo:.15,tete:.4+a*.4});
-   for(let i=0;i<5+3*n;i++){const v=TAU*rand(i*5+seed),q=.5+s*expo(u)*(.4+.6*rand(i+1));forme('eclat-roche',x+cos(v)*q,y+sin(v)*q,.6*(1-u),.28*(1-u),{pal:5,style:VERRE,rot:v,z:1.5,boil:0})}
+   forme('encre-dechire',x,y,s*2*(.6+.4*expo(u*4)),s*1.3,{pal:5,style:ENCRE,z:-.8,t:pas(a,6,18),seed});forme('sceau-brise',x,y,s*(1+.6*expo(u*2)),s*(1+.6*expo(u*2)),{pal:5,z:-.55,t:pas(a,5,20),gain:1.5});
+   if(a<9)forme('trait-croix',x,y,s*1.7,s*1.5,{pal:30,z:a<4?1.55:-.5,t:pas(a,3,9),halo:.15,tete:.4+a*.4});
+   for(let i=0;i<5+3*n;i++){const v=TAU*rand(i*5+seed),q=.5+s*expo(u)*(.4+.6*rand(i+1));forme('eclat-roche',x+cos(v)*q,y+sin(v)*q,.6*(1-u),.28*(1-u),{pal:5,style:VERRE,rot:v,z:i%3?-.5:1.5,boil:0})}
    return true;
   }
   if(k==='slam'){
