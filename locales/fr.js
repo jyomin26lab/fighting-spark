@@ -73,6 +73,7 @@ locales.fr={
  'options.effects':'Effets',
  'options.bindings':'Touches',
  'options.right_stick':'Stick droit au sol',
+ 'options.stick_jump':'Saut au stick',
  'options.tilts':'Directionnels',
  'options.smashes':'Smashs',
  'options.dead_zone':'Zone morte',
