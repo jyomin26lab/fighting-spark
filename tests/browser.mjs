@@ -222,7 +222,9 @@ if(height===720){
  // Langue : textes et voix se choisissent séparément, l'effet est immédiat et survit au rechargement.
  await run("go('options');optionPage='options.language';cursor=0;1");const word=()=>run("[language(),voiceLanguage(),tr('menu.training'),document.documentElement.lang]"),[from]=await word();
  await key('ArrowRight');const swapped=await word();assert.notEqual(swapped[0],from);assert.equal(swapped[3],swapped[0]);assert.equal(swapped[2],swapped[0]==='en'?'Training':'Entraînement');await snap('langue');
- await key('ArrowDown');await key('ArrowRight');const mixed=await word();assert.equal(mixed[0],swapped[0]);assert.notEqual(mixed[1],swapped[1]);
+ // La langue des voix est dans la page Son : original, français, anglais ; la narration suit les textes en original.
+ await run("optionPage='options.audio';cursor=2;setVoiceLanguage('vo');1");assert.equal((await word())[1],swapped[0]);assert.equal(await run('castLanguage()'),'vo');
+ await key('ArrowRight');await key('ArrowRight');const mixed=await word();assert.equal(mixed[0],swapped[0]);assert.equal(mixed[1],'en');assert.equal(await run('castLanguage()'),'en');
  await send('Page.reload');await boot();assert.deepEqual(await word(),mixed);await run("cfg.voice='';setLanguage('');1");await send('Page.reload');await boot();assert.equal((await word())[0],from);
  // Pilotes simulés, sans toucher au système.
  await run(`window.fake=[0,1].map(index=>({index,axes:[0,0,0,0],buttons:Array.from({length:16},()=>({pressed:false}))}));navigator.getGamepads=()=>fake;1`)
