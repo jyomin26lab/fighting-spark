@@ -10,7 +10,7 @@ const repos=(()=>{
  const pose=(o,x,y,z,ry=0)=>{o.position.set(x,y,z);o.rotation.y=ry;R.L.root.add(o);return o},ote=o=>{o.removeFromParent();o.traverse(q=>q.geometry?.dispose())};
 
  // Ses amis lui laissent la place, puis se retrouvent à côté de lui.
- const seul=()=>R.suite.forEach(a=>a.visible=false),ensemble=()=>{const h=H();h.trace=[[h.x,h.z]];R.suite.forEach((a,i)=>{const d=h.dir+PI/2+i*PI;place(a.id,h.x+1.3*cos(d),h.z-1.3*sin(d),h.dir,{at:null})})};
+ const seul=()=>R.suite.forEach(a=>a.visible=false),ensemble=()=>{const h=H();h.trace=[[h.x,h.z]];const pris=[];for(const a of R.suite){const libre=[PI/2,-PI/2,PI*.75,-PI*.75,PI/4,-PI/4,PI].flatMap(d=>[1.3,2.3].map(r=>[h.x+r*cos(h.dir+d),h.z-r*sin(h.dir+d)])).find(([x,z])=>{const o={x,z,y:h.y};R.L.slide(o,.32,x,z);return Math.hypot(o.x-x,o.z-z)<.03&&Math.abs(R.L.ground(x,z,h.y+1)-h.y)<.25&&pris.every(p=>Math.hypot(p[0]-x,p[1]-z)>1)})||[h.x,h.z];pris.push(libre);place(a.id,...libre,h.dir,{at:null})}};
 
  // ── Chez maman : ce qu'elle dit dépend de ce qu'elle voit. Puis la table, un bol chaud, et le temps qu'il faut.
  function* maman(){
@@ -62,7 +62,7 @@ const repos=(()=>{
   const h=H(),col=cine.nues[P().style??0],y=h.y+1,vue=a=>[h.x+sin(a)*4.6+1.1*cos(a),y+.75,h.z+cos(a)*4.6-1.1*sin(a)],
    // L'angle où ni mur ni personne ne passe devant lui.
    gene=q=>{let n=0;for(let i=2;i<11;i++){const k=i/10,x=h.x+(q[0]-h.x)*k,z=h.z+(q[2]-h.z)*k;if(R.L.inside(x,y+.75*k,z))n+=3;for(const g of R.gens)if(g.visible&&(g.x-x)**2+(g.z-z)**2<.7)n++}return n},
-   Q=[0,.8,-.8,1.6,-1.6,2.4,-2.4,PI].map(a=>vue(monde.eye.yaw+a)).reduce((a,b)=>gene(b)<gene(a)?b:a);h.path=null;joue('hero','epuise','fatigue');sound('fizzle');glide(Q,[h.x,y,h.z],36,70);h.teinte=col;
+   Q=[0,.8,-.8,1.6,-1.6,2.4,-2.4,PI].map(a=>vue(monde.eye.yaw+a)).reduce((a,b)=>gene(b)<gene(a)?b:a);h.path=null;joue('hero','epuise','fatigue');sound('fizzle');for(const q of R.suite){tourne(q.id,'hero');regarde(q.id,'hero');joue(q.id,null,'inquiet')}glide(Q,[h.x,y,h.z],36,70);h.teinte=col;
   for(let i=0;i<150&&!R.skip;i++){const f=monde.noise(floor(i/4)+h.seed);h.eclat=i<112&&f>.5?.55*f*(1-i/150):0;if(i===62){joue('hero','genoux','dort');sound('foulee',0,1,'dalle')}if(i===84)glide([h.x+(Q[0]-h.x)*.72,y+.3,h.z+(Q[2]-h.z)*.72],[h.x,y-.35,h.z],33,90);if(i===40||i===96)sound('hist',0,.5,'coeur');yield}
   h.eclat=0;yield* fade(1,46,'#000');const lieu=LIEUX[P().repos]?P().repos:'maison';yield* R.aller(...LIEUX[lieu]);acte1.escorte();yield* wait(24);
   if(lieu==='infirmerie'){yield* soigne('infirmier','bas');if(!flag('epuise_infirmerie')){flag('epuise_infirmerie',true);yield* say('infirmier','infirmier_reveil',{geste:'explique',humeur:'content'})}}

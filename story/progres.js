@@ -66,7 +66,7 @@ const progres=(()=>{
   F.bord.position.set(x+.05,y-.05,.01);F.grande.position.set(x,y,.02);F.coeur.position.set(x,y,.03);for(const o of [F.bord,F.grande,F.coeur]){o.scale.setScalar(max(.001,r));o.rotation.z=tour}F.coeur.rotation.z=tour+PI/4;
   // De petites étoiles montent en diagonale derrière lui.
   F.petites.forEach((o,i)=>{const s=monde.noise(i*3.1),q=(t*(.05+.05*s)+monde.noise(i*7.7))%1,A=(monde.noise(i*5.3)-.5)*H0*1.8+(q-.5)*H0*.35,B=(q-.5)*H0*1.2;o.position.set(A,B,.004+.0002*i);o.rotation.z=t*(.4+s)*(i%2?1:-1);o.scale.setScalar(max(.001,(.05+.07*s)*k*sin(PI*q)))});
-  if(pop>.05)vfx.film(t,(q,s,M)=>{const z=[h.x,h.y+1.1*K,h.z];for(let i=0;i<12;i++){const A=i*2.4+t*.7,B=(t*.35+monde.noise(i))%1,e=1.1+.5*B;q(M.SHARD,z[0]+u.x*e*cos(A),z[1]-1+2.6*B,z[2]+u.z*e*cos(A),.07,.12,i%2?p1:7,0,{rot:t*2+i,alpha:sin(PI*B)*pop})}if(choc>.3)q(M.RING,z[0]-v.x*.4,z[1]+.1,z[2]-v.z*.4,4.4*(1.3-choc),4.4*(1.3-choc),p1,1-choc)});
+  if(pop>.05)vfx.film(t,(q,s,M)=>{const z=[h.x,h.y+1.1*K,h.z];for(let i=0;i<12;i++){const A=i*2.4+t*.7,B=(t*.35+monde.noise(i))%1,e=1.1+.5*B;q(M.SHARD,z[0]+u.x*e*cos(A),z[1]-1+2.6*B,z[2]+u.z*e*cos(A),.07,.12,i%2?p1:7,0,{rot:t*2+i,alpha:sin(PI*B)*pop})}if(choc>.3)q(M.RING,z[0]-v.x*.4,z[1]+.1,z[2]-v.z*.4,2.6*(1.4-choc),2.6*(1.4-choc),p1,1-choc)});
  }
  const ranger=()=>{if(fond)fond.g.visible=false;derriere(recit.hero)};
  // Bandes d'étoiles en haut et en bas : elles défilent en sens contraire.
