@@ -75,10 +75,16 @@ function techniqueEmblem(id,x,y,color){
  }
  c.restore();
 }
+// En pause d'un match de volley ou de tennis, la fiche montre les gestes de terrain et le Super Shot de l'athlète.
+const courtSheets={volley:['jab','up','heavy','airF','dive','perfect','super'],tennis:['jab','up','down','airD','lunge','perfect','super']};
+const sheetCourt=()=>ficheOrigin?.[0]==='pause'&&game.match?.camps?game.match.kind:null;
+const sheetLength=()=>sheetCourt()?courtSheets.volley.length:slots.length;
 function moveSheet(id){
+ const court=sheetCourt(),stroke9=court&&courtSheets[court][moveIndex];
  const f=fighters[id],g=moveGuide[id],accent=g.color;
  const device=devices[ficheSeat]??devices[0],b=cfg.binds[bindingBank(device)];
- const m=books[id][slots[moveIndex]],entry=g.moves[moveIndex];
+ const m=!court?books[id][slots[moveIndex]]:stroke9==='super'?{...superMove,prep:supers[id].hold}:courtMove(game.match,stroke9)||strokes[court].jab;
+ const entry=!court?g.moves[moveIndex]:{kind:stroke9==='super'?'court.super':'sport.'+(court==='volley'?'volleyball':'tennis'),effect:stroke9==='super'?'court_help.super_'+id:'court_help.'+court+'_'+stroke9,tip:'court_help.'+(stroke9==='super'?'super':court+'_'+stroke9)+'_tip'};
  zones=[];
  // Titre de la planche et cartouche de la discipline.
  label(tr(f.sport).toUpperCase(),76,52,24,paper,'left',283);
@@ -88,24 +94,27 @@ function moveSheet(id){
  track(421,72,351,88,ink);techniqueEmblem(id,454,116,accent);
  label(tr(g.role).toUpperCase(),499,103,30,paper,'left',238,'big');
  label(tr(g.element).toUpperCase(),500,138,20,accent,'left',212);
+ if(!court){
  track(60,690,735,108,ink);track(60,690,10,108,accent);
  label(tr(g.mechanic).toUpperCase(),92,716,31,paper,'left',460,'big');
  for(let i=0;i<3;i++){const x=712+i*27;poly([x,704,x+10,715,x,726,x-10,715],accent);poly([x,709,x+5,715,x,721,x-5,715],paper)}
  techniqueText(tr(g.style),92,763,672,20,paper);
+ }
  // Commandes du profil actif, même après réaffectation.
  box(815,32,735,761,ink,18);
  label(tr('sheet.techniques'),857,77,36,paper,'left',323,'big');
- const [left,right,up,down,,,sp,,,,ult]=b.map(keyName);
- const commands=[tr('sheet.neutral',{key:sp}),left+' / '+right+'  +  '+sp,up+'  +  '+sp,down+'  +  '+sp,tr('sheet.full_gauge',{key:ult})];
- f.names.forEach((name,i)=>{
-  const y=114+i*58,chosen=moveIndex===i;
-  if(chosen)track(855,y,668,54,accent);
-  else if(i%2)box(846,y,670,54,'#ffffff08');
+ const [left,right,up,down,jump,hit,sp,strong,shield,,ult]=b.map(keyName);
+ const commands=court?courtSheets[court].map(k=>({jab:hit,up:up+'  +  '+hit,down:down+'  +  '+hit,heavy:tr('court_help.hold',{key:strong}),airF:tr('court_help.air_forward',{key:jump,hit}),airD:jump+',  '+down+'  +  '+hit,perfect:tr('court_help.last_moment'),super:tr('sheet.full_gauge',{key:ult})})[k]||tr('court_help.save_key',{key:shield})):[tr('sheet.neutral',{key:sp}),left+' / '+right+'  +  '+sp,up+'  +  '+sp,down+'  +  '+sp,tr('sheet.full_gauge',{key:ult})];
+ const names=court?courtSheets[court].map(k=>k==='super'?supers[id].name:k==='perfect'?'court.perfect':courtMove(game.match,k).name):f.names,row=290/names.length,mid=row/2;
+ names.forEach((name,i)=>{
+  const y=114+i*row,chosen=moveIndex===i;
+  if(chosen)track(855,y,668,row-4,accent);
+  else if(i%2)box(846,y,670,row-4,'#ffffff08');
   const color=chosen?ink:paper;
-  label(['●','↔','↑','↓','★'][i],882,y+28,25,chosen?ink:accent,'center',34);
-  label(commands[i],920,y+29,24,color,'left',238);
-  label(tr(name),1495,y+29,27,color,'right',322);
-  zones.push({x:845,y,w:676,h:58,cmd:'move'+i});
+  label((court?['●','↑',court==='volley'?'◆':'↓','✦','↔','✧','★']:['●','↔','↑','↓','★'])[i],882,y+mid-1,25,chosen?ink:accent,'center',34);
+  label(commands[i],920,y+mid,24,color,'left',238);
+  label(tr(name),1495,y+mid,27,color,'right',322);
+  zones.push({x:845,y,w:676,h:row,cmd:'move'+i});
  });
  // Le détail sélectionné reste au même endroit, quelle que soit sa longueur.
  box(847,423,671,252,paper,8);

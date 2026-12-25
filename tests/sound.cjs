@@ -111,6 +111,13 @@ delete api.game.map;
 // Matchs de ballon : passe, frappe, smash, contre, retour parfait sur chaque terrain ; annonces parlées.
 for(const kind of ['volley','tennis','basket','foot']){api.game.match={kind};for(const [type,e] of [['touch',{set:1,force:.3}],['touch',{force:.9,smash:1}],['touch',{force:.6,block:1,perfect:1}],['ballbounce',null],['point',null],...['service','match','perfect','smash','block','out','point','game','fault'].map(call=>['call',{call}])]){
  const b=ctx.sources.length;api.sound(type,0,1,'side',e);const l=ctx.sources.slice(b);assert(l.length,kind+' '+type);for(const v of l)used.add(names.get(v.buffer));ctx.advance(3)}}
+// Volley et tennis : chaque surface, chaque geste et chaque point a son son ; le murmure du public suit l'échange.
+{const heard=(kind,type,e,n=.9)=>{api.game.match={kind,camps:true,rally:0,wait:0};const b=ctx.sources.length;api.sound(type,7,n,'side',e);const l=ctx.sources.slice(b).map(v=>names.get(v.buffer));assert(l.length&&l.every(Boolean),kind+' '+type);l.forEach(k=>used.add(k));ctx.advance(3);return l};
+ for(const kind of ['volley','tennis']){for(const [type,e] of [['touch',{set:1}],['touch',{force:.2}],['touch',{force:.9,smash:1,save:1,perfect:1,block:1}],['bank',{aura:3}],['bank',{roof:1,aura:-1}],['ballbounce',null],['net',null],['dive',{}],['slide',{}],['arm',{}],['super',{step:'hold'}],['super',{step:'go'}],['point',{grade:0,why:'out',aura:-1}],['point',{grade:4,aura:2}]])heard(kind,type,e);
+  assert.notDeepEqual(heard(kind,'bank',{roof:1,aura:-1}),heard(kind,'bank',{aura:-1}))}
+ assert.notDeepEqual(heard('volley','bank',{aura:-1}),heard('tennis','bank',{aura:-1}));
+ const loops=()=>ctx.sources.filter(v=>v.target&&names.get(v.buffer)==='amb_echange').length;
+ api.game.match={kind:'volley',camps:true,rally:12,wait:0};api.scene('fight');assert.equal(loops(),1);api.scene('results');ctx.advance(1);assert.equal(loops(),0);api.scene('fight');ctx.advance(1)}
 delete api.game.match;
 for(const key of [...cues,...'tread conjure coreopen corehit rupture breach assimilate'.split(' ')])for(let i=0;i<10;i++)for(const n of [1,3,24])for(const move of ['','special','heavy','ult']){
  const begin=ctx.sources.length;voices(key,i,n,move);

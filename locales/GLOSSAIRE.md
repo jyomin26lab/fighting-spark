@@ -36,6 +36,18 @@ L’anglais est américain, court et oral. Les différences britanniques (Footba
 | Zones de coup | Hitboxes | `data.hitboxes` | |
 | Zones du corps | Hurtboxes | `data.hurtboxes` | |
 
+## Volley et tennis
+
+| Français | Anglais | Clé | Note |
+|---|---|---|---|
+| Super Shot | Super Shot | `court.super` | Jamais traduit, comme le nom de chaque Super Shot |
+| Réception parfaite | Perfect Return | `court.perfect` | |
+| Plongeon | Dive | `court.dive` | |
+| Grande fente | Lunge | `court.lunge` | |
+| Manchette | Bump | `court.bump` | |
+| Flèche de visée | Aim arrow | | |
+| Cinématiques de point | Point Cinematics | `options.point_films` | |
+
 ## Match et menus
 
 | Français | English | Clé | Emploi |

@@ -655,7 +655,7 @@ const chargePoses=[
       ball=makeBall(id); ball.name='ballon'; pivot.add(ball); ball.scale.setScalar(M.ballSize/M.height);
     }
     // Club : origine dans la tête, manche vers le haut.
-    const CLUB=1.06;
+    const CLUB=1.06,racketRest=V(.62,.74,.26).normalize();let racket;
     let stick;
     if(golf){
       stick=part('club',(L,O,R)=>{
@@ -1815,7 +1815,7 @@ const chargePoses=[
       }
       const onVolley=foot&&a==='ult'&&m&&p.act.t-m.prep<8;
       // Le ballon posé au pied n'a plus de place quand le corps est couché ou culbute.
-      const holds=!!ball&&!p.ball&&!onVolley&&!(foot&&(a==='lying'||a==='tumble'||a==='getup'||sink<-.1));
+      const holds=!!ball&&!p.ball&&!p.court&&!onVolley&&!(foot&&(a==='lying'||a==='tumble'||a==='getup'||sink<-.1));
       let tether=false;
       if(ball){
         ball.visible=holds;
@@ -1874,7 +1874,8 @@ const chargePoses=[
         const {v}=p.play,souffle=rolling?0:idle,part=(i,dy)=>V(v[i],v[i+1]+dy,v[i+2]);
         [,,lean,yaw,turnHead,headTilt]=v;hands=[part(6,souffle),part(9,souffle)];club.copy(part(20,0)).normalize();handAngle=null;
         if(p.legs!==0){x=v[0];y=v[1]+souffle;roll=0;feet=[part(12,0),part(15,0)];toeLift=[v[18],v[19]]}
-        p.fingers=sides.map(l=>l.fingers);
+        // Hors énumération : une copie de la partie (duel.js, deepCopy) emporterait sinon toute la scène 3D avec les mains.
+        Object.defineProperty(p,'fingers',{value:sides.map(l=>l.fingers),configurable:true});
       }
 
       // Le dépassement d'impact prolonge la pose au-delà de sa cible : jamais à travers le sol.
@@ -1918,7 +1919,7 @@ const chargePoses=[
       // Gabarit d'origine (hips0) et gabarit de l'athlète (hips) : les poses sont écrites pour le premier, puis
       // transportées sur le second en gardant les angles (épaule → main × allonge, hanche → pied × longueur de jambe).
       // Corps renversé (roue, salto) : le sol n'est plus sous le bassin, il n'est donc pas surélevé par la longueur de jambe.
-      const strike=m&&p.act&&!p.act.charging?saturate(hit):0;
+      const strike=m&&p.act&&!p.act.charging&&!p.play?.vise?saturate(hit):0;
       const hips0=V(x,y-1.152,0),hips=V(x,(y+M.cog)*mix(1,legK,max(0,cos(roll)))-1.152,0);
       // La posture propre à l'athlète penche tout le haut du corps, bras compris (lean0 : buste tel que la pose l'a écrit).
       trunk.rotation.set(0,yaw,-lean,'ZXY');
@@ -1965,6 +1966,8 @@ const chargePoses=[
         // Une main posée (au sol, au rebord) reste où elle est ; les autres suivent l'épaule et l'allonge de l'athlète.
         if(!pin)wrist.lerp(wrist.clone().sub(shoulder0).applyQuaternion(posture).multiplyScalar(armK).add(shoulder),smooth((wrist.y+1.152-.2)/.4));
         wrist.lerp(wristHit,strike*punchAt);
+        // Match à filet (gestes-sport.js) : la main va au point exact du monde où le ballon se prend, quelle que soit la stature.
+        if(p.play?.vise)wrist.lerp(wristHit,p.play.vise[i]);
         let support=0, palm=0;
         if(wheel){
           const angle=rotation;
@@ -2051,8 +2054,16 @@ const chargePoses=[
             if(club.y<low){const flat=sqrt(max(.001,1-low*low))/max(.001,Math.hypot(club.x,club.z));club.set(club.x*flat,low,club.z*flat)}
           }
         }
-        stick.position.copy(from).addScaledVector(club,CLUB);
+        stick.visible=!p.court;stick.position.copy(from).addScaledVector(club,CLUB);
         stick.rotation.set(Math.asin(max(-1,min(1,-club.z))),0,Math.atan2(club.x,-club.y),'ZXY');
+      }
+      if(p.racket&&!racket){racket=courtMoves.racket(p.i);racket.name='club-raquette';racket.castShadow=true;pivot.add(racket)}
+      if(racket)racket.visible=!!p.racket;
+      if(p.racket){
+        // Sans pose dirigée (course, saut, technique) : la raquette prolonge l'avant-bras, tête haute.
+        const dir=p.play?club:racketRest;
+        racket.position.copy(sides[1].fingers.position).addScaledVector(dir,courtMoves.LONG);
+        racket.rotation.set(Math.asin(max(-1,min(1,-dir.z))),.75,Math.atan2(dir.x,-dir.y),'ZXY');
       }
       const awake=ult||win||poster||p.hold?.key==='ult'?3:p.arms||0;
       spirits.forEach((segments,n)=>{

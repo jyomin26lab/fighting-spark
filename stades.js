@@ -9,7 +9,7 @@
     salle:{sky:['#1a0d2c','#12081e'],fog:0x3a1d4a,crowd:['#ff8a2a','#8a4fd8','#f4e2c4','#2a1a3a','#e0533a']},
     chantier:{sky:['#c98f4e','#4a3a30'],fog:0xb88a5a,crowd:false},
     ring:{sky:['#07070e','#05050a'],fog:0x1a1428,crowd:['#d82f3a','#2f5fd8','#f2f2f2','#1a1a22','#f2c230']},
-    plage:{sky:['#5a90c8','#c8a868'],fog:0x9ab8c8,crowd:['#f25a2a','#f2c230','#2fb8d8','#f4f0e4','#d84a8a']},
+    plage:{sky:['#5a90c8','#c8a868'],fog:0x9ab8c8,flashs:false,crowd:['#f25a2a','#f2c230','#2fb8d8','#f4f0e4','#d84a8a']},
     tennis:{sky:['#8ac8f0','#2a4a3a'],fog:0x9ac8e0,crowd:['#f4f4ee','#2f6fd8','#f2c230','#3a7a4a','#d8402f']},
     skate:{sky:['#c84a8a','#3a2a6a'],fog:0xb85a7a,crowd:false},
     glace:{sky:['#0e1a36','#0a1226'],fog:0x2a4470,crowd:['#d82f3a','#2f5fd8','#f4f4f4','#1d2438','#f2c230']},
@@ -285,7 +285,8 @@
 
   // Public peint sur la toile : ses appareils photo crépitent, plus fort aux grands moments.
   function flashs(pano){
-    const n=26,mesh=new T.InstancedMesh(new T.CircleGeometry(.17,4),new T.MeshBasicMaterial({color:'#fffbe8',toneMapped:false}),n),m=new T.Matrix4();mesh.position.z=.1;pano.add(mesh);let excite=0
+    const eclair=new T.CircleGeometry(.2,8),at=eclair.attributes.position;for(let i=2;i<=8;i+=2)at.setXY(i,at.getX(i)*.28,at.getY(i)*.28) // une étoile à quatre branches
+    const n=26,mesh=new T.InstancedMesh(eclair,new T.MeshBasicMaterial({color:'#fffbe8',toneMapped:false}),n),m=new T.Matrix4();mesh.position.z=.1;pano.add(mesh);let excite=0
     return {cheer(v){excite=Math.max(excite,v)},update(t){
       excite*=.985
       for(let i=0;i<n;i++){const u=t*(1.6+excite*2)+i*.37,k=Math.floor(u),r=q=>{const v=Math.sin(k*12.9+i*78.2+q)*43758.5;return v-Math.floor(v)},on=r(0)<.08+.8*excite&&u-k<.16,s=on?.6+r(1)*.8:0;m.makeScale(s,s,s).setPosition(r(2)*30-15,1+r(3)*4.5,0);mesh.setMatrixAt(i,m)}
@@ -379,22 +380,52 @@
       for(let z=-2.1;z<=2.1;z+=.3)net.seg(0,.05,z,0,H,z)
       net.done();M.block('#f8f8f4',0,H+.06,2.1,.1,.14,4.2)
     }
-    // Match : filet plus épais (il se voit par la tranche), poteaux rembourrés, chaise d'arbitre, et de hauts filets de fond là où les joueurs s'arrêtent.
+    // Match : filet plus épais (il se voit par la tranche), poteaux rembourrés, chaise d'arbitre, et la salle : murs et plafond se tiennent là où la balle rebondit.
     let court=null
     if(map.match?.half){
-      const H=map.match.net,net=lines(180,'#f4f4ee',.8),end=lines(150,'#dfe8f0',.3),pad=look==='tennis'?'#2a4a3a':'#2f6fd8';root.add(net.m,end.m)
+      const H=map.match.net,net=lines(180,'#f4f4ee',.8),pad=look==='tennis'?'#2a4a3a':'#2f6fd8';root.add(net.m);halle(map.match.roof,look==='tennis')
       for(const z of [2.1,-2.1]){M.block(pad,0,H+.12,z+.12,.24,H+.12,.24,'#f8f8f4');M.block('#d8402f',0,.35,z+.13,.34,.35,.3)}
       for(const s of [-1,1]){
-        for(const z of [1.4,-3.5])M.block('#8a8f9c',s*(edge+.1),13,z,.14,13,.14)
-        for(let y=1;y<=13;y+=1)end.seg(s*(edge+.1),y,1.4,s*(edge+.1),y,-3.5)
-        for(let z=1.4;z>=-3.5;z-=.7)end.seg(s*(edge+.1),0,z,s*(edge+.1),13,z)
         // Bancs des équipes, derrière les lignes.
         M.block(s<0?'#fa5530':'#51cbd7',s*(map.match.half*.62),.55,-3,3.4,.16,.5);for(const k of [-1.4,1.4])M.block('#3a3a48',s*map.match.half*.62+k,.4,-3.1,.14,.4,.3)
       }
-      end.done()
       M.block('#e8e4d8',-.05,H+1.5,-3,1,.16,.8);M.block('#e8e4d8',-.05,H+2.5,-3.6,1,1,.14);for(const k of [-.45,.35])M.block('#b8b4a8',k,H+1.4,-3.05,.12,H+1.4,.12);for(let y=.5;y<H+1;y+=.6)M.block('#b8b4a8',-.05,y,-3.04,.8,.08,.06)
       M.block('#2a2a3a',-.05,H+2.3,-3.1,.55,.8,.4);M.block('#e0b088',-.05,H+2.75,-3.1,.36,.4,.34)
       court={H,net}
+    }
+    // La halle, bâtie autour du court. Plage : mâts rouge et blanc du phare et toit de toile solaire tendue. Tennis : serre de fonte verte,
+    // colliers de laiton, comme le pavillon. La face intérieure des murs est à x = ±edge, celle du plafond à y = R.
+    function halle(R,serre){
+      const steel=serre?'#2f6a4c':'#f6f1e2',dark=serre?'#1f4a36':'#c9c2ae',mark=serre?'#d9b45c':'#e0483a',z0=1.5,z1=-3.7,depth=z0-z1
+      const glass=mesher(),pane='#dff4ff',shine='#ffffff'
+      for(const s of [-1,1]){
+        const x=s*(edge+.21)
+        for(const z of [z0,z1+.42]){
+          M.block(steel,x,R+.55,z,.42,R+.55,.42,steel,dark)
+          for(let y=serre?2.4:1.9;y<R;y+=serre?2.7:1.9)M.block(mark,x,y,z+.02,serre?.52:.44,serre?.16:.95,serre?.5:.46)
+        }
+        // Bas du mur : le tapis de rebond. Plus haut, les lisses tiennent le vitrage.
+        M.block(serre?'#3f8a5e':'#2f8fc8',s*(edge+.11),1.5,1.08,.22,1.5,depth-.84,'#f8f8f4',serre?'#347650':'#277bb0')
+        for(let y=1.5+(R-1.5)/3;y<R-.5;y+=(R-1.5)/3)M.block(steel,s*(edge+.14),y,1.08,.2,.14,depth-.84,steel,dark)
+        const g=s*(edge+.03),q=(a,b,c,d,col)=>glass.face(col,[g,a,c],[g,b,c],[g,b,d],[g,a,d])
+        q(1.5,R,1.08,z1+.42,pane)
+        glass.face(shine,[g-s*.01,2.6,.6],[g-s*.01,5.2,.6],[g-s*.01,6.4,-.5],[g-s*.01,3.8,-.5])
+      }
+      // Fermes du toit : deux membrures et leurs diagonales, devant et derrière, puis les pannes qui les relient.
+      const wide=2*edge+.84,n=serre?12:10,step=2*edge/n
+      for(const z of [z0,z1+.42]){
+        M.block(steel,0,R+.22,z,wide,.22,.3,steel,dark);M.block(steel,0,R+1.02,z,wide,.16,.24,steel,dark)
+        for(let i=0;i<n;i++){const a=-edge+i*step,b=a+step,up=i%2,y=k=>k?R+.9:R+.2,w=.09
+          M.face(dark,[a-w,y(up),z-.02],[a+w,y(up),z-.02],[b+w,y(1-up),z-.02],[b-w,y(1-up),z-.02])}
+      }
+      for(let i=0;i<=n;i+=2){const x=-edge+i*step;M.block(steel,x,R+.2,z0-.3,.16,.18,depth-.5,steel,dark)
+        // Une lampe sous une panne sur deux, au fond : elle éclaire le court sans barrer la balle.
+        if(i%4===2)M.block('#fff3c0',x,R+.03,-2.2,1.3,.1,.5,'#fff3c0')}
+      // Le toit lui-même : verrière au tennis, toile solaire à larges bandes sur la plage.
+      for(let i=0;i<n;i++){const a=-edge+i*step,b=a+step;glass.face(serre?(i%2?pane:'#c4e8dc'):(i%2?'#fff6dc':'#8fdcf0'),[a,R+.04,z0-.3],[b,R+.04,z0-.3],[b,R+.04,z1+.4],[a,R+.04,z1+.4])}
+      // Deux montants légers au fond portent le milieu de la portée.
+      for(const s of [-1,1])M.block(steel,s*edge*.5,R+.2,z1+.3,.16,R+.2,.16,steel,dark)
+      const vitre=glass.mesh('Verrière',{transparent:true,opacity:serre?.24:.5,depthWrite:false});vitre.renderOrder=1;root.add(vitre)
     }
     // Rampes en quart de lune : surface courbe, flanc, mur arrière et barre de coping.
     if(map.ramps)for(const s of [-1,1]){
@@ -513,15 +544,15 @@
       spots=[0,1].map(i=>{const g=new T.ConeGeometry(1.8,22,8,1,true);g.translate(0,-11,0);const m=new T.Mesh(g,new T.MeshBasicMaterial({color:'#fffbe8',transparent:true,opacity:.03,depthWrite:false,side:T.DoubleSide,toneMapped:false,blending:T.AdditiveBlending}));m.position.set(i?7:-7,20,-2);root.add(m);return m})
     }
     const deck=M.mesh('Terrain');root.add(deck)
-    const people=L.crowd&&crowdRows.length?peint?flashs(pano):crowd(root,L.crowd,crowdRows,new T.Color(L.sky[1])):null
-    const board=L.crowd&&look!=='roda'?screen(root,0,look==='ring'?14:12.5,-12,9,{stade:'#f2c230',salle:'#ff8a2a',ring:'#d82f3a',glace:'#2f5fd8',octogone:'#d82f3a',plage:'#2fb8d8'}[look]||'#f2c230'):null
+    const people=L.crowd&&crowdRows.length&&!(peint&&L.flashs===false)?peint?flashs(pano):crowd(root,L.crowd,crowdRows,new T.Color(L.sky[1])):null
+    const board=L.crowd&&look!=='roda'&&!map.match?.half?screen(root,0,look==='ring'?14:12.5,-12,9,{stade:'#f2c230',salle:'#ff8a2a',ring:'#d82f3a',glace:'#2f5fd8',octogone:'#d82f3a',plage:'#2fb8d8'}[look]||'#f2c230'):null
     let flash=0,flashLabel=''
     const cheers={point:1,goal:1,dunk:1,ringout:.9,wallbreak:.8,ko:.8,finish:.6,splat:.4,ropebreak:.7,spike:1,rally:.4,roda:.6,ramp:.3,splash:.25,spring:.12}
     function update(t,g){
       const E=g?.env&&g.map.look===look?g.env:env
       if(g)for(const e of g.events){
         if(e.type==='call'&&e.call!=='service'){flash=96;flashLabel=e.call==='match'?'MATCH PT':tr(callText[e.call]||e.call.toUpperCase()).replace(/ ?!$/,'')}
-        if(cheers[e.type]){people?.cheer(cheers[e.type]);roda?.cheer(cheers[e.type]);if(['goal','dunk','ringout','spike'].includes(e.type)){flash=96;flashLabel=tr({goal:'GOAL',dunk:'DUNK',ringout:'board.ring_out',spike:'board.spike'}[e.type])}}
+        if(cheers[e.type]){people?.cheer(e.grade!=null?.45+.18*e.grade:cheers[e.type]);roda?.cheer(cheers[e.type]);if(['goal','dunk','ringout','spike'].includes(e.type)){flash=96;flashLabel=tr({goal:'GOAL',dunk:'DUNK',ringout:'board.ring_out',spike:'board.spike'}[e.type])}}
         if(e.type==='wallbreak'&&debris)for(let i=0;i<20;i++)debris.bits.push({x:e.x+Math.random()*.6-.3,y:e.y+Math.random()*3-1.5,z:Math.random()*2-.5,vx:Math.sign(e.x)*(.05+Math.random()*.2),vy:Math.random()*.25,vz:Math.random()*.1-.02,r:Math.random()*6,life:110})
       }
       if(flash>0)flash--

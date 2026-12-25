@@ -172,7 +172,7 @@ const effects=(()=>{
     const force=e.type==='finish'||e.type==='detonate'||e.type==='barrage'?1:e.type==='hit'&&e.intensite>=.38?.4+.6*e.intensite:0,v=force*(1-e.age/20);
     if(v>strength){strength=v;peak=e}
    }
-   const k=ko.focus();if(k&&k.k>=strength){strength=k.k;peak={x:k.x,y:k.y,source:k.pal}}
+   const k=courtView.film.lines()||ko.focus();if(k&&k.k>=strength){strength=k.k;peak={x:k.x,y:k.y,source:k.pal}}
    if(peak){const [x,y]=project(peak.x,peak.y);focus(x,y,strength,vfx.palettes[peak.source??peak.id])}
   }
   for(const p of g.ps)if(!(g.exit&&g.winner!==p.i))actorFx(p,unit,t);

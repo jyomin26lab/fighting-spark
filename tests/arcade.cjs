@@ -1,7 +1,7 @@
 // Mode Arcade : règles du parcours, puis vrais combats joués par l'ordinateur des deux côtés.
 const fs=require('fs'),assert=require('assert/strict'),read=f=>fs.readFileSync(__dirname+'/../'+f+'.js','utf8');
 const memory={};
-const L=new Function('localStorage',['moves','chimere/fiche','silhouettes-data','chimere/silhouette','collisions','chutes','renaissance','sport','duel',...require('./ia-fichiers.cjs'),'chimere/combat','arcade/regles'].map(read).join('\n')+
+const L=new Function('localStorage',['moves','chimere/fiche','silhouettes-data','chimere/silhouette','collisions','chutes','renaissance','courts','sport','duel',...require('./ia-fichiers.cjs'),'chimere/combat','arcade/regles'].map(read).join('\n')+
  `;setFeel('ultimate');return {Duel,roster,bodies,books,cpu,sportCpu,openCpu,hurtVolumes,player,stageDefs,ArcadeRun,ArcadeDifficulty,ArcadeIntensity,ArcadeOpponentPool,ArcadeEncounter,ArcadeRewards,ArcadeModifiers,ArcadeMinigames,ArcadeScore,ArcadeSave,arcadeUpgrades,arcadeHomes,neutral}`)({getItem:k=>memory[k]??null,setItem:(k,v)=>{memory[k]=v}});
 const {ArcadeRun:Run,ArcadeDifficulty:Dif,ArcadeOpponentPool:Pool,ArcadeEncounter:Enc,ArcadeRewards:Rew,ArcadeModifiers:Mods,ArcadeScore:Score,ArcadeSave:Save,arcadeUpgrades:ups,roster}=L;
 const sheets=JSON.stringify([L.bodies,L.books,roster]);

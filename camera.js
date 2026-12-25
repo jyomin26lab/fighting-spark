@@ -27,11 +27,12 @@ function clearWorld(){
 let casting=null;
 const modelKey=(p,alt)=>[p.id,p.i,alt].join('/')+(casting?.[p.i]?'/'+casting[p.i].key:''),castMorph=i=>casting?.[i]?wardrobe.morphOf(casting[i].look):undefined;
 const nameOf=p=>casting?.[p.i]?.name??tr(fighters[p.id].name);
-function actor(p,t,x,y,scale=1,alt=false,rot=0){
+function actor(p,t,x,y,scale=1,alt=false,rot=0,court=null){
  const k=modelKey(p,alt);
  if(!models.has(k)){const obj=makeAthlete(p.id,alt,castMorph(p.i));models.set(k,obj);world.add(obj.root)}
  const obj=models.get(k);rebirthView.whole(obj);obj.root.visible=true;obj.root.position.set(x,y,p.i?.05:0);
- obj.root.rotation.y=rot;obj.root.scale.setScalar(scale);obj.pose(p,t);obj.suivre?.(t);return obj;
+ obj.root.rotation.y=rot;obj.root.scale.setScalar(scale);
+ const pose=()=>obj.pose(p,t);if(court)courtMoves.wear(court,p,t,obj.morph?.height||1,pose);else pose();obj.suivre?.(t);return obj;
 }
 // La pose d'affiche cache le regard d'Aya, de Lin et de Mako derrière les mains : celles-ci le dégagent.
 const facePose=id=>({1:'crouch',5:'crouch',7:'run'})[id]||'poster',stance=id=>facePose(id)==='poster'?'poster':'idle';
@@ -188,9 +189,9 @@ function drawShark(p){
  if(p.id!==7||!(h||on||late))return;
  const o=getShark(p.i),from=h||a,n=h?h.n:late?a.t:a.t-a.m.prep-a.m.active;
  const sink=h?0:(Math.max(0,n)/17)**2*9,bite=h?Math.abs(Math.sin(Math.PI*((n+5)%9)/9)):late?1:.95;
- o.root.visible=true;o.set(from.x,p.y+1.75-sink,from.y,p.face,.16+.8*bite);
+ o.root.visible=true;o.root.rotation.z=0;courtView.spectral(o,1);o.set(from.x,p.y+1.75-sink,from.y,p.face,.16+.8*bite);
 }
-function resetCamera(){span=24;cameraX=aimX=0;cameraY=aimY=2.5;trauma=0;fx=[];pastFrames.length=0}
+function resetCamera(){span=24;cameraX=aimX=0;cameraY=aimY=2.5;trauma=0;fx=[];pastFrames.length=0;courtMoves.reset()}
 function project(x,y){
  const v=new THREE.Vector3(x,y,0).project(cam);return [800+800*v.x,450-450*v.y]
 }
@@ -199,7 +200,7 @@ function fightScene(g,t,advance){
  const V=g.map.view||{left:-17,right:17,top:13.5,bottom:-7,min:17.5,max:34};
  // Caméra prédictive : un corps projeté compte aussi là où il sera dans quelques pas, sans dépasser les limites du cadre.
  const ahead=g.ps.filter(p=>p.stun&&(p.flung||Math.hypot(p.vx,p.vy)>.3)).map(p=>({x:clamp(p.x+p.vx*feel.camLead,V.left,V.right),y:clamp(p.y+p.vy*feel.camLead,V.bottom,V.top)}));
- const points=g.ps.flatMap(p=>p.reborn?[rebirthView.focus(p,g.ps[1-p.i])]:[p,p.ball,p.wave].filter(Boolean)).concat(ahead,g.match?matchView.frame(g):[]),near=g.match?.camps?Math.max(V.min,27):V.min;
+ const points=g.ps.flatMap(p=>p.reborn?[rebirthView.focus(p,g.ps[1-p.i])]:[p,p.ball,p.wave].filter(Boolean)).concat(ahead,g.match?matchView.frame(g):[]),near=g.match?.camps?Math.max(V.min,22):V.min;
  const min=Math.min(...points.map(p=>p.x)),max=Math.max(...points.map(p=>p.x));
  const high=Math.max(...points.map(p=>p.y)),low=Math.min(...points.map(p=>p.y));
  // Cadre resserré à courte portée, élargi avant que l'un des deux corps ne le quitte.
@@ -221,7 +222,7 @@ function fightScene(g,t,advance){
  cameraY+=(aimY-cameraY)*pan;
  // Tant que les deux pieds peuvent tenir au-dessus du HUD, conserver cette marge.
  if(top-bottom<span*.51)cameraY=clamp(cameraY,top-span*.26,bottom+span*.25);
- const final=g.exit&&screenId==='end',elapsed=50-outro;
+ const final=g.exit&&screenId==='end'&&!g.match?.camps,elapsed=50-outro;
  if(final&&elapsed>9){
   const victor=g.ps[g.winner],zoom=clamp((elapsed-9)/39,0,1)**2;
   span+=(10-span)*zoom;
@@ -245,7 +246,7 @@ function fightScene(g,t,advance){
   const k=(1-e.age/9)**2*Math.cos(e.age*1.3)*(.18+.5*(e.charge||0))*feel.camShake;if(e.key==='heavyU')vy+=k;else if(e.key==='heavyD')vy-=k;else vx+=e.dir*k;
  }
  // Caméra d'impact du zoom de KO : remplace le cadre le temps de la séquence, puis le rend sans saut.
- const K=screenId==='replay'?null:ko.camera(vx,vy,vw),yaw=K?.yaw||0,roll=K?.roll||0,tilt=Math.PI/20+(K?.tilt||0);
+ const K=screenId==='replay'?null:ko.camera(vx,vy,vw)||courtView.film.camera(g,vx,vy,vw),yaw=K?.yaw||0,roll=K?.roll||0,tilt=Math.PI/20+(K?.tilt||0);
  if(K)({x:vx,y:vy,w:vw}=K);
  positionCamera(vx+Math.cos(t*145)*shake,vy+Math.sin(t*112)*shake,vw,tilt,yaw,roll);viewSpan=vw;
  trauma*=Math.pow(.76,advance);clearWorld();stageFor(g.stage,t,g);
@@ -255,7 +256,7 @@ function fightScene(g,t,advance){
  lighting.mood(g,hot);
  for(const p of g.ps){
   if(screenId!=='replay'&&drill?.result==='drill.success'&&p.i===1||g.boss?.fallen&&p.i===g.boss.i)continue;
-  if(final&&p.i!==g.winner){
+  if(final&&p.i!==g.winner&&!g.match?.camps){
    if(elapsed<12){
     const dx=g.exit.side==='left'?-1:g.exit.side==='right'?1:0;
     const dy=g.exit.side==='bottom'?-1:g.exit.side==='top'?1:0;
@@ -264,7 +265,7 @@ function fightScene(g,t,advance){
    continue;
   }
   if(p.reborn){rebirthView.body(p,t,p.i===1&&a.id===b.id);continue}
-  const rig=actor(p,final?t+elapsed/60:t,p.x,p.y,modOf(p,'size'),p.i===1&&a.id===b.id);rig.glow(...vfx.glow(p));
+  const rig=actor(p,final?t+elapsed/60:t,p.x,p.y,modOf(p,'size'),p.i===1&&a.id===b.id,0,g.match?.camps?g:null);rig.glow(...vfx.glow(p));
   const floor=floorsOf(g.map).filter(([l,r,y])=>p.x>=l&&p.x<=r&&p.y>=y).pop();
   if(floor&&retro.S.shadow)groundShadow(p,floor,rig);
   drawBall(p,t);drawShark(p);
@@ -337,7 +338,30 @@ function prepareDemo(id,rival,key){
  }
  return {id,move:moveIndex,start:infoStart,rival,g,frame:0,fx:[]};
 }
+// La même fiche au volley et au tennis : la balle arrive, l'athlète joue le geste choisi. Aucun son, le match attend derrière.
+function previewCourt(t,kind){
+ const id=ficheId,key=courtSheets[kind][moveIndex],move=key==='perfect'?'jab':key,span=key==='super'?96:78,step=Math.max(0,Math.floor((t-infoStart)*45))%span,name=[kind,id,moveIndex,infoStart].join();
+ if(demo?.name!==name||demo.frame>step){
+  const g=new Duel([id,ficheRival],kind==='tennis'?8:7,0,0,{...sportRules({...cfg,sport:1},kind==='tennis'?8:7),seed:7}),[a,b]=g.ps,air=move.startsWith('air'),save=saves[move],m=g.match;
+  Object.assign(a,{x:-7,y:air?2.1:0,vx:0,vy:air?.05:0,face:1,ground:!air,meter:key==='super'?100:0,armed:key==='super'?150:0});b.x=9;
+  Object.assign(m,{state:'play',touches:0,bounces:0,serving:false,wait:0});m.seq++;
+  const n=8,zone=save?{x:move==='dive'?3.6:2.8,y:.9}:move==='super'?{x:1,y:1.9}:courtMove(m,move).zone,wind=save?n+8:n+(move==='super'?4:courtMove(m,move).prep+2);
+  Object.assign(m.ball,{x:a.x+zone.x+.1*wind,y:zone.y+(air?2.1:0)+.035*wind,vx:-.1,vy:.012,w:0,pace:1,team:1,player:1,sup:-1,aura:-1,grip:-1,hitAt:-99});
+  demo={name,g,frame:0,fx:[],n,move:key,save};
+ }
+ const g=demo.g,[a]=g.ps;
+ while(demo.frame<step){
+  if(demo.frame++===demo.n){const k=demo.move==='perfect'||demo.move==='super'?'jab':demo.move;g.start(a,k);if(demo.save&&a.act)Object.assign(a.act,{dir:1,v:k==='dive'?.11:.09,flew:k==='dive',hop:.3})}
+  g.tick([neutral(),neutral()]);if(g.stop>5)g.stop=5;
+  demo.fx=demo.fx.filter(e=>++e.age<=fxLife);for(const e of g.events)if(visualEvents.has(e.type))addEffect(e,0,demo.fx);
+ }
+ clearWorld();positionCamera(-7+6.6,227/96,1600/96,0);
+ actor(a,g.clock/60,a.x,a.y,1,false,0,g);matchView.draw(g);vfx.draw(g,demo.fx,0,true);
+ const px=surface.width/1600;
+ renderer.clear();renderer.setScissor(0,191*px,813*px,545*px);renderer.setScissorTest(true);present(world,cam);renderer.setScissorTest(false);
+}
 function previewMove(t){
+ const court=sheetCourt();if(court)return previewCourt(t,court);
  const id=ficheId,rival=ficheRival,key=slots[moveIndex];
  const span=id===8&&key==='ult'?108:82;
  const elapsed=Math.max(0,Math.floor((t-infoStart)*40)),step=elapsed%span;

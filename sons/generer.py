@@ -150,6 +150,19 @@ SOUNDS = {
     # Matchs de ballon : frappes propres et sifflet.
     "manchette": ("volleyball forearm pass, single soft leather bump on skin, dry", .5, .3),
     "sifflet": ("sports referee whistle, one sharp short blast", .6, .2),
+    # Volley et tennis : surfaces de la halle et de la serre, corps au sol, réception parfaite, public.
+    "vitre_halle": ("volleyball slammed against a thick plexiglass panel in a wooden frame, big hollow rubbery thud with short panel wobble, single hit", .8, .3),
+    "vitre_serre": ("tennis ball hitting a thick greenhouse glass wall, crisp bright glassy tock with short iron frame ring, no breaking, single hit", .7, .3),
+    "toit_verre": ("ball bouncing hard on a high metal and glass roof, deep resonant metallic boom with rattling panes and airy echo, no breaking, single hit", 1.1, .3),
+    "raquette": ("powerful tennis smash, explosive string bed pop with sharp air crack, single hit", .6, .4),
+    "main_ballon": ("powerful volleyball spike, loud open hand slap on a leather ball, dry and punchy, single hit", .6, .4),
+    "parfait": ("perfect counter in a game, pure bright crystal glass ping with a tiny sparkling tail, clean and short, single", .9, .3),
+    "plonge_sable": ("athlete diving full length on beach sand, soft heavy body thump then grains of sand sliding and spraying, single", 1, .2),
+    "glisse_court": ("tennis shoes and body sliding on a dusty hard court, short gritty scrape, single", .8, .12),
+    "filet_balle": ("ball caught in a tight sports net, soft mesh rustle with a small dull thud, single", .6, .2),
+    "foule_oh": ("sports crowd gasping together ohhh at a near miss, disappointed then a few claps, short", 1.6, .1),
+    "applaudit": ("warm sports crowd applause with a few cheers, short burst", 1.8, .15),
+    "amb_echange": ("excited sports crowd murmur during a long rally, tense rising oohs and rhythmic claps, constant level, steady", 12, 0),
     # Entrées : une réplique par athlète, et les gestes qui n'avaient pas de son.
     "toc": ("polite single knuckle knock on a thick stone door, dry, close", .5, .3),
     "goutte": ("single water drop falling into a still pond in a quiet cave, clear plink with short echo", 1.2, .3),

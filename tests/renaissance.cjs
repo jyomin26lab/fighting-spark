@@ -1,7 +1,7 @@
 'use strict';
 // SPARK REBIRTH dans le vrai moteur : vies, étapes, position, commandes, intangibilité, protection dégressive, interruptions.
 const fs=require('node:fs'),assert=require('node:assert/strict');
-const src=['moves','silhouettes-data','collisions','chutes','renaissance','sport','duel',...require('./ia-fichiers.cjs'),'replay'].map(f=>fs.readFileSync(__dirname+'/../'+f+'.js','utf8')).join('\n');
+const src=['moves','silhouettes-data','collisions','chutes','renaissance','courts','sport','duel',...require('./ia-fichiers.cjs'),'replay'].map(f=>fs.readFileSync(__dirname+'/../'+f+'.js','utf8')).join('\n');
 const L=new Function(src+`;setFeel('ultimate');return {Duel,feel,roster,books,maps,floorsOf,rebirthPhase,respawnState,protectionFor,setFeel,cpu,bodies,predictKO,fitBody:typeof fitBody==='function'?fitBody:null,InstantReplay}`)();
 const {Duel,feel,roster,books,floorsOf}=L,u=(x=0,y=0,k)=>({x,y,...(k?{[k]:true}:{})}),none=u();
 const steps=()=>feel.breakTime+feel.orbWait+feel.orbTime+feel.buildTime;

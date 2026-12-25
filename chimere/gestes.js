@@ -39,7 +39,7 @@ const chimeraMoves=rig=>{
  }};
  const ropes=[rope(6,.36,.86),rope(3,.27,.12),rope(6,.17,0)];
 
- let last=null,snap=null,glowK=0;const tone=new T.Color(),RED=new T.Color(0xff3b2e),white=new T.Color(0xffffff);
+ let last=null,snap=null,glowK=0,racket;const tone=new T.Color(),RED=new T.Color(0xff3b2e),white=new T.Color(0xffffff);
  // Bruit lent et tics : deux instants identiques donnent la même pose.
  const tic=(t,seed,rate=1)=>{const n=floor(t*rate+seed*7.31),u=(t*rate+seed*7.31)%1,h=sin(n*91.7+seed*13.7)*43758.5;return (h-floor(h))>.62?exp(-u*7)*sin(u*42):0};
 
@@ -128,6 +128,9 @@ const chimeraMoves=rig=>{
    o.position.copy(c).add(V(r*cos(an),.12*sin(t*1.7+i),r*sin(an)));o.rotation.set(t*.8+i,t*.6+i*2,0);o.scale.setScalar(min(1,loose)*(1.05+.4*sin(i*1.9)))});
   // ── Ballon universel.
   const b=S.ball??.0;rig.ball.visible=b>.02;if(rig.ball.visible){const at=S.ballAt?V(...S.ballAt):wristL.clone().addScaledVector(handDir,.22).add(V(0,.47+.05*sin(t*2.1),0));rig.ball.position.copy(at);rig.ball.scale.setScalar(b*(1+.03*sin(t*12)));rig.ball.rotation.set(.35,t*.9,.25);rig.ball.children[0].rotation.y=t*2.7}
+  // Au tennis, la raquette prolonge la main gauche, tête haute au repos.
+  if(p.racket&&!racket){racket=courtMoves.racket(p.i);racket.name='club-raquette';racket.castShadow=true;pivot.add(racket)}
+  if(racket&&(racket.visible=!!p.racket)){const d=V(...(p.court9?.c||[.5,.85,.2])).normalize();racket.position.copy(wristL).addScaledVector(handDir,.12).addScaledVector(d,courtMoves.LONG*1.15);racket.scale.setScalar(1.2);racket.rotation.set(Math.asin(max(-1,min(1,-d.z))),.75,Math.atan2(d.x,-d.y),'ZXY')}
   // Corps entier : saltos, vrilles et culbute, autour du centre du buste.
   const spin=q.spin,turn=q.turn;
   if(spin||turn){const c=V(h.x,h.y+.35,0);pivot.rotation.set(0,turn,spin,'ZYX');pivot.position.copy(c).sub(c.clone().applyEuler(pivot.rotation))}
@@ -226,6 +229,7 @@ function chimeraPlay(key,k){
 }
 function chimeraPose(p,t,k){
  const a=p.anim||'idle',{sin,cos,PI,max,min,abs}=Math,R=chimeraRest,S=p.chimera||{},make=o=>({...R,...o});
+ if(p.court9)return make(p.court9); // volley et tennis (gestes-sport.js)
  if(p.mix)return chimeraMix({...chimeraPoses[p.mix[0]]},{...chimeraPoses[p.mix[1]]},p.mix[2]);
  if(chimeraPoses[a])return make(chimeraPoses[a]);
  if(a==='throw'&&p.hold||a==='held9')return make(chimeraPoses.grip);

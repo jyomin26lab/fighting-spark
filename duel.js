@@ -40,7 +40,7 @@ const attacks=['light','tilt','smash','heavy','stick'];
 const upright=({x,y})=>y!==0&&(Math.abs(y)===Math.abs(x)||Math.abs(y)>=Math.abs(x)*(feel.flick?Math.tan(feel.sector*Math.PI/180):1));
 // Premier pas où un coup rend la main : la fin du geste continue à l'écran, mais n'importe quelle commande peut l'interrompre.
 // Match à deux camps : qui a touché la balle retrouve ses appuis plus tôt, l'échange continue.
-const freeAt=a=>a.m.prep+a.m.active+(a.sport==='camp'?Math.round(a.m.recovery*.35):familyOf(a.key)&&familyOf(a.key)!=='special'?Math.round(a.m.recovery*(1-feel.faf)):a.m.recovery);
+const freeAt=a=>a.m.prep+a.m.active+(a.sport==='camp'?Math.round(a.m.recovery*(a.m.save?.free??.35)):familyOf(a.key)&&familyOf(a.key)!=='special'?Math.round(a.m.recovery*(1-feel.faf)):a.m.recovery);
 // Pourquoi une commande n'est pas partie (vue des commandes, à l'entraînement).
 const blocker=p=>p.held?'refuse.held':p.down?'refuse.down':p.stun?'refuse.stun':p.hold?'refuse.throwing':p.act?'refuse.busy'+'|'+p.act.m.name:p.block?'refuse.blockstun':p.lag?'refuse.landing':p.guard?'refuse.shielding':p.ledge?'refuse.ledge':'refuse.unavailable';
 // Étapes d'un smash, déduites de son avancée : le son, les effets et la vue des commandes lisent la même.
@@ -126,7 +126,7 @@ class Duel{
  rand(){return (this.seed=Math.imul(this.seed,1664525)+1013904223>>>0)/4294967296}
  // Un combattant neuf, avec ses écarts s'il en a.
  born(id,i,lives){const p=player(id,i,lives),mods=this.mods?.[i];if(id===9)chimera.born(p);if(this.bodies)p.body=this.bodies[i];if(mods)Object.assign(p,{mods,rest:0,jumps:1+(mods.jumps||0)});return p}
- reset(){this.ps=this.ids.map((id,i)=>this.born(id,i,this.stocks+(this.mods?.[i].lives||0)));this.ps[1].hp=this.percent;this.feedback=null;this.lastMove=null;this.cine=null;this.stop=0;this.events.length=0;this.things.length=0;if(this.map.match){newMatch(this);newPoint(this)}}
+ reset(){this.ps=this.ids.map((id,i)=>this.born(id,i,this.stocks+(this.mods?.[i].lives||0)));this.ps[1].hp=this.percent;this.feedback=null;this.lastMove=null;this.cine=null;this.stop=0;this.events.length=0;this.things.length=0;if(this.map.match){newMatch(this);newPoint(this,true)}}
  emit(type,p,power=1,x=p.x,y=p.y+1,details){
   this.events.push({type,x,y,power,i:p.i,id:p.id,dir:p.face,key:p.act?.key||p.hold?.key,...details});
  }
@@ -150,8 +150,10 @@ class Duel{
   p.prev={...u};p.u=u;
  }
  start(p,key,charge=false){
-  if(p.id===9)key=chimera.route(this,p,key);
-  const m=p.id===9?chimera.tune(this,p,key,books[9][key]):books[p.id][key],loadAt=charge&&key.startsWith('heavy')?Math.round(m.prep*feel.chargeAt):0;
+  // Match à deux camps : les coups ordinaires deviennent des gestes de volley ou de tennis (courts.js).
+  const court=this.match&&courtMove(this.match,key);
+  if(p.id===9&&!court)key=chimera.route(this,p,key);
+  const m=court||(p.id===9?chimera.tune(this,p,key,books[9][key]):books[p.id][key]),loadAt=charge&&key.startsWith('heavy')?Math.round(m.prep*feel.chargeAt):0;
   p.act={key,m,t:0,charging:charge&&!loadAt,charge:0,hit:false,armored:false,loadAt,held:0};p.cmd.sink=p.squat=0;p.guard=false;p.jumping=false;p.run=0;
   if(m.air&&!p.ground){p.vx*=m.air.x;p.vy*=m.air.y}
   if(key!=='dodge'){
@@ -168,7 +170,7 @@ class Duel{
   if(key.startsWith('jab')){p.combo=key==='jab'?1:key==='jab2'?2:0;p.chain=23}
   else p.combo=0;
   p.buf={};
-  if(p.id===9)chimera.begin(this,p,key);
+  if(p.id===9&&!court)chimera.begin(this,p,key);
  }
  control(p){
   const u=p.u,live=feel.flick&&u.flick!==undefined;let b=p.buf;const f=fighters[p.id], B=bodyOf(p), edge=this.map.edge;
@@ -181,6 +183,7 @@ class Duel{
   if(p.meteor&&p.stun&&!p.held&&(b.jump||b.special?.y>.5)){if(p.sursis){p.sursis=30;p.buf={}}else{p.stun=0;p.meteor=false;p.flung=0}}
   p.crouch=false;
   if(p.held||p.stun||p.hold)return;
+  const camps=!!this.match?.camps;if(camps&&b.ult)armSuper(this,p);
   if(p.down){downedControl(this,p);return}
   // La culbute se quitte par n'importe quelle commande, une fois l'étourdissement fini.
   if(p.tumble&&(Object.keys(b).length||Math.abs(u.x)>.6))p.tumble=false;
@@ -248,9 +251,11 @@ class Duel{
   // Bas + attaque en l'air : le coup d'abord, la chute rapide se demande à part.
   if(!p.ground&&u.y<-.5&&p.vy<0&&!(live&&attacks.some(k=>b[k])))this.plunge(p);
   const shift=p.guard&&u.guard&&((Math.abs(u.x)>.48&&Math.abs(p.wasX)<=.48)||p.downTap);
+  // Avec un filet, pas d'esquive : le joueur se jette vers la balle.
+  if(camps&&(b.guard||shift)&&(p.ground||!p.roll)&&startSave(this,p,Math.abs(u.x)>.3?Math.sign(u.x):0))return;
   // Une course établie passe en garde : la roulade demande une nouvelle impulsion.
   const brake=live&&p.ground&&p.run>8&&!shift;if(brake&&u.guard)delete b.guard;
-  if((b.guard||shift)&&!brake&&(u.x||u.y||!p.ground)&&(p.ground||p.roll<=modOf(p,'dodges',0))){
+  if(!camps&&(b.guard||shift)&&!brake&&(u.x||u.y||!p.ground)&&(p.ground||p.roll<=modOf(p,'dodges',0))){
    p.vx=u.x*.256;p.vy=p.ground?0:u.y*.237;this.start(p,'dodge');return;
   }
   p.guard=!!(p.ground&&u.guard&&p.shield>0);
@@ -269,7 +274,7 @@ class Duel{
   // Un coup demandé en l'air ne ressort pas au sol bien après la réception.
   if(p.ground)for(const k of attacks)if(b[k]?.air&&feel[bufferOf[k]]-b[k].ttl>3)delete b[k];
   if(p.order&&chimera.obey(this,p))return;
-  const key=['ult','grab','special','smash','stick','heavy','tilt','light'].find(k=>b[k]&&(k!=='ult'||p.meter>=100));
+  const key=['ult','grab','special','smash','stick','heavy','tilt','light'].find(k=>b[k]&&(k!=='ult'||p.meter>=100&&!camps));
   if(key){
    if(feel.flick&&Math.hypot(b[key].x,b[key].y)<feel.tiltAt)b[key].x=b[key].y=0;
    const {x,y}=b[key],vert=key==='special'?y!==0&&Math.abs(y)>=Math.abs(x):upright(b[key]), hor=!vert&&x;
@@ -339,6 +344,8 @@ class Duel{
  }
  action(p){
   const a=p.act;if(!a||p.still)return;
+  if(a.m.save){saveAct(this,p,a);return}
+  if(a.key==='super'){superAct(this,p,a);return}
   const {key:k,m,t}=a, u=p.u,q=this.target(p);
   // Smash : la préparation mène à la pose de charge, qui se tient tant que la commande est tenue ; le relâcher joue la suite du geste.
   if(a.loadAt&&t===a.loadAt&&!a.held&&u[a.src]){a.charging=true;this.emit('charge',p)}
@@ -359,7 +366,7 @@ class Duel{
   if(wakeKeys.includes(k)&&k!=='getup'){wakeAction(this,p,a);return}
   if(k==='getup')wakeAction(this,p,a);
   if(k==='specialF'&&t===m.prep+m.active)p.vx*=feel.specialKeep;
-  if(k==='dash'&&p.id===2&&t<5){p.vx=-p.face*.06;if(t)p.inv=Math.max(p.inv,1)}
+  if(k==='dash'&&p.id===2&&t<5&&!m.court){p.vx=-p.face*.06;if(t)p.inv=Math.max(p.inv,1)}
   const move=feel.steady?movementModes[movementOf(k)]:{};
   if(p.ground)p.vx*=1-(move.slide??feel.attackSlide)*(this.map.grip||1);
   else{
@@ -396,7 +403,7 @@ class Duel{
    // Le genou volant décolle du sol et passe au-dessus des balayages.
    if(k==='specialF'&&p.id===6&&p.ground){p.vy=.23;p.ground=false}
    // Le genou du tigre quitte le sol : Arun bondit derrière son genou.
-   if(k==='heavyU'&&p.id===6&&p.ground){p.vy=.19;p.ground=false}
+   if(k==='heavyU'&&p.id===6&&p.ground&&!m.court){p.vy=.19;p.ground=false}
    if(k==='ult'&&p.id===2)this.emit('pass',p);
    if(k==='ult'&&p.id===0){
     if(!q.inv&&!q.held&&Math.abs(q.x-p.x)<5.5&&Math.abs(q.y-p.y)<4.5){
@@ -471,7 +478,7 @@ class Duel{
     if(p.ground&&t>m.prep){this.fracture(p,2.4);a.t=m.prep+m.active}
    }
   }
-  if(p.id===9)chimera.act(this,p,a);
+  if(p.id===9&&!m.court)chimera.act(this,p,a);
   // Déplacement dessiné dans SPARK STUDIO : la vitesse de chaque pas est l'écart entre deux images.
   if(m.path?.[t]){const [dx,dy]=m.path[t];p.vx=p.face*dx;a.fly=!!dy;if(dy){p.vy=dy;if(dy>0)p.ground=false}}
  }
@@ -696,7 +703,7 @@ class Duel{
    }
    if(!was){
     // Atterrir coupe une attaque aérienne. Plus elle est lourde, plus la réception est longue.
-    if(p.id===9&&p.act?.key==='airD')chimera.crash(this,p,p.act);
+    if(p.id===9&&p.act?.key==='airD'&&!p.act.m.court)chimera.crash(this,p,p.act);
     if(p.act?.key.startsWith('air')){const a=p.act,{m,t}=a,l=m.impacts;p.lag=Math.min(m.land??Math.round((m.damage+2)*feel.landLag*(m.air?m.air.lag:1)),m.prep+m.active+m.recovery-1-t);
      // Un aérien à plusieurs impacts qui a déjà touché frappe son finisher en se posant, si la cible est encore dans la zone.
      // Le contact est résolu avec celui de l'adversaire, dans resolveContacts, pour ne pas dépendre de l'ordre des joueurs.
@@ -1367,7 +1374,7 @@ class Duel{
   if(this.limit&&this.mode!==2&&!this.sudden)this.time--;
   for(const p of this.ps){
    const q=this.ps[1-p.i];
-   const u=inputs[p.i]||(p.i&&(this.mode===1||this.dummy===3)?(this.match?this.match.camps?sportCpu:openCpu:cpu)(this,p,q):p.i&&this.dummy===1?{x:0,y:0,guard:true}:p.i&&this.dummy===2?{x:0,y:0,jump:this.frame%60===1}:neutral());
+   const u=this.match?.camps&&this.match.wait?returnHome(this,p):inputs[p.i]||(p.i&&(this.mode===1||this.dummy===3)?(this.match?this.match.camps?sportCpu:openCpu:cpu)(this,p,q):p.i&&this.dummy===1?{x:0,y:0,guard:true}:p.i&&this.dummy===2?{x:0,y:0,jump:this.frame%60===1}:neutral());
    p.wasX=p.prev.x||0;p.downTap=u.y<-.5&&!(p.prev.y<-.5);this.input(p,u);
   }
   if(this.cine&&++this.cine.t>superFreeze+8)this.cine=null;
@@ -1412,8 +1419,8 @@ class Duel{
    p.showZone=active(p.act)&&p.act.m.zone.w>0?strikeBox(p):null;
    // Volumes balayés pendant ce pas, gardés pour la vue des collisions seulement.
    if(this.boxes)p.showHits=p.showZone&&feel.volumes?sweptVolumes(p,this.ps[1-p.i]):null;
-   const a=p.act;if(a&&!a.charging&&++a.t>=a.m.prep+a.m.active+a.m.recovery){p.act=null;if(p.id===9)chimera.follow(this,p,a)}
-   if(p.id===0&&!p.ball&&['idle','run'].includes(p.anim)&&this.clock%(p.anim==='run'?20:32)===0)this.emit('dribble',p);
+   const a=p.act;if(a&&!a.charging&&++a.t>=a.m.prep+a.m.active+a.m.recovery){p.act=null;if(p.id===9&&!a.m.court)chimera.follow(this,p,a)}
+   if(p.id===0&&!p.ball&&!this.match?.camps&&['idle','run'].includes(p.anim)&&this.clock%(p.anim==='run'?20:32)===0)this.emit('dribble',p);
   }
   this.check();
  }
@@ -1422,7 +1429,7 @@ class Duel{
 // une fois par direction d'influence que la cible peut encore tenir. Rien n'est écrit dans le duel réel.
 // Les fiches de coups et d'athlètes sont partagées (jamais modifiées, comparées par identité dans hit()).
 const sharedData=new WeakSet();
-{const walk=o=>{if(o&&typeof o==='object'&&!sharedData.has(o)){sharedData.add(o);Object.values(o).forEach(walk)}};walk(books);walk(fighters)}
+const shareData=o=>{if(o&&typeof o==='object'&&!sharedData.has(o)){sharedData.add(o);Object.values(o).forEach(shareData)}};shareData(books);shareData(fighters);if(typeof strokes!=='undefined'){shareData(strokes);shareData(saveMoves)}
 function deepCopy(o,seen=new Map()){
  if(o===null||typeof o!=='object'||sharedData.has(o))return o;
  if(seen.has(o))return seen.get(o);
