@@ -80,7 +80,9 @@ const courtMoves=(()=>{
   // Mako : le corps ondule comme une vague, les mains en étrave.
   {K:[[0,P({h:[0,.85],b:[.6,0],r:[0,-.4],m0:[.4,.8,-.12],m1:[.4,.8,.14],...T0})],[.5,P({h:[-.05,1.12],b:[-.25,0],r:[0,-.3],m0:[.4,1.9,-.14],m1:[.3,1.9,.2],...T0})],[1,P({h:[-.15,.95],b:[-.1,-.4],r:[.2,-.2],m0:[.35,1.35,-.15],m1:[.05,1.3,.35],...T0})]],F:P({h:[.25,.95],b:[.85,.2],r:[0,-.5],m0:[1.05,1.25,-.1],m1:[1.05,1.2,.12],p0:[.55,.119,-.24],p1:[-.6,.2,.24],o:[0,-.9]})},
   // Ewan : l'adresse, la montée complète, le swing.
-  {K:[[0,P({h:[0,1.06],b:[.36,0],r:[0,.2],m0:[.5,.95,-.02],m1:[.5,.98,.12],p0:[.24,.119,-.24],p1:[-.24,.119,.24],c:[.5,-.86,0]})],[.7,P({h:[-.06,1.06],b:[.12,-1.2],r:[1,.15],m0:[-.35,1.85,.35],m1:[-.42,1.9,.45],p0:[.24,.119,-.24],p1:[-.24,.119,.24],c:[.3,.9,.2]})],[1,P({h:[-.08,1.06],b:[.1,-1.35],r:[1.1,.15],m0:[-.42,1.95,.35],m1:[-.5,2,.45],p0:[.24,.119,-.24],p1:[-.24,.119,.24],c:[.45,.85,.2]})]],F:P({h:[.1,1.14],b:[-.08,.95],r:[-.6,-.35],m0:[.25,2.05,-.42],m1:[.3,2.1,-.32],p0:[.24,.119,-.24],p1:[-.18,.22,.24],o:[0,-.9],c:[-.6,.6,-.4]})}];
+  {K:[[0,P({h:[0,1.06],b:[.36,0],r:[0,.2],m0:[.5,.95,-.02],m1:[.5,.98,.12],p0:[.24,.119,-.24],p1:[-.24,.119,.24],c:[.5,-.86,0]})],[.7,P({h:[-.06,1.06],b:[.12,-1.2],r:[1,.15],m0:[-.35,1.85,.35],m1:[-.42,1.9,.45],p0:[.24,.119,-.24],p1:[-.24,.119,.24],c:[.3,.9,.2]})],[1,P({h:[-.08,1.06],b:[.1,-1.35],r:[1.1,.15],m0:[-.42,1.95,.35],m1:[-.5,2,.45],p0:[.24,.119,-.24],p1:[-.24,.119,.24],c:[.45,.85,.2]})]],F:P({h:[.1,1.14],b:[-.08,.95],r:[-.6,-.35],m0:[.25,2.05,-.42],m1:[.3,2.1,-.32],p0:[.24,.119,-.24],p1:[-.18,.22,.24],o:[0,-.9],c:[-.6,.6,-.4]})},
+  // Venus : la balle présentée au miroir comme une cliente, un tour sur elle-même, puis la paume qui l'envoie.
+  {spin:.5,K:[[0,P({h:[0,1.02],b:[.08,-.2],r:[0,-.1],m0:[.45,1.4,-.3],m1:[.4,1.7,.25],p0:[.26,.119,-.18],p1:[-.26,.119,.2]})],[.45,P({h:[-.04,1.12],b:[-.12,-.35],r:[.2,-.25],m0:[-.35,1.75,-.5],m1:[.35,2.2,.2],p0:[.2,.119,-.16],p1:[-.24,.14,.18],o:[0,-.4]})],[1,P({h:[-.08,1.14],b:[-.2,-.7],r:[.4,-.25],m0:[.62,1.5,-.4],m1:[-.3,2.05,.42],p0:[.36,.119,-.2],p1:[-.34,.2,.22],o:[0,-.8]})]],F:P({h:[.12,1.1],b:[.22,.5],r:[-.2,-.2],m0:[-.62,1.5,-.5],m1:[.98,1.72,.02],p0:[.46,.119,-.2],p1:[-.62,.36,.22],o:[0,-1.1]})}];
  // Ce qui reste d'une image à l'autre, pour l'inertie des membres : le dernier vecteur de chaque joueur et le point de contact.
  const seat=[{},{}];
  // Le corps va vers le ballon : bassin, fente et buste s'avancent jusqu'à ce que la main y arrive.
@@ -108,7 +110,7 @@ const courtMoves=(()=>{
     q[6+3*i]=X;q[7+3*i]=Y;q[8+3*i]=Z;vise[i]=k}
    return q};
   if(a?.key==='super'){
-   const s=supersPoses[p.id]||supersPoses[(g.match.ball.supA??0)%9],u=a.t/a.m.prep,gone=a.t>=a.m.prep;S.super=true;
+   const s=supersPoses[p.id]||supersPoses[g.match.ball.supA],u=a.t/a.m.prep,gone=a.t>=a.m.prep;S.super=true;
    v=gone?s.F.slice():film(s.K,u).slice();sharp=gone?.75:.4;
    if(!gone){
     // La balle est tenue ou portée par l'énergie : la main reste sous elle, sauf dans le grand élan final.
@@ -197,7 +199,7 @@ const courtMoves=(()=>{
  })();
  // La pose de sport le temps d'un dessin, puis le joueur est rendu tel quel.
  function wear(g,p,t,H,draw){
-  if(p.id===9&&g.match?.camps){
+  if(p.id===BOSS&&g.match?.camps){
    const S=seat[p.i],T=g.match.kind==='tennis',o=nine(g,p,t,S,T),was=p.anim;p.racket=T;p.court=true;
    if(o){const dt=g.clock-(S.clock??-9),on=S.nine&&dt>=0&&dt<12&&S.face===p.face;S.nine=on?chimeraMix(S.nine,o[0],dt?1-(1-o[1])**dt:0):chimeraMix(o[0],o[0],1);S.clock=g.clock;S.face=p.face;p.court9={...S.nine,c:o[0].c};p.anim='court'}else S.nine=null;
    try{return draw()}finally{p.anim=was;delete p.court9;delete p.racket;delete p.court}

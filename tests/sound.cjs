@@ -6,7 +6,7 @@ const text=['langue.js','sounds-data.js','voix/fr-data.js','voix/en-data.js','mu
 globalThis.ko={S:{volume:1}};globalThis.arcade={on:false,final:false,heat:.3};
 globalThis.story={on:false,theme:null};globalThis.recit={L:null,hero:null,P:{heure:'matin'}};globalThis.monde={eye:{yaw:0}};
 const env=new Function('document','window','cfg','game',`
- const navigator={language:'fr-FR'},save=()=>{};let screenId='home',intro=0,tape={paused:false};
+ const BOSS=10,navigator={language:'fr-FR'},save=()=>{};let screenId='home',intro=0,tape={paused:false};
  ${text}
  return {audioOn,sound,music,duck,game,cfg,soundBank,songs,songBank,soundsReady,samples,openingSound,voiceTakes,setVoiceLanguage,get ctx(){return ac},
   scene(name,count=0,paused=false){screenId=name;intro=count;tape.paused=paused;music()}}
@@ -89,7 +89,7 @@ assert.notDeepEqual(voices('ult'),voices('ready'));
 const used=new Set(),names=new Map([...api.soundBank].map(([name,buffer])=>[buffer,name]));
 assert.equal(names.size,Object.keys({...api.samples,...api.openingSound,...api.voiceTakes.fr}).filter(k=>!/^(mot|cri|rec)_/.test(k)).length);
 // Annonceur : chaque annonce a sa voix, une nouvelle coupe la précédente, et le vainqueur est suivi de son nom.
-for(const key of 'choix terrain arcade adversaire finale continuer bravo perdu temps ko joueur1 joueur2 vainqueur game'.split(' ')){const b=ctx.sources.length;assert(voices('announce',9,.1,key).length,key);for(const v of ctx.sources.slice(b))used.add(names.get(v.buffer))}
+for(const key of 'choix terrain arcade adversaire finale continuer bravo perdu temps ko joueur1 joueur2 vainqueur game'.split(' ')){const b=ctx.sources.length;assert(voices('announce',10,.1,key).length,key);for(const v of ctx.sources.slice(b))used.add(names.get(v.buffer))}
 {const b=ctx.sources.length;api.sound('announce',3,.1,'vainqueur');const [said,name]=ctx.sources.slice(b);assert.equal(names.get(name.buffer),'voix_malo');assert(name.begin>said.begin);
  api.sound('announce',0,.1,'terrain');assert(said.end<=ctx.currentTime&&name.end<=ctx.currentTime);ctx.advance(3)}
 for(const key of ['adversaire','finale']){const b=ctx.sources.length;api.sound('versus',0,1,key);for(const v of ctx.sources.slice(b))used.add(names.get(v.buffer));ctx.advance(3)}
@@ -119,20 +119,23 @@ for(const kind of ['volley','tennis','basket','foot']){api.game.match={kind};for
  const loops=()=>ctx.sources.filter(v=>v.target&&names.get(v.buffer)==='amb_echange').length;
  api.game.match={kind:'volley',camps:true,rally:12,wait:0};api.scene('fight');assert.equal(loops(),1);api.scene('results');ctx.advance(1);assert.equal(loops(),0);api.scene('fight');ctx.advance(1)}
 delete api.game.match;
-for(const key of [...cues,...'tread conjure coreopen corehit rupture breach assimilate'.split(' ')])for(let i=0;i<10;i++)for(const n of [1,3,24])for(const move of ['','special','heavy','ult']){
+for(const key of [...cues,...'tread conjure coreopen corehit rupture breach assimilate'.split(' ')])for(let i=0;i<11;i++)for(const n of [1,3,24])for(const move of ['','special','heavy','ult']){
  const begin=ctx.sources.length;voices(key,i,n,move);
  for(const a of ctx.sources.slice(begin))used.add(names.get(a.buffer));
 }
+// Venus : chaque accessoire a son bruit, chaque pigment sa hauteur.
+for(const key of 'prisme rayon toupie parfum bris brume palette touche poudrier lotus eclos couronne houppe retouche'.split(' ')){const b=ctx.sources.length;assert(voices(key,9,1).length,key);for(const v of ctx.sources.slice(b))used.add(names.get(v.buffer));ctx.advance(3)}
+{const rates=[1,0,2,3,4].map(pigment=>{const b=ctx.sources.length;api.sound('pigment',9,1,'',{pigment});ctx.advance(3);return ctx.sources[b].playbackRate.value});assert(rates.every((r,i)=>!i||r>rates[i-1]),'hauteur des pigments')}
 // Mode Histoire : chaque son demandé par ses fichiers existe.
 {const fs=require('node:fs'),dir=__dirname+'/../story/',code=fs.readdirSync(dir).filter(f=>f.endsWith('.js')).map(f=>fs.readFileSync(dir+f,'utf8')).join('\n'),keys=new Set([...code.matchAll(/sound\('hist',0,[^,]+,'(\w+)'\)/g)].map(m=>m[1]));assert(keys.size>4);
  for(const [type,key] of [...[...keys].map(k=>['hist',k]),...['bois','dalle','carrelage','metal','sable','herbe','terre'].map(k=>['foulee',k]),['syllabe','']]){const b=ctx.sources.length;api.sound(type,0,.8,key);const l=ctx.sources.slice(b);assert(l.length,type+' '+key);for(const v of l)used.add(names.get(v.buffer));ctx.advance(3)}}
 // Les cinématiques d'ultime jouent leurs prises par leur nom, sur le bus du zoom de KO.
-for(const [,key] of require('node:fs').readFileSync(__dirname+'/../cinematiques.js','utf8').matchAll(/\[[\d+*i]+,'(\w+)',/g).toArray().concat(require('node:fs').readFileSync(__dirname+'/../chimere/cinema.js','utf8').matchAll(/,'((?:boss|chimere|dit)_\w+)',/g).toArray())){
+for(const [,key] of require('node:fs').readFileSync(__dirname+'/../cinematiques.js','utf8').matchAll(/\[[\d+*i]+,'(\w+)',/g).toArray().concat(require('node:fs').readFileSync(__dirname+'/../chimere/cinema.js','utf8').matchAll(/,'((?:boss|chimere|dit)_\w+)',/g).toArray(),require('node:fs').readFileSync(__dirname+'/../venus/cinema.js','utf8').matchAll(/\[[\d+*i]+,'(\w+)',/g).toArray())){
  const b=ctx.sources.length;api.sound('finFilm',0,1,[key,1]);const l=ctx.sources.slice(b);assert(l.length===1&&l[0].channel===(key.startsWith('dit_')?'parole':key.startsWith('voix_')?'annonce':'ko'),key);used.add(names.get(l[0].buffer));ctx.advance(3)}
 // Les ambiances d'arène (amb_*), la bande-son de l'ouverture (ouv_*) et le maintien d'une charge tournent en boucle, hors des événements.
 // Couches d'un impact : deux pour un coup léger, le grave réservé aux coups puissants et jamais empilé, l'éjection à la fin du gel, jamais deux fois de suite la même prise.
 {const e={intensite:.2,famille:'leger',gel:4},hear=(id,o,key='side')=>{const b=ctx.sources.length;api.sound('hit',id,9,key,{...e,...o});const l=ctx.sources.slice(b).map(v=>[names.get(v.buffer),v.begin-ctx.currentTime]);l.forEach(([n])=>used.add(n));return l};
- for(let id=0;id<10;id++)for(const pied of [false,true])for(let i=0;i<3;i++){
+ for(let id=0;id<11;id++)for(const pied of [false,true])for(let i=0;i<3;i++){
   const jab=hear(id,{pied});assert.equal(jab.length,2);assert(jab[0][0].startsWith(pied?'pied':'leger'));ctx.advance(.05);assert.notEqual(hear(id,{pied})[0][0],jab[0][0]);ctx.advance(2);
   const smash=hear(id,{pied,intensite:1,famille:'critique',gel:12,charge:i/2},'heavy'),launch=smash.find(([n])=>n.startsWith('envol'));assert(Math.abs(launch[1]-.2)<1e-9,'éjection à la fin du gel');
   assert(smash.some(([n])=>n==='grave')&&smash.length<=10);assert(!hear(id,{pied,intensite:1,famille:'lourd'}).some(([n])=>n==='grave'),'une seule basse à la fois');ctx.advance(3);
@@ -140,14 +143,14 @@ for(const [,key] of require('node:fs').readFileSync(__dirname+'/../cinematiques.
  assert(hear(1,{contre:true}).some(([n])=>n==='parade'));ctx.advance(3)}
 assert.deepEqual([...names.values()].filter(name=>!used.has(name)&&!name.startsWith('amb_')&&!name.startsWith('ouv_')&&!['charge_boucle','renait_souffle','jauge_flamme'].includes(name)),[]);
 const signatures=new Set();
-for(let i=0;i<9;i++){
+for(let i=0;i<10;i++){
  const start=ctx.sources.length;
  voices('cast',i,1,'specialU');voices('cast',i,1,'specialD');
  const [up,down]=ctx.sources.slice(start);
  signatures.add(up.buffer);assert.equal(up.buffer,down.buffer);
  assert(up.playbackRate.value>down.playbackRate.value);
 }
-assert.equal(signatures.size,9);
+assert.equal(signatures.size,10);
 api.sound('ult');assert(mix()[0]<.4);ctx.advance(1.1);api.music();assert.equal(mix()[0],.4);
 api.scene('pause');assert.deepEqual(mix(),[0,0,.7,0]);
 assert.equal(voices('dribble').length,0);assert(voices('menu').length);
@@ -214,7 +217,7 @@ api.scene('end');assert.equal(played().length,0);
 api.scene('results');api.sound('win');api.music();assert.equal(mix()[0],0);
 ctx.advance(3.3);assert.equal(theme('results').name,'menu');
 const start=ctx.sources.length;
-for(let i=0;i<500;i++)api.sound('hit',i%9,7);
+for(let i=0;i<500;i++)api.sound('hit',i%10,7);
 assert(ctx.sources.length-start<=38);
 api.cfg.music=0;ctx.advance(2);assert(ctx.sources.every(a=>!a.target||a===played()[0]));
 console.log('Audio OK • '+cues.length+' événements, pause, mixage, page cachée, limite de voix');

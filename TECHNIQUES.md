@@ -143,3 +143,17 @@ Le spécial haut permet une remontée par séquence aérienne. Garde-le pour rev
 | Haut | **Sortie de bunker** | Saut en apesanteur | Un petit bond dans une gerbe de sable. Maintiens le spécial en retombant : il plane longtemps. | Plane pour revenir de loin ou pour rester hors de portée. Une attaque interrompt le vol. |
 | Bas | **Trou noir** | Zone d’attraction | Ewan plante un trou noir. Chaque balle rentrée le fait imploser plus fort, la troisième l’effondre. | Plante-le près de la cible, puis vise le trou. Trois frappes adverses sur le drapeau le referment. |
 | Ultime | **Trou en un** | Ultime swing cosmique | La cible s’élève sur un tee de lumière, devant un trou noir géant. Ewan arme son swing et la frappe. | Portée moyenne : déclenche-la quand ton trou noir rapproche la cible. |
+
+## Venus · Magicienne du maquillage
+
+**Magie cosmétique / Glamour divin**
+
+**Mécanique · Palette de pigments** — Elle tient l’adversaire à distance : rayon, bouteille guidée, lotus. Son fard change la force de ses coups.
+
+| Geste | Technique | Type | Effet | À essayer |
+|---|---|---|---|---|
+| Spécial seul | **Prisme royal** | Miroir et rayon | Le miroir renvoie les tirs quand il s’ouvre, puis un rayon part. Après un renvoi, il frappe plus fort. | Maintiens pour garder le rayon prêt. En touchant ton lotus, il le fait éclore de loin. |
+| Côté | **Toupie de rose** | Bouteille guidée | Maintiens et guide la bouteille de parfum. Relâche : elle éclate là où elle se trouve. | Venus ne se défend plus pendant qu’elle guide : lance-la de loin. Un coup adverse la brise. |
+| Haut | **Saut de brume** | Téléportation et vol | Elle disparaît dans la brume et ressort du côté visé. Maintiens : le parfum la porte un moment. | Vise en diagonale vers le terrain. La brume s’arrête devant un mur. |
+| Bas | **Lotus sentinelle** | Piège et palette | Elle pose un poudrier. Une fois armé, il éclôt en lotus quand l’adversaire approche. | Au sol, maintiens et vise un fard : cramoisi, force ; violet, contrôle ; or, garde ; turquoise, mobilité ; rose, pièges. |
+| Ultime | **Relooking divin** | Ultime de métamorphose | Son étoffe attrape la cible, l’emmène en loge et la remaquille. Une houppette géante la renvoie au combat. | Portée moyenne : lance-la sur une cible prise dans ton lotus. |

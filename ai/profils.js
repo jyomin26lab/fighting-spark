@@ -17,6 +17,8 @@ const aiSkill={
  blank:[.14,.07,.03,.01], // moments d'hésitation
  charge:[14,24,36,44],    // charge la plus longue d'un smash
  craft:[.55,.8,.95,1],     // usage de sa propre mécanique
+ string:[1.3,2,3.5,5],    // coups portés d'affilée avant de relâcher la pression
+ rest:[150,130,80,50],    // pas de répit laissés ensuite à un adversaire redevenu libre
 };
 const skillCache=new Map();
 function skillOf(level,over){
@@ -36,10 +38,11 @@ const tempers=[
  temper('PRESSURE',{aggression:1,patience:.15,defense:.3,aerialPreference:.5,grabPreference:.75,projectilePreference:.35,riskTolerance:.65,comboPreference:.85,edgeguardPreference:.5,mobility:.65,gap:1.7}),
  temper('HUNTER',{aggression:.45,patience:.65,defense:.55,aerialPreference:.55,projectilePreference:.8,comboPreference:.6,edgeguardPreference:.9,mobility:.9,gap:3.8}),
  temper('STRATEGIST',{aggression:.2,patience:.95,defense:.7,aerialPreference:.35,grabPreference:.35,projectilePreference:1,riskTolerance:.2,adaptability:.8,comboPreference:.35,mobility:.45,gap:6}),
+ temper('ZONER',{aggression:.3,patience:.8,defense:.65,aerialPreference:.55,grabPreference:.3,projectilePreference:1,riskTolerance:.3,adaptability:.9,comboPreference:.6,edgeguardPreference:.8,mobility:.8,gap:5.2}),
 ];
 // Forme : à niveau égal, un ordinateur tire plus ou moins bien parti de chaque athlète. Ce décalage de niveau, mesuré par
-// tests/ia-banc.cjs, rend les neuf adversaires aussi difficiles à battre les uns que les autres.
-const forms=[-.55,.35,.2,-.35,.85,-.1,0,-.3,.6];
+// tests/ia-banc.cjs, rend tous les adversaires aussi difficiles à battre les uns que les autres.
+const forms=[-.3,.5,.2,-.5,.75,.05,-.2,-.4,.7,.4];
 // Rangs des adversaires de l'Histoire. Chacun change la façon de jouer, pas les dégâts. teach : mécaniques qu'un coach montre volontiers.
 const ranks={
  debutant:{skill:{follow:.15,notice:.2,blank:.26,trick:0},temper:{aggression:.4,riskTolerance:.6}},

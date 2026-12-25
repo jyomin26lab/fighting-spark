@@ -7,7 +7,7 @@
  const SIZE=chimera.mods.size,CZ=-7.4,LAB=stageDefs.findIndex(d=>d.look==='omega'),V=()=>new THREE.Vector3(),va=V(),box=new THREE.Box3();
  const F=()=>K.F,M=()=>K.M,face=()=>F().at?.face??(F().by?-1:1),home=()=>F().at?.x??-5.2*face();
  // Le corps, entre deux poses. o : place et angles ; S : ce que l'image lit de lui (gestes.js).
- const rig=()=>models.get([9,F().by,F().by===1&&game.ids[0]===9].join('/'));
+ const rig=()=>models.get([BOSS,F().by,F().by===1&&game.ids[0]===BOSS].join('/'));
  const boss=(a,b,k,o={},S={})=>{K.me({anim:'film',mix:[a,b,clamp(k,0,1)],s:SIZE,face:face(),chimera:{phase:1,arms:0,ball:0,flame:.8,smile:0,jaw:0,...S},...o});const r=rig();r.root.updateMatrixWorld(true);return r};
  const strike=(key,t,o={},S={})=>{K.me({key,t,s:SIZE,face:1,chimera:{phase:2,multi:.55,smile:1,ball:0,spectral:6,...S},...o});const r=rig();r.root.updateMatrixWorld(true);return r};
  const at=o=>{box.setFromObject(o).getCenter(va);return [va.x,va.y,va.z]},dim=k=>rig().skin.color.setScalar(k);
@@ -20,7 +20,7 @@
  const beatOf=(t,list)=>list.reduce((s,a)=>s+(t>=a?Math.exp(-(t-a)*.16):0),0);
  // Verre et éclats projetés depuis un point, en trajectoire libre.
  function shatter(x,y,z,age,n,force,pal,size=1){if(age<0)return;for(let i=0;i<n;i++){const a=TAU*rand(i),u=age/60,v=force*(.35+rand(i+3)),up=(rand(i+5)-.25)*force*.9,s=(.25+.6*rand(i+7))*size,X=x+cos(a)*v*u,Z=z+(.35+.8*rand(i+9))*v*u,Y=y+(rand(i+11)-.5)*5+up*u-6*u*u;if(Y>0)fx(M().SHARD,X,Y,Z,s*1.6,s*.6,pal,0,{rot:a+age*(.05+.12*rand(i+2)),seed:i})}}
- function quake(x,z,age,k=1){if(age<0||age>40)return;for(let i=0;i<9;i++){const a=PI*i/8,d=k*(1+out(age/40)*3.4);fx(M().SMOKE,x+cos(a)*d,.3+.4*rand(i),z+sin(a)*d*.4,k*(1.3+age*.05),k*(.9+age*.03),10,min(.98,.1+age/44),{seed:i})}for(const s of [6,10])fx(M().RING,x,.06,z,s*k,-s*k,CYAN,min(.98,age/26));K.rubble(x,0,16,age,3.6*k)}
+ function quake(x,z,age,k=1){if(age<0||age>40)return;for(let i=0;i<9;i++){const a=PI*i/8,d=k*(1+out(age/40)*3.4);fx(M().SMOKE,x+cos(a)*d,.3+.4*rand(i),z+sin(a)*d*.4,k*(1.3+age*.05),k*(.9+age*.03),encre.DUST,min(.98,.1+age/44),{seed:i})}for(const s of [6,10])fx(M().RING,x,.06,z,s*k,-s*k,CYAN,min(.98,age/26));K.rubble(x,0,16,age,3.6*k)}
  const CYAN=18,RED=9;
 
  // ── NAISSANCE, 12 s. Il a tout reçu des neuf autres, sauf une raison de se battre.
@@ -93,7 +93,7 @@
   // Malo : la charge.
   [26,t=>{const h=12,x=-4+3.3*out(span(t,0,h));K.view([.6,1.1,6.4],[mix(-1.4,.8,t/26),1.9,0],62,.05);strike('heavy',t<h?12+t*.6:22,{x});K.hurt({x:1.7+max(0,t-h)*.35,y:.5+max(0,t-h)*.05,roll:-.1*max(0,t-h)});K.rubble(1.4,0,30,t-h,6);if(t<h)rush([x,1.8,0],[1,0,0],16,2.2,3,3,2);burst(1.6,1.9,.3,7,(t-h)/14,3);hit(h,.45,14);flash(h,3,.6)},3],
   // Téo : la frappe.
-  [22,t=>{const h=6,d=max(0,t-h);K.view([-2.2,1.2,4.6],[1.4,1.8,0],60,-.06);strike('ballK',19+min(10,t*.8),{x:-1.6});K.hurt({x:3.4+(d>9?(d-9)*.3:0),y:1.3,roll:d>9?.2*(d-9):0});if(d<10){const x=-.4+d*.4;K.ball(9,x,1.7+.02*d,.3,1.6,t*.9);line(M().STREAK,[-1,1.6,.2],[x,1.75,.2],.9,2,.05)}burst(3.2,2,.4,6,(d-9)/13,2);hit(15,.3,8)},2],
+  [22,t=>{const h=6,d=max(0,t-h);K.view([-2.2,1.2,4.6],[1.4,1.8,0],60,-.06);strike('ballK',19+min(10,t*.8),{x:-1.6});K.hurt({x:3.4+(d>9?(d-9)*.3:0),y:1.3,roll:d>9?.2*(d-9):0});if(d<10){const x=-.4+d*.4;K.ball(BOSS,x,1.7+.02*d,.3,1.6,t*.9);line(M().STREAK,[-1,1.6,.2],[x,1.75,.2],.9,2,.05)}burst(3.2,2,.4,6,(d-9)/13,2);hit(15,.3,8)},2],
   // Ewan : l'implosion.
   [36,t=>{const k=out(t/16),h=24,z=t<h?1:max(0,1-(t-h)/6);K.view([.2,2.2,7.2],[.4,2.3,0],60,.02*t/6);strike('collapse',26+t*.3,{x:-2.4});K.hurt({x:mix(4,1.6,io(span(t,0,h))),y:1.7,roll:t*.12});fx(M().HOLE,1.6,2.6,-.6,4.6*k*z,4.6*k*z,8,0,{extra:3});for(let i=0;i<22;i++){const u=1-((t*.05+rand(i))%1),a=TAU*rand(i+3)+t*.05;fx(M().STREAK,1.6+cos(a)*u*6,2.6+sin(a)*u*4,.2,.5+u,.14,8,0,{rot:a+PI*.8})}burst(1.6,2.6,.4,9,(t-h)/14,8);hit(h,.4,12);flash(h,4,.8)},8],
   // Naël : le dunk.
@@ -141,5 +141,5 @@
   [92,t=>{const X=home(),f=face(),k=span(t,0,60);lab({force:0});K.view([X+f*(.8-.3*t/92),1.9,7.6-1.2*t/92],[X+f*.4,2.3,0],46);const y=2.2+.1*sin(t*.07),s=(.55+.1*sin(t*.2))*(1-into(span(t,58,72)));if(s>.01){fx(M().GLOW,X+f*.4,y,0,2.2*s,2.2*s,RED,0,{extra:2,alpha:.7});fx(M().STAR,X+f*.4,y,0,2.6*s,2.6*s,21,0,{extra:1,rot:.1*sin(t*.05)})}black(span(t,74,91));if(t>90)shardsOf.drop()},[[0,'boss_calme',.7],[60,'boss_etincelle',.8]]]
  ]};
  for(const e of [birth,overload,defeat]){let n=0;e.cues=e.shots.flatMap(([l,,q])=>{const r=(q||[]).map(([at,...cue])=>[at+n,...cue]);n+=l;return r})}
- film.reels[9]=zero;film.entrances[9]=birth;Object.assign(film.scenes,{overload,fall:defeat});
+ film.reels[BOSS]=zero;film.entrances[BOSS]=birth;Object.assign(film.scenes,{overload,fall:defeat});
 }

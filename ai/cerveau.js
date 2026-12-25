@@ -7,12 +7,13 @@ const specialKeys=['special','specialF','specialD'];
 const HIT_AIR=['air','airF','airB','airU','airD'];
 
 function cpu(g,p,q){
- if(p.id===9)return chimera.think(g,p,q);
+ if(p.id===BOSS)return chimera.think(g,p,q);
  const M=mindOf(g,p),S=levelSkill(g,p),s=look(g,p,q,M,S),P=M.temper=humour(g,p,q,M);
  retain(g,p,M,s);warmUp(g,p,q,M);
  if(M.act!==p.act){const a=M.act;M.act=p.act;
   if(a&&!a.hit&&!s.block&&a.m.kind==='strike'&&!p.stun&&!M.open.some(o=>o.w==='rate'))M.open.push({w:'rate',at:g.clock})}
  if(p.landedHit===8||p.stun)M.bored=0;else M.bored+=1/60;
+ breathe(g,p,s,M,S);
  if(p.reborn){M.plan=M.route=null;M.mode='renaissance';return rebirthCpu(g,p,q)}
  const u=forced(g,p,q,s,M,S,P)||busy(g,p,q,s,M,S,P)||guardUp(g,p,s,M,S,P)||carryOn(g,p,q,s,M,S,P);
  return prudent(g,p,u,M);
@@ -22,6 +23,23 @@ function humour(g,p,q,M){
  const P=temperOf(g,p),lead=p.lives-q.lives+(q.hp-p.hp)/120,late=g.limit&&g.time<1800&&lead<0;let a=P.aggression,r=P.riskTolerance;
  if(p.lives===1&&g.stocks>1)r-=.15;if(lead>1.2)a+=.12;if(late){a+=.35;r+=.25}
  return {...P,aggression:clamp(a,0,1.2),riskTolerance:clamp(r,.05,1)};
+}
+// RÉPIT : après quelques coups d'affilée, ou dès que sa cible lui échappe, il recule et la laisse reprendre ses appuis.
+// Le compte à rebours attend qu'elle soit debout et libre. Il se défend toujours ; un coup reçu ou une attaque qu'il remarque relance l'échange.
+function breathe(g,p,s,M,S){
+ // Le niveau choisi compte seul, sans la forme ni le tempérament de l'athlète : le répit promis est le même face à tous.
+ const R=skillOf(g.level);
+ const taken=s.stun||s.down>=0||s.held||s.tumble||s.off||s.ledge||s.block;
+ if(p.stun||p.held){M.row=M.calm=0;return}
+ // Un geste à plusieurs impacts, ou une série de jabs, compte pour un coup. Une garde martelée fatigue autant qu'un coup reçu.
+ const blow=p.act||g.clock,struck=p.landedHit===8,knock=s.block&&!M.knock;M.knock=!!s.block;
+ if((struck||knock)&&M.blow!==blow&&!/^jab[23]/.test(p.act?.key)){M.blow=blow;if(!M.row)M.rowMax=R.string*(.75+.5*g.rand());M.row=(M.row||0)+1}
+ if(struck||knock)M.rowAt=g.clock;
+ const full=M.row>=M.rowMax;
+ if(M.row&&(full||!taken&&!p.act&&g.clock-(M.rowAt??0)>M.late+4)){M.calm=Math.round(R.rest*(.8+.4*g.rand())*(full?1:.5));M.row=0;if(!M.plan?.sure)M.plan=null}
+ if(!M.calm)return;
+ if(s.act&&s.act!==M.calmAct&&s.dist<4){M.calmAct=s.act;if(g.rand()<S.read)M.calm=0}
+ else if(!taken)M.calm--;
 }
 const tap=(p,u,k)=>(p.prev[k]?0:u[k]=true,u);
 
@@ -101,13 +119,14 @@ function busy(g,p,q,s,M,S,P){
  if(p.id===4&&p.rhythm&&p.rhythm<14){
   if(M.beat?.act!==a){
    const used=[...(p.beatLinks||[]),p.beatKey],safe=Math.abs(p.x)<g.map.edge-4.5,near=s.dist<4,l=[];
-   if(g.rand()<S.follow){if(safe&&near&&Math.abs(s.dy)<2.4)l.push({x:s.dir,y:0,k:'specialF'});if(!p.upUsed&&s.dist<2.6&&Math.abs(p.x)<g.map.edge-1.5)l.push({x:0,y:1,k:'specialU'});if(near&&Math.abs(s.dy)<1.6)l.push({x:0,y:0,k:'special'});if(safe&&p.ground&&near)l.push({x:0,y:-1,k:'specialD'})}
+   if(!M.calm&&g.rand()<S.follow){if(safe&&near&&Math.abs(s.dy)<2.4)l.push({x:s.dir,y:0,k:'specialF'});if(!p.upUsed&&s.dist<2.6&&Math.abs(p.x)<g.map.edge-1.5)l.push({x:0,y:1,k:'specialU'});if(near&&Math.abs(s.dy)<1.6)l.push({x:0,y:0,k:'special'});if(safe&&p.ground&&near)l.push({x:0,y:-1,k:'specialD'})}
    const go=l.filter(o=>!used.includes(o.k));M.beat={act:a,go:go.find(o=>o.k!=='specialD'&&g.rand()<.7)||go[0]};
   }
   if(M.beat.go)return tap(p,{x:M.beat.go.x,y:M.beat.go.y},'special');
  }
  if(!a||p.guard)return null;
  const k=a.key,edge=g.map.edge;
+ if(p.id===venus.ID&&k.startsWith('special')){const u=gestesVenus(g,p,s,M,S);if(u)return u}
  if(a.loadAt&&(a.charging||a.t<=a.loadAt)&&a.src==='heavy'){
   // Il garde sa charge tant que la cible reste prenable, et lâche au moment où le coup arrivera juste.
   const K=kitOf(p,k),left=K.prep-a.loadAt,hits=contact({...K,prep:K.prep},p.face,()=>[p.x,p.y],n=>s.at(Math.max(0,n-a.loadAt)),s,-.05)>=0,want=L?.charge||0;
@@ -127,6 +146,22 @@ function busy(g,p,q,s,M,S,P){
   // Coup aérien : accompagner la cible, ou s'éloigner après le contact ; jamais vers le vide.
   const out=Math.abs(p.x+p.vx*14)>edge-.4&&!L?.void,tx=s.at(6)[0];return {x:out?-Math.sign(p.x):a.hit&&s.block?-s.dir:Math.abs(tx-p.x)>.4?Math.sign(tx-p.x):0,y:0};
  }
+ return null;
+}
+// Venus, une technique spéciale en cours : garder le rayon, guider la bouteille, choisir un fard, viser la brume.
+function gestesVenus(g,p,s,M,S){
+ const a=p.act,L=M.plan,F=p.face;if(M.soin?.act!==a)M.soin={act:a,habile:g.rand()<S.craft,ecart:(g.rand()-.5)*S.slop*6};
+ const {habile,ecart}=M.soin,o=venus.mine(g,p,'toupie');
+ // Elle tient son tir tant que la cible n'est pas dans l'axe, et le lâche dès qu'elle y revient.
+ if(a.key==='special'&&a.t<=a.m.prep+a.m.active)return {x:0,y:0,special:habile&&!s.safe&&s.dir===F&&Math.abs(s.at(4)[1]-p.y)>1.2};
+ if(a.key==='specialF'&&a.t<a.m.prep)return {x:F,y:0,special:habile};
+ if(a.key==='specialF'&&a.toupie&&o){
+  // Elle la mène vers l'endroit où sera la cible, et la fait éclater à portée ; un danger proche l'interrompt.
+  const [x,y]=s.at(8),dx=x+ecart-o.x,dy=y+1.1-o.y,n=Math.hypot(dx,dy)||1,T=threatOf(g,p,s);
+  return {x:dx/n,y:dy/n,special:n>1.15+Math.abs(ecart)*.3&&o.age<110&&!(T&&T.eta<12&&g.rand()<S.notice*.3)};
+ }
+ if(a.key==='specialD'&&L?.fard!=null&&!a.rendu){const v=venus.eventail[L.fard];L.until=g.clock+30;return {x:Math.cos(v)*F,y:Math.sin(v),special:a.choix!==L.fard}}
+ if(a.key==='specialU'&&L?.keys&&a.t<=a.m.prep)return {x:L.keys.x,y:.3,special:false};
  return null;
 }
 // Suites propres à chaque athlète, pendant un spécial ou juste après.
@@ -156,7 +191,19 @@ function threatOf(g,p,s){
   if(dx*b.vx>0&&eta<34&&Math.abs(b.y+(k==='ball'?b.vy*Math.min(eta,20)*.5:0)-p.y-1)<h+.7)return {id:s[k].id??(g.ps[1-p.i][k]),key:k,kind:'ball',eta:Math.max(0,eta),dmg,until:eta+4,far:99};
  }
  if(s.quake&&Math.abs(s.quake.x-p.x)<s.quake.reach+.4&&p.y<1)return {id:g.ps[1-p.i].quake||s,key:'quake',kind:'ball',eta:Math.abs(s.quake.x-p.x)/.4,dmg:12,until:14,far:99};
+ const t=s.id===venus.ID&&menaceVenus(p,s);if(t)return t;
  if(s.deep&&s.dist<1.7)return {id:'deep'+(g.clock>>6),key:'deep',kind:'strike',eta:9,dmg:12,until:22,far:1.6};
+ return null;
+}
+// Ce que Venus prépare ou envoie : le rayon tant que le miroir est ouvert (parti, il est trop rapide), la bouteille, ses souffles, un lotus éclos.
+function menaceVenus(p,s){
+ if(s.key==='special'&&s.phase!=='suite'&&s.dist<11&&Math.abs(s.dy)<1.3&&(p.x-s.x)*s.face>0)return {id:s.act,key:'rayon',kind:'ball',eta:Math.max(0,18-s.now),dmg:7,until:Math.max(6,24-s.now),far:99};
+ for(const o of s.things){
+  const x=o.x+o.vx*s.dt,y=o.y+o.vy*s.dt,dx=p.x-x,dy=p.y+1-y;
+  if(o.kind==='poudrier'){if(o.etat==='eclos'&&Math.abs(dx)<1.9&&Math.abs(dy)<1.8)return {id:o.id,key:'lotus',kind:'ball',eta:3,dmg:13,until:30,far:99};continue}
+  const v=Math.hypot(o.vx,o.vy),eta=(Math.hypot(dx,dy)-.9)/Math.max(.05,v);
+  if(!o.hit&&o.kind!=='rayon'&&o.kind!=='poudre'&&dx*o.vx+dy*o.vy>0&&eta<26&&Math.abs(dx*o.vy-dy*o.vx)/v<1.4)return {id:o.id,key:o.kind,kind:'ball',eta:Math.max(0,eta),dmg:10,until:eta+4,far:99};
+ }
  return null;
 }
 function guardUp(g,p,s,M,S,P){
@@ -167,6 +214,11 @@ function guardUp(g,p,s,M,S,P){
   else if(p.block||T&&T.kind!=='grab'&&p.shield>18||g.clock<L.until&&p.shield>L.keep)return {x:0,y:0,guard:p.prev.guard||p.guard||g.clock-L.at<3||!!p.block};
   else M.plan=null;
   M.think=0;return null;
+ }
+ if(L?.kind==='miroir'){
+  M.mode='défense';const T=threatOf(g,p,s);
+  if(T&&free&&g.clock<L.until&&T.eta>=3)return p.face===s.dir||!p.ground?{x:0,y:0,special:T.eta<9}:{x:.3*s.dir,y:0};
+  M.plan=null;return null;
  }
  if(!free&&!(p.act&&p.act.t>=freeAt(p.act)))return p.block?{x:0,y:0,guard:true}:null;
  const T=threatOf(g,p,s);if(!T){M.alert=0;return null}
@@ -183,10 +235,14 @@ function guardUp(g,p,s,M,S,P){
   if(T.charge&&s.dist<T.far+.6)add('recul',7+3*P.patience,{kind:'aller',to:()=>s.x+away*(T.far+1.1),until:now+16,name:'attendre le smash'});
   if(T.eta>=5&&(T.kind!=='strike'||T.key==='down'||T.key==='heavyD'||T.key==='quake'||T.key==='deep'))add('saut',7+3*P.aerialPreference,{kind:'saut',ux:T.kind==='ball'?s.dir:0,until:now+12});
   const c=books[p.id].specialD;if(c?.kind==='counter'&&strike&&T.eta>=c.prep&&T.eta<c.prep+c.active-2)add('contre',(6+5*P.defense)*S.craft,{kind:'geste',keys:{y:-1,special:true},until:now+6});
+  // Acculée, Venus disparaît : de l'autre côté si le bord est proche.
+  if(p.id===venus.ID&&T.kind!=='ball'&&T.eta>=9&&s.dist<2.6)add('brume',(4+5*P.mobility)*S.craft,{kind:'geste',keys:{x:room?away:s.dir,y:1,special:true},until:now+6});
   if(p.id===5&&s.dist<2&&T.kind==='strike'&&T.eta>=1&&T.eta<9)add('substitution',(6+5*P.defense)*S.craft,{kind:'geste',keys:{y:-1,special:true},until:now+6});
   if(p.id===3&&T.dmg<=9&&strike&&T.eta<10)add('armure',8*S.craft,{kind:'geste',keys:{special:true},until:now+6});
   if(T.eta>5)for(const key of ['jab','side','down','special']){const k=kitOf(p,key);if(k?.frames.length&&k.prep<T.eta-1&&contact(k,s.dir,grounded(p),n=>s.at(n),s,0)>=0){add('devancer',5+4*P.aggression+(T.charge?4:0),{kind:'coup',key,until:now+6});break}}
  }else if(T.eta>=2&&T.eta<14&&!p.roll)add('esquive aérienne',strike?5:6,{kind:'esquive',x:Math.abs(p.x)>g.map.edge-3?-Math.sign(p.x):away,y:0,until:now+4});
+ // Le miroir met trois pas à s'ouvrir et ne renvoie que le temps de s'ouvrir : elle laisse donc venir le tir.
+ if(p.id===venus.ID&&T.kind==='ball'&&!['quake','deep','lotus'].includes(T.key)&&T.eta>=3)add('miroir',(8+6*P.defense)*S.craft,{kind:'miroir',until:now+Math.ceil(T.until)+2});
  if(!list.length)return null;
  const o=list.sort((a,b)=>b.v-a.v)[0];M.plan={at:now,...o.plan,sure:true};M.mode='défense';M.why='face à '+T.key+' : '+o.n;note(M,list.map(l=>({name:l.n,score:l.v})));
  return null;
@@ -227,7 +283,7 @@ function riskOf(k,p,s,P,blocked=false){
  return clamp((rest-7)/22,0,1.2)*(5+Math.min(9,p.hp*.07))*(s.dist<4.5?1:.6)*(1.35-.7*P.riskTolerance);
 }
 function decide(g,p,q,s,M,S,P){
- const list=[],now=g.clock,edge=g.map.edge;M.mode=s.stun||s.down>=0?'enchaînement':s.off||s.ledge?'bord adverse':'neutre';
+ const list=[],now=g.clock,edge=g.map.edge;M.mode=M.calm?'répit':s.stun||s.down>=0?'enchaînement':s.off||s.ledge?'bord adverse':'neutre';
  // Hésitation : un joueur peu sûr de lui ne fait parfois rien d'utile.
  if(g.rand()<S.blank&&!(s.lock>14&&g.rand()<S.follow)){M.why='hésite';M.plan={kind:'aller',to:()=>p.x+(M.err>0?1:-1)*1.2,until:now+Math.round(S.think*(.8+g.rand())),name:'hésiter',walk:true,at:now};note(M,[{name:'hésiter',score:0}]);return}
  // Ce qu'il vient de faire s'oublie avec le temps : un tir redevient bon à prendre.
@@ -248,9 +304,9 @@ function decide(g,p,q,s,M,S,P){
   if(end)v-=end;
   add(k.key,v,{...plan,key:k.key,until:now+T+10,T,charge,next:next?.key,ko:o.ko},chance);
  };
- if(!s.safe&&!s.held&&s.path||s.ledge&&!s.inv)(p.ground?fromGround:fromAir)(g,p,s,M,S,P,attack,now);
+ if(!M.calm&&(!s.safe&&!s.held&&s.path||s.ledge&&!s.inv))(p.ground?fromGround:fromAir)(g,p,s,M,S,P,attack,now);
  neutralMoves(g,p,s,M,S,P,add,now);
- tricks(g,p,q,s,M,S,P,add,now);
+ if(!M.calm)tricks(g,p,q,s,M,S,P,add,now);
  for(const o of list)o.score+=(g.rand()-.5)*S.chaos;
  list.sort((a,b)=>b.score-a.score);
  // Parmi les options presque aussi bonnes que la meilleure, il varie. Une occasion nette, elle, ne se joue pas aux dés.
@@ -318,7 +374,7 @@ function fromAir(g,p,s,M,S,P,attack){
 }
 // JEU SANS CONTACT : distance, rythme, appâts, centre, plateformes.
 function neutralMoves(g,p,s,M,S,P,add,now){
- const edge=g.map.edge,wait=Math.round(S.think*(1.1+g.rand()*.9)),d=s.dist,dir=s.dir,mine=p.meter>=100?-.6:0,gap0=Math.max(1.5,(P.gap+mine+(p.hp>100?.4:0))*(1-Math.min(.65,Math.max(0,M.bored-3)*.09))),clampX=x=>clamp(x,-edge+1.1,edge-1.1);
+ const edge=g.map.edge,wait=Math.round(S.think*(1.1+g.rand()*.9)),d=s.dist,dir=s.dir,mine=p.meter>=100?-.6:0,gap0=Math.max(1.5,(P.gap+mine+(p.hp>100?.4:0))*(1-Math.min(.65,Math.max(0,M.bored-3)*.09)))+(M.calm?1.3:0),clampX=x=>clamp(x,-edge+1.1,edge-1.1);
  const threatNear=s.meter>=100||s.phase==='charge';
  if(!p.ground){
   // En l'air sans rien à frapper : retomber où l'adversaire n'attend pas. Au-dessus de lui, chaque façon de redescendre a sa chance.
@@ -333,14 +389,14 @@ function neutralMoves(g,p,s,M,S,P,add,now){
  }
  // Cible hors d'atteinte par la marche : un chemin par les plateformes.
  const F=floorsOf(g.map),differ=standing(F,s.x,s.y)!==standing(F,p.x,p.y);
- if(differ&&(s.ground||Math.abs(s.dy)>2.5)&&!s.off&&!s.stun)add('rejoindre',4+3*P.aggression+Math.min(4,M.bored),{kind:'route',until:now+Math.max(20,wait*2)});
+ if(!M.calm&&differ&&(s.ground||Math.abs(s.dy)>2.5)&&!s.off&&!s.stun)add('rejoindre',4+3*P.aggression+Math.min(4,M.bored),{kind:'route',until:now+Math.max(20,wait*2)});
  if(s.off||s.ledge){
   // Tenir le bord : assez près pour frapper celui qui remonte, assez loin pour ne pas se faire prendre.
   const side=Math.sign(s.x)||1,x=side*(edge-1.9-.5*P.patience);add('garder le bord',3+5*S.chase*(.4+P.edgeguardPreference),{kind:'aller',to:()=>x,until:now+Math.min(12,wait),stand:true});
  }
  const over=d-gap0;
  add('se placer',2.4+Math.min(3,Math.abs(over)*.8)+(over>.4?3.2*P.aggression+Math.min(4,M.bored*.7):over<-.4?1.5*P.patience:0),{kind:'aller',to:()=>clampX(s.x-s.dir*gap0),until:now+wait,walk:Math.abs(over)<1&&P.mobility<.6});
- if(d<gap0+2.4&&!s.lock){
+ if(!M.calm&&d<gap0+2.4&&!s.lock){
   // Appât : entrer et sortir de portée pour provoquer un coup dans le vide, d'autant plus tentant que l'adversaire mord.
   const bites=odds(M,S,P,'approche','coup',.2)+odds(M,S,P,'approche','smash',.08)+odds(M,S,P,'approche','aerien',.1);
   add('provoquer',1+2.2*P.mobility*S.trick+7*bites*S.trick-(threatNear?2:0),{kind:'danse',near:gap0-.5,far:gap0+1,until:now+wait+12+Math.round(g.rand()*14)});
@@ -383,8 +439,19 @@ function tricks(g,p,q,s,M,S,P,add,now){
    if(!b&&(near?Math.abs(h.x-p.x)>1.5:d>3)&&quiet)press('lob',2.5+zone+(near?6:0)-shots,{special:true},{tir:true,face:near?Math.sign(h.x-p.x):dir});
    if(!b&&d>2.2&&level&&quiet)press('drive',2+zone-shots,{x:dir,special:true},{tir:true});
   }
+  if(p.id===venus.ID){
+   const fleur=venus.mine(g,p,'poudrier'),pret=fleur?.etat==='arme',prise=pret&&(fleur.x-p.x)*dir>0&&Math.abs(fleur.x-s.x)<1.9&&Math.abs(fleur.y-p.y)<1;
+   // Le fard suit le combat : force pour éjecter, garde face aux tireurs, retour quand elle est abîmée, pièges ou bouteille sinon.
+   const tireur=odds(M,S,P,'loin','tir',.2)>.34,fard=s.hp>85?0:tireur?2:p.hp>90?3:P.projectilePreference>.8&&M.mine.filter(x=>x==='lotus').length>1?4:1;
+   if(d>6.2&&quiet&&fard!==p.pigment)press('palette',3+3*S.plan,{y:-1,special:true},{fard,until:now+40});
+   if(d>(prise?1.4:2.8)&&d<10.5&&(prise||Math.abs(s.dy)<1))press(prise?'rayon sur le lotus':'rayon',(prise?9:2.4+zone+(d>5?1.5:0))-shots,{special:true},{tir:true});
+   if(d>3.6&&quiet&&!venus.mine(g,p,'toupie'))press('bouteille',2.2+zone+(level?0:3)+(s.off?3*P.edgeguardPreference:0)-shots,{x:dir,special:true},{tir:true});
+   // Un lotus se pose devant elle : pour barrer la route, ou au bord quand l'autre doit revenir.
+   if(!fleur&&(s.off||s.ledge?Math.abs(p.x)>edge-4&&p.x*s.x>0:d>2.8&&d<8))press('lotus',3+zone+(s.off||s.ledge?5*P.edgeguardPreference:0)-shots,{y:-1,special:true},{tir:true,mark:'lotus'});
+  }
   if(p.id===3&&d<4.6&&level&&s.ground)press('faille',1.5+2*p.rocks+(s.down>=0?4:0)-M.mine.slice(-4).filter(x=>x==='faille').length*3,{y:-1,special:true},{mark:'faille'});
  }
+ const flacon=p.id===venus.ID&&!p.act&&venus.mine(g,p,'toupie');if(flacon&&flacon.age>6&&Math.hypot(flacon.x-s.x,flacon.y-s.y-1.1)<1.5)press('faire éclater',12,{x:dir,special:true});
  if(b&&!b.returning){
   if(p.id===0&&b.age>8&&!p.act&&d>1.8&&Math.abs(s.x-b.x)<1.3&&Math.abs(s.y+1-b.y)<2)press('relais',9+3*P.aerialPreference,{y:-1,special:true});
   if(p.id===8&&b.age>5&&!b.plunge&&!p.hole&&Math.abs(s.x-b.x)<.7&&b.y>s.y+2)press('plongeon de balle',12,{special:true});
@@ -414,6 +481,8 @@ function play(g,p,q,s,M,S,P){
   // Il voit la garde se lever ou la cible partir : renoncer vaut mieux que frapper dans le vide.
   if(!L.sure&&k.kind==='strike'&&s.guard&&now-L.at>3&&g.rand()<S.notice*.5)return null;
   if(s.safe||k.reachX>.5&&plunge(g,p,k,dir,p.x)<1.8)return null;
+  // Lancé trop vite près du bord, son élan l'emporterait dans le vide pendant le coup.
+  if(p.ground&&floorUnder(g,p.x+p.vx/feel.attackSlide,p.y+.2)===null)return null;
   const ready=L.key!=='dash'||p.run>8,hits=ready&&contact(k,dir,()=>[p.x,p.y],n=>s.at(n),s,.05+L.err*.5||.05)>=0;
   if(hits||L.sure){const u=strike(p,L.key,dir);if(u.light||u.heavy||u.grab||u.special||u.tilt){L.gone=true;L.until=now+(L.charge?90:2);M.mode=s.lock?'enchaînement':'attaque'}return u}
   if(now>L.at+(L.T||0)+6)return null;
@@ -471,6 +540,9 @@ function prudent(g,p,u,M){
  // Filet ou muret sur sa route : il le saute, et tient son élan jusque de l'autre côté.
  if(u.x&&p.ground&&!p.act&&!p.stun&&!p.down&&!u.guard&&M.plan?.kind!=='danse'){const w=hurdle(g,p,Math.sign(u.x));if(w&&Math.abs(w.x-p.x)<1.1){M.plan={kind:'saut',ux:Math.sign(u.x),at:g.clock,until:g.clock+50,sure:true};return {x:u.x,y:0,jump:!p.prev.jump}}}
  if(!u.x||p.stun||p.ledge||p.reborn||p.held||M.plan?.void||p.down||p.guard)return u;
+ // Un poudrier armé sur sa route : s'il l'a remarqué, il le brise d'un coup bas au lieu de marcher dedans.
+ const piege=p.ground&&!p.act&&!p.lag&&M.seen.things?.find(o=>o.kind==='poudrier'&&o.etat!=='eclos'&&(o.x-p.x)*u.x>0&&Math.abs(o.x-p.x)<2.3&&Math.abs(o.y-p.y)<1);
+ if(piege){if(M.piege?.id!==piege.id)M.piege={id:piege.id,vu:g.rand()<levelSkill(g,p).notice};if(M.piege.vu){const f=Math.sign(piege.x-p.x);return p.face!==f?{x:.3*f,y:0}:{x:0,y:-1,light:!p.prev.light}}}
  if(p.ground){const x=p.x+p.vx*4+u.x*.35;if(floorUnder(g,x,p.y+.2)===null&&M.trip==null&&!(u.special||u.heavy||u.light||u.tilt||u.grab||u.guard&&Math.abs(p.x)>g.map.edge+1))u.x=0}
  else if(u.x*p.x>0&&!u.special&&floorUnder(g,p.x+p.vx*13,p.y+.2)===null&&floorUnder(g,p.x,p.y)!==null&&!p.act)u.x=-Math.sign(p.x);
  return u;

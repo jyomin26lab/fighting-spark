@@ -10,7 +10,7 @@ const {Duel,predictKO,maps}=new Function(['moves','silhouettes-data','collisions
 const snap=g=>JSON.stringify([g.frame,g.clock,g.stop,g.winner,g.ps.map(p=>[p.x,p.y,p.vx,p.vy,p.hp,p.stun,p.hitlag,p.lives,p.flung])]);
 let hits=0,sure=0,confirmed=0,finals=0,finalsRight=0,missed=0,kos=0;
 for(let s=0;s<maps.length;s++)for(const level of [0,2]){
- const g=new Duel([s%9,(s+4)%9],s,1,level),watch=[];
+ const g=new Duel([s%10,(s+4)%10],s,1,level),watch=[];
  for(let f=0;f<7000&&g.winner<0;f++){
   g.tick([]);
   for(const e of g.events){
@@ -50,7 +50,7 @@ const ko=new Function('env',`
  let {cfg,screenId}=env;const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
  const localStorage={getItem:k=>env.store[k]??null,setItem:(k,v)=>{env.store[k]=v}},location={hash:''},addEventListener=()=>{};
  const sound=(...a)=>env.played.push(a),duck=(...a)=>env.ducked.push(a),performance={now:()=>0};
- const predictKO=()=>env.prediction;
+ const predictKO=()=>env.prediction,encre={hot:id=>id};
  ${read('ko.js')};
  return {ko,koPal,setScreen:s=>{screenId=s}};
 `)(env);
@@ -99,6 +99,6 @@ ko.ko.event(fake(),{type:'hit',i:1,x:2,y:1.1});assert.equal(ko.ko.seq,null);
 ko.ko.set('zoom',9);assert.equal(ko.ko.presetName(),'preset.custom');
 const saved=JSON.parse(env.store['hors-cadre-ko']);assert.equal(saved.zoom,9);
 env.store['hors-cadre-ko']=JSON.stringify({zoom:99,freeze:'x',preset:2});
-const again=new Function('env',`const cfg={},clamp=(x,a,b)=>Math.max(a,Math.min(x,b)),localStorage={getItem:k=>env.store[k],setItem(){}},location={hash:''};${read('ko.js')};return ko`)(env);
+const again=new Function('env',`const cfg={},encre={hot:id=>id},clamp=(x,a,b)=>Math.max(a,Math.min(x,b)),localStorage={getItem:k=>env.store[k],setItem(){}},location={hash:''};${read('ko.js')};return ko`)(env);
 assert.equal(again.S.zoom,3.5);assert.equal(again.S.freeze,700);
 console.log('Séquence OK • gel 53 pas, 9 états, une séquence à la fois, flashs réduits, survie, coup critique, debug, réglages');

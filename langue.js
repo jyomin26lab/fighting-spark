@@ -44,7 +44,7 @@ function dressPage(){
  document.title=tr('page.title');document.querySelector('main')?.setAttribute('aria-label',tr('page.help'));
 }
 // Prise d'un personnage pour un événement, ou null : 'name', son nom crié par l'annonceur ; 'intro', sa réplique d'entrée.
-const voiceNames=['nael','aya','teo','malo','yara','lin','arun','mako','ewan','chimere'];
+const voiceNames=['nael','aya','teo','malo','yara','lin','arun','mako','ewan','venus','chimere'];
 const getLocalizedVoice=(character,event)=>{const name=({name:'voix_',intro:'dit_'})[event]+voiceNames[character];return soundBank.has(name)?name:null};
 function setLanguage(l){cfg.lang=l;save();dressPage();loadVoices();if(typeof doublage!=='undefined')doublage.prepare()}
 function setVoiceLanguage(l){cfg.voice=l;save();loadVoices();if(typeof doublage!=='undefined'){doublage.hush();doublage.prepare()}}

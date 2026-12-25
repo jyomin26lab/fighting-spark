@@ -46,7 +46,9 @@ const styles=[
  // Natation : longs bras, balles flottantes.
  {reach:.16,reachAir:-.08,spin:.8,moves:{side:[2,1.07,-.2]},shots:{special:[46,.36,-.4],specialF:[20,.46,-.3],specialD:[60,.32,-.3]}},
  // Golf : le club porte loin, coupé, lobs précis.
- {power:.98,ctrl:1.4,moves:{up:[0,1,-.3],down:[0,1.05,-.2]},shots:{special:[50,.42,-.5],specialF:[16,.54,-.2],specialD:[58,.36,-.6]}}];
+ {power:.98,ctrl:1.4,moves:{up:[0,1,-.3],down:[0,1.05,-.2]},shots:{special:[50,.42,-.5],specialF:[16,.54,-.2],specialD:[58,.36,-.6]}},
+ // Venus : le toucher d'un pinceau. Peu de force, la balle va où elle veut, coupée quand elle le veut.
+ {power:.95,ctrl:1.5,spin:1.2,reachAir:.04,shots:{special:[24,.48,0],specialF:[34,.44,.5],specialD:[56,.36,-.4]}}];
 // Réglages des menus vers les règles d'un duel. Les terrains à filet se jouent en match par défaut ; au football et au basket, le ballon s'ajoute au combat.
 const matchFormats=[5,11,15];
 const sportOn=(cfg,stage)=>{const M=stageDefs[stage].match;return !!(M&&(M.half?cfg.sport:cfg.ballon))};
@@ -270,7 +272,7 @@ function armSuper(g,p){
 function holdSuper(g,p){
  const m=g.match,b=m.ball,s=supers[p.id]||supers[0],q=g.ps[1-p.i],speedIn=Math.hypot(b.vx,b.vy),own=b.team!==p.i;let A=0,B=0;
  // La signature assimilée se choisit ici : la flèche montre déjà la bonne course.
- if(s.mix){A=q.id<9?q.id:Math.floor(g.rand()*9);B=(A+1+Math.floor(g.rand()*8))%9}else if(p.id===1)A=own?clamp(speedIn/sports[m.kind].maxSpeed,0,1):0;
+ if(s.mix){A=q.id!==BOSS?q.id:Math.floor(g.rand()*9);B=(A+1+Math.floor(g.rand()*8))%9}else if(p.id===1)A=own?clamp(speedIn/sports[m.kind].maxSpeed,0,1):0;
  if(own){m.rally++;m.serving=false}
  Object.assign(b,{team:p.i,player:p.i,grip:p.i,aura:p.id,sup:-1,supA:A,supB:B,vx:0,vy:0,w:0,hitAt:g.clock,squash:.9,state:'Super'});
  p.meter=0;p.armed=0;p.guard=false;p.face=-courtSide(p);p.vx=p.vy=0;
@@ -288,13 +290,13 @@ function gripTick(g){
 function launchSuper(g,p){
  const m=g.match,b=m.ball,S=sports[m.kind],s=supers[p.id]||supers[0],u=p.u||{x:0,y:0},fwd=-courtSide(p),goal=fwd*m.half*clamp(.6+.27*u.x*fwd,.3,.87);
  const base=Math.min(S.maxSpeed*1.1,s.speed*(1+.32*(p.id===1?b.supA:0))*(S.touches>1?1:1.06)),[lo,hi]=s.angle.map(a=>a-(S.touches>1||a>70?0:7)),mid=(lo+hi)/2;let best=null;
- Object.assign(b,{grip:-1,sup:s.mix?9:supers.indexOf(s),supT:0,supD:fwd,supX:goal,pace:s.pace*S.time*1.5,w:-fwd*.5});
+ Object.assign(b,{grip:-1,sup:supers.indexOf(s),supT:0,supD:fwd,supX:goal,pace:s.pace*S.time*1.5,w:-fwd*.5});
  for(const wide of [0,14]){
   for(let i=0;i<=8;i++)for(const k of [1,.92,1.1,.84,.76,.68,.6,.52]){
    const deg=lo-wide+(hi-lo+2*wide)*i/8+u.y*5,a=deg*Math.PI/180,c={...b,vx:fwd*Math.cos(a)*base*k,vy:Math.sin(a)*base*k},f=flight(c,m,null,260,true);
    if(f.net||!f.marks.length||f.x*fwd<.8||f.x*fwd>m.half-.3)continue;
    // Toujours assez de temps pour réagir, une fois la balle partie.
-   const cost=Math.abs(f.x-goal)+3*Math.abs(k-1)+Math.max(0,36-f.t)*.5+Math.max(0,f.t-80)*.1+3*Math.abs(f.banks.length-(s.walls||0))+(p.id===0||p.id===9?.01:.03)*Math.abs(deg-mid);
+   const cost=Math.abs(f.x-goal)+3*Math.abs(k-1)+Math.max(0,36-f.t)*.5+Math.max(0,f.t-80)*.1+3*Math.abs(f.banks.length-(s.walls||0))+(p.id===0||p.id===BOSS?.01:.03)*Math.abs(deg-mid);
    if(!best||cost<best.cost)best={cost,vx:c.vx,vy:c.vy};
   }
   if(best)break;

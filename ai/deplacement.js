@@ -19,7 +19,7 @@ function routeScript(g,name,wait,aim){
  const edge=g.map.edge;let jumped=0,up=0;
  return (t,p)=>{
   const u={x:inward(p,edge),y:0};if(t<wait)return u;
-  if(p.act?.key==='specialU'){u.x=-Math.sign(p.x)*aim[0];u.y=aim[1];if(p.glide)u.special=true;return u}
+  if(p.act?.key==='specialU'){u.x=-Math.sign(p.x)*aim[0];u.y=aim[1];if(p.glide||p.id===venus.ID)u.special=true;return u}
   if(p.glide&&p.vy<=0&&p.prev.special)u.special=true;
   if(name==='esquive'){if(t===wait)Object.assign(u,{guard:true,y:.6});return u}
   if((name==='saut'||name==='saut+haut')&&!jumped){jumped=t+1;u.jump=true;return u}
@@ -35,8 +35,8 @@ function recover(g,p,q,s,M,S,P){
  const edge=g.map.edge,R=M.route;M.mode='retour';
  if(p.act?.key==='specialU'){
   const a=R?.aim||aims[0],u={x:-Math.sign(p.x)*a[0],y:a[1]};
-  // Le parachute d'Ewan se tient sans lâcher le bouton : rappuyer lancerait un autre coup.
-  if(p.glide)u.special=true;
+  // Le parachute d'Ewan et le vol de Venus se tiennent sans lâcher le bouton : rappuyer lancerait un autre coup.
+  if(p.glide||p.id===venus.ID)u.special=true;
   if(p.id===7&&p.vy<.06&&p.y<1&&p.air)u.special=!p.prev.special;
   if(Math.abs(p.x)<edge-.4&&p.y>0)u.x*=.3;
   return u;
@@ -78,7 +78,7 @@ function rangeSteps(g,p){
  const B=bodyOf(p);let R=ranges.get(B);if(!R||R.feel!==feelName)ranges.set(B,R={feel:feelName,ju:[],j:[],u:[]});
  return rangeKinds.flatMap(([k,jumps,up])=>rangeHeights.map((y,i)=>()=>{
   if(R[k][i]!=null)return;
-  const lab=new Duel([p.id===9?0:p.id,0],2,2,0,{seed:1}),me=lab.ps[0];me.mods=p.mods;lab.gravity=g.gravity;let far=0;
+  const lab=new Duel([p.id===BOSS?0:p.id,0],2,2,0,{seed:1}),me=lab.ps[0];me.mods=p.mods;lab.gravity=g.gravity;let far=0;
   for(let d=4,step=2;step>.9;step/=2){Object.assign(me,{x:-9.5-d,y,vx:-.05,vy:-.1,ground:false,jumps,upUsed:!up,act:null,ledge:0});
    if(tryReturn(lab,me,routeScript(lab,jumps&&up?'saut+haut':jumps?'saut':'haut',0,aims[0]))>=0){far=d;d+=step}else d-=step}
   R[k][i]=far;

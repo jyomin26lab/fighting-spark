@@ -247,7 +247,7 @@ Règle permanente, valable pour tout effet à venir. Cinq formes bien dessinées
 
 ## Exemple d’ajout à partir de Lin
 
-1. Dans roster, ajoute une ligne après Ewan avec un identifiant stable par position. Fournis le nom, la discipline, la vitesse, le poids, la portée et les cinq noms de techniques. Son ressenti se règle dans feelProfiles et feelAerials ; sans ligne, il prend les valeurs communes.
+1. Dans roster, ajoute une ligne après Venus avec un identifiant stable par position. Fournis le nom, la discipline, la vitesse, le poids, la portée et les cinq noms de techniques. Son ressenti se règle dans feelProfiles et feelAerials ; sans ligne, il prend les valeurs communes.
 2. Dans specials, copie la ligne de Lin. L’ordre est neutre, côté, haut, bas, ultime. Chaque entrée reçoit le nom, la préparation, les pas actifs, la récupération, les dégâts, l’angle en degrés, la force de base, sa croissance par point de dégâts, le centre local X et Y du rectangle, sa largeur, sa hauteur et le type de comportement. Le coude de Lin commence après deux pas, frappe pendant quatre et récupère en dix. Les événements de pose découlent de ces durées. Ajuste aussi le multiplicateur de dégâts de movesFor.
 3. Dans Duel.action, complète les valeurs de vitesse latérale et d’impulsion verticale. Isole la nouvelle mécanique avec son identifiant. Le pas de Lin illustre un impact dont la force décroît dans connect. Sa seconde pression passe par control puis follow. Une prise se résout dans carry, une balle dans projectile.
 4. Ajoute la silhouette, les appuis et les poses dans makeAthlete. Contrôle les deux tenues, le cadrage des portraits et le regard dégagé (`facePose`, camera.js). Ajoute l’archétype, la mécanique et les cinq fiches dans moveGuide (techniques.js), sa palette dans vfx.js (avant la flamme bleue et la poussière), sa teinte dans ghostTint (camera.js), son emblème dans techniqueEmblem (screens.js), sa ressource dans fighterPanel (ui.js, trois losanges au plus), ses sons dans sons/generer.py, et vérifie la distance de départ des démonstrations dans prepareDemo. La grille de selectView tient douze athlètes ; au-delà, réduis ses cases.
@@ -304,6 +304,7 @@ L’ordinateur appuie sur les mêmes boutons que le joueur. Il ne lit jamais ses
 - **coups.js** — Portée, dégâts, éjection et suites de chaque coup, lus dans les vraies données du moteur. Aucun enchaînement n’est écrit à la main.
 - **deplacement.js** — Retour sur le terrain essayé sur une copie du duel ; chemins par les plateformes.
 - **cerveau.js** — Chaque intention reçoit une note : gain, KO, position, suite, moins le risque et la répétition. Il choisit parmi les meilleures.
+- **Répit** — Après quelques coups d’affilée (`string`), ou dès que sa cible se libère, l’ordinateur recule et la laisse souffler (`rest`), à tous les niveaux et de la même façon pour tous les athlètes. Il continue de se défendre ; attaquer pendant ce temps peut relancer l’échange, surtout en Expert. CHIMÈRE-09 a son propre rythme.
 - **Nouvel athlète** — Il fonctionne sans rien ajouter. Lui donner une ligne dans `tempers`, puis régler `forms` avec `node tests/ia-banc.cjs`.
 - **Histoire** — `JEU` (story/combat.js) donne à chaque adversaire son rang et sa façon d’être. Ce qu’il a retenu du joueur reste dans la sauvegarde (`rivaux`), propre à chaque partie.
 - **Sports** — sport.js. Au volley et au basket, il essaie plusieurs frappes sur une copie du match et vise l’espace libre.
@@ -392,14 +393,24 @@ Images générées : elles entrent par `assets/atelier.py`, qui les range avec 1
 
 `#renderdebug` (développement seulement) montre fil de fer, normales, profondeur, repères, matières, couches, transparences, morceaux, silhouettes, instances et ombres, et coupe chaque effet séparément. Son relevé ne supprime rien : il donne des endroits à regarder.
 
+## Venus Perera
+
+- Combattante n° 9 de `roster`. CHIMÈRE-09 passe au n° 10 : écris `BOSS`, jamais un chiffre.
+- `venus/combat.js` : règles. Le duel appelle `venus.*` ; tout ce qu’elle pose ou lance vit dans `g.things`, et change de camp quand un miroir le renvoie. `p.pigment` (0 à 4) survit aux coups, pas à une vie perdue.
+- `modele.js` : corps, tenues, objets tenus. `gestes.js` : poses, victoires, défaite, provocations. `effets.js` : images des techniques, version corrompue de CHIMÈRE-09, Crystal Bloom. `fard.js` : maquillage posé sur n’importe quel visage. `cinema.js` : entrée et Relooking divin.
+- Dans `athletes.js`, `V9` désigne son propre corps et `G9` ses gestes sur un autre corps (le héros de l’Histoire qui apprend sa discipline).
+- Palettes d’encre 39 à 43 : ses pigments. 44 : le lotus noir de CHIMÈRE-09.
+- Ses dessins de l’accueil sont découpés dans sa fiche officielle.
+- Contrôle : `node tests/venus.cjs`.
+
 ## Boss final : Chimère-09
 
-- Combattant n° 9 de `fighters`, jamais de `roster` : aucune liste des neuf athlètes ne le contient par accident. `cast()` l’ajoute au Versus une fois `arcade.boss` vrai.
+- Combattant n° 10 de `fighters`, jamais de `roster` : aucune liste des dix athlètes ne le contient par accident. `cast()` l’ajoute au Versus une fois `arcade.boss` vrai.
 - `chimere/fiche.js` : coups et corps. `modele.js`, `gestes.js` : modèle, squelette, poses. `combat.js` : réserve de vie, phases, noyau, assimilation, ordinateur, objets lancés. `effets.js`, `labo.js`, `cinema.js` : effets, laboratoire, scènes. `essai.js` : l’accès `#boss`.
 - `game.boss` n’existe que dans un duel lancé avec la règle `boss:{intensity}`. Sans elle (Versus), c’est un combattant ordinaire, avec pourcentage et vies.
 - L’ordinateur du boss ne lit jamais les touches du joueur : seulement ce qu’il a déjà vu. L’intensité allonge ou raccourcit ses préparations et ses pauses, jamais ses dégâts.
 - Une attaque du boss a toujours une préparation visible, une récupération et une réponse. Aucun texte n’annonce un coup, une phase ou un point faible.
-- Contrôle : `node tests/chimere.cjs` (neuf athlètes, trois intensités, chaque coup, noyau, rupture, tous les terrains).
+- Contrôle : `node tests/chimere.cjs` (dix athlètes, trois intensités, chaque coup, noyau, rupture, tous les terrains).
 - Limites : il n’est pas éditable dans SPARK STUDIO ; il n’a pas de musique à lui, il prend celle du dernier adversaire.
 
 ## SPARK STUDIO

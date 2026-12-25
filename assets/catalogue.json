@@ -1860,6 +1860,136 @@
      "lignes"
     ]
    }
+  },
+  {
+   "id": "formes-venus-fard",
+   "style": "vfx",
+   "format": "square 1:1",
+   "refs": [],
+   "prompt": "Sheet of EXACTLY FOUR separate drawings in a strict 2 columns by 2 rows layout, each centred in its own quarter with a wide black margin, nothing crossing from one quarter to another, no dividing lines. Four COSMETIC MAGIC shapes. TOP LEFT: one thick glossy LIPSTICK SMEAR shaped like a sweeping curved blade, fat rounded blunt start at the left, tapering to a sharp point at the right, long wet highlights running along it, a few thick drips under the edge. TOP RIGHT: a lipstick KISS PRINT seen from the front, two full parted lips with a strong cupid's bow, the fine vertical wrinkles of real lips cut out in black, slightly torn edges. BOTTOM LEFT: one round fluffy POWDER PUFF CLOUD, lumpy scalloped cauliflower outline made of ten chunky lobes of different sizes, flat cel shading, a small bite of black inside. BOTTOM RIGHT: a forward burst of FACE POWDER thrown to the RIGHT from the left edge, chunky scalloped cloud lobes at the back, pointed angular flakes at the front.",
+   "jeu": {
+    "type": "formes",
+    "famille": "formes d’effets",
+    "emploi": "combat : Venus, rouge à lèvres et baisers",
+    "milieu": [
+     0.5,
+     0.461
+    ],
+    "noms": [
+     "fard",
+     "baiser",
+     "houppe",
+     "poudre"
+    ]
+   }
+  },
+  {
+   "id": "formes-venus-lotus",
+   "style": "vfx",
+   "format": "square 1:1",
+   "refs": [],
+   "prompt": "Sheet of EXACTLY FOUR separate drawings in a strict 2 columns by 2 rows layout, each centred in its own quarter with a wide black margin, nothing crossing from one quarter to another, no dividing lines. Four LOTUS shapes, ornamental and sharp. TOP LEFT: a LOTUS FLOWER seen from the side, wide open, nine broad pointed petals, clear black gaps between petals, a white glowing heart. TOP RIGHT: a LOTUS MANDALA seen from above, perfectly symmetrical, twelve long pointed petals in two rows around an empty black centre, ornamental Sri Lankan line work inside the petals. BOTTOM LEFT: a scatter of exactly seven loose lotus PETALS flying to the RIGHT, each a curved pointed almond with one fold, different sizes and angles, far from each other. BOTTOM RIGHT: ONE single large curved lotus petal with a sharp tip and one bright fold.",
+   "jeu": {
+    "type": "formes",
+    "famille": "formes d’effets",
+    "emploi": "combat : Venus, lotus et pétales",
+    "noms": [
+     "lotus",
+     "mandala",
+     "petales",
+     "petale"
+    ]
+   }
+  },
+  {
+   "id": "formes-venus-cristal",
+   "style": "vfx",
+   "format": "square 1:1",
+   "refs": [],
+   "prompt": "Sheet of EXACTLY FOUR separate drawings in a strict 2 columns by 2 rows layout, each centred in its own quarter with a wide black margin, nothing crossing from one quarter to another, no dividing lines. Four CRYSTAL AND MIRROR shapes made of hard straight facets. TOP LEFT: a royal CROWN made only of tall sharp cut crystals, five spires, the middle one tallest, wide solid base band with one diamond cut in it, seen from the front. TOP RIGHT: a broken RING of about twelve mirror shards, flat irregular quadrilaterals and long triangles arranged in a circle around an empty black centre, all pointing outward. BOTTOM LEFT: ONE long faceted cut crystal lance pointing to the RIGHT, razor tip, four clean facets. BOTTOM RIGHT: a cluster of FOUR-POINTED STAR sparkles, one very large elongated one in the middle and five small ones around it, razor thin points.",
+   "jeu": {
+    "type": "formes",
+    "famille": "formes d’effets",
+    "emploi": "combat : Venus, cristaux et miroirs",
+    "noms": [
+     "couronne",
+     "miroirs",
+     "cristal",
+     "scintille"
+    ]
+   }
+  },
+  {
+   "id": "formes-venus-parfum",
+   "style": "vfx",
+   "format": "square 1:1",
+   "refs": [],
+   "prompt": "Sheet of EXACTLY FOUR separate drawings in a strict 2 columns by 2 rows layout, each centred in its own quarter with a wide black margin, nothing crossing from one quarter to another, no dividing lines. Four PERFUME, SILK AND BRUSH shapes. TOP LEFT: a perfume MIST TRAIL stretching from the left edge to the RIGHT, two elegant ribbons of vapour twisting around each other in an S curve, thick in the middle, curling thin tips. TOP RIGHT: a wide CRESCENT of flying SILK CLOTH, three broad flowing folds, an ornamental zigzag hem along the outer edge, thin pointed ends. BOTTOM LEFT: a tall vertical COLUMN of powder rising from a narrow base at the bottom and opening like a flower at the top, scalloped lobes on both sides, long vertical streaks inside. BOTTOM RIGHT: a dry MAKEUP BRUSH STROKE going to the RIGHT, wide and flat, straight bristle streaks, squared start at the left, frayed split end at the right.",
+   "jeu": {
+    "type": "formes",
+    "famille": "formes d’effets",
+    "emploi": "combat : Venus, parfum, étoffe et pinceaux",
+    "noms": [
+     "brume",
+     "soie",
+     "colonne",
+     "coup-fard"
+    ]
+   }
+  },
+  {
+   "id": "venus-loge",
+   "format": "landscape 3:2",
+   "refs": [
+    "venus-relooking.jpg",
+    "jeu-chambre.jpg"
+   ],
+   "prompt": "Interior background plate, EMPTY, no people. The luxurious private DRESSING ROOM of a star makeup artist, seen straight ahead at standing eye level from the middle of the room. In the centre a tall mirror in a thick gold frame shaped like an open lotus, edged with a row of warm round light bulbs; two narrower gold bulb mirrors left and right. Heavy deep-violet velvet curtains with gold cord at both sides and across the top. Under the mirrors one long ivory vanity table with gold drawer pulls, covered with chunky faceted perfume bottles, lipsticks standing up, brushes in pots, powder boxes, a turquoise jewel case; a low round fuchsia stool. Dark polished aubergine floor with clean vertical reflections of the bulbs, filling the lowest quarter. Pink and gold light. Colours: deep violet #55205C, aubergine #351331, fuchsia #D60070, gold #F4B52E, ivory #FFF2D6, small touches of turquoise #16C4BC. The mirrors reflect only soft violet curtain shapes.",
+   "jeu": {
+    "type": "fond",
+    "famille": "cinématique",
+    "emploi": "Relooking divin et entrée de Venus : sa loge",
+    "l": 1024,
+    "q": 82
+   }
+  },
+  {
+   "id": "venus-etoffe",
+   "style": "matiere",
+   "format": "exactly 3:1 landscape",
+   "refs": [
+    "venus-fiche.jpg"
+   ],
+   "prompt": "ONE single long horizontal strip of fuchsia silk cloth, filling the whole image edge to edge, perfectly flat and front-on. Plain fuchsia #D60070 field with a few large faint darker facets in the middle; along the TOP edge and along the BOTTOM edge a wide aubergine band edged with two thin gold lines, embroidered in gold #F4B52E with a repeating pattern of open lotus flowers linked by one curling vine, one small turquoise #16C4BC bead at the heart of each flower. Bold simple shapes, thick gold shapes readable at 60 pixels tall. The pattern repeats seamlessly from left to right.",
+   "jeu": {
+    "type": "fond",
+    "famille": "personnage",
+    "emploi": "étoffe de Venus",
+    "l": 768,
+    "q": 86
+   }
+  },
+  {
+   "id": "pins-venus",
+   "style": "imprime",
+   "refs": [
+    "affiche-essai.jpg"
+   ],
+   "prompt": "On a flat plain mid-grey background, perfectly front-on, no shadow, no backing card, no frame: two separate small collectible HARD ENAMEL LAPEL PINS from about 2003 side by side, in a strict 2 columns by 1 row grid with a wide clear gap, about the same size. Each pin is ONE compact chunky solid silhouette (no holes, no thin parts sticking out, no loose pieces), with a thick raised gold metal outline around it and thinner raised metal lines between flat enamel colours; one small hard-edged cream highlight at the upper left; must read at 40 pixels. LEFT: an open fuchsia lotus flower with seven wide petals and one diamond-cut turquoise crystal at its heart. RIGHT: the same lotus closed in bud, aubergine petals, one thin turquoise line.",
+   "jeu": {
+    "type": "grille",
+    "famille": "pin's",
+    "emploi": "pin's de Venus, sur le sac",
+    "c": 2,
+    "r": 1,
+    "h": 160,
+    "planche": "epingles",
+    "noms": [
+     "pin-venus",
+     ""
+    ],
+    "detoure": 1
+   }
   }
  ],
  "force": {
