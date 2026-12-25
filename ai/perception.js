@@ -10,7 +10,8 @@ function mindOf(g,p){
 const shotOf=b=>b&&{x:b.x,y:b.y,vx:b.vx||0,vy:b.vy||0,age:b.age||0,back:!!b.returning,done:!!b.hit,turned:!!b.reflected,plunge:!!b.plunge,r:b.r,reach:b.reach,n:b.n,bounces:b.bounces};
 const photo=(g,q)=>({at:g.clock,id:q.id,i:q.i,mods:q.mods,x:q.x,y:q.y,vx:q.vx,vy:q.vy,rx:q.rx,ry:q.ry,face:q.face,ground:q.ground,run:q.run,act:q.act,key:q.act?.key,m:q.act?.m,t:q.act?.t||0,charging:!!q.act?.charging,hit:!!q.act?.hit,sport:q.act?.sport,
  stun:q.stun,block:q.block,lag:q.lag,flung:q.flung,fly:q.fly,beat:q.beat,guard:q.guard,shield:q.shield,ledge:q.ledge,down:q.down?q.down.t:-1,side:q.down?.side,tumble:q.tumble,inv:q.inv,protect:q.protect,reborn:!!q.reborn,body:q.body,held:q.held,hold:!!q.hold,jumps:q.jumps,upUsed:q.upUsed,deep:!!q.deep,bubbled:q.bubbled,dry:q.dry,hp:q.hp,mark:q.mark,seals:q.seals,rocks:q.rocks,meter:q.meter,squat:q.squat,by:q.launchedBy,
- ball:shotOf(q.ball),wave:shotOf(q.wave),bubble:shotOf(q.bubble),quake:shotOf(q.quake),hole:shotOf(q.hole)});
+ ball:shotOf(q.ball),wave:shotOf(q.wave),bubble:shotOf(q.bubble),quake:shotOf(q.quake),hole:shotOf(q.hole),
+ things:q.id===venus.ID?g.things.filter(o=>o.i===q.i&&!o.dead).map(o=>({id:o,kind:o.kind,x:o.x,y:o.y,vx:o.vx||(o.dir||0)*(o.v||0),vy:o.vy||0,etat:o.etat,hit:o.hit})):[]});
 // Trajectoire d'un corps sur n pas avec la physique du moteur : allure, recul, gravité, dérive et sols. Lecture seule.
 // o : ux stick tenu, jump saut au départ, hold saut tenu, double pas du double saut, fast chute rapide.
 function forecast(g,b,n,o={}){

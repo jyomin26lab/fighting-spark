@@ -302,7 +302,7 @@ function displaySolo(id,t){clearWorld();positionCamera(0,1.38,6.1,0);const p=pla
 function displayAthletes(ids,t,result=false){
  clearWorld();positionCamera(0,1.38,6.1,0);
  ids.forEach((id,i)=>{
-  const p=player(id,i);p.anim=result?'win':'poster';
+  const p=player(id,i);p.anim=result?'win':'poster';if(result&&id===9){p.depuis=t-resultStart;p.fin=Math.floor(resultStart*7)%3}
   if(result&&id===1&&game.tech===books[1].special.name&&t-resultStart<.5){
    p.anim='throw';p.phase=.73+(t-resultStart)*.4;p.contact=1;
   }

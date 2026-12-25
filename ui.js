@@ -249,8 +249,8 @@ function fighterPanel(g,p,t){
  c.save();c.beginPath();for(const [d,y] of [[20,700],[129,700],[123,751],[109,855],[0,855],[14,751]])c.lineTo(at(d),y);c.clip();portrait(p.id,at(62)-w/2,855-w*.985,w,!!p.i);c.restore();
  outlined(who(p.i),at(3),844,24,paper,side,60);
  // Ressource propre à l'athlète, sur le bord du portrait.
- const stock=[p.ball?p.bonus?3:2:p.bonus?3:1,p.flow,p.ball?.level||0,p.rocks,p.rhythm?(p.beatLinks?.length||0)+1:p.act?.links?.length||0,g.ps[1-p.i].mark?g.ps[1-p.i].seals:0,p.arms,p.air,p.hole?.n||0,0,0][p.id];
- if(cfg.hud&&p.id!==BOSS&&!camps)for(let i=0;i<3;i++)gem(at(119-i*4),770+i*29,i<stock,glow);
+ const stock=[p.ball?p.bonus?3:2:p.bonus?3:1,p.flow,p.ball?.level||0,p.rocks,p.rhythm?(p.beatLinks?.length||0)+1:p.act?.links?.length||0,g.ps[1-p.i].mark?g.ps[1-p.i].seals:0,p.arms,p.air,p.hole?.n||0][p.id];
+ if(cfg.hud&&p.id<9&&!camps)for(let i=0;i<3;i++)gem(at(119-i*4),770+i*29,i<stock,glow);
  // Dégâts : l'information la plus grande. Le nombre sursaute quand il monte.
  const old=seen[p.i];if(p.hp!==old.hp){old.at=p.hp>old.hp?t:-9;old.hp=p.hp}
  if(camps)outlined(nameOf(p).toUpperCase(),at(146),794,58,paper,side,250);

@@ -127,9 +127,16 @@ const venusView=(()=>{
    forme('fard',x,y+.5*s,d*s*1.7,s*1.25,{pal:ROSE,style:MATIERE,z:1.15,t:max(.05,u),seed:3+d,halo:0});forme('poudre',x+d*.35,y+.55*s,d*s*1.1,s,{pal:P,z:-.5,t:-u,seed:a>>2,gain:1.2});forme('poussiere-sol',x-d*.8,y+.3,d*s*1.6,s*.7,{pal:ROSE,style:MATIERE,z:-.6,t:max(.2,u),halo:0});if(a%3<2)eclat(x+d*.4,y+s*.9,.5,a);
   }
  }
+ // Ses provocations, à l'arrêt : des paillettes quittent sa paume, ou la poudre quitte la brosse.
+ function souffle(p){
+  const q=window.venusGestes.pauses[p.i];if(p.anim!=='idle'||!q||q.nom!=='baiser'&&q.nom!=='brosse')return;
+  const u=(q.k-.42)/.5;if(u<=0||u>=1)return;const F=p.face,x=p.x+F*.75,y=p.y+1.72,n=u*60;
+  if(q.nom==='baiser')for(let i=0;i<12;i++){const v=max(0,min(1,u*1.5-rand(i)*.5)),d=2.6*expo(v)*(.4+.6*rand(i+4));if(v>0&&v<1)forme(i%4?'scintille':'petale',x+F*d,y+(rand(i+8)-.4)*d*.55-.35*v*v,.34*sin(PI*v),.34*sin(PI*v),{pal:i%3?JAUNE:ROSE,z:1.3,rot:n*.1+i,t:v,gain:1.4})}
+  else{forme('poudre',x+F*(.5+1.5*expo(u)),y+.12*u,F*(.6+2.1*expo(u)),.5+.9*u,{pal:ROSE,z:1.2,t:.15+.85*u,seed:3});pluie(x+F*.6,y,n,50,{nb:8,v:1.7,a:F>0?0:PI,ouv:.8,sorte:'paillettes',pal:JAUNE,s:.2})}
+ }
  function paint(g,T){
   for(const p of g.ps)if(p.id===ID&&!p.reborn&&!(g.exit&&g.winner!==p.i)){
-   coup(g,p,T);
+   coup(g,p,T);souffle(p);
    const h=p.hold;if(h&&h.n>2){
     // L'étoffe enroule la cible : trois tours de soie rose bordée d'or, resserrés à chaque pas.
     const q=g.ps[1-p.i],s=min(1,h.n/8);for(let i=0;i<3;i++){const y=q.y+.75+.36*i,v=h.n*.22+i*2;for(const d of [0,PI])orbite(q.x,y,.72,.15,d,PI*s,.13,ROSE,R.TRAIT,d?1.25:-.45,.12*sin(v));orbite(q.x,y+.12,.74,.15,PI,PI*s,.035,JAUNE,R.TRAIT,1.3,.12*sin(v))}

@@ -19,7 +19,7 @@ function routeScript(g,name,wait,aim){
  const edge=g.map.edge;let jumped=0,up=0;
  return (t,p)=>{
   const u={x:inward(p,edge),y:0};if(t<wait)return u;
-  if(p.act?.key==='specialU'){u.x=-Math.sign(p.x)*aim[0];u.y=aim[1];if(p.glide)u.special=true;return u}
+  if(p.act?.key==='specialU'){u.x=-Math.sign(p.x)*aim[0];u.y=aim[1];if(p.glide||p.id===venus.ID)u.special=true;return u}
   if(p.glide&&p.vy<=0&&p.prev.special)u.special=true;
   if(name==='esquive'){if(t===wait)Object.assign(u,{guard:true,y:.6});return u}
   if((name==='saut'||name==='saut+haut')&&!jumped){jumped=t+1;u.jump=true;return u}
@@ -35,8 +35,8 @@ function recover(g,p,q,s,M,S,P){
  const edge=g.map.edge,R=M.route;M.mode='retour';
  if(p.act?.key==='specialU'){
   const a=R?.aim||aims[0],u={x:-Math.sign(p.x)*a[0],y:a[1]};
-  // Le parachute d'Ewan se tient sans lâcher le bouton : rappuyer lancerait un autre coup.
-  if(p.glide)u.special=true;
+  // Le parachute d'Ewan et le vol de Venus se tiennent sans lâcher le bouton : rappuyer lancerait un autre coup.
+  if(p.glide||p.id===venus.ID)u.special=true;
   if(p.id===7&&p.vy<.06&&p.y<1&&p.air)u.special=!p.prev.special;
   if(Math.abs(p.x)<edge-.4&&p.y>0)u.x*=.3;
   return u;

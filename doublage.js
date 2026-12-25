@@ -63,7 +63,7 @@ const doublage=(()=>{
    case 'charge':cry(g,i,'charge',1,.42);return;
    case 'release':if(e.power>.35)cry(g,i,'fort',3,.7+.2*e.power);return;
    case 'break':cry(g,i,'lourd',3,.75);return;
-   case 'finish':cry(g,i,'ejecte',4,.9);return;
+   case 'finish':cry(g,i,'ejecte',4,.9);if(e.key==='ult')talk(g,1-i,'fini',{rank:6});return;
    case 'hit':{
     if(e.impact&&e.of&&e.impact<e.of&&!chance(.25))return;
     const f=e.famille,k=e.intensite||0;

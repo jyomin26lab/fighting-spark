@@ -5,12 +5,41 @@
 window.venusGestes=(()=>{
  const {sin,cos,PI,min,max,abs}=Math,TAU=PI*2,sat=x=>min(1,max(0,x)),lisse=x=>{x=sat(x);return x*x*(3-2*x)},mix=(a,b,k)=>a+(b-a)*k;
  // Quand personne ne la dérange, elle retouche son maquillage. Un appel de commande change l'animation : la garde revient aussitôt.
- const REPOS=5.2,DUREE=3.4,PAUSES=['miroir','ongles','meche','poudre'];
- const pause=calme=>{const c=calme-REPOS;if(c<0)return null;const n=Math.floor(c/(DUREE+4)),k=(c-n*(DUREE+4))/DUREE;return k>1?null:{nom:PAUSES[n%4],k,w:lisse(k*7)*lisse((1-k)*7)}};
+ const REPOS=5.2,DUREE=3.4,PAUSES=['miroir','ongles','meche','poudre','baiser','brosse'];
+ const pause=calme=>{const c=calme-REPOS;if(c<0)return null;const n=Math.floor(c/(DUREE+4)),k=(c-n*(DUREE+4))/DUREE;return k>1?null:{nom:PAUSES[n%PAUSES.length],k,w:lisse(k*7)*lisse((1-k)*7)}};
  let calmeVu=0; // la tenue des mains est demandée juste après la pose, pour le même corps
+ const pauses=[null,null]; // ce que chaque joueur fait de sa pause : effets.js y pose le souffle de paillettes et de poudre
+ // ── Fin de match. p.depuis : secondes depuis l'écran de résultat, p.fin : 0 Retouche, 1 Selfie, 2 Lotus.
+ const de=(d,a,b)=>lisse((d-a)/(b-a));
+ function victoire(p,{stance,target,aim,regle},t){
+  const d=p.depuis,s=sin(t*2.3);aim(0,.24,.119,-.17,1);aim(1,-.26,.119,.18,1);
+  if(p.fin===0){
+   // Le miroir monte, le rouge passe sur les lèvres, le couvercle claque : elle est prête, elle l'a toujours été.
+   const m=de(d,.1,.6),f=de(d,2.7,3.2),r=sin(min(1,max(0,(d-.9)/1.5))*PI*3)*.05*(d<2.4?1:0);
+   stance(-.04,1.12,-.05,mix(.75,.35,f),1);target(0,mix(.5,.42,f),mix(mix(1.35,1.95,m),1.12,f),mix(.2,-.1,f),1);target(1,mix(.3+r,.3,f),mix(mix(1.3,1.66,m),1.86+.02*s,f),mix(.38,.5,f),1);
+   regle({head:mix(mix(.8,.42,m),.55,f),tilt:mix(.1,.16,f)});p.mine=d<.8?'':d<2.4?'oh':d<3.3?'clin':'rire';
+  }else if(p.fin===1){
+   // Le bras se tend, le meilleur profil, deux poses : la seconde seulement sera gardée.
+   const m=de(d,.1,.7),b=de(d,2,2.4);
+   stance(-.06,1.12,-.1,mix(.55,.3,b),1);target(0,mix(.5,.86,m),mix(1.4,2.2+.02*s,m),mix(.1,.42,m),1);target(1,mix(-.1,mix(.26,.16,b),m),mix(1.2,mix(1.98,1.66,b),m),mix(.44,mix(.3,.5,b),m),1);
+   regle({head:mix(.7,.6,m),tilt:mix(.05,mix(.2,-.16,b),m)});p.mine=d<.7?'':d<2?'rire':d<3.4?'baiser':'clin';
+  }else{
+   // Les pinceaux tournent avec elle, puis rentrent un à un dans la ceinture.
+   const v=de(d,.1,1.5),f=de(d,2.1,2.8);
+   stance(-.03,1.13,-.04,.4,1);regle({yaw:TAU*v,head:.55,tilt:.12*f});target(0,mix(.3,.46,f),mix(2.45,1.98+.02*s,f),mix(-.2,.12,f),1);target(1,mix(-.22,-.08,f),mix(2.4,1.2,f),mix(.25,.44,f),1);p.mine=d<1.4?'ferme':d<2.9?'':'rire';
+  }
+ }
+ // Le poudrier est fêlé. L'horreur, puis un long soupir.
+ function defaite(p,{stance,target,aim,regle},t){
+  const d=p.depuis,s=de(d,1.7,2.6),tr=d<1.7?sin(t*46)*.012:0;aim(0,.26,.119,-.17,1);aim(1,-.28,.119,.2,1);
+  stance(mix(-.08,.04,s),mix(1.08,.98,s),mix(-.08,.2,s)+.02*sin(t*1.6)*s,mix(.7,.85,s),1);target(0,mix(.5,.4,s)+tr,mix(1.82,1.24,s),mix(.24,.3,s),1);target(1,mix(.1,.18,s)-tr,mix(1.86,1.16,s),mix(.44,.42,s),1);
+  regle({head:mix(.55,.8,s),tilt:mix(-.02,.34,s)});p.mine=d<1.7?'oh':d<3?'ferme':'';
+ }
 
  function pose(p,t,o,{stance,plant,arm,target,aim,kick,regle}){
-  const {a,f,m,hit,predict:c,impact,striking:on,stroke,run,air,idle,beat}=o,A=p.act;calmeVu=a==='idle'?o.calme:0;
+  const {a,f,m,hit,predict:c,impact,striking:on,stroke,run,air,idle,beat}=o,A=p.act;calmeVu=a==='idle'?o.calme:0;pauses[p.i]=a==='idle'?pause(o.calme):null;
+  if(a==='win'&&p.depuis!=null)return victoire(p,{stance,target,aim,regle},t);
+  if(a==='defaite')return defaite(p,{stance,target,aim,regle},t);
   const pieds=(x0,y0,z0,x1,y1,z1,k=1)=>{aim(0,x0,y0,z0,k);aim(1,x1,y1,z1,k)};
   if(a==='idle'||a==='poster'||a==='win'){
    // Une hanche sortie, une main dessus ; l'autre flotte devant, prête à prendre un pinceau.
@@ -22,12 +51,15 @@ window.venusGestes=(()=>{
    }else if(a==='win'){
     stance(-.04,1.12,-.08,.45,1);regle({head:.55,tilt:.12});target(0,.42,2.02+.02*s,.12,1);
    }
-   const q=a==='idle'?pause(o.calme):null;
+   const q=pauses[p.i];
    if(q){
     const w=q.w,k=q.k;
     if(q.nom==='miroir'){const r=sin(min(1,k*1.5)*22)*.015;target(0,.52,1.76,.16,w);target(1,.2+r,1.72,.3,w);regle({head:mix(.92,.75,w),tilt:.05+.05*w})}
     else if(q.nom==='ongles'){target(0,.5,1.62+.04*sin(k*9),.22,w);regle({head:mix(.92,.8,w),tilt:.05+.12*w+.05*w*sin(k*8)})}
     else if(q.nom==='meche'){const e=lisse(k*2.2);target(1,mix(.1,-.24,e),mix(1.86,2.02,e),.24,w);regle({head:.92+.35*sin(PI*e)*w,tilt:.05+.16*sin(PI*e)*w})}
+    // Provocations : un baiser soufflé dans la paume, une brosse chargée de poudre qu'elle souffle vers l'autre.
+    else if(q.nom==='baiser'){const e=de(k,.32,.55);target(1,mix(.24,.86,e),mix(1.74,1.6,e),mix(.42,.1,e),w);target(0,.3,1.12,-.36,w);regle({head:mix(.92,1,w),tilt:(.12-.2*e)*w});p.mine=k<.75?'baiser':'rire'}
+    else if(q.nom==='brosse'){const e=de(k,.3,.42);target(1,mix(.5,.42,e),mix(1.5,1.72,e)+(k<.3?.03*sin(k*70):0),.3,w);regle({head:mix(.92,.96,w),tilt:-.06*w});p.mine=k>.4&&k<.75?'oh':k>.75?'rire':''}
     else{const r=sin(k*26)*.03;target(1,.26+r,1.72+r,.32,w);target(0,.52,1.6,.14,w);regle({head:mix(.92,.8,w),tilt:.05+.08*w})}
    }
    return;
@@ -117,9 +149,15 @@ window.venusGestes=(()=>{
  function tenue(p,t){
   if(p.tient)return p.tient; // une cinématique choisit ses accessoires
   const a=p.anim,A=p.act,m=A?.m,n=A?.t??0,on=m?n-m.prep:0,miroir=(k=1.35,o=1.95)=>['poudrier',k,.16,.02,0,0,-PI/2,-PI/2,o];
+  if(a==='defaite')return [['poudrier-casse',1.35,.13,.04,.02,.2,.5,-.4,1.8],null];
+  if(a==='win'&&p.depuis!=null){const d=p.depuis;
+   if(p.fin===0)return [['poudrier',1.3,.13,.04,.02,.2,.5,-.4,1.8*(1-de(d,2.55,2.7))],d<2.6?['rouge',1.2,.15,.02,0,0,0,.2]:null];
+   if(p.fin===1)return [['telephone',1.25,.14,.04,0,0,PI/2,0],null];
+   const r=mix(1.25,.22,de(d,2.1,2.8));return d>2.85?null:[null,null,...[0,1,2].map(i=>{const b=t*(6-2*de(d,1.2,2.6))+i*TAU/3;return {lieu:'corps',nom:'pinceau',k:1.7*(1-de(d,2.6,2.85)),x:cos(b)*r,z:-sin(b)*r,y:mix(.3+.22*sin(b*2),-.35,de(d,2.1,2.7)),ry:b+PI/2,rz:.35}})];
+  }
   if(a==='poster'||a==='win')return [['poudrier',1.15,.13,.04,.02,.2,.5,-.4,1.7],a==='poster'?['rouge',1.05,.15,.02,0,0,0,.5]:null];
   if(a==='idle'){const q=pause(calmeVu);if(!q||q.w<.35)return null;const l=q.w;
-   return q.nom==='miroir'?[['poudrier',1.1,.13,.04,.02,.2,.4,-.3,1.8*lisse((l-.35)*2)],['rouge',1,.15,.02,0,0,0,.2]]:q.nom==='poudre'?[['poudrier',1.1,.13,.04,.02,.2,.4,-.3,1.7],['pinceau',1,.2,.02,0,0,0,.2]]:null}
+   return q.nom==='miroir'?[['poudrier',1.1,.13,.04,.02,.2,.4,-.3,1.8*lisse((l-.35)*2)],['rouge',1,.15,.02,0,0,0,.2]]:q.nom==='poudre'?[['poudrier',1.1,.13,.04,.02,.2,.4,-.3,1.7],['pinceau',1,.2,.02,0,0,0,.2]]:q.nom==='brosse'?[null,['pinceau',1.5,.2,.02,0,0,0,.6]]:null}
   if(!A&&!p.hold)return null;
   switch(a){
    case 'jab':return [['pinceau',1.5,.22,0,0,0,0,0],null];
@@ -140,6 +178,6 @@ window.venusGestes=(()=>{
   }
   return null;
  }
- return {pose,tenue,pause,PAUSES,REPOS,DUREE};
+ return {pose,tenue,pause,pauses,PAUSES,REPOS,DUREE};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=window.venusGestes;

@@ -240,7 +240,7 @@ const arcade=(()=>{
  function rankingView(t){
   const won=run.won,heat=won?max(.35,run.highestIntensity/10):.08;backdrop(heat,t,1130,470);clearWorld();retro.fog();pedestal(1.75);
   lens.fov=34;lens.position.set(.2+.3*sin(t*.4),1.6,7.6);lens.lookAt(0,1.05,0);lens.updateProjectionMatrix();lens.updateMatrixWorld();
-  const p=S.ps[0];p.anim=won?'win':'crouch';body(p,t,1.75,0,1.08,-.4,won?.25:0);vfx.film(t,(q,s,M)=>{if(won)blaze(q,s,M,heat,t*.2,t,{x:1.75,over:S.rank==='SPARK',boom:age>50&&age<100?(age-50)/50:-1})});
+  const p=S.ps[0];p.anim=won?'win':p.id===9?'defaite':'crouch';p.depuis=age/60;p.fin=run.seed%3;body(p,t,1.75,0,1.08,-.4,won?.25:0);vfx.film(t,(q,s,M)=>{if(won)blaze(q,s,M,heat,t*.2,t,{x:1.75,over:S.rank==='SPARK',boom:age>50&&age<100?(age-50)/50:-1})});
   lighting.cinema({eye:lens.position,tint:hue[2],dim:won?.95:.5});present(world,lens);c=ctx;
   {const g=c.createLinearGradient(0,0,900,0);g.addColorStop(0,'#07040fe8');g.addColorStop(.62,'#07040fb8');g.addColorStop(1,'#07040f00');box(0,0,900,900,g)}
   const word=tr(won?'results.victory':'arcade.game_over');title(word,96,66,won?560:600,108,ink);title(word,90,60,won?560:600,108);

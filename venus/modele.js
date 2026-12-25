@@ -204,6 +204,8 @@ window.venusCorps=(()=>{
     const q=(y,r)=>Array.from({length:12},(_,i)=>[r*sin((i+.5)*TAU/12),y,.172+r*cos((i+.5)*TAU/12)]);B.hull([q(0,.165),q(.02,.176),q(.035,.15)],(i,j)=>j===2?0x6a1444:i%2?OR:OR2,{cap0:false});
     disque(B,i=>i%5===0?0xffffff:0xbfe2f4,.004,.155,12,-1,.172);lotus(B,[0,.034,.172],[0,1,0],.1,OR)});
    haut.position.set(0,.02,-.172);g.add(bas,haut);g.name='accessoire-poudrier';g.ouvre=k=>{haut.rotation.x=-k};g.ouvre(0);return g},
+  // Le même, miroir fêlé : la défaite.
+  'poudrier-casse':()=>{const g=OBJETS.poudrier();g.children[1].add(tailler('felure',(L,O,R)=>{for(const l of [[[-.02,.19],[.05,.24],[.04,.29],[.09,.31]],[[-.02,.19],[-.09,.22],[-.12,.28]],[[-.02,.19],[-.05,.12],[-.02,.06],[-.06,.03]],[[-.02,.19],[.07,.15],[.13,.17]],[[.05,.24],[.12,.24]]])for(let i=1;i<l.length;i++)R(0x3a1030,[l[i-1][0],-.004,l[i-1][1]],[l[i][0],-.004,l[i][1]],.006,.004,4)}));return g},
   palette:()=>{
    const g=new T.Group(),bas=tailler('palette-bas',(L,O,R,F)=>{const B=facettes(F);B.box(OR,0,0,0,.62,.05,.24,.12);B.box(0x3a0f30,0,.018,0,.585,.03,.205,.1);
      PIGMENTS.forEach((c,i)=>{B.box(c,-.226+i*.113,.034,0,.096,.018,.165,.12);B.tri([-.262+i*.113,.0445,.07],[-.2+i*.113,.0445,.0],[-.262+i*.113,.0445,-.05],new T.Color(c).lerp(new T.Color(0xffffff),.35).getHex())});lotus(B,[0,0,.128],[0,0,1],.05,OR)}),
