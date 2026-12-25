@@ -17,7 +17,7 @@ const cine=(()=>{
  const acteurs=new Map(),acteur=(name,o)=>{if(!acteurs.has(name))acteurs.set(name,new Habitant(o));return acteurs.get(name)};
  const eclair=(quad,M,a,b,w,pal,seed,n=5)=>{const P=[];for(let i=0;i<=n;i++){const k=i&&i<n?hypot(b[0]-a[0],b[1]-a[1])*.16:0;P.push(a.map((v,j)=>mix(v,b[j],i/n)+(j<2?(noise(seed*7+i*3+j)-.5)*2*k:0)))}for(const [layer,q] of [[0,2.6],[3,1.6],[2,.7]])for(let i=0;i<n;i++){const [x0,y0]=P[i],[x1,y1]=P[i+1];quad(M.SEG,(x0+x1)/2,(y0+y1)/2,P[i][2],hypot(x1-x0,y1-y0)+w*q,w*q,pal,0,{rot:atan2(y1-y0,x1-x0),extra:layer})}};
 
- // ── Les neuf passions, en volume. L'ordre est celui des athlètes.
+ // ── Les dix passions, en volume. L'ordre est celui des athlètes.
  const formes=[
   b=>distribution.balle(b,0xf0802a,.5),
   b=>{b.ring(0,0,.34,.52,0,0xf4f6ff,18);for(let i=0;i<14;i++){const a=i/14*TAU,e=(i+1)/14*TAU;b.bar([.44*cos(a),.44*sin(a)*.5,.2*sin(a)],[.44*cos(e),.44*sin(e)*.5,.2*sin(e)],.17,i%7?0x2f74ff:0xffffff,.1)}b.box(0,-.3,.24,.2,.2,.14,0x1f54d0);for(const s of [-1,1])b.bar([s*.05,-.22,.28],[s*.24,-.72,.32],.15,0x2f74ff,.06)},
@@ -27,9 +27,11 @@ const cine=(()=>{
   b=>b.lum(()=>{for(let j=0;j<3;j++)for(let i=0;i<14;i++){const f=u=>{const a=u*4.6+j*TAU/3,r=.16+.44*u;return [r*cos(a),-.5+1.05*u,r*sin(a)]};b.bar(f(i/14),f((i+1)/14),.05+.1*(i/14),j%2?0xe08aff:0x8a3df0,.03)}}),
   b=>{for(const s of [-1,1])b.at(s*.3,s*.06,0,s*.35,()=>{b.blob(0,.08,0,.27,.32,.27,0xf0305a,3,.08);b.blob(s*-.22,.02,.1,.11,.16,.12,0xf0305a,5,.08);b.cyl(0,-.5,0,.2,.22,.34,9,0xffd23a);b.cyl(0,-.2,0,.23,.23,.06,9,0xffffff)})},
   b=>{for(let i=0;i<9;i++){const x=-.6+i*.15,h=.24+.5*sin((i+1)/10*PI);b.quad([x,-.5,.3],[x+.15,-.5,.3],[x+.15+.1,h-.4,.1],[x+.1,h-.4,.1],i%2?0x2a9ae0:0x46c8f0);b.quad([x+.1,h-.4,.1],[x+.25,h-.4,.1],[x+.34,h-.16,.34],[x+.2,h-.16,.34],0xe8fbff);b.quad([x+.15,-.5,-.3],[x,-.5,-.3],[x+.1,h-.4,.1],[x+.25,h-.4,.1],0x1a6ab0)}},
-  b=>{b.bar([-.34,-.56,0],[.3,.66,0],.07,0xd8dce8);b.bar([.2,.47,0],[.32,.7,0],.11,0x7a2fd0);b.blob(-.36,-.55,.1,.26,.17,.2,0xb07aff,2,.1);b.lum(()=>b.blob(.3,-.42,.16,.15,.15,.15,0xffffff,4,.04))}
+  b=>{b.bar([-.34,-.56,0],[.3,.66,0],.07,0xd8dce8);b.bar([.2,.47,0],[.32,.7,0],.11,0x7a2fd0);b.blob(-.36,-.55,.1,.26,.17,.2,0xb07aff,2,.1);b.lum(()=>b.blob(.3,-.42,.16,.15,.15,.15,0xffffff,4,.04))},
+  // Venus : le lotus rose et son cristal, posés sur un cercle d'or.
+  b=>{b.ring(0,0,.5,.62,-.42,0xffc83a,20);for(const [n,r,h,o] of [[8,.62,.3,0],[6,.42,.52,.3]])for(let i=0;i<n;i++){const a=i/n*TAU+o,p=(q,s,y)=>[q*cos(a)-s*sin(a),y,q*sin(a)+s*cos(a)],A=p(.06,0,-.4),B=p(r*.62,-.17,-.4+h*.42),D=p(r*.62,.17,-.4+h*.42),E=p(r,0,-.4+h),c=o?0xff8ac4:0xf0489a;for(const [x,y,z] of [[A,B,E],[A,E,D]]){b.tri(x,y,z,c);b.tri(z,y,x,c)}}b.lum(()=>{const Q=[[.15,0],[0,.15],[-.15,0],[0,-.15]];Q.forEach(([x,z],i)=>{const [u,v]=Q[(i+1)%4];b.tri([u,.05,v],[x,.05,z],[0,.42,0],i%2?0x7df0e8:0x30d8d0);b.tri([x,.05,z],[u,.05,v],[0,-.3,0],i%2?0x30d8d0:0x18a8a8)})})}
  ];
- const nues=['#ff8a2a','#8ab8ff','#6af08a','#d8a45a','#ff6a2a','#b06aff','#ff5a9a','#46d8f0','#ffc85a'];
+ const nues=['#ff8a2a','#8ab8ff','#6af08a','#d8a45a','#ff6a2a','#b06aff','#ff5a9a','#46d8f0','#ffc85a','#ff5fb0'];
  const passions=()=>plateau('passions',root=>({l:formes.map(f=>bloc(root,f))}));
  const poser=(o,x,y,z,s,t,i=0)=>{o.visible=s>.001;o.position.set(x,y,z);o.scale.setScalar(max(.001,s));o.rotation.set(.25*sin(t*.9+i),t*.9+i,0)};
 
@@ -107,20 +109,20 @@ const cine=(()=>{
  // Un battement : le son, et l'image qui répond.
  const battre=()=>{coeurA=E.n;sound('hist',0,.9,'coeur')};
 
- // ── Choix de la discipline. Les neuf passions tournent autour du personnage ; celle de devant prend la parole par le geste.
+ // ── Choix de la discipline. Les passions tournent autour du personnage ; celle de devant prend la parole par le geste.
  function choisir(fiche,depart=0){
-  let i=depart,age=0,spin=0,pick=0;const corps=new Map(),essais=new Map();
+  let i=depart,age=0,spin=0,pick=0;const N=formes.length,corps=new Map(),essais=new Map();
   const corpsDe=n=>{if(!corps.has(n)){const r=wardrobe.person(fiche,n);world.add(r.root);corps.set(n,r)}return corps.get(n)};
   const fermer=v=>{for(const r of corps.values())world.remove(r.root);pan.close(v)};
   // Une démonstration est un vrai duel contre personne : mêmes coups, mêmes durées que dans le jeu.
   function demo(n){let d=essais.get(n);if(!d){const g=new Duel([n,n?0:1],2,0,1,{minutes:0,seed:5});g.ps[1].x=9;d={g,f:0};essais.set(n,d)}const {g}=d,f=d.f++%230,u=neutral();
    if(f===70)u.heavy=true;if(f===150){u.special=true;u.x=0}if(f>150&&f<166)u.special=true;g.ps[1].x=8.6;g.ps[1].y=0;g.ps[1].vx=0;g.tick([u,neutral()]);const p=g.ps[0];if(f===69||f===149||f===229){g.reset?.();Object.assign(g.ps[0],{x:0,y:0,vx:0,vy:0,face:1})}return p}
   const pan={
-   nav(cmd){if(pick)return;if(cmd==='left'||cmd==='right'||cmd==='up'||cmd==='down'){i=(i+(cmd==="left"||cmd==="up"?8:1))%9;age=0;essais.delete(i);sound('menu');sound('hist',0,.35,'spark')}else if(cmd==='ok'){pick=1;sound('hist',0,.9,'choc')}},
-   step(){age++;let d=-i*TAU/9-spin;d=atan2(sin(d),cos(d));spin+=d*.12;if(pick&&++pick>54)fermer(i)},
+   nav(cmd){if(pick)return;if(cmd==='left'||cmd==='right'||cmd==='up'||cmd==='down'){i=(i+(cmd==="left"||cmd==="up"?N-1:1))%N;age=0;essais.delete(i);sound('menu');sound('hist',0,.35,'spark')}else if(cmd==='ok'){pick=1;sound('hist',0,.9,'choc')}},
+   step(){age++;let d=-i*TAU/N-spin;d=atan2(sin(d),cos(d));spin+=d*.12;if(pick&&++pick>54)fermer(i)},
    decor(t){
     debut();fond('#04020c','#0c0722',nues[i]+'70',800,470,620,40,t);const p=passions(),k=pick?ease(min(1,pick/50)):0;
-    p.l.forEach((o,n)=>{const a=n*TAU/9+spin+PI/2,x=cos(a)*4.6,z=sin(a)*2.4-1.6;poser(o,mix(x,n===i?0:x*2,k),mix(1.5+(n===i?.12*sin(t*2):0)+(1-sin(a))*.55,1.3,n===i?k:0),mix(z,.4,n===i?k:0),(n===i?1.05:.6)*(n===i?1-.6*k:1-k),t*(n===i?1.5:.5),n)});
+    p.l.forEach((o,n)=>{const a=n*TAU/N+spin+PI/2,x=cos(a)*5.1,z=sin(a)*2.4-1.6;poser(o,mix(x,n===i?0:x*2,k),mix(1.5+(n===i?.12*sin(t*2):0)+(1-sin(a))*.55,1.3,n===i?k:0),mix(z,.4,n===i?k:0),(n===i?1.05:.6)*(n===i?1-.6*k:1-k),t*(n===i?1.5:.5),n)});
     // Le personnage à gauche, dans la garde de la discipline choisie ; le symbole vient à sa rencontre.
     const r=corpsDe(i),q=demo(i);r.root.visible=true;r.pose(q,t);r.root.position.set(-1.9+1.9*k*.5+clamp(q.x,-.7,.9),q.y,.2);r.root.rotation.set(0,-.42,0);r.root.scale.setScalar(.9);r.mood?.(q.act?'effort':'decide',false,noise(floor(t*3))<.04);
     vue([0,1.35,8.6-1.2*k],[0,1.15,0],36);
@@ -132,7 +134,7 @@ const cine=(()=>{
     const k=pick?1-min(1,pick/14):settle(age/16),col=nues[i];c.save();c.globalAlpha=k;
     logoText(tr(fighters[i].sport).toUpperCase(),848,236,88,1);police(29);c.fillStyle='#e8e2ff';c.textAlign='left';c.textBaseline='middle';
     lignesDe('style_'+distribution.COACHS[i],600).forEach((s,j)=>c.fillText(s,846,316+j*38));c.restore();
-    for(let n=0;n<9;n++){const x=800+(n-4)*44;if(n===i)star(x,842,15,col,t*.6);else disk(x,842,5,'#8a84b0');zones.push({x:x-20,y:816,w:40,h:52,disc:n,cmd:'ok'})}
+    for(let n=0;n<N;n++){const x=800+(n-(N-1)/2)*44;if(n===i)star(x,842,15,col,t*.6);else disk(x,842,5,'#8a84b0');zones.push({x:x-20,y:816,w:40,h:52,disc:n,cmd:'ok'})}
     for(const s of [-1,1])poly([800+s*236,828,800+s*236,856,800+s*258,842],'#f4f0ff');zones.push({x:0,y:200,w:260,h:560,cmd:'left'},{x:1340,y:200,w:260,h:560,cmd:'right'});
    },
    hover(z){if(z.disc!=null&&z.disc!==i){i=z.disc;age=0;essais.delete(i)}}

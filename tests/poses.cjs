@@ -6,7 +6,7 @@ const path=require('node:path');
 const assert=require('node:assert/strict');
 global.window=global;
 require('../vendor/three.js');
-require('../athletes.js');
+require('../athletes.js');require('../venus/gestes.js');require('../venus/modele.js');
 const source=['moves','silhouettes-data','collisions','chutes','renaissance','duel',...require('./ia-fichiers.cjs')].map(name=>fs.readFileSync(path.join(__dirname,'..',name+'.js'),'utf8')).join('\n');
 const {Duel,books,player,roster,feel}=new Function(source+'\nreturn {Duel,books,player,roster,feel}')();
 global.feel=feel;

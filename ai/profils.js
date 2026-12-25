@@ -38,10 +38,11 @@ const tempers=[
  temper('PRESSURE',{aggression:1,patience:.15,defense:.3,aerialPreference:.5,grabPreference:.75,projectilePreference:.35,riskTolerance:.65,comboPreference:.85,edgeguardPreference:.5,mobility:.65,gap:1.7}),
  temper('HUNTER',{aggression:.45,patience:.65,defense:.55,aerialPreference:.55,projectilePreference:.8,comboPreference:.6,edgeguardPreference:.9,mobility:.9,gap:3.8}),
  temper('STRATEGIST',{aggression:.2,patience:.95,defense:.7,aerialPreference:.35,grabPreference:.35,projectilePreference:1,riskTolerance:.2,adaptability:.8,comboPreference:.35,mobility:.45,gap:6}),
+ temper('ZONER',{aggression:.3,patience:.8,defense:.65,aerialPreference:.55,grabPreference:.3,projectilePreference:1,riskTolerance:.3,adaptability:.9,comboPreference:.6,edgeguardPreference:.8,mobility:.8,gap:5.2}),
 ];
 // Forme : à niveau égal, un ordinateur tire plus ou moins bien parti de chaque athlète. Ce décalage de niveau, mesuré par
-// tests/ia-banc.cjs, rend les neuf adversaires aussi difficiles à battre les uns que les autres.
-const forms=[-.3,.5,.2,-.5,.75,.05,-.2,-.4,.7];
+// tests/ia-banc.cjs, rend tous les adversaires aussi difficiles à battre les uns que les autres.
+const forms=[-.3,.5,.2,-.5,.75,.05,-.2,-.4,.7,0];
 // Rangs des adversaires de l'Histoire. Chacun change la façon de jouer, pas les dégâts. teach : mécaniques qu'un coach montre volontiers.
 const ranks={
  debutant:{skill:{follow:.15,notice:.2,blank:.26,trick:0},temper:{aggression:.4,riskTolerance:.6}},

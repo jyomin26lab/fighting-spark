@@ -285,6 +285,40 @@ const moveGuide=[
   ]
  },
  {
+  role:'moves.venus.role',
+  element:'moves.venus.element',
+  color:'#ff5fb0',
+  mechanic:'moves.venus.mechanic',
+  style:'moves.venus.style',
+  moves:[
+   {
+    kind:'moves.venus.neutral_kind',
+    effect:'moves.venus.neutral_effect',
+    tip:'moves.venus.neutral_tip'
+   },
+   {
+    kind:'moves.venus.side_kind',
+    effect:'moves.venus.side_effect',
+    tip:'moves.venus.side_tip'
+   },
+   {
+    kind:'moves.venus.up_kind',
+    effect:'moves.venus.up_effect',
+    tip:'moves.venus.up_tip'
+   },
+   {
+    kind:'moves.venus.down_kind',
+    effect:'moves.venus.down_effect',
+    tip:'moves.venus.down_tip'
+   },
+   {
+    kind:'moves.venus.ultimate_kind',
+    effect:'moves.venus.ultimate_effect',
+    tip:'moves.venus.ultimate_tip'
+   }
+  ]
+ },
+ {
   role:'moves.chimera.role',element:'moves.chimera.element',color:'#ff5a4a',mechanic:'moves.chimera.mechanic',
   style:'moves.chimera.style',
   moves:[

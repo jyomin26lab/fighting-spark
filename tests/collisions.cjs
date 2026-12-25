@@ -113,14 +113,14 @@ ok(9,'relevées : place, roulades, attaque des deux côtés, automatique');
 // 12. À terre : les coups hauts passent au-dessus, les coups bas touchent, et le verrouillage est limité.
 {let over=[],under=0;const strike=(id,key)=>{const h=new Duel([id,1],0,0,1,{minutes:0}),[a,b]=h.ps;Object.assign(b,{x:.6,down:{side:'supine',t:0,locks:0,from:1}});Object.assign(a,{x:-.6,face:1});h.start(a,key);play(h,books[id][key].prep+books[id][key].active+2);return b.hp>0};
  for(const {id,name} of roster){under+=strike(id,'down');for(const key of ['jab','side','up','heavy','heavyU'])if(!strike(id,key))over.push(name+' '+key)}
- assert.equal(under,9,'les coups bas touchent un corps allongé');assert(over.length>=5,'des coups hauts passent au-dessus : '+over);
+ assert.equal(under,roster.length,'les coups bas touchent un corps allongé');assert(over.length>=5,'des coups hauts passent au-dessus : '+over);
  const h=new Duel([5,1],0,0,1,{minutes:0}),[a,b]=h.ps;Object.assign(b,{x:.5,down:{side:'supine',t:0,locks:0,from:1}});let locks=0,stuck=0;
  for(let t=0;t<240;t++){a.x=b.x-1;a.face=1;if(!a.act&&!a.lag)h.start(a,'down');h.tick([u(),u()]);locks+=h.events.filter(e=>e.lock).length;stuck=b.down?stuck+1:0;assert(stuck<=feel.downMax+30)}
  assert(locks<=feel.locks+4,'verrous '+locks);ok(12,'au sol : tous les coups bas touchent, passent au-dessus : '+over.join(', '))}
 
 // 13. Croche-pied à 0 %, et une projection vers le haut permet de poursuivre.
 for(const id of [1,2,4,8]){const [g,p,q]=pair(id,0,1.1);g.start(p,'down');let fell=false;for(let t=0;t<50;t++){g.tick([u(),u()]);fell||=!!q.down}assert(fell,roster[id].name+' ne fait pas tomber')}
-for(const {id,name} of roster){const [g,p,q]=pair(id,4,.9,0,30);g.start(p,'up');play(g,26);assert(q.y>.8&&Math.abs(q.x-p.x)<2,`${name} montante : cible à ${(q.x-p.x).toFixed(1)}, ${q.y.toFixed(1)}`)}
+for(const {id,name} of roster){const [g,p,q]=pair(id,4,.9,0,30);g.start(p,'up');play(g,34);assert(q.y>.8&&Math.abs(q.x-p.x)<2,`${name} montante : cible à ${(q.x-p.x).toFixed(1)}, ${q.y.toFixed(1)}`)}
 ok(13,'croche-pied à 0 %, montante qui garde la cible au-dessus');
 
 // 14. Corps contre corps : pas de superposition durable, pas de tremblement, l'esquive traverse.

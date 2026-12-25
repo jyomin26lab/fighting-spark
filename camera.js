@@ -32,7 +32,7 @@ function actor(p,t,x,y,scale=1,alt=false,rot=0,court=null){
  if(!models.has(k)){const obj=makeAthlete(p.id,alt,castMorph(p.i));models.set(k,obj);world.add(obj.root)}
  const obj=models.get(k);rebirthView.whole(obj);obj.root.visible=true;obj.root.position.set(x,y,p.i?.05:0);
  obj.root.rotation.y=rot;obj.root.scale.setScalar(scale);
- const pose=()=>obj.pose(p,t);if(court)courtMoves.wear(court,p,t,obj.morph?.height||1,pose);else pose();obj.suivre?.(t);return obj;
+ const pose=()=>obj.pose(p,t);if(court)courtMoves.wear(court,p,t,obj.morph?.height||1,pose);else pose();venusFard.poser(obj,p);obj.suivre?.(t);return obj;
 }
 // La pose d'affiche cache le regard d'Aya, de Lin et de Mako derrière les mains : celles-ci le dégagent.
 const facePose=id=>({1:'crouch',5:'crouch',7:'run'})[id]||'poster',stance=id=>facePose(id)==='poster'?'poster':'idle';
@@ -132,7 +132,7 @@ function groundShadow(p,floor,rig){
  }
 }
 // Images rémanentes : trois poses passées, en aplat de la couleur de l'élément.
-const ghostTint=[0x3f7dff,0x2fc6ff,0x39e0a0,0xd9772c,0xff5a2e,0x8a3df0,0xff3f9d,0xff6f62,0xe8a53a,0xe01a2a],pastFrames=[];
+const ghostTint=[0x3f7dff,0x2fc6ff,0x39e0a0,0xd9772c,0xff5a2e,0x8a3df0,0xff3f9d,0xff6f62,0xe8a53a,0xff4fa8,0xe01a2a],pastFrames=[];
 function remember(g){
  if(pastFrames.at(-1)?.clock===g.clock)return;
  pastFrames.push({clock:g.clock,ps:g.ps.map(p=>({...p,act:p.act&&{...p.act},hold:p.hold&&{...p.hold}})),match:g.match&&{ball:{...g.match.ball}}});
@@ -273,7 +273,8 @@ function fightScene(g,t,advance){
   if(floor&&retro.S.shadow)groundShadow(p,floor,rig);
   drawBall(p,t);drawShark(p);
  }
- if(g.things.length||g.ids.includes(9))chimeraView.bodies(g,t);
+ if(g.things.length||g.ids.includes(BOSS))chimeraView.bodies(g,t);
+ if(g.things.length&&g.ids.includes(9))venusView.bodies(g,t);
  if(screenId!=='pause')remember(g);ghosts(g);matchView.draw(g);
  inkWorld(vfx.draw(g,fx,tilt,false,yaw));lighting.sparks(g,fx);
  retro.warp(choc.moderne?choc.deformations(g,fx).map(o=>o.k?[...project(o.x,o.y),o.r/vw,o.k]:null):[]);
@@ -301,7 +302,7 @@ function displaySolo(id,t){clearWorld();positionCamera(0,1.38,6.1,0);const p=pla
 function displayAthletes(ids,t,result=false){
  clearWorld();positionCamera(0,1.38,6.1,0);
  ids.forEach((id,i)=>{
-  const p=player(id,i);p.anim=result?'win':'poster';
+  const p=player(id,i);p.anim=result?'win':'poster';if(result&&id===9){p.depuis=t-resultStart;p.fin=Math.floor(resultStart*7)%3}
   if(result&&id===1&&game.tech===books[1].special.name&&t-resultStart<.5){
    p.anim='throw';p.phase=.73+(t-resultStart)*.4;p.contact=1;
   }

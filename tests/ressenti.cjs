@@ -98,7 +98,7 @@ setFeel('ultimate');
  const v=L.readFeel({set:{rise:99,fall:'x',inconnu:3,walk:NaN},profiles:{0:{height:-4}},aerials:{2:{airD:{stall:1e9}}}});
  assert.equal(v.set.rise,1.8);assert.equal(v.set.flick,1);assert.equal(v.profiles[0].height,.4);assert.equal(v.aerials[2].airD.stall,14);assert.deepEqual(L.readFeel(null).set,L.feelPresets.ultimate.set);
  L.setCustom(v);feelMeasure(0);for(const b of L.bodies)for(const [k,n] of Object.entries(b))assert(Number.isFinite(n)&&n>0,k+' '+n);
- setFeel('ultimate');L.fighters[10]={...roster[0],id:10,name:'Invité'};books[10]=structuredClone(books[0]);L.moveFrames[10]=structuredClone(L.moveFrames[0]);setFeel('ultimate');
- const m=feelMeasure(10);assert(m['Saut : temps en l’air (pas)']>40&&m['Retour au terrain (pas)']!=='—');for(const l of [L.fighters,books,L.moveFrames,L.bodies])l.length=9;setFeel('ultimate');
+ setFeel('ultimate');L.fighters[11]={...roster[0],id:11,name:'Invité'};books[11]=structuredClone(books[0]);L.moveFrames[11]=structuredClone(L.moveFrames[0]);setFeel('ultimate');
+ const m=feelMeasure(11);assert(m['Saut : temps en l’air (pas)']>40&&m['Retour au terrain (pas)']!=='—');for(const l of [L.fighters,books,L.moveFrames,L.bodies])l.length=roster.length;setFeel('ultimate');
 }
 console.log('Ressenti OK');

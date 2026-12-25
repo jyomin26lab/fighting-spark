@@ -2,7 +2,7 @@
 // VOLLEY ET TENNIS À L'ÉCRAN : impacts sur les surfaces, Super Shots, flèche de visée, aide de trajectoire et cinématique de point.
 // Tout se déduit de la partie et de ses événements ; rien ici ne la modifie. Aucun effet ne passe devant la balle (z .25).
 const courtView=(()=>{
- const {sin,cos,PI,max,min,abs,hypot,atan2,floor,sqrt}=Math,TAU=2*PI,DUST=10,BACK=-.55,T3=THREE;
+ const {sin,cos,PI,max,min,abs,hypot,atan2,floor,sqrt}=Math,TAU=2*PI,{DUST}=encre,BACK=-.55,T3=THREE;
  const rnd=i=>abs(sin(i*71.7+3.1)*43758.5)%1,ease=k=>{k=clamp(k,0,1);return k*k*(3-2*k)};
  // ── ÉVÉNEMENTS. Vrai si l'effet est dessiné ici.
  function event(g,e,T,K){
@@ -50,7 +50,8 @@ const courtView=(()=>{
   if(e.type==='super'){
    const go=e.step==='go',z=go?8:6;
    quad(K.RING,x,y,BACK,z*(go?1.2:1.6-q),z*(go?1.2:1.6-q),own,q,{seed});if(q<1)quad(K.STAR,x,y,BACK+.2,z*(1-.5*q),z*(1-.5*q),own,0,{extra:1,alpha:1-q*q,rot:seed});
-   if(go){const way=atan2(e.vy,e.vx);quad(K.BURST,x,y,BACK-.3,6.5,6.5,own,.1+.9*q,{seed});sparks(x,y,20,q,5,own,seed,1.7,way+PI);quad(K.RING,x,.1,.5,9*q+1,1.9*q+.2,own,q,{seed:4});T.element(g,e.id===9?m.ball.supA:e.id,T.palOf(e.id===9?m.ball.supA:e.id),x,y,q,1.2,seed,sign(e.vx),'court');
+   if(go){const way=atan2(e.vy,e.vx);if(e.id!==9)quad(K.BURST,x,y,BACK-.3,6.5,6.5,own,.1+.9*q,{seed}); // Venus : son miroir se brise à la place
+    sparks(x,y,20,q,5,own,seed,1.7,way+PI);quad(K.RING,x,.1,.5,9*q+1,1.9*q+.2,own,q,{seed:4});T.element(g,e.id===BOSS?m.ball.supA:e.id,T.palOf(e.id===BOSS?m.ball.supA:e.id),x,y,q,1.2,seed,sign(e.vx),'court');
     // Lin : l'onde sort en octogone.
     if(e.id===5&&q<1)poly8(T,K,x,y,1.4+4.5*q,own,q,8)}
    return true;
@@ -84,13 +85,14 @@ const courtView=(()=>{
   }
   if(b.aura<0||m.state==='over')return;
   const p=g.ps[b.player]||g.ps[0],held=b.grip>=0,u=held?p.act?.t/p.act?.m.prep||0:1,v=hypot(b.vx,b.vy),way=held?0:atan2(b.vy,b.vx),fast=min(1,v*1.8);
-  if(b.aura===9){const A=b.supA,B=b.supB;signature(g,T,K,p,b,held,u,way,fast,b.supT<20?A:B,r);
+  if(b.aura===BOSS){const A=b.supA,B=b.supB;signature(g,T,K,p,b,held,u,way,fast,b.supT<20?A:B,r);
    // Instable : la balle se dédouble, des éclats se détachent.
    for(let i=0;i<3;i++){const j=floor(t/3)*7+i,s=(rnd(j)-.5)*1.6;quad(K.SEG,b.x+s,b.y+(rnd(j+1)-.5)*1.6,BACK,1.2+rnd(j+2),.16,i%2?T.palOf(A):T.palOf(B),0,{extra:i?2:3})}
    for(let i=0;i<6;i++){const c=(t*.05+rnd(i))%1,q=TAU*rnd(i+4);quad(K.SHARD,b.x+cos(q)*(r+1.4*c),b.y+sin(q)*(r+1.4*c),BACK,.35*(1-c),.2*(1-c),i%2?T.palOf(A):T.palOf(B),0,{rot:q+t*.1,seed:i})}
   }else signature(g,T,K,p,b,held,u,way,fast,b.aura,r);
  }
  function signature(g,T,K,p,b,held,u,way,fast,id,r){
+  if(id===9)return venusView.bloom(g,p,b,held,u,way,r);
   const {quad,stone,arc}=T,t=g.clock,pal=T.palOf(id),x=b.x,y=b.y,bx=cos(way),by=sin(way),R=r+.5;
   // Une traînée de flammes ou d'eau derrière la balle, et un halo derrière elle.
   quad(K.GLOW,x,y,BACK-.2,(5+2*u)*(held?u+.3:1),(5+2*u)*(held?u+.3:1),pal,0,{alpha:.75});
@@ -134,7 +136,7 @@ const courtView=(()=>{
  const spectral=(o,k)=>{for(const m of o.root.children){m.material.opacity=k;m.material.transparent=k<1}};
  // Le requin spectral de Mako nage avec la balle ; le même modèle que pendant son ultime, plus petit.
  function shark(g){
-  const b=g.match.ball,on=b.aura===7&&b.grip<0||b.aura===9&&b.grip<0&&(b.supT<20?b.supA:b.supB)===7;if(!on)return;
+  const b=g.match.ball,on=b.aura===7&&b.grip<0||b.aura===BOSS&&b.grip<0&&(b.supT<20?b.supA:b.supB)===7;if(!on)return;
   const o=getShark(b.player),f=sign(b.vx);o.root.visible=true;const way=atan2(b.vy,b.vx);o.set(b.x-cos(way)*.9,b.y-sin(way)*.9,-99,f,.35+.3*sin(g.clock*.35));o.root.scale.multiplyScalar(.46);o.root.position.z=-1;o.root.rotation.z=way-PI/2+.12*sin(g.clock*.3);spectral(o,.62);
  }
  // ── FLÈCHE DE VISÉE. La frappe est jouée d'avance sur une copie du match, avec le stick tenu : ce que montre la flèche est ce qui partira.
@@ -195,7 +197,7 @@ const courtView=(()=>{
     if(help&&(serve||p.act?.charging||b.grip>=0||help>1))line(P,3,help>1?P.length/2:22,col,.2);
     if(help>1&&f.path.marks.length){goal.visible=true;goal.position.set(f.path.x,.05,0);goal.scale.setScalar(r*1.5);goal.rotation.z=g.clock*.03;goal.material.color.set(col);goal.material.opacity=.8*A.a}
    }
-   const beat=.5+.5*sin(g.clock*(A.sup?.45:.16)),pal=vfx.palettes[11+p.id]||vfx.palettes[p.id];
+   const beat=.5+.5*sin(g.clock*(A.sup?.45:.16)),pal=vfx.palettes[encre.hot(p.id)];
    hue.set(colors[p.i]);if(A.sup){hue.set(pal[1]).lerp(C.set(pal[2]),beat)}hue.lerp(C.set(0xffffff),.05*beat+.35*(A.k||0)*(A.sup?.3:1));
    A.fill.color.copy(hue);A.fill.opacity=A.a*(.74+.08*beat+.18*(A.k||0));A.edge.opacity=A.a*.62;
    const w=1+.06*beat+.25*(A.k||0),L=A.len;
@@ -247,6 +249,6 @@ const courtView=(()=>{
   return {x:x+(S.x-x)*k,y:y+(S.y-y)*k,w:w+(zoom-w)*k,yaw:S.yaw*k,roll:S.roll*k*still,tilt:S.tilt*k};
  }
  const kick=()=>{const f=film;if(!f||!cfg.flash||cfg.scene<2||f.t>16)return null;const k=(1-f.t/16)*[.3,.6,.7,1,1.2][f.grade];return {chroma:.5*k,wobble:.9*k,glow:.25*k}};
- const lines=()=>film&&cfg.scene>1&&film.grade&&film.t<26?{x:film.x,y:film.y,k:.85*(1-film.t/26),pal:11+film.g.ps[film.by].id}:null;
+ const lines=()=>film&&cfg.scene>1&&film.grade&&film.t<26?{x:film.x,y:film.y,k:.85*(1-film.t/26),pal:encre.hot(film.g.ps[film.by].id)}:null;
  return {event,paint,overlay,guess,spectral,film:{start,hold,camera,kick,lines,stop(){film=null},get on(){return film}}};
 })();

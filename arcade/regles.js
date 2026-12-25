@@ -23,7 +23,7 @@ const ArcadeIntensity={
  shift(run,d){if(!run.locked)run.currentIntensity=ArcadeDifficulty.snap(run.currentIntensity+d);run.highestIntensity=Math.max(run.highestIntensity,run.currentIntensity)}
 };
 // Terrain de chaque athlète. Un nouvel athlète sans ligne ici reçoit un terrain d'après son numéro.
-const arcadeHomes=[4,12,3,5,13,1,11,14,2],homeOf=id=>arcadeHomes[id]??id%stageDefs.length;
+const arcadeHomes=[4,12,3,5,13,1,11,14,2,0],homeOf=id=>arcadeHomes[id]??id%stageDefs.length;
 const ArcadeOpponentPool={
  kinds:{accessible:{d:-.8,reward:1,mult:1},equilibre:{d:0,reward:2,mult:1.25},risque:{d:1,reward:3,mult:1.6}},
  // Trois propositions parmi ceux qui restent ; deux quand ils ne sont plus que deux ; le dernier ne se choisit pas.
@@ -55,7 +55,7 @@ const ArcadeMinigames={
 };
 const ArcadeEncounter={
  // Une fonction par boss : il prend la suite du dernier adversaire. Chimère-09 (chimere/) garde le laboratoire Omega.
- bosses:[run=>({type:'boss',id:9,kind:'equilibre',intensity:run.currentIntensity,reward:3,mult:2.5,special:null,stage:17})],
+ bosses:[run=>({type:'boss',id:BOSS,kind:'equilibre',intensity:run.currentIntensity,reward:3,mult:2.5,special:null,stage:17})],
  // Le parcours complet, d'après le nombre d'adversaires : combats, épreuves intercalées, parfois un miroir, puis le dernier.
  plan(total,seed){
   const out=[],draw=arcadeDraw(seed,'parcours'),mirror=total>4&&draw()<.6?3+Math.floor(draw()*(total-4)):0;
@@ -161,14 +161,16 @@ const ArcadeSave={
   const run=this.valid(v?.run)?v.run:null;
   // Un parcours commencé avant l'arrivée du boss le reçoit aussi.
   if(run&&!run.plan.includes('boss0'))run.plan.push('boss0');
+  // Le numéro du boss suit celui des athlètes : il a changé avec l'arrivée de Venus.
+  if(run?.currentEncounter?.type==='boss')run.currentEncounter.id=BOSS;
   return {records,run,boss:v?.boss===true};
  },
- // Un parcours abîmé, ou d'un jeu dont les athlètes ont changé, est oublié plutôt que de bloquer le mode.
+ // Un parcours abîmé est oublié plutôt que de bloquer le mode. Un parcours commencé avant un nouvel athlète se termine avec ses adversaires d'origine.
  valid(r){
   const ids=l=>Array.isArray(l)&&l.every(id=>roster[id]),num=(...l)=>l.every(n=>Number.isFinite(n)&&n>=0);
   if(!r||typeof r!=='object'||r.v!==1||!roster[r.playerId]||!ids(r.remainingOpponents)||!ids(r.defeatedOpponents))return false;
   const met=[...r.remainingOpponents,...r.defeatedOpponents];
-  return new Set(met).size===met.length&&!met.includes(r.playerId)&&met.length===roster.length-1&&num(r.initialIntensity,r.currentIntensity,r.highestIntensity,r.step,r.seed,r.totalScore,r.totalTime,r.continuesRemaining,r.continuesUsed)
+  return new Set(met).size===met.length&&!met.includes(r.playerId)&&met.length===r.plan?.filter?.(k=>k==='combat'||k==='final').length&&num(r.initialIntensity,r.currentIntensity,r.highestIntensity,r.step,r.seed,r.totalScore,r.totalTime,r.continuesRemaining,r.continuesUsed)
    &&r.highestIntensity<=10&&r.currentIntensity<=10&&Array.isArray(r.plan)&&r.step<=r.plan.length&&Array.isArray(r.fights)&&Array.isArray(r.completedMinigames)&&Array.isArray(r.upgrades)&&r.upgrades.every(k=>Object.hasOwn(arcadeUpgrades,k))
    &&['choix','combat','prime','continue'].includes(r.phase)&&(r.phase==='choix'||!!stageDefs[r.currentEncounter?.stage]&&(!!roster[r.currentEncounter.id]||r.currentEncounter.type==='boss')&&[1,2,3].includes(r.currentEncounter.reward));
  },

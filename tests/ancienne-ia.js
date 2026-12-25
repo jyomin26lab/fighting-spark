@@ -30,7 +30,7 @@ function oldCleverCpu(g,p,q){
 }
 function oldCpu(g,p,q){
  if(p.reborn)return rebirthCpu(g,p,q);
- if(p.id===9)return chimera.think(g,p,q);
+ if(p.id===BOSS)return chimera.think(g,p,q);
  // La cible tient debout sur un sol hors du terrain (plongeoir, plateforme flottante, toit voisin) : le terrain s'étend jusqu'à elle.
  // shortcut: pas de plan de parcours, l'ordinateur marche ou saute droit vers ce sol ; à revoir s'il se perd sur ces terrains.
  const chase=(q.ground||g.map.water!=null&&q.y<=g.map.water+.3)&&!q.stun&&Math.abs(q.x)>g.map.edge+.3&&p.x*q.x>=0&&q.y>-.5-(g.map.water?2:0);

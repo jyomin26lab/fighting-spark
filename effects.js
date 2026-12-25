@@ -14,7 +14,7 @@ const effects=(()=>{
  const rnd=Float32Array.from({length:256},(_,i)=>abs(sin(i*42.97+16.523)*87658.903)%1);
  const rand=i=>rnd[i&255];
  // Une onomatopée par élément : coup lourd, puis coup final.
- const cries=[['バリッ','ドガァン!!'],['ザバッ','ザッパァン!!'],['ズバッ','ゴォォッ!!'],['ドゴッ','ズドォン!!'],['ボゥッ','ドカァン!!'],['ザンッ','…ドンッ!!'],['バキィッ','ドガガァッ!!'],['ガブッ','ザバァァン!!'],['ズンッ','ファーーッ!!'],['ゴガッ','ドゴォォン!!']];
+ const cries=[['バリッ','ドガァン!!'],['ザバッ','ザッパァン!!'],['ズバッ','ゴォォッ!!'],['ドゴッ','ズドォン!!'],['ボゥッ','ドカァン!!'],['ザンッ','…ドンッ!!'],['バキィッ','ドガガァッ!!'],['ガブッ','ザバァァン!!'],['ズンッ','ファーーッ!!'],['キラッ','キラァァン!!'],['ゴガッ','ドゴォォン!!']];
  let current;
  function place(x,y,angle=0,sx=1,sy=sx){c.save();c.translate(x,y);if(angle)c.rotate(angle);c.scale(sx,sy)}
  function shape(path,col,x=0,y=0,angle=0,sx=1,sy=sx){place(x,y,angle,sx,sy);c.fillStyle=col;c.fill(path);c.restore()}

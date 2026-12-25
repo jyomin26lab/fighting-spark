@@ -65,9 +65,9 @@ function series(jobs){
  const n=Math.min(Math.max(1,os.cpus().length-2),jobs.length),out=[];
  return Promise.all([...Array(n)].map((_,w)=>new Promise((ok,no)=>{const k=new Worker(__filename,{workerData:jobs.filter((_,i)=>i%n===w)});k.on('message',r=>out.push(r));k.on('error',no);k.on('exit',ok)}))).then(()=>out);
 }
-const jobsFor=(A,B,{seeds=2,stages=[0,1,2,5,12,15,16,19],pairs}={})=>{const l=[];for(let a=0;a<9;a++)for(let b=0;b<9;b++){if(pairs?!pairs.some(([x,y])=>x===a&&y===b):a===b)continue;for(let s=0;s<seeds;s++){const stage=stages[(a*5+b*3+s)%stages.length],seed=1000*a+100*b+s+7;l.push({ids:[a,b],stage,sides:[A,B],seed,A:0},{ids:[b,a],stage,sides:[B,A],seed,A:1})}}return l};
+const jobsFor=(A,B,{seeds=2,stages=[0,1,2,5,12,15,16,19],pairs}={})=>{const l=[];for(let a=0;a<10;a++)for(let b=0;b<10;b++){if(pairs?!pairs.some(([x,y])=>x===a&&y===b):a===b)continue;for(let s=0;s<seeds;s++){const stage=stages[(a*5+b*3+s)%stages.length],seed=1000*a+100*b+s+7;l.push({ids:[a,b],stage,sides:[A,B],seed,A:0},{ids:[b,a],stage,sides:[B,A],seed,A:1})}}return l};
 function total(res){
- const T=[blank(),blank()];let n=0,frames=0,us=0,peak=0;const by=[...Array(9)].map(()=>[blank(),0]);
+ const T=[blank(),blank()];let n=0,frames=0,us=0,peak=0;const by=[...Array(10)].map(()=>[blank(),0]);
  for(const r of res){n++;frames+=r.frames;us+=r.us;peak=Math.max(peak,r.peak);add(T[0],r.m[r.job.A]);add(T[1],r.m[1-r.job.A]);const id=r.job.ids[r.job.A];add(by[id][0],r.m[r.job.A]);by[id][1]++}
  return {n,A:report(T[0],n),B:report(T[1],n),'durée (s)':+(frames/n/60).toFixed(1),'µs par décision':+(us/n).toFixed(1),'pointe (ms)':+peak.toFixed(2),raw:T,by};
 }

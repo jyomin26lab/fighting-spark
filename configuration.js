@@ -169,7 +169,7 @@ const setup=(()=>{
  // ── Commandes
  function change(row,s){if(row.set){const v=clamp(row.get()+s,row.lo,row.hi);if(v===row.get())return;row.set(v);save();if(row.run)row.run();else sound('menu')}else if(row.turn){row.turn(s);save();sound('menu');spark.heat=max(spark.heat,.5);if(row.heard)hear()}}
  // Une langue de voix choisie s'entend : à chaque essai, un autre combattant se présente.
- let turnOf=0;const hear=()=>doublage.alone(0,turnOf++%9,'choix');
+ let turnOf=0;const hear=()=>doublage.alone(0,turnOf++%BOSS,'choix');
  const pick=(row,k)=>{const l=row.group,n=wrap(k,l.length);if(l[n].on)return;l[n].pick();sound('menu');spark.heat=max(spark.heat,.7)};
  function nav(cmd){
   if(!on||swap||leave>=0||test)return;

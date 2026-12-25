@@ -45,5 +45,5 @@ Promise.all(only?[games(0,1)]:[0,1,2].map(i=>require('node:util').promisify(cp.e
 for(const p of parts)if(p){const [n,f]=JSON.parse(p.stdout);steps+=n;Object.assign(fails,f)}
 if(process.argv[3])console.log(JSON.stringify(fails,null,1))
 assert.deepEqual(Object.keys(fails),[],Object.keys(fails).length+' affiches dépendent du numéro de joueur')
-console.log('Équité OK • '+steps+' pas, 81 affiches, joueurs échangés')
+console.log('Équité OK • '+steps+' pas, '+roster.length**2+' affiches, joueurs échangés')
 })

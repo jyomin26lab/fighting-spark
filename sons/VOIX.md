@@ -17,6 +17,7 @@ Chaque combattant a deux interprètes : sa voix d’origine, qui parle la langue
 | Arun | Bangkok | Thaï | Dara | Grave, calme ; explose sur les coups puissants |
 | Mako | Sydney | Anglais australien | Kailey | Lumineuse, joueuse ; jamais de folklore |
 | Ewan | St Andrews | Anglais d’Écosse (« aye », « wee ») | Ewan | Sarcastique et poli ; phrases courtes |
+| Venus | Colombo, Sri Lanka | Anglais sri-lankais, « Aiyo » pour seule touche locale | Venus (voix créée pour elle, essai 3 choisi par Alexandre) | Élégante, amusée, jamais pressée ; la même interprète double le français et l’anglais |
 | Chimère-09 | Inconnue | Celle du doublage | Les neuf voix | Chuchote dans les langues de ceux qu’elle a absorbés |
 
 Limites connues : la bibliothèque ElevenLabs n’a ni voix de Toulouse ni voix de Bahia. Remy a l’accent méridional, Raquel un brésilien plus neutre ; leurs tournures portent la région.
@@ -36,6 +37,7 @@ Une version d’origine n’est pas une traduction : même intention, même long
 | Arun | Intense, honorable | Grave, le respect avant la menace | Verbes d’action, phrases en deux temps |
 | Mako | Insaisissable, joueuse, inquiétante | Doux, trop proche | Remarques calmes qui mettent mal à l’aise |
 | Ewan | Élégant, calculateur, pince-sans-rire | Lent, poli | Politesse britannique, jamais un mot plus haut |
+| Venus | Élégante, taquine, sûre de son goût | Posé, souriant ; elle ne crie que son ultime | Phrases courtes et polies, l’ironie sans méchanceté |
 | Chimère-09 | Froide, artificielle, une émotion perce | Les neuf voix superposées, celle d’Arun plus grave mène | Constats sans contraction (« I have »), sauf quand l’émotion perce (« why can’t I ») |
 | Annonceur | Puissant, théâtral, arcade des années 2000 | Lancé, chaque mot net | Majuscules, une seule idée par annonce |
 
@@ -190,6 +192,7 @@ Les noms des athlètes et SERVICE, SMASH, GOAL, READY… sont des prises commune
 | Hikari | hi-ka-ri |
 | Kaï | ka-i en français, « kye » en anglais |
 | Ewan | é-ouane en français, you-un en anglais |
+| Venus | vé-nusse en français, « vee-nus » en anglais |
 | Bajiquan | ba-dji-tchuan |
 | K.-O. | « Kaho » en français, « K.O. » en anglais |
 

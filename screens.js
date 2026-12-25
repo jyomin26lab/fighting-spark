@@ -24,7 +24,7 @@ function techniqueText(text,x,y,w,size,color){
 }
 function techniqueEmblem(id,x,y,color){
  c.save();c.translate(x,y);
- if(id===9){ // l'étoile du noyau, fendue
+ if(id===BOSS){ // l'étoile du noyau, fendue
   poly([0,-32,6,-6,30,0,6,6,0,32,-6,6,-30,0,-6,-6],color);poly([3,-13,-4,0,3,2,-3,14,8,0,2,-2],paper);
  }else if(id===0){
   poly([-5,-29,22,-29,3,-6,19,-6,-17,30,-5,5,-21,5],color);
@@ -61,6 +61,13 @@ function techniqueEmblem(id,x,y,color){
   c.beginPath();c.ellipse(0,18,30,11,-.12,0,Math.PI*2);c.fillStyle=color;c.fill();
   c.beginPath();c.ellipse(0,17,15,6,-.12,0,Math.PI*2);c.fillStyle=ink;c.fill();
   poly([-3,17,-3,-31,2,-31,2,17],paper);poly([2,-31,27,-20,2,-9],color);
+ }else if(id===9){
+  // Lotus fermé en couronne autour d'un cristal taillé : son emblème.
+  for(const a of [-1.35,1.35,-.72,.72]){
+   c.save();c.translate(0,24);c.rotate(a);c.beginPath();c.moveTo(0,0);c.bezierCurveTo(-15,-14,-7,-34,0,-43);c.bezierCurveTo(7,-34,15,-14,0,0);
+   c.fillStyle=color;c.fill();c.lineWidth=2.5;c.strokeStyle=ink;c.stroke();c.restore();
+  }
+  poly([0,-32,13,-12,0,24,-13,-12],ink);poly([0,-28,10,-12,0,18,-10,-12],'#4fe3dc');poly([0,-28,3,-12,0,18,-10,-12],paper);
  }else if(id===6){
   // Lotus ouvert à cinq pétales.
   for(const a of [-1.15,1.15,-.6,.6,0]){

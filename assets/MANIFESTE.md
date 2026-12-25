@@ -91,3 +91,10 @@ Fabriqué par `atelier.py preparer` depuis `catalogue.json`, qui garde la consig
 | `formes-dimension` | formes d’effets | `originaux/formes-dimension.webp` 1254×1254 |  | formes : dechirure, verre, silhouette-dechiree, eclats-inverses | combat : dimension |
 | `formes-vent` | formes d’effets | `originaux/formes-vent.webp` 1254×1254 |  | formes : spirale-vent, lame-vent, cone-pression, tourne-ballon | combat : vent |
 | `formes-details` | formes d’effets | `originaux/formes-details.webp` 1254×1254 |  | formes : etincelle, braise, spark, lignes | combat : détails |
+| `formes-venus-fard` | formes d’effets | `originaux/formes-venus-fard.webp` 1254×1254 |  | formes : fard, baiser, houppe, poudre | combat : Venus, rouge à lèvres et baisers |
+| `formes-venus-lotus` | formes d’effets | `originaux/formes-venus-lotus.webp` 1254×1254 |  | formes : lotus, mandala, petales, petale | combat : Venus, lotus et pétales |
+| `formes-venus-cristal` | formes d’effets | `originaux/formes-venus-cristal.webp` 1254×1254 |  | formes : couronne, miroirs, cristal, scintille | combat : Venus, cristaux et miroirs |
+| `formes-venus-parfum` | formes d’effets | `originaux/formes-venus-parfum.webp` 1254×1254 |  | formes : brume, soie, colonne, coup-fard | combat : Venus, parfum, étoffe et pinceaux |
+| `venus-loge` | cinématique | `originaux/venus-loge.webp` 1536×1024 | venus-relooking.jpg, jeu-chambre.jpg | fond | Relooking divin et entrée de Venus : sa loge |
+| `venus-etoffe` | personnage | `originaux/venus-etoffe.webp` 2172×724 | venus-fiche.jpg | fond | étoffe de Venus |
+| `pins-venus` | pin's | `originaux/pins-venus.webp` 1536×1024 | affiche-essai.jpg | grille : pin-venus | pin's de Venus, sur le sac |

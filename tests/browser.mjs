@@ -88,10 +88,10 @@ async function arcadeRun(){
   }}finally{tick=loopTick}
   go('home');return [said.length,said.every(s=>['volley','tennis','final','continue'].every(k=>s.includes(k))),arcade.on]
  })()`);
- assert.deepEqual(told,[9,true,false]);
+ assert.deepEqual(told,[10,true,false]);
  // Hors Arcade, rien ne reste du parcours : règles, ordinateur et fiches d'origine.
  await run("mode=1;ids=[0,1];arena=0;startGame();1");assert(await run("game.level===cfg.level&&!game.clever&&game.ps.every(p=>modOf(p,'damage')===1&&bodyOf(p)===bodies[p.id])"),'une amélioration a survécu au parcours');
- await run("loading.dispose();go('home');1");console.log('Arcade : neuf parcours complets OK')
+ await run("loading.dispose();go('home');1");console.log('Arcade : dix parcours complets OK')
 }
 if(height===1080){
  // Ouverture : PRESS A BUTTON attend ; le premier geste lance le film avec le son, qui suit son horloge et finit seul au menu ; un geste la passe ; l'option la retire.
@@ -109,9 +109,9 @@ if(height===1080){
  assert.deepEqual(await run('[screenId,ac.state,reelSound.parts.length]'),['intro','running',2],'film sans son')
  const gap=await run('Math.abs(reelSound.until-16.6+opening.t-ac.currentTime)');assert(gap<.12,'image et son décalés de '+gap)
  await reach(11.8);await snap('ouverture');await reach(99);assert.deepEqual(await run('[screenId,opening.on]'),['home',false])
- // Accueil : le film rend toute sa mémoire après le fondu, et les neuf athlètes dessinés passent un par un, deux en mémoire au plus.
+ // Accueil : le film rend toute sa mémoire après le fondu, et les dix athlètes dessinés passent un par un, deux en mémoire au plus.
  await wait(1800);await snap('accueil');const rest=await memory();assert(rest<busy-30,'mémoire gardée : '+[busy,rest])
- assert.equal(await run("(async()=>{const seen=[];for(let i=0;i<9;i++){const s=i*parade.TIME.end;for(let k=0;k<500&&parade.ready(i)<2;k++){parade.draw(s+1);await new Promise(r=>setTimeout(r,20))}for(const u of [.1,1,2.2,2.35,3,4.6])if(parade.draw(s+u)!==i)return 'mauvais athlète';seen.push(parade.ready(i))}return seen.join('')})()"),'222222222')
+ assert.equal(await run("(async()=>{const seen=[];for(let i=0;i<10;i++){const s=i*parade.TIME.end;for(let k=0;k<500&&parade.ready(i)<2;k++){parade.draw(s+1);await new Promise(r=>setTimeout(r,20))}for(const u of [.1,1,2.2,2.35,3,4.6])if(parade.draw(s+u)!==i)return 'mauvais athlète';seen.push(parade.ready(i))}return seen.join('')})()"),'2222222222')
  await send('Page.reload');await boot();
  // Sans aucun geste, tout s'enchaîne seul jusqu'à l'étincelle, qui attend sous PRESS A BUTTON : le navigateur n'ouvre pas le son avant.
  await reach(0);assert.equal(await run('screenId'),'intro');await wait(600);assert.equal(await run('opening.t'),0,'le film n’attend pas');await snap('bouton');await tap();await reach(1.5);await tap();await wait(150);assert.equal(await run('screenId'),'home','le film ne se passe pas')
@@ -144,14 +144,15 @@ if(height===720){
   ficheId=hero;ficheRival=foe;moveIndex=choice;c=ctx;demo=null
   return [shown,contacts]
  })()`)
- assert.deepEqual(previews,[45,44]);console.log('Fiches et contacts',previews)
+ assert.deepEqual(previews,[50,48]);console.log('Fiches et contacts',previews)
  await key('Escape')
 }
 // Dans la grille, chaque case s'atteint aux flèches et la dernière ligne aussi.
-assert.deepEqual(await run('roster.map((_,i)=>[gridStep(i,-1),gridStep(i,1)])'),[[6,3],[7,4],[8,5],[0,6],[1,7],[2,8],[3,0],[4,1],[5,2]])
-await key('ArrowUp');assert.equal(await run('ids[0]'),6);await snap('selection-arun')
-await key('ArrowRight');assert.equal(await run('ids[0]'),7);await snap('selection-mako')
+assert.deepEqual(await run('roster.map((_,i)=>[gridStep(i,-1),gridStep(i,1)])'),[[9,3],[9,4],[9,5],[0,6],[1,7],[2,8],[3,9],[4,9],[5,9],[7,1]])
+await key('ArrowUp');assert.equal(await run('ids[0]'),9);await snap('selection-venus')
+await key('ArrowUp');assert.equal(await run('ids[0]'),7);await snap('selection-mako')
 await key('ArrowRight');assert.equal(await run('ids[0]'),8);await snap('selection-ewan')
+await key('ArrowRight');assert.equal(await run('ids[0]'),9)
 await key('ArrowRight');assert.equal(await run('ids[0]'),0)
 await key('Enter');await key('Enter');await snap('arene')
 if(height===720){
@@ -314,7 +315,7 @@ if(height===1080){
  const calls=await run(`(()=>{
   const said=new Set(),loopTick=tick;tick=()=>{};Object.assign(cfg,{sport:1,ballon:1,films:false});
   try{for(let s=0;s<maps.length;s++){
-   mode=1;ids=[s%9,(s+4)%9];arena=s;startGame();intro=0;screenId='fight';
+   mode=1;ids=[s%10,(s+4)%10];arena=s;startGame();intro=0;screenId='fight';
    const camps=game.match?.camps,show=()=>{showEvents(game.events);fx=fx.filter(e=>++e.age<=fxLife);draw(game.clock/60,1)};
    for(let i=0;i<(camps?900:120)&&game.winner<0;i++){game.tick([cpu(game,game.ps[0],game.ps[1]),cpu(game,game.ps[1],game.ps[0])]);for(const e of game.events)if(e.type==='call')said.add(e.call);if(i%3===0||game.events.some(e=>e.type==='call'))show()}
    if(camps)for(const k of ['service','match','perfect','smash','block','out','point','game','fault']){game.events.length=0;announce(game,k,0,'Filet');show();said.add(k)}

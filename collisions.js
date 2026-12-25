@@ -186,7 +186,7 @@ function bakeBody(id,rig){
  points(base());
  const thick=(n,k=.5)=>{const o=P[n],b=meshBox(o),e=o.matrixWorld.elements,sx=Math.hypot(e[0],e[1],e[2]),sz=Math.hypot(e[8],e[9],e[10]);return +(k*((b.max.x-b.min.x)*sx+(b.max.z-b.min.z)*sz)/2).toFixed(3)};
  const r={head:thick('visage',.46),torso:thick('veste',.42),pelvis:+(thick('veste',.42)*.92).toFixed(3),upper:thick('bras1',.44),fore:thick('avant-bras1',.46),thigh:thick('cuisse1',.46),shin:thick('jambe1',.46)};
- if(id===9)r.thin={upper:thick('bras-1',.44),fore:thick('avant-bras-1',.46)};
+ if(id===BOSS)r.thin={upper:thick('bras-1',.44),fore:thick('avant-bras-1',.46)};
  const poses={},rest=points(base({anim:'idle'}));
  const still=(name,o,times=[0])=>{poses[name]={at:times,pts:times.map(f=>write(points(base(typeof o==='function'?o(f):{...o,phase:f,gesture:f})))).join('')}};
 // La ginga de Yara la porte d'un pied sur l'autre : sa garde se relève sur tout le balancement.

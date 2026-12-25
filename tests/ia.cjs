@@ -26,8 +26,8 @@ for(const level of [0,1,2,3]){
  assert.equal(L.odds(M,L.skillOf(0),P,'approche','garde',.16),.16,'un débutant ne lit pas les habitudes');
 }
 const side=(brain,level,style)=>({brain,level,clever:brain==='neuf'||level>2,style}),duo=(tag,a,b,o)=>B.jobsFor(a,b,{seeds:1,...o}).map(j=>({...j,tag}));
-// Une paire sur deux suffit aux écarts attendus : soixante-douze duels par comparaison.
-const half=[];for(let a=0;a<9;a++)for(let d=1;d<9;d+=2)half.push([a,(a+d)%9]);
+// Une paire sur deux suffit aux écarts attendus : quatre-vingt-dix duels par comparaison.
+const half=[];for(let a=0;a<10;a++)for(let b=0;b<a;b++)half.push((a+b)%2?[a,b]:[b,a]);
 const N=(l,s)=>side('neuf',l,s),jobs=[...duo('expert',N(2),side('vieux',2)),...duo('0-1',N(1),N(0),{pairs:half}),...duo('1-2',N(2),N(1),{pairs:half}),
  ...duo('rang',N(1,{rang:'rival'}),N(1,{rang:'debutant'}),{pairs:half}),...duo('eleve',N(1,{rang:'avance'}),N(1,{rang:'debutant'}),{pairs:half})];
 B.series(jobs).then(res=>{
@@ -42,7 +42,7 @@ B.series(jobs).then(res=>{
  const rest=t=>[t.A['répit moyen (s)'],t.A['plus longue série'],t.A['séries de 4 et plus/min']],[r1,b1,l1]=rest(T['0-1']),[r2,,l2]=rest(T['1-2']);console.log('répit Sportif',r1,'s, plus longue série',b1,'· Expert',r2,'s');
  assert(r1>1.8&&b1<=6&&l1<.2,'Sportif ne laisse pas respirer');assert(r2>1.25&&r2<r1&&l2<.6,'Expert ne laisse pas respirer');
  // Tempéraments : on les reconnaît à leurs chiffres.
- const M=Array.from({length:9},()=>B.blank());for(const r of [...by.expert,...by['1-2']])B.add(M[r.job.ids[r.job.A]],r.m[r.job.A]);
+ const M=Array.from({length:10},()=>B.blank());for(const r of [...by.expert,...by['1-2']])B.add(M[r.job.ids[r.job.A]],r.m[r.job.A]);
  const air=i=>Object.entries(M[i].keys).filter(([k])=>k.startsWith('air')).reduce((a,[,n])=>a+n,0)/M[i].attacks,grab=i=>M[i].grabs/M[i].attacks,shots=i=>['special','specialD'].reduce((a,k)=>a+(M[i].keys[k]||0),0)/M[i].attacks;
  console.log('part aérienne',M.map((_,i)=>air(i).toFixed(2)).join(' '),'\nsaisies',M.map((_,i)=>grab(i).toFixed(2)).join(' '),'\ntirs',M.map((_,i)=>shots(i).toFixed(2)).join(' '));
  assert(air(0)>air(3)*1.25,'Naël pas plus aérien que Malo');assert(grab(1)>grab(4)*1.3&&grab(3)>grab(2)*1.3,'Aya et Malo ne saisissent pas plus');assert(shots(8)>shots(3)&&shots(2)>shots(0)*.8,'Ewan et Téo ne tirent pas');

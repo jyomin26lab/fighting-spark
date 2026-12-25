@@ -105,7 +105,7 @@
   const storm=lines(48,'#ffd0dc'),m4=new T.Matrix4(),q4=new T.Quaternion(),e4=new T.Euler(),v4=new T.Vector3(),s4=new T.Vector3(),cool=new T.Color(GLASS),hotC=new T.Color('#ff2a34'),tmp=new T.Color();storm.m.renderOrder=-1;root.add(storm.m);
   let drawn=-1;
   const stage={root,pano,fog:0x0f3f45,sky:['#04121a','#0a2c33'],flick:1,heat:0,cap:null,update(t,g){
-   const p=g?.ps.find(p=>p.id===9),want=stage.force??((g?.boss?.phase||p?.chimera?.phase)>1?1:0);stage.heat+=(want-stage.heat)*(stage.force!=null?1:.035);if(want===0&&!g?.boss)stage.heat=want;
+   const p=g?.ps.find(p=>p.id===BOSS),want=stage.force??((g?.boss?.phase||p?.chimera?.phase)>1?1:0);stage.heat+=(want-stage.heat)*(stage.force!=null?1:.035);if(want===0&&!g?.boss)stage.heat=want;
    const h=stage.heat,cap=stage.cap,beat=max(0,sin(t*(2.2+3.4*h)))**6+.6*max(0,sin(t*(2.2+3.4*h)-.7))**8,n=floor(t*11);
    // L'éclairage vacille par à-coups, jamais jusqu'au noir : les combattants restent lisibles.
    stage.flick=h>.3&&rand(n)<.16?mix(1,.7,h):1;stage.cap=null;
