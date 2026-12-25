@@ -2,7 +2,7 @@
 import {spawn} from 'node:child_process';import {once} from 'node:events';import fs from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';
 const [,,script,out,W=1280,H=720,page='index.html']=process.argv,wait=ms=>new Promise(r=>setTimeout(r,ms));
 const dir=fs.mkdtempSync(join(tmpdir(),'hcv-'));
-const proc=spawn('C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless=new','--remote-debugging-port=0','--user-data-dir='+dir,'--disable-crash-reporter','--no-first-run','--disable-background-networking','--enable-unsafe-swiftshader','--allow-file-access-from-files','--disable-extensions','--autoplay-policy=no-user-gesture-required','--mute-audio','about:blank'],{windowsHide:true});
+const proc=spawn(process.env.CHROME,['--headless=new','--remote-debugging-port=0','--user-data-dir='+dir,'--disable-crash-reporter','--no-first-run','--disable-background-networking','--enable-unsafe-swiftshader','--allow-file-access-from-files','--disable-extensions','--autoplay-policy=no-user-gesture-required','--mute-audio','about:blank'],{windowsHide:true});
 const kill=setTimeout(()=>{console.log('délai');proc.kill();process.exit(2)},150000);
 const ep=await new Promise(ok=>proc.stderr.on('data',d=>{const m=String(d).match(/ws:\/\/[^\s]+/);if(m)ok(m[0])}));
 const ws=new WebSocket(ep);await once(ws,'open');const pend=new Map();let seq=0,sid;
