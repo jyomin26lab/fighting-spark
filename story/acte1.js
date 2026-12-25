@@ -389,7 +389,7 @@ const acte1=(()=>{
  // ── À chaque pas du joueur : lieux découverts, éclats ramassés, balle touchée, silhouette qui s'éclipse. Rien ne s'affiche.
  let souffle=0;
  function pas(h){
-  const L=R.L,p=P(),id=L.id;let xp=0;if(!flag('vu_'+id)){flag('vu_'+id,true);xp+=8}
+  const L=R.L,p=P(),id=L.id;let xp=0;vie.regards(h);if(!flag('vu_'+id)){flag('vu_'+id,true);xp+=8}
   xp+=habitants.cueillir(L,h);if(++souffle%20===0)xp+=habitants.approcher(id,h);
   if(id==='parc'&&p.etape==='ren'){if(!balle){balle={i:0,t:0};bond(1)}if(balle.x!=null&&hypot(balle.x-h.x,balle.z-h.z)<1.8){R.lancer(renBalle);return}}
   if(id==='residentiel'&&!flag('indice_silhouette')){const n=R.gens.find(q=>q.id==='null1');if(n&&!n.path&&hypot(n.x-h.x,n.z-h.z)<19){flag('indice_silhouette',true);n.furtif=false;n.pace=.16;n.once=true;n.path=[[-139,-30],[-146,-46]];n.dir=O}}

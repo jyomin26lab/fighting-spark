@@ -217,7 +217,7 @@ const monde=(()=>{
   round(x,z,r,h=4,o={}){const [X,Y,Z]=this.b.v([x,0,z]);return this.lieu.addSolid({x:X,z:Z,y:Y-.5,h:h+.5,r,...o})}
   // Un plancher ajouté dans un repère tourné garde ce repère : le lecteur de sol y ramène les pas.
   floor(f){if(this.lieu.part?.connu)return f;const F=this.b.f;if(F[0]||F[1]||F[2]||F[4]||F[3]!==1||F[5]!==1)f.F=F;this.lieu.floors.push(f);return f}
-  put(name,x,z,ry=0,s=1,tint,y=0){const [X,Y,Z]=this.b.v([x,y,z]),a=ry+atan2(this.b.f[4],this.b.f[3]),P=props[name],k=s*this.b.f[5];(this.sets[name]??=[]).push([X,Y,Z,a,k,tint]);if(P.r)this.lieu.addSolid({x:X,z:Z,y:Y-.5,h:P.h*k+.5,r:P.r*k,clear:P.clear});if(P.box)this.lieu.addSolid({x:X,z:Z,y:Y-.5,h:P.h*k+.5,a:P.box[0]/2*k,b:P.box[1]/2*k,c:cos(a),s:sin(a),clear:P.clear})}
+  put(name,x,z,ry=0,s=1,tint,y=0){const [X,Y,Z]=this.b.v([x,y,z]),a=ry+atan2(this.b.f[4],this.b.f[3]),P=props[name],k=s*this.b.f[5];if(name==='banc'&&!this.lieu.part?.connu)(this.lieu.bancs??=[]).push([X,Z,a]);(this.sets[name]??=[]).push([X,Y,Z,a,k,tint]);if(P.r)this.lieu.addSolid({x:X,z:Z,y:Y-.5,h:P.h*k+.5,r:P.r*k,clear:P.clear});if(P.box)this.lieu.addSolid({x:X,z:Z,y:Y-.5,h:P.h*k+.5,a:P.box[0]/2*k,b:P.box[1]/2*k,c:cos(a),s:sin(a),clear:P.clear})}
   // Objet qui bouge : son propre groupe, animé par fn(o,t) à chaque image dessinée quand il est assez près.
   // Grand tableau peint hors de la planche, posé sur son bas dans le repère courant.
   tableau(nom,x,y,z,w,h,part){const o=art.tableau(nom,w,h,part);o.position.set(...this.b.v([x,y,z]));o.rotation.y=atan2(this.b.f[4],this.b.f[3]);this.root.add(o);return o}
@@ -266,9 +266,9 @@ const monde=(()=>{
   follow(L){
    const T=this.suit.trace,n=T.length,rank=this.rang||1,gap=round((.7+.35*rank)/.25);if(n<2)return;
    if(this.at==null||this.at<n-160){this.at=max(0,n-gap-1);[this.bx,this.bz]=T[this.at];this.cote=0}
-   const want=n-1-gap;let left=min(.17,max(this.suit.moved||0,.05)*(want-this.at>8?1.5:1.04));
+   const want=n-1-gap;let left=min(.215,max(this.suit.moved||0,.05)*(want-this.at>8?1.5:1.04)); // plus vite que le joueur lancé, pour le rattraper
    while(this.at<want&&left>0){const [x,z]=T[this.at+1],d=hypot(x-this.bx,z-this.bz);if(d<=left){this.bx=x;this.bz=z;this.at++;left-=d}else{this.bx+=(x-this.bx)/d*left;this.bz+=(z-this.bz)/d*left;left=0}const q=T[min(n-1,this.at+2)];this.dir=atan2(-(q[1]-this.bz),q[0]-this.bx);this.cote=min(1,this.cote+.02)}
-   const s=(rank%2?1:-1)*(L.def.interieur?.6:1.15)*this.cote,o={x:this.bx+sin(this.dir)*s,z:this.bz+cos(this.dir)*s,y:this.y};L.slide(o,.3,this.bx,this.bz);if(abs(L.ground(o.x,o.z,this.y+.4)-L.ground(this.bx,this.bz,this.y+.4))>.5){o.x=this.bx;o.z=this.bz}this.x+=(o.x-this.x)*.3;this.z+=(o.z-this.z)*.3
+   const s=(rank%2?1:-1)*(L.def.interieur?.6:1.15)*this.cote,o={x:this.bx+sin(this.dir)*s,z:this.bz+cos(this.dir)*s,y:this.y};L.slide(o,.3,this.bx,this.bz);if(abs(L.ground(o.x,o.z,this.y+.4)-L.ground(this.bx,this.bz,this.y+.4))>.5){o.x=this.bx;o.z=this.bz}this.x+=(o.x-this.x)*.3;this.z+=(o.z-this.z)*.3;vie.ecart(this,L)
   }
   // Le geste demandé, à la manière de celui qui le fait ; un geste symétrique change de bras d'une phrase à l'autre.
   joue(t){const n=this.arret&&this.path?this.arret:this.geste,v=(gestes.G[n+'@'+this.id]||gestes.G[n])(t+this.seed);return this.autre&&!this.outil&&gestes.SYMETRIQUES.has(n)?gestes.miroir(v):v}
