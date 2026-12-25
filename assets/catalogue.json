@@ -5,7 +5,8 @@
   "crayon": "ART BIBLE — FIGHTING SPARK, a Japanese console game of 2002. These are REAL CHILDREN'S DRAWINGS found inside the game world: wax crayon and felt pen on slightly yellowed drawing paper, clumsy but full of love, wobbly lines, big heads, scribbled fills that leave paper visible, naive perspective, 5 or 6 crayon colours (vermilion, orange, sun yellow, leaf green, sky blue, indigo). Bold enough to read at 200 pixels wide.",
   "science": "ART BIBLE — FIGHTING SPARK, a Japanese low-poly 3D console game of 2002. These are HAND-DRAWN SCIENTIFIC PLATES by an inventor who draws well: technical pen and flat gouache, clean geometry, angular faceted volumes, 3 to 4 flat inks per plate, thick confident lines, lots of empty paper. Warm, handmade, slightly eccentric, never sci-fi hologram. The recurring emblem is a sharp FOUR-POINTED STAR called the Spark. Callout lines may end in small plain circles, but with absolutely no letters, digits or squiggles pretending to be writing. Must read at 256 pixels.",
   "matiere": "ART BIBLE — FIGHTING SPARK, a Japanese low-poly 3D console game of 2002 (GameCube / PS2). HAND-PAINTED TILEABLE MATERIAL TEXTURES by the game's own texture artist: perfectly frontal orthographic flat swatch, perfectly even lighting, no cast shadow, no perspective, no vignette, gouache-like flat brush facets, 3 to 4 close values of one hue, big simple shapes, very little micro detail, pattern fills each swatch edge to edge and repeats seamlessly. Must look good at 128 pixels.",
-  "effet": "ART BIBLE — FIGHTING SPARK, a Japanese arcade fighting game of 2002. HAND-DRAWN 2D ANIME COMBAT EFFECT SPRITES: bold angular graphic shapes, sharp tapered points, flat fills in only three values (pure white core, light grey, mid grey) on a PURE BLACK background, no glow, no blur, no gradient, no soft halo, no colour. Like ink-cut effects animation from a 1990s-2000s Japanese TV anime. Readable in one frame at high speed."
+  "effet": "ART BIBLE — FIGHTING SPARK, a Japanese arcade fighting game of 2002. HAND-DRAWN 2D ANIME COMBAT EFFECT SPRITES: bold angular graphic shapes, sharp tapered points, flat fills in only three values (pure white core, light grey, mid grey) on a PURE BLACK background, no glow, no blur, no gradient, no soft halo, no colour. Like ink-cut effects animation from a 1990s-2000s Japanese TV anime. Readable in one frame at high speed.",
+  "vfx": "ART BIBLE — FIGHTING SPARK, a stylised Japanese 3D fighting game. PROFESSIONAL VFX TEXTURE MASKS drawn by a veteran Japanese effects artist: hand-inked brush shapes, violent thick-to-thin strokes, razor tapered points, torn dry-brush edges, strong asymmetric silhouette, clear direction. Pure white shapes on a PURE FLAT BLACK background. Inside a shape only three flat values: white for the hottest core, light grey for the body, mid grey for torn trailing edges. NO glow, NO blur, NO soft halo, NO gradient background, NO colour, NO perspective scene. Each drawing must be recognisable as a solid silhouette when shrunk to 100 pixels, so use big confident shapes, few pieces, no fine dust."
  },
  "jamais": "NEVER: any letter, digit, word, fake writing, signature, watermark or logo text; photorealism; glossy 3D render; lens flare; bloom; HDR; busy micro-detail; frame, border or mockup of the image; UI.",
  "images": [
@@ -1570,6 +1571,294 @@
     "emploi": "fond des écrans de la première configuration : les passions endormies avant le Spark",
     "l": 1600,
     "q": 80
+   }
+  },
+  {
+   "id": "formes-impacts",
+   "style": "vfx",
+   "format": "square 1:1",
+   "refs": [],
+   "prompt": "Sheet of EXACTLY FOUR separate drawings in a strict 2 columns by 2 rows layout, each centred in its own quarter with a wide black margin, nothing crossing from one quarter to another, no dividing lines. Four anime IMPACT STARS seen from the front, all thrusting toward the RIGHT. TOP LEFT: a small quick hit star, only five uneven needles, one long needle to the right. TOP RIGHT: a medium impact star, nine spikes of very different lengths, the right side much longer, hollow notches cut in black inside. BOTTOM LEFT: a massive heavy impact burst, thick shattered wedges and long lance-like spikes stretching right, black cracks slicing through the white core. BOTTOM RIGHT: a kick impact, a flattened burst sliced by one large sweeping crescent.",
+   "jeu": {
+    "type": "formes",
+    "famille": "formes d’effets",
+    "emploi": "combat : impacts",
+    "noms": [
+     "etoile-jab",
+     "etoile-coup",
+     "etoile-lourde",
+     "etoile-pied"
+    ]
+   }
+  },
+  {
+   "id": "formes-encres",
+   "style": "vfx",
+   "format": "square 1:1",
+   "refs": [],
+   "prompt": "Sheet of EXACTLY FOUR separate drawings in a strict 2 columns by 2 rows layout, each centred in its own quarter with a wide black margin, nothing crossing from one quarter to another, no dividing lines. Four CALLIGRAPHY INK ACCENTS, sumi-e brush violence. TOP LEFT: a radial cluster of about ten long angular shards like broken obsidian, exploding outward, empty in the middle. TOP RIGHT: a big torn ragged ink mass, wide horizontal lens shape, with ripped tentacle-like drips and flying flakes at the edges. BOTTOM LEFT: three parallel tapered brush slashes like a claw, sweeping from lower left to upper right. BOTTOM RIGHT: a forward burst of ink thrown to the RIGHT from the left edge, fan of splinters and torn strokes.",
+   "jeu": {
+    "type": "formes",
+    "famille": "formes d’effets",
+    "emploi": "combat : encres",
+    "noms": [
+     "encre-eclat",
+     "encre-dechire",
+     "encre-griffe",
+     "encre-gerbe"
+    ]
+   }
+  },
+  {
+   "id": "formes-entailles",
+   "style": "vfx",
+   "format": "square 1:1",
+   "refs": [],
+   "prompt": "Sheet of EXACTLY FOUR separate drawings in a strict 2 columns by 2 rows layout, each centred in its own quarter with a wide black margin, nothing crossing from one quarter to another, no dividing lines. Four SLASH SHAPES. TOP LEFT: a big crescent sword arc opening to the left, thick belly on the right, both tips needle sharp, inner edge torn into parallel dry-brush strands. TOP RIGHT: a slim clean blade of air, crescent, with two thinner parallel echo lines. BOTTOM LEFT: one horizontal dry brush stroke filling the width, solid head on the right, breaking on the left into many torn parallel bristle lines. BOTTOM RIGHT: one extremely long thin horizontal cut, like a lens-shaped gash, needle sharp at both ends, slightly thicker off-centre, with tiny splinters along it.",
+   "jeu": {
+    "type": "formes",
+    "famille": "formes d’effets",
+    "emploi": "combat : traînées",
+    "noms": [
+     "croissant",
+     "lame",
+     "coup-pinceau",
+     "entaille"
+    ]
+   }
+  },
+  {
+   "id": "formes-ondes",
+   "style": "vfx",
+   "format": "square 1:1",
+   "refs": [],
+   "prompt": "Sheet of EXACTLY FOUR separate drawings in a strict 2 columns by 2 rows layout, each centred in its own quarter with a wide black margin, nothing crossing from one quarter to another, no dividing lines. Four BROKEN SHOCKWAVES. TOP LEFT: a circular ring made of jagged lightning segments, about a third of the circle missing in irregular gaps, short needles pointing outward all around. TOP RIGHT: a circular ring painted with one violent dry brush stroke, thickness varying from very thick to hairline, broken in two places, flecks outside. BOTTOM LEFT: a wide flat ELLIPSE ring lying on the ground seen in low perspective, edge torn into pointed dust tongues, partly missing at the back. BOTTOM RIGHT: three nested open arcs of compressed air, like parentheses pushing to the RIGHT, tapered ends, uneven spacing.",
+   "jeu": {
+    "type": "formes",
+    "famille": "formes d’effets",
+    "emploi": "combat : ondes",
+    "noms": [
+     "onde-foudre",
+     "onde-pinceau",
+     "onde-sol",
+     "onde-pression"
+    ]
+   }
+  },
+  {
+   "id": "formes-foudre",
+   "style": "vfx",
+   "format": "square 1:1",
+   "refs": [],
+   "prompt": "Sheet of EXACTLY FOUR separate drawings in a strict 2 columns by 2 rows layout, each centred in its own quarter with a wide black margin, nothing crossing from one quarter to another, no dividing lines. Four ANIME LIGHTNING drawings, sharp straight segments with abrupt angles, thick to hairline. TOP LEFT: one long horizontal lightning bolt running the full width, few big zigzags, two tiny side branches. TOP RIGHT: a forked discharge shooting from the left edge to the RIGHT, splitting into four pointed branches. BOTTOM LEFT: a radial electric burst, small white-hot core and seven angular bolts of unequal length. BOTTOM RIGHT: angular electric cracks like broken glass fissures spreading from one point toward the right.",
+   "jeu": {
+    "type": "formes",
+    "famille": "formes d’effets",
+    "emploi": "combat : électricité",
+    "noms": [
+     "eclair-long",
+     "eclair-fourche",
+     "foudre-etoile",
+     "foudre-fissure"
+    ]
+   }
+  },
+  {
+   "id": "formes-feu",
+   "style": "vfx",
+   "format": "square 1:1",
+   "refs": [],
+   "prompt": "Sheet of EXACTLY FOUR separate drawings in a strict 2 columns by 2 rows layout, each centred in its own quarter with a wide black margin, nothing crossing from one quarter to another, no dividing lines. Four CALLIGRAPHIC FLAMES painted with a brush, elegant S-curves ending in hooked sharp points, black negative shapes cut inside. TOP LEFT: one tall flame rising, three tongues curling. TOP RIGHT: a flame burst thrown to the RIGHT, five long hooked tongues in a fan. BOTTOM LEFT: a horizontal ribbon of fire filling the width, solid head on the right, the tail on the left breaking into curled licks. BOTTOM RIGHT: an open arc of flames, like three quarters of a wheel of fire, tongues all leaning clockwise.",
+   "jeu": {
+    "type": "formes",
+    "famille": "formes d’effets",
+    "emploi": "combat : feu",
+    "noms": [
+     "flamme-langue",
+     "flamme-gerbe",
+     "flamme-ruban",
+     "flamme-couronne"
+    ]
+   }
+  },
+  {
+   "id": "formes-eau",
+   "style": "vfx",
+   "format": "square 1:1",
+   "refs": [],
+   "prompt": "Sheet of EXACTLY FOUR separate drawings in a strict 2 columns by 2 rows layout, each centred in its own quarter with a wide black margin, nothing crossing from one quarter to another, no dividing lines. Four STYLISED WATER drawings in the spirit of Japanese woodblock waves, foam drawn as clean claw-like fingers. TOP LEFT: a curling crescent wave breaking to the RIGHT with white foam claws. TOP RIGHT: an asymmetric splash thrown to the upper right, long pointed tongues and a few elongated drops. BOTTOM LEFT: a horizontal flowing ribbon of water filling the width, layered parallel current lines, thick on the right and splitting on the left. BOTTOM RIGHT: a whirlpool seen from above, two interlocked spiral arms made of tapered strokes, open and broken.",
+   "jeu": {
+    "type": "formes",
+    "famille": "formes d’effets",
+    "emploi": "combat : eau",
+    "noms": [
+     "vague",
+     "gerbe-eau",
+     "ruban-eau",
+     "tourbillon"
+    ]
+   }
+  },
+  {
+   "id": "formes-fumees",
+   "style": "vfx",
+   "format": "square 1:1",
+   "refs": [],
+   "prompt": "Sheet of EXACTLY FOUR separate drawings in a strict 2 columns by 2 rows layout, each centred in its own quarter with a wide black margin, nothing crossing from one quarter to another, no dividing lines. Four STYLISED SMOKE drawings, chunky angular anime billows built from flat facets, never realistic. TOP LEFT: ground dust kicked to the RIGHT along a flat floor line, low wedge with three rolling lumps and speed slivers. TOP RIGHT: one round puff, five lobes, shaded with mid grey crescents at the bottom. BOTTOM LEFT: a cloud torn open in the middle, fragments drifting outward. BOTTOM RIGHT: a long thin horizontal trail of smoke that dissolves to the left in hooked wisps.",
+   "jeu": {
+    "type": "formes",
+    "famille": "formes d’effets",
+    "emploi": "combat : fumées",
+    "noms": [
+     "poussiere-sol",
+     "bouffee",
+     "nuage-rupture",
+     "trainee-fumee"
+    ]
+   }
+  },
+  {
+   "id": "formes-terre",
+   "style": "vfx",
+   "format": "square 1:1",
+   "refs": [],
+   "prompt": "Sheet of EXACTLY FOUR separate drawings in a strict 2 columns by 2 rows layout, each centred in its own quarter with a wide black margin, nothing crossing from one quarter to another, no dividing lines. Four EARTH drawings, massive and angular. TOP LEFT: seven faceted rock chunks of very different sizes flying outward from the lower left to the upper right, lit facets white, shaded facets mid grey. TOP RIGHT: a crack in the ground seen in low perspective, wide flattened horizontal shape, heavy black-edged fissures branching left and right. BOTTOM LEFT: a row of jagged stone spikes bursting out of the ground, the tallest near the right, all leaning right, flat base line. BOTTOM RIGHT: one single sharp faceted boulder shard, three flat facets.",
+   "jeu": {
+    "type": "formes",
+    "famille": "formes d’effets",
+    "emploi": "combat : terre",
+    "noms": [
+     "rochers",
+     "fissure-sol",
+     "pics",
+     "eclat-roche"
+    ]
+   }
+  },
+  {
+   "id": "formes-sceaux",
+   "style": "vfx",
+   "format": "square 1:1",
+   "refs": [],
+   "prompt": "Sheet of EXACTLY FOUR separate drawings in a strict 2 columns by 2 rows layout, each centred in its own quarter with a wide black margin, nothing crossing from one quarter to another, no dividing lines. Four SEAL AND FRACTURE drawings for an elbow-strike martial artist. TOP LEFT: an original abstract geometric seal, an octagon frame with interlocking angular strokes inside, brush-cut, NOT a letter and NOT a character. TOP RIGHT: the same octagon seal shattered into six pieces drifting apart. BOTTOM LEFT: a concentrated fracture, straight angular cracks radiating from one tiny point inside a sharp polygon. BOTTOM RIGHT: two crossing brush slashes forming a tilted X, one much heavier than the other, dry-brush ends.",
+   "jeu": {
+    "type": "formes",
+    "famille": "formes d’effets",
+    "emploi": "combat : sceaux",
+    "noms": [
+     "sceau",
+     "sceau-brise",
+     "fracture",
+     "trait-croix"
+    ]
+   }
+  },
+  {
+   "id": "formes-esprit",
+   "style": "vfx",
+   "format": "square 1:1",
+   "refs": [],
+   "prompt": "Sheet of EXACTLY FOUR separate drawings in a strict 2 columns by 2 rows layout, each centred in its own quarter with a wide black margin, nothing crossing from one quarter to another, no dividing lines. Four SPIRIT ENERGY drawings for a Muay Thai fighter. TOP LEFT: a roaring TIGER HEAD in profile facing RIGHT, drawn with few violent brush strokes, open jaws with fangs, bold stripes, mane dissolving into flames on the left. TOP RIGHT: three claw marks, parallel curved gashes descending to the right, thick in the middle and needle sharp at both ends. BOTTOM LEFT: a clenched spirit FIST in profile punching to the RIGHT, knuckles as flat facets, forearm dissolving into flame strokes on the left. BOTTOM RIGHT: a lotus-like flame of five symmetrical pointed petals, open at the bottom.",
+   "jeu": {
+    "type": "formes",
+    "famille": "formes d’effets",
+    "emploi": "combat : esprit",
+    "noms": [
+     "tigre",
+     "griffures",
+     "poing-esprit",
+     "flamme-doree"
+    ]
+   }
+  },
+  {
+   "id": "formes-ocean",
+   "style": "vfx",
+   "format": "square 1:1",
+   "refs": [],
+   "prompt": "Sheet of EXACTLY FOUR separate drawings in a strict 2 columns by 2 rows layout, each centred in its own quarter with a wide black margin, nothing crossing from one quarter to another, no dividing lines. Four PREDATOR OCEAN drawings. TOP LEFT: a SHARK silhouette lunging to the RIGHT, jaws open, drawn with a few sharp brush planes, tail dissolving into water strokes. TOP RIGHT: open shark JAWS seen from the front, two arcs of big triangular uneven teeth, empty black centre. BOTTOM LEFT: a cluster of eight cartoon bubbles of very different sizes rising to the upper right, each a thin broken ring with one highlight. BOTTOM RIGHT: a dorsal fin cutting water to the RIGHT, with a V-shaped wake of pointed splashes.",
+   "jeu": {
+    "type": "formes",
+    "famille": "formes d’effets",
+    "emploi": "combat : océan",
+    "noms": [
+     "requin",
+     "machoires",
+     "bulles",
+     "aileron"
+    ]
+   }
+  },
+  {
+   "id": "formes-gravite",
+   "style": "vfx",
+   "format": "square 1:1",
+   "refs": [],
+   "prompt": "Sheet of EXACTLY FOUR separate drawings in a strict 2 columns by 2 rows layout, each centred in its own quarter with a wide black margin, nothing crossing from one quarter to another, no dividing lines. Four GRAVITY drawings. TOP LEFT: an incomplete accretion ring, tilted ellipse, hairline on one side and thick on the other, with a clear gap. TOP RIGHT: five concentric broken orbital lines of different radii, thin tapered arcs, tiny diamond on two of them. BOTTOM LEFT: a solid black disc surrounded by one thin brilliant crescent ring thicker on the right, a few bent light lines around. BOTTOM RIGHT: about twelve splinters and shards of different sizes all pointing toward one empty centre, being sucked in, longer when farther.",
+   "jeu": {
+    "type": "formes",
+    "famille": "formes d’effets",
+    "emploi": "combat : gravité",
+    "noms": [
+     "anneau-gravite",
+     "orbites",
+     "lentille",
+     "eclats-aspires"
+    ]
+   }
+  },
+  {
+   "id": "formes-dimension",
+   "style": "vfx",
+   "format": "square 1:1",
+   "refs": [],
+   "prompt": "Sheet of EXACTLY FOUR separate drawings in a strict 2 columns by 2 rows layout, each centred in its own quarter with a wide black margin, nothing crossing from one quarter to another, no dividing lines. Four DIMENSIONAL RIFT drawings for a corrupted boss. TOP LEFT: a horizontal TEAR in space, long lens-shaped gash with ripped cloth-like edges, brilliant white inside, black splinters crossing it. TOP RIGHT: a pane of broken glass exploding, about fourteen angular triangular fragments around an empty hole. BOTTOM LEFT: a torn shadow mass with ragged wing-like strips blown to the RIGHT, holes ripped through it. BOTTOM RIGHT: a cluster of long curved black-glass blades bursting to the upper right, crossing one another, each with one white facet.",
+   "jeu": {
+    "type": "formes",
+    "famille": "formes d’effets",
+    "emploi": "combat : dimension",
+    "noms": [
+     "dechirure",
+     "verre",
+     "silhouette-dechiree",
+     "eclats-inverses"
+    ]
+   }
+  },
+  {
+   "id": "formes-vent",
+   "style": "vfx",
+   "format": "square 1:1",
+   "refs": [],
+   "prompt": "Sheet of EXACTLY FOUR separate drawings in a strict 2 columns by 2 rows layout, each centred in its own quarter with a wide black margin, nothing crossing from one quarter to another, no dividing lines. Four WIND drawings. TOP LEFT: a horizontal corkscrew of wind boring to the RIGHT, four tapered ribbon loops growing smaller to the right. TOP RIGHT: an air blade, slim curved wing shape flying to the RIGHT with three trailing slipstream lines. BOTTOM LEFT: a pressure cone, bow-shaped shock front on the RIGHT with streamlines swept back to the left, like a bullet breaking the sound barrier, empty inside. BOTTOM RIGHT: circular spin marks around an empty circle, six tapered comma strokes rotating clockwise.",
+   "jeu": {
+    "type": "formes",
+    "famille": "formes d’effets",
+    "emploi": "combat : vent",
+    "noms": [
+     "spirale-vent",
+     "lame-vent",
+     "cone-pression",
+     "tourne-ballon"
+    ]
+   }
+  },
+  {
+   "id": "formes-details",
+   "style": "vfx",
+   "format": "square 1:1",
+   "refs": [],
+   "prompt": "Sheet of EXACTLY FOUR separate drawings in a strict 2 columns by 2 rows layout, each centred in its own quarter with a wide black margin, nothing crossing from one quarter to another, no dividing lines. Four SMALL PARTICLE drawings made big. TOP LEFT: one horizontal spark, blunt bright head on the right and a very long needle tail to the left. TOP RIGHT: one ember, round irregular head on the right and a wavering tapered tail with two tiny flakes. BOTTOM LEFT: an uneven FOUR-POINTED STAR, vertical needle much longer than the horizontal one, slightly tilted. BOTTOM RIGHT: a bundle of nine horizontal speed lines of different lengths and thicknesses, all tapered at both ends.",
+   "jeu": {
+    "type": "formes",
+    "famille": "formes d’effets",
+    "emploi": "combat : détails",
+    "noms": [
+     "etincelle",
+     "braise",
+     "spark",
+     "lignes"
+    ]
    }
   }
  ],

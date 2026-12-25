@@ -1,7 +1,8 @@
 """ATELIER D'IMAGES. Tout part de catalogue.json : consigne, références, découpe et emploi de chaque image.
   python assets/atelier.py generer [id…]   demande à Codex ImageGen les originaux qui manquent (assets/originaux/)
   python assets/atelier.py preparer        fabrique les versions du jeu (assets/jeu/), art-data.js et MANIFESTE.md
-Il faut Pillow et numpy. Aucun appel réseau pendant une partie : le jeu ne lit que art-data.js."""
+  python assets/atelier.py formes          refait seulement la planche des effets de combat, sans toucher aux autres images
+Il faut Pillow et numpy, et scipy pour les formes d'effets. Aucun appel réseau pendant une partie : le jeu ne lit que art-data.js."""
 import json,os,sys,subprocess,glob,shutil,concurrent.futures as cf
 from pathlib import Path
 A=Path(__file__).resolve().parent;CODEX=Path.home()/'.codex'
@@ -79,6 +80,28 @@ def contour(a,tol):
         return [l[0],l[-1]] if e[k]<tol else simple(l[:k+1])[:-1]+simple(l[k:])
     t=max(tours,key=len);k=max(range(len(t)),key=lambda i:abs(t[i][0]-t[0][0])+abs(t[i][1]-t[0][1]));h,w=a.shape[:2]
     return [round(v,3) for x,y in simple(t[:k+1])[:-1]+simple(t[k:]+t[:1])[:-1] for v in ((x-1)/w,(y-1)/h)]
+def formes():
+    """Planche des effets de combat, 8 × 8 cases de 256. Rouge : le dessin (ses trois gris deviennent des couleurs dans le jeu).
+    Vert : distance au bord (contour, halo, cœur). Bleu : ordre de disparition, de 0 à 1, les pointes d'abord."""
+    import numpy as np
+    from PIL import Image
+    from scipy import ndimage as nd
+    G=[im for im in CAT['images'] if im.get('jeu',{}).get('type')=='formes' and (A/'originaux'/(im['id']+'.webp')).exists()];noms=[];P=np.zeros((2048,2048,3),'uint8')
+    for im in G:
+        i=Image.open(A/'originaux'/(im['id']+'.webp')).convert('L');w=i.width//2;h=i.height//2
+        for n,nom in enumerate(im['jeu']['noms']):
+            a=np.asarray(i.crop((n%2*w,n//2*h,n%2*w+w,n//2*h+h))).astype(float);a[a<26]=0;y,x=np.nonzero(a>60);a=a[y.min():y.max()+1,x.min():x.max()+1]
+            k=228/max(a.shape);z=np.asarray(Image.fromarray(a.astype('uint8')).resize((max(1,round(a.shape[1]*k)),max(1,round(a.shape[0]*k))),Image.LANCZOS)).astype(float)
+            c=np.zeros((256,256));oy,ox=(256-z.shape[0])//2,(256-z.shape[1])//2;c[oy:oy+z.shape[0],ox:ox+z.shape[1]]=z;m=c>64
+            dedans=nd.distance_transform_edt(m);dehors,(iy,ix)=nd.distance_transform_edt(~m,return_indices=True);d=np.where(m,dedans-.5,.5-dehors)
+            r=np.random.default_rng(len(noms));b=sum(nd.gaussian_filter(r.random((256,256)),s)*s*q for s,q in ((3,.5),(7,1),(15,.9)));b=(b-b.mean())/b.std()
+            o=b+1.1*dedans/max(dedans.max(),1)+.5*c/255;rang=np.zeros_like(o);rang[m]=o[m].argsort().argsort()/max(1,m.sum()-1);rang=rang[iy,ix]
+            q=len(noms);Y,X=q//8*256,q%8*256;P[Y:Y+256,X:X+256]=np.stack([c,(128+d*4).clip(0,255),rang*255],-1).astype('uint8');noms.append(nom)
+    P[...,1:]=P[...,1:]//4*4;return Image.fromarray(P),noms
+def seulement_formes():
+    import base64
+    i,noms=formes();f=A/'jeu/formes.webp';i.save(f,lossless=True,quality=100,method=6);p=A.parent/'art-data.js';s=p.read_text('utf8');a,b=s.index('{'),s.rindex('}')+1;D=json.loads(s[a:b])
+    D['formes']={'src':'data:image/webp;base64,'+base64.b64encode(f.read_bytes()).decode(),'w':2048,'h':2048,'c':0,'noms':noms};p.write_text(s[:a]+json.dumps(D,separators=(',',':'))+s[b:],'utf8',newline='\n');print('formes',len(noms),f.stat().st_size//1024,'Ko')
 def preparer():
     import numpy as np,base64,io
     from PIL import Image
@@ -140,6 +163,7 @@ def preparer():
         ecrire('matieres',Image.fromarray(np.concatenate(list(couches.values()))),90);data['matieres']['noms']=list(couches)
     if effets:
         v=Image.fromarray(np.concatenate(list(effets.values())));ecrire('effets',Image.merge('RGB',(v,v,v)),84);data['effets']['noms']=list(effets)
+    i,noms=formes();f=J/'formes.webp';i.save(f,lossless=True,quality=100,method=6);data['formes']={'src':'data:image/webp;base64,'+base64.b64encode(f.read_bytes()).decode(),'w':2048,'h':2048,'c':0,'noms':noms}
     (A.parent/'art-data.js').write_text('// Fabriqué par assets/atelier.py depuis assets/catalogue.json. Ne pas modifier à la main.\nconst artData='+json.dumps(data,separators=(',',':'))+';\n','utf8',newline='\n')
     T='# Manifeste des images\n\nFabriqué par `atelier.py preparer` depuis `catalogue.json`, qui garde la consigne complète de chaque image. Toutes viennent de Codex ImageGen (outil intégré `image_gen`), décembre 2026.\n\n| Image | Famille | Original | Références | Dans le jeu | Emploi |\n|---|---|---|---|---|---|\n'
     for im,g,s in lignes:T+=f"| `{im['id']}` | {g.get('famille','')} | `originaux/{im['id']}.webp` {s[0]}×{s[1]} | {', '.join(im.get('refs',[]))} | {g['type']}{' : '+', '.join(n for n in g['noms'] if n) if 'noms' in g else ''} | {g.get('emploi','')} |\n"
@@ -149,4 +173,5 @@ if __name__=='__main__':
         L=[a for a in CAT['images'] if len(sys.argv)<3 or a['id'] in sys.argv[2:]]
         with cf.ThreadPoolExecutor(int(os.environ.get('N',6))) as ex:
             for r in ex.map(generer,L):print(*r,flush=True)
+    elif sys.argv[1]=='formes':seulement_formes()
     else:preparer()

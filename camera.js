@@ -164,16 +164,17 @@ function ghosts(g){
 // Image d'impact : athlètes et sol passent en silhouette sur un fond à deux tons.
 let inked=0;
 function inkWorld(hit){
- const level=hit?hit.dark?2:1:0;
- if(level===inked)return;
- inked=level;lighting.ink(level);
+ // local : seuls les corps passent en silhouette, l'arène garde ses couleurs autour de l'éclat.
+ const level=hit?hit.dark?2:1:0,state=level+(hit?.local?10:0);
+ if(state===inked)return;
+ inked=state;lighting.ink(hit?.local?0:level);
  const skin=models.get([...models.keys()].find(k=>!k.startsWith('ghost'))).skin;
  skin.color.set(level?0:0xffffff);skin.emissive.set(level===2?0xffffff:0);
  for(const shark of sharks.values())shark.ink(level);
  for(const stage of Object.values(stages))stage.root.traverse(o=>{
   if(!o.isMesh)return;
   // Teinte d'origine rangée sur la matière, partagée entre plusieurs volumes.
-  const {color,userData}=o.material;userData.tint??=color.getHex();color.set(level?0x0d0812:userData.tint);
+  const {color,userData}=o.material;userData.tint??=color.getHex();color.set(level&&!hit.local?0x0d0812:userData.tint);
  });
 }
 // Mégalodon : il suit Mako pendant l'ultime, puis replonge. Rien ne dépasse sous son point de sortie.
@@ -275,6 +276,7 @@ function fightScene(g,t,advance){
  if(g.things.length||g.ids.includes(9))chimeraView.bodies(g,t);
  if(screenId!=='pause')remember(g);ghosts(g);matchView.draw(g);
  inkWorld(vfx.draw(g,fx,tilt,false,yaw));lighting.sparks(g,fx);
+ retro.warp(choc.moderne?choc.deformations(g,fx).map(o=>o.k?[...project(o.x,o.y),o.r/vw,o.k]:null):[]);
  present(world,cam);
 }
 const flags=new Map();
@@ -310,9 +312,9 @@ function displayAthletes(ids,t,result=false){
 }
 // La fiche technique rejoue une entrée réelle dans un duel isolé.
 let demo=null;
-function prepareDemo(id,rival,key){
- const g=new Duel([id,rival],0,0);
- g.map={...g.map,edge:9,shelves:[],ground:[]};
+function prepareDemo(id,rival,key,stage=0){
+ const g=new Duel([id,rival],stage,0);
+ if(!stage)g.map={...g.map,edge:9,shelves:[],ground:[]};
  const [a,b]=g.ps;
  a.meter=100;a.x=-.8;
  const shot=[0,2,6].includes(id)&&key==='special';
@@ -339,6 +341,31 @@ function prepareDemo(id,rival,key){
   }
  }
  return {id,move:moveIndex,start:infoStart,rival,g,frame:0,fx:[]};
+}
+// Les commandes qui jouent une technique, au pas n de la démonstration (0 : la touche est pressée).
+function demoInputs(g,key,n){
+ const [a,b]=g.ps,id=a.id,dir=key==='specialF'&&n>=0&&n<=16?1:0,y=key==='specialU'?1:key==='specialD'?-1:0;
+ const u={x:dir,y,special:key!=='ult'&&(n===0||[2,3,6,8].includes(id)&&key==='special'&&n>=0&&n<=14),ult:key==='ult'&&n===0};
+ const v=neutral();
+ // Mako retient son souffle jusqu'à la cible. Son papillon montre une brassée de plus.
+ if(id===7&&key==='special'&&n>=0&&n<42){u.special=true;u.x=a.deep&&b.x-a.x>.2?1:0}
+ if(id===7&&key==='specialU'&&n===18)u.special=true;
+ // Ewan fait plonger sa balle au-dessus de la cible, plane, puis vise son propre trou.
+ if(id===8&&key==='special'&&a.ball&&!a.ball.plunge&&Math.abs(a.ball.x-b.x)<.12)u.special=!a.prev.special;
+ if(id===8&&key==='specialU'&&n>0)u.special=true;
+ if(id===8&&key==='specialD'&&n===27){u.special=true;u.x=1;u.y=0}
+ if(key==='specialD'){
+  if((id===4||id===5)&&n===12&&a.act?.key===key)u.special=true;
+  if((id===1&&!b.ball||id===2||id===4||id===5||id===6)&&n===2)v.light=true;
+ }
+ // Malo encaisse un coup en se campant, puis retombe en météore. Yara poursuit sa série.
+ if(id===3&&key==='special'&&n===3)v.light=true;
+ if(id===3&&key==='specialU'&&n===17)u.special=true;
+ if(id===4&&key!=='ult'&&a.rhythm===12){
+  const next=['specialF','specialU','special'].find(k=>k!==a.beatKey&&!a.beatLinks?.includes(k));
+  if(next){u.special=true;u.x=next==='specialF'?a.face:0;u.y=next==='specialU'?1:0}
+ }
+ return [u,v];
 }
 // La même fiche au volley et au tennis : la balle arrive, l'athlète joue le geste choisi. Aucun son, le match attend derrière.
 function previewCourt(t,kind){
@@ -372,28 +399,7 @@ function previewMove(t){
  }
  const g=demo.g,[a,b]=g.ps;
  while(demo.frame<step){
-  const n=demo.frame++-10,dir=moveIndex===1&&n>=0&&n<=16?1:0,y=key==='specialU'?1:key==='specialD'?-1:0;
-  const u={x:dir,y,special:key!=='ult'&&(n===0||[2,3,6,8].includes(id)&&key==='special'&&n>=0&&n<=14),ult:key==='ult'&&n===0};
-  const v=neutral();
-  // Mako retient son souffle jusqu'à la cible. Son papillon montre une brassée de plus.
-  if(id===7&&key==='special'&&n>=0&&n<42){u.special=true;u.x=a.deep&&b.x-a.x>.2?1:0}
-  if(id===7&&key==='specialU'&&n===18)u.special=true;
-  // Ewan fait plonger sa balle au-dessus de la cible, plane, puis vise son propre trou.
-  if(id===8&&key==='special'&&a.ball&&!a.ball.plunge&&Math.abs(a.ball.x-b.x)<.12)u.special=!a.prev.special;
-  if(id===8&&key==='specialU'&&n>0)u.special=true;
-  if(id===8&&key==='specialD'&&n===27){u.special=true;u.x=1;u.y=0}
-  if(key==='specialD'){
-   if((id===4||id===5)&&n===12&&a.act?.key===key)u.special=true;
-   if((id===1&&!b.ball||id===2||id===4||id===5||id===6)&&n===2)v.light=true;
-  }
-  // Malo encaisse un coup en se campant, puis retombe en météore. Yara poursuit sa série.
-  if(id===3&&key==='special'&&n===3)v.light=true;
-  if(id===3&&key==='specialU'&&n===17)u.special=true;
-  if(id===4&&key!=='ult'&&a.rhythm===12){
-   const next=['specialF','specialU','special'].find(k=>k!==a.beatKey&&!a.beatLinks?.includes(k));
-   if(next){u.special=true;u.x=next==='specialF'?a.face:0;u.y=next==='specialU'?1:0}
-  }
-  g.tick([u,v]);
+  g.tick(demoInputs(g,key,demo.frame++-10));
   // La fiche montre le geste : l'arrêt du temps y est abrégé.
   if(g.cine&&g.stop>6){g.stop=6;g.cine.t=superFreeze}else if(g.stop>8)g.stop=8;
   demo.fx=demo.fx.filter(e=>++e.age<=fxLife);

@@ -210,9 +210,11 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
  stones.frustumCulled=false;stones.setColorAt(0,new THREE.Color());world.add(stones);
  const matrix=new THREE.Matrix4(),spot=new THREE.Vector3(),turn=new THREE.Quaternion(),size=new THREE.Vector3(),euler=new THREE.Euler(),tint=new THREE.Color();
  const rnd=Float32Array.from({length:256},(_,i)=>abs(sin(i*71.7+3.1)*43758.5)%1),rand=i=>rnd[i&255];
- let n=0,rocks=0,slope=0,skew=0,clock=0,sink=0;
+ let dessin=false,n=0,rocks=0,slope=0,skew=0,clock=0,sink=0;
  const force=()=>(cfg.vfx??10)/10;
  function quad(mode,x,y,z,w,h,pal,t=0,{rot=0,seed=0,alpha=1,extra=1}={}){
+  // Nouveau dessin : la primitive cède la place à une forme peinte (choc.js). Restent ici les bulles et les fonds plein cadre.
+  if(dessin&&choc.traduire(mode,kinds,x,y,z,w,h,pal,t,rot,seed,alpha,extra,planche,material.uniforms.T.value))return;
   // Une largeur négative retourne un croissant vers la gauche.
   if(n>=MAX||alpha<=0||(mode===SLASH||mode===PEINT?!w:w<=0)||h===0)return;
   z+=sink;alpha*=.35+.65*force();
@@ -256,6 +258,7 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
    if(mine)c.lerp(new THREE.Color().setStyle(mine,THREE.LinearSRGBColorSpace),.6);
    material.uniforms.C.value[(CUSTOM+p.i)*4+j].set(c.r,c.g,c.b);palettes[CUSTOM+p.i][j]='#'+c.getHexString(THREE.LinearSRGBColorSpace);
   });
+  if(encre.teintes[CUSTOM+p.i].source!==custom[p.i]){encre.deriver(CUSTOM+p.i,palettes[CUSTOM+p.i]);encre.teintes[CUSTOM+p.i].source=custom[p.i]}
   return CUSTOM+p.i;
  }
  // Position d'une pièce du corps telle que dessinée, ramenée dans le plan du combat.
@@ -288,6 +291,7 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
  const build=p=>clamp(morphology.get(p.id).height,.75,1.2);
  function charge(g,p){
   const a=p.act,k=a.charge/60,t=g.clock,pal=hotOf(p),id=p.id,f=p.face,full=k>=1,beat=full?.5+.5*sin((a.held-60)*.17):0;
+  if(dessin)return choc.charge(g,p,{pal:id===4?flameOf(p):id===9?9:p.i>=0&&hotOf(p)===CUSTOM+p.i?CUSTOM+p.i:id,foyer:focusOf(g,p,a.key),sol:(ground(g,p.x,p.y)??p.y)+.05,corps:build(p)});
   const [cx,cy]=focusOf(g,p,a.key),x=p.x,y=p.y,floor=(ground(g,x,y)??y)+.05,part=n=>limb(g,p,n);
   // Au-delà de 75 % tout se resserre et bat plus vite ; à 100 % l'étoile se stabilise et respire.
   const dense=k>=.75,size=max((1.05+.95*k)*build(p),viewSpan*(.062+.045*k))*(full?1.1+.07*beat:1);
@@ -366,7 +370,7 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
    if(load||power)for(let i=0;i<6;i++){const c=(t*.035+rand(i))%1;quad(STREAK,x+(rand(i+3)-.5)*2.4,y+.1+c*3.4,i%2?.9:-.8,.7*(1-c),.1,pal,0,{rot:PI/2,seed:i})}
   }
   if(smash&&!p.held)charge(g,p);
-  if(cfg.trails&&key.startsWith('heavy'))trail(g,p);
+  if(dessin)choc.trainee(g,p,limb,pal);else if(cfg.trails&&key.startsWith('heavy'))trail(g,p);
   if(p.bubbled){
    const z=2.95+.1*sin(t*.23),left=p.bubbled<18?1+.06*sin(t*2.1):1;
    quad(BUBBLE,x,y+1.12,1.5,z*left,z*(2-left)*(1+.04*sin(t*.19)),7,0,{seed:p.i});
@@ -500,7 +504,7 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
    if(key==='specialD'&&on)quad(SMOKE,x+f*.8,y+1.1,-.7,2.6,3,5,.15+.5*u,{seed:4});
    if(ult&&a&&!a.releaseKey&&a.t<a.m.prep){const k=1-a.t/a.m.prep;quad(RING,x+f*.9,y+1.35,1.2,9*k+.6,9*k+.6,5,.55,{seed:1,alpha:.9});quad(ORB,x+f*.95,y+1.35,1.3,.75-.4*k,.75-.4*k,5)}
   }
-  if(on&&!a.m.court&&(key==='heavy'||key==='jab3'||key==='dash'||key.startsWith('heavy')||key==='airF'||key==='airB')){
+  if(on&&!dessin&&!a.m.court&&(key==='heavy'||key==='jab3'||key==='dash'||key.startsWith('heavy')||key==='airF'||key==='airB')){
    const z=p.showZone,zs=(id===2?.6:1)*(1+.3*a.charge/60);if(z)quad(SLASH,x+f*.1,y+1.15,1.1,(key==='airB'?-f:f)*(1.7+z.w*.75)*zs,(1.7+z.h*.9)*zs,id,.14+.4*u,{seed:t>>3,rot:key==='heavyU'?1.2*f:key==='heavyD'?-.5*f:0,alpha:.95});
    // Un smash chargé ouvre un second croissant, à la couleur de son énergie.
    if(z&&a.charge>=15)quad(SLASH,x+f*.25,y+1.15,1.05,f*(2+z.w*.8)*zs,(2+z.h)*zs,hotOf(p),.08+.45*u,{seed:(t>>3)+4,rot:(key==='heavyU'?1.35:key==='heavyD'?-.62:.12)*f});
@@ -573,7 +577,7 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
  // murs, poteaux, cercles et cordes réutilisent l'impact d'un coup selon la vitesse du choc.
  const finale=new Set(['goal','dunk','ringout','spike','point']),knocks=new Set(['wallbreak','splat','wallhit','post','rim','board','rope','ropebreak']);
  function event(g,e){
-  if(e.type==='tread'){const c=min(1,e.age/20);if(c<1){peint('poussiere',e.x,e.y+.42,1,(1.5+c)*(e.seed&1?1:-1),1.5+c,DUST,c);debris(e.x,e.y,2,e.age,1.3,e.seed&63,.08)}return}
+  if(e.type==='tread'&&!dessin){const c=min(1,e.age/20);if(c<1){peint('poussiere',e.x,e.y+.42,1,(1.5+c)*(e.seed&1?1:-1),1.5+c,DUST,c);debris(e.x,e.y,2,e.age,1.3,e.seed&63,.08)}return}
   if(g.match?.camps&&courtView.event(g,e,tools9,kinds))return;
   if(finale.has(e.type))return event(g,{...e,type:'finish'});
   // Frappe de ballon : l'impact d'un coup, à la mesure de la balle, aux couleurs de l'athlète.
@@ -585,6 +589,10 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
   const foe=g.ps.find(p=>p.id===src)||g.ps[e.i],pal=src===4&&foe?flameOf(foe):src===9?chimeraView.hue(g,e):src,seed=(x*7.3+y*3.1+e.power*1.7)%13+13|0,dir=e.dir||1;
   const q=min(1,e.age/17);
   if((e.id===9||src===9)&&chimeraView.event(g,e,tools9,kinds))return;
+  if(dessin){
+   const p=g.ps[e.i],foyer=/^(charge|full|release)$/.test(k)&&p.act?.key===e.key?focusOf(g,p,e.key):null,bas=k==='jump'||k==='dodge'?y-1:y;
+   if(choc.event(g,e,{src,pal,seed,foe,foyer,sol:ground(g,x,k==='hit'||k==='finish'||k==='combo'||k==='release'||k==='ult'?y-1:y),auSol:ground(g,x,bas)===null?null:bas,masse:k==='land'?(e.id===3?1.35:e.id===9?2:1)*(feel.landing&&e.fell!=null?.55+1.2*e.fell:1):1}))return;
+  }
   if(k==='combo'&&src===7&&e.key==='ult'){
    // Le requin reste visible : chaque morsure n'envoie que des éclats d'eau autour de sa gueule.
    sparks(x,y-.4,16,q,4.4,7,seed,1.5);quad(GLOW,x,y,-1.4,8,8,7,0,{alpha:(1-q)*.8});
@@ -785,12 +793,15 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
  }
  // yaw : orbite horizontale de la caméra du zoom de KO, compensée comme la plongée.
  function draw(g,list,tilt=0,preview=false,yaw=0){
+  dessin=choc.moderne;
   // Pendant le gel du zoom de KO, l'horloge des effets continue au ralenti (ko.drift) alors que le duel est arrêté.
   n=rocks=0;slope=Math.tan(tilt);skew=Math.tan(yaw);clock=g.clock;material.uniforms.B.value=0;material.uniforms.T.value=((g.frame+(preview?0:ko.drift))%36000)/60;
+  encre.debut(material.uniforms.T.value,tilt,yaw);
   mesh.visible=stones.visible=true;
-  const hit=preview?null:ko.frame()||frameOf(list),night=domain(g);
+  const hit=preview?null:ko.frame()||(dessin?choc.image(list):frameOf(list)),night=domain(g);
   if(night)quad(DOMAIN,night.p.x,night.p.y+1.3,-9,90,90,night.p.id,0,{alpha:night.k});
-  if(hit){const z=hit.e.type==='ko'?1:0;quad(FRAME,hit.e.x,hit.e.y,-8.9,90,90,hit.e.source??(z?g.ps[1-hit.e.i].id:hit.e.id),0,{seed:hit.e.age>>1,extra:hit.dark?1:0})}
+  if(hit?.local)choc.dessinerImage(hit,hit.e.source??(hit.e.type==='ko'?g.ps[1-hit.e.i].id:hit.e.id));
+  else if(hit){const z=hit.e.type==='ko'?1:0;quad(FRAME,hit.e.x,hit.e.y,-8.9,90,90,hit.e.source??(z?g.ps[1-hit.e.i].id:hit.e.id),0,{seed:hit.e.age>>1,extra:hit.dark?1:0})}
   g.ps.forEach((p,i)=>{if(!(g.exit&&g.winner!==p.i)&&!p.act?.m.quiet)fighter(g,p,g.ps[1-i])});
   if(g.things.length||g.ps.some(p=>p.id===9))chimeraView.paint(g,tools9,kinds);
   if(g.match?.camps)courtView.paint(g,tools9,kinds);
@@ -805,18 +816,19 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
  const tools9={quad,stone,arc,gather,sparks,debris,fist,limb,ground,peint,hot:hotOf,
   // Même empreinte d'élément, reculée derrière les corps et la balle.
   element(...a){sink=-2.2;element(...a);sink=0},palOf:id=>id,pal:p=>flameOf(p)};
- const dye=(slot,list)=>list.forEach((h,j)=>{const v=parseInt(h.slice(1),16);palettes[slot][j]=h;material.uniforms.C.value[slot*4+j].set((v>>16)/255,(v>>8&255)/255,(v&255)/255)});
+ const dye=(slot,list)=>{encre.deriver(slot,list);teinter(slot,list)},teinter=(slot,list)=>list.forEach((h,j)=>{const v=parseInt(h.slice(1),16);palettes[slot][j]=h;material.uniforms.C.value[slot*4+j].set((v>>16)/255,(v>>8&255)/255,(v&255)/255)});
  // Cinématiques d'ultime (cinematiques.js) : même maillage, caméra libre, rien ne vient de l'état du duel.
  function film(seconds,paint,id=-1){
-  n=rocks=slope=skew=0;material.uniforms.B.value=1;material.uniforms.T.value=seconds;mesh.visible=stones.visible=true;
+  dessin=choc.moderne;n=rocks=slope=skew=0;material.uniforms.B.value=1;material.uniforms.T.value=seconds;encre.debut(seconds,0,0,1);mesh.visible=stones.visible=true;
   const mood=paint(quad,stone,kinds);flush();
   if(id>=0){world.add(sky);sky.visible=true;scenery.uniforms.D.value.set(0,id,seconds,mood)}
  }
  function flush(){
+  encre.envoi();
   geo.instanceCount=n;for(const a of data){a.clearUpdateRanges();a.addUpdateRange(0,n*4);a.needsUpdate=true}
   stones.count=rocks;stones.instanceMatrix.needsUpdate=true;if(stones.instanceColor)stones.instanceColor.needsUpdate=true;
  }
- return {draw,film,dye,sky,glow,palettes,domain,focus:focusOf,get load(){return [n,rocks]}};
+ return {draw,film,dye,sky,glow,palettes,domain,focus:focusOf,limb,get load(){return [n+encre.charge[0],rocks,encre.charge[1]]}};
 })();
 // Compiler pendant l'accueil : le premier duel démarre sans à-coup. Une matière se compile pour sa cible : sans celle du rendu rétro,
 // le travail était perdu et le premier match gelait une quinzaine de secondes.

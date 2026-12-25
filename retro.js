@@ -93,9 +93,9 @@ const retro=(()=>{
   '5a2a14','8a4a2a','c07a4f','f0b48a','ffe0c2','7a1010','d02a1a','ff6a2a','ffb42a','ffe66a','0e3a5a','1e6ab0','4ab0f0','9ee6ff','145a32','2fa45a','8ee07a','ffffff']
   .map(h=>new T.Color('#'+h));
  const quantize=new T.ShaderMaterial({vertexShader:vert,uniforms:{tScene:{value:lowTarget.texture},uRes:{value:new T.Vector2()},uDepth:{value:1},uDither:{value:0},uPal:{value:palette},
-   tDepth:{value:lowTarget.depthTexture},tBloom:{value:bloomTargets[0].texture},uGrade:{value:0},uTone:{value:0},uExpo:{value:1},uBloom:{value:0},uLook:{value:new T.Vector4()},uAO:{value:0},uSteps:{value:4},uBlur:{value:0},uCam:{value:new T.Vector4()}},
+   tDepth:{value:lowTarget.depthTexture},tBloom:{value:bloomTargets[0].texture},uGrade:{value:0},uTone:{value:0},uExpo:{value:1},uBloom:{value:0},uLook:{value:new T.Vector4()},uAO:{value:0},uSteps:{value:4},uBlur:{value:0},uWarp:{value:[0,1,2].map(()=>new T.Vector4())},uCam:{value:new T.Vector4()}},
   fragmentShader:`precision highp float;varying vec2 vUv;uniform sampler2D tScene;uniform vec2 uRes;uniform int uDepth;uniform float uDither;uniform vec3 uPal[32];
-   uniform sampler2D tDepth,tBloom;uniform float uGrade,uExpo,uBloom,uAO,uBlur;uniform int uTone,uSteps;uniform vec4 uLook,uCam;
+   uniform sampler2D tDepth,tBloom;uniform float uGrade,uExpo,uBloom,uAO,uBlur;uniform int uTone,uSteps;uniform vec4 uLook,uCam,uWarp[3];
    #include <tonemapping_pars_fragment>
    // Neutre : rien ne bouge sous .8, puis les hautes lumières se tassent en douceur sans virer au gris.
    vec3 soft(vec3 c){float p=max(c.r,max(c.g,c.b));if(p<.8)return c;float q=1.-.04/(p-.6);c*=q/p;return mix(c,vec3(q),1.-1./(.15*(p-q)+1.));}
@@ -103,7 +103,9 @@ const retro=(()=>{
    float b2(vec2 a){a=floor(a);return fract(dot(a,vec2(.5,a.y*.75)));}
    float bayer(vec2 a){return b2(.5*a)*.25+b2(a);}
    void main(){
-    vec4 c=texture2D(tScene,vUv);
+    // Déformation locale autour d'un choc : z est le rayon (part de la largeur), w la force, négative pour aspirer.
+    vec2 lens=vUv;for(int i=0;i<3;i++){vec4 k=uWarp[i];if(k.w!=0.){vec2 v=(vUv-k.xy)*vec2(1.,uRes.y/uRes.x);float r=length(v)/k.z;if(r<1.)lens-=(vUv-k.xy)*k.w*r*(1.-r)*(1.-r)*2.4;}}
+    vec4 c=texture2D(tScene,lens);
     if(uGrade>.5){
      float z=depthAt(vUv);
      if(uBlur>0.&&z>45.)for(int i=1;i<=12;i++){float a=float(i)*2.4;vec2 u=vUv+vec2(cos(a),sin(a))*sqrt(float(i)/12.)*uBlur*8./uRes;c+=depthAt(u)>45.?texture2D(tScene,u):c/float(i);if(i==12)c/=13.;}
@@ -202,6 +204,8 @@ const retro=(()=>{
  }
  // Le rendu direct (RAW POLYGON à 100 %) évite toute passe : l'image est exactement celle d'avant.
  const bypass=()=>!S.crt&&S.res===5&&S.scale===100&&S.depth===3&&!S.dither&&!S.snap&&!S.quality;
+ // Repère de l'affichage (1600 × 900). L'effet ne vit qu'une image : il est effacé après chaque rendu.
+ const warp=list=>quantize.uniforms.uWarp.value.forEach((v,i)=>{const o=list[i];o?v.set(o[0]/1600,1-o[1]/900,o[2],o[3]):v.set(0,0,1,0)});
  function begin(){active=!bypass();drawn=false;api.backdrop=false;if(active){const [w,h]=sizes();if(lowTarget.width!==w||lowTarget.height!==h){lowTarget.setSize(w,h);quantTarget.setSize(w,h);for(const b of bloomTargets)b.setSize(w>>2,h>>2)}
   // En définition native, l'anticrénelage que donnait le rendu direct.
   const samples=S.res===5?4:0;if(lowTarget.samples!==samples){lowTarget.samples=samples;lowTarget.dispose()}}}
@@ -237,7 +241,7 @@ const retro=(()=>{
   if(!drawn){renderer.setRenderTarget(lowTarget);renderer.clear();}
   const [w,h]=[lowTarget.width,lowTarget.height],k=S.crt?S.power/10:0,u=crt.uniforms;
   quantize.uniforms.uRes.value.set(w,h);quantize.uniforms.uDepth.value=S.depth;quantize.uniforms.uDither.value=S.dither/10;
-  grade(w,h);quad.material=quantize;renderer.setRenderTarget(quantTarget);renderer.render(post,flat);
+  grade(w,h);quad.material=quantize;renderer.setRenderTarget(quantTarget);renderer.render(post,flat);warp([]);
   if(withUI)ui.needsUpdate=true;
   const withBack=!!(S.crt&&api.backdrop);if(withBack)back.needsUpdate=true;u.uBack.value=withBack?1:0;
   u.uRes.value.set(w,h);u.uOut.value.set(surface.width,surface.height);u.uTime.value=t;u.uPixel.value=S.pixel;u.uOn.value=S.crt;
@@ -296,7 +300,7 @@ const retro=(()=>{
   const n=PRESETS.findIndex(([,p])=>Object.keys(p).every(k=>p[k]===S[k]));S.preset=n<0?PRESETS.length:n;if(keep)store();scene();
  }
  function reset(){Object.assign(S,fresh());lighting.refresh();store();scene()}
- const api={S,FIELDS,PRESETS,begin,present,end,target,hidden,unwarp,scene,fog,set,apply,reset,backdrop:false,cut:0,get frames(){return frame}};
+ const api={S,FIELDS,PRESETS,begin,present,end,target,hidden,warp,unwarp,scene,fog,set,apply,reset,backdrop:false,cut:0,get frames(){return frame}};
  return api;
 })();
 const present=retro.present;

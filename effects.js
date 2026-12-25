@@ -67,7 +67,7 @@ const effects=(()=>{
    c.restore();
   }
   const special=key==='ult'||key.startsWith('special')||key==='follow';
-  if(a&&!smash&&(a.charging||a.t<=a.m.prep)&&(special||a.charging)){
+  if(!choc.moderne&&a&&!smash&&(a.charging||a.t<=a.m.prep)&&(special||a.charging)){
    // L'énergie converge vers le membre qui va frapper.
    const h=a.charging?max(.15,a.charge/60):a.t/max(1,a.m.prep);
    const got=joint(p,id===2||id===4||id===6&&(key==='specialF'||key==='specialD')?'pied-1':id===0&&!p.ball?'ballon':id===5?'main-1':id===8?'club':'main1',x,y,unit);
@@ -78,7 +78,7 @@ const effects=(()=>{
    }
    spark(0,0,.45+h*.75,pal,t*.049);c.restore();
   }
-  if(a&&p.showZone&&!special&&cfg.trails&&a.m.kind==='strike'&&!key.startsWith('heavy')){
+  if(!choc.moderne&&a&&p.showZone&&!special&&cfg.trails&&a.m.kind==='strike'&&!key.startsWith('heavy')){
    // Le trait du coup de base épouse la portée et l'angle réels de la frappe.
    const z=p.showZone,h=(a.t-a.m.prep-1)/a.m.active,bx=(z.x-p.x)*100*p.face,by=(p.y+1.1-z.y)*100;
    place(bx,by,atan2(by,bx)+.69-h*1.1,key==='jab3'?.92:.7);
@@ -114,7 +114,7 @@ const effects=(()=>{
  function eventFx(e,unit,preview){
   const r=clamp(e.age/17,0,1),k=e.type,target=k==='hit'||k==='finish'||k==='combo'||k==='ko';
   const id=e.source??(target?current.ps[1-e.i].id:e.id),pal=vfx.palettes[id],[x,y]=project(e.x,e.y),d=e.dir||1;
-  if((k==='hit'||k==='finish'||k==='detonate'||k==='clash')&&r<.5){
+  if(!choc.moderne&&(k==='hit'||k==='finish'||k==='detonate'||k==='clash')&&r<.5){
    const s=(k==='hit'?1+1.6*e.intensite:4)*(1-r*2);
    place(x,y,.3,unit*.01);shape(star,'#fff',0,0,0,s*1.7,s*.7);shape(star,'#fff',0,0,.8,s*.8,s*.5);c.restore();
   }
