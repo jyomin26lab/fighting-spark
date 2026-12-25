@@ -198,7 +198,8 @@ const arenaSizes=[
 // walls : murs aux bords du sol, résistance hp. ropes : cordes aux bords, raideur k, amortissement, étirement maximal,
 // vitesse au-delà de laquelle le corps passe par-dessus ; le tapis dépasse les cordes de plus que l'étirement.
 // apron : sol extérieur [demi-largeur, hauteur]. planks : planches cassables [gauche, droite, hauteur, résistance].
-// match : jeu de ballon de ce terrain (sport.js). half : longueur d'un camp, edge : bord du sol, net : hauteur du filet.
+// match : jeu de ballon de ce terrain (sport.js). half : longueur d'un camp, edge : bord du sol, net : hauteur du filet,
+// roof : hauteur du plafond. Murs et plafond renvoient la balle.
 // tip : île flottante, dessous en pointe de cette profondeur (sinon le bloc descend jusqu'au vide).
 const stageDefs=[
  {name:'stage.rooftop',look:'toit',edge:9,shelves:[[-6.8,-2.2,2.65],[2,6.4,3.55]],out:6,air:11.5,under:6},
@@ -210,8 +211,8 @@ const stageDefs=[
  {name:'stage.ring',look:'ring',edge:12.8,shelves:[[-10.4,-9.6,2.05],[9.6,10.4,2.05]],out:5,air:11.5,under:6,apron:[18,-2.6],
   ropes:{x:10,height:1.75,k:.1,damping:.06,stretch:2.4,over:.8,rebound:1.2}},
  // Plateformes : [gauche, droite, hauteur, pleine, ressort]. Un ressort renvoie vers le haut une part de la vitesse de chute.
- {name:'stage.volleyball',look:'plage',edge:12,shelves:[],out:5,air:12,under:6,net:{height:2.4,spike:true},match:{kind:'volley',half:11.5,edge:16,net:2.9}},
- {name:'stage.tennis',look:'tennis',edge:12.5,shelves:[],out:5,air:11.5,under:6,net:{height:1.1},rally:true,match:{kind:'tennis',half:13.5,edge:19,net:1.25}},
+ {name:'stage.volleyball',look:'plage',edge:12,shelves:[],out:5,air:12,under:6,net:{height:2.4,spike:true},match:{kind:'volley',half:11.5,edge:14.6,net:2.9,roof:11}},
+ {name:'stage.tennis',look:'tennis',edge:12.5,shelves:[],out:5,air:11.5,under:6,net:{height:1.1},rally:true,match:{kind:'tennis',half:13.5,edge:17,net:1.25,roof:10.5}},
  {name:'stage.skatepark',look:'skate',edge:13,shelves:[[-3,3,3.4]],out:5,air:12,under:6,ramps:{width:3.4,height:3.6}},
  {name:'stage.hockey',look:'glace',edge:13,shelves:[],out:5,air:11.5,under:6,grip:.22,boards:1.5,goals:{mouth:10,depth:1.4,height:2.9,e:.6}},
  {name:'stage.octagon',look:'octogone',edge:11,shelves:[],out:5,air:11.5,under:6,walls:{height:6.5,e:.55}},
@@ -248,7 +249,7 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 const toward=(a,b,d)=>a+clamp(b-a,-d,d);
 const neutral=()=>({x:0,y:0});
 function player(id,i,lives=3){
- return {id,i,x:i?4:-4,y:0,vx:0,vy:0,rx:0,ry:0,face:i?-1:1,ground:true,coyote:0,groundTime:0,jumps:1,upUsed:false,roll:false,ledge:0,ledgeLock:0,protectedEdge:false,inv:0,stun:0,shield:100,guard:false,block:0,lag:0,flung:0,act:null,hold:null,held:false,mark:0,seals:0,flow:0,rocks:0,arms:0,air:3,breath:0,deep:null,bubble:null,bubbled:0,dry:0,hole:null,glide:0,gliding:false,links:null,callout:null,rhythm:0,wave:null,quake:null,bolt:null,hp:0,meter:0,lives,ball:null,bonus:false,cross:0,combo:0,chain:0,reborn:null,protect:0,protectMax:0,buf:{},prev:{},last:'',lastFrame:-999,impact:0,landedHit:0,brain:0,ai:neutral(),anim:'idle',phase:0,contact:0,land:0,run:0,drop:0,jumping:false,
+ return {id,i,x:i?4:-4,y:0,vx:0,vy:0,rx:0,ry:0,face:i?-1:1,ground:true,coyote:0,groundTime:0,jumps:1,upUsed:false,roll:false,ledge:0,ledgeLock:0,protectedEdge:false,inv:0,stun:0,shield:100,guard:false,block:0,lag:0,flung:0,act:null,hold:null,held:false,mark:0,seals:0,flow:0,rocks:0,arms:0,armed:0,air:3,breath:0,deep:null,bubble:null,bubbled:0,dry:0,hole:null,glide:0,gliding:false,links:null,callout:null,rhythm:0,wave:null,quake:null,bolt:null,hp:0,meter:0,lives,ball:null,bonus:false,cross:0,combo:0,chain:0,reborn:null,protect:0,protectMax:0,buf:{},prev:{},last:'',lastFrame:-999,impact:0,landedHit:0,brain:0,ai:neutral(),anim:'idle',phase:0,contact:0,land:0,run:0,drop:0,jumping:false,
   // Réactions et chutes (chutes.js). Tout champ écrit par un coup doit exister dès le départ : both() compare avant et après.
   crouch:false,reaction:null,reactMax:12,reactOn:1,hitLevel:0,struck:null,tumble:false,spin:0,bounced:0,trapdoor:false,noTech:false,tripped:false,speedHit:0,knock:0,down:null,
   // Commandes : dernière impulsion consommée, attente avant de descendre d'une plateforme, dernière commande perdue et pourquoi.

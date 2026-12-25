@@ -1,6 +1,6 @@
 // Terrains de sport : sols et plateformes à toute vitesse, cages, paniers, matchs de volley et de tennis.
 const fs=require('fs'),assert=require('assert/strict'),{test}=require('node:test');
-const L=new Function(['moves','silhouettes-data','collisions','chutes','renaissance','sport','duel',...require('./ia-fichiers.cjs')].map(f=>fs.readFileSync(__dirname+'/../'+f+'.js','utf8')).join('\n')
+const L=new Function(['moves','silhouettes-data','collisions','chutes','renaissance','courts','sport','duel',...require('./ia-fichiers.cjs')].map(f=>fs.readFileSync(__dirname+'/../'+f+'.js','utf8')).join('\n')
  +';return {Duel,maps,makeMap,floorsOf,player,sports,sportBase,newPoint,placeBall,playBall,ballPath,flight,courtSide,bodyHalf,sportRules,openCpu,arenaCustom,stageDefs,books,roster}')();
 const {Duel,floorsOf,sports,ballPath,playBall,courtSide,bodyHalf}=L,none=()=>[{x:0,y:0},{x:0,y:0}],ground={ground:false,act:null,stun:0,coyote:0};
 const duel=(stage,ids=[0,1],rules={},mode=0)=>new Duel(ids,stage,mode,1,{seed:7,...rules});
@@ -99,7 +99,7 @@ test('la balle se frappe plus loin que son dessin, et son rythme ne change pas s
  }
 });
 test('volley : le sol, la sortie et le filet',()=>{
- for(const [ball,score] of [[{x:5,y:3,team:0},[1,0]],[{x:-5,y:3,team:1},[0,1]],[{x:9,y:4,vx:.4,team:0},[0,1]]]){const g=serve(7);g.ps.forEach(p=>p.x*=.2);put(g,ball);run(g,120,()=>g.points.some(Boolean));assert.deepEqual(g.points,score,JSON.stringify(ball))}
+ for(const [ball,score] of [[{x:5,y:3,team:0},[1,0]],[{x:-5,y:3,team:1},[0,1]],[{x:12.6,y:3,vx:.02,team:0},[0,1]]]){const g=serve(7);g.ps.forEach(p=>p.x*=.2);put(g,ball);run(g,120,()=>g.points.some(Boolean));assert.deepEqual(g.points,score,JSON.stringify(ball))}
  // Filet touché à pleine vitesse : la balle ne passe jamais au travers.
  for(const stage of [7,8])for(const v of [.3,.7,1.4])for(const y of [.6,1]){const g=serve(stage);g.ps.forEach(p=>p.x=courtSide(p)*9);put(g,{x:-1.5,y,vx:v,team:0});run(g,6);assert(g.match.ball.x<0,`filet ${stage} ${v} ${y} : ${g.match.ball.x}`)}
 });
@@ -122,11 +122,11 @@ test('tennis : un rebond permis, le deuxième donne le point ; volée, effets, r
  const before=v.match.seq;assert.equal(playBall(v,v.ps[0],'side'),false);assert.equal(v.match.seq,before);
  // Lifté et coupé n'ont pas la même course ; le lifté plonge plus tôt.
  const spin=w=>{const h=serve(8);put(h,{x:-9,y:1.5,vx:.42,vy:.14,w,team:0});return ballPath(h).x};assert(spin(-.4)<spin(0)-.4&&spin(0)<spin(.4)-.2,`${spin(-.4)} ${spin(0)} ${spin(.4)}`);
- const o=serve(8);put(o,{x:9,y:3,vx:.6,vy:.05,team:0});run(o,200,()=>o.points[1]);assert.deepEqual(o.points,[0,1],'dehors : faute du frappeur');
+ const o=serve(8);put(o,{x:14.4,y:2,vx:.05,team:0});run(o,200,()=>o.points[1]);assert.deepEqual(o.points,[0,1],'dehors : faute du frappeur');
  const f=serve(8),q=f.ps[0];Object.assign(q,{x:-8,act:null,face:1});put(f,{x:-7.3,y:1.2,vx:-.1,team:1});assert(playBall(f,q,'side',{quality:1,timed:true}));assert.equal(f.match.perfects[0],1);assert.equal(f.match.call.kind,'perfect');
 });
 test('score : formats, écart de deux points, balle de match, entraînement sans fin, service',()=>{
- const win=(g,by)=>{put(g,{x:by?-5:5,y:1.4,team:by});g.ps.forEach(p=>p.x=courtSide(p));const n=g.points[by];run(g,60,()=>g.points[by]>n);run(g,150,()=>g.match.state==='serve'||g.winner>=0)};
+ const win=(g,by)=>{put(g,{x:by?-5:5,y:1.4,team:by});g.ps.forEach(p=>p.x=courtSide(p));const n=g.points[by];run(g,60,()=>g.points[by]>n);run(g,420,()=>g.match.state==='serve'||g.winner>=0)};
  const g=serve(7,[0,1],{target:3});win(g,0);assert.equal(g.match.server,0);win(g,1);assert.equal(g.match.server,1,'le gagnant sert');win(g,0);assert.equal(g.match.call.kind,'match');win(g,0);assert.equal(g.winner,0);assert.deepEqual(g.points,[3,1]);
  const t=serve(7,[0,1],{target:2,two:1});for(const by of [0,1,0,1,0])win(t,by);assert.equal(t.winner,-1,'3–2 ne suffit pas');win(t,0);assert.equal(t.winner,0);
  const free=duel(7,[0,1],{sport:1,target:1},2);win(free,0);win(free,0);assert.equal(free.winner,-1);
