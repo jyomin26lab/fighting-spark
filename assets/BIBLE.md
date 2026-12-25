@@ -23,11 +23,11 @@ Toutes les images du jeu doivent paraître sorties de la même équipe, celle d�
 - **crayon** : dessins d’enfant, papier jauni, cinq ou six couleurs.
 - **science** : planches du docteur Kanda, plume technique et gouache, beaucoup de papier vide.
 - **matière** : textures répétables, vues de face, éclairées partout pareil.
-- **effet** : éclats de combat, trois gris sur noir ; le jeu leur donne la couleur de l’athlète.
+- **effet** : éclats de combat, trois gris sur noir ; le jeu leur donne la couleur de l’athlète. Silhouette asymétrique et reconnaissable en noir, pointes effilées, coup de pinceau, poussée vers la droite. Jamais de rond régulier, de flou ni de fumée réaliste.
 
 ## Tailles dans le jeu
 
-Ciel 1024, fond de terrain et horizon 1536 à 2048, matière 128, petites images de 64 à 256 rassemblées sur une seule planche, effets 192 par case.
+Ciel 1024, fond de terrain et horizon 1536 à 2048, matière 128, petites images de 64 à 256 rassemblées sur une seule planche, effets 192 par case, formes d’effets 256 par case (`python assets/atelier.py formes`).
 
 ## Marques
 

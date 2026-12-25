@@ -133,7 +133,7 @@ ouverture.js calcule tout le film dans le moteur, en 3D, à partir du seul temps
 - tactile.js dessine une manette à l’écran et l’ajoute à `extraPads` : menus et duel la lisent par `pads()`, comme une vraie. Elle s’efface quand un clavier ou une manette sert. Ses icônes (`iconNames`, dans l’ordre de la planche accueil/icones-data.js ; une forme et une couleur par action) s’écrivent aussi dans les textes, par `iconChar`.
 - duel.js traite les commandes, les pas de simulation, les collisions, les projectiles, les événements et les décisions du CPU. Les coordonnées sont en unités du monde par pas. Le rendu peut tourner à sa propre cadence.
 - athletes.js articule les volumes. arenas.js dessine les deux environnements et anime les détails de fond. camera.js projette les coordonnées et mémorise les modèles et les portraits. Dans la sélection, previewMove pilote un duel indépendant avec des entrées prédéfinies à 40 pas par seconde.
-- ui.js et screens.js composent les écrans. vfx.js dessine les effets dans la scène avec un seul maillage instancié, déduit de l’âge des événements. effects.js ajoute les traits d’encre, les onomatopées et le gros plan d’ultime, sans aucun mot. replay.js conserve un tampon circulaire de 240 instantanés et les relit indépendamment de la simulation. sound.js mélange les bruitages de sounds-data.js et les thèmes de music-data.js. main.js gère les modes, l’horloge et la distribution des événements.
+- ui.js et screens.js composent les écrans. vfx.js place les effets dans la scène, déduits de l’âge des événements ; encre.js les dessine et choc.js met en scène les coups (voir « Effets de combat »). effects.js ajoute les traits d’encre, les onomatopées et le gros plan d’ultime, sans aucun mot. replay.js conserve un tampon circulaire de 240 instantanés et les relit indépendamment de la simulation. sound.js mélange les bruitages de sounds-data.js et les thèmes de music-data.js. main.js gère les modes, l’horloge et la distribution des événements.
 
 ## Collisions, réactions et chutes
 
@@ -207,7 +207,7 @@ Actifs avec `feel.flick`, `feel.chargeHold` et `feel.smashEdit` ; ORIGINAL les m
 - **duel.js** — Chaque action a sa mémoire et sa durée. `blocker(p)` dit pourquoi un athlète ne peut pas agir, `freeAt(a)` donne la première image libre d’un geste, `smashState(a)` l’état du smash. Un jab de moins de trois pas devient un smash si l’impulsion arrive juste après.
 - **Charge** — `a.charge` (0 à 60) règle tout : dégâts, effets, son, vibration, gel, secousse. `a.held` compte aussi le maintien. Événements : `charge`, `full`, `release`, et `fizzle` si elle est interrompue.
 - **Poses** — `chargePoses[id][coup]` dans athletes.js. `part` nomme la pièce qui porte l’étoile.
-- **Effets** — `charge(g,p)` dans vfx.js : sept couches communes, puis la signature de la discipline.
+- **Effets** — `choc.charge` : trois paliers, les grandes formes derrière le corps, le détail devant.
 - **Zones** — `smashEdits` (moves.js) règle chaque smash à part. `smashZone` (collisions.js) rend une seule zone par impact.
 - **Contrôle** — tests/commandes.cjs part d’une manette ou d’un clavier simulés, à 30, 60 et 144 images par seconde. tests/smashs.cjs essaie les 27 smashs contre des cibles collées, lointaines, en l’air, accroupies ou personnalisées.
 
@@ -220,7 +220,25 @@ Tout est dans `feelFields`, à la fin de moves.js : une ligne par réglage, avec
 - **Animations** — `shown` étire l’image dans chaque phase, sans déplacer le contact. `gesture` ramène la progression à celle du geste d’origine : une pose à repères fixes (roue, swing) reste calée sur l’impact.
 - **Contrôle** — `node tests/ressenti.cjs` rejoue 137 700 pas avec ORIGINAL et exige l’ancien résultat au pas près, puis mesure quinze situations avant et après. Un changement volontaire des règles du duel modifie cette empreinte : remplace-la alors dans le test. `node tests/mesure-feel.cjs floaty` affiche le tableau d’un autre préréglage.
 
+## Effets de combat
+
+Règle permanente, valable pour tout effet à venir. Cinq formes bien dessinées et synchronisées valent mieux que cinquante particules au hasard.
+
+- **encre.js, le dessin** — Une planche de 64 formes peintes (`formes`, assets/), deux maillages : les formes et les rubans. Chaque teinte a cinq valeurs : encre, fond, corps, lumière, cœur. `forme`, `aiguille`, `goutte`, `ruban`, `eclair`, `noyau`.
+- **choc.js, la mise en scène** — `RECETTES[id]` : une liste de couches par athlète, avec plusieurs variantes. `CHOIX[id]` dit quelle variante joue pour quel coup. Un nouvel athlète a ses propres formes ; changer la couleur d’un autre ne suffit pas.
+- **Puissance** — `niveau(e)` : 1 petit coup, 2 coup normal, 3 coup fort, 4 smash chargé, 5 critique, 6 ultime et K.-O. Un petit coup garde deux à quatre couches. Dans une rafale, tous les contacts sauf le dernier restent au niveau 1.
+- **Rythme**, en images : 0 contact, 1-2 éclat, 2-5 expansion, 4-9 étincelles, 6-12 onde, 10-20 usure, 15-30 derniers traits. Rien ne dure plus de 30 images.
+- **Le corps d’abord** — L’encre, l’onde et l’élément passent derrière les athlètes ; l’étoile ne reste devant que quatre images.
+- **Rien au hasard** — Un effet se déduit de l’âge de l’événement : pause, ralenti et revoir montrent la même image. Seules les traînées retiennent la vraie position des mains et des pieds.
+- **Hors du combat** — Un effet ne change ni dégâts, ni zone, ni durée. `hit()` décrit le contact (`fin`, `contre`, `pied`), le dessin et le son le lisent.
+- **Confort** — Flashs réduits et mode calme retirent l’image d’impact ; la quantité suit la qualité d’image et `cfg.vfx`.
+- **VFX STUDIO** — vfxstudio.js, `#vfxstudio`. Les réglages passent par `propre()` avant d’être lus ; clé `hors-cadre-vfx`.
+- **Anciens effets** — Gardés jusqu’à validation : `localStorage['hors-cadre-vfx-ancien']='1'`, ou le bouton de comparaison du studio. Une fois les nouveaux validés, retirer `choc.moderne` et les branches qui en dépendent.
+- **Contrôle** — `node tests/vfx.cjs`, puis une vérification à l’œil : contact, plein effet et disparition, sur un décor clair et un décor sombre, avec et sans CRT.
+
 ## Bruitages et musiques
+
+**Impacts en couches** — `impactMix` (sound.js) empile une attaque sèche, un corps (poing ou pied, léger ou lourd), un grave, l’élément et une queue. Un petit coup n’en a que deux. Un seul grave à la fois, et `takeOf` alterne les prises : une rafale reste nette et les voix audibles.
 
 `python sons/generer.py` enregistre les prises manquantes avec ElevenLabs (variable ELEVENLABS_API_KEY), les rogne, les égalise et réécrit sounds-data.js et les fichiers voix/*-data.js (`fr`, `en`, `vo` pour les langues d’origine, `cris` pour les efforts des doublages). Les répliques et l’annonceur ont leur manifeste, `sons/voix.json` ; la marche à suivre est dans `sons/VOIX.md`. Supprime un fichier de sons/originaux pour le refaire. La table de mixage est dans mixFor (sound.js).
 

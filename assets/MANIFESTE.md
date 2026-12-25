@@ -75,3 +75,19 @@ Fabriqué par `atelier.py preparer` depuis `catalogue.json`, qui garde la consig
 | `photo-kanda` | photographies | `originaux/photo-kanda.webp` 1448×1086 | photos.jpg, jeu-kanda.jpg, null.jpg | grille : photo-kanda | bureau et laboratoire du docteur Kanda |
 | `photo-ville` | photographies | `originaux/photo-ville.webp` 1448×1086 | photos.jpg, hikari-atlas.jpg, hikari-academie.jpg | grille : photo-ville | palier de la maison |
 | `sommeil` | première configuration | `originaux/sommeil.webp` 1672×941 | affiche-essai.jpg, null.jpg | fond | fond des écrans de la première configuration : les passions endormies avant le Spark |
+| `formes-impacts` | formes d’effets | `originaux/formes-impacts.webp` 1254×1254 |  | formes : etoile-jab, etoile-coup, etoile-lourde, etoile-pied | combat : impacts |
+| `formes-encres` | formes d’effets | `originaux/formes-encres.webp` 1254×1254 |  | formes : encre-eclat, encre-dechire, encre-griffe, encre-gerbe | combat : encres |
+| `formes-entailles` | formes d’effets | `originaux/formes-entailles.webp` 1254×1254 |  | formes : croissant, lame, coup-pinceau, entaille | combat : traînées |
+| `formes-ondes` | formes d’effets | `originaux/formes-ondes.webp` 1254×1254 |  | formes : onde-foudre, onde-pinceau, onde-sol, onde-pression | combat : ondes |
+| `formes-foudre` | formes d’effets | `originaux/formes-foudre.webp` 1254×1254 |  | formes : eclair-long, eclair-fourche, foudre-etoile, foudre-fissure | combat : électricité |
+| `formes-feu` | formes d’effets | `originaux/formes-feu.webp` 1254×1254 |  | formes : flamme-langue, flamme-gerbe, flamme-ruban, flamme-couronne | combat : feu |
+| `formes-eau` | formes d’effets | `originaux/formes-eau.webp` 1254×1254 |  | formes : vague, gerbe-eau, ruban-eau, tourbillon | combat : eau |
+| `formes-fumees` | formes d’effets | `originaux/formes-fumees.webp` 1254×1254 |  | formes : poussiere-sol, bouffee, nuage-rupture, trainee-fumee | combat : fumées |
+| `formes-terre` | formes d’effets | `originaux/formes-terre.webp` 1254×1254 |  | formes : rochers, fissure-sol, pics, eclat-roche | combat : terre |
+| `formes-sceaux` | formes d’effets | `originaux/formes-sceaux.webp` 1254×1254 |  | formes : sceau, sceau-brise, fracture, trait-croix | combat : sceaux |
+| `formes-esprit` | formes d’effets | `originaux/formes-esprit.webp` 1254×1254 |  | formes : tigre, griffures, poing-esprit, flamme-doree | combat : esprit |
+| `formes-ocean` | formes d’effets | `originaux/formes-ocean.webp` 1254×1254 |  | formes : requin, machoires, bulles, aileron | combat : océan |
+| `formes-gravite` | formes d’effets | `originaux/formes-gravite.webp` 1254×1254 |  | formes : anneau-gravite, orbites, lentille, eclats-aspires | combat : gravité |
+| `formes-dimension` | formes d’effets | `originaux/formes-dimension.webp` 1254×1254 |  | formes : dechirure, verre, silhouette-dechiree, eclats-inverses | combat : dimension |
+| `formes-vent` | formes d’effets | `originaux/formes-vent.webp` 1254×1254 |  | formes : spirale-vent, lame-vent, cone-pression, tourne-ballon | combat : vent |
+| `formes-details` | formes d’effets | `originaux/formes-details.webp` 1254×1254 |  | formes : etincelle, braise, spark, lignes | combat : détails |

@@ -108,7 +108,7 @@ const choc=(()=>{
   for(let i=0;i<nb;i++){
    const r1=rand(i*7+seed),r2=rand(i*3+seed+9),r3=rand(i*11+seed+4),v=a+(r1-.5)*l.ouv*(i%5===4?1.8:1),D=Z*l.v*(.35+.95*r2),L=Z*l.long*(.45+.8*r3),ep=Z*l.ep*(.7+.6*r2);
    if(l.sorte==='aiguilles'){const s=D*pousse+Z*.12;aiguille(x+cos(v)*(s+L*.5),y+sin(v)*(s+L*.5),L*(1-t*.75),ep*(1-t),v,i%4===3?pal:p,1,l.z,R.lumiere)}
-   else if(l.sorte==='soudure'){const s=D*1.1*pousse,yy=y+sin(v)*s-t*t*.35*Z;aiguille(x+cos(v)*(s+L*.4),yy+sin(v)*L*.4,L*(1.1-t*.9),ep*1.2*(1-t*.7),v-t*.25*cos(v),i%3?p:pal,1,l.z,R.lumiere*1.5);if(i%3===0)goutte(x+cos(v)*(s+L*.45),yy+sin(v)*L*.45,ep*1.5*(1-t),ep*1.5*(1-t),v,p)}
+   else if(l.sorte==='soudure'){const s=D*1.1*pousse,w=L*(1.5-t*.7);forme('etincelle',x+cos(v)*(s+L*.4),y+sin(v)*(s+L*.4)-t*t*.35*Z,w,w*.8,{pal:i%3?p:pal,rot:v-t*.25*cos(v),t:max(0,t*1.6-.6),z:l.z,seed:i,halo:.3,gain:R.lumiere*1.3})}
    else if(l.sorte==='gouttes'){const s=D*pousse,g=Z*.75*t*t,px=x+cos(v)*s,py=y+sin(v)*s*1.1+.12*Z*pousse-g,w=atan2(sin(v)*(1-t)-t*1.2,cos(v)*(1-t*.5));goutte(px,py,L*(1-t*.55),Z*l.ep*(.8+r2)*(1-t*.6),w,p)}
    else if(l.sorte==='braises'){const s=D*pousse;forme('braise',x+cos(v)*s+.08*Z*sin(t*7+i),y+sin(v)*s+.28*Z*t*t,L*.62*(1-t*.5),L*.56*(1-t*.5),{pal:p,rot:v+.35*sin(t*6+i),t:max(0,t*1.5-.5),z:l.z,seed:i,halo:.3,gain:R.lumiere})}
    else if(l.sorte==='eclats'){const s=D*pousse,z=L*(.7+.6*r3)*(1-t*.35);forme('eclat-roche',x+cos(v)*s,y+sin(v)*s+.25*Z*pousse-.95*Z*t*t,z,z,{pal:p,s:MATIERE,style:MATIERE,rot:v+t*(4+5*r2)*d,z:i%3?l.z:-.5,seed:i,halo:0,boil:0,t:max(0,t*4-3)})}

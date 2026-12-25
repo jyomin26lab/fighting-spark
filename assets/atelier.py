@@ -102,10 +102,18 @@ def seulement_formes():
     import base64
     i,noms=formes();f=A/'jeu/formes.webp';i.save(f,lossless=True,quality=100,method=6);p=A.parent/'art-data.js';s=p.read_text('utf8');a,b=s.index('{'),s.rindex('}')+1;D=json.loads(s[a:b])
     D['formes']={'src':'data:image/webp;base64,'+base64.b64encode(f.read_bytes()).decode(),'w':2048,'h':2048,'c':0,'noms':noms};p.write_text(s[:a]+json.dumps(D,separators=(',',':'))+s[b:],'utf8',newline='\n');print('formes',len(noms),f.stat().st_size//1024,'Ko')
+def manifeste():
+    from PIL import Image
+    T='# Manifeste des images\n\nFabriqué par `atelier.py preparer` depuis `catalogue.json`, qui garde la consigne complète de chaque image. Toutes viennent de Codex ImageGen (outil intégré `image_gen`), décembre 2026.\n\n| Image | Famille | Original | Références | Dans le jeu | Emploi |\n|---|---|---|---|---|---|\n'
+    for im in CAT['images']:
+        g=im.get('jeu');f=A/'originaux'/(im['id']+'.webp')
+        if not g or not f.exists():continue
+        s=Image.open(f).size;T+=f"| `{im['id']}` | {g.get('famille','')} | `originaux/{im['id']}.webp` {s[0]}×{s[1]} | {', '.join(im.get('refs',[]))} | {g['type']}{' : '+', '.join(n for n in g['noms'] if n) if 'noms' in g else ''} | {g.get('emploi','')} |\n"
+    (A/'MANIFESTE.md').write_text(T,'utf8',newline='\n')
 def preparer():
     import numpy as np,base64,io
     from PIL import Image
-    J=A/'jeu';J.mkdir(exist_ok=True);[f.unlink() for f in J.glob('*')];data={};petits={};feuilles={'planche':petits};couches={};effets={};lignes=[]
+    J=A/'jeu';J.mkdir(exist_ok=True);[f.unlink() for f in J.glob('*')];data={};petits={};feuilles={'planche':petits};couches={};effets={}
     def ecrire(nom,i,q=82):
         f=J/(nom+'.webp');i.save(f,quality=q,method=4,exact=False);m=np.asarray(i.convert('RGB').resize((1,1),Image.BOX))[0,0]
         data[nom]={'src':'data:image/webp;base64,'+base64.b64encode(f.read_bytes()).decode(),'w':i.width,'h':i.height,'c':int(m[0])<<16|int(m[1])<<8|int(m[2]),**({'alpha':1} if i.mode=='RGBA' else {})}
@@ -115,7 +123,6 @@ def preparer():
         i=Image.open(f);t=g['type']
         for nom,((x0,y0,x1,y1),h) in g.get('vues',{}).items(): # un morceau du paysage, sur le ciel ensoleillé, pour les fenêtres
             v=i.convert('RGBA').crop([round(q*s) for q,s in zip((x0,y0,x1,y1),i.size*2)]);v.putalpha(v.getchannel('A').point(lambda q:255 if q>200 else 0));c=Image.open(A/'originaux/ciel-soleil.webp').convert('RGBA').resize(v.size);c.alpha_composite(v);petits[nom]=c.resize((round(v.width*h/v.height),h),Image.LANCZOS)
-        lignes.append((im,g,i.size))
         if t=='fond':
             x0,y0,x1,y1=g.get('zone',[0,0,1,1]);i=i.crop([round(v*s) for v,s in zip((x0,y0,x1,y1),i.size*2)])
             if g.get('voile'): # l'air entre le terrain et le lointain : moins de contraste, un ton plus clair
@@ -165,13 +172,11 @@ def preparer():
         v=Image.fromarray(np.concatenate(list(effets.values())));ecrire('effets',Image.merge('RGB',(v,v,v)),84);data['effets']['noms']=list(effets)
     i,noms=formes();f=J/'formes.webp';i.save(f,lossless=True,quality=100,method=6);data['formes']={'src':'data:image/webp;base64,'+base64.b64encode(f.read_bytes()).decode(),'w':2048,'h':2048,'c':0,'noms':noms}
     (A.parent/'art-data.js').write_text('// Fabriqué par assets/atelier.py depuis assets/catalogue.json. Ne pas modifier à la main.\nconst artData='+json.dumps(data,separators=(',',':'))+';\n','utf8',newline='\n')
-    T='# Manifeste des images\n\nFabriqué par `atelier.py preparer` depuis `catalogue.json`, qui garde la consigne complète de chaque image. Toutes viennent de Codex ImageGen (outil intégré `image_gen`), décembre 2026.\n\n| Image | Famille | Original | Références | Dans le jeu | Emploi |\n|---|---|---|---|---|---|\n'
-    for im,g,s in lignes:T+=f"| `{im['id']}` | {g.get('famille','')} | `originaux/{im['id']}.webp` {s[0]}×{s[1]} | {', '.join(im.get('refs',[]))} | {g['type']}{' : '+', '.join(n for n in g['noms'] if n) if 'noms' in g else ''} | {g.get('emploi','')} |\n"
-    (A/'MANIFESTE.md').write_text(T,'utf8',newline='\n');print('art-data.js',(A.parent/'art-data.js').stat().st_size//1024,'Ko')
+    manifeste();print('art-data.js',(A.parent/'art-data.js').stat().st_size//1024,'Ko')
 if __name__=='__main__':
     if sys.argv[1]=='generer':
         L=[a for a in CAT['images'] if len(sys.argv)<3 or a['id'] in sys.argv[2:]]
         with cf.ThreadPoolExecutor(int(os.environ.get('N',6))) as ex:
             for r in ex.map(generer,L):print(*r,flush=True)
-    elif sys.argv[1]=='formes':seulement_formes()
+    elif sys.argv[1]=='formes':seulement_formes();manifeste()
     else:preparer()

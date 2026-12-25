@@ -93,6 +93,12 @@ Double-clique sur `SPARK-STUDIO.html`, ou ajoute `#studio` à la fin de l’adre
 
 Trois niveaux à ne pas confondre : le **brouillon** est gardé dans ce navigateur sans toucher au jeu ; **appliqué au jeu** vaut pour ce navigateur seulement ; pour que d’autres personnes l’aient, il faut **Fichier → Exporter pour les sources** (remplace `studio/creations-data.js`, puis `node build.mjs`) ou **Exporter le jeu modifié** (depuis la version en un seul fichier). Exporte aussi « tout le projet » de temps en temps : vider les données du navigateur efface les brouillons.
 
+## Effets de combat et VFX STUDIO
+
+Chaque athlète a ses propres effets peints : éclairs brisés pour Naël, vagues pour Aya, lames de vent pour Téo, roche pour Malo, rubans de feu pour Yara, encre et sceaux pour Lin, tigre et griffes dorés pour Arun, requins pour Mako, anneaux de gravité pour Ewan, déchirures pour CHIMÈRE-09. Plus le coup est fort, plus il y a de formes ; un petit coup reste discret.
+
+Pour les régler sans coder, ajoute `#vfxstudio` à la fin de l’adresse du jeu, ou passe par **Affichage › VFX STUDIO** dans SPARK STUDIO. Tu choisis un athlète et un coup, tu avances image par image, tu compares quatre versions côte à côte ou l’ancienne et la nouvelle. Les réglages valent pour ce navigateur, et tu peux revenir à l’original à tout moment.
+
 ## Affichage
 
 L’écran montre les combattants. Le reste se lit d’un coup d’œil : dégâts en grand, portrait, vies, jauge Spark.
