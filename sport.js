@@ -322,10 +322,12 @@ function leapOf(id){
  leaps.set(key,h);return h;
 }
 // VISER. Le même coup part avec plusieurs directions de stick sur une copie du match ; le moteur dit où la balle retomberait.
-function tryShot(g,p,u,stick){
- const s=deepCopy(g),me=s.ps[p.i],seq=s.match.seq;s.cine=null;s.stop=0;
- for(let t=0;t<34;t++){const l=[{x:0,y:0},{x:0,y:0}];l[p.i]=t?stick:u;s.tick(l);if(s.match.seq!==seq)return s.match.ball.player===p.i&&s.match.ball.hitAt>=g.clock&&!s.match.wait?ballPath(s):null;if(t>2&&!me.act)return null}
- return null;
+// Le geste n'est simulé qu'une fois : seule l'image du contact se rejoue pour chaque direction.
+function tryShots(g,p,u,sticks){
+ const run=(s,n,stick)=>{const me=s.ps[p.i],seq=s.match.seq;for(let t=0;t<n;t++){const l=[{x:0,y:0},{x:0,y:0}];l[p.i]=stick||(s.clock===g.clock?u:{x:0,y:0});s.tick(l);if(s.match.seq!==seq)return t;if(!stick&&t>2&&!me.act)return -1}return -1};
+ const s=deepCopy(g);s.cine=null;s.stop=0;const b=deepCopy(s),t=run(s,34);if(t<0||s.match.ball.player!==p.i||s.match.wait)return [];
+ if(t)run(b,t);
+ return sticks.map(stick=>{const c=deepCopy(b);run(c,1,t?stick:{...u,...stick});return c.match.ball.player===p.i&&!c.match.wait&&c.match.seq!==b.match.seq?ballPath(c):null});
 }
 // Une trajectoire qui marque sur un terrain ouvert : +1 dans la cage ou le panier adverse, −1 dans les siens.
 function pathScores(g,path,i){
@@ -339,16 +341,18 @@ function pathScores(g,path,i){
 // Parmi les coups possibles, celui qui fait le plus courir l'adversaire, ou qui marque. Il évite de viser deux fois au même endroit.
 function bestShot(g,p,ai,L,plays){
  const m=g.match,S=sports[m.kind],q=g.ps[1-p.i],fwd=m.camps?-courtSide(p):p.i?-1:1,pace=bodyOf(q).run*(m.camps?.72:1);let best=null;
- for(const u of plays.slice(0,L>1.5?3:2))for(const [x,y] of m.camps?[[0,0],[fwd,1],[-fwd,-.6]]:[[fwd,0],[fwd,1]]){
-  const f=tryShot(g,p,u,{x,y});if(!f)continue;let v;
+ const sticks=(m.camps?[[0,0],[fwd,1],[-fwd,-.6]]:[[fwd,0],[fwd,1]]).map(([x,y])=>({x,y}));
+ for(const u of plays.slice(0,L>1.5?3:2))for(const [k,f] of tryShots(g,p,u,sticks).entries()){
+  if(!f)continue;let v;
   if(!m.camps)v=40*pathScores(g,f,p.i)+(f.pts.at(-2)-m.ball.x)*fwd*.5;
   else if(f.net||f.x*fwd<=0||Math.abs(f.x)>m.half+S.radius*.3)v=-30;
   else{
    // Le contre et la volée adverses : une balle basse au-dessus d'un joueur au filet lui revient dans les mains.
-   const late=Math.abs(f.x-q.x)-pace*Math.max(0,f.t-8);let high=9;for(let n=0;n<f.pts.length;n+=2)if(Math.abs(f.pts[n]-q.x)<.8)high=Math.min(high,f.pts[n+1]);
-   v=Math.min(6,late)+Math.abs(f.x-q.x)*.35-(high<3.4&&Math.abs(q.x)<m.half*.5?1.5:0)-(ai.spots||[]).reduce((a,s,i)=>a+(Math.abs(s-f.x)<1.6?1.4/(i+1):0),0);
+   // late : ce qui manquera à l'adversaire, au meilleur moment, pour être sous la balle à hauteur de frappe.
+   let high=9,late=9;for(let n=0;n<f.pts.length;n+=2){const X=f.pts[n],Y=f.pts[n+1],d=Math.abs(X-q.x);if(d<.8)high=Math.min(high,Y);if(X*fwd>.3&&Y<2.6)late=Math.min(late,d-1.2-pace*Math.max(0,n/2-10))}
+   v=clamp(late,-9,5)+Math.abs(f.x-q.x)*.35-(high<3.4&&Math.abs(q.x)<m.half*.5?1.5:0)-(ai.spots||[]).reduce((a,s,i)=>a+(Math.abs(s-f.x)<1.6?1.4/(i+1):0),0);
   }
-  v+=(g.rand()-.5)*byLevel([12,5,1.6,.8],L);if(!best||v>best.v)best={v,u,stick:{x,y},x:f.x};
+  v+=(g.rand()-.5)*byLevel([12,5,1.6,.8],L);if(!best||v>best.v)best={v,u,stick:sticks[k],x:f.x};
  }
  if(best){ai.stick=best.stick;ai.spots=[best.x,...(ai.spots||[])].slice(0,3)}
  return best?.u;
@@ -395,7 +399,7 @@ function sportCpu(g,p){
  const press=key=>key==='jab'||key==='air'?{light:true}:key==='side'||key==='heavy'?{x:fwd,[key==='heavy'?'heavy':'light']:true}:key==='up'||key==='airU'?{y:1,light:true}:key==='down'||key==='airD'?{y:-1,light:true}:{x:fwd,light:true};
  // Un coup avec direction retourne l'athlète ; lancé en pleine course, « côté » devient le coup de course. Un bouton encore tenu est d'abord relâché.
  // À partir de Sportif, une frappe décisive se choisit entre plusieurs, et vise l'espace libre.
- // shortcut: au tennis et au football, viser ainsi fait perdre plus de points qu'il n'en rapporte (mesuré) ; à reprendre avant de l'y étendre.
+ // shortcut: au tennis et au football, viser ainsi ne rapporte rien contre l'ordinateur (mesuré) ; à reprendre si les échanges y semblent répétitifs.
  const decisive=()=>m.kind==='basket'||volley&&(done>=2||attack&&!p.ground);
  const swing=keys=>{const plays=[];ai.stick=null;for(const key of m.kind==='tennis'&&p.ground?[...new Set([...keys,'side','heavy','up','jab','down'])]:keys){
   const u=press(key),k=key==='airF'&&p.face!==fwd?'airB':key==='side'&&p.vx*fwd>.12?'dash':key;

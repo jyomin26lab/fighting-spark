@@ -78,7 +78,7 @@ La langue des textes (`cfg.lang`), celle des voix (`cfg.voice`) et les sous-titr
 
 **Ajouter une langue** : une ligne dans `languages` (langue.js), avec `font` si les polices du jeu n’ont pas ses caractères et `dir:'rtl'` pour l’arabe ; un fichier `locales/xx.js` ; `xx` dans LANGS (sons/generer.py) si elle est doublée, sinon elle garde les voix anglaises ; les `<script>` dans index.html. Limite connue : en lecture de droite à gauche, les phrases s’écrivent dans le bon sens, mais les écrans ne se retournent pas encore en miroir.
 
-Les panneaux de réglage ouverts par une adresse (`#feel`, `#ko`, `#lighting`, `#arene`, `#atelier`, `#morpho`, `#boss`) sont des outils de développement et restent en partie en français.
+Les panneaux de réglage ouverts par une adresse (`#feel`, `#ko`, `#lighting`, `#arene`, `#atelier`, `#morpho`, `#boss`, `#aidebug`) sont des outils de développement et restent en partie en français.
 
 ## Lancement
 
@@ -246,8 +246,24 @@ Un seul moteur (`locomotion.js`) fait marcher et courir tout le monde : héros, 
 - Une amélioration est une ligne d’`arcadeUpgrades`. Ses effets passent par `modOf(p, …)` dans le moteur ; les fiches des athlètes ne changent jamais.
 - Un nouvel athlète entre dans le parcours sans rien ajouter, sauf son terrain dans `arcadeHomes`.
 - Une nouvelle épreuve s’ajoute dans `ArcadeMinigames` ; un boss, dans `ArcadeEncounter.bosses`. Il prend la suite du dernier adversaire.
-- L’intensité règle le comportement de l’ordinateur (`cleverCpu`, `byLevel` dans duel.js). Elle ne touche ni aux dégâts, ni aux ressources, ni aux protections.
+- L’intensité règle le comportement de l’ordinateur (`ai/`, voir « Adversaires »). Elle ne touche ni aux dégâts, ni aux ressources, ni aux protections.
 - Le nom des paliers et des rencontres spéciales n’est jamais affiché : la couleur, la taille et le mouvement suffisent. En combat, l’affichage reste celui des autres modes.
+
+## Adversaires (`ai/`)
+
+L’ordinateur appuie sur les mêmes boutons que le joueur. Il ne lit jamais ses commandes et ne voit un coup qu’après son temps de réaction : `tests/ia.cjs` le vérifie.
+
+- **profils.js** — Réglages par niveau (`aiSkill`), personnalité de chaque athlète (`tempers`), rangs de l’Histoire (`ranks` : débutant, élève, avancé, rival, coach, NULL). `forms` égalise la difficulté entre athlètes.
+- **perception.js** — Photos retardées de l’adversaire, prolongées par la physique ; habitudes retenues par situation, qui s’effacent quand le joueur change de jeu.
+- **coups.js** — Portée, dégâts, éjection et suites de chaque coup, lus dans les vraies données du moteur. Aucun enchaînement n’est écrit à la main.
+- **deplacement.js** — Retour sur le terrain essayé sur une copie du duel ; chemins par les plateformes.
+- **cerveau.js** — Chaque intention reçoit une note : gain, KO, position, suite, moins le risque et la répétition. Il choisit parmi les meilleures.
+- **Nouvel athlète** — Il fonctionne sans rien ajouter. Lui donner une ligne dans `tempers`, puis régler `forms` avec `node tests/ia-banc.cjs`.
+- **Histoire** — `JEU` (story/combat.js) donne à chaque adversaire son rang et sa façon d’être. Ce qu’il a retenu du joueur reste dans la sauvegarde (`rivaux`), propre à chaque partie.
+- **Sports** — sport.js. Au volley et au basket, il essaie plusieurs frappes sur une copie du match et vise l’espace libre.
+- **La rue** — `story/vie.js` : passants qui se contournent, bavardent, s’assoient, entrent dans les boutiques ; regards des habitants ; distances des compagnons.
+- **Voir penser l’ordinateur** — `#aidebug` (développement seulement) : deux ordinateurs, niveaux, rangs, personnalités, arène, vitesse, séries de combats.
+- **Contrôle** — `node tests/ia.cjs`, puis `node tests/balance.cjs`. `node tests/ia-banc.cjs neuf vieux 2` compare à l’ancienne version, gardée dans `tests/ancienne-ia.js`.
 
 ## Mode Histoire
 
