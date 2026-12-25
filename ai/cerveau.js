@@ -13,7 +13,7 @@ function cpu(g,p,q){
  if(M.act!==p.act){const a=M.act;M.act=p.act;
   if(a&&!a.hit&&!s.block&&a.m.kind==='strike'&&!p.stun&&!M.open.some(o=>o.w==='rate'))M.open.push({w:'rate',at:g.clock})}
  if(p.landedHit===8||p.stun)M.bored=0;else M.bored+=1/60;
- breathe(g,p,s,M,S,P);
+ breathe(g,p,s,M,S);
  if(p.reborn){M.plan=M.route=null;M.mode='renaissance';return rebirthCpu(g,p,q)}
  const u=forced(g,p,q,s,M,S,P)||busy(g,p,q,s,M,S,P)||guardUp(g,p,s,M,S,P)||carryOn(g,p,q,s,M,S,P);
  return prudent(g,p,u,M);
@@ -26,19 +26,19 @@ function humour(g,p,q,M){
 }
 // RÉPIT : après quelques coups d'affilée, ou dès que sa cible lui échappe, il recule et la laisse reprendre ses appuis.
 // Le compte à rebours attend qu'elle soit debout et libre. Il se défend toujours ; un coup reçu ou une attaque qu'il remarque relance l'échange.
-function breathe(g,p,s,M,S,P){
- // Le niveau choisi compte seul, sans la forme de l'athlète : le répit promis est le même face aux neuf.
+function breathe(g,p,s,M,S){
+ // Le niveau choisi compte seul, sans la forme ni le tempérament de l'athlète : le répit promis est le même face aux neuf.
  const R=skillOf(g.level);
  const taken=s.stun||s.down>=0||s.held||s.tumble||s.off||s.ledge||s.block;
  if(p.stun||p.held){M.row=M.calm=0;return}
  // Un geste à plusieurs impacts, ou une série de jabs, compte pour un coup. Une garde martelée fatigue autant qu'un coup reçu.
  const blow=p.act||g.clock,struck=p.landedHit===8,knock=s.block&&!M.knock;M.knock=!!s.block;
  if((struck||knock)&&M.blow!==blow&&!/^jab[23]/.test(p.act?.key)){M.blow=blow;if(!M.row)M.rowMax=R.string*(.75+.5*g.rand());M.row=(M.row||0)+1}
- const full=M.row>=M.rowMax;
- if(M.row&&(full||!taken&&!p.act&&g.clock-(M.rowAt??0)>M.late+4)){M.calm=Math.round(R.rest*(1.3-.6*P.aggression)*(.8+.4*g.rand())*(full?1:.5));M.row=0;if(!M.plan?.sure)M.plan=null}
  if(struck||knock)M.rowAt=g.clock;
+ const full=M.row>=M.rowMax;
+ if(M.row&&(full||!taken&&!p.act&&g.clock-(M.rowAt??0)>M.late+4)){M.calm=Math.round(R.rest*(.8+.4*g.rand())*(full?1:.5));M.row=0;if(!M.plan?.sure)M.plan=null}
  if(!M.calm)return;
- if(s.act&&s.act!==M.calmAct&&s.dist<4){M.calmAct=s.act;if(g.rand()<S.read*.5)M.calm=0}
+ if(s.act&&s.act!==M.calmAct&&s.dist<4){M.calmAct=s.act;if(g.rand()<S.read)M.calm=0}
  else if(!taken)M.calm--;
 }
 const tap=(p,u,k)=>(p.prev[k]?0:u[k]=true,u);
@@ -432,6 +432,8 @@ function play(g,p,q,s,M,S,P){
   // Il voit la garde se lever ou la cible partir : renoncer vaut mieux que frapper dans le vide.
   if(!L.sure&&k.kind==='strike'&&s.guard&&now-L.at>3&&g.rand()<S.notice*.5)return null;
   if(s.safe||k.reachX>.5&&plunge(g,p,k,dir,p.x)<1.8)return null;
+  // Lancé trop vite près du bord, son élan l'emporterait dans le vide pendant le coup.
+  if(p.ground&&floorUnder(g,p.x+p.vx/feel.attackSlide,p.y+.2)===null)return null;
   const ready=L.key!=='dash'||p.run>8,hits=ready&&contact(k,dir,()=>[p.x,p.y],n=>s.at(n),s,.05+L.err*.5||.05)>=0;
   if(hits||L.sure){const u=strike(p,L.key,dir);if(u.light||u.heavy||u.grab||u.special||u.tilt){L.gone=true;L.until=now+(L.charge?90:2);M.mode=s.lock?'enchaînement':'attaque'}return u}
   if(now>L.at+(L.T||0)+6)return null;

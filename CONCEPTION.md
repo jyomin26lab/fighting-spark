@@ -304,6 +304,7 @@ L’ordinateur appuie sur les mêmes boutons que le joueur. Il ne lit jamais ses
 - **coups.js** — Portée, dégâts, éjection et suites de chaque coup, lus dans les vraies données du moteur. Aucun enchaînement n’est écrit à la main.
 - **deplacement.js** — Retour sur le terrain essayé sur une copie du duel ; chemins par les plateformes.
 - **cerveau.js** — Chaque intention reçoit une note : gain, KO, position, suite, moins le risque et la répétition. Il choisit parmi les meilleures.
+- **Répit** — Après quelques coups d’affilée (`string`), ou dès que sa cible se libère, l’ordinateur recule et la laisse souffler (`rest`), à tous les niveaux et de la même façon pour les neuf athlètes. Il continue de se défendre ; attaquer pendant ce temps peut relancer l’échange, surtout en Expert. CHIMÈRE-09 a son propre rythme.
 - **Nouvel athlète** — Il fonctionne sans rien ajouter. Lui donner une ligne dans `tempers`, puis régler `forms` avec `node tests/ia-banc.cjs`.
 - **Histoire** — `JEU` (story/combat.js) donne à chaque adversaire son rang et sa façon d’être. Ce qu’il a retenu du joueur reste dans la sauvegarde (`rivaux`), propre à chaque partie.
 - **Sports** — sport.js. Au volley et au basket, il essaie plusieurs frappes sur une copie du match et vise l’espace libre.

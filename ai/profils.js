@@ -17,8 +17,8 @@ const aiSkill={
  blank:[.14,.07,.03,.01], // moments d'hésitation
  charge:[14,24,36,44],    // charge la plus longue d'un smash
  craft:[.55,.8,.95,1],     // usage de sa propre mécanique
- string:[1.3,2,3.5,7],    // coups portés d'affilée avant de relâcher la pression
- rest:[150,130,80,20],    // pas de répit laissés ensuite à un adversaire redevenu libre
+ string:[1.3,2,3.5,5],    // coups portés d'affilée avant de relâcher la pression
+ rest:[150,130,80,50],    // pas de répit laissés ensuite à un adversaire redevenu libre
 };
 const skillCache=new Map();
 function skillOf(level,over){
@@ -41,7 +41,7 @@ const tempers=[
 ];
 // Forme : à niveau égal, un ordinateur tire plus ou moins bien parti de chaque athlète. Ce décalage de niveau, mesuré par
 // tests/ia-banc.cjs, rend les neuf adversaires aussi difficiles à battre les uns que les autres.
-const forms=[-.55,.35,.2,-.35,.85,-.1,0,-.3,.6];
+const forms=[-.3,.5,.2,-.5,.75,.05,-.2,-.4,.7];
 // Rangs des adversaires de l'Histoire. Chacun change la façon de jouer, pas les dégâts. teach : mécaniques qu'un coach montre volontiers.
 const ranks={
  debutant:{skill:{follow:.15,notice:.2,blank:.26,trick:0},temper:{aggression:.4,riskTolerance:.6}},
