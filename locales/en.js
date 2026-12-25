@@ -72,6 +72,7 @@ locales.en={
  'options.effects':'Sound Effects',
  'options.bindings':'Button Mapping',
  'options.right_stick':'Right Stick (Grounded)',
+ 'options.stick_jump':'Stick Jump',
  'options.tilts':'Tilts',
  'options.smashes':'Smash Attacks',
  'options.dead_zone':'Dead Zone',

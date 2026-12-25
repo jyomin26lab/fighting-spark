@@ -204,6 +204,7 @@ Le décor peint et la lumière sont indépendants : la peinture reste devant la 
 Actifs avec `feel.flick`, `feel.chargeHold` et `feel.smashEdit` ; ORIGINAL les met à 0.
 
 - **input.js** — `sample()` lit le périphérique à chaque pas. `recordInput` garde 30 images par périphérique (`readLog(d, recul)`) et y reconnaît l’impulsion : `flick` porte sa direction, son âge et un numéro, et ne sert qu’une fois. `stale` empêche une image en retard de faire expirer l’impulsion.
+- **Saut au stick** — `stickJump` (input.js, `cfg.stickJump`) change une poussée vive du stick en saut, avant le duel, qui n’en sait rien. Il attend `stickJumpWait` pas : un bouton pressé avec la poussée l’annule.
 - **duel.js** — Chaque action a sa mémoire et sa durée. `blocker(p)` dit pourquoi un athlète ne peut pas agir, `freeAt(a)` donne la première image libre d’un geste, `smashState(a)` l’état du smash. Un jab de moins de trois pas devient un smash si l’impulsion arrive juste après.
 - **Charge** — `a.charge` (0 à 60) règle tout : dégâts, effets, son, vibration, gel, secousse. `a.held` compte aussi le maintien. Événements : `charge`, `full`, `release`, et `fizzle` si elle est interrompue.
 - **Poses** — `chargePoses[id][coup]` dans athletes.js. `part` nomme la pièce qui porte l’étoile.
