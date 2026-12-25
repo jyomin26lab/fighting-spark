@@ -7,8 +7,11 @@ function box(x,y,w,h,color,r=0){
 function poly(points,color){
  c.fillStyle=color;c.beginPath();for(let i=0;i<points.length;i+=2)c.lineTo(points[i],points[i+1]);c.closePath();c.fill();
 }
+// Taille des textes choisie par le joueur : elle grossit ce qui est petit, les titres sont déjà lisibles.
+const textScale=()=>1+.14*(cfg.text||0);
 function label(s,x,y,size,color=paper,align='left',max=1500,font='bold'){
  if(/[\uE000-\uE01F]/.test(s))return iconLabel(s,x,y,size,color,align,max,font);
+ if(size<34)size*=textScale();
  c.fillStyle=color;c.font=font==='big'?size+'px '+typeface('Impact, Haettenschweiler, sans-serif'):font+' '+size+'px '+typeface('"Bahnschrift", Arial');
  c.textAlign=align;c.textBaseline='middle';c.fillText(s,x,y,max);
 }
@@ -56,6 +59,7 @@ const toggleInfo=k=>{cfg.infos^=1<<k;if(k===7&&cfg.infos>>7)cfg.infos|=24;save()
 const who=i=>mode===1&&i?'CPU':tr('battle.player',{n:i+1});
 // Texte cerné d'encre : lisible sur n'importe quel décor, sans cadre derrière.
 function outlined(s,x,y,size,color=paper,align='left',max=1500){
+ if(size<34)size*=textScale();
  c.font=size+'px '+typeface('Impact, Haettenschweiler, sans-serif');c.textAlign=align;c.textBaseline='middle';c.lineJoin='round';
  c.lineWidth=size*.2;c.strokeStyle=ink;c.strokeText(s,x,y+size*.03,max);c.fillStyle=color;c.fillText(s,x,y,max);
 }
@@ -442,6 +446,7 @@ function draw(t,advance){
 function drawScreen(t,advance){
  zones=[];c=ctx;c.clearRect(0,0,1600,900);bg.clearRect(0,0,1600,900);
  surface.style.visibility='visible';
+ if(screenId==='setup')setup.render(t,advance);
  if(screenId==='intro'&&!opening.render(t))surface.style.visibility='hidden';
  if(screenId==='boot')boot.render(t);
  if(screenId==='home'){home(t);if(!cursor&&t-homeAt>1.2)cine.passage.pret(3)}
@@ -469,7 +474,7 @@ function drawScreen(t,advance){
  if(arcade.handles(screenId))arcade.draw(t);
  // Sous-titre d'une réplique qui compte (début de match, victoire, défaite) : jamais pour un cri ni une attaque.
  const said=['fight','results','ranking'].includes(screenId)&&!film.on&&doublage.caption();
- if(said){c=ctx;c.globalAlpha=said[1];outlined(tr(said[0]),800,screenId==='fight'?690:850,34,paper,'center',1100);c.globalAlpha=1}
+ if(said){c=ctx;c.globalAlpha=said[1];outlined(subtitle(said[0]),800,screenId==='fight'?690:850,34*textScale(),paper,'center',1100);c.globalAlpha=1}
  if(story.handles(screenId))story.draw(t);
  if(screenId==='fight'&&story.on)combat.draw(t);
  if(['fight','versus','aventure'].includes(screenId))loading.overlay();

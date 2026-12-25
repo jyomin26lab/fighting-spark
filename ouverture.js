@@ -297,14 +297,15 @@ const opening=(()=>{
  let on=false,t=-1,clock=0,last=0,held=0,push={chroma:0,wobble:0,glow:0},jobs=[],busy=false,sounding=false,asked=false;
  function build(){seed=7;kit={scene:new T.Scene(),trash:[],glint:{value:-20}};}
  // Une tâche par image : la scène du film.
+ const stills=()=>retro.hidden(()=>{for(const at of [2,7.5,11.8,13.8]){shot(at);compose(at);present(kit.scene,eye)}}),faces=()=>roster.map(f=>()=>getPortrait(f.id));
  const prepare=()=>[build,skyDome,spark,trail,earth,blast,logo,()=>retro.hidden(()=>{
     busy=true;renderer.setRenderTarget(retro.target());renderer.compileAsync(kit.scene,eye).catch(()=>{}).then(()=>{busy=false});renderer.setRenderTarget(null)}),
-   ()=>retro.hidden(()=>{for(const at of [2,7.5,11.8,13.8]){shot(at);compose(at);present(kit.scene,eye)}})];
+   stills];
  // first : étapes à préparer avant le film (demarrage.js).
  function begin(first=[]){
   on=true;t=-1;held=0;sounding=asked=false;
   // Le noir du début sert aussi à préparer les portraits de la sélection et le menu.
-  jobs=[...first,...prepare(),...roster.map(f=>()=>getPortrait(f.id)),()=>{const z=zones;homeMenu(0,9);drawLogo(800,450,1);zones=z;c.clearRect(0,0,1600,900)},
+  jobs=[...first,...prepare(),...faces(),()=>{const z=zones;homeMenu(0,9);drawLogo(800,450,1);zones=z;c.clearRect(0,0,1600,900)},
    ()=>{parade.load(0);parade.load(1)},
    // Les matières du combat, puis une question à la carte graphique : Firefox n'y répond qu'une fois prêt, et le film ne part pas sur une image figée.
    compileShaders,()=>renderer.getContext().getError()];
@@ -313,6 +314,8 @@ const opening=(()=>{
  // Une étape de préparation. Rend vrai tant qu'il en reste.
  const warm=()=>{if(busy)return true;if(!jobs.length)return false;jobs.shift()();return true};
  // Fin de la séquence de lancement. known : le joueur a déjà fait un geste, le film part donc tout de suite avec le son.
+ // Le niveau d'image a changé depuis la préparation : les portraits et les cibles du film sont refaits sans attendre le film.
+ const again=()=>{if(kit&&!jobs.length)jobs=[stills,...faces()]};
  let known=false;const wake=k=>{asked=known=k};
  // Le navigateur garde le son muet jusqu'au premier geste : sans geste jusqu'ici, PRESS A BUTTON l'attend sous l'étincelle. Ce geste lance le film, le suivant le passe.
  function press(){if(!on)return;if(t>0)leave(true);else asked=true}
@@ -355,7 +358,7 @@ const opening=(()=>{
   }
   return true;
  }
- return {AT,begin,warm,wake,render,press,after,logoScale,get on(){return on},get t(){return t},kick:()=>push,
+ return {AT,begin,warm,again,wake,render,press,after,logoScale,get on(){return on},get t(){return t},kick:()=>push,
   // Pour les captures et les tests : une image précise, sans horloge.
   still(at){while(jobs.length)jobs.shift()();lighting.studio();lighting.cinema({grade:GRADE});shot(at);push=compose(at);present(kit.scene,eye)}};
 })();

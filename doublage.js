@@ -27,7 +27,7 @@ const doublage=(()=>{
   return Promise.all(jobs);
  }
  // Joue une prise ; rang : une voix n'en coupe une autre du même combattant que si elle compte davantage. Rend sa durée, 0 si rien n'est joué.
- function play(i,base,{rank=1,volume=.8,delay=0,bus='ko',pan=0,line=false,wait=false,caption=''}={}){
+ function play(i,base,{rank=1,volume=.8,delay=0,pan=0,line=false,wait=false,caption=''}={}){
   const now=clock(),seat=seats[i];
   if(now<seat.end&&rank<=seat.rank)return 0;
   // Pendant une réplique, les petits cris de l'autre s'effacent.
@@ -37,7 +37,7 @@ const doublage=(()=>{
   const take=load(base+k),go=()=>{
    if(!take.buffer)return 0;
    const at=wait?Math.max(0,delay-(clock()-now)):delay,long=take.buffer.duration;
-   if(!vocal(take.buffer,{seat:i,volume,delay:at,bus,pan,line}))return 0;
+   if(!vocal(take.buffer,{seat:i,volume,delay:at,pan,line}))return 0;
    const start=clock()+at;seat.end=start+long;seat.rank=rank;
    if(line){quiet=start+long+.15;if(caption&&cfg.subs&&phrase(caption+k))sub={key:caption+k,from:start,to:start+Math.max(long,1.4)+.35}}
    return at+long;
@@ -51,7 +51,7 @@ const doublage=(()=>{
  const cry=(g,i,kind,rank,volume)=>{const who=nameAt(g,i);return who?play(i,'cri_'+who+'_'+kind,{rank,volume,pan:side(g,i)}):0};
  const talk=(g,i,kind,o)=>{const who=nameAt(g,i);return who?play(i,'mot_'+who+'_'+kind,{rank:4,volume:1,line:true,...o}):0};
  function event(g,e){
-  const i=e.i,now=clock();if(i!==0&&i!==1||!cfg.fx)return;
+  const i=e.i,now=clock();if(i!==0&&i!==1||!cfg.speech)return;
   switch(e.type){
    case 'ult':talk(g,i,'ultime',{rank:5});return;
    // Une technique sur trois se dit, jamais deux de suite dans les sept secondes ; les autres s'entendent à l'effort.
@@ -88,14 +88,14 @@ const doublage=(()=>{
  // Fin de match, après l'annonceur : le gagnant, puis une fois sur deux le perdant.
  function finish(g,delay){
   const w=g.winner,l=1-w,me=nameAt(g,w),you=nameAt(g,l),token=++close;if(w<0)return;
-  const long=me?talk(g,w,'victoire',{rank:7,delay,bus:'ui',caption:'voice.'+me+'_victoire'}):0;
-  if(you&&(!me||chance(.5)))setTimeout(()=>{if(token===close&&screenId==='results')talk(g,l,'defaite',{rank:7,bus:'ui',caption:'voice.'+you+'_defaite'})},1000*(Math.max(long,delay)+.45));
+  const long=me?talk(g,w,'victoire',{rank:7,delay,caption:'voice.'+me+'_victoire'}):0;
+  if(you&&(!me||chance(.5)))setTimeout(()=>{if(token===close&&screenId==='results')talk(g,l,'defaite',{rank:7,caption:'voice.'+you+'_defaite'})},1000*(Math.max(long,delay)+.45));
  }
  // Écrans sans duel : le choix d'un combattant, la fin d'un parcours Arcade.
- const alone=(i,id,kind,o={})=>voiceNames[id]?play(i,'mot_'+voiceNames[id]+'_'+kind,{rank:8,volume:1,line:true,bus:'ui',wait:true,...o}):0;
+ const alone=(i,id,kind,o={})=>voiceNames[id]?play(i,'mot_'+voiceNames[id]+'_'+kind,{rank:8,volume:1,line:true,wait:true,...o}):0;
  // Une réplique du mode Histoire : rend la prise, ou null s'il n'y en a pas (le murmure du texte prend alors le relais).
  const line=(id,key)=>load('rec_'+id+'_'+key);
- function tell(take){hush();return take.buffer&&vocal(take.buffer,{seat:0,volume:1,bus:'ko',line:true})?take.buffer.duration:0}
+ function tell(take){hush();return take.buffer&&vocal(take.buffer,{seat:0,volume:1,line:true})?take.buffer.duration:0}
  function hush(){close++;sub=null;quiet=0;for(const i of [0,1]){fadeVocal(i);seats[i].end=0}}
  const caption=()=>{const now=clock();if(!sub||now>sub.to)return null;return now<sub.from?null:[sub.key,Math.min(1,(now-sub.from)/.1,(sub.to-now)/.1)]};
  return {event,open,finish,alone,prepare,line,tell,hush,caption,source,variants,set filmed(v){filmed=v},left:()=>Math.max(0,quiet-clock())};

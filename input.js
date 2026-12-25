@@ -2,12 +2,14 @@
 const bindNames=['bind.left','bind.right','bind.up','bind.down','bind.jump','bind.attack','bind.special','bind.smash','bind.shield','bind.grab','bind.ultimate','bind.pause'];
 const fields=['left','right','up','down','jump','light','special','heavy','guard','grab','ult','pause'];
 const defaults=()=>({
- music:4,fx:7,shake:true,rumble:true,flash:true,trails:true,films:true,opening:true,guide:true,subs:true,sante:false,lang:'',voice:'vo',dead:15,cstick:0,juggle:2,hud:1,infos:7,level:1,stocks:3,minutes:5,size:2,win:0,target:5,walls:0,ropes:0,sport:1,ballon:0,format:1,points:7,two:0,aide:1,scene:2,
+ music:4,fx:7,shake:true,rumble:true,flash:true,trails:true,films:true,opening:true,guide:true,subs:true,sante:false,lang:'',voice:'vo',subLang:'',master:10,speech:7,calls:7,calm:false,vfx:10,text:0,hue:0,full:false,setup:0,dead:15,cstick:0,juggle:2,hud:1,infos:7,level:1,stocks:3,minutes:5,size:2,win:0,target:5,walls:0,ropes:0,sport:1,ballon:0,format:1,points:7,two:0,aide:1,scene:2,
  binds:[['KeyA','KeyD','KeyW','KeyS','Space','KeyJ','KeyK','KeyL','ShiftLeft','KeyU','KeyI','Escape'],
  ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Numpad0','Numpad1','Numpad2','Numpad3','ControlRight','Numpad4','Numpad5','Enter'],
  [14,15,12,13,0,2,1,3,7,6,5,9]]});
 
 const settingsKey='hc-game-v1';
+// cfg.setup : prochaine étape de la première configuration (configuration.js), setupDone quand elle est finie.
+const setupDone=9;
 function usableKey(k){
  return typeof k==='string' && /^[a-zA-Z][a-zA-Z0-9]{0,30}$/.test(k) &&
   !/^(Meta|Alt|Unidentified|Fn)/.test(k) && !['F5','F11','F12','PrintScreen'].includes(k);
@@ -25,16 +27,22 @@ function setBinding(binds,bank,index,key){
 function readSettings(){
  const out=defaults();
  let stored;
- try{stored=JSON.parse(localStorage.getItem(settingsKey))}catch{return out}
+ try{
+  // La moindre trace d'une partie passée : ce joueur a déjà ses réglages, la première configuration ne lui est jamais imposée.
+  if(Object.keys(localStorage).some(k=>/^(hc-|hors-cadre-|fighting-spark-)/.test(k)))out.setup=setupDone;
+  stored=JSON.parse(localStorage.getItem(settingsKey));
+ }catch{return out}
  if(!stored||typeof stored!=='object')return out;
- for(const [name,lo,hi] of [['music',0,10],['fx',0,10],['dead',5,60],['level',0,2],['stocks',1,5],['size',0,4],['win',0,1],['walls',0,2],['ropes',0,2],['cstick',0,1],['juggle',0,3],['hud',0,3],['infos',0,255],['sport',0,1],['ballon',0,1],['format',0,3],['points',1,30],['two',0,1],['aide',0,2],['scene',0,2]]){
+ for(const [name,lo,hi] of [['music',0,10],['fx',0,10],['dead',5,60],['level',0,2],['stocks',1,5],['size',0,4],['win',0,1],['walls',0,2],['ropes',0,2],['cstick',0,1],['juggle',0,3],['hud',0,3],['infos',0,255],['sport',0,1],['ballon',0,1],['format',0,3],['points',1,30],['two',0,1],['aide',0,2],['scene',0,2],['master',0,10],['speech',0,10],['calls',0,10],['vfx',3,10],['text',0,2],['hue',0,3],['setup',0,setupDone]]){
   const n=stored[name];
   if(Number.isInteger(n)&&n>=lo&&n<=hi)out[name]=n;
  }
+ // Avant leurs propres réglages, les voix suivaient les effets.
+ for(const name of ['speech','calls'])if(stored[name]===undefined)out[name]=out.fx;
  // Ancienne zone morte par défaut, trop large pour lire une impulsion.
  if(stored.cstick===undefined&&out.dead===20)out.dead=15;
- for(const name of ['flash','rumble','shake','trails','films','opening','guide','subs','sante'])if(typeof stored[name]==='boolean')out[name]=stored[name];
- if(Object.hasOwn(languages,stored.lang))out.lang=stored.lang;
+ for(const name of ['flash','rumble','shake','trails','films','opening','guide','subs','sante','calm','full'])if(typeof stored[name]==='boolean')out[name]=stored[name];
+ for(const name of ['lang','subLang'])if(Object.hasOwn(languages,stored[name]))out[name]=stored[name];
  // Un joueur d'avant les voix d'origine garde ce qu'il entendait : sa langue choisie, ou celle de ses textes ('').
  out.voice=voiceChoices.includes(stored.voice)?stored.voice:'';
  if([2,3,5,8,0].includes(stored.minutes))out.minutes=stored.minutes;
@@ -52,7 +60,8 @@ function readSettings(){
  return out;
 }
 let cfg=readSettings();
-function save(){try{localStorage.setItem(settingsKey,JSON.stringify(cfg))}catch{}}
+// Rend faux quand le navigateur refuse d'enregistrer.
+function save(){try{localStorage.setItem(settingsKey,JSON.stringify(cfg));return true}catch{return false}}
 function resetBindings(bank){
  defaults().binds[bank].forEach((key,i)=>setBinding(cfg.binds,bank,i,key));
  save();

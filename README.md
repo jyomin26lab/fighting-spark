@@ -6,6 +6,10 @@ Pour jouer hors ligne, télécharge puis ouvre **dist/FIGHTING-SPARK.html** dans
 
 **Premier match** — Dans le menu, descends sur « Contre le CPU » et appuie quatre fois sur Entrée pour lancer Naël contre Aya sur le Toit, puis une fois de plus quand « COMBATTRE » s’affiche. Les flèches changent le choix, Entrée ou A valide, Échap ou B revient. Sur la sélection, J ou X ouvre la fiche de l’athlète (mécanique, techniques, conseils) et R ou Y change la difficulté du CPU. Valide les deux athlètes l’un après l’autre. En fin de partie, Entrée ou A lance la revanche.
 
+## Première configuration
+
+Au tout premier lancement, une étincelle t’accompagne sur six écrans : langue, graphismes, écran, son, commandes, accessibilité. Chaque réglage se voit ou s’entend tout de suite. Le jeu essaie ton appareil et marque d’une étoile le niveau d’image conseillé. **Tab**, **Start** ou « Garder les réglages conseillés » va droit à la fin. Si tu fermes en route, tu reprends à la même étape. **Options › Jeu › Refaire la configuration** y revient quand tu veux. Si tu as déjà joué, rien ne t’est demandé et tes réglages ne changent pas.
+
 ## Ouverture
 
 Au lancement, un court message rappelle que le jeu est en développement, puis une manette 3D montre les commandes telles qu’elles sont réglées. Branche une manette et essaie : ses boutons, ses gâchettes et ses sticks bougent avec les tiens. Start, Entrée ou un clic passe à la suite ; sans rien toucher, tout s’enchaîne seul jusqu’à une étincelle qui attend un appui, car le navigateur garde le son coupé avant le premier geste. Elle devient le Spark d’un film de quinze secondes, puis le logo rejoint le menu, où les neuf athlètes dessinés défilent un par un. Un appui passe le film. Dans **Options › Jeu**, « Guide des commandes au lancement » et « Film d’ouverture » se retirent séparément ; **Options › Commandes › Guide des commandes** remontre le schéma. Le message disparaît en mettant `DEVELOPMENT_BUILD` à `false` en haut de `demarrage.js`.

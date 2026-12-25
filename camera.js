@@ -76,6 +76,8 @@ function backdrop([top,bottom]){
 // Nom du décor d'une arène : c'est aussi celui de son profil d'éclairage (lumiere.js).
 const lookOf=id=>['toit','cour'][id]||maps[id].look;
 let stageKey;
+// Angle ajouté par le joueur dans l'aperçu de la première configuration.
+const orbit={yaw:0,tilt:0};
 function stageFor(id,t,g,map=g?.map||maps[id]){
  // Une arène PERSO réglée dans l'éditeur se reconstruit quand ses réglages changent.
  const key=id+(map.match?'match':'')+(map.size===4?JSON.stringify(arenaCustom[id]||{}):'');
@@ -223,7 +225,7 @@ function fightScene(g,t,advance){
  // Tant que les deux pieds peuvent tenir au-dessus du HUD, conserver cette marge.
  if(top-bottom<span*.51)cameraY=clamp(cameraY,top-span*.26,bottom+span*.25);
  const final=g.exit&&screenId==='end'&&!g.match?.camps,elapsed=50-outro;
- if(final&&elapsed>9){
+ if(final&&elapsed>9&&!cfg.calm){
   const victor=g.ps[g.winner],zoom=clamp((elapsed-9)/39,0,1)**2;
   span+=(10-span)*zoom;
   cameraX+=(victor.x-cameraX)*zoom;
@@ -233,12 +235,12 @@ function fightScene(g,t,advance){
  // Gros plan sur celui qui déclenche son ultime, puis retour sec au cadre du duel.
  let vx=cameraX,vy=cameraY,vw=span;
  const cine=g.cine&&!final?g.cine:null;
- if(cine){
+ if(cine&&!cfg.calm){
   const p=g.ps[cine.i],k=Math.min(1,cine.t/7)*clamp((superFreeze+7-cine.t)/9,0,1),z=k*k*(3-2*k);
   vw+=(9.6-vw)*z;vx+=(p.x+p.face*.5-vx)*z;vy+=(p.y+1.95-vy)*z;
  }
  // Coup de zoom bref sur les gros impacts.
- if(cfg.shake)for(const e of fx)if((e.type==='finish'||e.type==='detonate'||e.type==='hit'&&e.intensite>=.45)&&e.age<9){
+ if(cfg.shake&&!cfg.calm)for(const e of fx)if((e.type==='finish'||e.type==='detonate'||e.type==='hit'&&e.intensite>=.45)&&e.age<9){
   const k=(1-e.age/9)*(e.type==='hit'?.1:.2)*feel.camZoom;vw*=1-k;vx+=(e.x-vx)*k;vy+=(e.y-vy)*k;
  }
  // Secousse dirigée : un coup lourd pousse le cadre dans le sens de la frappe, d'autant plus fort qu'il était chargé.
@@ -246,7 +248,7 @@ function fightScene(g,t,advance){
   const k=(1-e.age/9)**2*Math.cos(e.age*1.3)*(.18+.5*(e.charge||0))*feel.camShake;if(e.key==='heavyU')vy+=k;else if(e.key==='heavyD')vy-=k;else vx+=e.dir*k;
  }
  // Caméra d'impact du zoom de KO : remplace le cadre le temps de la séquence, puis le rend sans saut.
- const K=screenId==='replay'?null:ko.camera(vx,vy,vw)||courtView.film.camera(g,vx,vy,vw),yaw=K?.yaw||0,roll=K?.roll||0,tilt=Math.PI/20+(K?.tilt||0);
+ const K=screenId==='replay'||cfg.calm?null:ko.camera(vx,vy,vw)||courtView.film.camera(g,vx,vy,vw),yaw=(K?.yaw||0)+orbit.yaw,roll=K?.roll||0,tilt=Math.PI/20+(K?.tilt||0)+orbit.tilt;
  if(K)({x:vx,y:vy,w:vw}=K);
  positionCamera(vx+Math.cos(t*145)*shake,vy+Math.sin(t*112)*shake,vw,tilt,yaw,roll);viewSpan=vw;
  trauma*=Math.pow(.76,advance);clearWorld();stageFor(g.stage,t,g);

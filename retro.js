@@ -18,6 +18,7 @@ const retro=(()=>{
   ['shadow','gfx.shadows','g',['gfx.shadows_off','gfx.round','gfx.polygonal']],
   ['light','gfx.light_intensity','g',[50,150,10],'%'],
   ['quality','gfx.lighting','g',['RETRO','CLASSIC','ENHANCED','ULTRA']],
+  ['beam','gfx.light_effects','g',[0,10,1]],
   ['crt','gfx.crt_filter','c',['menu.off','menu.on']],
   ['power','gfx.crt_intensity','c',[0,10,1]],
   ['scan','gfx.scanlines','c',[0,10,1]],
@@ -49,7 +50,7 @@ const retro=(()=>{
   ['RETRO HYBRID',{res:4,scale:100,pixel:1,snap:1,texture:0,depth:1,dither:3,fog:3,shadow:2,light:100,crt:1,power:7,scan:5,sharp:5,mask:0,maskPower:3,curve:3,corner:3,chroma:2,bleed:3,noise:1,wobble:0,glow:3,vignette:4,bright:105,contrast:105,sat:110,persist:0,ui:0}]
  ];
  const DEFAULT=5;
- const fresh=()=>({preset:DEFAULT,quality:2,...PRESETS[DEFAULT][1]});
+ const fresh=()=>({preset:DEFAULT,quality:2,beam:10,...PRESETS[DEFAULT][1]});
  // Lecture validée : une valeur hors bornes ou d'un mauvais type reprend celle du préréglage par défaut.
  function read(){
   const out=fresh();let saved;
@@ -144,14 +145,16 @@ const retro=(()=>{
  const crt=new T.ShaderMaterial({vertexShader:vert,uniforms:{
    tQuant:{value:quantTarget.texture},tPrev:{value:trail[0].texture},tUI:{value:ui},tBack:{value:back},uBack:{value:0},uRes:{value:new T.Vector2()},uOut:{value:new T.Vector2()},uTime:{value:0},
    uPixel:{value:1},uOn:{value:1},uScan:{value:0},uSharp:{value:0},uMask:{value:0},uMaskType:{value:0},uCurve:{value:0},uCorner:{value:0},uChroma:{value:0},
-   uBleed:{value:0},uNoise:{value:0},uWobble:{value:0},uGlow:{value:0},uVignette:{value:0},uBright:{value:1},uContrast:{value:1},uSat:{value:1},uPersist:{value:0},uUI:{value:0}},
+   uBleed:{value:0},uNoise:{value:0},uWobble:{value:0},uGlow:{value:0},uVignette:{value:0},uBright:{value:1},uContrast:{value:1},uSat:{value:1},uPersist:{value:0},uUI:{value:0},uCut:{value:0}},
   fragmentShader:`precision highp float;varying vec2 vUv;uniform sampler2D tQuant,tPrev,tUI,tBack;uniform float uBack;uniform vec2 uRes,uOut;uniform float uTime,uPixel,uOn,uScan,uSharp,uMask,uMaskType,
-   uCurve,uCorner,uChroma,uBleed,uNoise,uWobble,uGlow,uVignette,uBright,uContrast,uSat,uPersist,uUI;
+   uCurve,uCorner,uChroma,uBleed,uNoise,uWobble,uGlow,uVignette,uBright,uContrast,uSat,uPersist,uUI,uCut;
    vec2 warp(vec2 uv){vec2 c=uv*2.-1.;c*=1.+uCurve*.018*c.yx*c.yx;return c*.5+.5;}
    vec4 pix(vec2 uv){vec2 p=uv*uRes;return texture2D(tQuant,uPixel>.5?(floor(p)+.5)/uRes:uv);}
    float luma(vec3 c){return dot(c,vec3(.299,.587,.114));}
    float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
    void main(){
+    // Comparaison : à droite d'une ligne penchée, l'image avant le téléviseur.
+    if(uCut>0.&&vUv.x*1600.>uCut+(vUv.y-.5)*200.){vec4 r=pix(vUv);if(uBack>.5)r.rgb=mix(texture2D(tBack,vUv).rgb,r.rgb,r.a);if(uUI>.5){vec4 u=texture2D(tUI,vUv);r.rgb=mix(r.rgb,u.rgb,u.a);}gl_FragColor=vec4(r.rgb,1.);return;}
     vec2 uv=warp(vUv);
     // Distorsion analogique : lignes très légèrement décalées, lentement.
     uv.x+=uWobble*.0012*sin(uv.y*uRes.y*.35+uTime*3.)*sin(uTime*.7+uv.y*7.);
@@ -206,7 +209,7 @@ const retro=(()=>{
  function grade(w,h){
   const u=quantize.uniforms,P=lighting.grade;u.uGrade.value=S.quality?1:0;if(!S.quality)return;
   const fine=S.quality>1,ink=lighting.inked;u.uTone.value=P.tone;u.uExpo.value=P.expo;u.uLook.value.set(P.contrast,P.sat,P.temp,P.vig);u.uBlur.value=ink?0:P.blur;
-  u.uAO.value=fine&&!ink?P.ao:0;u.uSteps.value=S.quality>2?8:6;u.uBloom.value=fine&&!ink?P.bloom*lighting.glare:0;if(!u.uBloom.value)return;
+  u.uAO.value=fine&&!ink?P.ao:0;u.uSteps.value=S.quality>2?8:6;u.uBloom.value=fine&&!ink?P.bloom*lighting.glare*S.beam/10:0;if(!u.uBloom.value)return;
   const b=bright.uniforms,[one,two]=bloomTargets,W=one.width,H=one.height,pass=(from,to,x,y,cut)=>{b.map.value=from.texture;b.px.value.set(x,y);b.cut.value=cut;renderer.setRenderTarget(to);renderer.render(post,flat)};
   quad.material=bright;pass(lowTarget,one,1/w,1/h,1);for(let i=1;i<=(S.quality>2?3:2);i++){pass(one,two,i/W,0,0);pass(two,one,0,i/H,0)}
  }
@@ -240,8 +243,8 @@ const retro=(()=>{
   u.uRes.value.set(w,h);u.uOut.value.set(surface.width,surface.height);u.uTime.value=t;u.uPixel.value=S.pixel;u.uOn.value=S.crt;
   u.uScan.value=k*S.scan/10;u.uSharp.value=S.sharp/10;u.uMask.value=k*S.maskPower/10;u.uMaskType.value=S.mask;u.uCurve.value=S.crt?S.curve:0;
   u.uCorner.value=S.crt?S.corner:0;u.uChroma.value=k*S.chroma/10;u.uBleed.value=k*S.bleed/10;u.uNoise.value=k*S.noise/10;u.uWobble.value=k*S.wobble;
-  u.uGlow.value=k*S.glow/10*1.6;u.uVignette.value=k*S.vignette/10;u.uBright.value=S.bright/100;u.uContrast.value=S.contrast/100;u.uSat.value=S.sat/100;
-  u.uPersist.value=S.crt?S.persist/10*.6:0;u.uUI.value=withUI?1:0;
+  u.uGlow.value=k*S.glow/10*1.6*S.beam/10;u.uVignette.value=k*S.vignette/10;u.uBright.value=S.bright/100;u.uContrast.value=S.contrast/100;u.uSat.value=S.sat/100;
+  u.uPersist.value=S.crt?S.persist/10*.6:0;u.uUI.value=withUI?1:0;u.uCut.value=S.crt?api.cut:0;
   // Zoom de KO : aberration, ondulation et halo poussés le temps du gel et de la libération (nuls avec « Flashs réduits »).
   if(typeof ko!=='undefined'&&screenId!=='replay'){const q=courtView.film.kick()||ko.kick();u.uChroma.value+=q.chroma;u.uWobble.value+=q.wobble;u.uGlow.value+=q.glow}
   if(typeof opening!=='undefined'&&opening.on){const q=opening.kick();u.uChroma.value+=q.chroma;u.uWobble.value+=q.wobble;u.uGlow.value+=q.glow}
@@ -283,11 +286,17 @@ const retro=(()=>{
   if(key==='preset'){if(value<PRESETS.length)Object.assign(S,PRESETS[value][1])}
   // Le niveau d'éclairage est indépendant des préréglages d'époque.
   else if(key==='quality')lighting.refresh();
+  else if(key==='beam');
   else S.preset=PRESETS.length;
   store();scene();
  }
+ // Plusieurs réglages d'un coup. Le nom affiché redevient celui d'un préréglage dès que tout y correspond. keep faux : essai, rien n'est enregistré.
+ function apply(values,keep=true){
+  const old=S.quality;Object.assign(S,values);if(S.quality!==old)lighting.refresh();
+  const n=PRESETS.findIndex(([,p])=>Object.keys(p).every(k=>p[k]===S[k]));S.preset=n<0?PRESETS.length:n;if(keep)store();scene();
+ }
  function reset(){Object.assign(S,fresh());lighting.refresh();store();scene()}
- const api={S,FIELDS,PRESETS,begin,present,end,target,hidden,unwarp,scene,fog,set,reset,backdrop:false,get frames(){return frame}};
+ const api={S,FIELDS,PRESETS,begin,present,end,target,hidden,unwarp,scene,fog,set,apply,reset,backdrop:false,cut:0,get frames(){return frame}};
  return api;
 })();
 const present=retro.present;

@@ -30,7 +30,7 @@ await send('Emulation.setDeviceMetricsOverride',{width,height,mobile:false,devic
 async function run(expression){const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception.description);return r.result.value}
 const url=new URL(process.argv[3]==='dist'?'../dist/FIGHTING-SPARK.html':'../index.html',import.meta.url).href
 // Isoler la page de test des périphériques physiques éventuellement utilisés en parallèle.
-await send('Page.addScriptToEvaluateOnNewDocument',{source:'navigator.getGamepads=()=>[]'})
+await send('Page.addScriptToEvaluateOnNewDocument',{source:'navigator.getGamepads=()=>[];try{localStorage["hc-game-v1"]??="{}"}catch{}'}) // un joueur déjà configuré : tests/configuration.mjs teste le tout premier lancement
 const boot=async()=>{await wait(850);for(let i=0;i<80&&!await run('typeof screenId!=="undefined"');i++)await wait(100)}
 await send('Page.navigate',{url:height===1080?url:url+'#menu'});await boot()
 async function snap(key){
@@ -214,8 +214,8 @@ console.log('3 manches, 2 revanches OK')
 if(height===720){
  await key('Escape');for(let i=0;i<3;i++)await key('ArrowUp');await key('Enter')
  assert.equal(await run('screenId'),'options');await snap('options')
- // Sommaire, page Son, première ligne ; Échap remonte au sommaire puis à l'accueil.
- await key('ArrowDown');await key('ArrowDown');await key('Enter');await key('ArrowRight')
+ // Sommaire, page Son, deuxième ligne (musique) ; Échap remonte au sommaire puis à l'accueil.
+ await key('ArrowDown');await key('ArrowDown');await key('Enter');await key('ArrowDown');await key('ArrowRight')
  assert.deepEqual(await run('[optionPage,cfg.music]'),['options.audio',5]);await key('Escape');assert.deepEqual(await run('[screenId,optionPage,cursor]'),['options','',2])
  await key('Escape');assert.deepEqual(await run('[screenId,cursor]'),['home',6])
  await send('Page.reload');await boot();assert.equal(await run('cfg.music'),5)
@@ -223,7 +223,7 @@ if(height===720){
  await run("go('options');optionPage='options.language';cursor=0;1");const word=()=>run("[language(),voiceLanguage(),tr('menu.training'),document.documentElement.lang]"),[from]=await word();
  await key('ArrowRight');const swapped=await word();assert.notEqual(swapped[0],from);assert.equal(swapped[3],swapped[0]);assert.equal(swapped[2],swapped[0]==='en'?'Training':'Entraînement');await snap('langue');
  // La langue des voix est dans la page Son : original, français, anglais ; la narration suit les textes en original.
- await run("optionPage='options.audio';cursor=2;setVoiceLanguage('vo');1");assert.equal((await word())[1],swapped[0]);assert.equal(await run('castLanguage()'),'vo');
+ await run("optionPage='options.audio';cursor=5;setVoiceLanguage('vo');1");assert.equal((await word())[1],swapped[0]);assert.equal(await run('castLanguage()'),'vo');
  await key('ArrowRight');await key('ArrowRight');const mixed=await word();assert.equal(mixed[0],swapped[0]);assert.equal(mixed[1],'en');assert.equal(await run('castLanguage()'),'en');
  await send('Page.reload');await boot();assert.deepEqual(await word(),mixed);await run("cfg.voice='';setLanguage('');1");await send('Page.reload');await boot();assert.equal((await word())[0],from);
  // Pilotes simulés, sans toucher au système.

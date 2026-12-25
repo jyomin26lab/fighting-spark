@@ -269,7 +269,7 @@ const recit=(()=>{
   zones.push({x:x-44,y:y-44,w:88,h:96,cmd:'ok'});
  }
  function titrer(){const {t,n,big,small}=titre,k=min(1,t/40,(n-t)/40);c.save();c.globalAlpha=ease(max(0,k));if(small)outlined(small,110,734,34,'#ffd98a');outlined(big,108,790,84,paper);c.restore()}
- const police=s=>c.font='600 '+s+'px '+typeface('"Trebuchet MS", "Segoe UI", sans-serif');
+ const police=s=>c.font='600 '+s*textScale()+'px '+typeface('"Trebuchet MS", "Segoe UI", sans-serif');
  function lignes(chars,w,s){police(s);const mots=chars.join('').split(' '),out=[];let l='';for(const m of mots){const q=l?l+' '+m:m;if(l&&c.measureText(q).width>w){out.push(l);l=m}else l=q}out.push(l);return out}
  // Réplique : le nom sur sa couleur, le texte qui se déroule, rien d'autre.
  function parole(t){
@@ -277,7 +277,7 @@ const recit=(()=>{
   poly([x+18,y,x+w+18,y,x+w-18,y+150,x-18,y+150],'rgba(18,13,32,.88)');poly([x-1,y+75,x+18,y,x+27,y,x-9,y+150,x-18,y+150],D.coul);
   if(D.nom){c.font='32px '+typeface('Impact, Haettenschweiler, sans-serif');const nw=c.measureText(D.nom).width;poly([x+42,y-26,x+84+nw,y-26,x+74+nw,y+18,x+32,y+18],D.coul);c.fillStyle='#160f26';c.textAlign='left';c.textBaseline='middle';c.fillText(D.nom,x+58,y-3)}
   D.lignes??=lignes(D.chars,w-110,36);police(36);c.textAlign='left';c.textBaseline='middle';c.fillStyle=D.nom?'#fdf6e6':'#cfe6f2';let left=floor(D.n);const top=y+(D.lignes.length>2?46:D.lignes.length>1?56:80);
-  D.lignes.forEach((l,i)=>{const q=[...l];c.fillText(q.slice(0,max(0,left)).join(''),x+58,top+i*(D.lignes.length>2?38:46));left-=q.length+1});
+  D.lignes.forEach((l,i)=>{const q=[...l];c.fillText(q.slice(0,max(0,left)).join(''),x+58,top+i*(D.lignes.length>2?38:46)*(1+.05*cfg.text));left-=q.length+1});
   if(D.n>=D.chars.length&&!opts.auto&&!D.muet)star(x+w-34,y+118+4*sin(t*6),13,D.coul,0);if(opts.auto){for(const i of [0,1])poly([x+w-50+i*13,y+108,x+w-39+i*13,y+117,x+w-50+i*13,y+126],D.coul)}
   c.restore();zones.push({x:0,y:0,w:1600,h:900,cmd:'ok'});
  }

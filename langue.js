@@ -10,6 +10,9 @@ const spoken=l=>languages[l]?l:'';
 const language=()=>typeof cfg!=='undefined'&&spoken(cfg.lang)||spoken(region.slice(0,2).toLowerCase())||'en';
 // Langue du doublage général : annonceur, narration, Dr Kanda… En ORIGINAL (cfg.voice==='vo'), elle suit la langue des textes.
 const voiceLanguage=()=>{const l=spoken(cfg.voice)||language();return voiceTakes[l]?l:'en'};
+// Les sous-titres d'une réplique enregistrée peuvent être dans une troisième langue.
+const subtitleLanguage=()=>typeof cfg!=='undefined'&&spoken(cfg.subLang)||language();
+const subtitle=key=>subtitleLanguage()===language()?tr(key):locales[subtitleLanguage()][key]??tr(key);
 // Langue des combattants : la leur en ORIGINAL, sinon celle du doublage. voiceChoices et setVoiceLanguage suffisent à un écran de réglage.
 const voiceChoices=['vo','fr','en'],castLanguage=()=>cfg.voice==='vo'?'vo':voiceLanguage(),voiceChoice=()=>voiceChoices.includes(cfg.voice)?cfg.voice:voiceLanguage();
 const voiceChoiceName=v=>v==='vo'?tr('options.voice_original'):languages[v].name;

@@ -101,6 +101,18 @@ demarrage.js (`boot`) précède le film : message de développement, manette 3D 
 - **Téléphone** : le même schéma, sur un écran dont les boutons viennent de `touch.layout` (tactile.js).
 - **Préparation** : les étapes de `opening.warm` se font pendant que le message est immobile. S’il en reste à la fin, le message attend.
 
+## Première configuration
+
+configuration.js (`setup`, écran `setup`) s’intercale entre le message de développement et le film, à la place du guide de la manette.
+
+- **Mémoire** : `cfg.setup` est la prochaine étape, `setupDone` (9) quand tout est fini. `readSettings` met 9 dès qu’une clé du jeu existe : un ancien joueur ne la voit jamais. Aucune autre clé.
+- **Réglages** : les lignes viennent de `optionsRows(page)` et de `retro.apply`. Un nouveau choix de langue des voix ajouté aux options y apparaît donc seul.
+- **Essai de l’appareil** (`measured`) : du plus beau niveau au plus léger, sur la scène affichée, sans rien enregistrer. Sans compilation parallèle (Firefox), il part d’ENHANCED.
+- **Aperçu** : un `Duel` isolé dans le parc, piloté par des commandes de joueur. `close3d` rend sa mémoire.
+- **Sortie** : `farewell` finit sur la même étincelle que la première image du film.
+- **Volumes** : `voiceBus` (sound.js) envoie `voix_*`, `annonce_*` et `ko_annonce` à l’annonceur, `dit_*` aux voix.
+- **Essai** : `node tests/configuration.mjs [firefox] [dist]`.
+
 ## Ouverture
 
 ouverture.js calcule tout le film dans le moteur, en 3D, à partir du seul temps `t` : aucune image ne dépend de la précédente. ouverture-monde.js contient le tracé des continents, les villes et les régions colorées ; logo-data.js, les contours du logo officiel (blanc, rose, rouge, cyan), partagés par le film et le menu (`drawLogo`).

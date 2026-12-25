@@ -37,7 +37,7 @@ let old='';for(let k=0;k<30;k++){w.wait(9);w.doublage.event(g,{type:'ult',i:1});
 w.wait(9);w.doublage.event(g,{type:'ko',i:0});assert(/cri_yara_ko/.test(w.played.at(-1).name)||/nargue/.test(w.played.at(-1).name));
 // Une rafale de coups ne fait pas parler : ni phrase, ni cri à chaque impact.
 {w.wait(20);const n=w.played.length;for(let k=0;k<60;k++){w.wait(.1);w.doublage.event(g,{type:'swish',i:0,key:'light1'})}const heard=w.played.slice(n);assert(heard.length&&heard.length<12,heard.length+' cris en 6 s');assert(heard.every(p=>!p.line))}
-{const n=w.played.length;w.cfg.fx=0;w.wait(9);w.doublage.event(g,{type:'ult',i:0});assert.equal(w.played.length,n);w.cfg.fx=7}
+{const n=w.played.length;w.cfg.speech=0;w.wait(9);w.doublage.event(g,{type:'ult',i:0});assert.equal(w.played.length,n);w.cfg.speech=7}
 // Un duel n'est jamais modifié par ses voix.
 {const f=duel(0,2);for(const p of f.ps)Object.freeze(p);Object.freeze(f.ps);Object.freeze(f);await w.doublage.prepare([0,2]);for(const type of ['ult','cast','swish','charge','release','break','finish','hit','ko'])w.doublage.event(f,Object.freeze({type,i:0,key:'heavyF',power:1,famille:'lourd',intensite:.9}))}
 // Le corps prêté au héros de l'Histoire ne lui donne pas la voix du combattant ; son coach, lui, garde la sienne.
@@ -47,7 +47,7 @@ w.doublage.hush();w.wait(9);w.doublage.open(duel(0,2));assert(/mot_(nael|teo)_ri
 w.wait(9);assert.equal(w.doublage.caption(),null);
 {w.cfg.subs=false;w.doublage.hush();w.doublage.open(duel(0,2));w.wait(1);assert.equal(w.doublage.caption(),null);w.cfg.subs=true}
 {w.doublage.hush();w.wait(9);const n=w.played.length;w.doublage.filmed=true;w.doublage.open(duel(0,2,{ids:[0,0]}));assert.equal(w.played.length,n,'une entrée filmée a déjà parlé');w.story.on=true;w.doublage.filmed=false;w.doublage.open(duel(0,2));assert.equal(w.played.length,n);w.story.on=false}
-{w.screen='results';w.wait(9);w.doublage.finish(duel(0,2,{winner:0}),2);const p=w.played.at(-1);assert(/mot_nael_victoire/.test(p.name)&&p.delay===2&&p.bus==='ui');w.doublage.hush()}
+{w.screen='results';w.wait(9);w.doublage.finish(duel(0,2,{winner:0}),2);const p=w.played.at(-1);assert(/mot_nael_victoire/.test(p.name)&&p.delay===2);w.doublage.hush()}
 // Coachs : leurs sept répliques, dans la langue choisie.
 for(const who of w.voiceNames.slice(0,9))for(const k of [1,2,3,4,'fin','visite'].map(s=>'coach_'+who+'_'+s).concat('coach_plus_tard'))assert(w.doublage.line(who,k),who+' '+k);
 assert.equal(w.doublage.line('kanda','coach_nael_1'),null);
