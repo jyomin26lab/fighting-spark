@@ -89,7 +89,30 @@ const {audioOn,sound,music,duck,reelSound,vocal,fadeVocal}=(()=>{
  const signals={ready:.34,ult:1,finish:.8,ko:.8,sudden:.9,win:3.2,start:.5,announce:1.2,quake:.46,slam:.3,bolt:.4,detonate:.6,barrage:.5,geyser:.4,pot:.45};
  const pace=[1.12,1,1.18,.84,1.06,1.26,.96,1.02,.9,.72];
  const juggles={foot:['frappe_ballon',1],basket:['rebond',1],volley:['manchette',1.05],tennis:['balle',1.05],rugby:['frappe_ballon',.82],medecine:['reception',.7],spark:['renait_lache',1.25],pasteque:['pasteque',1],bombe:['boing',.85],haltere:['poteau',.75],poulet:['poulet',1],tete:['boing',1.2]};
+ // VOLLEY ET TENNIS. La main ou la raquette, puis la matière touchée : panneau, vitre, verrière, sable, court, filet.
+ // Plus c'est fort, plus c'est ample et grave. Le public réagit au point selon ce qu'il vient de voir.
+ function courtMix(type,id,n,e){
+  const tennis=game.match.kind==='tennis',el=elements[id]||elements[0],k=e?.force||0;
+  switch(type){
+   case 'touch':{
+    const hit=e.set?['manchette',.95,tennis?1.2:1]:tennis?k>.55||e.smash?['raquette',.7+.3*k,1.12-.2*k]:['balle',.65+.35*k,1.18-.3*k]:k>.45||e.smash?['main_ballon',.65+.35*k,1.12-.22*k]:['manchette',.8+.2*k,1.05-.15*k];
+    return [hit,...(e.smash?[['lourd',.4,.85],['souffle_lourd',.35,1.15]]:k>.6?[['souffle',.4,.85]]:[]),...(e.block?[['garde',.5]]:[]),...(e.save?[['reception',.45,.85],['foule_oh',.4,1.15,.05]]:[]),...(e.perfect?[['parfait',.8]]:[])];
+   }
+   case 'bank':return [e.roof?['toit_verre',.3+.65*n,1.2-.3*n]:[tennis?'vitre_serre':'vitre_halle',.35+.65*n,1.15-.25*n],...(n>.6?[['lourd',.5*n,.75]]:[]),...(e.aura>=0?[[elements[e.aura]+'_choc',.5,1.1,.01]]:[])];
+   case 'ballbounce':return [tennis?['balle',.2+.35*n,.72]:['reception',.2+.45*n,.8],...(!tennis&&n>.5?[['plonge_sable',.3*n,1.4]]:[])];
+   case 'net':return [['filet_balle',Math.min(1,.45+n*.55)]];
+   case 'dive':return [['esquive',.55,.9],['saut',.3,.85]];
+   case 'slide':return tennis?[['glisse_court',.75],['reception',.3,.7]]:[['plonge_sable',.85]];
+   case 'arm':return n?[['charge_debut',.5,pace[id]],[el+'_appel',.35,1.1]]:[['charge_debut',.25,.6]];
+   case 'super':return e.step==='hold'?[['regard',.45,1.25],[el+'_appel',.75],['charge_boucle',.2,1.4]]:[[el+'_ultime',.8,1.15],['final',.5,1.1],[tennis?'raquette':'main_ballon',.9,.8],...(id===7?[['morsure',.45,1.1,.05]]:id===6?[['tigre',.5,1.15,.04]]:[])];
+   case 'point':{
+    const g=e.grade||0,own=e.aura>=0;
+    return [...(g?[['final',.25+.1*g,1.05-.05*g]]:[]),...(own?[[elements[e.aura]+'_choc',.6,.85]]:[]),['sifflet',.35,1.05,.12],...(g>1?[['foule',.5+.12*g,1,.05],['applaudit',.55,1,.7]]:e.why==='out'||e.why==='serve'||e.why==='net'?[['foule_oh',.5]]:[['applaudit',.45+.2*g,1,.1]]),...(g>3?[['victoire',.5,1,.5]]:[])];
+   }
+  }
+ }
  function mixFor(type,id,n,key,feel){
+  if(game?.match?.camps){const court=courtMix(type,id,n,feel);if(court)return court}
   const el=elements[id]||elements[0],force=Math.min(1,Math.max(0,n)/24);
   const tilt=key==='specialU'?1.16:key==='specialD'?.86:key==='specialF'?1.07:key==='follow'?1.12:1;
   switch(type){
@@ -318,6 +341,17 @@ const {audioOn,sound,music,duck,reelSound,vocal,fadeVocal}=(()=>{
    hum.env.gain.setTargetAtTime((.1+.26*k)*(1-(full?.22:.4*k)*(.5+.5*Math.sin(a.held*(full?.17:.25+.3*k)))),ac.currentTime,.02);
   }
  }
+ // Le public d'un long échange : un murmure qui enfle frappe après frappe, et retombe au point.
+ let stands=null;
+ function tension(){
+  const m=screenId==='fight'&&game?.match,on=m?.camps&&level.match&&ac.state==='running',k=on&&!m.wait?Math.max(0,Math.min(1,(m.rally-3)/13)):0;
+  if(!on){if(stands){stands.env.gain.setTargetAtTime(0,ac.currentTime,.1);stands.src.stop(ac.currentTime+.6);stands=null}return}
+  if(!stands){
+   const buffer=k&&soundBank.get('amb_echange');if(!buffer)return;
+   const src=ac.createBufferSource(),env=ac.createGain();src.buffer=buffer;src.loop=true;src.loopStart=.2;src.loopEnd=buffer.duration-.55;env.gain.value=0;src.connect(env);env.connect(channels.match);src.onended=()=>{src.disconnect();env.disconnect()};src.start(ac.currentTime);stands={src,env};
+  }
+  stands.env.gain.setTargetAtTime(.5*k,ac.currentTime,k?.5:.25);stands.src.playbackRate.setTargetAtTime(1+.08*k,ac.currentTime,.5);
+ }
  // Le feu de l'écran d'intensité : une boucle qui grossit avec les flammes.
  let fire=null;
  function furnace(){
@@ -346,7 +380,7 @@ const {audioOn,sound,music,duck,reelSound,vocal,fadeVocal}=(()=>{
   holding(playing);
   if(screenId==='pause'||screenId==='intro'||screenId==='boot'&&!song||!song&&ac.currentTime<reelSound.until)return;
   const last=arcade.on&&arcade.final,name=last?'finale':playing?(game.stage%2?'cour':'toit'):arcade.on?'arcade':story.on?story.theme??'ville':'menu';
-  furnace();
+  furnace();tension();
   ambience(playing&&({parc:'oiseaux',essai:'labo'}[game.map?.look]||game.map?.look));
   places();
   if(song&&(song.name!==name||screenId==='fight'&&intro>30))stopSong();

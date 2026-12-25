@@ -234,7 +234,7 @@ const courtView=(()=>{
    defenseur:()=>{const [x,y]=mid(.55);return {x,y:y+.7,w:min(14,need),tilt:.06,yaw:s*.62,roll:s*.03}},
    plongee:()=>{const [x,y]=mid(.45);return {x,y:y+.2,w:min(16,need*1.05),tilt:.42,yaw:-s*.22,roll:-s*.05}},
    rate:()=>({x:q.x+q.face*.9,y:max(1.15,q.y+.95),w:7.4,tilt:-.11,yaw:s*.34,roll:-s*.06}),
-   gagnant:()=>({x:w.x,y:w.y+1.75,w:7.6-.012*min(90,f.t),tilt:-.09,yaw:(f.by?1:-1)*(.34-.0035*min(120,f.t)),roll:(f.by?-1:1)*.03})}[name]();
+   gagnant:()=>({x:w.x,y:w.y+2.05,w:8.3-.012*min(90,f.t),tilt:-.09,yaw:(f.by?1:-1)*(.34-.0035*min(120,f.t)),roll:(f.by?-1:1)*.03})}[name]();
  }
  // Cadre du point : mélange du cadre de jeu et du plan en cours.
  function camera(g,x,y,w){

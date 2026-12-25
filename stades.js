@@ -9,7 +9,7 @@
     salle:{sky:['#1a0d2c','#12081e'],fog:0x3a1d4a,crowd:['#ff8a2a','#8a4fd8','#f4e2c4','#2a1a3a','#e0533a']},
     chantier:{sky:['#c98f4e','#4a3a30'],fog:0xb88a5a,crowd:false},
     ring:{sky:['#07070e','#05050a'],fog:0x1a1428,crowd:['#d82f3a','#2f5fd8','#f2f2f2','#1a1a22','#f2c230']},
-    plage:{sky:['#5a90c8','#c8a868'],fog:0x9ab8c8,crowd:['#f25a2a','#f2c230','#2fb8d8','#f4f0e4','#d84a8a']},
+    plage:{sky:['#5a90c8','#c8a868'],fog:0x9ab8c8,flashs:false,crowd:['#f25a2a','#f2c230','#2fb8d8','#f4f0e4','#d84a8a']},
     tennis:{sky:['#8ac8f0','#2a4a3a'],fog:0x9ac8e0,crowd:['#f4f4ee','#2f6fd8','#f2c230','#3a7a4a','#d8402f']},
     skate:{sky:['#c84a8a','#3a2a6a'],fog:0xb85a7a,crowd:false},
     glace:{sky:['#0e1a36','#0a1226'],fog:0x2a4470,crowd:['#d82f3a','#2f5fd8','#f4f4f4','#1d2438','#f2c230']},
@@ -285,7 +285,8 @@
 
   // Public peint sur la toile : ses appareils photo crépitent, plus fort aux grands moments.
   function flashs(pano){
-    const n=26,mesh=new T.InstancedMesh(new T.CircleGeometry(.17,4),new T.MeshBasicMaterial({color:'#fffbe8',toneMapped:false}),n),m=new T.Matrix4();mesh.position.z=.1;pano.add(mesh);let excite=0
+    const eclair=new T.CircleGeometry(.2,8),at=eclair.attributes.position;for(let i=2;i<=8;i+=2)at.setXY(i,at.getX(i)*.28,at.getY(i)*.28) // une étoile à quatre branches
+    const n=26,mesh=new T.InstancedMesh(eclair,new T.MeshBasicMaterial({color:'#fffbe8',toneMapped:false}),n),m=new T.Matrix4();mesh.position.z=.1;pano.add(mesh);let excite=0
     return {cheer(v){excite=Math.max(excite,v)},update(t){
       excite*=.985
       for(let i=0;i<n;i++){const u=t*(1.6+excite*2)+i*.37,k=Math.floor(u),r=q=>{const v=Math.sin(k*12.9+i*78.2+q)*43758.5;return v-Math.floor(v)},on=r(0)<.08+.8*excite&&u-k<.16,s=on?.6+r(1)*.8:0;m.makeScale(s,s,s).setPosition(r(2)*30-15,1+r(3)*4.5,0);mesh.setMatrixAt(i,m)}
@@ -543,7 +544,7 @@
       spots=[0,1].map(i=>{const g=new T.ConeGeometry(1.8,22,8,1,true);g.translate(0,-11,0);const m=new T.Mesh(g,new T.MeshBasicMaterial({color:'#fffbe8',transparent:true,opacity:.03,depthWrite:false,side:T.DoubleSide,toneMapped:false,blending:T.AdditiveBlending}));m.position.set(i?7:-7,20,-2);root.add(m);return m})
     }
     const deck=M.mesh('Terrain');root.add(deck)
-    const people=L.crowd&&crowdRows.length?peint?flashs(pano):crowd(root,L.crowd,crowdRows,new T.Color(L.sky[1])):null
+    const people=L.crowd&&crowdRows.length&&!(peint&&L.flashs===false)?peint?flashs(pano):crowd(root,L.crowd,crowdRows,new T.Color(L.sky[1])):null
     const board=L.crowd&&look!=='roda'&&!map.match?.half?screen(root,0,look==='ring'?14:12.5,-12,9,{stade:'#f2c230',salle:'#ff8a2a',ring:'#d82f3a',glace:'#2f5fd8',octogone:'#d82f3a',plage:'#2fb8d8'}[look]||'#f2c230'):null
     let flash=0,flashLabel=''
     const cheers={point:1,goal:1,dunk:1,ringout:.9,wallbreak:.8,ko:.8,finish:.6,splat:.4,ropebreak:.7,spike:1,rally:.4,roda:.6,ramp:.3,splash:.25,spring:.12}

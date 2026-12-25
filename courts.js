@@ -19,6 +19,8 @@ for(const k in strokes)Object.assign(strokes[k],{jab2:strokes[k].jab,jab3:stroke
 const saves={
  dive:{wind:4,fly:20,slide:10,rise:16,speed:.27,hop:.3,reach:1.7,r:.62,free:.7},
  lunge:{wind:3,fly:15,slide:8,rise:10,speed:.24,hop:0,reach:1.75,r:.7,free:.5}};
+// Du centre du corps au bout des doigts, à plat ventre ; au tennis, la raquette s'ajoute. Mesuré sur les modèles.
+const stretch=[2.3,1.85,1.6,2.3,1.95,1.5,1.65,2.05,1.65,2.6];
 const saveMoves=Object.fromEntries(Object.entries(saves).map(([k,o])=>[k,{...stroke(k==='dive'?'court.dive':'court.lunge',o.wind,o.fly,o.slide+o.rise,1,.6,2,1.2),save:o}]));
 // La fiche d'un geste dans un match à deux camps ; rien ailleurs, ni pour les techniques propres à chaque athlète.
 const courtBook=new Map();

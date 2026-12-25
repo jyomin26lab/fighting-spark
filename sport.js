@@ -113,7 +113,9 @@ const gain=(p,n)=>{p.meter=Math.min(100,p.meter+n*modOf(p,'meter'))};
 function keepSide(g,p){
  const m=g.match;if(!m?.camps)return;
  // Bras tendus, un plongeon s'arrête avant : ni les mains ni la raquette ne passent chez l'adversaire ou dans le mur.
- const s=courtSide(p),r=bodyHalf(p),d=p.x*s,save=p.act?.m.save,long=save&&p.act.t>=save.wind?save.reach:0,net=p.face===-s?long:0,back=p.face===s?long:0;
+ // Trop près pour s'allonger, le corps recule à mesure que les bras s'étendent.
+ const s=courtSide(p),r=bodyHalf(p),d=p.x*s,save=p.act?.m.save,long=save&&p.act.t>=save.wind?Math.max(r,((stretch[p.id]||2)+(m.kind==='tennis'?.65:0))*modOf(p,'size')*(p.act.key==='dive'?1:.85))-r:0,net=p.face===-s?long:0,back=p.face===s?long:0;
+ if(long&&d<r+net)p.x+=s*Math.min(r+net-d,.2);else if(long&&d>m.edge-r-back)p.x-=s*Math.min(d-m.edge+r+back,.2);
  if(d<r+net){if(d<r)p.x=s*r;if(p.vx*s<0)p.vx=0;if(p.rx*s<0)p.rx=0}
  else if(d>m.edge-r-back){if(d>m.edge-r)p.x=s*(m.edge-r);if(p.vx*s>0)p.vx=0;if(p.rx*s>0)p.rx=0}
 }

@@ -276,7 +276,7 @@ function fighterTag(g,p){
  const other=g.ps[1-p.i],nearby=Math.abs(p.x-other.x)<1.02&&Math.abs(p.y-other.y)<.62;
  const offset=nearby?(p.x===other.x?(p.i?1:-1):Math.sign(p.x-other.x))*34:p.hold?-p.face*65:0;
  const sx=clamp(x+offset,53,1547),sy=clamp(y,45,696);
- if(phase?.name==='DISINTEGRATION'||g.cine||(g.exit&&g.winner!==p.i||drill?.result==='drill.success'&&p.i===1)&&screenId!=='replay')return;
+ if(phase?.name==='DISINTEGRATION'||g.cine||typeof courtView!=='undefined'&&courtView.film.on||(g.exit&&g.winner!==p.i||drill?.result==='drill.success'&&p.i===1)&&screenId!=='replay')return;
  if(cfg.hud)outlined(who(p.i),sx,sy-3,24,col,'center');
  poly([sx-13,sy+11,sx+13,sy+11,clamp(x,sx-20,sx+20),sy+(y<35?-35:27)],ink);poly([sx-8,sy+13,sx+8,sy+13,clamp(x,sx-20,sx+20),sy+(y<35?-29:22)],col);
  if(y>710||y<0||x<0||x>1600){
