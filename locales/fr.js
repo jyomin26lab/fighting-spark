@@ -440,7 +440,8 @@ locales.fr={
  'court_help.super_6':'Elle monte, et le tigre la rabat vers le sol.',
  'court_help.super_7':'Une vague porte la balle, puis le requin plonge avec elle.',
  'court_help.super_8':'Un lob immense qui retombe à la verticale sur le point choisi.',
- 'court_help.super_9':'La signature de l’adversaire, mêlée à une autre. Aucune balle n’est la même.',
+ 'court_help.super_9':'Un miroir géant, une boucle de pétales, puis un trait droit vers le point choisi.',
+ 'court_help.super_10':'La signature de l’adversaire, mêlée à une autre. Aucune balle n’est la même.',
  // super : les Super Shots gardent leur nom dans toutes les langues
  'super.thunder_dunk':'Thunder Dunk',
  'super.tidal_reversal':'Tidal Reversal',

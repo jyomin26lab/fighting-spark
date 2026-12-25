@@ -50,7 +50,8 @@ const courtView=(()=>{
   if(e.type==='super'){
    const go=e.step==='go',z=go?8:6;
    quad(K.RING,x,y,BACK,z*(go?1.2:1.6-q),z*(go?1.2:1.6-q),own,q,{seed});if(q<1)quad(K.STAR,x,y,BACK+.2,z*(1-.5*q),z*(1-.5*q),own,0,{extra:1,alpha:1-q*q,rot:seed});
-   if(go){const way=atan2(e.vy,e.vx);quad(K.BURST,x,y,BACK-.3,6.5,6.5,own,.1+.9*q,{seed});sparks(x,y,20,q,5,own,seed,1.7,way+PI);quad(K.RING,x,.1,.5,9*q+1,1.9*q+.2,own,q,{seed:4});T.element(g,e.id===BOSS?m.ball.supA:e.id,T.palOf(e.id===BOSS?m.ball.supA:e.id),x,y,q,1.2,seed,sign(e.vx),'court');
+   if(go){const way=atan2(e.vy,e.vx);if(e.id!==9)quad(K.BURST,x,y,BACK-.3,6.5,6.5,own,.1+.9*q,{seed}); // Venus : son miroir se brise à la place
+    sparks(x,y,20,q,5,own,seed,1.7,way+PI);quad(K.RING,x,.1,.5,9*q+1,1.9*q+.2,own,q,{seed:4});T.element(g,e.id===BOSS?m.ball.supA:e.id,T.palOf(e.id===BOSS?m.ball.supA:e.id),x,y,q,1.2,seed,sign(e.vx),'court');
     // Lin : l'onde sort en octogone.
     if(e.id===5&&q<1)poly8(T,K,x,y,1.4+4.5*q,own,q,8)}
    return true;
@@ -91,6 +92,7 @@ const courtView=(()=>{
   }else signature(g,T,K,p,b,held,u,way,fast,b.aura,r);
  }
  function signature(g,T,K,p,b,held,u,way,fast,id,r){
+  if(id===9)return venusView.bloom(g,p,b,held,u,way,r);
   const {quad,stone,arc}=T,t=g.clock,pal=T.palOf(id),x=b.x,y=b.y,bx=cos(way),by=sin(way),R=r+.5;
   // Une traînée de flammes ou d'eau derrière la balle, et un halo derrière elle.
   quad(K.GLOW,x,y,BACK-.2,(5+2*u)*(held?u+.3:1),(5+2*u)*(held?u+.3:1),pal,0,{alpha:.75});

@@ -16,7 +16,7 @@ window.venusGestes=(()=>{
   if(p.fin===0){
    // Le miroir monte, le rouge passe sur les lèvres, le couvercle claque : elle est prête, elle l'a toujours été.
    const m=de(d,.1,.6),f=de(d,2.7,3.2),r=sin(min(1,max(0,(d-.9)/1.5))*PI*3)*.05*(d<2.4?1:0);
-   stance(-.04,1.12,-.05,mix(.75,.35,f),1);target(0,mix(.5,.42,f),mix(mix(1.35,1.95,m),1.12,f),mix(.2,-.1,f),1);target(1,mix(.3+r,.3,f),mix(mix(1.3,1.66,m),1.86+.02*s,f),mix(.38,.5,f),1);
+   stance(-.04,1.12,-.05,mix(.75,.35,f),1);target(0,mix(.52,.46,f),mix(mix(1.35,1.95,m),1.9+.02*s,f),mix(.2,-.05,f),1);target(1,mix(.24+r,-.08,f),mix(mix(1.3,1.7,m),1.2,f),mix(.36,.44,f),1);
    regle({head:mix(mix(.8,.42,m),.55,f),tilt:mix(.1,.16,f)});p.mine=d<.8?'':d<2.4?'oh':d<3.3?'clin':'rire';
   }else if(p.fin===1){
    // Le bras se tend, le meilleur profil, deux poses : la seconde seulement sera gardée.
@@ -151,7 +151,7 @@ window.venusGestes=(()=>{
   const a=p.anim,A=p.act,m=A?.m,n=A?.t??0,on=m?n-m.prep:0,miroir=(k=1.35,o=1.95)=>['poudrier',k,.16,.02,0,0,-PI/2,-PI/2,o];
   if(a==='defaite')return [['poudrier-casse',1.35,.13,.04,.02,.2,.5,-.4,1.8],null];
   if(a==='win'&&p.depuis!=null){const d=p.depuis;
-   if(p.fin===0)return [['poudrier',1.3,.13,.04,.02,.2,.5,-.4,1.8*(1-de(d,2.55,2.7))],d<2.6?['rouge',1.2,.15,.02,0,0,0,.2]:null];
+   if(p.fin===0)return [['poudrier',1.3,.13,.04,.02,.2,.5,-.4,1.8*(1-de(d,2.55,2.7))],d<2.6?['rouge',1.7,.13,.05,0,0,0,1.7]:null];
    if(p.fin===1)return [['telephone',1.25,.14,.04,0,0,PI/2,0],null];
    const r=mix(1.25,.22,de(d,2.1,2.8));return d>2.85?null:[null,null,...[0,1,2].map(i=>{const b=t*(6-2*de(d,1.2,2.6))+i*TAU/3;return {lieu:'corps',nom:'pinceau',k:1.7*(1-de(d,2.6,2.85)),x:cos(b)*r,z:-sin(b)*r,y:mix(.3+.22*sin(b*2),-.35,de(d,2.1,2.7)),ry:b+PI/2,rz:.35}})];
   }

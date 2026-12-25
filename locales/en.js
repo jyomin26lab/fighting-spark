@@ -439,7 +439,8 @@ locales.en={
  'court_help.super_6':'The ball climbs, and the tiger swats it down.',
  'court_help.super_7':'A wave carries the ball, then the shark dives with it.',
  'court_help.super_8':'A towering lob that drops straight down on the spot you picked.',
- 'court_help.super_9':'Your opponent’s signature, blended with another. No two are alike.',
+ 'court_help.super_9':'A giant mirror, a loop of petals, then a straight line to the spot you picked.',
+ 'court_help.super_10':'Your opponent’s signature, blended with another. No two are alike.',
  // super : les Super Shots gardent leur nom dans toutes les langues
  'super.thunder_dunk':'Thunder Dunk',
  'super.tidal_reversal':'Tidal Reversal',

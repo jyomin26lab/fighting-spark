@@ -132,7 +132,7 @@ const venusView=(()=>{
   const q=window.venusGestes.pauses[p.i];if(p.anim!=='idle'||!q||q.nom!=='baiser'&&q.nom!=='brosse')return;
   const u=(q.k-.42)/.5;if(u<=0||u>=1)return;const F=p.face,x=p.x+F*.75,y=p.y+1.72,n=u*60;
   if(q.nom==='baiser')for(let i=0;i<12;i++){const v=max(0,min(1,u*1.5-rand(i)*.5)),d=2.6*expo(v)*(.4+.6*rand(i+4));if(v>0&&v<1)forme(i%4?'scintille':'petale',x+F*d,y+(rand(i+8)-.4)*d*.55-.35*v*v,.34*sin(PI*v),.34*sin(PI*v),{pal:i%3?JAUNE:ROSE,z:1.3,rot:n*.1+i,t:v,gain:1.4})}
-  else{forme('poudre',x+F*(.5+1.5*expo(u)),y+.12*u,F*(.6+2.1*expo(u)),.5+.9*u,{pal:ROSE,z:1.2,t:.15+.85*u,seed:3});pluie(x+F*.6,y,n,50,{nb:8,v:1.7,a:F>0?0:PI,ouv:.8,sorte:'paillettes',pal:JAUNE,s:.2})}
+  else{forme('poudre',x+F*(.1+1.7*expo(u)),y+.22+.12*u,F*(.6+2.1*expo(u)),.5+.9*u,{pal:ROSE,z:1.2,t:.15+.85*u,seed:3});pluie(x+F*.6,y,n,50,{nb:8,v:1.7,a:F>0?0:PI,ouv:.8,sorte:'paillettes',pal:JAUNE,s:.2})}
  }
  function paint(g,T){
   for(const p of g.ps)if(p.id===ID&&!p.reborn&&!(g.exit&&g.winner!==p.i)){
@@ -199,5 +199,27 @@ const venusView=(()=>{
     m.position.set(o.x,o.y+.02,.25);m.scale.setScalar(1.5*(eclos?1-pas(o.t,fin,fin+16):1)+.001);m.rotation.set(0,.4,o.etat==='chute'?o.age*.2:0);m.ouvre(k,o.age*.02+(eclos?o.t*(o.pigment===4?.42:.32):0),eclos?k:0)}
   }
  }
- return {paint,event,bodies,pluie,portail,orbite,eclat,petale};
+ // ── Crystal Bloom, au volley et au tennis. Le miroir s'ouvre derrière la balle, puis elle le traverse ; tout reste derrière elle, qui garde ses couleurs.
+ function bloom(g,p,b,held,u,way,r){
+  const P=fard(p),t=g.clock,x=b.x,y=b.y,bx=cos(way),by=sin(way),miroir=(X,Y,s,use,gain=1)=>{
+   // La glace, son cadre d'or, deux reflets en biais, et une corolle rose autour.
+   const e=s*(1-use*.4),d=e*.5,L=[];for(let i=0;i<12;i++)L.push(X-d+2*d*i/11,Y);ruban(L,q=>d*Math.sqrt(max(0,1-(2*q-1)**2)),{pal:CRISTAL,style:R.TRAIT,z:-.94,alpha:.5*gain});
+   for(let i=0;i<10;i++){const c=TAU*i/10+t*.006;forme('petale',X+cos(c)*d*1.24,Y+sin(c)*d*1.24,d*.42,d*.78,{pal:i%2?ROSE:JAUNE,style:MATIERE,z:-.97,rot:c-PI/2,t:use,seed:i,boil:0,halo:0})}
+   for(const c of [0,PI])orbite(X,Y,d,d,c,PI*1.04,.24*gain,JAUNE,R.TRAIT,-.9);
+   for(const c of [-.3,.12])ruban([X+(c-.3)*d,Y-.62*d,X+(c+.3)*d,Y+.62*d],q=>d*(c<0?.13:.05)*sin(PI*q)**.4,{pal:CRAIE,style:R.TRAIT,z:-.92,alpha:.75*gain})};
+  const k=expo(u*1.6);lueur(x,y,(2+u)*(held?.3+.7*u:1),CRISTAL,.4,-.6);
+  if(held){
+   miroir(x+p.face*.1,y,4.6*k+.01,0);orbite(x,y,r+.55,r*.55+.25,t*.16,PI*1.5,.08,JAUNE,R.TRAIT,-.4,.35);
+   for(let i=0;i<7;i++){const c=t*.07+i*TAU/7,d=(r+.35)+2.2*(1-k);petale(x+cos(c)*d,y+sin(c)*d*.9,.36*k,t*.09+i,i%3?ROSE:JAUNE,-.45)}return;
+  }
+  // Le miroir reste où elle est partie, se brise et s'éteint.
+  const m=bloom.depart[p.i]??={};if(b.supT<2||m.seq!==g.match.seq){m.seq=g.match.seq;m.x=x-bx*b.supT*.2;m.y=y-by*b.supT*.2}
+  const w=pas(b.supT,0,34);if(w<1){miroir(m.x,m.y,4.6*(1+.25*expo(w)),w,1-w);for(let i=0;i<9;i++){const c=TAU*i/9,d=1.4+3.2*expo(w*.7);forme('cristal',m.x+cos(c)*d,m.y+sin(c)*d-1.6*w*w,.5*(1-w),.85*(1-w),{pal:i%3?CRISTAL:JAUNE,style:VERRE,z:-.6,rot:c+w*3,seed:i,boil:0})}}
+  // Deux reflets de lumière la suivent sans jamais la dépasser, dans une traînée de poudre et de pétales.
+  for(let i=1;i<=2;i++)forme('scintille',x-bx*i*1.15,y-by*i*1.15,(r*2.4)*(1-.25*i),(r*2.4)*(1-.25*i),{pal:i>1?ROSE:CRISTAL,z:-.5,rot:t*.06*i,seed:i,gain:1.2,boil:0});
+  for(let i=1;i<5;i++)forme('brume',x-bx*(i*.85+.3),y-by*(i*.85+.3)+.12*sin(t*.3+i),1.5-.18*i,.95-.13*i,{pal:i%2?P:ROSE,z:-.6-.02*i,rot:way,t:min(.95,.18*i),seed:i+(t>>2),alpha:.85});
+  for(let i=0;i<8;i++){const c=(t*.028+i/8)%1;petale(x-bx*(.6+4.6*c)+by*.5*sin(c*7+i),y-by*(.6+4.6*c)-bx*.5*sin(c*7+i)-.9*c*c,.36*(1-c*.7),t*.16+i*2,i%4?ROSE:JAUNE,-.42,max(0,c*2-1))}
+ }
+ bloom.depart=[];
+ return {paint,event,bodies,bloom,pluie,portail,orbite,eclat,petale};
 })();
