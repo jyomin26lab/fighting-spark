@@ -153,6 +153,8 @@ const chimeraTime=p=>{
 // Poses tenues, par rapport au repos. Les cinématiques passent de l'une à l'autre (anim « film », p.mix=[de, vers, avancement]).
 const chimeraPoses={
  rest:{},reference:chimeraReference,
+ // Ligotée par l'étoffe de Venus : droite, face à l'objectif, bras plaqués.
+ liee:{h:[0,1.9,0],yaw:0,lean:.02,roll:0,tilt:.05,look:-.217,nod:.02,R:[-1.05,.75,.35],plant:1,L:[.8,.95,.3],palm:0,F0:[.42,0,.1,0],F1:[-.42,0,0,0],amp:.5},
  // Dans la capsule : recroquevillé, il flotte.
  hang:{h:[0,2.1,0],yaw:.1,lean:.5,roll:.06,tilt:.3,look:0,nod:.55,R:[-.95,1.15,.75],plant:.5,L:[.75,1.6,.7],palm:0,F0:[.35,.42,-.1,-.7],F1:[-.45,.6,-.2,-.8],b:[.5,.9],o:1.1,amp:.7},
  arm:{h:[0,2.05,-.2],yaw:-.45,lean:.1,roll:-.05,tilt:.05,look:.3,nod:.1,R:[-1.75,2.7,-.5],plant:0,L:[.9,1.6,.7],palm:0,F0:[.5,.3,.1,-.5],F1:[-.6,.35,-.4,-.6],b:[.3,.4],o:1.2,amp:.4},

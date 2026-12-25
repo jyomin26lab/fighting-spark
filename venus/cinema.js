@@ -43,12 +43,16 @@
 
  // ── RELOOKING DIVIN. 1. Capture. 2. Maquillage express. 3. Éjection.
  const DROIT={s:[0,1.12,-.02,.1],look:[.05,.02],h:[[.27,.93,.05],[-.27,.93,.05]],f:[[.13,.119,.02],[-.13,.119,-.02]]};
- // Le rival saucissonné, tourné vers l'objectif. CHIMÈRE-09 n'a pas d'attitude dirigée : elle garde sa pose de prise.
+ // CHIMÈRE-09 est deux fois plus grande : la caméra recule et vise plus haut, le rival s'écarte d'autant.
+ const G=()=>game.ids[1-F().by]===BOSS?1:0,plan=(...k)=>cam(...k.map(([t,y,d,a,x,h,...o])=>[t,y+.3*G(),d*(1+.45*G()),a,x+.45*G(),h+.6*G(),...o]));
+ // Le rival saucissonné, tourné vers l'objectif. CHIMÈRE-09 a sa propre pose (« liee », chimere/gestes.js).
  const ficele=(t,{lien=1,balance=.05,tour=0,...o}={})=>{
-  if(game.ids[1-F().by]===BOSS)return foe({anim:'film',mix:['rest','rest',0],s:chimera.mods.size,face:1,turn:tour-PI/2*.88,roll:balance*sin(t*.55),chimera:{phase:1,arms:0,ball:0,flame:.6,smile:0,jaw:o.maquille?.ronds?.7:0,eye:o.maquille?.ronds?2:1},lien,...o});
+  if(game.ids[1-F().by]===BOSS)return foe({anim:'film',mix:['liee','liee',0],s:chimera.mods.size,face:1,turn:tour,roll:balance*sin(t*.55),chimera:{phase:1,arms:0,ball:0,flame:.6,smile:0,jaw:o.maquille?.ronds?.7:0,eye:o.maquille?.ronds?2:1},lien,...o});
   const p=foe({face:1,turn:tour,lien,play:act([0,stand({...DROIT,s:[0,1.12,balance*sin(t*.55),.1+balance*2*sin(t*.41)],look:[.05+balance*sin(t*.5),.02+balance*.6*sin(t*.7)]})]),...o});
   // Têtes rentrées dans les épaules (Malo, Lin) : le menton remonte au-dessus du col, sinon il n'y a plus rien à maquiller.
   const {parts:{visage,veste},morph:m}=corps(true),cou=veste.position.y+.72*m.torso-(visage.position.y-.2*m.head);if(cou>0)visage.position.y+=cou;return p};
+ // Là où la soie déjà enroulée s'arrête sur lui, dans le monde.
+ const boutLien=k=>{const l=corps(true).lien;l.updateWorldMatrix(true,false);return l.localToWorld(V().fromBufferAttribute(l.geometry.attributes.position,floor(k*l.userData.n)*4+1)).toArray()};
  const PINCEAU=['pinceau',1.25,.235],TRAIT=['pinceau',.8,.235],TUBE=['rouge',1.55,.145];
  const JOUES={joue0:1,joue1:1},FINI={...JOUES,yeux:1,liner:1,levres:1,etoile:1,paillettes:1},PEUR={ronds:1,bouche:1},CHOC={...FINI,ronds:1};
  // Venus à côté de lui (cote 1 : à gauche de l'image). La pointe de l'outil touche exactement le point visé ; la main suit le manche.
@@ -67,10 +71,10 @@
    ,[[0,'cine_entree',.7],[8,'venus_soie',1],[18,'saisie',.9],[22,'venus_soie',.6,1.35]]],
   // Les ampoules s'allument : ils sont dans sa loge. Le dernier tour serre les bras.
   [44,t=>{
-   const on=t<5?.05:t<7?.6:t<9?.2:1,k=mix(.5,1,out(span(t,4,26)));mood(on);cam([0,1.42,5.4,1.5,.1,1.45,0,50,.03],[26,1.5,4.4,1.6,.15,1.55,0,47,-.02],[44,1.56,3.5,1.75,.35,1.7,0,44,-.05]);loge(.15,-2.7,8.6,.25+.75*on);
+   const on=t<5?.05:t<7?.6:t<9?.2:1,k=mix(.5,1,out(span(t,4,26)));mood(on);plan([0,1.42,5.4,1.5,.1,1.45,0,50,.03],[26,1.5,4.4,1.6,.15,1.55,0,47,-.02],[44,1.56,3.5,1.75,.35,1.7,0,44,-.05]);loge(.15,-2.7,8.6,.25+.75*on);
    const serre=t<26?0:out(span(t,26,31)),p=me({x:-.72,z:.55,mine:'rire',play:act([0,stand({s:[0,1.12,.02,.55],look:[.95,.03],h:[[.55,1.5,.1],[-.1,1.35,.45]]})],[24,stand({s:[.03,1.1,.05,.6],look:[1,.02],h:[[.62,1.45,.0],[.1,1.3,.42]]})],[30,stand({s:[-.12,1.12,-.1,.35],look:[.5,.1],h:[[.3,1.22,.2],[-.3,1.05,.5]]})],[44,stand({s:[-.1,1.12,-.08,.35],look:[.35,.12],h:[[.3,1.2,.2],[-.3,1.03,.5]]})])});
-   ficele(t,{x:.95,z:-.15,lien:k,balance:.09-.05*serre,maquille:PEUR});shade(-.72,.55);shade(.95,-.15);
-   const a=hand(p,0),l=k*TAU*3.5+PI*.25,b=[.95+.5*sin(l),1+.95*k,-.15+.45*abs(cos(l))];soie('lien',[a,[mix(a[0],b[0],.5),mix(a[1],b[1],.5)-.22*(1-serre),.5],b],.26);
+   ficele(t,{x:.95+1.1*G(),z:-.15,lien:k,balance:.09-.05*serre,maquille:PEUR});shade(-.72,.55);shade(.95+1.1*G(),-.15);
+   const a=hand(p,0),b=boutLien(k);soie('lien',[a,[mix(a[0],b[0],.5),mix(a[1],b[1],.5)-.22*(1-serre),.5],b],.26);
    hit(26,.09,8);if(t>=7)paillettes([.1,2,-1.2],2.4,10,t,.2);if(t<9)flash(5,5,.35)}
    ,[[5,'venus_lampes',1],[8,'venus_soie',.7,1.2],[26,'venus_soie',.9,.85],[27,'cible',.35,1.3]]],
   // Un coup de blush sur chaque joue.
@@ -94,18 +98,18 @@
    ,[[2,'venus_rouge',.9],[12,'venus_rouge',.5,1.4],[22,'venus_ting',1]]],
   // Le ruban se dénoue, la houppette arrive par-dessus son épaule.
   [44,t=>{
-   const c=31,k=into(span(t,14,c)),serre=t>=c?1-.35*sin(PI*span(t,c,44)):1;mood(1);cam([0,1.9,4.9,.6,.1,1.6,0,56,.1],[20,1.72,4.5,.6,-.1,1.7,0,58,.05],[c,1.35,3.9,.9,.3,1.6,0,62,-.08],[44,1.3,3.7,.95,.4,1.6,0,60,-.11]);loge(.2,-2.9,8.6);
+   const c=31,k=into(span(t,14,c)),serre=t>=c?1-.35*sin(PI*span(t,c,44)):1;mood(1);plan([0,1.9,4.9,.6,.1,1.6,0,56,.1],[20,1.72,4.5,.6,-.1,1.7,0,58,.05],[c,1.35,3.9,.9,.3,1.6,0,62,-.08],[44,1.3,3.7,.95,.4,1.6,0,60,-.11]);loge(.2,-2.9,8.6);
    const p=me({x:-1.05,mine:'rire',glow:.12*k,play:act([0,stand({s:[0,1.1,0,.8],look:[1.35,0],h:[[.5,1.5,-.2],[-.5,1.7,.4]],f:[[.4,.119,-.2],[-.4,.119,.22]]})],[18,stand({s:[-.24,.98,-.22,-.15],look:[1.35,.05],h:[[.5,1.75,-.3],[-.78,1.95,.35]],f:[[.45,.119,-.2],[-.55,.119,.22]]})],[c,stand({s:[.3,.9,.3,1.75],look:[1.4,0],h:[[-.5,1.3,-.35],[.98,1.7,.08]],f:[[.8,.119,-.18],[-.7,.119,.2]]})],[44,stand({s:[.33,.9,.32,1.8],look:[1.4,.03],h:[[-.55,1.35,-.35],[1.02,1.75,.06]],f:[[.8,.119,-.18],[-.7,.119,.2]]})])});
-   ficele(t,{x:1.4,z:-.05,lien:1-out(span(t,3,15)),tour:-.5+TAU*out(span(t,3,17)),balance:.1,maquille:CHOC});shade(-1.05);shade(1.4);
+   ficele(t,{x:1.4+.9*G(),z:-.05,lien:1-out(span(t,3,15)),tour:-.5+TAU*out(span(t,3,17)),balance:.1,maquille:CHOC});shade(-1.05);shade(1.4+.9*G());
    const a=hand(p,1),d=t<18?[-.35,.75]:[mix(-.35,.72,k),mix(.75,.12,k)],s=1.75*out(span(t,2,12));objet('houppe','houppe-geante',a[0]+d[0]*s*.55,a[1]+d[1]*s*.55,a[2],s,0,.35,mix(.9,-1.35,k)).scale.set(s*(2-serre),s*(2-serre),s*(2-serre));prop('venus-houppe-geante').scale.y=s*serre;
    if(t>16&&t<c)rush([.2,1.8,.2],[1,0,0],22,1.8,3.4,PAL,2.4);hit(c,.4,13);flash(c,4,.8);burst(1.15,1.75,.35,3.4,(t-c)/16,PAL);if(t<16)soie('lien',[[1.4,1.9-t*.05,.5],[1.9+.05*t,1.6,.6],[2.2+.07*t,1.2-.03*t,.5]],.3)}
    ,[[3,'venus_soie',.8,1.1],[12,'souffle_lourd',.7,.8],[24,'swing',.8,.7],[31,'venus_houppe',1,.7],[31,'ko_choc',.8]]],
   // L'explosion de poudre l'emporte.
   [44,t=>{
-   const u=out(t/44);mood(1);cam([0,1.5,4.6,.6,.7,1.8,0,64,-.1],[14,1.45,5.8,.75,1.1,2.2,0,62,-.04],[44,1.35,6.6,1,1.4,2.5,0,58,.04]);loge(.6,-3.2,9.6);
+   const u=out(t/44);mood(1);plan([0,1.5,4.6,.6,.7,1.8,0,64,-.1],[14,1.45,5.8,.75,1.1,2.2,0,62,-.04],[44,1.35,6.6,1,1.4,2.5,0,58,.04]);loge(.6,-3.2,9.6);
    const p=me({x:-1.05,mine:'rire',play:act([0,stand({s:[.33,.9,.32,1.8],look:[1.4,.06],h:[[-.55,1.35,-.35],[1.02,1.85,.06]],f:[[.8,.119,-.18],[-.7,.119,.2]]})],[44,stand({s:[.24,.94,.2,1.6],look:[1.2,.12],h:[[-.6,1.4,-.3],[.95,2,.1]],f:[[.8,.119,-.18],[-.7,.119,.2]]})])}),a=hand(p,1);
    objet('houppe','houppe-geante',a[0]+.62,a[1]+.3,a[2],1.75*(1+.12*sin(t*.9)*(1-u)),0,.35,-1.1);
-   foe({x:1.5+t*.115,y:.4+t*.105-t*t*.0007,z:-.4,roll:-t*.21,stun:20,vx:.3,maquille:CHOC});shade(-1.05);
+   foe({x:1.5+.8*G()+t*.115,y:.4+t*.105-t*t*.0007,z:-.4,roll:-t*.21,stun:20,vx:.3,maquille:CHOC});shade(-1.05);
    nuage([1.3,1.9,-.2],4.6,span(t,0,42),ROSE,12);nuage([1.6,2.1,.4],3,span(t,3,34),PAL,7,20);burst(1.2,1.8,.2,5.4,t/22,PAL);paillettes([1.6,2.4,0],2.6,22,t,.32);for(let i=0;i<12;i++){const w=TAU*rand(i),d=.6+3.4*out(span(t,0,30))*(.4+rand(i+3));fx(M().SHARD,1.3+cos(w)*d,1.9+sin(w)*d*.8-t*t*.0006,.3,.34*(1-u*.6),.16,[PAL,ROSE,JAUNE][i%3],0,{rot:i+t*.13})}
    hit(0,.32,20);word(3,30,'ポフンッ!!',1120,250,150,-.1);say(16,28,'line.venus_ult')}
    ,[[0,'fard_ultime',1],[1,'ko_depart',.7],[8,'venus_ting',.5,.8]]]

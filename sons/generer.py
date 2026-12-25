@@ -112,6 +112,10 @@ SOUNDS = {
     "gravite_appel": ("gravity bending around a fighter, short deep warping hum sinking in pitch, sci-fi", .8, .1),
     "gravite_choc": ("gravity punch impact, dense low crushing thump with a metallic space ring, single hit", .9, .3),
     "gravite_ultime": ("black hole opening in deep space, enormous low suction swelling then one colossal blast", 2.6, .15),
+    "fard_appel": ("soft cosmetic powder and crystal energy gathering, short airy shimmer rising, delicate, single", 0.8, 0.1),
+    "fard_choc": ("punch exploding in a thick cloud of cosmetic powder, padded thump then airy powder burst with sparkling crystal dust tail, single hit", 1, 0.3),
+    "fard_choc2": ("crystal glass strike with a powder puff, bright brittle clink on a dense soft impact, single hit", 0.8, 0.3),
+    "fard_ultime": ("colossal explosion of cosmetic powder, enormous soft deep boom, thick rushing cloud, then thousands of tiny crystals raining down, single", 2.6, 0.2),
     # Mécaniques propres
     "eclair_ciel": ("single lightning bolt dropping from the sky on a target, instant crack", 1.2, .3),
     "renvoi": ("water barrier deflecting a projectile, quick splash with a bright resonant ping, single", .8, .2),
@@ -129,6 +133,24 @@ SOUNDS = {
     "swing": ("professional golfer hits a long drive, crisp loud metallic crack of the driver on the ball, single hit", .7, .4),
     "drapeau": ("metal pole stabbed hard into the ground, solid thunk with a short vibrating ring and a flag snapping in the wind", .9, .4),
     "implosion": ("small black hole implodes, short violent reverse suction then a deep heavy boom", 1.5, .25),
+    # Venus : ses accessoires et sa magie des fards
+    "venus_soie": ("long silk sash cracking in the air, crisp smooth fabric whip, single", 0.8, 0.1),
+    "venus_lampes": ("row of vanity mirror light bulbs switching on, quick electric clunk and warm buzz, single", 0.8, 0.3),
+    "venus_pinceau": ("makeup brush swept once on skin, close up soft bristles stroke, single", 0.8, 0.1),
+    "venus_rouge": ("lipstick gliding on lips, soft creamy waxy smear after a small metal cap click, close up foley", 1, 0.2),
+    "venus_poudrier": ("elegant metal makeup compact closing with a rich satisfying clack and a short metallic ring, close up foley, single", 1, 0.5),
+    "venus_ouvre": ("elegant metal makeup compact flipping open, spring latch click and a bright mirror shimmer, close up foley, single", 1, 0.4),
+    "venus_parfum": ("perfume atomizer one short spray, pressed pump and fine mist, close up, single", 0.8, 0.15),
+    "venus_bris": ("small perfume bottle shattering, delicate thin glass break with a puff of mist, single", 0.8, 0.3),
+    "venus_touche": ("magic paint blob bursting into bright color, juicy wet splat with a rising sparkle tail, cartoon anime, single", 1, 0.3),
+    "venus_palette": ("plastic makeup palettes fanning out quickly, immediate fast rattle of clicks like a card fan opening, close up foley", 1, 0.3),
+    "venus_ting": ("tiny bright star glint, one pure crystal ping, short sparkle, single", 0.8, 0.3),
+    "venus_houppe": ("giant cosmetic powder puff slamming, huge soft deep whump with a cloud of powder, single hit", 1.2, 0.3),
+    "venus_prisme": ("crystal prism raised, glassy magical chime sweep opening into a shimmering shield, single", 1.2, 0.1),
+    "venus_renvoi": ("magic mirror reflecting an energy shot, bright glass ricochet with a fast ringing swoosh going away, single", 1.2, 0.3),
+    "venus_rayon": ("beam of light fired through a crystal, sharp bright laser zap with a glassy ringing tail, single", 1.2, 0.25),
+    "venus_toupie": ("crystal spinner whirling through the air, fast rotating razor glass whir passing by, single", 1.2, 0.1),
+    "venus_lotus": ("magic lotus flower blooming, petals unfolding with soft paper flutter and warm crystal shimmer, single", 1.2, 0.08),
     # Arènes : objectifs, surfaces, public
     "but": ("football stadium goal, fighter slamming into the goal net, huge crowd roar erupting with an air horn blast", 2.6, .2),
     "panier": ("basketball slam dunk, rim rattling hard and net swish, arena crowd exploding in cheers", 2.2, .25),
@@ -292,7 +314,7 @@ LANGS = ("fr", "en", "vo")  # vo : langue d'origine du combattant
 FICHES = json.loads(open(os.path.join(HERE, "..", "voix", "distribution.js"), encoding="utf-8").read().split("const voiceCast=")[1].rstrip().rstrip(";"))
 # Chimère-09 parle avec les neuf voix qu'on lui a données : chacune dit la phrase, une plus grave mène.
 CHOIR = [k for k, e in LINES.items() if e["voix"] == "chœur"]
-CAST = [k for k in LINES if k.startswith("dit_") and k not in CHOIR]
+CAST = [k for k in LINES if k.startswith("dit_") and k not in (*CHOIR, "dit_venus")]  # Venus est arrivée après l'Omega Lab : sa voix n'y est pas
 # Cris et efforts : une prise par famille, coupée aux silences. Chacun crie dans sa langue ; l'interprète des doublages crie en anglais.
 FAMILLES = {"leger": (4, "quick effort grunts, fighting"), "fort": (3, "powerful battle shouts"), "charge": (2, "straining, gathering power, rising growl"), "mal": (4, "short grunts of pain, getting hit"),
             "lourd": (2, "loud cries of pain, hit hard"), "ejecte": (2, "screaming, thrown far away"), "ko": (2, "long desperate scream, falling away")}

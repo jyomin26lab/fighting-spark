@@ -56,6 +56,8 @@ const doublage=(()=>{
    case 'ult':talk(g,i,'ultime',{rank:5});return;
    // Une technique sur trois se dit, jamais deux de suite dans les sept secondes ; les autres s'entendent à l'effort.
    case 'cast':if(screenId!=='replay'&&now>quiet+7&&chance(.33)&&talk(g,i,'coup',{rank:3}))return;if(chance(.6))cry(g,i,'fort',2,.62);return;
+   // Le Prisme royal renvoie un tir : elle le dit une fois sur deux, si personne ne parle.
+   case 'reflect':if(e.source===9&&now>quiet+3&&chance(.5))talk(g,i,'miroir',{rank:3});return;
    case 'swish':{const k=e.key||'';if(k==='ult'||k.startsWith('special')||k==='follow')return;
     if(k.startsWith('heavy')){if(!g.ps[i].act?.held&&chance(.75))cry(g,i,'fort',2,.68)}else if(chance(.4))cry(g,i,'leger',1,.5);return}
    case 'charge':cry(g,i,'charge',1,.42);return;
@@ -71,7 +73,7 @@ const doublage=(()=>{
     // Celui qui vient d'éjecter peut lancer une pique, si le combat continue.
     if(screenId!=='replay'&&g.winner<0&&g.ps.length===2&&now>quiet+4&&chance(.55))talk(g,1-i,'nargue',{delay:1.2});return;
    // CHIMÈRE-09 change de forme : ceux qu'elle a absorbés murmurent.
-   case 'assimilate':case 'breach':if(g.ids[i]===9)play(i,'cri_chimere_murmure',{rank:3,volume:.55});
+   case 'assimilate':case 'breach':if(g.ids[i]===BOSS)play(i,'cri_chimere_murmure',{rank:3,volume:.55});
   }
  }
  // Au GO : une phrase pour le rival ou pour la Chimère, sinon une seule, quand aucune entrée filmée n'a parlé. Le mode Histoire a déjà ses dialogues.

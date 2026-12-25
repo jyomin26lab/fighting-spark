@@ -177,7 +177,23 @@ function mixFor(type,id,n,key,feel){
    case 'warp':return id===5?[['teleport',.4,.8],['fumee',.55,1.25,.02]]:[['teleport',.55,1.2],['foudre_choc',.4,1.35,.03]];
    case 'bolt':return [['eclair_ciel',.95],['foudre_choc',.6,.85,.02],['lourd',.4,.8,.02]];
    case 'swap':return [['fumee',.9],['ombre_choc',.5,1.2,.04]];
-   case 'reflect':return [['renvoi',.95],['eau_choc',.6,1.1]];
+   case 'reflect':return id===9?[['venus_renvoi',1],['venus_ting',.5,1.2,.05]]:[['renvoi',.95],['eau_choc',.6,1.1]];
+   // Venus : chaque accessoire a son bruit, et chaque pigment sa hauteur.
+   case 'prisme':return [['venus_prisme',.8],['venus_ouvre',.4]];
+   case 'rayon':return [['venus_rayon',.65+.12*n,1.08-.05*n]];
+   case 'toupie':return [['venus_toupie',.8]];
+   case 'parfum':return [['venus_parfum',.8,key==='throw'?.95:1.08],...(n>1?[['venus_houppe',.45,1.2]]:[])];
+   case 'bris':return [['venus_bris',.8]];
+   case 'brume':return [['fard_appel',.6,1.1],['venus_soie',.4,1.15]];
+   case 'palette':return [['venus_palette',.7]];
+   case 'touche':return [['venus_touche',.3,1.35]];
+   case 'pigment':return [['venus_touche',.8,[1,.84,1.12,1.26,1.4][feel.pigment]],['venus_ting',.35,1.1,.06]];
+   case 'poudrier':return [['venus_ouvre',.7]];
+   case 'lotus':return [['venus_poudrier',.55],['venus_ting',.3,.9,.05]];
+   case 'eclos':return [['venus_lotus',.75+.1*n],...(n>1?[['venus_rayon',.35,.9,.04]]:[])];
+   case 'couronne':return [['venus_prisme',.4+.2*n,1.25]];
+   case 'houppe':return [['venus_houppe',Math.min(1,.45+.2*n),1.15-.1*n]];
+   case 'retouche':return [['venus_pinceau',.6]];
    case 'volley':return [['volee',.55+.12*n,.88+.12*n],['frappe_ballon',.7]];
    case 'surge':return [['eau_choc',.5+.12*n,1.1-.1*n],['eau_appel',.5,1.2]];
    case 'shatter':return [['armure',.95],['garde',.5,.75]];

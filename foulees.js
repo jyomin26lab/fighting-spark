@@ -95,7 +95,7 @@ function ateliercourse(){
  }
  const copier=()=>navigator.clipboard.writeText(JSON.stringify({profil:Object.fromEntries(L.CLES.filter(k=>h.foulee[k]!==L.BASE[k]).map(k=>[k,h.foulee[k]])),allures:Object.fromEntries(Object.entries(L.ALLURES).filter(([k,v])=>JSON.stringify(v)!==JSON.stringify(ORIGINE[k])))},null,1));
  const image=el('input',{type:'file',accept:'image/*'});image.onchange=()=>{const f=image.files[0];if(f)createImageBitmap(f).then(b=>S.ref=b)};
- box_.append(ligne('Personnage',liste('qui',[...noms.map(n=>[n,n]),...roster.map((r,i)=>[String(i),tr(r.name)+' (monde)']).slice(0,9),...fighters.map((r,i)=>['c'+i,tr(r.name)+' (combat)'])],choisir)),
+ box_.append(ligne('Personnage',liste('qui',[...noms.map(n=>[n,n]),...roster.map((r,i)=>[String(i),tr(r.name)+' (monde)']).slice(0,BOSS),...fighters.map((r,i)=>['c'+i,tr(r.name)+' (combat)'])],choisir)),
   ligne('Mouvement',liste('essai',Object.keys(ESSAIS).map(k=>[k,k]),()=>{recommence();reglages()})),ligne('Sol',liste('sol',Object.keys(SOLS).map(k=>[k,k]),recommence)),
   el('div',{},...Object.entries(VUES).map(([n,a])=>bouton(n,()=>{S.yaw=a;S.haut=.08}))),
   el('div',{},bouton('Lecture / pause',()=>S.joue=!S.joue),bouton('Image suivante',()=>{S.joue=false;pas()}),bouton('Recommencer',recommence)),

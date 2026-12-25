@@ -58,7 +58,7 @@ function setupMatch(){
  const trial=!arcade.on&&!story.on&&window.bossTrial?.(),rules=arcade.on?ArcadeEncounter.rules(arcade.run):story.on?story.rules():trial;
  game=rules?new Duel(ids,arena,rules.mode??mode,rules.level,rules):new Duel(ids,arena,mode,cfg.level,{...sportRules(cfg,arena),...(ids.includes(BOSS)?{mods:ids.map(id=>id===BOSS?{size:.85}:{})}:{}),seed:32181+(score[0]+score[1])*127});
  resetCamera();ko.reset();film.stop();courtView.film.stop();tape=new InstantReplay();// La revanche va droit au compte à rebours.
- intro=game.mode===2?0:countdown+(story.on?0:trial?trial.film&&film.length(9,film.entrances):rules?arcade.overture(game):score[0]+score[1]?0:film.opening(game));outro=0;slow=0;drill=null;
+ intro=game.mode===2?0:countdown+(story.on?0:trial?trial.film&&film.length(BOSS,film.entrances):rules?arcade.overture(game):score[0]+score[1]?0:film.opening(game));outro=0;slow=0;drill=null;
  doublage.filmed=intro>countdown;doublage.prepare(ids);
 }
 // Préparation d'un match en petites étapes [nom, fonction, à attendre]. Une revanche n'a plus rien à préparer.
@@ -302,7 +302,7 @@ function playCue(g,e){
  if(e.type==='cue'){sparkMods.cue(e.cue,e.i);return}
  const who=e.source??(['hit','finish','combo'].includes(e.type)?g.ids[1-e.i]:e.id);
  doublage.event(g,e);
- sound(e.type,who,e.power,e.key,e.intensite==null&&e.type!=='touch'&&e.type!=='call'&&!g.match?.camps?null:e);
+ sound(e.type,who,e.power,e.key,e.intensite==null&&e.type!=='touch'&&e.type!=='call'&&e.type!=='pigment'&&!g.match?.camps?null:e);
 }
 // Identité de chaque famille de coup : secousse, vibration [durée ms, force].
 const feelings={leger:[.25,40,.2],lourd:[1,110,.8],special:[.7,80,.6],critique:[1.2,160,1]};

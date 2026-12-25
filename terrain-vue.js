@@ -84,7 +84,7 @@ const courtView=(()=>{
   }
   if(b.aura<0||m.state==='over')return;
   const p=g.ps[b.player]||g.ps[0],held=b.grip>=0,u=held?p.act?.t/p.act?.m.prep||0:1,v=hypot(b.vx,b.vy),way=held?0:atan2(b.vy,b.vx),fast=min(1,v*1.8);
-  if(b.aura===9){const A=b.supA,B=b.supB;signature(g,T,K,p,b,held,u,way,fast,b.supT<20?A:B,r);
+  if(b.aura===BOSS){const A=b.supA,B=b.supB;signature(g,T,K,p,b,held,u,way,fast,b.supT<20?A:B,r);
    // Instable : la balle se dédouble, des éclats se détachent.
    for(let i=0;i<3;i++){const j=floor(t/3)*7+i,s=(rnd(j)-.5)*1.6;quad(K.SEG,b.x+s,b.y+(rnd(j+1)-.5)*1.6,BACK,1.2+rnd(j+2),.16,i%2?T.palOf(A):T.palOf(B),0,{extra:i?2:3})}
    for(let i=0;i<6;i++){const c=(t*.05+rnd(i))%1,q=TAU*rnd(i+4);quad(K.SHARD,b.x+cos(q)*(r+1.4*c),b.y+sin(q)*(r+1.4*c),BACK,.35*(1-c),.2*(1-c),i%2?T.palOf(A):T.palOf(B),0,{rot:q+t*.1,seed:i})}
@@ -134,7 +134,7 @@ const courtView=(()=>{
  const spectral=(o,k)=>{for(const m of o.root.children){m.material.opacity=k;m.material.transparent=k<1}};
  // Le requin spectral de Mako nage avec la balle ; le même modèle que pendant son ultime, plus petit.
  function shark(g){
-  const b=g.match.ball,on=b.aura===7&&b.grip<0||b.aura===9&&b.grip<0&&(b.supT<20?b.supA:b.supB)===7;if(!on)return;
+  const b=g.match.ball,on=b.aura===7&&b.grip<0||b.aura===BOSS&&b.grip<0&&(b.supT<20?b.supA:b.supB)===7;if(!on)return;
   const o=getShark(b.player),f=sign(b.vx);o.root.visible=true;const way=atan2(b.vy,b.vx);o.set(b.x-cos(way)*.9,b.y-sin(way)*.9,-99,f,.35+.3*sin(g.clock*.35));o.root.scale.multiplyScalar(.46);o.root.position.z=-1;o.root.rotation.z=way-PI/2+.12*sin(g.clock*.3);spectral(o,.62);
  }
  // ── FLÈCHE DE VISÉE. La frappe est jouée d'avance sur une copie du match, avec le stick tenu : ce que montre la flèche est ce qui partira.
