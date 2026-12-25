@@ -101,8 +101,8 @@ window.venusGestes=(()=>{
     const q=sat((on+2)/(m.active+3)),v=mix(1.25,-.35,lisse(q));target(0,.1+1.36*cos(v),1.56,1.05*sin(v)-.1);target(1,-.7,1.42,.3);break;}
    case 'up': // 03 Powder Bloom : elle présente la colonne comme on ouvre un rideau.
     stance(.02,.98,.25,.9,c);target(0,.55,.95,-.1,c);stance(-.12,1.12,-.16,.72);pieds(.3,.119,-.18,-.34,.119,.2,hit);target(0,.92,1.78+.12*stroke,-.05);target(1,-.12,1.2,.44);regle({tilt:.14*hit+.05});break;
-   case 'down':{ // 04 Silk Sweep : une main au sol, la jambe dessine le cercle, l'étoffe suit.
-    const v=mix(2.5,-.5,lisse(sat((on+4)/(m.active+5))));stance(-.16,.56,-.42,1.1);target(1,-.62,.17,.32);aim(1,-.06,.119,.2);aim(0,1.42*cos(v)*(v>1.4?.7:1),.2,.95*sin(v)-.05);regle({head:1.15});target(0,-.3,1.72,-.3);break;}
+   case 'down':{ // 04 Silk Sweep : une main au sol, la jambe dessine le cercle et arrive tendue au contact, l'étoffe suit.
+    const v=mix(2.5,-.5,lisse(sat((on+8)/(m.active+6))));stance(-.16,.56,-.42,1.1);target(1,-.62,.17,.32);aim(1,-.06,.119,.2);aim(0,1.42*cos(v)*(v>1.4?.7:1),.2,.95*sin(v)-.05);regle({head:1.15});target(0,-.3,1.72,-.3);break;}
    case 'dash': // 05 Runway Rush : une fente filante, bras derrière, menton haut.
     stance(-.1,1,-.12,.8,c);stance(.32,.8,.42,1.35);kick(0,1.02,.119,0);kick(1,-1.05,.3,-.75);target(0,-.32,1.36,-.42);target(1,-.62,1.5,.42);regle({tilt:.16*hit});break;
    case 'heavy':{ // 06 Kiss of Destruction : le baiser quitte la paume ; tout le buste le pousse.
