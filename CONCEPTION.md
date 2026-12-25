@@ -5,6 +5,7 @@ Ouvre index.html pour essayer les modifications. Depuis ce dossier, avec Node 26
 ```powershell
 node tests/duel.cjs
 node tests/histoire.cjs
+node tests/habitants.cjs
 node tests/histoire.mjs 2 0
 node tests/cinematiques.cjs
 node tests/collisions.cjs
@@ -274,7 +275,27 @@ Un seul moteur (`locomotion.js`) fait marcher et courir tout le monde : héros, 
 - Le pin’s « Fragment noir » vient de NULL ; l’Acte 1 n’en écrit pas le nom.
 - Textes : `story.*` dans les trois fichiers de langue. Une réplique enregistrée s’appelle `rec_<personnage>_<clé>` dans `sons/voix.json` ; le texte prend alors sa durée. Les neuf coachs sont enregistrés ; pour les autres, le texte murmure.
 - Le joueur est un Divergent. **Aucun texte de l’Acte 1 ne le dit**, ni ne l’explique : une machine qui s’affole, une remarque de Mei, un scanner. Les quatre spéciaux (`P.speciaux`) sont déjà indépendants pour la suite.
-- Le mode suit la règle d’interface : pas de liste de quêtes, pas de repère permanent, pas de nom au-dessus des têtes. L’objectif se lit dans le menu d’aventure, et dans ce que disent les gens.
+- Le mode suit la règle d’interface : pas de repère permanent, pas de nom au-dessus des têtes, aucune annonce de quête. Le journal est dans le menu d’aventure (Objectifs) et ne montre que ce que le joueur a appris. Il choisit lui-même s’il veut une étoile sur la carte.
+
+### Les habitants
+
+Des données, pas du moteur. Ajouter quelqu’un ne touche aucun fichier de code commun.
+
+| Fichier | Ce qu’on y écrit |
+| --- | --- |
+| `population.js` | Une ligne par personne : place, direction, activité, silhouette en quelques mots, jour ou soir. Les accessoires et les décors de quête. |
+| `paroles.js` | Une voix par personne : des blocs `[condition, …répliques]`. |
+| `quetes.js` | Une ligne par quête (qui, où à chaque étape, gain) et par devinette, plus les moments écrits pour une seule quête. |
+| `causeries.js` | Le choix du bloc, les mots des conditions (`TESTS`), donner, proposer, conclure. |
+| `locales/`, `sons/VOIX.md` | Les textes et la fiche de voix. |
+
+- Un bloc se joue une fois. Quand tout a été dit, les phrases `encore` tournent. Les blocs entendus sont comptés par leur rang : **une voix publiée ne s’allonge que par la fin**.
+- Une récompense passe par un drapeau posé avant le don. Un refus laisse la quête au journal, une erreur à une devinette ne coûte rien, la deuxième donne un indice.
+- Quelqu’un qui ne tient rien reste un figurant (un seul dessin) et ne reçoit un vrai corps que le temps de parler. Il reprend ensuite son activité.
+- Personne ne sait ce qu’il ne peut pas savoir. Une rumeur se dit comme une rumeur. Les traces du groupe masqué restent rares ; NULL n’est pas nommé.
+- Une place se choisit hors des portes, des escaliers et des zones de scène, à portée de marche. Humour : la phrase doit rester drôle sans la référence.
+- Une fois l’acte fini, dormir alterne matin et soir. `nuit` : dehors même le soir de l’histoire ; `jour` : jamais le soir.
+- Contrôle : `node tests/habitants.cjs` (textes, gestes, conditions, quêtes, devinettes, récompenses uniques, sauvegardes).
 
 ### L’échelle du monde
 
@@ -298,7 +319,7 @@ Correspondance avec le plan `Plan-Hikari.json` : l’ordre du sud au nord, les r
 
 Contrôle : `node tests/histoire.cjs` (sauvegardes, import, progression), puis `node tests/histoire.mjs [discipline] [réponse] [perd] [saute] [dist]`, qui joue l’acte entier et compare la sauvegarde à chaque étape.
 
-Limites : pas de doublage ; les habitants ne se déplacent pas d’une zone à l’autre ; l’heure ne change qu’avec l’histoire.
+Limites : pas de doublage ; les habitants ne se déplacent pas d’une zone à l’autre ; l’heure ne change qu’avec l’histoire, puis en dormant une fois l’acte fini.
 
 ### La stabilité de l’image
 

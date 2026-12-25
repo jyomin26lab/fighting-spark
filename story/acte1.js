@@ -341,14 +341,14 @@ const acte1=(()=>{
  // ── Qui est là. Les rôles d'une scène d'abord, puis les personnages de l'histoire, puis les habitants.
  function peuple(id,p){
   // Pendant une scène, la vie continue alentour : seuls les habitants trop proches s'effacent.
-  if(roles){const h=H(),pris=new Set(roles.map(q=>q.id));return [...roles,...habitants.dans(id,p).filter(q=>!pris.has(q.id)&&hypot(q.x-h.x,q.z-h.z)>(q.foule?3.5:9))]}
-  const L=habitants.dans(id,p),e=p.etape,add=(q,o)=>L.push(un(q,o));
+  if(roles){const h=H(),pris=new Set(roles.map(q=>q.id));return [...roles,...causeries.animer(population.accueillir(id,habitants.dans(id,p),p)).filter(q=>!pris.has(q.id)&&hypot(q.x-h.x,q.z-h.z)>(q.foule?3.5:9))]}
+  const L=population.accueillir(id,habitants.dans(id,p),p),e=p.etape,add=(q,o)=>L.push(un(q,o));
   if(id==='foyer')add('maman',{x:2.6,z:-1.8,dir:S,geste:e==='maman'?'hanches':'arrose',parler:Partie.apres(p,'route')?repos.maman:function*(){yield* say('maman','maman_8',{geste:'enthousiaste',humeur:'content'})}});
   if(id==='labo')add('kanda',{x:2.6,z:Partie.apres(p,'tuto')?-4.6:.8,dir:S,geste:'tablette',outil:'tablette',...(e==='tuto'?{x:4.4,z:2.4,dir:O}:{}),parler:e==='tuto'?function*(){yield* say('kanda','tuto_1',{geste:'enthousiaste',humeur:'joie'});yield* entrainement()}:function*(){yield* say('kanda',e==='choix'?'labo_8':Partie.apres(p,'coach')?'kanda_apres2':'kanda_apres',{geste:'nuque',humeur:'content'})}});
   if(id==='parc'&&e==='ren')add('ren',{x:3,z:141,dir:N,geste:'essouffle',parler:function*(){yield* say('ren','ren_3',{geste:'essouffle',humeur:'rire'});if(balle)yield* voirBalle()}});
   if(id==='ecole'&&e==='journee'){add('ren',{x:28,z:-3.88,dir:S,geste:'assis',humeur:'joie',portee:3.1,parler:cafeteria});add('mei',{x:29.15,z:-3.88,dir:S,geste:'assis',humeur:'content',portee:3.1,parler:cafeteria})}
   if(id==='academie'&&['journee','coach'].includes(e))add('kai',{x:-44,z:92,dir:S,geste:'katas',parler:function*(){yield* say('kai',p.drapeaux.duel_kai===2?'kai_cour_a':'kai_cour_b',{geste:'bras_croises',humeur:'calme'})}});
-  return L;
+  return causeries.animer(L);
  }
 
  // ── Là où l'histoire se déclenche en marchant.
@@ -404,7 +404,7 @@ const acte1=(()=>{
  // ── À chaque pas du joueur : lieux découverts, éclats ramassés, balle touchée, silhouette qui s'éclipse. Rien ne s'affiche.
  let souffle=0;
  function pas(h){
-  const L=R.L,p=P(),id=L.id;if(p.pv<=0){R.lancer(repos.epuise);return}
+  causeries.pas(h);const L=R.L,p=P(),id=L.id;if(p.pv<=0){R.lancer(repos.epuise);return}
   let xp=0;const pris=p.drapeaux.sac_recu&&sac.ramasser(L,h);if(pris){h.elan=0;R.lancer(sac.prendre,L,pris);return}
   if(!p.pins.explorateur&&Object.keys(p.drapeaux).filter(k=>/^(eclat|pris)_/.test(k)).length>=10){R.lancer(sac.recevoir,'explorateur');return}
   if(!flag('vu_'+id)){flag('vu_'+id,true);xp+=8}
@@ -426,13 +426,12 @@ const acte1=(()=>{
  }
  const demarre=function*(){R.rendre();yield* fade(0,1)};
 
- // ── Carte, objectif, quêtes, liens, objets : ce que lit le menu d'aventure.
+ // ── Carte, objectif, liens, objets : ce que lit le menu d'aventure. Le journal est dans quetes.js.
  const DEHORS={chambre:['residentiel',-62,106],palier:['residentiel',-62,106],foyer:['residentiel',-62,106],labo_accueil:['residentiel',-104,-30],labo:['residentiel',-104,-34],labo_bureau:['residentiel',-106,-34],labo_recherche:['residentiel',-102,-34],essai:['residentiel',-104,-38],boutique:['centre',-66,-15],cafe:['centre',-46,8],librairie:['centre',51,-17],superette:['centre',116,-17],ecole:['academie',0,14],etage:['academie',0,10],toit:['academie',0,6],gymnase:['academie',130,4],dojo:['academie',-130,12]};
  for(const [k,[zone,x,z]] of Object.entries(DEHORS))DEHORS[k]={zone,x,z,dir:S};
  const BUS={residentiel:[12,-30,O],centre:[8.4,-90,S],plage:[6,-70,O],route:[4.6,300,O],parc:[6.6,172,O],scolaire:[5,-34,O],academie:[0,160,N]};
  const but={maman:['residentiel',-62,106],sortir:['residentiel',-104,-26],labo:['residentiel',-104,-26],choix:['residentiel',-104,-26],tuto:['residentiel',-104,-26],route:['parc',0,150],ren:['parc',0,60],mei:['parc',0,-40],kai:['scolaire',0,-56],pont:['academie',0,176],academie:['academie',0,24],coach:null,journee:['academie',0,24],soir:['scolaire',0,0],alarme:['scolaire',88,-6]};
  const cible=p=>{const b=p.etape==='coach'?['academie',...academie.COACHS[p.style]]:p.etape==='ren'&&balle?.x!=null?['parc',balle.x,balle.z]:but[p.etape];return b?{zone:b[0],x:b[1],z:b[2]}:null};
- const quetes=p=>{const f=p.drapeaux,q=[];if(apres('ren'))q.push(['quete_ren',!!f.ren_rencontre]);if(f.barrette)q.push(['quete_barrette',f.barrette===2]);for(const [k,g] of [['jongle_joue','quete_jongle'],['volley_joue','quete_volley'],['tennis_joue','quete_tennis'],['foot_joue','quete_foot'],['duel_nino','quete_nino'],['duel_saki','quete_saki'],['duel_dario','quete_dario'],['duel_isao','quete_isao']])if(f[k])q.push([g,f[k]===2]);if(f.raccourci_foret)q.push(['quete_portillon',true]);if(f.secret_clairiere)q.push(['quete_clairiere',true]);if(apres('coach')){q.push(['quete_observer',[...Array(9)].every((_,i)=>i===p.style||f['observe_'+i])])}return q.slice(0,11)};
  const liens=p=>Object.keys(p.relations).filter(k=>distribution.gens[k]).sort((a,b)=>p.relations[b]-p.relations[a]),objets=p=>Object.keys(p.objets).filter(k=>k!=='jetons'&&!Regles.OBJETS[k]);
  const voyage=p=>apres('route')&&!['soir','alarme','fin'].includes(p.etape)&&!(p.etape==='ren');
  const prendreBus=z=>R.lancer(function*(){const [x,y,d]=BUS[z];sound('hist',0,.6,'passage');yield* fade(1,20);yield* R.aller(z,x,y,d);yield* fade(0,20)});
@@ -440,6 +439,6 @@ const acte1=(()=>{
  function effets(t){habitants.eclats(R.L,t);sac.trouvailles(R.L,t);cacherBalle();dessinerBalle(t);if(R.L.id==='labo'&&!fx)cine.ecran(t);fx?.(t)}
  const musique=()=>musiqueDe!=null?musiqueDe:est('alarme')?'mystere':!R.L?'':R.L.id==='academie'||['ecole','etage','toit','gymnase','dojo','scolaire'].includes(R.L.id)?'academie':'ville';
  return {ouvrir,peuple,declencheurs,porte,spot,spotVisible,bloque,pas,effets,musique,garder:()=>story.garder(),menu:()=>menus.aventure(),carte:()=>menus.aventure(1),
-  reveler:v=>v==='academie'&&est('pont')?arriver():null,rentree,lecon,aligner,cible,quetes,liens,objets,reperes:habitants.reperes,voyage,prendreBus,BUS,DEHORS,films:p=>Object.keys(FILMS).filter(k=>p.vus.includes(k)),revoir,
+  reveler:v=>v==='academie'&&est('pont')?arriver():null,rentree,lecon,aligner,cible,liens,objets,reperes:habitants.reperes,voyage,prendreBus,BUS,DEHORS,films:p=>Object.keys(FILMS).filter(k=>p.vus.includes(k)),revoir,
   nomLieu:id=>hikari.all[id]?'zone_'+id:'lieu_'+({chambre:'foyer',palier:'foyer',labo_accueil:'labo',labo_bureau:'labo',labo_recherche:'labo',essai:'labo',etage:'ecole',toit:'ecole'}[id]||id),objectif:p=>'obj_'+p.etape,get ambiance(){return ambiance},BONDS,escorte};
 })();

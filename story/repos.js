@@ -34,7 +34,8 @@ const repos=(()=>{
   cut([-2.55,1.95,-2.3],[-3.66,.86,-3.36],27);glide([-2.75,1.7,-2.5],[-3.66,.87,-3.36],24,260);yield* fade(0,34,cote);yield* wait(46);yield* remonter('maison');h.humeur='dort';yield* wait(30);h.humeur='fatigue';yield* wait(24);h.humeur='content';yield* wait(30);yield* fade(1,16,MIEL);
   h.mime=h.oeilMi=null;drap(false);story.habiller();place('hero',-1.9,-1.7,S,{haut:0});ensemble();R.rendre();joue('hero','etire','content');yield* fade(0,18,MIEL);yield* wait(56);joue('hero','joie','joie');yield* wait(34);
  }
- function* dormir(){yield* fade(1,26,'#000');yield* auLit('#000')}
+ // Une fois l'acte fini, dormir fait passer du soir au matin et du matin au soir : chaque moment a ses habitants.
+ function* dormir(){yield* fade(1,26,'#000');if(P().etape==='libre')P().heure=P().heure==='soir'?'matin':'soir';yield* auLit('#000')}
 
  // ── À l'infirmerie de l'académie : assis au bord du lit, un pansement en étoile.
  function* soigne(I,e){

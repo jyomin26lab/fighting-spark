@@ -1,0 +1,43 @@
+'use strict';
+// node tests/habitants.cjs — les habitants de Hikari Town : chaque voix a ses textes et ses gestes, chaque quête mène à quelqu'un, une récompense ne se reçoit qu'une fois.
+// Les parler vraiment, dans leur quartier, se fait dans le jeu.
+const fs=require('node:fs'),assert=require('node:assert/strict'),read=f=>fs.readFileSync(__dirname+'/../'+f,'utf8');
+const recus=[],dits=[];let reponses=[],P;
+const recit={get P(){return P},L:{id:'parc'},hero:{},flag:(k,v)=>v===undefined?P.drapeaux[k]:P.drapeaux[k]=v,who:()=>null,say:function*(q,k){dits.push(k)},choix:function*(){return reponses.shift()??0},joue(){}};
+const nom=n=>new Function('recit','combat','sac','sound','wardrobe','localStorage','clamp','monde','distribution','habitants','THREE',read('langue.js').replace(/^'use strict';/,'')+`;const cfg={lang:'fr',voice:''},soundBank=new Set();
+ ${['locales/fr.js','locales/en.js','locales/en-GB.js','story/regles.js','story/sauvegarde.js','story/causeries.js','story/quetes.js','story/paroles.js','story/population.js'].map(read).join('\n').replace(/'use strict';/g,'')}
+ return {locales,Partie,Regles,causeries,quetes,paroles,population}`)(recit,{gains:function*(g){recus.push(g)}},{recevoir:function*(id){recus.push(id)},lever:function*(id){recus.push(id)},accrocher(){}},()=>{},{TOPS:[],PALETTES:[],fresh:()=>({voix:0}),clean:f=>f},{},(v,a,b)=>Math.min(b,Math.max(a,v)),
+ {noise:()=>0,shade:c=>c},{jouet(){},spark:{},eclair(){},passant:(s,o)=>({adulte:o.adulte,teintes:o.teintes||{}})},{dans:()=>[],bete:(id,x,z,a,b,o)=>({id,x,z,...o,bete:true})},{});
+const {locales,Partie,causeries,quetes,paroles,population}=nom(),neuve=(d={},o={})=>P=Object.assign(Partie.neuve(),{nom:'Akira',style:2,etape:'libre',heure:'matin'},o,{drapeaux:d});
+const tours=g=>{let r=g.next(),n=0;while(!r.done&&n++<999)r=g.next();return r.value};
+const texte=k=>['fr','en'].forEach(l=>assert(locales[l]['story.'+k],l+' : '+k));
+
+// 1. Voix : conditions lisibles, textes dans les deux langues, gestes et mines qui existent.
+const gestes=new Set([...read('story/gestes.js').matchAll(/^ {2}([a-z_]+):t=>/gm)].map(m=>m[1])),MINES='calme joie content rire surprise colere decide triste inquiet ferme dort plisse malin doux fier effort cote bas peur fatigue'.split(' ');
+let repliques=0;
+for(const [id,blocs] of Object.entries(paroles.voix)){assert(blocs.length&&blocs.length<31,id+' : trop de blocs pour un entier');if(paroles.noms.has(id))texte('nom_'+id);
+ for(const [c,...l] of blocs){neuve();causeries.vrai(c,id);
+  for(const m of causeries.mots(c)){const k=m.replace('!','').split(':')[0];assert(/^\w+(:\w+)?([=<>]\d+)?$/.test(m.replace('!','')),id+' : condition '+m);if(m.includes(':'))assert(causeries.TESTS[k]||k==='q',id+' : condition '+m)}
+  for(const s of l)if(typeof s==='string'){repliques++;const [k,g,h]=s.replace(/^\w+>/,'').split(' ');texte(k);if(g)assert(gestes.has(g),id+' : geste '+g);if(h)assert(MINES.includes(h),id+' : mine '+h)}}}
+
+// 2. Quêtes : un titre, un objectif par étape, quelqu'un au bout du chemin, et la fin ne paie qu'une fois.
+const gens=new Set([...read('story/habitants.js').matchAll(/(?:id:|un\(|fig\(|marcheur\(|chat\(|chien\()'(\w+)'/g)].map(m=>m[1]));const vus=new Set();
+neuve();for(const z in population.GENS)for(const [id] of population.GENS[z](P)){assert(!vus.has(id),'deux fois '+id);vus.add(id);assert(paroles.voix[id],id+' ne dit rien')}
+for(const [id,q] of Object.entries(quetes.QUETES)){texte('quete_'+id);for(let i=1;i<q.ou.length;i++)texte('q_'+id+'_'+i);
+ neuve();for(const o of q.ou){const l=typeof o==='function'?o(P):o;assert(typeof l[1]==='number'||vus.has(l[1])||gens.has(l[1])||Object.values(population.AMES||{}).flat().includes(l[1])||['gribouille','c3','s1','s3','pecheur'].includes(l[1]),id+' : personne '+l[1])}
+ recus.length=0;tours(causeries.conclut(id)());assert(recus.length,id+' ne donne rien');assert.equal(quetes.etat(P,id),'faite');
+ // Un bloc « conclut » n'est plus proposé une fois la quête finie.
+ const n=recus.length;for(let k=0;k<6;k++){reponses=[4,4,4,4];tours(causeries.parler(q.qui,paroles.voix[q.qui]||[])({id:q.qui}))}assert.equal(recus.filter(r=>r===q.gain.pin).length,q.gain.pin?1:0,id+' : pin deux fois');assert(recus.length>=n)}
+
+// 3. Devinettes : passer, se tromper, puis un indice, puis juste ; la récompense une seule fois.
+for(const [id,D] of Object.entries(quetes.DEVINETTES)){for(const s of ['','_a','_b','_c','_d','_oui','_non','_indice','_passe'])texte('dv_'+id+s);assert(D.bonne>=0&&D.bonne<4);
+ neuve();recus.length=0;const h={id:'x'},rep=i=>{reponses=[i];return tours(causeries.devine(id)(h))},faux=(D.bonne+1)%4;
+ assert.equal(rep(4),'encore');assert.equal(P.drapeaux['dv_'+id],undefined);assert.equal(rep(faux),'encore');assert.equal(dits.at(-1),'dv_'+id+'_non');assert.equal(rep(faux),'encore');assert.equal(dits.at(-1),'dv_'+id+'_indice');assert.equal(recus.length,0);
+ rep(D.bonne);const n=recus.length;assert(n>0);rep(D.bonne);assert.equal(recus.length,n,id+' : deux fois')}
+
+// 4. Refuser garde la quête au journal ; une partie qui a tout vu se relit telle quelle, et une ancienne partie s'ouvre.
+neuve();reponses=[2];tours(causeries.propose('ballon')({id:'tomi'}));assert.equal(quetes.etat(P,'ballon'),'connue');
+neuve();for(const id in paroles.voix)P.drapeaux['d_'+id]=2**paroles.voix[id].length-1,P.drapeaux['n_'+id]=99;for(const k in quetes.QUETES)P.drapeaux['q_'+k]=99;for(const k in quetes.DEVINETTES)P.drapeaux['dv_'+k]=2;P.suivie='ballon';
+{const q=Partie.lire(JSON.parse(JSON.stringify(P)));assert.deepEqual(q.drapeaux,P.drapeaux);assert.equal(q.suivie,'ballon');assert(quetes.journal(q).filter(x=>x.etat==='faite').length>=Object.keys(quetes.QUETES).length)}
+{const v=JSON.parse(JSON.stringify(Partie.neuve()));v.nom='Zoé';v.style=2;v.etape='libre';delete v.suivie;const q=Partie.lire(v);assert(q&&!q.suivie);assert.deepEqual(quetes.journal(q).filter(x=>x.id!=='observer'),[])}
+console.log(`Habitants OK • ${Object.keys(paroles.voix).length} voix, ${repliques} répliques, ${Object.keys(quetes.QUETES).length} quêtes, ${Object.keys(quetes.DEVINETTES).length} devinettes`);

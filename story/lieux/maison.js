@@ -64,6 +64,7 @@ const maisonnee=(()=>{
   O.coussin(b,1.7,0,-1.1,.35,0x3aa0a8);O.tasse(b,2.2,0,-1.2,PAP);
   // Bibliothèque penchée d'un demi-degré, coupes de participation, globe. Rien au-dessus de la quatrième place.
   F.livres(k,3.3,-3.72,1.2,2,0,4);b.box(3.3,2,-3.7,1.28,.06,.5,0x9a5c30);b.at(3.66,2.06,-3.7,0,()=>{b.box(0,0,0,.16,.08,.16,0x5a3420);b.cyl(0,.08,0,.03,.05,.1,6,0xc88a5a);b.cyl(0,.18,0,.05,.13,.18,8,0xd89a64);for(const s of [-1,1])b.bar([s*.11,.32,0],[s*.17,.24,0],.025,0xd89a64)});b.at(3.36,2.06,-3.7,0,()=>{b.box(0,0,0,.14,.06,.14,0x5a3420);b.box(0,.06,0,.05,.2,.05,0xb8c0cc);b.etoile(0,.36,0,.1,0xb8c0cc,.03)});b.at(2.94,2.06,-3.68,.3,()=>{b.cyl(0,0,0,.1,.04,.05,8,0x5a3420);b.blob(0,.22,0,.16,.16,.16,0x3a8ac8,3,.02,[0x3a8ac8,0x4a9a5a,0x3a8ac8,0x5aaa5a])});O.pile(b,2.52,0,-3.4,6,11);
+  k.spot({x:1.05,z:-2.75,r:.8,y:1.5,lire:'photo_portail',si:()=>recit.P.drapeaux.q_cadeau===99}); // le cadre lui-même : population.js
   // Au mur : l'équipe, le groupe, le film. Trois affiches de l'univers, trois envies.
   F.affiche(b,-3.75,1.6,-3.98,.86,1.42,'affiche-tournoi',.02);F.affiche(b,1.72,1.62,-3.98,.5,.72,'affiche-seicho',-.03);b.box(-3.75,2.96,-3.96,.18,.07,.01,0xffe9a0);
   b.at(-5.03,0,0,PI/2,()=>{F.affiche(b,2.35,1.5,0,.76,1.26,'affiche-espace',-.03);F.affiche(b,1.42,1.36,0,.78,1.3,'affiche-groupe',.025);F.affiche(b,.5,1.52,0,.74,1.24,'affiche-basket',-.015);F.affiche(b,-.42,1.62,0,.5,.72,'dessin-spark',.05);

@@ -21,6 +21,8 @@ const Regles=(()=>{
   foyer:{r:0,pv:10,stades:[{},{r:1,pv:15,soin:1.05}]}, // il grandit avec l'histoire : un stade par acte terminé
   ren:{r:0,mods:{speed:1.03,accel:1.05}},mei:{r:0,soin:1.1},kai:{r:2,mods:{rage:1.08}},seicho:{r:1,xp:1.05},kanda:{r:1,mods:{meter:1.08}},null:{r:3,mods:{first:1.25}},
   filante:{r:1,mods:{speed:1.05}},champion:{r:1,pv:10},souffle:{r:1,victoire:6},legers:{r:0,mods:{air:1.06,recover:.95}},combatif:{r:2,bas:{damage:1.09}},gourmand:{r:0,soin:1.2},etincelle:{r:0,mods:{meter:1.06}},chance:{r:3,chance:1},explorateur:{r:0,flair:1},prodige:{r:2,xp:1.1},
+  // Ceux que donnent les habitants : de petits effets, un par histoire.
+  pousse:{r:1,victoire:4},banc:{r:1,mods:{aerial:1.04}},prenom:{r:0,xp:1.03},express:{r:1,mods:{accel:1.07,speed:1.02}},poisson:{r:1,mods:{recover:.93}},chaussette:{r:0,pv:5},chat:{r:2,soin:1.25},carton:{r:1,mods:{meter:1.07}},lanterne:{r:2,bas:{taken:.92}},hibou:{r:2,pv:5,xp:1.06},
   nael:{r:2,mods:{aerial:1.07}},aya:{r:2,mods:{juste:.35}},teo:{r:2,mods:{jambes:1.06}},malo:{r:2,mods:{heavy:1.06}},yara:{r:2,mods:{varie:1.09}},lin:{r:2,mods:{pres:1.08}},arun:{r:2,mods:{contre:1.12}},mako:{r:2,mods:{recover:.88,double:1.05}},ewan:{r:2,mods:{plein:1.1}}
  };
  const stade=(p,id)=>PINS[id].stades?min(PINS[id].stades.length-1,p.drapeaux.demo_terminee?1:0):0,pin=(p,id)=>({...PINS[id],...PINS[id].stades?.[stade(p,id)]});

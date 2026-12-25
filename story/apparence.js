@@ -14,7 +14,9 @@ const wardrobe=(()=>{
   ['#5ab8e8','#fff6e0','#f0e2c4','#26304a'],['#8a5ad0','#f6d0ff','#2a2440','#f4f1e6'],['#f28ab0','#fff1f4','#5a6a8c','#fff1f4'],['#26304a','#ff8a2a','#1c2030','#ff8a2a'],
   ['#d8d2c4','#8a3a2a','#6a5640','#4a3426'],['#30b8a8','#ffe8a0','#20405a','#f4f1e6'],['#c8283a','#1a1a22','#1a1a22','#c8283a'],['#a8c840','#2a3a20','#3a4a5a','#f4f1e6'],
   // Celles des coachs : Aya, Téo, Yara, Lin, Arun.
-  ['#f6f2ea','#d8344a','#f6f2ea','#2b2436'],['#1f7a3e','#ffe04a','#f4f1e6','#1c2430'],['#ffd23a','#2fa85a','#f4f1e6','#ffd23a'],['#b3202c','#ffc23a','#1c1a24','#1c1a24'],['#e86a1f','#1a1a22','#c8283a','#1a1a22']];
+  ['#f6f2ea','#d8344a','#f6f2ea','#2b2436'],['#1f7a3e','#ffe04a','#f4f1e6','#1c2430'],['#ffd23a','#2fa85a','#f4f1e6','#ffd23a'],['#b3202c','#ffc23a','#1c1a24','#1c1a24'],['#e86a1f','#1a1a22','#c8283a','#1a1a22'],
+  // Celle du champion du quartier : le rose du cerisier, la confiture du registre.
+  ['#b83a4a','#ffe8c0','#3a2438','#ffb0c8']];
  // Sac à dos : marine de maman, puis les couleurs de la boutique.
  const SACS=[0x26346a,0xd8402f,0x1f8f6c,0x2b2636,0xf0a21c];
  // Tenues de personnages (non proposées telles quelles) : une fiche peut porter ses propres couleurs dans « teintes ».

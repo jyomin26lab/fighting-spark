@@ -40,6 +40,9 @@ Première ligne du menu. Tu crées ton personnage, tu découvres ton Spark chez 
 - **Se soigner** — Parler à maman, dormir dans ton lit, l’infirmerie et la cantine de l’académie, ou manger ce que tu as dans le sac.
 - **Ton sac à dos** — Menu d’aventure, Inventaire : soins, améliorations de quelques combats, vêtements, Spark Pins, objets importants, collection. Les pin’s équipés s’accrochent vraiment au sac. Un emplacement de plus aux niveaux 2, 4, 6, 8 et 10.
 - **Trouver des pin’s** — L’histoire, des duels, des recoins, et les neuf coachs : retourne en voir un et relève son défi.
+- **Les habitants** — Tout le monde a quelque chose à dire, et le redit rarement. Ce que tu as fait, ce que tu portes, l’heure et tes victoires changent les conversations. Repasse voir les gens.
+- **Quêtes et devinettes** — Seize histoires à vivre en ville et quinze devinettes, toutes facultatives. Rien ne les signale dans la rue : on les trouve en parlant. Se tromper ou refuser ne coûte rien. Le menu Objectifs garde celles que tu connais ; Entrée ou A sur l’une d’elles ajoute une étoile bleue sur la carte.
+- **Le soir** — Une fois l’Acte 1 terminé, dormir dans ton lit fait passer du jour au soir, et l’on ne croise pas les mêmes gens.
 - **À côté** — Volley, tennis, tirs au but, jongles, duels, vêtements, objets perdus, éclats à ramasser et quelques endroits que la carte ne montre pas.
 
 Au doigt : le stick à gauche ; à droite, valider, sprinter, la carte et le menu. Pendant une scène, touche l’image pour continuer et garde le bouton pause pour passer.
