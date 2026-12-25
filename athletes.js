@@ -1032,6 +1032,11 @@ const chargePoses=[
             roll=-.5*curl+.16*sin(q*19);lean=.5+.55*curl;
             hands[0].set(.62,1.02,-.2);hands[1].set(.58,.98,.24);
             feet[0].set(.46,.119+.46*curl,-.14);feet[1].set(.34,.119+.4*curl,.16);toeLift=[-.5,-.6];
+          }else if(p.heldBy===9){
+            // Saucissonné dans l'étoffe : bras collés au corps, pieds joints, il se débat.
+            const s=sin(t*23)*.07;
+            lean=-.12+s;roll=s-(p.heldKey==='ult'?.08:.35*arc);headTilt=.25;
+            hands[0].set(.12,.98,-.3);hands[1].set(.1,.98,.3);feet[0].set(.12,.16,-.09);feet[1].set(-.06,.16,.1);
           }else if(p.heldBy===6&&p.heldKey!=='grab'){
             const barrage=p.heldKey==='ult';
             // Plié en deux par les genoux, ou secoué par la rafale.

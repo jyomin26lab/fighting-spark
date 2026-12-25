@@ -71,7 +71,7 @@ const film=(()=>{
   // Même ordre que l'orbite : on tourne d'abord sur soi (y), puis on bascule vers l'image.
   r.rotation.order='ZXY';r.rotation.set(pitch,turn,roll);r.position.set(x,y,z);
   if(roll||pitch){va.set(0,h,0).applyEuler(r.rotation);r.position.set(x-va.x,y+h-va.y,z-va.z)}
-  o.glow(vfx.palettes[F.pal][2],glow);used.add(o);return p;
+  o.glow(vfx.palettes[F.pal][2],glow);used.add(o);F.corps[i]=o;return p;
  }
  const me=o=>body(F.by,o),foe=o=>body(1-F.by,{face:-1,...o}),hurt=(o={})=>foe({stun:20,vx:.3,...o});
  // Cible tenue par la prise d'ultime de l'attaquant (mêmes poses que dans le duel).
@@ -513,11 +513,13 @@ const film=(()=>{
   const last=seq.last;stop();return last;
  }
  function stop(){seq=null}
+ // Un pas de film rendu seul : préparation avant le duel, captures.
+ const voir=s=>{c=ctx;seq=s;try{draw()}finally{stop()}};
  // Un rendu de chaque plan avant le duel, un par étape : accessoires et matières sont prêts, le premier ultime ne saccade pas.
  function warm(g){
   const jobs=[];if(!cfg.films)return jobs;
-  for(const enter of intro>countdown?[true,false]:[false])for(const by of [0,1]){const id=g.ids[by],list=enter?entrances:reels;let t=0;for(const [n] of list[id].shots){const s={by,id,t:t+n-6,end:length(id,list),enter};jobs.push(()=>{c=ctx;seq=s;try{draw()}finally{stop()}});t+=n}}
-  if(g.boss)for(const reel of Object.values(scenes)){let t=0;const end=reel.shots.reduce((n,[l])=>n+l,0);for(const [n] of reel.shots){const s={by:g.boss.i,id:BOSS,t:t+n-6,end,reel};jobs.push(()=>{c=ctx;seq=s;try{draw()}finally{stop()}});t+=n}}
+  for(const enter of intro>countdown?[true,false]:[false])for(const by of [0,1]){const id=g.ids[by],list=enter?entrances:reels;let t=0;for(const [n] of list[id].shots){const s={by,id,t:t+n-6,end:length(id,list),enter};jobs.push(()=>voir(s));t+=n}}
+  if(g.boss)for(const reel of Object.values(scenes)){let t=0;const end=reel.shots.reduce((n,[l])=>n+l,0);for(const [n] of reel.shots){const s={by:g.boss.i,id:BOSS,t:t+n-6,end,reel};jobs.push(()=>voir(s));t+=n}}
   return jobs;
  }
  function draw(){
@@ -525,7 +527,7 @@ const film=(()=>{
   while(t>=shots[k][0])t-=shots[k++][0];
   // Un film de laboratoire peut emprunter le ciel d'une discipline : troisième valeur du plan, quand c'est un nombre.
   const sky=lab?+(Number.isInteger(shots[k][2])?shots[k][2]:-1):id;
-  F={T,t,id,by,at:s.at,lab,plate:s.enter&&!lab&&k===shots.length-1,enter:s.enter,pal:id,e:0,shake:0,flash:0,black:0,jaws:0,words:[]};
+  F={T,t,id,by,at:s.at,lab,plate:s.enter&&!lab&&k===shots.length-1,enter:s.enter,pal:id,corps:[],e:0,shake:0,flash:0,black:0,jaws:0,words:[]};
   clearWorld();used.clear();retro.fog();
   vfx.film(T/60,(q,st,modes)=>{quad=q;stone=st;M=modes;shots[k][1](t);return F.e},sky);
   // Lumière principale du côté de l'objectif, contre-jour coloré en face.
@@ -563,7 +565,7 @@ const film=(()=>{
   c.font='900 '+size+'px "Yu Gothic UI","Yu Gothic",Meiryo,"MS PGothic",sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
   c.lineWidth=size*.3;c.strokeStyle='#0b0710';c.strokeText(text,size*.04,size*.05,1500);c.lineWidth=size*.13;c.strokeStyle=pal[3];c.strokeText(text,0,0,1500);c.fillStyle=pal[1];c.fillText(text,0,0,1500);c.restore();
  }
- // Outils prêtés à chimere/cinema.js. lab : l'arène elle-même sert de décor, à l'horloge du film.
- const kit={view,fx,line,bolt,rush,burst,hit,flash,black,say,curve,span,io,out,into,mix,rand,me,foe,hurt,caught,rubble,ball,stone:(...a)=>stone(...a),lab:id=>{stageFor(id,F.T/60);return stages[id]},get F(){return F},get M(){return M}};
- return {kit,scenes,curve,take,step,draw,stop,start,warm,length,reels,entrances,opening,enter,get on(){return !!(seq||entry())},get seq(){return seq}};
+ // Outils prêtés à chimere/cinema.js et venus/cinema.js. lab : l'arène elle-même sert de décor, à l'horloge du film.
+ const kit={view,fx,cam,stand,act,shade,mood,word,prop,hand,mix3,line,bolt,rush,burst,hit,flash,black,say,curve,span,io,out,into,mix,rand,me,foe,hurt,caught,rubble,ball,stone:(...a)=>stone(...a),lab:id=>{stageFor(id,F.T/60);return stages[id]},get F(){return F},get M(){return M}};
+ return {kit,scenes,curve,voir,take,step,draw,stop,start,warm,length,reels,entrances,opening,enter,get on(){return !!(seq||entry())},get seq(){return seq}};
 })();

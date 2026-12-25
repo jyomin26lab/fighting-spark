@@ -115,6 +115,7 @@ window.venusGestes=(()=>{
  // Chaque objet : [nom, taille, x, y, z dans la main, rotation x, y, z, ouverture].
  const VERS=[0,0,0]; // un objet long suit les doigts
  function tenue(p,t){
+  if(p.tient)return p.tient; // une cinématique choisit ses accessoires
   const a=p.anim,A=p.act,m=A?.m,n=A?.t??0,on=m?n-m.prep:0,miroir=(k=1.35,o=1.95)=>['poudrier',k,.16,.02,0,0,-PI/2,-PI/2,o];
   if(a==='poster'||a==='win')return [['poudrier',1.15,.13,.04,.02,.2,.5,-.4,1.7],a==='poster'?['rouge',1.05,.15,.02,0,0,0,.5]:null];
   if(a==='idle'){const q=pause(calmeVu);if(!q||q.w<.35)return null;const l=q.w;

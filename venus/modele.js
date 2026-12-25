@@ -195,11 +195,11 @@ window.venusCorps=(()=>{
    R(OR2,[-.03,.215,0],[-.11,.2,0],.014,.014);O(0xb80a62,-.17,.19,0,.07,.075,.07,8);R(FUCHSIA,[-.17,.12,0],[-.18,.0,0],.018,.034,6);
    lotus(B,[0,-.05,.165],[0,0,1],.085,OR);lotus(B,[0,-.05,-.165],[0,0,-1],.085,OR)}),
   houppe:()=>tailler('houppe',(L,O,R,F)=>{const B=facettes(F),g=new T.IcosahedronGeometry(1,2),v=g.attributes.position;
-   for(let i=0;i<v.count;i+=3){const p=[0,1,2].map(k=>V().fromBufferAttribute(v,i+k)),c=p[0].clone().add(p[1]).add(p[2]).normalize();if(abs(c.y)<.2)continue;const h=c.clone().multiplyScalar(.5*(1.02+.07*sin(i*7.1))).toArray(),q=p.map(w=>w.multiplyScalar(.45).toArray()),k=i/3%3;for(let j=0;j<3;j++)F(q[j],q[(j+1)%3],h,k===0?0xffd6e4:k===1?0xffb9d2:0xff9fc3)}g.dispose();
+   for(let i=0;i<v.count;i+=3){const p=[0,1,2].map(k=>V().fromBufferAttribute(v,i+k)),c=p[0].clone().add(p[1]).add(p[2]).normalize();if(abs(c.y)<.2)continue;const h=c.clone().multiplyScalar(.5*(1.02+.07*sin(i*7.1))).toArray(),q=p.map(w=>w.multiplyScalar(.478).toArray()),k=i/3%3;for(let j=0;j<3;j++)F(q[j],q[(j+1)%3],h,k===0?0xffcbe0:k===1?0xffbcd6:0xffaccb)}g.dispose();
    L(0x9a0a52,[[-.125,.452],[-.105,.474,.474,0,0,FUCHSIA],[.105,.474,.474,0,0,0xe81a80],[.125,.452]],16);L(OR,[[-.128,.462],[-.108,.482]],16);L(OR,[[.108,.482],[.128,.462]],16);
    for(const s of [-1,1]){lotus(B,[0,0,s*.482],[0,0,s],.15,OR);lotus(B,[s*.482,0,0],[s,0,0],.12,OR)}}),
   poudrier:()=>{
-   const g=new T.Group(),bas=boitier('poudrier-bas',(B,L)=>{disque(B,i=>i%4?0xf06aa0:0xff8dba,.02,.135);L(OR,[[.016,.135],[.026,.148]],12)}),haut=tailler('poudrier-haut',(L,O,R,F)=>{const B=facettes(F);
+   const g=new T.Group(),bas=boitier('poudrier-bas',(B,L)=>{disque(B,i=>i%4?0xf06aa0:0xff8dba,.028,.135);L(OR,[[.016,.135],[.026,.148]],12)}),haut=tailler('poudrier-haut',(L,O,R,F)=>{const B=facettes(F);
     // Charnière à l'origine, le couvercle s'étend vers -z quand il est ouvert à plat. Miroir dessous, lotus dessus.
     const q=(y,r)=>Array.from({length:12},(_,i)=>[r*sin((i+.5)*TAU/12),y,.172+r*cos((i+.5)*TAU/12)]);B.hull([q(0,.165),q(.02,.176),q(.035,.15)],(i,j)=>j===2?0x6a1444:i%2?OR:OR2,{cap0:false});
     disque(B,i=>i%5===0?0xffffff:0xbfe2f4,.004,.155,12,-1,.172);lotus(B,[0,.034,.172],[0,1,0],.1,OR)});
@@ -396,5 +396,5 @@ window.venusCorps=(()=>{
    if(o.ouvre)o.ouvre(ouvert??1.9);o.choix?.(p.act?.choix??p.pigment??0);
   });
  }
- return {tons,TONS,PIGMENTS,surface,piece,monter,poser,suivre,objet,OR,Chaine};
+ return {tons,TONS,PIGMENTS,surface,piece,monter,poser,suivre,objet,soie,OR,Chaine};
 })();

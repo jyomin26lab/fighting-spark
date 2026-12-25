@@ -111,6 +111,17 @@ vec3 scene(float t,float e){
    if(floor_){float n=N(P*vec2(.7,2.2)+vec2(t,0.));vec3 g=pick(pick(vec3(.03,.1,.24),vec3(.06,.25,.44),n-.42),vec3(1.,.62,.48),n-.8);
     g=pick(g,vec3(.95,1.,.97),.5-abs(R-1.6-mod(t*4.,7.)*.6)+(N(P*2.+t)-.5)*1.2-.35);c=mix(g,vec3(.5,.35,.45),haze*.7);}
   }
+ }else if(k==9){ // loge de Venus : rideaux violets, ampoules (e), parquet verni
+  float pli=.5+.5*sin(az*34.+sin(el*2.+az*5.)*.7),drape=el-.92+.16*cos(az*9.);
+  c=pick(pick(vec3(.1,.02,.13),vec3(.19,.035,.23),pli-.4),vec3(.3,.05,.32),pli-.78);
+  c=pick(c,pick(vec3(.38,.01,.24),vec3(.6,.02,.34),sin(el*46.+cos(az*9.)*5.)-.1),drape);c=pick(c,vec3(.95,.66,.2),.022-abs(drape));
+  c+=vec3(.5,.24,.1)*exp(-abs(el-.18)*3.2)*(.06+.2*e);c*=.5+.5*e;
+  if(floor_){
+   vec2 q=vec2(P.x+P.y,P.x-P.y)*.3,f=abs(fract(q)-.5);float dale=mix(step(.5,fract((floor(q.x)+floor(q.y))*.5)),.5,smoothstep(5.,14.,far)),joint=max(f.x,f.y)-.475;
+   vec3 g=pick(mix(vec3(.13,.03,.19),vec3(.19,.045,.25),dale),vec3(.86,.55,.17),joint-far*.0024);
+   float lampe=exp(-pow(fract(P.x*.42+.5)-.5,2.)*42.)*smoothstep(3.,-3.5,P.y);g+=vec3(1.,.55,.22)*st(lampe-.3+.16*sin(P.y*9.),.05)*.32*e;g+=vec3(.4,.02,.22)*st(N(P*vec2(1.2,.35))-.6,.03)*.3;
+   c=mix(g*(.55+.45*e),vec3(.22,.04,.24)*(.5+.5*e),haze);
+  }
  }else{ // green suspendu dans l'espace
   vec2 q=d.xy*1.7+d.z;float n=F(q*1.6+4.);
   c=pick(pick(vec3(.02,.012,.05),vec3(.06,.035,.17),n-.44),vec3(.15,.08,.36),n-.58);c=pick(c,vec3(.36,.17,.52),n-.7);c=stars(d,c,t);
