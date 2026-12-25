@@ -4,7 +4,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const root=path.join(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const L=new Function('navigator',read('langue.js')+`;const cfg={lang:'fr',voice:''},soundBank=new Set(['voix_malo','dit_malo']);
- ${['locales/fr.js','locales/en.js','locales/en-GB.js','voix/fr-data.js','voix/en-data.js'].map(read).join('\n')}
+ ${['locales/fr.js','locales/en.js','locales/en-GB.js','voix/fr-data.js','voix/en-data.js','voix/vo-data.js','voix/cris-data.js'].map(read).join('\n')}
  return {languages,locales,voiceTakes,tr,cfg,language,voiceLanguage,formatLocalizedNumber,formatLocalizedTime,getLocalizedVoice}`);
 const at=l=>L({language:l}),{locales,languages,voiceTakes}=at('fr-FR'),{fr,en}=locales,faults=[],fail=(...a)=>faults.push(a.join(' '));
 
@@ -22,7 +22,7 @@ for(const l in languages){
 for(const k in locales['en-GB'])if(!(k in en)||names(locales['en-GB'][k])!==names(en[k]))fail('en-GB',k);
 
 // 2. Pas de français resté dans l'anglais : ni accent hors des noms propres, ni petit mot français.
-const proper=/Naël|Téo|Français|Kaï|Seichō|Café/g;
+const proper=/Naël|Téo|Français|Kaï|Seichō|Café|Olé|Axé/g;
 for(const [k,v] of Object.entries(en)){
  const s=v.replace(proper,'');
  if(/[À-ÿœŒ«»]/.test(s.replace(/[×·]/g,''))||/(^|[^\w’'])(le|la|les|des|une|du|est|pour|avec|sans|dans|sur|votre|vos|ton|tes|coup|coups|joueur|terrain|aucun|aucune)(?![\w’'])/i.test(s))fail('français dans en.js :',k,'→',v);
@@ -37,6 +37,7 @@ for(const [f,s] of code)for(const [i,line] of s.split('\n').entries())for(const 
  if(known.has(k))used.add(k);else if(/[._]$/.test(k)&&[...known].some(x=>x.startsWith(k)))starts.add(k);
  else if(!/\.(js|mp3|png|webp|json|html)$/.test(k)&&!/^(walls|ropes|input)\.(e|height|hp|x|k|damping|stretch|over|rebound|grow)$/.test(k))fail('clé inconnue',f+':'+(i+1),k);
 }
+for(const [,k] of read('voix/distribution.js').matchAll(/"hometown":"([^"]+)"/g))if(k in fr)used.add(k);else fail('clé inconnue','voix/distribution.js',k);
 const orphans=[...known].filter(k=>k in fr||k+'.one' in fr).filter(k=>!used.has(k)&&!used.has(k.replace(/\.(one|other)$/,''))&&![...starts].some(s=>k.startsWith(s)));
 
 // 4. Aucun texte français écrit en dur : chaîne avec un accent, un petit mot français, ou égale à un texte de fr.js. Commentaires sautés.
@@ -55,23 +56,31 @@ for(const [f,s] of code){if(tools.test(f))continue;
 }
 
 // 5. Voix : chaque réplique a un personnage, un événement déclenché par le code, ses deux textes, ses fichiers, et tient dans sa fenêtre.
-const lines=JSON.parse(read('sons/voix.json')),shared=new Function(read('sounds-data.js')+';return samples')(),all=code.map(([,s])=>s).join('\n'),toHear=[];
+const triggers=read('doublage.js'),lines=JSON.parse(read('sons/voix.json')),shared=new Function(read('sounds-data.js')+';return samples')(),all=code.map(([,s])=>s).join('\n'),toHear=[];
 for(const e of lines){
  for(const k of ['personnage','evenement','emotion','voix','fr','en','duree_cible','statut'])if(!e[k])fail('voix',e.id,'sans',k);
- for(const l of e.commun?['fr']:Object.keys(languages)){
+ for(const l of e.commun?['fr']:[...Object.keys(languages),...(e.vo?['vo']:[])]){
   if(!(e.commun?shared:voiceTakes[l]||{})[e.id])fail('voix absente du jeu',l,e.id);
   if(!e.fichier?.[l]||!fs.existsSync(path.join(root,e.fichier[l])))fail('enregistrement absent',l,e.id);
   if(!(e.duree?.[l]<=e.duree_cible))fail('trop long',l,e.id,e.duree?.[l]+' s pour '+e.duree_cible+' s');
   if((e.joue||e)[l]!==undefined&&e.enregistre?.[l]!==undefined&&e.enregistre[l].replace(/['’…. ]/g,'')!==(e.joue||e)[l].replace(/['’…. ]/g,''))fail('texte changé, prise à refaire',l,e.id);
   if(e.statut[l]!=='validé')toHear.push(l+' '+e.id);
  }
+ // Répliques des combattants : l'événement est connu de doublage.js ; un sous-titre ou un texte de coach dit la même chose que la prise.
  const [head,...tail]=e.id.split('_'),end=tail.join('_');
+ if(head==='mot'||head==='rec'){
+  const [who,...rest]=tail,event=rest.join('_'),key=head==='rec'?'story.'+event:'voice.'+end;
+  if(head==='mot'&&!triggers.includes("'"+event.replace(/\d$/,'')+"'")&&!all.includes("'"+event.replace(/\d$/,'')+"'"))fail('réplique sans événement',e.id);
+  if(who!=='chimere'&&!e.vo)fail('sans texte en langue d’origine',e.id);
+  if(head==='rec'||key in fr)for(const l in languages)if(locales[l][key]!==e[l])fail('sous-titre différent',l,e.id);
+  continue;
+ }
  if(!all.includes("'"+e.id+"'")&&!(all.includes("'"+head+"_'")&&new RegExp("'"+end.replace(/\d$/,'')).test(all)))fail('réplique sans événement',e.id);
 }
-for(const l in voiceTakes)for(const k in voiceTakes[l])if(!lines.some(e=>e.id===k))fail('voix hors du manifeste',l,k);
+for(const l in voiceTakes)for(const k in voiceTakes[l])if(!lines.some(e=>e.id===k)&&!k.startsWith('cri_'))fail('voix hors du manifeste',l,k);
 
 // 6. Chargement : la page appelle chaque fichier de langue avant le jeu, et aucune clé d'API n'est distribuée.
-for(const f of ['langue.js','locales/fr.js','locales/en.js','locales/en-GB.js','voix/fr-data.js','voix/en-data.js'])if(!scripts.includes(f))fail('index.html ne charge pas',f);
+for(const f of ['langue.js','locales/fr.js','locales/en.js','locales/en-GB.js','voix/fr-data.js','voix/en-data.js','voix/vo-data.js','voix/cris-data.js','voix/distribution.js'])if(!scripts.includes(f))fail('index.html ne charge pas',f);
 for(const f of scripts)if(!fs.existsSync(path.join(root,f)))fail('fichier absent',f);
 if(/sk_[a-f0-9]{20}|xi-api-key|api\.elevenlabs/i.test(all+page))fail('clé ou adresse ElevenLabs dans les fichiers du jeu');
 

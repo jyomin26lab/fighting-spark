@@ -87,7 +87,7 @@ assert.notDeepEqual(voices('ko'),voices('win'));
 assert.notDeepEqual(voices('ult'),voices('ready'));
 // Chaque prise existe et sert ; chaque élément garde sa propre voix ; la direction change la hauteur.
 const used=new Set(),names=new Map([...api.soundBank].map(([name,buffer])=>[buffer,name]));
-assert.equal(names.size,Object.keys({...api.samples,...api.openingSound,...api.voiceTakes.fr}).length);
+assert.equal(names.size,Object.keys({...api.samples,...api.openingSound,...api.voiceTakes.fr}).filter(k=>!/^(mot|cri|rec)_/.test(k)).length);
 // Annonceur : chaque annonce a sa voix, une nouvelle coupe la précédente, et le vainqueur est suivi de son nom.
 for(const key of 'choix terrain arcade adversaire finale continuer bravo perdu temps ko joueur1 joueur2 vainqueur game'.split(' ')){const b=ctx.sources.length;assert(voices('announce',9,.1,key).length,key);for(const v of ctx.sources.slice(b))used.add(names.get(v.buffer))}
 {const b=ctx.sources.length;api.sound('announce',3,.1,'vainqueur');const [said,name]=ctx.sources.slice(b);assert.equal(names.get(name.buffer),'voix_malo');assert(name.begin>said.begin);

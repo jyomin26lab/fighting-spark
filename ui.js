@@ -467,6 +467,9 @@ function drawScreen(t,advance){
   gfxPanel();
  }
  if(arcade.handles(screenId))arcade.draw(t);
+ // Sous-titre d'une réplique qui compte (début de match, victoire, défaite) : jamais pour un cri ni une attaque.
+ const said=['fight','results','ranking'].includes(screenId)&&!film.on&&doublage.caption();
+ if(said){c=ctx;c.globalAlpha=said[1];outlined(tr(said[0]),800,screenId==='fight'?690:850,34,paper,'center',1100);c.globalAlpha=1}
  if(story.handles(screenId))story.draw(t);
  if(screenId==='fight'&&story.on)combat.draw(t);
  if(['fight','versus','aventure'].includes(screenId))loading.overlay();

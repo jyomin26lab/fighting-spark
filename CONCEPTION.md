@@ -21,6 +21,7 @@ node tests/sound.cjs --browser
 node tests/lumiere.cjs
 node tests/interface.cjs
 node tests/langues.cjs
+node tests/doublage.cjs
 node build.mjs
 node tests/browser.mjs 720 dist
 node tests/browser.mjs 1080 dist
@@ -66,7 +67,7 @@ Règle permanente, valable pour toute fonctionnalité à venir :
 
 - **Aucun texte vu par le joueur n’est écrit dans le code.** On ajoute une clé dans `locales/fr.js` et `locales/en.js`, puis on l’affiche avec `tr('clé')`. Les tables du jeu (coups, arènes, options) ne gardent que la clé.
 - **Tout nouveau texte arrive en français et en anglais, dans la même modification.** Si le britannique diffère, une ligne dans `locales/en-GB.js`.
-- **Toute nouvelle réplique a son script français et anglais** dans `sons/voix.json`, avec sa durée cible et son événement. Tout nouveau personnage a sa fiche dans `sons/VOIX.md`.
+- **Toute nouvelle réplique a son script français et anglais, et celui de sa langue d’origine pour un combattant,** dans `sons/voix.json`, avec sa durée cible et son événement. Tout nouveau personnage a sa fiche dans `sons/VOIX.md`.
 - **Les termes et les noms d’attaques suivent `locales/GLOSSAIRE.md`.**
 - **Traduire n’ajoute rien à l’écran** : ni bandeau, ni description. Une traduction trop longue se reformule ; on ne réduit pas la police.
 - **Le duel ne connaît pas la langue.** Il ne lit et ne compare que des identifiants et des clés, jamais un texte. Les sauvegardes non plus.
@@ -75,6 +76,14 @@ Règle permanente, valable pour toute fonctionnalité à venir :
 `tr('rules.stocks_n',{n:2})` remplace `{n}`, écrit le nombre comme dans la langue et choisit entre `.one` et `.other`. Une valeur que le duel doit nommer s’écrit `'move.implosion_n|3'`. Écris la phrase entière dans la clé ; ne colle jamais deux morceaux traduits. `formatLocalizedNumber` et `formatLocalizedTime` servent aux nombres et aux durées, `getLocalizedVoice(personnage, 'name' ou 'intro')` donne la prise d’un personnage.
 
 La langue des textes (`cfg.lang`), celle des voix (`cfg.voice`) et les sous-titres (`cfg.subs`) sont indépendants. Tant que le joueur n’a rien choisi, le navigateur décide : français pour les francophones, anglais pour tous les autres. Seules les voix de la langue choisie sont décodées.
+
+**Voix des combattants.** `cfg.voice` vaut `vo` (original), `fr`, `en`, ou `''` pour un joueur d’avant ce réglage : il garde ce qu’il entendait. `castLanguage()` donne la langue des combattants, `voiceLanguage()` celle du doublage général (annonceur, narration, Chimère-09), qui suit les textes en original. Un écran de réglage n’a besoin que de `voiceChoices`, `voiceChoice()`, `voiceChoiceName(v)` et `setVoiceLanguage(v)`.
+
+- `voix/distribution.js` : une fiche par combattant (origine, langue, accent, voix, réglages, voix de repli, rival). Ajouter un combattant : une fiche, ses répliques dans `sons/voix.json`, puis `python sons/generer.py`.
+- `doublage.js` décide qui parle. Un rang par événement : une voix n’en coupe une autre du même combattant que si elle compte davantage, et les petits cris s’effacent pendant une réplique. Une technique sur trois se dit, sept secondes au moins entre deux ; jamais deux fois la même prise de suite.
+- Une prise d’origine absente laisse la place au doublage. Seules les voix des deux combattants du match sont décodées.
+- Sous-titres : début de match, victoire, défaite, films et dialogues. Jamais pour un cri ni une attaque.
+- Le hasard des voix n’appartient pas au duel : un duel rejoué reste identique. Contrôle : `node tests/doublage.cjs`.
 
 **Ajouter une langue** : une ligne dans `languages` (langue.js), avec `font` si les polices du jeu n’ont pas ses caractères et `dir:'rtl'` pour l’arabe ; un fichier `locales/xx.js` ; `xx` dans LANGS (sons/generer.py) si elle est doublée, sinon elle garde les voix anglaises ; les `<script>` dans index.html. Limite connue : en lecture de droite à gauche, les phrases s’écrivent dans le bon sens, mais les écrans ne se retournent pas encore en miroir.
 
@@ -195,7 +204,7 @@ Tout est dans `feelFields`, à la fin de moves.js : une ligne par réglage, avec
 
 ## Bruitages et musiques
 
-`python sons/generer.py` enregistre les prises manquantes avec ElevenLabs (variable ELEVENLABS_API_KEY), les rogne, les égalise et réécrit sounds-data.js, voix/fr-data.js et voix/en-data.js. Les répliques et l’annonceur ont leur manifeste, `sons/voix.json` ; la marche à suivre est dans `sons/VOIX.md`. Supprime un fichier de sons/originaux pour le refaire. La table de mixage est dans mixFor (sound.js).
+`python sons/generer.py` enregistre les prises manquantes avec ElevenLabs (variable ELEVENLABS_API_KEY), les rogne, les égalise et réécrit sounds-data.js et les fichiers voix/*-data.js (`fr`, `en`, `vo` pour les langues d’origine, `cris` pour les efforts des doublages). Les répliques et l’annonceur ont leur manifeste, `sons/voix.json` ; la marche à suivre est dans `sons/VOIX.md`. Supprime un fichier de sons/originaux pour le refaire. La table de mixage est dans mixFor (sound.js).
 
 `python sons/musique.py` fait de même pour les huit thèmes : il cherche les deux endroits les plus ressemblants du morceau, fond la couture et écrit music-data.js avec les points de boucle. LOUDNESS règle leur force face aux coups.
 
@@ -274,7 +283,7 @@ L’ordinateur appuie sur les mêmes boutons que le joueur. Il ne lit jamais ses
 - `recit.js` : ce que les scènes savent faire (dire, demander, marcher, cadrer, fondre, changer de lieu), le moteur de dialogue et l’exploration. `cine.js` : les images du test et du passage depuis le menu. `montage.js` : les souvenirs du prologue, de vrais petits lieux filmés.
 - `monde.js` : décor, collisions, caméra, habitants. `hikari.js` : les zones, leur terrain, leurs rues, leur chargement par morceaux. `matieres.js` : les textures. `architecture.js`, `batiments.js` (commerces par métier, immeubles, fresques), `nature.js`, `objets.js`, `lieux/` : les décors. Dans `lieux/`, `scenes.js` garde les petites scènes de vie du dehors et `salles.js` ce que les gens ont laissé dans chaque pièce ; les autres fichiers bâtissent les murs et placent le tout. `habitants.js` : qui est où, et ce qu’il fait.
 - `apparence.js`, `creation.js` : le personnage du joueur. Une seule fiche (`P.fiche`) l’habille partout : exploration, scènes, duels, sauvegardes.
-- Textes : `story.*` dans les trois fichiers de langue. Une réplique enregistrée s’appellera `rec_` suivi de sa clé dans la banque de sons ; le texte prend alors sa durée. Aujourd’hui, aucune n’est enregistrée : le texte murmure.
+- Textes : `story.*` dans les trois fichiers de langue. Une réplique enregistrée s’appelle `rec_<personnage>_<clé>` dans `sons/voix.json` ; le texte prend alors sa durée. Les neuf coachs sont enregistrés ; pour les autres, le texte murmure.
 - Le joueur est un Divergent. **Aucun texte de l’Acte 1 ne le dit**, ni ne l’explique : une machine qui s’affole, une remarque de Mei, un scanner. Les quatre spéciaux (`P.speciaux`) sont déjà indépendants pour la suite.
 - Le mode suit la règle d’interface : pas de liste de quêtes, pas de repère permanent, pas de nom au-dessus des têtes. L’objectif se lit dans le menu d’aventure, et dans ce que disent les gens.
 
