@@ -842,6 +842,7 @@ function compileOnce(name,root){
 function compileShaders(){
  // Un corps qui luit a sa propre matière : sans elle ici, la première charge du premier match saccadait.
  getPortrait(0);retro.fog();const lit=models.get('0/0/false');lit.glow('#ffffff',1);
- try{return compileOnce('duel',world)}finally{lit.glow(0,0)}
+ // La planche des effets part à la carte graphique ici aussi : son envoi coûtait cent millisecondes au premier coup.
+ try{return Promise.all([compileOnce('duel',world),art.pret().then(()=>{const t=art.tex('formes',{brut:true});if(t.image.src)renderer.initTexture(t)})])}finally{lit.glow(0,0)}
 }
 const compileFilms=()=>cfg.films?compileOnce('films',vfx.sky):null;
