@@ -9,7 +9,7 @@
 // wall, roof : rebond des murs et du plafond. hang : suspension, part de gravité retirée au sommet de la course.
 const sports={
  volley:{name:'sport.volleyball',title:'rules.volleyball_match',radius:.6,mass:1,gravity:.0072,drag:.003,e:.7,wall:.95,roof:.9,hang:.3,maxSpeed:.76,power:1,magnus:.02,grip:.2,touches:3,bounces:0,time:.68,pace:.022,paceMax:1.5,reach:.4},
- tennis:{name:'sport.tennis',title:'rules.tennis_match',radius:.36,mass:.8,gravity:.0098,drag:.0015,e:.8,wall:.97,roof:.92,hang:0,maxSpeed:.86,power:1,magnus:.03,grip:.28,touches:1,bounces:1,time:.64,pace:.05,paceMax:1.9,reach:.5},
+ tennis:{name:'sport.tennis',title:'rules.tennis_match',radius:.36,mass:.8,gravity:.0098,drag:.0015,e:.8,wall:.97,roof:.92,hang:0,maxSpeed:.86,power:1,magnus:.03,grip:.28,touches:1,bounces:1,time:.64,pace:.035,paceMax:1.45,reach:.5},
  foot:{name:'sport.football',radius:.5,mass:1,gravity:.0105,drag:.011,e:.58,maxSpeed:.56,power:.5,magnus:.03,grip:.2,roll:.94},
  basket:{name:'sport.basketball',radius:.52,mass:1.1,gravity:.0095,drag:.002,e:.84,maxSpeed:.7,power:1.05,magnus:.012,grip:.25,roll:.98}};
 // Frappes : [angle au-dessus de l'horizon, vitesse, effet]. Effet positif : lifté (la balle plonge) ; négatif : coupé (elle flotte).
@@ -72,22 +72,22 @@ const announce=(g,kind,by=-1,text='')=>{const c=g.match.call={kind,by,at:g.clock
 const matchPoint=(g,i)=>{const t=g.points[i]+1;return t>=g.rules.target&&(!g.rules.two||t-g.points[1-i]>=2)};
 const matchWon=g=>g.mode!==2&&Math.max(...g.points)>=g.rules.target&&(!g.rules.two||Math.abs(g.points[0]-g.points[1])>=2);
 // Où chacun attend le service : le serveur juste derrière sa balle.
-const homeOf=(m,p)=>courtSide(p)*(m.half*(p.i===m.server?.72:.55)+(p.i===m.server?.95:0));
+const serveSpot=(m,p)=>courtSide(p)*(m.half*(p.i===m.server?.72:.55)+(p.i===m.server?.95:0));
 // Nouveau service. À l'ouverture, chacun est posé à sa place ; ensuite ils y sont revenus en marchant (returnHome), rien ne saute à l'image.
 function newPoint(g,first=false){
  const m=g.match;
  if(m.camps&&!first)for(const p of g.ps)Object.assign(p,{act:null,stun:0,lag:0,guard:false,armed:0,buf:{},combo:0,chain:0,vx:0,ball:null,wave:null,bolt:null,quake:null,bubble:null,hole:null,deep:null,face:-courtSide(p)});
- else g.ps=g.ps.map(p=>Object.assign(g.born(p.id,p.i,p.lives),{hp:p.hp,meter:p.meter},m.camps?{x:homeOf(m,p),y:0,face:-courtSide(p),ground:true}:null));
+ else g.ps=g.ps.map(p=>Object.assign(g.born(p.id,p.i,p.lives),{hp:p.hp,meter:p.meter},m.camps?{x:serveSpot(m,p),y:0,face:-courtSide(p),ground:true}:null));
  placeBall(g);if(m.camps&&!first){const p=g.ps[m.server];m.ball.x=m.ball.lastX=p.x-courtSide(p)*.95}
  if(m.camps)announce(g,[0,1].some(i=>matchPoint(g,i))?'match':'service',m.server);
 }
 // Après un point : le temps de réagir, puis chacun regagne sa place à pied.
 const waits=[96,112,124,140,170],walkBack=66;
 function returnHome(g,p){
- const m=g.match,d=homeOf(m,p)-p.x;
+ const m=g.match,d=serveSpot(m,p)-p.x;
  return !m.replay&&m.wait>walkBack||Math.abs(d)<.3?{x:0,y:0}:{x:Math.sign(d)*(Math.abs(d)<1?.5:Math.abs(d)<4&&m.wait>24?.7:1),y:0};
 }
-const settled=g=>g.ps.every(p=>p.ground&&!p.act&&Math.abs(homeOf(g.match,p)-p.x)<.4);
+const settled=g=>g.ps.every(p=>p.ground&&!p.act&&Math.abs(serveSpot(g.match,p)-p.x)<.4);
 const pointNames={ground:'point.ground',out:'point.out',touches:'point.touches',net:'point.net',serve:'point.serve',bounce:'point.bounce'};
 function givePoint(g,by,why){
  const m=g.match,b=m.ball;if(m.wait)return;
@@ -518,17 +518,20 @@ function sportPlan(g,p){
  const slow=m.camps?S.time:1,go=(x,near=.22)=>{const d=x-p.x,a=Math.abs(d);return a<near?0:Math.sign(d)*(a<.9?.45:m.camps?.72:1)};
  if(m.seq!==ai.seq){
   // Il retient où l'adversaire aime envoyer la balle, et s'y place un peu plus tôt. Une prise parfaite demande de presser au dernier moment.
+  // Une balle rapide, lointaine ou en Super Shot le prend plus souvent en retard (slip négatif), à tout niveau.
   if(m.camps&&b.team===q.i&&m.state==='play'){const x=ballPath(g).x;if(x*s>0)ai.habit=(ai.habit??x)+(x-(ai.habit??x))*.3}
   ai.sharp=g.rand()<byLevel([.03,.12,.24,.36],L)*(b.aura>=0?.7:1);ai.nerve=g.rand();
-  Object.assign(ai,{seq:m.seq,ready:g.clock+Math.round((Math.round(byLevel([20,11,5,4],L))+Math.floor(g.rand()*6))/slow),err:(g.rand()-.5)*byLevel(m.camps?m.kind==='tennis'?[4.4,2.9,1.9,1.1]:[2.8,1.5,.8,.4]:[2.6,1.1,.3,.2],L),mood:g.rand(),
-   slip:m.camps?ai.sharp?0:g.rand()<byLevel([.24,.1,.04,.02],L)?-3:3+Math.floor(g.rand()*3):Math.floor(g.rand()*byLevel([6,3,1.5,1.2],L))-Math.round(byLevel([2,1,0,0],L)),x:p.prev.x||0})}
+  Object.assign(ai,{seq:m.seq,ready:g.clock+Math.round((Math.round(byLevel(m.kind==='tennis'?[16,7,5,4]:[20,11,5,4],L))+Math.floor(g.rand()*6))/slow),err:(g.rand()-.5)*byLevel(m.camps?m.kind==='tennis'?[4.4,2.9,1.9,1.1]:[2.8,1.5,.8,.4]:[2.6,1.1,.3,.2],L),mood:g.rand(),
+   slip:m.camps?ai.sharp?0:g.rand()<byLevel(m.kind==='tennis'?[.42,.24,.16,.09]:[.2,.09,.045,.025],L)*(b.team===p.i?.4:.45+Math.hypot(b.vx,b.vy)*1.5+Math.abs(b.x-p.x)*.02+(b.aura>=0?.8:0)+Math.min(1.4,m.rally*.07))?-7:3+Math.floor(g.rand()*3):Math.floor(g.rand()*byLevel([6,3,1.5,1.2],L))-Math.round(byLevel([2,1,0,0],L)),x:p.prev.x||0});
+  // Pris à contre-pied : il lit mal l'endroit autant que l'instant.
+  if(m.camps&&ai.slip<0)ai.err=(ai.err<0?-1:1)*(1.9+g.rand()*1.5);}
  const path=ballPath(g),now=m.n-path.at,n=path.pts.length/2,at=t=>{const i=Math.min(n-1,now+t);return i<0?[b.x,b.y]:[path.pts[2*i],path.pts[2*i+1]]};
  const H=leapOf(p.id),climb=p.ground?-1:H.reduce((k,h,i)=>(p.vy>0)===(i<H.indexOf(Math.max(...H)))&&Math.abs(h-p.y)<Math.abs(H[k]-p.y)?i:k,p.vy>0?1:H.length-1);
  const feet=t=>climb<0?p.y:H[Math.min(H.length-1,climb+t)];
  // La balle passera-t-elle dans la zone de ce coup, t pas après la pression ?
  const meets=(key,face,wait,later=0)=>{
   const z=book[key].zone,lead=wait??book[key].prep;
-  for(let k=0;k<=Math.min(3,book[key].active-1);k+=1){const t=lead+k,[x,y]=at(t+later),zx=p.x+p.vx*Math.min(t,10)*.7+face*z.x;if(Math.abs(x-zx)<z.w/2+S.radius*.35&&Math.abs(y-feet(t)-z.y)<z.h/2+S.radius*.35)return true}
+  for(let k=0;k<=(m.camps?ai.sharp?1:Math.max(0,Math.min(3,book[key].active-2-Math.max(0,lead-book[key].prep))):Math.min(3,book[key].active-1));k+=1){const t=lead+k,[x,y]=at(t+later),zx=p.x+p.vx*Math.min(t,10)*.7+face*z.x;if(Math.abs(x-zx)<z.w/2+S.radius*.35&&Math.abs(y-feet(t)-z.y)<z.h/2+S.radius*.35)return true}
   return false;
  };
  if(p.act?.charging){const a=p.act;return {x:0,y:0,heavy:a.charge<byLevel([10,30,50,55],L)&&!meets(a.key,p.face,a.m.prep-a.t+1)&&now<n-6}}

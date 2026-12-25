@@ -64,7 +64,7 @@ const matchView=(()=>{
  function frame(g){
   const m=g.match,b=m.ball,L=g.map.edge,path=ballPath(g);if(Math.abs(b.x)>L+4)return [];
   let top=b.y;for(let i=2*Math.max(0,m.n-path.at)+1;i<path.pts.length;i+=2)top=Math.max(top,path.pts[i]);
-  const roof=m.camps?11:9;
+  const roof=m.camps?m.roof-1.6:9;
   return [{x:clamp(b.x,-L,L),y:clamp(b.y,0,roof)},{x:clamp(m.camps&&!m.wait?path.x:b.x,-L,L),y:clamp(top-1,0,roof)}];
  }
  return {draw,frame,skins};

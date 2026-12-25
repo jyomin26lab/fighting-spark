@@ -1,7 +1,7 @@
 // Volley et tennis en salle fermée : rebonds, plongeons, sauvetages, Super Shots, prises parfaites, déroulé d'un point.
 const fs=require('fs'),assert=require('assert/strict'),{test}=require('node:test');
 const L=new Function(['moves','chimere/fiche','silhouettes-data','chimere/silhouette','collisions','chutes','renaissance','courts','sport','duel',...require('./ia-fichiers.cjs'),'chimere/combat'].map(f=>fs.readFileSync(__dirname+'/../'+f+'.js','utf8')).join('\n')
- +';return {Duel,sports,books,courtSide,bodyHalf,ballPath,playBall,moveBall,supers,saves,strokes,homeOf,tryShots,bookIn,sportCpu,flight}')();
+ +';return {Duel,sports,books,courtSide,bodyHalf,ballPath,playBall,moveBall,supers,saves,strokes,serveSpot,tryShots,bookIn,sportCpu,flight}')();
 const {courtSide,sports}=L,run=(g,n,each,u)=>{for(let i=0;i<n;i++){g.tick(u?u(i,g):[{x:0,y:0},{x:0,y:0}]);if(each?.(g,i))return i}return -1};
 const game=(stage,ids=[2,4],o={},mode=0)=>new L.Duel(ids,stage,mode,1,{sport:1,target:5,seed:7,...o});
 const put=(g,o)=>{Object.assign(g.match,{state:'play',touches:0,bounces:0,banks:0,serving:false,wait:0});Object.assign(g.match.ball,{vx:0,vy:0,w:0,pace:1,team:-1,sup:-1,aura:-1,grip:-1},o);g.match.seq++};
@@ -100,7 +100,7 @@ test('la course montrée avant la frappe est celle qui part, murs, stick et char
 test('après un point, chacun regagne sa place à pied : aucun saut à l’image',()=>{
  for(const stage of [7,8]){const g=game(stage);g.ps[0].x=-1;g.ps[1].x=12;put(g,{x:5,y:1,team:0,vy:-.1});let last=g.ps.map(p=>p.x),jump=0;
   const at=run(g,600,()=>{g.ps.forEach((p,i)=>{jump=Math.max(jump,Math.abs(p.x-last[i]));last[i]=p.x});return g.match.state==='serve'});
-  assert(at>60&&at<300,'durée '+at);assert(jump<.35,'saut '+jump);g.ps.forEach(p=>assert(Math.abs(p.x-L.homeOf(g.match,p))<.5));
+  assert(at>60&&at<300,'durée '+at);assert(jump<.35,'saut '+jump);g.ps.forEach(p=>assert(Math.abs(p.x-L.serveSpot(g.match,p))<.5));
   const e=heard(g),s=g.match.server;run(g,60,()=>g.match.state==='play',i=>[0,1].map(k=>({x:0,y:0,light:k===s&&i===2})));assert.equal(g.match.state,'play');
  }
 });

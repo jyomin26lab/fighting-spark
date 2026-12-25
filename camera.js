@@ -27,11 +27,12 @@ function clearWorld(){
 let casting=null;
 const modelKey=(p,alt)=>[p.id,p.i,alt].join('/')+(casting?.[p.i]?'/'+casting[p.i].key:''),castMorph=i=>casting?.[i]?wardrobe.morphOf(casting[i].look):undefined;
 const nameOf=p=>casting?.[p.i]?.name??tr(fighters[p.id].name);
-function actor(p,t,x,y,scale=1,alt=false,rot=0){
+function actor(p,t,x,y,scale=1,alt=false,rot=0,court=null){
  const k=modelKey(p,alt);
  if(!models.has(k)){const obj=makeAthlete(p.id,alt,castMorph(p.i));models.set(k,obj);world.add(obj.root)}
  const obj=models.get(k);rebirthView.whole(obj);obj.root.visible=true;obj.root.position.set(x,y,p.i?.05:0);
- obj.root.rotation.y=rot;obj.root.scale.setScalar(scale);obj.pose(p,t);obj.suivre?.(t);return obj;
+ obj.root.rotation.y=rot;obj.root.scale.setScalar(scale);
+ const pose=()=>obj.pose(p,t);if(court)courtMoves.wear(court,p,t,obj.morph?.height||1,pose);else pose();obj.suivre?.(t);return obj;
 }
 // La pose d'affiche cache le regard d'Aya, de Lin et de Mako derrière les mains : celles-ci le dégagent.
 const facePose=id=>({1:'crouch',5:'crouch',7:'run'})[id]||'poster',stance=id=>facePose(id)==='poster'?'poster':'idle';
@@ -190,7 +191,7 @@ function drawShark(p){
  const sink=h?0:(Math.max(0,n)/17)**2*9,bite=h?Math.abs(Math.sin(Math.PI*((n+5)%9)/9)):late?1:.95;
  o.root.visible=true;o.set(from.x,p.y+1.75-sink,from.y,p.face,.16+.8*bite);
 }
-function resetCamera(){span=24;cameraX=aimX=0;cameraY=aimY=2.5;trauma=0;fx=[];pastFrames.length=0}
+function resetCamera(){span=24;cameraX=aimX=0;cameraY=aimY=2.5;trauma=0;fx=[];pastFrames.length=0;courtMoves.reset()}
 function project(x,y){
  const v=new THREE.Vector3(x,y,0).project(cam);return [800+800*v.x,450-450*v.y]
 }
@@ -199,7 +200,7 @@ function fightScene(g,t,advance){
  const V=g.map.view||{left:-17,right:17,top:13.5,bottom:-7,min:17.5,max:34};
  // Caméra prédictive : un corps projeté compte aussi là où il sera dans quelques pas, sans dépasser les limites du cadre.
  const ahead=g.ps.filter(p=>p.stun&&(p.flung||Math.hypot(p.vx,p.vy)>.3)).map(p=>({x:clamp(p.x+p.vx*feel.camLead,V.left,V.right),y:clamp(p.y+p.vy*feel.camLead,V.bottom,V.top)}));
- const points=g.ps.flatMap(p=>p.reborn?[rebirthView.focus(p,g.ps[1-p.i])]:[p,p.ball,p.wave].filter(Boolean)).concat(ahead,g.match?matchView.frame(g):[]),near=g.match?.camps?Math.max(V.min,27):V.min;
+ const points=g.ps.flatMap(p=>p.reborn?[rebirthView.focus(p,g.ps[1-p.i])]:[p,p.ball,p.wave].filter(Boolean)).concat(ahead,g.match?matchView.frame(g):[]),near=g.match?.camps?Math.max(V.min,22):V.min;
  const min=Math.min(...points.map(p=>p.x)),max=Math.max(...points.map(p=>p.x));
  const high=Math.max(...points.map(p=>p.y)),low=Math.min(...points.map(p=>p.y));
  // Cadre resserré à courte portée, élargi avant que l'un des deux corps ne le quitte.
@@ -264,7 +265,7 @@ function fightScene(g,t,advance){
    continue;
   }
   if(p.reborn){rebirthView.body(p,t,p.i===1&&a.id===b.id);continue}
-  const rig=actor(p,final?t+elapsed/60:t,p.x,p.y,modOf(p,'size'),p.i===1&&a.id===b.id);rig.glow(...vfx.glow(p));
+  const rig=actor(p,final?t+elapsed/60:t,p.x,p.y,modOf(p,'size'),p.i===1&&a.id===b.id,0,g.match?.camps?g:null);rig.glow(...vfx.glow(p));
   const floor=floorsOf(g.map).filter(([l,r,y])=>p.x>=l&&p.x<=r&&p.y>=y).pop();
   if(floor&&retro.S.shadow)groundShadow(p,floor,rig);
   drawBall(p,t);drawShark(p);

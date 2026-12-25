@@ -1420,7 +1420,7 @@ class Duel{
    // Volumes balayés pendant ce pas, gardés pour la vue des collisions seulement.
    if(this.boxes)p.showHits=p.showZone&&feel.volumes?sweptVolumes(p,this.ps[1-p.i]):null;
    const a=p.act;if(a&&!a.charging&&++a.t>=a.m.prep+a.m.active+a.m.recovery){p.act=null;if(p.id===9&&!a.m.court)chimera.follow(this,p,a)}
-   if(p.id===0&&!p.ball&&['idle','run'].includes(p.anim)&&this.clock%(p.anim==='run'?20:32)===0)this.emit('dribble',p);
+   if(p.id===0&&!p.ball&&!this.match?.camps&&['idle','run'].includes(p.anim)&&this.clock%(p.anim==='run'?20:32)===0)this.emit('dribble',p);
   }
   this.check();
  }
