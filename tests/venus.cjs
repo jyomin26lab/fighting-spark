@@ -19,6 +19,8 @@ for(const [nom,keys,o,signe] of [
 }
 // Le lotus se déclenche au passage, et le Prisme l'ouvre à distance, une seule fois.
 {const r=run(f=>f<5?at(2,4,{y:-1,special:1})(f):at(60,62,{special:1})(f),{x2:6,n:220});assert.equal(r.vu('eclos').length,1);assert.equal(r.vu('eclos')[0].power,2);assert(!r.g.things.length,'tout doit disparaître')}
+// Une pression un peu longue, sans viser, pose quand même le lotus ; tenue plus longtemps, c'est la palette.
+for(const [fin,pose] of [[4,1],[14,1],[20,1],[40,0]])assert.equal(run(at(2,fin,{y:-1,special:1}),{x2:9}).vu('poudrier').length,pose,'bas + spécial tenu '+(fin-1)+' pas');
 // Un lotus tient sur une plateforme, et un second remplace le premier.
 {const r=run(f=>at(2,4,{y:-1,special:1})(f),{stage:1,x:0,x2:8,n:80,p:{y:3.8}}),o=r.g.things.find(o=>o.kind==='poudrier');assert.equal(o.y,r.p.y);assert(o.y>1)}
 {const r=run(f=>f<90?at(2,4,{y:-1,special:1})(f):at(90,92,{y:-1,special:1})(f),{x2:9,n:150});assert.equal(r.g.things.filter(o=>o.kind==='poudrier').length,1)}
