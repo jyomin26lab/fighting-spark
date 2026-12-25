@@ -51,4 +51,6 @@ const ranks={
 };
 // Réglages d'un combattant pour ce duel : rules.styles[i] = {rang, temper, skill, memoire}. Absents, le tempérament de l'athlète suffit.
 const temperOf=(g,p)=>{const s=g.styles?.[p.i],t=tempers[p.id]||tempers[0];return s?{...t,...ranks[s.rang]?.temper,...s.temper}:t};
-const levelSkill=(g,p)=>{const s=g.styles?.[p.i],L=g.level+(s?.forme??(forms[p.id]??0)*(.5+.5*Math.min(1,g.level)));return s?skillOf(L,{...ranks[s.rang]?.skill,...s.skill}):skillOf(L)};
+// Sportif joue comme un niveau .82 : demandé après essai à la manette. Le creux s'efface vers Découverte et Expert, qui ne changent pas.
+const ease=L=>L-.18*Math.max(0,1-Math.abs(L-1));
+const levelSkill=(g,p)=>{const s=g.styles?.[p.i],L=ease(g.level)+(s?.forme??(forms[p.id]??0)*(.5+.5*Math.min(1,g.level)));return s?skillOf(L,{...ranks[s.rang]?.skill,...s.skill}):skillOf(L)};

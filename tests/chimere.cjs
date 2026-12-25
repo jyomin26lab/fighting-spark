@@ -9,8 +9,9 @@ const step=(g,skill,seen)=>{
  for(const p of g.ps)for(const k of ['x','y','vx','vy','hp'])assert(Number.isFinite(p[k]),k+' '+p[k]);
 };
 // 1. Combats entiers : ordinateur du jeu contre boss. Peu d'intensité pour un joueur moyen, beaucoup pour le meilleur niveau.
+// 1.15 : la force de l'ancien Sportif, pour que l'étalon reste le même depuis que Sportif est adouci (ease, ai/profils.js).
 const rate={};
-for(const [I,skill] of [[0,1],[5,2],[10,3]]){let won=0;const beaten=new Set();
+for(const [I,skill] of [[0,1.15],[5,2],[10,3]]){let won=0;const beaten=new Set();
  for(let id=0;id<9;id++)for(let s=0;s<3;s++){const g=make(id,{intensity:I},100*s+id),seen={};let n=0;while(g.winner<0&&n++<36000)step(g,skill,seen);
   assert(g.winner>=0,'combat fini : '+id+' à '+I);if(g.winner===0){won++;beaten.add(id);assert(seen.overload===1&&seen.fall===1&&g.boss.fallen,'une surcharge, une fin')}}
  rate[I]=won/27;assert(beaten.size>=7,'battu par presque tous à '+I+' : '+[...beaten]);
