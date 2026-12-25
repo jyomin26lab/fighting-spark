@@ -20,7 +20,7 @@ const saves={
  dive:{wind:4,fly:20,slide:10,rise:16,speed:.27,hop:.3,reach:1.7,r:.62,free:.7},
  lunge:{wind:3,fly:15,slide:8,rise:10,speed:.24,hop:0,reach:1.75,r:.7,free:.5}};
 // Du centre du corps au bout des doigts, à plat ventre ; au tennis, la raquette s'ajoute. Mesuré sur les modèles.
-const stretch=[2.3,1.85,1.6,2.3,1.95,1.5,1.65,2.05,1.65,2.6];
+const stretch=[2.3,1.85,1.6,2.3,1.95,1.5,1.65,2.05,1.65,1.75,2.6];
 const saveMoves=Object.fromEntries(Object.entries(saves).map(([k,o])=>[k,{...stroke(k==='dive'?'court.dive':'court.lunge',o.wind,o.fly,o.slide+o.rise,1,.6,2,1.2),save:o}]));
 // La fiche d'un geste dans un match à deux camps ; rien ailleurs, ni pour les techniques propres à chaque athlète.
 const courtBook=new Map();
@@ -53,6 +53,8 @@ const supers=[
  {name:'super.megalodon_rush',hold:30,rise:0,angle:[34,46],speed:.42,pace:.86,g:1,fly(b,dt){if(b.vy<0){b.vx+=.0045*dt*b.supD;b.vy-=.011*dt}else b.vy+=.012*Math.sin(b.supT*.4)*dt}},
  // Ewan : très haut, puis à la verticale sur le point choisi (supX).
  {name:'super.hole_in_one',hold:32,rise:0,angle:[74,80],speed:.46,pace:.86,g:.85,fly(b,dt){const d=b.supX-b.x,near=Math.abs(d)<.5;b.vx=near?b.vx*(1-.3*dt)+d*.05*dt:toward(b.vx,clamp(d*.05,-.34,.34),.02*dt);if(near&&b.vy<.12)b.vy-=.02*dt}},
+ // Venus : la balle s'ouvre comme une fleur, monte dans une boucle courte, puis glisse droit sur son point.
+ {name:'super.crystal_bloom',hold:30,rise:.5,angle:[28,42],speed:.45,pace:.82,g:1,fly(b,dt){const t=b.supT;turnBall(b,(t>8&&t<30?.034*Math.sin((t-8)/22*Math.PI*2):0)*dt*b.supD)}},
  // CHIMÈRE-09 : la signature de l'adversaire, puis une autre (supA, supB).
  {name:'super.unstable_spark',hold:32,rise:.9,angle:[24,44],speed:.54,pace:.8,g:.7,mix:true}];
 const superOf=b=>{const s=supers[b.sup];return s?.mix?{...s,...supers[b.supT<20?b.supA:b.supB],bank:1}:s};

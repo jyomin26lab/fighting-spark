@@ -78,7 +78,7 @@ function rangeSteps(g,p){
  const B=bodyOf(p);let R=ranges.get(B);if(!R||R.feel!==feelName)ranges.set(B,R={feel:feelName,ju:[],j:[],u:[]});
  return rangeKinds.flatMap(([k,jumps,up])=>rangeHeights.map((y,i)=>()=>{
   if(R[k][i]!=null)return;
-  const lab=new Duel([p.id===9?0:p.id,0],2,2,0,{seed:1}),me=lab.ps[0];me.mods=p.mods;lab.gravity=g.gravity;let far=0;
+  const lab=new Duel([p.id===BOSS?0:p.id,0],2,2,0,{seed:1}),me=lab.ps[0];me.mods=p.mods;lab.gravity=g.gravity;let far=0;
   for(let d=4,step=2;step>.9;step/=2){Object.assign(me,{x:-9.5-d,y,vx:-.05,vy:-.1,ground:false,jumps,upUsed:!up,act:null,ledge:0});
    if(tryReturn(lab,me,routeScript(lab,jumps&&up?'saut+haut':jumps?'saut':'haut',0,aims[0]))>=0){far=d;d+=step}else d-=step}
   R[k][i]=far;

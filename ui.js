@@ -249,8 +249,8 @@ function fighterPanel(g,p,t){
  c.save();c.beginPath();for(const [d,y] of [[20,700],[129,700],[123,751],[109,855],[0,855],[14,751]])c.lineTo(at(d),y);c.clip();portrait(p.id,at(62)-w/2,855-w*.985,w,!!p.i);c.restore();
  outlined(who(p.i),at(3),844,24,paper,side,60);
  // Ressource propre à l'athlète, sur le bord du portrait.
- const stock=[p.ball?p.bonus?3:2:p.bonus?3:1,p.flow,p.ball?.level||0,p.rocks,p.rhythm?(p.beatLinks?.length||0)+1:p.act?.links?.length||0,g.ps[1-p.i].mark?g.ps[1-p.i].seals:0,p.arms,p.air,p.hole?.n||0,0][p.id];
- if(cfg.hud&&p.id<9&&!camps)for(let i=0;i<3;i++)gem(at(119-i*4),770+i*29,i<stock,glow);
+ const stock=[p.ball?p.bonus?3:2:p.bonus?3:1,p.flow,p.ball?.level||0,p.rocks,p.rhythm?(p.beatLinks?.length||0)+1:p.act?.links?.length||0,g.ps[1-p.i].mark?g.ps[1-p.i].seals:0,p.arms,p.air,p.hole?.n||0,0,0][p.id];
+ if(cfg.hud&&p.id!==BOSS&&!camps)for(let i=0;i<3;i++)gem(at(119-i*4),770+i*29,i<stock,glow);
  // Dégâts : l'information la plus grande. Le nombre sursaute quand il monte.
  const old=seen[p.i];if(p.hp!==old.hp){old.at=p.hp>old.hp?t:-9;old.hp=p.hp}
  if(camps)outlined(nameOf(p).toUpperCase(),at(146),794,58,paper,side,250);
@@ -276,7 +276,7 @@ function fighterPanel(g,p,t){
 }
 // Au-dessus de chaque combattant : qui il est, et ce qui lui reste de temps quand cela compte.
 function fighterTag(g,p){
- const phase=p.reborn&&rebirthPhase(p),[x,y]=project(p.x,p.y+(phase?3.55:(p.id===9?4.5:2.94)*modOf(p,'size'))),col=colors[p.i];
+ const phase=p.reborn&&rebirthPhase(p),[x,y]=project(p.x,p.y+(phase?3.55:(p.id===BOSS?4.5:2.94)*modOf(p,'size'))),col=colors[p.i];
  const other=g.ps[1-p.i],nearby=Math.abs(p.x-other.x)<1.02&&Math.abs(p.y-other.y)<.62;
  const offset=nearby?(p.x===other.x?(p.i?1:-1):Math.sign(p.x-other.x))*34:p.hold?-p.face*65:0;
  const sx=clamp(x+offset,53,1547),sy=clamp(y,45,696);
@@ -348,7 +348,7 @@ function bossBar(g,t){
   if(L.over){c.save();c.globalAlpha*=L.over;c.lineWidth=3;c.lineJoin='miter';for(let i=0;i<9;i++){const u=(i+.5)/18;if(u>k-.01)break;const x=x0+u*W,j=Math.floor(t*7+i*3)%3*2-2;c.strokeStyle='#'+chimeraNine[i].getHexString();c.beginPath();c.moveTo(x+6,y);c.lineTo(x-3+j,y+h*.4);c.lineTo(x+7,y+h*.55);c.lineTo(x-4,y+h);c.stroke()}c.restore()}
  }
  star((x0+x1)/2,y+h/2,14+(b.core>0?4+3*Math.sin(t*22):0),mix('#ff3b2e','#ffffff'),b.phase>1?t*.6:0);
- outlined(tr(fighters[9].name).toUpperCase(),800,y-22,27,paper,'center');
+ outlined(tr(fighters[BOSS].name).toUpperCase(),800,y-22,27,paper,'center');
 }
 function hud(g,t){
  if(typeof areneDebug!=='undefined'&&areneDebug&&g.env)areneOverlay(g);

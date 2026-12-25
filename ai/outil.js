@@ -2,7 +2,7 @@
 // ATELIER DE L'IA : ouvrir le jeu avec #aidebug à la fin de l'adresse. Outil de développement, jamais montré au joueur.
 // Deux ordinateurs s'affrontent en vrai, avec ce que chacun voit, veut et craint ; une série rapide compte les victoires.
 function atelierIA(){
- const KEY='hors-cadre-ia',styles=['PLAYMAKER','COUNTER','TRICKSTER','JUGGERNAUT','DANCER','EXECUTIONER','PRESSURE','HUNTER','STRATEGIST'];
+ const KEY='hors-cadre-ia',styles=['PLAYMAKER','COUNTER','TRICKSTER','JUGGERNAUT','DANCER','EXECUTIONER','PRESSURE','HUNTER','STRATEGIST','ZONER'];
  const S={ids:[0,1],niveau:[2,2],rang:['',''],style:[-1,-1],joueur:false,arene:0,vitesse:1,combats:20,trajets:true,zones:true,routes:true};
  try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.ids)&&d.ids.every(i=>roster[i]))for(const k in S)if(typeof d[k]===typeof S[k])S[k]=d[k];if(!maps[S.arene])S.arene=0}catch{}
  const TEINTE=['#ffb04a','#5ad0ff'],panel=document.createElement('aside');panel.setAttribute('aria-label','Atelier de l’IA');
@@ -25,7 +25,7 @@ function atelierIA(){
  function options(){
   tete.innerHTML='<b style="font-size:15px">Atelier de l’IA</b>';
   for(const i of [0,1]){const r=make('div',{},tete);r.style.cssText='border-left:4px solid '+TEINTE[i]+';padding-left:4px;margin:4px 0';
-   pick('Athlète',roster.slice(0,9).map((f,k)=>[k,f.name]),S.ids[i],v=>{S.ids[i]=+v;lancer()},r);
+   pick('Athlète',roster.map((f,k)=>[k,f.name]),S.ids[i],v=>{S.ids[i]=+v;lancer()},r);
    pick('Niveau',[[0,'0 Découverte'],[.5,'0,5'],[1,'1 Sportif'],[1.5,'1,5'],[2,'2 Expert'],[2.5,'2,5'],[3,'3 Maximum']],S.niveau[i],v=>{S.niveau[i]=+v;if(game)regler(game)},r);
    pick('Rang',[['','sans rang'],...Object.keys(ranks).map(k=>[k,k])],S.rang[i],v=>{S.rang[i]=v;if(game)regler(game)},r);
    pick('Personnalité',[[-1,'la sienne'],...styles.map((n,k)=>[k,n])],S.style[i],v=>{S.style[i]=+v;if(game)regler(game)},r)}

@@ -4,11 +4,11 @@
 // ghost : le coup part des bras spectraux ou d'une énergie, sa zone n'est pas bornée par les membres.
 {
  const f={name:'fighter.chimera',sport:'sport.chimera',speed:.168,weight:1.34,reach:1,names:['move.spark_singularity','move.unstoppable_anomaly','move.abyssal_ascension','move.adaptive_counter','move.project_zero'],id:9};
- fighters[9]=f;
- specials[9]=[move('',12,1,8,0,0,0,0,0,0,0,0,'pose'),move('',18,26,46,20,30,.33,.0032,1.4,1.4,2.4,2.2,'capture'),
+ fighters[BOSS]=f;
+ specials[BOSS]=[move('',12,1,8,0,0,0,0,0,0,0,0,'pose'),move('',18,26,46,20,30,.33,.0032,1.4,1.4,2.4,2.2,'capture'),
   {...move('',8,26,24,12,80,.3,.0024,0,2,3.4,3.4),ghost:1,multi:{type:'Ascension',hits:[[0,2,{link:1}],[6,2,{link:1}],[12,2,{link:1}],[19,6]]}},move('',12,28,30,18,34,.3,.003,0,0,0,0,'counter'),
   {...move('',34,14,52,34,38,.34,.0018,1.7,1.5,2.3,2.4,'capture'),ghost:1}];
- wakes[9]=[34,3,move('move.colossus_rising',20,8,24,10,34,.26,.0018,0,.7,4.6,1.5)];
+ wakes[BOSS]=[34,3,move('move.colossus_rising',20,8,24,10,34,.26,.0018,0,.7,4.6,1.5)];
  const b=movesFor(f),set=(key,m,o,spec)=>{m={...m,...o};b[key]=spec?impacts(m,{type:'Fusion',...spec},1):m},g={ghost:1};
  // Broken Combination : direct, double frappe spectrale, crochet du bras colossal.
  set('jab',move('move.broken_combination',10,4,9,5,12,.08,.0004,1.95,1.65,1.7,1));
@@ -43,12 +43,12 @@
  set('kneel',move('move.rupture',1,40,1,0,0,0,0,0,0,0,0,'pose'));
  b.specialF.dash=.31;b.ult.range=4;b.ult.dash=.24;
  for(const k in b)b[k].key??=k.startsWith('special')||k==='ult'?k:undefined;
- books[9]=b;
- traits[9]={jab3:{tumble:true},side:{tumble:true},down:{trip:1},dash:{tumble:true},specialF:{tumble:true},airD:{tumble:true},throw:{tumble:true},nine:{tumble:true}};
- smashEdits[9]={};
- feelProfiles[9]={height:1.2,rise:.98,fall:.86,hang:.7,fallMax:1.25,airSpeed:1.15,airAccel:.9,accel:.7,decel:.9,recovery:1,power:1};
- feelAerials[9]={airF:{stall:5,g:1.1,fall:1.2,push:.04},airD:{stall:12,g:2.2,fall:1.6,ctl:.35},air:{g:.8}};
- moveFrames[9]=Object.fromEntries(Object.entries(b).filter(([,m])=>m?.prep!=null).map(([k,m])=>[k,{prep:m.prep,active:m.active,recovery:m.recovery,at:m.impacts?.map(h=>h.at)}]));
+ books[BOSS]=b;
+ traits[BOSS]={jab3:{tumble:true},side:{tumble:true},down:{trip:1},dash:{tumble:true},specialF:{tumble:true},airD:{tumble:true},throw:{tumble:true},nine:{tumble:true}};
+ smashEdits[BOSS]={};
+ feelProfiles[BOSS]={height:1.2,rise:.98,fall:.86,hang:.7,fallMax:1.25,airSpeed:1.15,airAccel:.9,accel:.7,decel:.9,recovery:1,power:1};
+ feelAerials[BOSS]={airF:{stall:5,g:1.1,fall:1.2,push:.04},airD:{stall:12,g:2.2,fall:1.6,ctl:.35},air:{g:.8}};
+ moveFrames[BOSS]=Object.fromEntries(Object.entries(b).filter(([,m])=>m?.prep!=null).map(([k,m])=>[k,{prep:m.prep,active:m.active,recovery:m.recovery,at:m.impacts?.map(h=>h.at)}]));
  applyFeel();
 }
 // Ce que fait chaque énergie qui quitte son corps : dégâts, angle, éjection.

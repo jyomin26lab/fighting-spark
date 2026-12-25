@@ -7,7 +7,7 @@ const specialKeys=['special','specialF','specialD'];
 const HIT_AIR=['air','airF','airB','airU','airD'];
 
 function cpu(g,p,q){
- if(p.id===9)return chimera.think(g,p,q);
+ if(p.id===BOSS)return chimera.think(g,p,q);
  const M=mindOf(g,p),S=levelSkill(g,p),s=look(g,p,q,M,S),P=M.temper=humour(g,p,q,M);
  retain(g,p,M,s);warmUp(g,p,q,M);
  if(M.act!==p.act){const a=M.act;M.act=p.act;

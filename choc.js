@@ -3,7 +3,7 @@
 // lesquelles jouent. Rythme commun, en images : 0 contact, 1-2 éclat, 2-5 expansion, 4-9 étincelles, 6-12 onde, 10-20 usure, 15-30 derniers traits.
 // Tout se déduit de l'âge de l'événement : ce fichier ne touche ni aux dégâts, ni aux zones, ni au rythme du combat.
 const choc=(()=>{
- const {sin,cos,PI,abs,min,max,atan2,floor,round,sqrt,hypot}=Math,TAU=PI*2,E=encre,{forme,aiguille,goutte,lueur,noyau,ruban,eclair,rand,S,ACC,DUST,CRAIE,BLUE}=E,{LUMIERE,ENCRE,ADD,MATIERE,VERRE}=S;
+ const {sin,cos,PI,abs,min,max,atan2,floor,round,sqrt,hypot}=Math,TAU=PI*2,E=encre,{forme,aiguille,goutte,lueur,noyau,ruban,eclair,rand,S,acc:accent,DUST,CRAIE,BLUE}=E,{LUMIERE,ENCRE,ADD,MATIERE,VERRE}=S;
  const pas=(t,a,b)=>clamp((t-a)/(b-a),0,1),expo=t=>t>=1?1:1-2**(-9*t),doux=t=>t*t*(3-2*t);
  // ── Réglages de VFX STUDIO : par athlète et par coup, « * » pour tous ses coups. Une recette sans réglage garde ces valeurs.
  const COUCHES=['coeur','etoile','encre','etincelles','onde','residu','element','trainee'],CLE='hors-cadre-vfx';
@@ -12,7 +12,7 @@ const choc=(()=>{
  function propre(brut){
   const out={};if(!brut||typeof brut!=='object')return out;
   for(const [k,r] of Object.entries(brut)){
-   if(!/^\d\/[\w*]+$/.test(k)||!r||typeof r!=='object')continue;const n=neutre();
+   if(!/^\d{1,2}\/[\w*]+$/.test(k)||!r||typeof r!=='object')continue;const n=neutre();
    for(const [c,[lo,hi]] of Object.entries(BORNES))if(Number.isFinite(r[c]))n[c]=clamp(r[c],lo,hi);
    if(/^#[0-9a-f]{6}$/i.test(r.teinte))n.teinte=r.teinte;if([0,1,2,3].includes(r.variante))n.variante=r.variante;if(Array.isArray(r.sans))n.sans=COUCHES.filter(c=>r.sans.includes(c));out[k]=n;
   }
@@ -131,7 +131,7 @@ const choc=(()=>{
  const fond=(o,vu)=>o.devant?vu<o.devant?1.45:-.55:o.couche==='encre'?-.8:o.couche==='onde'?-.7:o.couche==='coeur'?o.z:o.couche==='etoile'?vu<4?1.4:-.5:o.z===1.4||o.z>0?-.6:o.z;
  // Joue une recette. ang : direction réelle de l'éjection, dir : côté du coup.
  function jouer(id,key,x,y,ang,d,n,age,{seed=0,pal=id,sol=null,court=0}={}){
-  const R=reglage(id,key),acc=pal===BLUE?BLUE:ACC+id,Z=TAILLE[n]*R.taille*(court?n>1?.95:.78:1),l=recette(id,key,R.variante),P=R.teinte?teinteLibre(R.teinte):pal,D=R.duree;
+  const R=reglage(id,key),acc=pal===BLUE?BLUE:accent(id),Z=TAILLE[n]*R.taille*(court?n>1?.95:.78:1),l=recette(id,key,R.variante),P=R.teinte?teinteLibre(R.teinte):pal,D=R.duree;
   mix.budget=[.6,.8,1,1.3][retro.S.quality]*(.5+.5*E.force);
   // Les coups qui montent ou descendent gardent leur axe ; un coup à plat ne penche pas de plus de 40°.
   let a=ang;const plat=d>0?a:PI-a,q=abs(sin(a))>.9?plat:clamp(plat,-.7,.7);a=d>0?q:PI-q;const pr=q; // angle vu depuis le côté du coup
@@ -189,14 +189,14 @@ const choc=(()=>{
   const key=a.key||'',R=reglage(id,key);if(R.sans.includes('trainee')||R.longueur<=0)return;
   const fin=a.m.prep+a.m.active,rest=a.t>fin?1-(a.t-fin)/7:1;if(rest<=0)return;
   const lourd=key.startsWith('heavy'),special=key==='ult'||key==='follow'||key.startsWith('special'),k=lourd?1.5+.9*(a.charge||0)/60:special?1.35:key==='jab3'||key.startsWith('air')||key==='dash'?1:.68;
-  const P=R.teinte?teinteLibre(R.teinte):pal,acc=pal===BLUE?BLUE:ACC+id,duree=(lourd?11:special?10:6.5)*R.longueur,E0=.2*k*LARGE[id]*R.taille*rest;
+  const P=R.teinte?teinteLibre(R.teinte):pal,acc=pal===BLUE?BLUE:accent(id),duree=(lourd?11:special?10:6.5)*R.longueur,E0=.2*k*LARGE[id]*R.taille*rest;
   const membres=id===4&&special?['pied1','pied-1']:[M.choix];
   for(const m of membres){
    const nb=courbe(M,m,g.clock,duree);if(nb<3)continue;let l=0;for(let i=1;i<nb;i++)l+=hypot(tampon[i*2]-tampon[i*2-2],tampon[i*2+1]-tampon[i*2-1]);if(l<.45)continue;const e=min(E0,l*.16);
    // Le ruban naît épais à la frappe et se vide par la queue ; l'encre derrière lui le détache d'un décor clair.
    if(k>1&&id!==0&&id!==8)ruban(tampon,u=>e*1.45*u**.8*tete(u),{nb,pal:P,style:E.R.ENCRE,z:-.5,seed:id,gain:R.lumiere});
    ruban(tampon,u=>e*(id===0?.34:1)*u**(id===4?.55:.8)*tete(u),{nb,pal:P,style:RUBAN[id],z:-.42,seed:id+3,gain:R.lumiere});
-   if(k>1&&id!==4)ruban(tampon,u=>e*.3*u**1.5*tete(u),{nb,pal:acc,style:id===5||id===9?E.R.TRAIT:RUBAN[id]===E.R.FOUDRE?E.R.TRAIT:RUBAN[id],z:1.16,seed:id+8,gain:R.lumiere});
+   if(k>1&&id!==4)ruban(tampon,u=>e*.3*u**1.5*tete(u),{nb,pal:acc,style:id===5||id===BOSS?E.R.TRAIT:RUBAN[id]===E.R.FOUDRE?E.R.TRAIT:RUBAN[id],z:1.16,seed:id+8,gain:R.lumiere});
    if(id===0&&k>=1&&a.t<=fin){const x=tampon[nb*2-2],y=tampon[nb*2-1],i=max(0,nb-17);eclair(tampon[i*2],tampon[i*2+1],x,y,.05*k,{pal:P,seed:(g.clock>>1)*7,amp:.3,nb:6,z:1.2})}
   }
  }
@@ -222,7 +222,7 @@ const choc=(()=>{
  // Les grandes formes restent derrière le corps ; devant, seulement de fines aiguilles et l'étincelle du membre.
  const ELEMENT=['foudre-etoile','tourbillon','tourne-ballon','pics','flamme-couronne','sceau','flamme-doree','aileron','anneau-gravite','silhouette-dechiree'];
  function charge(g,p,o){
-  const a=p.act,k=a.charge/60,id=p.id,f=p.face,t=g.clock,R=reglage(id,a.key),pal=R.teinte?teinteLibre(R.teinte):o.pal,acc=ACC+id,plein=k>=1,bat=plein?.5+.5*sin((a.held-60)*.16):0,off=n=>R.sans.includes(n);
+  const a=p.act,k=a.charge/60,id=p.id,f=p.face,t=g.clock,R=reglage(id,a.key),pal=R.teinte?teinteLibre(R.teinte):o.pal,acc=accent(id),plein=k>=1,bat=plein?.5+.5*sin((a.held-60)*.16):0,off=n=>R.sans.includes(n);
   const [cx,cy]=o.foyer,sol=o.sol,B=o.corps*R.taille,L=R.lumiere,mi=pas(k,.3,.75),x=p.x,y=p.y,eclat=plein?max(0,1-(a.held-60)/9):0;
   if(!off('coeur')){lueur(cx,cy,(1.6+1.5*k+.2*bat)*B,pal,(.35+.4*k)*L,-.62);
    const s=(.75+1.1*k+.12*bat+.5*eclat)*B*(1+(k<1?.1*sin(t*(.35+.5*k)):0));forme(plein?'spark':'etoile-jab',cx,cy,s*(plein?1.5:1),s*(plein?1.5:1),{pal:k>.6?acc:pal,z:1.5,rot:plein?.12*sin(t*.05):t*.11,gain:1.6*L,seed:t>>3,boil:.09})}
@@ -242,7 +242,7 @@ const choc=(()=>{
    if(id===5&&mi>.6)forme('encre-dechire',x,y+1.1,s*1.3,s*.9,{pal,style:ENCRE,z:-.85,rot:.1*sin(t*.05),alpha:.85});
    if(id===3&&k>.3)for(let i=0;i<5;i++){const c=(t*.013+rand(i+60))%1,q=(.2+.16*rand(i+62))*min(1,(1-c)*4);forme('eclat-roche',x+(i%2?1:-1)*(1.4-.5*c)*B,sol+c*(.6+1.5*k),q,q,{pal:acc,style:MATIERE,rot:t*.03+i*2,z:i%3?1:-.7,boil:0,halo:0})}
    if(id===7)for(let i=0;i<2;i++){const c=(t*.016+i*.5)%1;forme('bulles',x+(i?.75:-.75)*B,sol+c*(1.2+1.3*k),.8*B,.8*B,{pal,z:i?1.25:-.6,t:max(0,c*2-1),boil:.02,contour:.6})}
-   if(id===9)forme('eclats-inverses',cx,cy,s*(1.15-.25*v),s*(1.15-.25*v),{pal,style:VERRE,z:-.6,tour:-t*.02});
+   if(id===BOSS)forme('eclats-inverses',cx,cy,s*(1.15-.25*v),s*(1.15-.25*v),{pal,style:VERRE,z:-.6,tour:-t*.02});
   }
   // Le sol : la poussière s'écarte dès le deuxième temps.
   if(!off('residu')&&k>.4)for(const c of [-1,1]){const q=(t*.028+(c>0?.5:0))%1;forme('poussiere-sol',x+c*(.6+q*(.7+k))*B,sol+.22,c*(.7+.5*q),.55+.25*q,{pal:DUST,style:MATIERE,z:c>0?.9:-.7,t:max(.08,q*1.1-.15),seed:floor(t*.028+(c>0?.5:0))+c,halo:0,contour:1})}
@@ -260,7 +260,7 @@ const choc=(()=>{
    // Coup à plusieurs touches : l'angle alterne d'une touche à l'autre, et la dernière prend toute la place.
    const i=(e.impact||0)+(k==='combo'?seed:0),ang=serie?(d>0?0:PI)+(i%2?.62:-.55)*(1+.2*(i%3)):e.ang??(d>0?.25:PI-.25);
    jouer(src,e.key,x,y,ang,d,e.of&&e.impact===e.of?max(3,n):n,age,{seed:seed+i*5,pal,sol:sol!==null&&y-sol<2.2?sol:null,court:serie});
-   if(!serie&&foe&&(e.charge>=.5)&&age<9&&src!==0)for(let j=0;j<3;j++){const v=TAU*rand(j*3+seed);aiguille(x+cos(v)*(1.2+age*.35),y+sin(v)*(1.2+age*.35),1.1*(1-age/9),.09,v,ACC+src,1,1.5,1.6)}
+   if(!serie&&foe&&(e.charge>=.5)&&age<9&&src!==0)for(let j=0;j<3;j++){const v=TAU*rand(j*3+seed);aiguille(x+cos(v)*(1.2+age*.35),y+sin(v)*(1.2+age*.35),1.1*(1-age/9),.09,v,accent(src),1,1.5,1.6)}
    if(n>=5&&age>=3&&age<16)forme('lignes',x+d*(2.2+.5*age),y,d*(5+.3*age),3.2,{pal,z:-1.2,t:pas(age,5,16),halo:.1});
    return true;
   }
@@ -269,7 +269,7 @@ const choc=(()=>{
    jouer(src,e.key,x,y,ang,d,6,age,{seed,pal,sol:sol!==null&&y-sol<3?sol:null});
    if(age<17)forme('encre-eclat',x,y,13*(.6+.4*expo(age/4)),9*(.6+.4*expo(age/4)),{pal,style:ENCRE,z:-1.6,t:-pas(age,6,17),rot:.1*d,seed,gain:1.5});
    if(age>1&&age<22){forme('onde-pinceau',x,y,(5+8*expo(age/16)),(5+8*expo(age/16)),{pal,z:-1.1,t:-pas(age,7,22),rot:seed,gain:1.3});forme('lignes',x+d*(3+.45*age),y+.3,d*11,7,{pal,z:-1.2,t:pas(age,6,20)})}
-   for(let i=0;i<14*mix.budget;i++){const v=TAU*rand(i*7+seed),u=pas(age,2,24+6*rand(i));if(age<2||u>=1)continue;const s=1.4+7*expo(u)*(.35+.65*rand(i+3));aiguille(x+cos(v)*s,y+sin(v)*s,(1+1.8*rand(i+5))*(1-u*.8),.16*(1-u),v,i%3?pal:ACC+src,1,1.45,1.5)}
+   for(let i=0;i<14*mix.budget;i++){const v=TAU*rand(i*7+seed),u=pas(age,2,24+6*rand(i));if(age<2||u>=1)continue;const s=1.4+7*expo(u)*(.35+.65*rand(i+3));aiguille(x+cos(v)*s,y+sin(v)*s,(1+1.8*rand(i+5))*(1-u*.8),.16*(1-u),v,i%3?pal:accent(src),1,1.45,1.5)}
    return true;
   }
   if(k==='ko'){
@@ -279,12 +279,12 @@ const choc=(()=>{
    forme('coup-pinceau',x+cos(a)*(3+6*expo(u*2)),y+sin(a)*(3+6*expo(u*2)),q*(8+9*expo(u*2)),3.8*(1-u*.4),{pal,rot:w,z:1.45,t:pas(age,5,19),gain:1.35});
    forme('etoile-lourde',x+cos(a)*2,y+sin(a)*2,q*8*(.6+.4*expo(u*5)),8,{pal,rot:w,z:1.55,t:-pas(age,4,17),gain:2});
    jouer(src,'ult',x+cos(a)*2.4,y+sin(a)*2.4,a,q,6,age,{seed,pal});
-   for(let i=0;i<16*mix.budget;i++){const v=a+(rand(i*3+seed)-.5)*1.1,s=3+13*expo(pas(age,1,26))*(.3+.7*rand(i+4));aiguille(x+cos(v)*s,y+sin(v)*s,2.4*(1-u),.22*(1-u),v,i%3?pal:ACC+src,1,1.6,1.6)}
+   for(let i=0;i<16*mix.budget;i++){const v=a+(rand(i*3+seed)-.5)*1.1,s=3+13*expo(pas(age,1,26))*(.3+.7*rand(i+4));aiguille(x+cos(v)*s,y+sin(v)*s,2.4*(1-u),.22*(1-u),v,i%3?pal:accent(src),1,1.6,1.6)}
    return true;
   }
   if(k==='ult'){
    const u=pas(age,0,22);if(u>=1)return true;const s=2.4+7*expo(u);
-   forme(src===0?'onde-foudre':src===4?'flamme-couronne':src===5?'sceau':src===8?'orbites':src===9?'eclats-inverses':src===1?'tourbillon':'onde-pinceau',x,y,s,s,{pal,z:-.9,t:-pas(age,6,22),tour:age*.05,style:src===9?VERRE:LUMIERE,gain:1.5});
+   forme(src===0?'onde-foudre':src===4?'flamme-couronne':src===5?'sceau':src===8?'orbites':src===BOSS?'eclats-inverses':src===1?'tourbillon':'onde-pinceau',x,y,s,s,{pal,z:-.9,t:-pas(age,6,22),tour:age*.05,style:src===BOSS?VERRE:LUMIERE,gain:1.5});
    forme('encre-eclat',x,y,s*1.1,s*.8,{pal,style:ENCRE,z:-1.2,t:-pas(age,5,18),seed});
    if(sol!==null)forme('onde-sol',x,sol+.12,s*1.25,s*.5,{pal,z:.6,t:-pas(age,5,20)});
    return true;
@@ -311,7 +311,7 @@ const choc=(()=>{
     const w=.35+.65*e.power,s=(1.4+1.9*w)*(age<2?.55+.4*age:1);
     if(age<8)forme(e.power>=.9?'etoile-lourde':'etoile-coup',cx,cy,d*s,s,{pal,z:1.45,t:-pas(age,2,8),gain:1.8,rot:.2*d});
     if(e.power>=.25)forme('onde-sol',x,f+.1,(3+6*w)*(.4+.6*expo(u*1.5)),(1.1+1.7*w)*(.4+.6*expo(u*1.5)),{pal,z:.6,t:-pas(age,5,14)});
-    for(let i=0;i<round((4+9*w)*mix.budget);i++){const v=TAU*rand(i*7+seed),q=.4+(1.4+2.6*w)*expo(u)*(.4+.6*rand(i+2));aiguille(cx+cos(v)*q,cy+sin(v)*q,.9*w*(1-u),.08*(1-u*.5),v,i%3?pal:ACC+src)}
+    for(let i=0;i<round((4+9*w)*mix.budget);i++){const v=TAU*rand(i*7+seed),q=.4+(1.4+2.6*w)*expo(u)*(.4+.6*rand(i+2));aiguille(cx+cos(v)*q,cy+sin(v)*q,.9*w*(1-u),.08*(1-u*.5),v,i%3?pal:accent(src))}
     if(e.power>=.4)for(const c of [1,-1])forme('poussiere-sol',x+c*(.9+2.4*expo(u)*w),f+.35+.2*w,c*(1.4+w),1.1+.6*w,{pal:DUST,style:MATIERE,z:.9,t:pas(age,5,14),halo:0});
    }else if(k==='fizzle')for(let i=0;i<4+5*e.power;i++){const v=TAU*rand(i+seed),q=(.4+1.4*rand(i+9))*u;aiguille(x+cos(v)*q,y+.3+sin(v)*q-1.4*u*u,.35*(1-u),.05,v,pal)}
    return true;
@@ -343,7 +343,7 @@ const choc=(()=>{
 
  // ── Anciens effets redessinés. Tout ce qui parle encore en primitives (spéciaux, cinématiques, terrains de balle, Spark Rebirth, Chimère-09)
  // passe ici : chaque primitive prend une forme peinte, choisie d'après l'élément de sa palette.
- const elementDe=pal=>pal===BLUE?4:pal>=11&&pal<=19?pal-11:pal<10?pal:-1;
+ const elementDe=pal=>pal===BLUE?4:pal>=11&&pal<=19?pal-11:pal===37||pal>=39?9:pal<=BOSS?pal:-1;
  const ONDE=['onde-foudre','onde-pinceau','tourne-ballon','onde-pinceau','flamme-couronne','onde-pinceau','onde-pinceau','tourbillon','lentille','eclats-inverses'],
   ECLAT=['foudre-etoile','gerbe-eau','etoile-coup','etoile-lourde','flamme-gerbe','trait-croix','etoile-coup','gerbe-eau','eclats-aspires','eclats-inverses'],
   FILE=['eclair-long','ruban-eau','lame-vent','coup-pinceau','flamme-ruban','coup-pinceau','flamme-ruban','ruban-eau','coup-pinceau','dechirure'],
@@ -353,10 +353,10 @@ const choc=(()=>{
   const el=elementDe(pal),mat=pal===DUST,style=mat?MATIERE:LUMIERE,q=el<0?3:el,plat=abs(h)<abs(w)*.45;
   if(m===K.GLOW){if(extra>1.5)lueurSombre(x,y,z,w,pal,alpha);else lueur(x,y,min(w,h)*.8,pal,.5*alpha,z);return true}
   if(m===K.BURST){if(t<1){const s=.45+.55*expo(t*3.2);forme(mat?'nuage-rupture':ECLAT[q],x,y,w*s,h*s,{pal,z:w>2.4&&t>.16&&z>0?-.55:z,t:-pas(t,.25,1),rot,seed,alpha,style});if(!mat&&t<.3)forme('etoile-coup',x,y,w*.55,h*.55,{pal,z:z+.05,rot:rot+seed,gain:1.8,alpha})}return true}
-  if(m===K.RING){if(t<1){const s=.1+.86*(1-(1-t)**3);forme(plat?'onde-sol':mat?'onde-pinceau':ONDE[q],x,y,w*s,h*s*(plat?1.5:1),{pal,z:plat||w<2.4||z<0?z:-.6,t:-pas(t,.3,1)*.96,rot:plat?rot:rot+seed*1.7,seed,alpha,style:el===9?VERRE:style,tour:plat||el===0?0:t*.8,contour:1})}return true}
+  if(m===K.RING){if(t<1){const s=.1+.86*(1-(1-t)**3);forme(plat?'onde-sol':mat?'onde-pinceau':ONDE[q],x,y,w*s,h*s*(plat?1.5:1),{pal,z:plat||w<2.4||z<0?z:-.6,t:-pas(t,.3,1)*.96,rot:plat?rot:rot+seed*1.7,seed,alpha,style:el===BOSS?VERRE:style,tour:plat||el===0?0:t*.8,contour:1})}return true}
   if(m===K.STREAK){if(t<1){if(h<.3||w<1)aiguille(x+cos(rot)*w*.5,y+sin(rot)*w*.5,w*1.05,h*(1-t*.6),rot,pal,alpha,z);else forme(mat?'trainee-fumee':FILE[q],x,y,w,min(w,h*(el===0?1.6:2)),{pal,z,t:pas(t,.1,1),rot,seed,alpha,style,h:1,boil:.07})}return true}
   if(m===K.BOLT){if(t<1){const vu=floor(T*22)+seed,c=cos(rot+PI/2)*h*.5,s=sin(rot+PI/2)*h*.5;eclair(x+c,y+s,x-c,y-s,min(.16,w*.055)*(1.2-t),{pal,seed:floor(vu)*7,amp:.16*min(1,w/h*1.6)+.05,nb:max(5,min(11,round(h*1.4)+3)),z,alpha,branches:h>3?2:1})}return true}
-  if(m===K.SLASH){if(t<1&&(el===4||el===6))forme('flamme-couronne',x,y,w*.98,h*.98,{pal,z,rot,t:pas(t,.35,1),seed,alpha,axe:2,tete:.8,queue:.26,gain:1.1});else if(t<1){const f=el===9?'dechirure':'croissant',W=w*.92,H=h*.92;forme(f,x,y,W,H,{pal,z,rot,t:pas(t,.35,1),seed,alpha,axe:2,tete:1.35-1.25*(1-min(1,t*2.6+.25)),style,gain:1.1})}return true}
+  if(m===K.SLASH){if(t<1&&(el===4||el===6))forme('flamme-couronne',x,y,w*.98,h*.98,{pal,z,rot,t:pas(t,.35,1),seed,alpha,axe:2,tete:.8,queue:.26,gain:1.1});else if(t<1){const f=el===BOSS?'dechirure':'croissant',W=w*.92,H=h*.92;forme(f,x,y,W,H,{pal,z,rot,t:pas(t,.35,1),seed,alpha,axe:2,tete:1.35-1.25*(1-min(1,t*2.6+.25)),style,gain:1.1})}return true}
   if(m===K.TORNADO){if(t<1)forme(el===4||el===6?'flamme-gerbe':el===1||el===7?'gerbe-eau':'spirale-vent',x,y,h*.95,w*1.15,{pal,z,rot:rot+PI/2+(el===1||el===7?-.8:0),t:pas(t,.2,1),seed,alpha,boil:.13});return true}
   if(m===K.SPIRAL){if(t<1){forme(el===8?'anneau-gravite':el===2?'tourne-ballon':'tourbillon',x,y,w*.95,h*.95,{pal,z,rot,tour:(el===1||el===7?-1:1)*T*(el===8?1.5:3.4),t:-pas(t,.1,1),seed,alpha,style})}return true}
   if(m===K.SMOKE){if(t<1)forme(w/h>1.6?'poussiere-sol':'bouffee',x,y,w*1.05,h*1.15,{pal,z,rot:seed*.7*(w/h>1.6?0:1),t:min(.97,max(0,t*1.12-.12)),seed,alpha:alpha*.95,style:MATIERE,halo:0,contour:1});return true}
@@ -396,7 +396,7 @@ const choc=(()=>{
   const add=(x,y,r,k)=>{if(n<3)Object.assign(ondes[n++],{x,y,r,k})};
   for(const e of list){
    const src=e.source??e.id,x=e.cx??e.x,y=e.cy??e.y;
-   if((e.type==='hit'||e.type==='finish')&&e.age<12){const v=niveau(e),k=(1-e.age/12)**2;if(src===8&&v>1)add(x,y,.9+.35*v,(e.age<3?-.5:.45)*k);else if(src===9&&v>2)add(x,y,1+.4*v,.4*k*(e.age%4<2?1:-1));else if(v>=5||src===2&&v>=3)add(x,y,1.2+.45*v+e.age*.22,.42*k)}
+   if((e.type==='hit'||e.type==='finish')&&e.age<12){const v=niveau(e),k=(1-e.age/12)**2;if(src===8&&v>1)add(x,y,.9+.35*v,(e.age<3?-.5:.45)*k);else if(src===BOSS&&v>2)add(x,y,1+.4*v,.4*k*(e.age%4<2?1:-1));else if(v>=5||src===2&&v>=3)add(x,y,1.2+.45*v+e.age*.22,.42*k)}
    else if(e.type==='pot'&&e.age<14)add(x,y+1.2,3,(e.age<6?-.8:.5)*(1-e.age/14));
   }
   for(const p of g.ps){if(p.hole)add(p.hole.x,p.hole.y+.3,1.3,-.28);const b=p.ball;if(p.id===2&&b&&(b.level||1)>1)add(b.x,b.y,.8+.2*b.level,-.2*b.level/2)}

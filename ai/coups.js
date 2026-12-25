@@ -8,7 +8,7 @@ function kitOf(p,key){
  const size=modOf(p,'size');let k=kits.get(m);if(k&&k.feel===feelName&&k.size===size&&k.body===p.body)return k;
  const air=key.startsWith('air'),frames=[],path=[];
  k={key,m,kind:m.kind,prep:m.prep,end:m.prep+m.active,free:freeAt({key,m}),air,size,body:p.body,feel:feelName,frames,path,T:traitsOf(p.id,key,m),dmg:m.damage};
- if(p.id===9||key==='ult'){const z=m.zone||{x:1,y:1,w:1,h:1},f=[boxed({x:z.x*size,y:z.y*size,w:Math.max(.1,z.w*size),h:Math.max(.1,z.h*size)},'coeur')];for(let t=m.prep;t<k.end;t++)frames[t]=f;for(let t=0;t<=k.end+m.recovery;t++)path.push(0,0)}
+ if(p.id===BOSS||key==='ult'){const z=m.zone||{x:1,y:1,w:1,h:1},f=[boxed({x:z.x*size,y:z.y*size,w:Math.max(.1,z.w*size),h:Math.max(.1,z.h*size)},'coeur')];for(let t=m.prep;t<k.end;t++)frames[t]=f;for(let t=0;t<=k.end+m.recovery;t++)path.push(0,0)}
  else{
   const g=new Duel([p.id,0],2,2,0,{seed:1}),[a,b]=g.ps;a.mods=p.mods;a.body=p.body;a.x=0;a.face=1;b.x=-9;b.held=true;
   if(air){a.y=6;a.ground=false}

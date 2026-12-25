@@ -1,14 +1,14 @@
 'use strict';
 // CHIMÈRE-09, ses effets. vfx.js prête ses outils (T) et ses formes (M) ; tout se déduit de l'horloge du duel et de l'âge des choses,
 // donc pause, ralenti et image par image montrent la même image. Chaque élément garde la palette de l'athlète dont il vient :
-// le joueur reconnaît la foudre de Naël, l'eau d'Aya, les sceaux de Lin. La palette 9 (rouge du noyau) est la sienne.
+// le joueur reconnaît la foudre de Naël, l'eau d'Aya, les sceaux de Lin. La palette BOSS (rouge du noyau) est la sienne.
 const chimeraView=(()=>{
- const {sin,cos,PI,abs,min,max,floor,hypot,atan2}=Math,TAU=PI*2,BLUE=24,CYAN=17,DUST=10,OWN=9;
+ const {sin,cos,PI,abs,min,max,floor,hypot,atan2}=Math,TAU=PI*2,BLUE=24,CYAN=17,{DUST}=encre,OWN=BOSS;
  const rand=i=>{const x=sin(i*127.1+311.7)*43758.5453;return x-floor(x)},echoes=new Map(),strides=[0,0];
  // Couleur du moment : celle de l'athlète assimilé, sinon la sienne ; en surcharge, une des neuf, qui change lentement.
  const palOf=(g,p,i=0)=>chimera.lead(p)??(p.chimera?.phase>1?(floor(g.clock/7)+i*4)%9:OWN);
  // Impact : la rafale des neuf change de couleur à chaque coup.
- const hue=(g,e)=>{const p=g.ps.find(p=>p.id===9);if(e.key==='nine'||e.key==='ult'&&e.type==='combo')return ((e.impact||0)+(e.seed||0)+floor(g.clock/5))%9;return p?chimera.lead(p)??OWN:OWN};
+ const hue=(g,e)=>{const p=g.ps.find(p=>p.id===BOSS);if(e.key==='nine'||e.key==='ult'&&e.type==='combo')return ((e.impact||0)+(e.seed||0)+floor(g.clock/5))%9;return p?chimera.lead(p)??OWN:OWN};
  function fighter(g,p,T,M){
   const {quad,stone,arc,gather,fist,limb}=T,a=p.act,h=p.hold,key=h?.key||a?.key||'',k=modOf(p,'size'),f=p.face,t=g.clock,b=g.boss,x=p.x,y=p.y,q=g.ps[1-p.i];
   const on=a&&!a.charging&&a.t>=a.m.prep&&a.t<a.m.prep+a.m.active,u=on?(a.t-a.m.prep)/a.m.active:0,prep=a&&!a.charging&&a.t<a.m.prep?a.t/a.m.prep:0,n=on?a.t-a.m.prep:-1;
@@ -80,6 +80,7 @@ const chimeraView=(()=>{
  function things(g,T,M){
   const {quad,stone,arc}=T,t=g.clock;
   for(const o of g.things){
+   if(g.ps[o.i].id!==BOSS)continue;
    const p=g.ps[o.i],a=o.age,{x,y}=o,pal=palOf(g,p);
    if(o.kind==='orb'){
     if(o.state==='hand')continue;
@@ -113,7 +114,7 @@ const chimeraView=(()=>{
     if(a>=44&&a<58){const m=books[o.id][o.key],Z=m.zone,k=(a-44)/14;quad(M.SLASH,x+o.face*Z.x*.5,y+Z.y,1.3,o.face*(1.7+Z.w),1.7+Z.h,o.id,.12+.6*k,{seed:2})}}
   }
  }
- const paint=(g,T,M)=>{for(const p of g.ps)if(p.id===9&&!p.reborn&&!(g.exit&&g.winner!==p.i))fighter(g,p,T,M);if(g.things.length)things(g,T,M)};
+ const paint=(g,T,M)=>{for(const p of g.ps)if(p.id===BOSS&&!p.reborn&&!(g.exit&&g.winner!==p.i))fighter(g,p,T,M);if(g.things.length)things(g,T,M)};
  // Événements à lui. Vrai quand il s'en est chargé.
  function event(g,e,T,M){
   const {quad,sparks,debris}=T,{x,y}=e,q=min(1,e.age/17),u=min(1,e.age/28),s=(x*7.3+y*3.1)%13+13|0,k=e.type;
@@ -138,9 +139,9 @@ const chimeraView=(()=>{
     const m=books[o.id][o.key],at=o.age-44+m.prep,p={...player(o.id,0),face:o.face,x:o.x,y:o.y};if(at>0&&at<m.prep+m.active+m.recovery)p.act={key:o.key,m,t:at,charge:0};
     Duel.prototype.pose.call({clock:g.clock,shown:a=>a.t,gesture:Duel.prototype.gesture},p);r.root.visible=true;r.root.position.set(o.x,o.y,-.1);r.pose(p,t);r.flat.opacity=.62*min(1,(o.age+14)/14)*clamp((80-o.age)/14,0,1)}
   }
-  for(const p of g.ps)if(p.id===9&&screenId==='fight'&&p.anim==='run'&&p.ground&&!p.stun){
+  for(const p of g.ps)if(p.id===BOSS&&screenId==='fight'&&p.anim==='run'&&p.ground&&!p.stun){
    // Chaque appui fait trembler le sol : deux par foulée (gestes.js).
-   const n=floor((p.travelled||0)/(1.55+.6*clamp((Math.abs(p.vx||0)-.085)/.07,0,1)));if(n!==strides[p.i]){strides[p.i]=n;trauma=max(trauma,.055*modOf(p,'size'));addEffect({type:'tread',i:p.i,id:9,power:0,x:p.x+p.face*.6,y:p.y,seed:n,dir:p.face});sound('tread',9)}
+   const n=floor((p.travelled||0)/(1.55+.6*clamp((Math.abs(p.vx||0)-.085)/.07,0,1)));if(n!==strides[p.i]){strides[p.i]=n;trauma=max(trauma,.055*modOf(p,'size'));addEffect({type:'tread',i:p.i,id:BOSS,power:0,x:p.x+p.face*.6,y:p.y,seed:n,dir:p.face});sound('tread',9)}
   }
  }
  return {paint,event,hue,bodies,palOf,BLUE};

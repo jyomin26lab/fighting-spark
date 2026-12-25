@@ -10,44 +10,7 @@
   {rock:[0x2b3a45,0x1c2a36,0x3a4d5a],suit:0x40202c,suit2:0x331822,short:0x7a1f33,short2:0x621729,cream:0x4a4560,cream2:0x3b364e,shade:0x2b2739,belt:0xe9c04a,trim:0xe9c04a,dark:0x14161e}];
  const RED=0xff0000,HOT=0xff4a00,HOTTER=0xffc800; // lumière : rouge = part de la couleur du Spark, vert = part de blanc incandescent
 
- // Boîte à outils : anneaux de points reliés par de grands plans. Un anneau tourne de +z vers +x, comme dans sculpt.
- const tools=tri=>{
-  const quad=(a,b,c,d,col)=>{tri(a,b,c,col);tri(a,c,d,col)};
-  const both=(a,b,c,col,back=col)=>{tri(a,b,c,col);tri(c,b,a,back)};
-  const hull=(rings,col,{cap0=true,cap1=true}={})=>{
-   const at=typeof col==='function'?col:()=>col,mid=r=>r.reduce((s,p)=>s.map((v,i)=>v+p[i]/r.length),[0,0,0]);
-   rings.forEach((r,j)=>{const n=r.length,q=rings[j-1];if(q)for(let i=0;i<n;i++){const l=(i+1)%n,c=at(i,j);tri(q[i],q[l],r[i],c);tri(r[i],q[l],r[l],c)}});
-   if(cap0){const r=rings[0],m=mid(r);r.forEach((p,i)=>tri(m,r[(i+1)%r.length],p,at(i,0)))}
-   if(cap1){const r=rings.at(-1),m=mid(r);r.forEach((p,i)=>tri(m,p,r[(i+1)%r.length],at(i,rings.length)))}
-  };
-  // Rectangle aux coins coupés : c de 0 (boîte) à 1 (losange).
-  const plate=(y,rx,rz,cx=0,cz=0,c=.45)=>{const a=1-c;return [[-a*rx,rz],[a*rx,rz],[rx,a*rz],[rx,-a*rz],[a*rx,-rz],[-a*rx,-rz],[-rx,-a*rz],[-rx,a*rz]].map(([x,z])=>[cx+x,y,cz+z])};
-  const box=(col,x,y,z,w,h,d,c=.3,top=1)=>hull([plate(y-h/2,w/2,d/2,x,z,c),plate(y+h/2,w/2*top,d/2*top,x,z,c)],col);
-  // Bloc rocheux : plate-forme irrégulière, toujours la même d'une image à l'autre.
-  const rock=(tone,seed,rows,c=.42)=>{
-   const j=(i,k)=>.06*sin(seed*7.3+i*2.1+k*4.7);
-   hull(rows.map(([y,rx,rz,cx=0,cz=0],k)=>plate(y,rx,rz,cx,cz,c).map(([x,h,z],i)=>[x+rx*j(i,k),h+(k%(rows.length-1)?.25*rx*j(i+3,k):0),z+rz*j(i+5,k)])),(i,k)=>tone[(i*3+k*5+seed)%3]);
-  };
-  // Trait lumineux ou filet : un prisme fin entre deux points.
-  const bar=(col,a,b,r=.02,s=r)=>{
-   const A=V(...a),B=V(...b),d=B.clone().sub(A).normalize(),u=abs(d.y)>.9?V(1,0,0):V(0,1,0),v=u.clone().cross(d).normalize();u.copy(d).cross(v);
-   const ring=(o,k)=>[0,1,2].map(i=>o.clone().addScaledVector(v,k*cos(i*PI*2/3)).addScaledVector(u,k*sin(i*PI*2/3)).toArray());
-   const p=ring(A,r),q=ring(B,s);for(let i=0;i<3;i++){const l=(i+1)%3;tri(p[i],p[l],q[i],col);tri(q[i],p[l],q[l],col)}
-  };
-  const path=(col,pts,r)=>pts.slice(1).forEach((p,i)=>bar(col,pts[i],p,r));
-  // Éclat ou lambeau : un triangle plié, visible des deux côtés.
-  const shred=(a,b,tip,col,back,fold=[0,0,.05])=>{const m=a.map((v,i)=>(v+b[i])/2+fold[i]);both(a,m,tip,col,back);both(m,b,tip,col,back)};
-  // Étoile du Spark à quatre branches, bombée vers +z. s : haut, droite, bas, gauche.
-  const star=(x,y,z,s,col,hot,w=.2,thick=.05)=>{
-   const tip=[[0,s[0]],[s[1],0],[0,-s[2]],[-s[3],0]],k=w*min(...s),core=[x,y,z+thick];
-   tip.forEach(([a,b],i)=>{const n=tip[(i+1)%4],e=[x+k*sign(a+n[0]),y+k*sign(b+n[1]),z],p=[x+a,y+b,z],q=[x+n[0],y+n[1],z];
-    // Le cœur est plus clair que les pointes : chaque branche se partage à mi-longueur.
-    for(const [u,v] of [[p,e],[e,q]]){const t=u===e?v:u,h=[x+(t[0]-x)*.42,y+(t[1]-y)*.42,z+thick*.7];
-     const f=(a,b,c,o)=>{const nz=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);nz>0?tri(a,b,c,o):tri(a,c,b,o)};f(core,h,e,hot);f(h,t,e,col)}
-   });
-  };
-  return {tri,quad,both,hull,plate,box,rock,bar,path,shred,star};
- };
+ const tools=facettes; // boîte à outils commune (athletes.js)
 
  // Matière lumineuse : couleur du Spark en cours, qui passe aux neuf teintes quand les signatures prennent le contrôle (multi).
  const NINE=[0xffa53c,0x3fd3ff,0xc6f21a,0xff7a3c,0x38b6ff,0xb06bff,0xffc02e,0x2ee6d0,0xe58bff].map(c=>new T.Color(c));
@@ -289,7 +252,7 @@
   const ball=makeChimeraBall();ball.name='ballon';pivot.add(ball);
 
   const parts={};pivot.traverse(o=>{if(o.isMesh)parts[o.name]=o});
-  const rig={id:9,root,body,pivot,parts,skin,morph:{height:1.7},dims:null,lights,ghosts,
+  const rig={id:BOSS,root,body,pivot,parts,skin,morph:{height:1.7},dims:null,lights,ghosts,
    head,jaw,grin,lips,eye,trunk,plates,heart,core,halo,hips,tails,shoulder,upperR,foreR,fist,digitsR,thumbR,cable,plug,upperL,foreL,palm,digitsL,thumbL,spirits,fistGeo,openGeo,limbs,flames,chips,ball,
    extras:pivot.children.filter(o=>/^ceinture|^esprit|^cable|^prise|^eclat/.test(o.name)),lengths:{bras:1.02,'avant-bras':1.04,cuisse:1.1,jambe:1.05}};
   return Object.assign(rig,chimeraMoves(rig));
@@ -305,5 +268,5 @@
  window.chimeraNine=NINE;
  // Le reste du jeu demande un corps ou un ballon par numéro d'athlète.
  const athlete=window.makeAthlete,ballOf=window.makeBall;
- if(athlete){window.makeAthlete=(id,...r)=>id===9?makeChimera(...r):athlete(id,...r);window.makeBall=id=>id===9?makeChimeraBall():ballOf(id)}
+ if(athlete){window.makeAthlete=(id,...r)=>id===BOSS?makeChimera(...r):athlete(id,...r);window.makeBall=id=>id===BOSS?makeChimeraBall():ballOf(id)}
 })();

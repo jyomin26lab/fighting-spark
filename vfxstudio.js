@@ -9,10 +9,10 @@ const VfxStudio=(()=>{
  // Place les deux corps là où le coup porte : la distance vient de la zone du coup.
  function neuf(){
   const {id,foe,key}=o;
-  if(slots.includes(key)&&id!==9)g=prepareDemo(id,foe,key,o.stage).g;else g=new Duel([id,foe],o.stage,0);
+  if(slots.includes(key)&&id!==BOSS)g=prepareDemo(id,foe,key,o.stage).g;else g=new Duel([id,foe],o.stage,0);
   const [a,b]=g.ps;for(const p of g.ps){p.meter=key==='ult'?100:0;p.vx=p.vy=0}b.hp=g.percent=o.hp;
   if(o.famille!=='coup'){a.x=-1.2;b.x=1.2}
-  else if(!slots.includes(key)||id===9){
+  else if(!slots.includes(key)||id===BOSS){
    const z=books[id][key].zone,air=key.startsWith('air'),dos=key==='airB';a.x=-1;a.face=dos?-1:1;b.x=a.x+max(.75,min(2.4,abs(z.x)+(key==='dash'?1.4:.15)));b.face=-1;
    if(air){a.y=key==='airD'?1.5:.75;a.vy=.12;a.ground=false}if(z.y>2.3||key==='airD'&&z.y<.5){b.y=max(0,a.y+z.y-1.25);b.vy=.06;b.ground=b.y<=0;b.x=a.x+max(.3,z.x)}
    if(key==='airD')b.y=0;
@@ -22,7 +22,7 @@ const VfxStudio=(()=>{
  function commandes(i){
   if(o.famille!=='coup')return [neutral(),neutral()];
   const a=g.ps[0],k=o.key;
-  if(slots.includes(k)&&o.id!==9)return demoInputs(g,k,i);
+  if(slots.includes(k)&&o.id!==BOSS)return demoInputs(g,k,i);
   const u=neutral();if(i===0){g.start(a,k,o.charge>0&&k.startsWith('heavy'));if(a.act)a.act.src='smash'}
   if(a.act?.loadAt&&a.act.charge<o.charge*60)u.smash=true;return [u,neutral()];
  }

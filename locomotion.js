@@ -53,7 +53,9 @@ const locomotion=(()=>{
   5:{foulee:.86,bas:.05,rebond:.5,bras:.75,garde:.45,buste:5,genou:1.02,epaule:.6,lateral:.3},
   6:{foulee:.95,rebond:1.2,garde:.55,buste:-3,bras:.8,epaule:.7},
   7:{foulee:1.05,epaule:1.55,buste:8,bras:1.05,rebond:.85,lateral:1.2},
-  8:{foulee:1.04,buste:-7,bras:.72,rebond:.65,genou:.9,talon:.88,epaule:.7,lateral:.4}
+  8:{foulee:1.04,buste:-7,bras:.72,rebond:.65,genou:.9,talon:.88,epaule:.7,lateral:.4},
+  // Venus : un défilé qui court. Buste droit, un pied presque devant l'autre, hanches franches, mains légères.
+  9:{foulee:1.02,buste:-3,bras:.82,rebond:1.15,genou:1,hanche:1.6,epaule:.9,lateral:.8,ecart:.55,coude:-8,talon:1.04}
  };
  const CLES=Object.keys(BASE),connus=new Map();
  const profil=p=>{if(p&&typeof p==='object')return {...BASE,...p};if(!connus.has(p))connus.set(p,{...BASE,...PROFILS[p]});return connus.get(p)};
@@ -189,8 +191,8 @@ const locomotion=(()=>{
   get niveau(){return this.k*min(0,...this.pieds.map(f=>f.n||0))*this.long}
  }
 
- // Cycle de course des neuf combattants, en unités du monde : fixe, car leur phase se lit dans la distance courue (p.travelled), qu'un ralenti ou une reprise doit pouvoir relire.
- const COMBAT=[5.6,4.1,5.1,4.3,5.3,2.9,4.4,5.1,4.4];
+ // Cycle de course des combattants, en unités du monde : fixe, car leur phase se lit dans la distance courue (p.travelled), qu'un ralenti ou une reprise doit pouvoir relire.
+ const COMBAT=[5.6,4.1,5.1,4.3,5.3,2.9,4.4,5.1,4.4,4.7];
  const course=(id,vitesse,long)=>{const P=profil(id),M=mesures(vitesse,P);M.C=COMBAT[id]/long;M.D=min(.42,M.appui/M.C);return M};
 
  // ── Mouvement secondaire : une masse amortie accrochée à un point du corps. Ce qu'elle a de retard sur lui, dans le monde, est le déplacement du sac ou des mèches.

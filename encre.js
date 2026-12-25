@@ -1,24 +1,28 @@
 'use strict';
-// ENCRE : le moteur des effets dessinés. Une planche de 64 formes peintes (assets, « formes ») donne les silhouettes ; ce fichier leur donne
+// ENCRE : le moteur des effets dessinés. Une planche de 80 cases au plus, 8 par ligne, peintes (assets, « formes ») donne les silhouettes ; ce fichier leur donne
 // la couleur, le contour, l'usure et le mouvement. Deux maillages en tout : les formes (instanciées) et les rubans (traînées, éclairs).
 // Rien n'est aléatoire ni retenu d'une image à l'autre : pause, ralenti et image par image montrent la même chose.
 const encre=(()=>{
  const T=THREE,{sin,cos,PI,abs,min,max,hypot,atan2,floor}=Math,TAU=PI*2,MAX=1100,PTS=3600;
  const noms=art.D.formes?.noms||[],place=Object.fromEntries(noms.map((n,i)=>[n,i]));
- // Encre, fond, corps, lumière, cœur. 0 à 9 : athlètes ; 10 : poussière ; 11 à 19 : leur énergie de smash ; 20 à 23 : teintes calculées
- // (athlète personnalisé, intensité de l'Arcade) ; 24 : flamme bleue ; 25 à 34 : seconde couleur de chaque athlète ; 35 : craie, pour les chocs neutres.
+ // Encre, fond, corps, lumière, cœur. 0 à 9 : athlètes ; 10 : CHIMÈRE-09 ; 11 à 19 : l'énergie de smash des neuf premiers ; 20 à 23 : teintes calculées
+ // (athlète personnalisé, intensité de l'Arcade) ; 24 : flamme bleue ; 25 à 34 : seconde couleur de chaque athlète ; 35 : craie, pour les chocs neutres ;
+ // 36 : poussière ; 37 : énergie de smash de Venus ; 38 : seconde couleur de CHIMÈRE-09 ; 39 à 43 : les pigments de Venus (cramoisi, violet, or, turquoise, rose).
+ // Les numéros déjà enregistrés dans les créations du studio ne bougent pas : un nouvel athlète s'ajoute à la fin, hot() et acc() le retrouvent.
  const base=[
   ['#040a26','#0a2ecc','#1f8bff','#8cf0ff','#ffffff'],['#03122e','#0a55b8','#12a6e8','#a8f4ff','#ffffff'],['#03150c','#0d7a3a','#3ee06a','#d6ffb0','#ffffff'],
   ['#140805','#7a2a10','#e2601a','#ffb24a','#fff2c4'],['#2a0210','#c8141e','#ff5a14','#ffc21f','#fff8c8'],['#07020f','#3a0f8a','#8a2cff','#e6a6ff','#ffffff'],
   ['#2b0900','#c24a00','#ff9a12','#ffe27a','#fffdf0'],['#020a1c','#0a3272','#1674c4','#4fe6dc','#f2fffb'],['#030108','#1d0f5a','#6a35ff','#c9a8ff','#ffffff'],
-  ['#060109','#6a0a2a','#e81a3a','#ff8a6a','#ffffff'],['#33231f','#8d7468','#cbb29c','#efe0c8','#fffaf0']];
+  ['#1c0418','#7a0a4c','#d60070','#ff95bd','#fff2d6'],['#060109','#6a0a2a','#e81a3a','#ff8a6a','#ffffff']];
  const second=[
   ['#1c0a00','#c85a00','#ffb400','#ffe680','#fffbe8'],['#06304a','#3aa6c8','#9fe8f2','#e8ffff','#ffffff'],['#06122e','#2563ff','#7fd0ff','#eaffff','#ffffff'],
   ['#120b0a','#4a3430','#8a6a58','#cfae8e','#f2e2c8'],['#2a0118','#a80c5a','#ff2f7a','#ff9ab0','#fff0f0'],['#050205','#2a0a18','#c0143a','#ff6a7a','#ffe8e0'],
   ['#1a0500','#ff4a10','#ff8a2a','#ffe9cf','#ffffff'],['#2a0a0c','#b83a32','#ff7d6b','#ffd0c0','#ffffff'],['#120a00','#8a5200','#ffb84a','#ffe6ac','#fffdf2'],
-  ['#05020c','#1a2a9a','#3a86ff','#bfe6ff','#ffffff']];
- const teintes=[...base,...base.slice(0,9),...Array(4).fill(base[0]),['#04093a','#1730d8','#2f86ff','#9fe4ff','#ffffff'],...second,['#0a060c','#6a5c66','#d8ccc4','#fff6ec','#ffffff']].map(l=>[...l]);
- const DUST=10,BLUE=24,ACC=25,CRAIE=35,couleur=new T.Color(),data=new Float32Array(teintes.length*20);
+  ['#1a0c02','#8a4a08','#f4b52e','#ffe48a','#fffdf0']];
+ const suite=[['#33231f','#8d7468','#cbb29c','#efe0c8','#fffaf0'],['#16041c','#55205c','#ff2f8e','#ffc46a','#fffdf0'],['#05020c','#1a2a9a','#3a86ff','#bfe6ff','#ffffff'],
+  ['#220208','#8c0a1c','#e0142e','#ff7a72','#fff0ea'],['#10041c','#4a1a78','#8f3fd6','#d9a4ff','#ffffff'],['#1e0f02','#94560a','#f4b52e','#ffe68e','#fffdf2'],['#02161a','#0a6a70','#16c4bc','#9dfff0','#ffffff'],['#26061a','#b03a72','#ff6fa8','#ffc4dc','#fffafc']];
+ const teintes=[...base,...base.slice(0,9),...Array(4).fill(base[0]),['#04093a','#1730d8','#2f86ff','#9fe4ff','#ffffff'],...second,['#0a060c','#6a5c66','#d8ccc4','#fff6ec','#ffffff'],...suite].map(l=>[...l]);
+ const DUST=36,BLUE=24,ACC=25,CRAIE=35,hot=id=>id<9?11+id:id===9?37:id,acc=id=>id===BOSS?38:ACC+id,couleur=new T.Color(),data=new Float32Array(teintes.length*20);
  const carte=new T.DataTexture(data,5,teintes.length,T.RGBAFormat,T.FloatType);
  // Une teinte est donnée en couleurs d'écran et rangée en lumière linéaire : sans cette conversion, tout l'effet pâlit.
  function teindre(k,l){teintes[k]=l;l.forEach((h,j)=>{couleur.set(h);data.set([couleur.r,couleur.g,couleur.b,1],(k*5+j)*4)});carte.needsUpdate=true}
@@ -31,8 +35,8 @@ const encre=(()=>{
  const bruit=`float H(vec2 v){v=fract(v*vec2(123.34,345.45));v+=dot(v,v+34.345);return fract(v.x*v.y);}
 float N(vec2 v){vec2 i=floor(v),f=fract(v);f=f*f*(3.-2.*f);return mix(mix(H(i),H(i+vec2(1,0)),f.x),mix(H(i+vec2(0,1)),H(i+vec2(1,1)),f.x),f.y);}`;
  const vertex=`attribute vec4 iA,iB,iC,iD,iE;varying vec2 p,W;varying vec4 C,D,E;varying float K;uniform float B;
-void main(){p=uv*2.-1.;C=iC;D=iD;K=iB.w;E=vec4(iE.yzw,mod(iB.z,64.));float c=cos(iE.x),s=sin(iE.x);p=mat2(c,-s,s,c)*p;
-c=cos(iA.w);s=sin(iA.w);vec2 q=position.xy*iB.xy;vec2 o=vec2(c*q.x-s*q.y,s*q.x+c*q.y);W=iB.z>63.5||B>.5?vec2(0.,9.):iA.xy+o;
+void main(){p=uv*2.-1.;C=iC;D=iD;K=iB.w;E=vec4(iE.yzw,mod(iB.z,128.));float c=cos(iE.x),s=sin(iE.x);p=mat2(c,-s,s,c)*p;
+c=cos(iA.w);s=sin(iA.w);vec2 q=position.xy*iB.xy;vec2 o=vec2(c*q.x-s*q.y,s*q.x+c*q.y);W=iB.z>127.5||B>.5?vec2(0.,9.):iA.xy+o;
 if(B>.5){vec4 v=viewMatrix*vec4(iA.xyz+(iB.y<0.?vec3(o.x,0.,o.y):vec3(0)),1.);if(iB.y>0.)v.xy+=o;gl_Position=projectionMatrix*v;}
 else gl_Position=projectionMatrix*viewMatrix*vec4(iA.xyz+vec3(o,0.),1.);}`;
  const fragment=`precision highp float;uniform sampler2D M,Q;uniform float T,G;varying vec2 p,W;varying vec4 C,D,E;varying float K;${bruit}
@@ -55,7 +59,7 @@ if(st>8.5){ // noyau : disque noir au bord qui bave, mince couronne de lumière
 }else{
  vec2 q=p;float f=floor(T*12.)*3.7+C.y*7.;q+=D.w*(vec2(N(p*2.6+f),N(p*2.6+f+31.))-.5);
  if(max(abs(q.x),abs(q.y))>1.)discard;
- vec2 t=vec2(mod(E.w,8.),floor(E.w/8.)),uv=vec2((t.x+.5+q.x*.5)/8.,1.-(t.y+.5-q.y*.5)/8.);
+ vec2 t=vec2(mod(E.w,8.),floor(E.w/8.)),uv=vec2((t.x+.5+q.x*.5)/8.,1.-(t.y+.5-q.y*.5)/10.);
  vec3 m=texture2D(M,uv).rgb;float d=(m.g*255.-128.)*.25,w=clamp(fwidth(p.x)*128.,.4,7.),L=m.r;
  float a=max(smoothstep(-w*.6,w*.6,d),smoothstep(.14,.4,L));
  // Usure : la forme se déchire par taches dans un ordre peint (les pointes d'abord ; négative : le cœur d'abord), le bord de la déchirure reste vif.
@@ -120,7 +124,7 @@ o*=b.x;if(max(o.a,o.b)<.004&&o.r<.004)discard;gl_FragColor=o;
  function pose(tuile,style,x,y,z,w,h,rot,pal,usure,graine,alpha,tete,queue,axe,trouble,tour,halo,gain,contour){
   if(n>=MAX||alpha<=.003||abs(usure)>=1||!w||!h)return;
   z+=recul;const i=n++*4;
-  A[i]=x+z*skew;A[i+1]=y+z*slope;A[i+2]=z;A[i+3]=rot;B[i]=w;B[i+1]=h;B[i+2]=tuile+(sous?64:0);B[i+3]=pal;C[i]=usure;C[i+1]=graine;C[i+2]=alpha*(.35+.65*force);C[i+3]=style;
+  A[i]=x+z*skew;A[i+1]=y+z*slope;A[i+2]=z;A[i+3]=rot;B[i]=w;B[i+1]=h;B[i+2]=tuile+(sous?128:0);B[i+3]=pal;C[i]=usure;C[i+1]=graine;C[i+2]=alpha*(.35+.65*force);C[i+3]=style;
   D[i]=tete;D[i+1]=queue;D[i+2]=axe;D[i+3]=trouble;E[i]=tour;E[i+1]=halo;E[i+2]=gain;E[i+3]=contour;
  }
  function forme(nom,x,y,w,h,{pal=CRAIE,rot=0,z=1.4,t=0,style=0,seed=0,alpha=1,tete=2,queue=-1,axe=0,boil=.05,tour=0,halo=.35,gain=1,contour=1.2}={}){
@@ -165,6 +169,6 @@ o*=b.x;if(max(o.a,o.b)<.004&&o.r<.004)discard;gl_FragColor=o;
   for(const a of rtab){a.clearUpdateRanges();a.addUpdateRange(0,v*a.itemSize);a.needsUpdate=v>0}
   index.clearUpdateRanges();index.addUpdateRange(0,k);index.needsUpdate=k>0;
  }
- return {S,R,DUST,BLUE,ACC,CRAIE,noms,teintes,teindre,deriver,forme,aiguille,goutte,lueur,noyau,ruban,eclair,debut,envoi,rand,
+ return {S,R,DUST,BLUE,CRAIE,hot,acc,noms,teintes,teindre,deriver,forme,aiguille,goutte,lueur,noyau,ruban,eclair,debut,envoi,rand,
   get force(){return force},set sous(b){sous=b},set recul(z){recul=z},get recul(){return recul},get charge(){return [n,v]},cache(){formes.visible=rubans.visible=false}};
 })();

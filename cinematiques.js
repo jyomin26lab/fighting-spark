@@ -160,7 +160,7 @@ const film=(()=>{
    [44,t=>{const u=t/44,x=mix(2,37,u*u*.35+u*.65),y=2.1-.7*u;mood(1);view([x-mix(3.1,2.2,u),y+.75+.2*sin(t*.5),mix(1.5,.7,u)],[x+5,y-.1,0],88,.16*sin(t*.16));
     ball(2,x,y,0,1.7,t*.9);hurt({x:40,y:0,guard:false,vx:.1});shade(x,0,1.4);shade(40);
     for(let i=0;i<5;i++){const a=t*.55+i*TAU/5;for(let j=0;j<7;j++){const b=a-j*.42,q=.55+j*.16,p=[x-.25-j*.42,y+cos(b)*q,sin(b)*q],c=b-.42,q2=q+.16;line(M.SEG,[x-.67-j*.42,y+cos(c)*q2,sin(c)*q2],p,.15-j*.017,2,0,{extra:j<3?3:0});line(M.SEG,[x-.67-j*.42,y+cos(c)*q2,sin(c)*q2],p,.06-j*.007,2,0,{extra:2})}}fx(M.RING,x-.4,y,0,2.6,2.6,2,.3+(t%8)/16);
-    rush([x+3,y+.4,0],[-1,0,0],30,3.2,10,2,2.4);for(let i=0;i<4;i++)fx(M.SMOKE,x-1.2-i*.9,.25,.3-i*.2,1.2+i*.5,.8+i*.3,10,.2+i*.15,{seed:i+floor(t/3)})}],
+    rush([x+3,y+.4,0],[-1,0,0],30,3.2,10,2,2.4);for(let i=0;i<4;i++)fx(M.SMOKE,x-1.2-i*.9,.25,.3-i*.2,1.2+i*.5,.8+i*.3,encre.DUST,.2+i*.15,{seed:i+floor(t/3)})}],
    [40,t=>{const u=t/40,q=span(t,0,12),x=mix(40,46.6,out(q)),bulge=out(span(t,9,16))*(1-.35*span(t,16,40));mood(1);hit(0,.3,8);hit(12,.45,18);flash(12,6);
     view(mix3([40.2,1.1,6.2],[41.3,.9,7],out(u)),[mix(41,45,out(q)),1.8,0],66,mix(.1,-.06,u));
     hurt({x,y:.7,roll:-.7,vx:.8});ball(2,x-.55,1.85,.1,1.7,t*.6);goal(47,bulge);if(t<12)rush([42,1.6,0],[1,0,0],20,1.6,6,2,3);burst(x-.3,1.8,.4,5,t/10,2);if(t>=12){burst(46.8,1.9,.2,7.5,(t-12)/22,2);for(let i=0;i<34;i++){const c=(t-12)/28,a=TAU*rand(i);fx(M.SHARD,46+cos(a)*7*c*rand(i+3),2+sin(a)*5*c+2*c-5*c*c,2*rand(i+9)-1,.34,.13,i%2?2:0,0,{rot:t*.2+i})}}
@@ -194,16 +194,16 @@ const film=(()=>{
    [56,t=>{const n=min(6,floor(t/8)),v=t%8,key=['side','up','specialF','heavy','airF','heavyU','heavyD'][n],a=[.2,-1.05,.95,-.35,1.25,-.8,.1][n],low=[.5,.3,2.6,.4,1.4,.25,3.2][n];
     mood(1);hit(n*8,.16+.02*n,7);const d=mix(3.5,3,out(v/8)),lift=n>3&&n<6?.9:0;view([.6+sin(a)*d,low+lift*.6,cos(a)*d],[.65,1.35+lift*.8,0],64+n*2,[.1,-.2,.24,-.12,.3,-.28,.12][n]);
     me({key,t:contact(4,key)+min(2,v*.5),y:key==='airF'?lift:0,glow:.6});hurt({x:1.45,y:lift,roll:(n%2?.5:-.45)*(.5+v/16),z:.05});shade(0);shade(1.45);
-    burst(1.05,1.45+lift,.5,2.6+n*.35,v/9,4);fx(M.SLASH,.6,1.4+lift*.7,.1,3.6+n*.25,3.6+n*.25,n>3?9:4,.2+v*.03,{rot:n*1.3,near:-.4,seed:n});
-    for(let i=0;i<20;i++){const b=i*TAU/20;fx(M.AURA,cos(b)*4.4,1.2,sin(b)*4.4,1.7,3,n>3&&i%2?9:4,0,{seed:i})}
+    burst(1.05,1.45+lift,.5,2.6+n*.35,v/9,4);fx(M.SLASH,.6,1.4+lift*.7,.1,3.6+n*.25,3.6+n*.25,n>3?10:4,.2+v*.03,{rot:n*1.3,near:-.4,seed:n});
+    for(let i=0;i<20;i++){const b=i*TAU/20;fx(M.AURA,cos(b)*4.4,1.2,sin(b)*4.4,1.7,3,n>3&&i%2?10:4,0,{seed:i})}
     word(n*8,7,['ダン','ダダン','バッ','ドッ','ダン','バァッ','ドン!'][n],n%2?1250:360,[230,640][n>>1&1],120+n*10,n%2?.12:-.12)}],
    [36,t=>{const u=t/36,y=out(u)*5.4,a=u*4.4;mood(1);view([sin(a)*4,mix(.4,2.6,u),cos(a)*4],[0,y+1.1,0],72,mix(-.1,.25,u));
     me({key:'specialU',t:contact(4,'specialU')+2,y,turn:t*.85,roll:.2*sin(t*.5),glow:.8});caught((t%30)/30,{x:cos(t*.6)*1.3,z:sin(t*.6)*1.3,y:y+.3,turn:t*.4});
-    for(let i=0;i<4;i++)fx(M.TORNADO,0,1.6+i*2.3,0,3.4+i*1.3,4.6,i%2?9:4,.05,{near:-1.8+i*.1,seed:i});
-    for(let i=0;i<26;i++){const b=t*.3+i*.9,q=1+i*.11,h=(i*.37+t*.13)%9;fx(M.AURA,cos(b)*q,h,sin(b)*q,.9,1.7,i%3?4:9,0,{seed:i})}word(5,28,'轟',1220,320,300,.06)}],
+    for(let i=0;i<4;i++)fx(M.TORNADO,0,1.6+i*2.3,0,3.4+i*1.3,4.6,i%2?10:4,.05,{near:-1.8+i*.1,seed:i});
+    for(let i=0;i<26;i++){const b=t*.3+i*.9,q=1+i*.11,h=(i*.37+t*.13)%9;fx(M.AURA,cos(b)*q,h,sin(b)*q,.9,1.7,i%3?4:10,0,{seed:i})}word(5,28,'轟',1220,320,300,.06)}],
    [34,t=>{const f=span(t,0,6),land=t>=6,q=(t-6)/26;mood(1);flash(6,7);hit(6,.45,22);view(mix3([-2.4,.35,3.7],[-3,.5,4.5],out(t/34)),[.8,1.7,0],72,mix(.25,.05,f));
     me({key:'heavy',t:contact(4,'heavy')+(land?2:-4+f*4),y:mix(3,0,into(f)),glow:.8});hurt({x:1.5,y:mix(2.6,.1,into(f)),roll:-.9*f,vx:.9});shade(0);shade(1.5);
-    if(land){burst(1.4,1.3,.4,7.5,q,4);for(let s=-1;s<=1;s+=2)for(let i=0;i<9;i++){const b=.2+i*.17,r=1.4+i*.55*out(min(1,q*2.5));fx(M.AURA,.4+s*cos(b)*r*1.35,1.2+sin(b)*r*.95+q,-1.2,1.7,3.4*(1-q*.5),i%3===2?9:4,0,{rot:-s*(1.15-i*.12),seed:i,alpha:min(1,(1-q)*2)})}fx(M.RING,1,.05,0,15,-15,4,min(1,q))}
+    if(land){burst(1.4,1.3,.4,7.5,q,4);for(let s=-1;s<=1;s+=2)for(let i=0;i<9;i++){const b=.2+i*.17,r=1.4+i*.55*out(min(1,q*2.5));fx(M.AURA,.4+s*cos(b)*r*1.35,1.2+sin(b)*r*.95+q,-1.2,1.7,3.4*(1-q*.5),i%3===2?10:4,0,{rot:-s*(1.15-i*.12),seed:i,alpha:min(1,(1-q)*2)})}fx(M.RING,1,.05,0,15,-15,4,min(1,q))}
     word(7,26,'ドカァァン!!',1000,230,180,-.1)}]]},
  {// Lin : le coup a déjà porté. Silence, lune rouge ; il s'éloigne, et les cinq sceaux se ferment.
   duck:24,
@@ -370,15 +370,15 @@ const film=(()=>{
    [100,t=>{const n=floor(t/32),v=t%32;mood(.45);cam([0,.25,2.4,.22,0,.32,0,60,.14],[56,1.3,2.3,.4,0,.6,0,58,-.1],[100,1.75,4.2,1.1,0,1.4,0,56,.04]);me({glow:.2});shade(0);
     fx(M.RING,n%2?-.4:.4,.05,0,.6+v*.12,-(.6+v*.12),4,v/32);for(let i=0;i<9;i++){const a=i*TAU/9+n*.35,k=sin(PI*v/32);fx(M.AURA,cos(a)*1.6,.45*k,sin(a)*1.6-.2,.5*k,.95*k,4,0,{seed:i,near:-.3})}},[[0,'berimbau',1],[32,'enchaine',.35],[64,'enchaine',.35,1.12]]],
    [58,t=>{const u=t/58,x=mix(-9.4,1.4,u);mood(.35+.5*u);cam([0,1.45,5,.5,-8.4,1.3,0,66,.35],[28,1.75,4.2,1.6,-3.6,1.3,0,64,-.3],[58,1.2,5.4,.7,1.2,1.3,0,60,.12]);me({key:'specialF',t:arrive(4,'specialF'),x,y:.12+.18*abs(sin(t*.15)),roll:-t*.29,glow:.35});shade(x);
-    for(let i=0;i<30;i++){const p=-9.8+i*.38,on=span(x-p,.2,1.6);if(on)fx(M.AURA,p,.75*on,-.1,.95*on,1.7*on*(1-.35*span(x-p,4,9)),i%4?4:9,0,{seed:i})}fx(M.SLASH,x,1.25,0,3.3,3.3,4,.2,{rot:-t*.29,near:-.4})},[[0,'souffle',.7],[16,'souffle',.7,1.1],[34,'souffle',.8,1.2],[50,'feu_choc',.4]]],
+    for(let i=0;i<30;i++){const p=-9.8+i*.38,on=span(x-p,.2,1.6);if(on)fx(M.AURA,p,.75*on,-.1,.95*on,1.7*on*(1-.35*span(x-p,4,9)),i%4?4:10,0,{seed:i})}fx(M.SLASH,x,1.25,0,3.3,3.3,4,.2,{rot:-t*.29,near:-.4})},[[0,'souffle',.7],[16,'souffle',.7,1.1],[34,'souffle',.8,1.2],[50,'feu_choc',.4]]],
    [76,t=>{const u=t/76;mood(1);cam([0,.1,2.2,10,0,.4,0,58,.9],[40,1.8,4.6,5,0,.8,0,60,.2],[76,2.6,2.9,.9,0,1.3,0,66,-.08]);me({key:'specialD',t:5+t*.14,turn:t*.34,glow:.5});shade(0);
     for(let i=0;i<28;i++){const a=i*TAU/28,on=span(u*1.8-i/28,0,.3);if(on)fx(M.AURA,cos(a)*3.3,1.05*on,sin(a)*3.3,1.3*on,2.4*on,4,0,{seed:i})}fx(M.SPIRAL,0,.05,0,5.8,-5.8,4,.2,{rot:t*.1});word(6,40,'ボゥッ',360,250,150,-.12)},[[2,'feu_appel',.8],[30,'souffle',.6,1.2],[50,'berimbau',.7,1.12]]],
    [226,t=>{const clap=.06+.3*abs(sin(t*.098)),s=.13*sin(t*.098),k=[[.5,1.36,-clap],[.5,1.36,clap]],j=stand({s:[s,1.06-.05*abs(sin(t*.098)),.06+s*.5,1.15],look:[.95,s*.9],h:k}),inv=stand({s:[.06,1.04,.16,1.05],look:[.9,.05],h:[[.8,1.14+.05*sin(t*.2),-.34],[-.1,1.15,.52]]}),b=io(span(t,122,150));mood(.8);
     cam([0,1.05,3.7,1.1,0,1.5,0,54,.09],[34,.55,3.3,1.3,0,1.55,0,52,-.08],[68,1,3.3,1.5,0,1.75,0,50,.08],[104,.55,3.1,1.6,0,1.8,0,50,-.07],[150,.32,2.9,1.6,.1,1.82,0,56,.03],[226,.18,2.3,1.65,.2,1.85,0,64,.09]);
-    me({play:{v:j.map((v,i)=>mix(v,inv[i],b))},legs:0,glow:.25});shade(0);for(let i=0;i<16;i++){const a=PI+(i-7.5)*.2,h=1.5+.8*abs(sin(t*.098+i*.5));fx(M.AURA,cos(a)*4,h*.42,sin(a)*4,1.3,h*1.3,i%4?4:9,0,{seed:i})}
+    me({play:{v:j.map((v,i)=>mix(v,inv[i],b))},legs:0,glow:.25});shade(0);for(let i=0;i<16;i++){const a=PI+(i-7.5)*.2,h=1.5+.8*abs(sin(t*.098+i*.5));fx(M.AURA,cos(a)*4,h*.42,sin(a)*4,1.3,h*1.3,i%4?4:10,0,{seed:i})}
     say(12,86,'line.yara_1');say(130,88,'line.yara_2')},[[0,'berimbau',.35,1.12],[8,'dit_yara',1]]],
    [116,t=>{const u=out(t/60);mood(1);hit(0,.18,12);cam([0,2.6,6,1.8,0,1.6,0,70,.3],[30,1.05,4.6,.5,-.1,1.55,0,60,-.05],[116,.84,4.2,.8,-.1,1.55,0,57,.02]);me({anim:'win',glow:.35});shade(0,0,1.8);
-    for(let i=0;i<12;i++){const s=i%2?1:-1,k=floor(i/2),h=mix(5.2,3.2,k/6)*out(span(t,k*1.5,8+k*1.5));if(h>.1)fx(M.AURA,s*(1.6+k*.75),h*.45,-1.2-k*.25,1.6,h,i%3?4:9,0,{seed:i})}fx(M.RING,0,.05,0,12,-12,4,min(1,t/24));
+    for(let i=0;i<12;i++){const s=i%2?1:-1,k=floor(i/2),h=mix(5.2,3.2,k/6)*out(span(t,k*1.5,8+k*1.5));if(h>.1)fx(M.AURA,s*(1.6+k*.75),h*.45,-1.2-k*.25,1.6,h,i%3?4:10,0,{seed:i})}fx(M.RING,0,.05,0,12,-12,4,min(1,t/24));
     for(let i=0;i<20;i++){const c=(rand(i)+t*.016)%1;fx(M.SHARD,(rand(i+3)-.5)*7,c*5,(rand(i+6)-.5)*3,.12*(1-c)+.03,.06,4,0,{rot:i+t*.1})}},[[0,'feu_ultime',.8],[12,'voix_yara',1]]]]},
  {// Lin : l'économie. Presque rien ne bouge, et le seul geste qu'il fait fend le sol.
   shots:[
@@ -449,7 +449,7 @@ const film=(()=>{
  ];
  // Sons d'une entrée : chaque plan porte les siens, comptés depuis son début.
  for(const e of entrances){let n=0;e.cues=e.shots.flatMap(([l,,q])=>{const r=q.map(([at,...cue])=>[at+n,...cue]);n+=l;return r})}
- function confetti(n,t,x=0){for(let i=0;i<n;i++){const c=(rand(i)+t*.01)%1;fx(M.SHARD,x+(rand(i+3)-.5)*10,6.5*(1-c),(rand(i+5)-.5)*7-.4,.26,.11,[2,0,9][i%3],0,{rot:t*.15+i})}}
+ function confetti(n,t,x=0){for(let i=0;i<n;i++){const c=(rand(i)+t*.01)%1;fx(M.SHARD,x+(rand(i+3)-.5)*10,6.5*(1-c),(rand(i+5)-.5)*7-.4,.26,.11,[2,0,10][i%3],0,{rot:t*.15+i})}}
  // Paroi de Malo : debout (a < 0, fissurée de k), puis en éclats.
  function paroi(w,a,k){for(let i=0;i<30;i++){const x=w+.3*(i%2)+k*rand(i),y=.5+floor(i/6)*.95,z=(i%6-2.5)*1.02;if(a<0)stone(x,y,z,.66,(i%5)*.06+k*rand(i+2),i);else{const v=1+2*rand(i);stone(x+a*.2*v,max(.2,y+a*.15*v-a*a*.011),z*(1+a*.08),.62*max(.1,1-a/50),a*.2+i,i)}}}
  function tee(x,y,z,spin,s=1){ball(8,x,y,z,s,spin)}
@@ -517,7 +517,7 @@ const film=(()=>{
  function warm(g){
   const jobs=[];if(!cfg.films)return jobs;
   for(const enter of intro>countdown?[true,false]:[false])for(const by of [0,1]){const id=g.ids[by],list=enter?entrances:reels;let t=0;for(const [n] of list[id].shots){const s={by,id,t:t+n-6,end:length(id,list),enter};jobs.push(()=>{c=ctx;seq=s;try{draw()}finally{stop()}});t+=n}}
-  if(g.boss)for(const reel of Object.values(scenes)){let t=0;const end=reel.shots.reduce((n,[l])=>n+l,0);for(const [n] of reel.shots){const s={by:g.boss.i,id:9,t:t+n-6,end,reel};jobs.push(()=>{c=ctx;seq=s;try{draw()}finally{stop()}});t+=n}}
+  if(g.boss)for(const reel of Object.values(scenes)){let t=0;const end=reel.shots.reduce((n,[l])=>n+l,0);for(const [n] of reel.shots){const s={by:g.boss.i,id:BOSS,t:t+n-6,end,reel};jobs.push(()=>{c=ctx;seq=s;try{draw()}finally{stop()}});t+=n}}
   return jobs;
  }
  function draw(){
