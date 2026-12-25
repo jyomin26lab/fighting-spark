@@ -5,6 +5,8 @@ locales['en-GB']={
  'stage.football':'Football Stadium',
  'gfx.color_depth':'Colour Depth',
  'gfx.color_bleed':'Colour Bleed',
+ 'options.color_aid':'Colour Assist',
+ 'setup.customize':'Customise',
  'studio.color':'Colour',
  'studio.colors':'Colours',
  'studio.shape_colors_and_accessories':'Shape, colours and accessories',

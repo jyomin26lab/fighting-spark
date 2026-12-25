@@ -105,7 +105,7 @@ const effects=(()=>{
  }
  function shout(text,x,y,size,pal,e,angle){
   const pop=e.age<4?1.9-.225*e.age:1,fade=clamp((fxLife-2-e.age)/9,0,1),jitter=e.age<12&&cfg.shake?sin(e.age*9)*5:0;
-  c.save();c.translate(x+jitter,y-e.age*.6);c.rotate(angle);c.transform(1,0,-.2,1,0,0);c.scale(pop,pop);c.globalAlpha*=fade;
+  c.save();c.translate(x+jitter,y-e.age*.6);c.rotate(angle);c.transform(1,0,-.2,1,0,0);c.scale(pop,pop);c.globalAlpha*=fade*(.35+.065*(cfg.vfx??10));
   c.font='900 '+size+'px "Yu Gothic UI","Yu Gothic",Meiryo,"MS PGothic",sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
   c.lineWidth=size*.34;c.strokeStyle=pal[0];c.strokeText(text,size*.05,size*.06);
   c.lineWidth=size*.17;c.strokeStyle=pal[3];c.strokeText(text,0,0);c.fillStyle=pal[1];c.fillText(text,0,0);
@@ -130,7 +130,7 @@ const effects=(()=>{
  }
  // Les lignes convergent sur le choc et s'arrêtent aux bords de la zone de jeu.
  function focus(x,y,amount,pal){
-  if(!cfg.trails||!cfg.flash||amount<=0)return;
+  amount*=(cfg.vfx??10)/10;if(!cfg.trails||!cfg.flash||amount<=0)return;
   c.save();
   for(let i=0;i<88;i++){
    const j=i%4,dx=j===0?0:j===1?1600:rand(i)*1600,dy=j===2?0:j===3?900:900*rand(i);

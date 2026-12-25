@@ -198,14 +198,19 @@ const boot=(()=>{
  const preparing=()=>cfg.opening?opening.warm():false;
  function next(){
   stage=steps.shift()||'';t=0;idle=0;leaving=-1;from=performance.now();
+  // Tout premier lancement : la configuration, qui montre déjà la manette et mène elle-même au film.
+  if(stage==='setup')setup.begin();
   if(stage)return;
   if(review){review=false;optionAt('options.pad_guide');return}
   // Le navigateur n'ouvre le son qu'après un geste : sans aucun geste pendant la séquence, l'étincelle attend sur PRESS A BUTTON.
-  if(cfg.opening){screenId='intro';opening.wake(touched||ac?.state==='running')}else{screenId='home';cursor=0;arrive('passe')}
+  film(touched||ac?.state==='running');
  }
+ // known : un geste a déjà eu lieu.
+ const film=known=>{if(cfg.opening){screenId='intro';opening.wake(known)}else{screenId='home';cursor=0;arrive('passe')}};
  function begin(){
-  steps=[DEVELOPMENT_BUILD&&'dev',cfg.guide&&'pad'].filter(Boolean);typing=touched=false;screenId='boot';
-  if(cfg.opening)opening.begin([()=>{if(cfg.guide)retro.hidden(()=>scene(0,1,0,0,onPhone()))}]);else compileShaders();
+  const fresh=cfg.setup<setupDone;steps=[DEVELOPMENT_BUILD&&'dev',fresh?'setup':cfg.guide&&'pad'].filter(Boolean);typing=touched=false;screenId='boot';
+  const first=fresh?setup.jobs():[];
+  if(cfg.opening||fresh)opening.begin([...first,()=>{if(cfg.guide||fresh)retro.hidden(()=>scene(0,1,0,0,onPhone()))}]);else compileShaders();
   audioOn();next();
  }
  function open(){review=true;steps=['pad'];screenId='boot';next()}
@@ -253,5 +258,9 @@ const boot=(()=>{
   if(words)dust();
   if(v>=(review?.4:PAD.wake))next();
  }
- return {begin,open,press:press_,step,render,familyOf,calls,NAMES,get stage(){return stage},get waking(){return leaving>=0},get view(){return mobile?phone:pad},get state(){return {press,glow,tilt,mobile}},screenOf};
+ // La même manette, en direct, posée sur le fond de la première configuration.
+ function show(now,on,fond){
+  const dt=clamp(now-last,0,.05);last=now;t=now;follow(dt);mobile=onPhone();const view=scene(now,on,0,.25*max(...glow),mobile);fond();diagram(view,mobile,()=>on);
+ }
+ return {begin,open,show,film,onPhone,active,press:press_,step,render,familyOf,calls,NAMES,get stage(){return stage},get waking(){return leaving>=0},get view(){return mobile?phone:pad},get state(){return {press,glow,tilt,mobile}},screenOf};
 })();

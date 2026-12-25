@@ -70,3 +70,4 @@ Fabriqué par `atelier.py preparer` depuis `catalogue.json`, qui garde la consig
 | `roda` | silhouettes | `originaux/roda.webp` 1536×1024 | jeu-parc.jpg, fond-roda.jpg | grille : ronde-berimbau, ronde-pandeiro, ronde-atabaque, ronde-chant, ronde-bras, ronde-femme, ronde-ancien, ronde-enfant | arène roda |
 | `photo-kanda` | photographies | `originaux/photo-kanda.webp` 1448×1086 | photos.jpg, jeu-kanda.jpg, null.jpg | grille : photo-kanda | bureau et laboratoire du docteur Kanda |
 | `photo-ville` | photographies | `originaux/photo-ville.webp` 1448×1086 | photos.jpg, hikari-atlas.jpg, hikari-academie.jpg | grille : photo-ville | palier de la maison |
+| `sommeil` | première configuration | `originaux/sommeil.webp` 1672×941 | affiche-essai.jpg, null.jpg | fond | fond des écrans de la première configuration : les passions endormies avant le Spark |

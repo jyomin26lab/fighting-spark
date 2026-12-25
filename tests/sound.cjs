@@ -60,7 +60,7 @@ class OfflineAudioContext{
 }
 async function create(AudioContext=Context){
  const doc={hidden:false,addEventListener(key,handler){this[key]=handler}};
- const api=env(doc,{AudioContext,OfflineAudioContext},{fx:7,music:4,lang:'fr',voice:''},{stage:0,ps:[{lives:3},{lives:3}],mode:1});
+ const api=env(doc,{AudioContext,OfflineAudioContext},{fx:7,speech:7,calls:7,master:10,music:4,lang:'fr',voice:''},{stage:0,ps:[{lives:3},{lives:3}],mode:1});
  await api.soundsReady;return {doc,api}
 }
 (async()=>{
@@ -121,7 +121,7 @@ for(const key of [...cues,...'tread conjure coreopen corehit rupture breach assi
  for(const [type,key] of [...[...keys].map(k=>['hist',k]),...['bois','dalle','carrelage','metal','sable','herbe','terre'].map(k=>['foulee',k]),['syllabe','']]){const b=ctx.sources.length;api.sound(type,0,.8,key);const l=ctx.sources.slice(b);assert(l.length,type+' '+key);for(const v of l)used.add(names.get(v.buffer));ctx.advance(3)}}
 // Les cinématiques d'ultime jouent leurs prises par leur nom, sur le bus du zoom de KO.
 for(const [,key] of require('node:fs').readFileSync(__dirname+'/../cinematiques.js','utf8').matchAll(/\[[\d+*i]+,'(\w+)',/g).toArray().concat(require('node:fs').readFileSync(__dirname+'/../chimere/cinema.js','utf8').matchAll(/,'((?:boss|chimere|dit)_\w+)',/g).toArray())){
- const b=ctx.sources.length;api.sound('finFilm',0,1,[key,1]);const l=ctx.sources.slice(b);assert(l.length===1&&l[0].channel==='ko',key);used.add(names.get(l[0].buffer));ctx.advance(3)}
+ const b=ctx.sources.length;api.sound('finFilm',0,1,[key,1]);const l=ctx.sources.slice(b);assert(l.length===1&&l[0].channel===(key.startsWith('dit_')?'parole':key.startsWith('voix_')?'annonce':'ko'),key);used.add(names.get(l[0].buffer));ctx.advance(3)}
 // Les ambiances d'arène (amb_*), la bande-son de l'ouverture (ouv_*) et le maintien d'une charge tournent en boucle, hors des événements.
 assert.deepEqual([...names.values()].filter(name=>!used.has(name)&&!name.startsWith('amb_')&&!name.startsWith('ouv_')&&!['charge_boucle','renait_souffle','jauge_flamme'].includes(name)),[]);
 const signatures=new Set();
@@ -146,6 +146,11 @@ assert.equal(voices('menu').length,0);
 doc.hidden=false;doc.visibilitychange();assert.deepEqual(mix(),[0,.9,.9,.9]);
 api.cfg.music=4;
 // Un seul morceau à la fois, en boucle sur ses deux points, repris en place après une pause.
+// Voix et annonceur ont chacun leur volume : couper l'un laisse l'autre, et les bruitages, intacts.
+{const heard=(...a)=>{const b=ctx.sources.length;api.sound(...a);const l=ctx.sources.slice(b);ctx.advance(3);return l.map(v=>v.channel)};
+ assert.deepEqual(heard('announce',0,.1,'terrain'),['annonce']);assert.deepEqual(heard('studio',0,1,'dit_nael'),['parole']);
+ api.cfg.speech=0;api.music();assert.deepEqual(heard('studio',0,1,'dit_nael'),[]);assert.deepEqual(heard('announce',0,.1,'terrain'),['annonce']);assert(heard('hit').length);
+ api.cfg.speech=7;api.cfg.calls=0;api.music();assert.deepEqual(heard('announce',0,.1,'terrain'),[]);api.cfg.calls=7;api.music()}
 const played=()=>ctx.sources.filter(a=>a.channel==='music'&&a.end===undefined);
 function theme(screen,stage=0,training=false,final=false){
  api.game.stage=stage;api.game.mode=training?2:1;api.game.ps[0].lives=final?1:3;

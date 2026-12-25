@@ -211,9 +211,11 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
  const matrix=new THREE.Matrix4(),spot=new THREE.Vector3(),turn=new THREE.Quaternion(),size=new THREE.Vector3(),euler=new THREE.Euler(),tint=new THREE.Color();
  const rnd=Float32Array.from({length:256},(_,i)=>abs(sin(i*71.7+3.1)*43758.5)%1),rand=i=>rnd[i&255];
  let n=0,rocks=0,slope=0,skew=0,clock=0;
+ const force=()=>(cfg.vfx??10)/10;
  function quad(mode,x,y,z,w,h,pal,t=0,{rot=0,seed=0,alpha=1,extra=1}={}){
   // Une largeur négative retourne un croissant vers la gauche.
   if(n>=MAX||alpha<=0||(mode===SLASH||mode===PEINT?!w:w<=0)||h===0)return;
+  alpha*=.35+.65*force();
   // La caméra plonge légèrement : compenser pour que l'effet reste centré sur sa cible.
   data[0].setXYZW(n,x+z*skew,y+z*slope,z,rot);data[1].setXYZW(n,w,h,mode,pal);data[2].setXYZW(n,t,seed,alpha,extra);n++;
  }
@@ -233,6 +235,8 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
   }
  }
  function sparks(x,y,count,t,reach,pal,seed,scale=1,aim=null){
+  // Le nombre d'étincelles suit le niveau d'image et l'intensité des effets choisie par le joueur.
+  count=Math.ceil(count*[.6,.8,1,1.3][retro.S.quality]*force());
   for(let i=0;i<count;i++){
    const a=aim===null?TAU*rand(i*7+seed):aim+(rand(i*7+seed)-.5)*1.5,d=reach*(1-(1-t)**3)*(.35+.75*rand(i+seed+2));
    quad(STREAK,x+cos(a)*d,y+sin(a)*d,1.5,(.5+1.3*rand(i+seed+5))*scale*(1-t*.6),.13*scale,pal,t*.45,{rot:a,seed:i+seed,alpha:min(1,(1-t)*5)});

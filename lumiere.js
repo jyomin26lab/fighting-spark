@@ -205,7 +205,7 @@ const lighting=(()=>{
  // Couleur de la lumière de chaque élément : foudre, eau, électricité, terre, feu, ombre, esprit, abysses, crépuscule.
  const SPARK=['#5a7dff','#3ac4ff','#5ad0ff','#ffa040','#ff7a2a','#a050ff','#ff4fb0','#35e0ff','#ffb84a','#ff3a3a'];
  function sparks(g,list){
-  live=true;const found=[],add=(key,x,y,color,k)=>{if(k>.2)found.push({key,x,y,color,k})},quiet=cfg.flash?1:.35;
+  live=true;const found=[],add=(key,x,y,color,k)=>{if(k>.2)found.push({key,x,y,color,k})},quiet=(cfg.flash?1:.35)*(cfg.vfx??10)/10;
   for(const p of g.ps){
    const [,k]=vfx.glow(p),bright=SPARK[p.id];
    if(p.reborn)add('renaissance'+p.i,p.x,p.y+1,bright,10);

@@ -3,9 +3,9 @@
 const sheetLines=new Map();
 function techniqueText(text,x,y,w,size,color){
  text=text.replace(/ (?=[:;!?»])/g,'\u00a0');
- const key=w+'|'+size+'|'+text;
+ const big=size*(size<34?textScale():1),key=w+'|'+big+'|'+text;
  if(!sheetLines.has(key)){
-  c.font='bold '+size+'px '+typeface('"Bahnschrift", Arial');
+  c.font='bold '+big+'px '+typeface('"Bahnschrift", Arial');
   const measure=s=>c.measureText(s).width;
   let lines=[text];
   if(measure(text)>w){
@@ -20,7 +20,7 @@ function techniqueText(text,x,y,w,size,color){
   sheetLines.set(key,lines);
  }
  const lines=sheetLines.get(key);
- lines.forEach((s,i)=>label(s,x,y+(i-(lines.length-1)/2)*(size+5),size,color,'left',w));
+ lines.forEach((s,i)=>label(s,x,y+(i-(lines.length-1)/2)*(big+5),size,color,'left',w));
 }
 function techniqueEmblem(id,x,y,color){
  c.save();c.translate(x,y);

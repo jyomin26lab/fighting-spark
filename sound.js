@@ -20,8 +20,10 @@ function loadVoices(){
 const {audioOn,sound,music,duck,reelSound}=(()=>{
  const voices=new Set();
  // ko : couches du zoom de KO, qui passent au-dessus du reste du mixage.
- const level={music:0,match:0,ui:0,ko:0};
- let channels,song=null,duckUntil=0,unavailable=false,koUntil=0,koGain=1,ambGain=1;
+ // annonce, parole : la voix de l'annonceur et celles des combattants, quel que soit le moment du jeu qui les appelle.
+ const level={music:0,match:0,ui:0,ko:0,annonce:0,parole:0};
+ const voiceBus=name=>/^(voix_|annonce_|ko_annonce)/.test(name)?'annonce':name.startsWith('dit_')?'parole':null;
+ let channels,output,loud=-1,song=null,duckUntil=0,unavailable=false,koUntil=0,koGain=1,ambGain=1;
  const volume=v=>Math.min(1,Math.max(0,Number(v)||0)/10);
  function stopGroup(group){
   for(const src of voices){
@@ -51,6 +53,8 @@ const {audioOn,sound,music,duck,reelSound}=(()=>{
   set('match',paused?0:effects*(ko?.45:1));
   set('ko',paused?0:effects);
   set('ui',effects);
+  set('annonce',hidden||paused?0:volume(cfg.calls));set('parole',hidden||paused?0:volume(cfg.speech));
+  if(loud!==cfg.master)output.gain.setTargetAtTime(volume(loud=cfg.master),ac.currentTime,.009);
   if(amb){const g=.32*(ko?ambGain:1);if(amb.level!==g){amb.env.gain.setTargetAtTime(g,ac.currentTime,g<amb.level?.009:.13);amb.level=g}}
  }
  function audioOn(){
@@ -63,12 +67,14 @@ const {audioOn,sound,music,duck,reelSound}=(()=>{
     // Les pics superposés d'un coup final sont arrondis au lieu de saturer la sortie.
     const soft=ac.createWaveShaper();
     soft.curve=Float32Array.from({length:1025},(_,i)=>{const x=i/512-1,a=Math.abs(x);return a<.6?x:Math.sign(x)*(.6+.38*Math.tanh((a-.6)/.38))});
-    master.connect(soft);soft.connect(ac.destination);
+    master.connect(soft);
     channels={};
     for(const k of Object.keys(level)){
      const bus=channels[k]=ac.createGain();
      bus.gain.value=0;bus.connect(master);
     }
+    // Volume général, après le limiteur : le mixage garde le même équilibre à tous les niveaux.
+    output=ac.createGain();output.gain.value=volume(loud=cfg.master);soft.connect(output);output.connect(ac.destination);
     document.addEventListener('visibilitychange',()=>{
      syncMix();
      if(document.hidden)stopGroup();
@@ -248,18 +254,17 @@ const {audioOn,sound,music,duck,reelSound}=(()=>{
   const now=ac.currentTime;
   if(signals[type]&&cfg.fx)duckUntil=Math.max(duckUntil,now+signals[type]);
   syncMix();
-  if(!level[bus])return;
   if(type==='announce')for(const src of voices)if(src.said){src.stop();voices.delete(src)}
   for(const [name,volume,speed=1,delay=0,pan=0] of mixFor(type,id,n,key,feel)){
-   const buffer=soundBank.get(name);
-   if(!buffer||voices.size>=38)continue;
+   const buffer=soundBank.get(name),route=type==='voix'?'parole':voiceBus(name)||bus;
+   if(!buffer||!level[route]||voices.size>=38)continue;
    const src=ac.createBufferSource(),env=ac.createGain();
    src.buffer=buffer;src.playbackRate.value=speed*(.96+Math.random()*.08);
    // Panoramique : le souffle traverse l'image vers le côté de l'éjection.
    const out=pan&&ac.createStereoPanner?ac.createStereoPanner():null;
-   if(out){out.pan.setValueAtTime(-pan*.35,now+delay);out.pan.linearRampToValueAtTime(pan*.9,now+delay+.5);env.connect(out);out.connect(channels[bus])}else env.connect(channels[bus]);
+   if(out){out.pan.setValueAtTime(-pan*.35,now+delay);out.pan.linearRampToValueAtTime(pan*.9,now+delay+.5);env.connect(out);out.connect(channels[route])}else env.connect(channels[route]);
    src.connect(env);env.gain.value=volume*.72;
-   src.channel=bus;src.said=type==='announce'||name.startsWith('annonce_');voices.add(src);
+   src.channel=route;src.said=type==='announce'||name.startsWith('annonce_');voices.add(src);
    src.onended=()=>{voices.delete(src);src.disconnect();env.disconnect();out?.disconnect()};
    src.start(now+delay);src.stop(now+delay+buffer.duration/src.playbackRate.value+.01);
   }
@@ -350,8 +355,10 @@ const {audioOn,sound,music,duck,reelSound}=(()=>{
   furnace();
   ambience(playing&&({parc:'oiseaux',essai:'labo'}[game.map?.look]||game.map?.look));
   places();
-  if(song&&(song.name!==name||screenId==='fight'&&intro>30))stopSong();
-  if(ac.state!=='running'||!level.music)return;
+  // Fin de la première configuration : le thème s'éteint avant le film d'ouverture.
+  const hush=screenId==='setup'&&setup.leaving;
+  if(song&&(song.name!==name||hush||screenId==='fight'&&intro>30))stopSong();
+  if(ac.state!=='running'||!level.music||hush)return;
   if(!song){
    const buffer=songBank.get(name);
    if(!buffer)return;

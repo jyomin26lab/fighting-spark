@@ -30,7 +30,7 @@ await send('Emulation.setDeviceMetricsOverride',{width,height,mobile:false,devic
 async function run(expression){const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception.description);return r.result.value}
 const url=new URL(process.argv[3]==='dist'?'../dist/FIGHTING-SPARK.html':'../index.html',import.meta.url).href
 // Isoler la page de test des périphériques physiques éventuellement utilisés en parallèle.
-await send('Page.addScriptToEvaluateOnNewDocument',{source:'navigator.getGamepads=()=>[]'})
+await send('Page.addScriptToEvaluateOnNewDocument',{source:'navigator.getGamepads=()=>[];try{localStorage["hc-game-v1"]??="{}"}catch{}'}) // un joueur déjà configuré : tests/configuration.mjs teste le tout premier lancement
 const boot=async()=>{await wait(850);for(let i=0;i<80&&!await run('typeof screenId!=="undefined"');i++)await wait(100)}
 await send('Page.navigate',{url:height===1080?url:url+'#menu'});await boot()
 async function snap(key){
@@ -214,8 +214,8 @@ console.log('3 manches, 2 revanches OK')
 if(height===720){
  await key('Escape');for(let i=0;i<3;i++)await key('ArrowUp');await key('Enter')
  assert.equal(await run('screenId'),'options');await snap('options')
- // Sommaire, page Son, première ligne ; Échap remonte au sommaire puis à l'accueil.
- await key('ArrowDown');await key('ArrowDown');await key('Enter');await key('ArrowRight')
+ // Sommaire, page Son, deuxième ligne (musique) ; Échap remonte au sommaire puis à l'accueil.
+ await key('ArrowDown');await key('ArrowDown');await key('Enter');await key('ArrowDown');await key('ArrowRight')
  assert.deepEqual(await run('[optionPage,cfg.music]'),['options.audio',5]);await key('Escape');assert.deepEqual(await run('[screenId,optionPage,cursor]'),['options','',2])
  await key('Escape');assert.deepEqual(await run('[screenId,cursor]'),['home',6])
  await send('Page.reload');await boot();assert.equal(await run('cfg.music'),5)

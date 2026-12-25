@@ -1436,6 +1436,22 @@
     ]
    },
    "prompt": "One old SEPIA photograph taken INSIDE the low-poly game world, full bleed inside a thin cream border, on a flat plain mid-grey background, same style as the reference sheet: a small Japanese seaside hill town fifteen years ago, few houses with tiled roofs, young bare cherry trees, a dirt road, and on top of the hill a big academy still UNDER CONSTRUCTION: bare clock tower wrapped in wooden scaffolding, one crane, piles of planks. Nobody. No text."
+  },
+  {
+   "id": "sommeil",
+   "refs": [
+    "affiche-essai.jpg",
+    "null.jpg"
+   ],
+   "format": "wide landscape 16:9",
+   "prompt": "THE VOID BEFORE THE SPARK IS BORN, used as a full-screen backdrop behind big white menu lettering, so it must stay VERY DARK and calm. Deep indigo, almost black-violet space (#0B0818 to #1E1440). On the far left third and the far right third stand giant tilted monoliths of dark faceted crystal, leaning toward the centre like sleeping sentinels, cropped by the top and bottom edges, overlapping at different depths. Inside each crystal sleeps the large dim silhouette of one young athlete frozen in the peak gesture of a sport, only slightly lighter than the crystal around it, simple and instantly readable: left side a basketball player leaping with a ball held high, a judoka gripping, a footballer with the leg swung back; right side a swimmer diving headfirst, a golfer at the top of the swing, a capoeira kick with one hand on the ground. A faint warm tangerine glow rises from far below the centre and only kisses a few lower crystal edges in thin flat orange planes; a few cooler aquamarine edges higher up. The whole central third is EMPTY: smooth dark indigo haze with four or five tiny distant four-pointed stars. No ground, no horizon, no faces, no text.",
+   "jeu": {
+    "type": "fond",
+    "famille": "première configuration",
+    "emploi": "fond des écrans de la première configuration : les passions endormies avant le Spark",
+    "l": 1600,
+    "q": 80
+   }
   }
  ],
  "force": {

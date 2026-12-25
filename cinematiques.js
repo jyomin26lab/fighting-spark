@@ -549,7 +549,7 @@ const film=(()=>{
   if(F.flash){c.globalAlpha=min(1,F.flash)*(cfg.flash?1:.35);c.fillStyle=cfg.flash?pal[3]:'#0b0710';c.fillRect(0,0,1600,900);c.globalAlpha=1}
   c.fillStyle='#07040b';c.fillRect(0,0,1600,bar);c.fillRect(0,900-bar,1600,bar);
   if(F.plate)plate(id,F.by,F.t-8);
-  if(F.say&&cfg.subs){c.globalAlpha=F.say[1];label(tr(F.say[0]),800,867,36,paper,'center',980);c.globalAlpha=1}
+  if(F.say&&cfg.subs){c.globalAlpha=F.say[1];label(subtitle(F.say[0]),800,867,36*textScale(),paper,'center',1500);c.globalAlpha=1}
   for(const [t,n,text,x,y,size,angle] of F.words)letters(text,x+(cfg.shake&&t<8?sin(t*9)*5:0),y,size*(t<4?1.7-.175*t:1+t*.0025),pal,angle,min(1,(n-t)/4));
  }
  // Le nom de l'athlète glisse depuis le côté de son joueur.

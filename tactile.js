@@ -19,7 +19,7 @@ const touch=(()=>{
  const PLACES={route:{jump:'ok',special:'special',heavy:'reset',pause:'pause'},scene:{pause:'pause'},retour:{pause:'back'}};
  const nameOf=(mode,field,menu)=>mode==='fight'?field:mode==='menu'?menu:PLACES[mode]?.[field]||'';
  const context=()=>{
-  if(lastDevice!==INDEX||['boot','intro'].includes(screenId))return '';if(screenId==='fight')return 'fight';
+  if(lastDevice!==INDEX||['boot','intro'].includes(screenId))return '';if(screenId==='fight'||screenId==='setup'&&setup.trying)return 'fight';
   if(screenId==='aventure'&&!recit.over)return recit.scene?'scene':'route';
   return innerHeight>innerWidth?'menu':story.handles(screenId)?'retour':''};
  // Une action suit son bouton, même réattribué dans Options › Touches.
@@ -73,6 +73,6 @@ const touch=(()=>{
    // « Fiche » et « autre choix » n'apparaissent que sur les écrans qui s'en servent.
    if(shown==='menu')for(const {b,menu} of faces)if(menu==='info'||menu==='reset')b.style.display=zones.some(z=>z.cmd===menu)?'':'none';
    // L'ultime reste éteint tant que la jauge Spark n'est pas pleine, comme son étoile dans le HUD.
-   if(shown==='fight')faces[6].b.classList.toggle('off',!(game?.ps[Math.max(0,devices.indexOf(INDEX))].meter>=100));
+   if(shown==='fight')faces[6].b.classList.toggle('off',screenId==='fight'&&!(game?.ps[Math.max(0,devices.indexOf(INDEX))].meter>=100));
   }};
 })();

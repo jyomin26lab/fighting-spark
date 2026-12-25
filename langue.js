@@ -9,6 +9,9 @@ const region=typeof navigator!=='undefined'&&navigator.language||'fr';
 const spoken=l=>languages[l]?l:'';
 const language=()=>typeof cfg!=='undefined'&&spoken(cfg.lang)||spoken(region.slice(0,2).toLowerCase())||'en';
 const voiceLanguage=()=>{const l=spoken(cfg.voice)||language();return voiceTakes[l]?l:'en'};
+// Les sous-titres d'une réplique enregistrée peuvent être dans une troisième langue.
+const subtitleLanguage=()=>typeof cfg!=='undefined'&&spoken(cfg.subLang)||language();
+const subtitle=key=>subtitleLanguage()===language()?tr(key):locales[subtitleLanguage()][key]??tr(key);
 // Une variante régionale (locales/en-GB) ne contient que ses différences.
 const phrase=key=>{const l=language(),near=region.toLowerCase().startsWith(l)&&locales[region];return near&&near[key]||locales[l][key]};
 // tr('clé',{n:3}) : {n} est remplacé, les nombres prennent l'écriture de la langue, et n choisit entre clé.one et clé.other.
