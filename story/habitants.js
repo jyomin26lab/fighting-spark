@@ -56,12 +56,12 @@ const habitants=(()=>{
  };
  // Observer les autres disciplines : chaque coach laisse regarder, et l'on en retient un peu.
  // Revenir le voir, c'est relever son défi : gagné, ou assez de fois tenté pour qu'il s'y attache, il donne le pin's de son art.
- const ARENES=['basket','dojo','foot','cour','roda','cour','ring','piscine','cour'],TENUES=['haut_11','palette_12','palette_13','haut_12','palette_14','palette_15','palette_16','accessoire_10','accessoire_9'];
+ const ARENES=['basket','dojo','foot','cour','roda','cour','ring','piscine','cour','cour'],TENUES=['haut_11','palette_12','palette_13','haut_12','palette_14','palette_15','palette_16','accessoire_10','accessoire_9','palette_18'];
  const visite=i=>function*(h){
   const id=COACHS[i],k='observe_'+i,P=recit.P,sien=P.style===i;
   if(sien?!flag('mission_coach'):!flag(k)){yield* dire(h,['coach_'+id+'_visite explique content']);if(!sien){flag(k,true);Partie.lier(P,id,3);yield* recompenser({xp:12,maitrise:[i,16]});if([...Array(9)].every((_,n)=>n===P.style||flag('observe_'+n)))yield* sac.recevoir('prodige')}return}
   const deja=!!P.pins[id];yield* dire(h,[deja?'coach_'+id+'_visite explique content':'defi_'+id+' garde decide']);if(yield* recit.choix('duel_oui','duel_non')){yield* dire(h,['coach_plus_tard hausse content']);return}
-  const c=TENUES[i],r=yield* combat.duel({qui:id,nom:null,style:i,arene:ARENES[i],niveau:1.15,vies:2,xp:deja?20:70,jetons:deja?0:4,maitrise:[i,deja?6:20],garde:deja?[]:[c],objets:deja?[]:[c.startsWith('haut')?'gain_tenue':c.startsWith('pal')?'gain_couleurs':'gain_accessoire']});
+  const c=TENUES[i],r=yield* combat.duel({qui:id,nom:null,style:i,arene:ARENES[i],niveau:1.15,vies:2,...(id==='venus'?{mission:'lotus'}:{}),xp:deja?20:70,jetons:deja?0:4,maitrise:[i,deja?6:20],garde:deja?[]:[c],objets:deja?[]:[c.startsWith('haut')?'gain_tenue':c.startsWith('pal')?'gain_couleurs':'gain_accessoire']});
   if(r.abandon){yield* dire(h,['coach_plus_tard hausse content']);return}Partie.lier(P,id,r.gagne?12:7);yield* dire(h,['coach_'+id+'_fin salut content']);if(!deja&&(r.gagne||P.relations[id]>=24)){P.garde[c]=true;yield* sac.recevoir(id)}
  };
 
@@ -126,7 +126,7 @@ const habitants=(()=>{
     marcheur('t1',[[0,160],[0,110],[2,60],[0,10]],eleve(1),{cote:3}),marcheur('t2',[[0,10],[0,-40],[0,-54]],eleve(2),{cote:3}),marcheur('t3',[[0,110],[2,60],[0,10],[0,-40]],eleve(4),{cote:-3,d:30}),marcheur('t4',[[-148,98],[-100,96],[-50,100],[0,98]],tenue(33,{adulte:true}),{cote:1.7}),marcheur('t5',[[0,98],[54,100],[104,94],[148,98]],tenue(36,{adulte:true}),{cote:-1.7})]),
    chat('chat_s',90.6,1.6,0x4a4a58),chat('chat_s2',-52,99,0xe89a4a),oiseaux('ois_s',-8,-78,6)]},
   academie:P=>{const soir=P.heure==='soir',A=academie.COACHS;return [
-   ...COACHS.map((id,i)=>({...un(id,{x:A[i][0],z:A[i][1],dir:A[i][2],geste:['levite','incline','jongle','bras_croises','danse','pense','garde','hanches','swing'][i],extra:[spark.levite,null,spark.ballonpied][i]||null,veut:i===P.style&&P.etape==='coach'?'duel':'parler',parler:i===P.style&&P.etape==='coach'?acte1.lecon:visite(i)})})),
+   ...COACHS.map((id,i)=>({...un(id,{x:A[i][0],z:A[i][1],dir:A[i][2],geste:['levite','incline','jongle','bras_croises','danse','pense','garde','hanches','swing','explique'][i],extra:[spark.levite,null,spark.ballonpied][i]||null,veut:i===P.style&&P.etape==='coach'?'duel':'parler',parler:i===P.style&&P.etape==='coach'?acte1.lecon:visite(i)})})),
    ...(soir?[]:[{...un('isao',{x:16,z:84,dir:S,geste:'danse',veut:'duel',parler:defi({avant:['isao_1 enthousiaste joie','isao_2 danse joie'],non:'isao_non hausse content',encore:'isao_encore danse joie',gagne:['isao_gagne rit rire'],perd:['isao_perd joie rire'],style:4,arene:'cour',niveau:1.2,pin:'champion',xp:60,jetons:4,garde:['pose_3'],objets:['gain_pose']})})},
     ...[[-14,70,'garde',5],[-11.6,70,'katas',6],[-9.2,70,'garde',7],[22,104,'rit',8],[23.8,104,'parle',1],[-26,100,'assis_sol',2],[-24.4,100.6,'assis_sol',4],[36,76,'danse',9],[-34,60,'enthousiaste',5]].map(([x,z,g,n],i)=>fig('y'+i,x,z,eleve(n+20+i*10),g,[S,S,S,E,O,S,S,S,E][i])),
     ...[[-130,-110,'course'],[-118,-124,'pompe'],[124,-26,'poings'],[-130,56,'katas']].map(([x,z,g],i)=>fig('z'+i,x,z,tenue(82+i,{adulte:false,haut:'sport',bas:'short',palette:i*3}),g==='course'?'etire':g,S)),

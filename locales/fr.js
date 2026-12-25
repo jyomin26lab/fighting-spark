@@ -2434,6 +2434,9 @@ locales.fr={
  'story.mission_7_0':'Tiens, puis surgis de l\'eau',
  'story.mission_8_0':'Plante ton drapeau',
  'story.mission_8_1':'Envoie la balle au trou',
+ 'story.mission_9_0':'Pose un lotus',
+ 'story.mission_9_1':'Fais-le éclore avec ton rayon',
+ 'story.mission_lotus_0':'Garde juste quand le rayon arrive',
  // Choix courants
  'story.duel_oui':'On y va !',
  'story.duel_non':'Une autre fois.',
@@ -3047,7 +3050,7 @@ locales.fr={
  'story.defi_arun':'Cette fois, c\'est toi qui comptes en esquivant.',
  'story.defi_mako':'L\'eau est bonne. Viens voir le fond.',
  'story.defi_ewan':'Un seul beau coup, et je te donne mon secret. Tu essaies ?',
- 'story.defi_venus':'Renvoie-moi mon propre rayon, et ce lotus est à toi. Montre-moi ta précision.',
+ 'story.defi_venus':'Trois rayons. Tu lèves ta garde à l’instant où ils arrivent. Montre-moi ta précision, et ce lotus est à toi.',
  // Habitants de Hikari Town, leurs quêtes et leurs devinettes
  'story.v_gaspard_1':'Ma chaussette de jardin ! Celle avec le trou pour le gros orteil !',
  'story.v_gaspard_2':'J\'avais planté l\'autre, par dépit. Rien n\'a poussé.',
@@ -4263,6 +4266,7 @@ locales.fr={
  'story.pin_effet_hibou':'5 PV de plus et 6 % d\'expérience en plus.',
  'story.photo_portail':'Le portail de Mme Moreau, tout vert. Et moi, tout vert aussi.',
  'story.teinte_champion':'Champion du quartier',
+ 'story.teinte_venus':'Rose de Venus',
  'story.nom_g4':'Elouan',
  'story.v_g4_1':'Je fais visiter l\'académie. Enfin, je marche, et parfois on me suit.',
  'story.v_g4_2':'À gauche, le dojo. À droite, un arbre. C\'est surtout l\'arbre qui plaît.',

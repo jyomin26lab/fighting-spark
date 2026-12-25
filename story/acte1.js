@@ -265,9 +265,9 @@ const acte1=(()=>{
   // Le chemin, montré plutôt qu'expliqué : on voit où le coach attend.
   yield* wait(4);const [x,z]=academie.COACHS[P().style];yield* R.aller('academie',x,z+5,N);H().visible=false;cut([x+6,4.6,z+12],[x,1.4,z],40);glide([x+2.4,2.2,z+6.4],[x,1.3,z],36,120);yield* fade(0,14);yield* wait(110);yield* fade(1,14);yield* R.aller('ecole',2,-1.6,S);H().visible=true;yield* fade(0,14);
  }
- const ARENES_COACH=['basket','dojo','foot','cour','roda','cour','ring','piscine','cour'];
+ const ARENES_COACH=['basket','dojo','foot','cour','roda','cour','ring','piscine','cour','cour'];
  function* lecon(){
-  const n=P().style,id=distribution.COACHS[n],k='coach_'+id+'_';tourne('hero',id);const g=[['levite','salut','enthousiaste'],['incline','explique','montre'],['jongle','enthousiaste','montre'],['bras_croises','rit','poings'],['danse','enthousiaste','montre'],['ecoute','pense','garde'],['garde','bras_croises','poings'],['hanches','rit','montre'],['swing','pense','montre']][n];
+  const n=P().style,id=distribution.COACHS[n],k='coach_'+id+'_';tourne('hero',id);const g=[['levite','salut','enthousiaste'],['incline','explique','montre'],['jongle','enthousiaste','montre'],['bras_croises','rit','poings'],['danse','enthousiaste','montre'],['ecoute','pense','garde'],['garde','bras_croises','poings'],['hanches','rit','montre'],['swing','pense','montre'],['incline','explique','rit']][n];
   for(let i=1;i<4;i++)yield* say(id,k+i,{geste:g[i-1],humeur:['content','calme','decide'][i-1]});
   const r=yield* combat.duel({qui:id,nom:null,style:n,arene:ARENES_COACH[n],mission:n,xp:90,jetons:4,maitrise:[n,30],garde:['pose_1'],objets:['gain_pose']});
   if(r.abandon){yield* say(id,'coach_plus_tard',{geste:'hausse',humeur:'content'});return}

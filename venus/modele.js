@@ -398,5 +398,5 @@ window.venusCorps=(()=>{
    if(o.ouvre)o.ouvre(ouvert??1.9);o.choix?.(p.act?.choix??p.pigment??0);
   });
  }
- return {tons,TONS,PIGMENTS,surface,piece,monter,poser,suivre,objet,soie,OR,Chaine};
+ return {tons,TONS,PIGMENTS,surface,piece,monter,poser,suivre,tenir,objet,soie,OR,Chaine};
 })();

@@ -1031,7 +1031,7 @@ class Duel{
   const usure=ult?1:fresh?Math.max(.75,1-usage.reduce((s,k,i)=>s+(k===m.name?[.1,.07,.05,.03][i]:0),0)):p.usure;
   const load=(m.chargeK??1)*charge/60,factor=(1+.25*load)*usure;let damage=Math.round(m.damage*(1+.4*load)*usure);
   if(q.guard&&(m.kind==='strike'||m.kind==='ball')){
-   this.stats[q.i].blocks++;q.shield-=damage*2.7*(m.shield??1)*venus.solide(q)*modOf(q,'guard')*(this.clock-(q.leve??-99)<=8?modOf(q,'juste'):1);q.vx=dir*.11;q.block=Math.round(2+.9*damage);this.stop=3;this.emit('block',q);
+   this.stats[q.i].blocks++;q.shield-=damage*2.7*(m.shield??1)*venus.solide(q)*modOf(q,'guard')*(this.clock-(q.leve??-99)<=8?modOf(q,'juste'):1);q.vx=dir*.11;q.block=Math.round(2+.9*damage);this.stop=3;q.meter=Math.min(100,q.meter+30*(modOf(q,'lotus')-1));this.emit('block',q,1,q.x,q.y+1,{juste:this.clock-(q.leve??-99)<=8});
    if(q.id===1)this.gain(q,'flow');
    if(q.shield<=0){q.guard=false;q.stun=65;q.shield=0;this.emit('break',q)}
    return;

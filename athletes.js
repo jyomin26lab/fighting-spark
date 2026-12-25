@@ -342,6 +342,8 @@ const chargePoses=[
   const hash=o=>{let h=0;for(const ch of JSON.stringify(o))h=Math.imul(h,31)+ch.charCodeAt(0)|0;return (h>>>0).toString(36)};
   window.makeAthlete=(id,alt=false,M=morphology.get(id))=>{
     const V9=id===9&&!M.look&&window.venusCorps,c9=V9?V9.tons(alt):null;
+    // Sa discipline sur un autre corps (Histoire) : ses gestes et ses objets, sans sa coiffure ni son étoffe.
+    const G9=id===9&&window.venusCorps,mains9=G9&&!V9?{objets:{}}:null;
     const basket=id===0,judo=id===1,foot=id===2,rugby=id===3,roda=id===4,lin=id===5,muay=id===6,nage=id===7,golf=id===8;
     let skin=[0xb8683b,0xf5b183,0xd58455,0xbb6a45,0x90412f,0xf2bc93,0xc77d4b,0xb87650,0xf3b48f][id];
     let hair=[0x221926,0x231b34,0x16131c,0x422329,0x3a1c24,0x12162a,0x1c1420,0x141a2c,0xc04a19][id];
@@ -1131,7 +1133,7 @@ const chargePoses=[
       const stroke=m?smooth((striking+3)/(m.active+4)):smooth((f-.07)*1.69);
       // Une attaque tournante fait un tour par paire d'impacts : chaque contact correspond à un passage du membre.
       const turns=l&&/Tournoyante|Aspirante/.test(m.type)?Math.ceil(l.length/2):1;
-      if(poseAttack&&!V9&&(!golf||a==='grab')){
+      if(poseAttack&&!G9&&(!golf||a==='grab')){
         // Armé des frappes chargées. Le poids passe du pied arrière au pied avant.
         const loaded=power||a==='special'&&(foot||muay||rugby&&p.act?.charging);
         if(loaded){
@@ -1495,7 +1497,7 @@ const chargePoses=[
           if(lin&&(power||dash)){stance(.45,.9,.22,2.4);arm(0,.62,1.32);arm(1,.18,1.5);if(!air)plant(.82,-.42)}
         }
       }
-      if(timed&&poseAttack&&!golf&&!V9&&!isGrip){
+      if(timed&&poseAttack&&!golf&&!G9&&!isGrip){
         // Impacts alternés : un impact sur deux part de l'autre membre (bras ou jambe, selon celui qui frappe).
         if(impact%2===1&&/Ruée|Triple/.test(m.type)){
           const legs=max(feet[0].y,feet[1].y)>.5,l2=legs?feet:hands;
@@ -1845,7 +1847,7 @@ const chargePoses=[
         }
       }
       // Venus : tous ses gestes, coups compris, sont écrits dans venus/gestes.js avec les outils d'ici.
-      if(V9&&window.venusGestes&&!p.play){
+      if(G9&&!p.play){
         if(a!==repos.a||!same)repos.t=t;repos.a=a;
         venusGestes.pose(p,t,{a,f,m,hit,predict,impact,striking,stroke,run,air,idle,beat,stride,calme:t-repos.t,x,y,lean,yaw,hands,feet,toeLift},
           {stance,plant,arm,target,aim,kick,regle:o=>{if('roll' in o)roll=o.roll;if('head' in o)turnHead=o.head;if('tilt' in o)headTilt=o.tilt;if('x' in o)x+=o.x;if('y' in o)y+=o.y;if('lean' in o)lean+=o.lean;if('yaw' in o)yaw+=o.yaw;if('sink' in o)sink=o.sink}});
@@ -2168,6 +2170,7 @@ const chargePoses=[
         if(ball&&ball.position.y<-.65)ball.position.y+=low;
       }
     };
+    if(mains9){Object.assign(mains9,{pivot,mains:[parts['main-1'],parts.main1],pieds:[parts['pied-1'],parts.pied1],buste:parts.veste});const corps=pose;pose=(p,t)=>{corps(p,t);if(body.visible)G9.tenir(mains9,p,t)}}
     if(V9){V9.monter(rig,c9,M,mat);const corps=pose;pose=(p,t)=>{corps(p,t);if(body.visible)V9.poser(rig,p,t)}}
     pose({face:1,ground:true},0);
     // Mouvement secondaire : mèches, capuche et sac ont du retard sur le corps (locomotion.Ressort). À appeler une fois le corps placé dans le monde.

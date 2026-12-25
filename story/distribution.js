@@ -36,9 +36,9 @@ const distribution=(()=>{
   null1:{coul:'#b86aff',timbre:.9,look:{...A,corps:'fin',tete:1,peau:6,taille:1,coiffure:'queue',cheveux:0,iris:6,cils:1,haut:'technique',bas:'jogging',chaussures:'course',accessoire:'masque',teintes:{haut:'#141c3a',accent:'#a85aff',bas:'#b8a0e0',chaussures:'#ece6d8',cheveux:'#7a34c8'}}},
   null2:{coul:'#8a5aff',timbre:.62,taille:1.16,look:{...A,corps:'costaud',tete:2,peau:2,taille:4,coiffure:'rase',cheveux:0,haut:'technique',bas:'pantalon',chaussures:'montantes',accessoire:'masque',teintes:{haut:'#1a1626',accent:'#b89aff',bas:'#141220',chaussures:'#26203a'}}}
  };
- // Les neuf coachs gardent leur corps d'athlète.
- const COACHS=['nael','aya','teo','malo','yara','lin','arun','mako','ewan'],teintes=['#4aa8ff','#a8d8ff','#5ae07a','#ffb06a','#ff9a3a','#d07aff','#ff6ab0','#ff9a8a','#ffc86a'];
- COACHS.forEach((id,i)=>gens[id]={athlete:i,coul:teintes[i],timbre:[1.02,1.12,1.04,.72,1.14,.92,.9,.98,1][i],taille:1});
+ // Les dix coachs gardent leur corps d'athlète.
+ const COACHS=['nael','aya','teo','malo','yara','lin','arun','mako','ewan','venus'],teintes=['#4aa8ff','#a8d8ff','#5ae07a','#ffb06a','#ff9a3a','#d07aff','#ff6ab0','#ff9a8a','#ffc86a','#ff5fb0'];
+ COACHS.forEach((id,i)=>gens[id]={athlete:i,coul:teintes[i],timbre:[1.02,1.12,1.04,.72,1.14,.92,.9,.98,1,1.06][i],taille:1});
  // Passants : une fiche tirée d'un numéro, toujours la même.
  const pick=(l,s)=>l[floor(noise(s)*l.length)];
  function passant(n,o={}){
