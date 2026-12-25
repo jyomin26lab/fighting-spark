@@ -3,12 +3,12 @@
 // Le parcours complet se joue dans tests/histoire.mjs.
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const store={};
-const Partie=new Function('localStorage','clamp','wardrobe',fs.readFileSync(__dirname+'/../story/sauvegarde.js','utf8')+';return Partie')(
+const {Partie,Regles}=new Function('localStorage','clamp','wardrobe',['regles','sauvegarde'].map(f=>fs.readFileSync(__dirname+'/../story/'+f+'.js','utf8')).join('\n')+';return {Partie,Regles}')(
  {getItem:k=>store[k]??null,setItem(k,v){if(store.plein)throw Error('plein');store[k]=v}},(v,a,b)=>Math.min(b,Math.max(a,v)),{fresh:()=>({voix:0}),clean:f=>({voix:Number.isInteger(f?.voix)?f.voix:0})});
 const lire=p=>Partie.lire(JSON.parse(JSON.stringify(p))),neuve=o=>Object.assign(Partie.neuve(),{nom:'Zoé'},o);
 
 // Une partie bien formée revient à l'identique ; une version future ou sans prénom est refusée, pas abîmée.
-const p=neuve({style:4,speciaux:[4,1,4,8],etape:'kai',niveau:3,points:2,xp:12,drapeaux:{sac_recu:true,duel_kai:2},relations:{ren:18},lieu:{id:'parc',x:3.5,z:-20,dir:1}});
+const p=neuve({style:4,speciaux:[4,1,4,8],etape:'kai',niveau:3,points:2,xp:12,drapeaux:{sac_recu:true,duel_kai:2},relations:{ren:18},pins:{foyer:true,kai:true},epingles:['foyer',null,null,null,null,null],pv:61,objets:{pomme:2,jetons:4},effets:{barre:1},chance:true,repos:'infirmerie',lieu:{id:'parc',x:3.5,z:-20,dir:1}});
 assert.deepEqual(lire(p),p);assert.equal(lire({...p,v:Partie.V+1}),null);assert.equal(lire({...p,nom:'<>'}),null);assert.equal(lire(null),null);
 // Un fichier retouché : rien d'inconnu n'entre, et on n'en sort pas plus fort que son niveau.
 const louche=lire({...p,niveau:2,points:99,stats:{puissance:11,defense:9,triche:5},etape:'acte9',style:44,lieu:{id:'../x y',x:1e9,z:'a'},drapeaux:{'<script>':true,ok:'oui',bon:true},objets:{jetons:1e6,carte:1},heure:'nuit'});
@@ -31,5 +31,30 @@ Partie.gagner(q,1e6);assert.equal(q.niveau,Partie.TOP);while(Partie.placer(q,'pu
 // Le niveau ne remplace jamais la main : tout miser au même endroit change un coup de moins d'un dixième.
 q.maitrise[0]=999;const m=Partie.mods(q),base=Partie.mods(neuve({style:0}));for(const k of ['damage','launch','speed','air','taken','special','ult'])assert(Math.abs(m[k]/base[k]-1)<.1,k);
 for(const s of Partie.STATS){const w=neuve({style:0,niveau:12,stats:{...Partie.neuve().stats,[s]:11}}),n=Partie.mods(w);for(const k of ['damage','launch','speed','air','taken','special','ult'])assert(Math.abs(n[k]-1)<.1,s+' '+k)}
+
+// ── Santé, objets, pin's (story/regles.js). Un pin's de vitalité monte le plafond sans soigner ; l'enlever ne laisse rien dépasser.
+{const R=Regles,h=()=>neuve({style:0});let a=h();assert.equal(R.pvMax(a),100);assert(R.obtenir(a,'foyer'));assert(!R.obtenir(a,'foyer'),'un pin est unique');assert(!R.equiper(a,'champion'),'pas possédé');
+ for(let i=0;i<5;i++){assert(R.equiper(a,'foyer'));assert.deepEqual([a.pv,R.pvMax(a)],[100,110]);assert(R.retirer(a,'foyer'));assert.equal(a.pv,100)}
+ R.equiper(a,'foyer');R.reposer(a,'maison');assert.equal(a.pv,110);R.retirer(a,'foyer');assert.equal(a.pv,100);
+ // Un emplacement fermé refuse ; déplacer un pin's ne le double pas.
+ R.obtenir(a,'ren');assert(R.equiper(a,'foyer'));assert(!R.equiper(a,'ren'),'un seul emplacement au niveau 1');assert(!R.equiper(a,'ren',1));assert(R.equiper(a,'ren',0),'il remplace');a.niveau=2;assert(R.equiper(a,'foyer'));R.equiper(a,'ren',1);assert.deepEqual(a.epingles.slice(0,2),[null,'ren']);
+ // Duel : sans dégât rien ne change, la défaite coûte plus, jamais plus que le plafond ; la défense compte.
+ a=h();assert.equal(R.apresDuel(a,{subi:0}).perte,0);assert.equal(R.apresDuel(a,{subi:100}).perte,14);a=h();assert.equal(R.apresDuel(a,{subi:100,gagne:false}).perte,24);a=h();assert.equal(R.apresDuel(a,{subi:1e4,gagne:false}).perte,R.SANTE.plafond);
+ a=h();a.stats.defense=9;a.niveau=10;a.pv=100;assert(R.apresDuel(a,{subi:200}).perte<28);
+ a=h();a.pv=5;R.apresDuel(a,{subi:300,gagne:false});assert.equal(a.pv,0);a=h();a.pv=5;R.apresDuel(a,{subi:300,gagne:false,plancher:1});assert.equal(a.pv,1,'une défaite du récit laisse debout');
+ // Dernière chance : une fois entre deux repos.
+ a=h();R.obtenir(a,'chance');R.equiper(a,'chance');a.pv=5;assert(R.apresDuel(a,{subi:300}).sauve);assert.equal(a.pv,1);assert(!R.apresDuel(a,{subi:300}).sauve);assert.equal(a.pv,0);R.reposer(a);assert.deepEqual([a.pv,a.chance],[100,false]);
+ // Sac : rien ne part pour rien, deux effets au plus, et ils s'épuisent en duels.
+ a=h();R.donner(a,'pomme',2);assert.equal(R.utiliser(a,'pomme'),null);assert.equal(a.objets.pomme,2);a.pv=95;assert.equal(R.utiliser(a,'pomme').soin,5);a.pv=50;R.obtenir(a,'gourmand');R.equiper(a,'gourmand');assert.equal(R.utiliser(a,'pomme').soin,12);assert(!('pomme' in a.objets));
+ for(const k of R.boosts)R.donner(a,k,3);assert(R.utiliser(a,'barre'));assert.equal(R.utiliser(a,'barre'),null);assert(R.utiliser(a,'serviette'));assert.equal(R.utiliser(a,'fragment'),null,'deux effets au plus');assert(Partie.mods(a).damage>Partie.mods(a,false).damage);R.apresDuel(a,{});assert.deepEqual(a.effets,{barre:1});R.apresDuel(a,{});assert.deepEqual(a.effets,{});
+ // Aucun cumul de pin's et d'effets ne franchit les bornes, et chaque pin's change quelque chose.
+ for(const id in R.PINS){a=h();a.pv=20;const avant=JSON.stringify([R.pvMax(a),Partie.mods(a)]);R.obtenir(a,id);R.equiper(a,id);const e=R.PINS[id];assert(JSON.stringify([R.pvMax(a),Partie.mods(a)])!==avant||e.soin||e.xp||e.victoire||e.chance||e.flair,id)}
+ a=h();a.niveau=12;for(const id of ['filante','ren','etincelle','kanda','combatif','legers']){R.obtenir(a,id);R.equiper(a,id)}a.effets={fragment:2,chaussures:2};a.pv=1;const n=Partie.mods(a);assert(n.speed<=1.18&&n.meter<=1.5&&n.damage<=1.2);
+ // Une ancienne partie : cinq statistiques deviennent six sans perdre un point, la santé est pleine, les rencontres déjà faites ont leur pin's.
+ const vieille={...neuve({style:0,niveau:8,etape:'journee',drapeaux:{sac_recu:true,ren_rencontre:true,duel_kai:1}}),stats:{puissance:1,mobilite:3,defense:0,maitrise:2,energie:1}};for(const k of ['pv','pins','epingles','effets','chance','repos'])delete vieille[k];
+ a=lire(vieille);assert.deepEqual([a.stats,a.points],[{vitalite:0,puissance:1,defense:0,vitesse:2,agilite:1,spark:3},0]);assert.equal(a.pv,R.pvMax(a));assert.deepEqual(Object.keys(a.pins),['foyer','ren','seicho']);assert.deepEqual(a.epingles.slice(0,3),['foyer','ren','seicho']);assert.deepEqual(lire(a),a);
+ // Fichier retouché : ni pin's inconnu, ni emplacement fermé, ni doublon, ni santé au-dessus du plafond.
+ a=lire({...neuve({}),pins:{foyer:true,triche:true,kai:1},epingles:['foyer','foyer','kai'],pv:9999,effets:{barre:9,pomme:3,isotonique:2,fragment:2}});assert.deepEqual([a.pins,a.epingles.filter(Boolean),a.pv],[{foyer:true},['foyer'],110]);assert(Object.keys(a.effets).length<=2&&!a.effets.pomme&&(a.effets.barre??0)<=2);
+}
 Partie.lier(q,'ren',500);assert.equal(q.relations.ren,100);
-console.log('Histoire OK • sauvegardes, import, progression');
+console.log('Histoire OK • sauvegardes, import, progression, santé, objets, pin\'s');

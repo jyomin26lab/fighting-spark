@@ -3,20 +3,21 @@
 // Tout ce qui vient du stockage ou d'un fichier importé est relu champ par champ : une valeur inconnue prend sa valeur de départ.
 const Partie=(()=>{
  const KEY='fighting-spark-histoire',V=1,SLOTS=3,TOP=12;
- const STATS=['puissance','mobilite','defense','maitrise','energie'],HEURES=['aube','matin','soir'];
+ const STATS=Regles.STATS,HEURES=['aube','matin','soir'];
  // Étapes de l'Acte 1, dans l'ordre. L'Acte 2 ajoutera les siennes à la suite ; « libre » reste la dernière.
  const ETAPES=['reveil','maman','sortir','labo','choix','tuto','route','ren','mei','kai','pont','academie','coach','journee','soir','alarme','fin','libre'];
  const whole=(v,lo,hi,d)=>Number.isInteger(v)&&v>=lo&&v<=hi?v:d,word=(v,d='',n=40)=>typeof v==='string'&&/^[\w./-]+$/.test(v)&&v.length<=n?v:d,obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
  // Un prénom : lettres de n'importe quelle langue, chiffres, espace, tiret, apostrophe ; dix signes.
  const nom=v=>typeof v==='string'?[...v.normalize('NFC')].filter(ch=>/[\p{L}\p{N} '’-]/u.test(ch)).slice(0,10).join('').replace(/^\s+/,''):'';
- const table=(v,test,max=400)=>{const out={};for(const [k,x] of Object.entries(obj(v)).slice(0,max))if(word(k)&&test(x))out[k]=x;return out};
+ const x9=o=>Object.keys(o).length,table=(v,test,max=400)=>{const out={};for(const [k,x] of Object.entries(obj(v)).slice(0,max))if(word(k)&&test(x))out[k]=x;return out};
  const neuve=()=>({v:V,acte:1,nom:'',fiche:wardrobe.fresh(),style:null,xp:0,niveau:1,points:0,stats:Object.fromEntries(STATS.map(k=>[k,0])),maitrise:Array(9).fill(0),speciaux:[null,null,null,null],
-  etape:'reveil',drapeaux:{},relations:{},garde:{},objets:{},lieu:{id:'chambre',x:-2.2,z:-1.4,dir:0},heure:'aube',temps:0,le:0,pose:0,vus:[]});
+  etape:'reveil',drapeaux:{},relations:{},garde:{},objets:{},pv:Regles.SANTE.depart,pins:{},epingles:Array(Regles.SEUILS.length).fill(null),effets:{},chance:false,repos:'maison',lieu:{id:'chambre',x:-2.2,z:-1.4,dir:0},heure:'aube',temps:0,le:0,pose:0,vus:[]});
  function lire(d){
   d=obj(d);if(d.v>V||!whole(d.v,1,V,0))return null; // une partie d'une version future n'est pas abîmée : elle est refusée
   const p=neuve(),L=obj(d.lieu),fin=Number.isFinite;p.acte=whole(d.acte,1,9,1);p.nom=nom(d.nom);if(!p.nom)return null;
   p.fiche=wardrobe.clean(d.fiche);p.style=whole(d.style,0,8,null);p.niveau=whole(d.niveau,1,TOP,1);p.xp=whole(d.xp,0,xpPour(p.niveau)-1,0);
-  for(const k of STATS)p.stats[k]=whole(obj(d.stats)[k],0,TOP-1,0);
+  // Les cinq statistiques d'avant deviennent six : chaque point placé reste un point placé.
+  const S=obj(d.stats),n0=k=>whole(S[k],0,TOP-1,0),vieux='mobilite' in S;for(const k of STATS)p.stats[k]=n0(k);if(vieux){p.stats.vitesse=Math.ceil(n0('mobilite')/2);p.stats.agilite=floor(n0('mobilite')/2);p.stats.spark=min(TOP-1,n0('maitrise')+n0('energie'))}
   // Chaque niveau vaut un point : le total se vérifie, un fichier retouché ne donne pas plus fort que prévu.
   while(STATS.reduce((s,k)=>s+p.stats[k],0)>p.niveau-1){const k=STATS.reduce((a,b)=>p.stats[b]>p.stats[a]?b:a);p.stats[k]--}
   p.points=p.niveau-1-STATS.reduce((s,k)=>s+p.stats[k],0);
@@ -24,7 +25,12 @@ const Partie=(()=>{
   p.etape=ETAPES.includes(d.etape)?d.etape:'reveil';if(p.style==null&&ETAPES.indexOf(p.etape)>ETAPES.indexOf('choix'))p.etape='labo';
   p.drapeaux=table(d.drapeaux,x=>x===true||Number.isInteger(x));p.relations=table(d.relations,x=>whole(x,-20,100,null)!=null);p.garde=table(d.garde,x=>x===true);p.objets=table(d.objets,x=>whole(x,1,99,null)!=null);
   p.lieu={id:word(L.id,'chambre'),x:fin(L.x)?clamp(L.x,-420,420):0,z:fin(L.z)?clamp(L.z,-420,420):0,dir:fin(L.dir)?L.dir:0};p.heure=HEURES.includes(d.heure)?d.heure:'matin';
-  p.temps=whole(d.temps,0,1e9,0);p.pose=whole(d.pose,0,5,0);p.le=whole(d.le,0,9e15,0);if(Array.isArray(d.vus))p.vus=[...new Set(d.vus.map(x=>word(x)).filter(Boolean))].slice(0,40);
+  p.pins=table(d.pins,x=>x===true);for(const k in p.pins)if(!Regles.PINS[k])delete p.pins[k];p.effets=table(d.effets,x=>whole(x,1,9,null)!=null);for(const k of Object.keys(p.effets))if(!Regles.OBJETS[k]?.duels||x9(p.effets)>Regles.EFFETS_MAX)delete p.effets[k];else p.effets[k]=min(p.effets[k],Regles.OBJETS[k].duels);
+  if(Array.isArray(d.epingles))d.epingles.slice(0,Regles.emplacements(p.niveau)).forEach((id,i)=>{if(p.pins[id]&&!p.epingles.includes(id))p.epingles[i]=id});
+  p.chance=d.chance===true;p.repos=word(d.repos,'maison');
+  // Une partie d'avant le sac à pin's reçoit ceux que son histoire a déjà mérités.
+  if(!d.pins){const f=p.drapeaux;for(const [k,ok] of [['foyer',f.sac_recu],['ren',f.ren_rencontre],['mei',f.mei_rencontree],['kai',f.duel_kai===2],['seicho',apres(p,'coach')]])if(ok){p.pins[k]=true;Regles.equiper(p,k)}}
+  p.pv=whole(d.pv,0,Regles.pvMax(p),Regles.pvMax(p));p.temps=whole(d.temps,0,1e9,0);p.pose=whole(d.pose,0,5,0);p.le=whole(d.le,0,9e15,0);if(Array.isArray(d.vus))p.vus=[...new Set(d.vus.map(x=>word(x)).filter(Boolean))].slice(0,40);
   return p;
  }
  // ── Rangement : trois emplacements. Un emplacement illisible reste vide à l'écran et n'est effacé que si le joueur y commence une partie.
@@ -38,18 +44,15 @@ const Partie=(()=>{
  const exporter=i=>JSON.stringify({jeu:'fighting-spark',histoire:V,partie:tout()[i]},null,1);
  const importer=s=>{let d;try{d=JSON.parse(s)}catch{return null}return obj(d).jeu==='fighting-spark'?lire(obj(d).partie):null};
 
- // ── Progression. Les écarts restent petits : dix points dans une statistique valent moins d'un dixième.
+ // ── Progression. Les écarts restent petits : tout miser sur une statistique vaut moins d'un dixième (story/regles.js).
  const xpPour=n=>70+45*(n-1);
- // Ajoute de l'expérience ; rend le nombre de niveaux gagnés. Chaque niveau donne un point que le joueur place lui-même.
- function gagner(p,n){let up=0;p.xp+=Math.round(n);while(p.niveau<TOP&&p.xp>=xpPour(p.niveau)){p.xp-=xpPour(p.niveau);p.niveau++;p.points++;up++}if(p.niveau>=TOP)p.xp=min(p.xp,xpPour(TOP)-1);return up}
+ // Ajoute de l'expérience ; rend le nombre de niveaux gagnés. Chaque niveau donne un point que le joueur place lui-même. Le plafond qui monte ne relève pas quelqu'un d'épuisé.
+ function gagner(p,n){let up=0;const pv=Regles.pvMax(p);p.xp+=Math.round(n);while(p.niveau<TOP&&p.xp>=xpPour(p.niveau)){p.xp-=xpPour(p.niveau);p.niveau++;p.points++;up++}if(p.niveau>=TOP)p.xp=min(p.xp,xpPour(TOP)-1);if(p.pv)p.pv+=Regles.pvMax(p)-pv;return up}
  const min=Math.min;
- function placer(p,k){if(p.points<1||!STATS.includes(k))return false;p.points--;p.stats[k]++;return true}
+ function placer(p,k){if(p.points<1||!STATS.includes(k))return false;const pv=Regles.pvMax(p);p.points--;p.stats[k]++;if(p.pv)p.pv+=Regles.pvMax(p)-pv;return true}
  // Maîtrise d'une discipline : quatre paliers, chacun ouvre une amélioration de ses techniques.
  const PALIERS=[0,40,110,220],palier=(p,id)=>PALIERS.findLastIndex(n=>(p.maitrise[id]||0)>=n);
- function mods(p){
-  const s=p.stats,m=palier(p,p.style??0);
-  return {damage:1+.008*s.puissance,launch:1+.004*s.puissance,speed:1+.007*s.mobilite,air:1+.007*s.mobilite,accel:1+.012*s.mobilite,taken:1-.007*s.defense,guard:1-.02*s.defense,special:1+.006*s.maitrise+(m>0?.03:0),charge:1+.015*s.maitrise+(m>1?.08:0),tech:floor(s.maitrise/3)+(m>2?1:0),meter:1+.018*s.energie+(m>2?.06:0),ult:1+.006*s.energie};
- }
+ const mods=(p,effets)=>Regles.mods(p,palier(p,p.style??0),effets);
  const floor=Math.floor;
  const lier=(p,qui,n)=>{p.relations[qui]=clamp((p.relations[qui]||0)+n,-20,100)};
  const apres=(p,e)=>ETAPES.indexOf(p.etape)>=ETAPES.indexOf(e);

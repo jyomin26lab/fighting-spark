@@ -987,6 +987,95 @@
    }
   },
   {
+   "id": "pins-recit",
+   "style": "imprime",
+   "refs": [
+    "affiche-essai.jpg",
+    "hikari-academie.jpg"
+   ],
+   "prompt": "On a flat plain mid-grey background, perfectly front-on, evenly spaced with wide clear gaps, no shadow, no backing card, no frame: eight separate small collectible HARD ENAMEL LAPEL PINS from about 2003 in a strict 4 columns by 2 rows grid, all about the same size. Each pin is ONE compact chunky solid silhouette (no holes, no thin parts sticking out, no loose pieces), with a thick raised gold metal outline around it and thinner raised metal lines between flat enamel colours; three to five enamel colours; one small hard-edged cream highlight at the upper left; must read at 40 pixels. Row 1: a plump, slightly uneven, homemade-looking FIVE-pointed yellow star with a tiny orange house door and one lit window in its middle; the same plump yellow star grown up: larger, brighter, a double gold edge, an orange house with two lit windows and a small white four-pointed star above the roof; an orange basketball wrapped by one cream electric bolt; a sakura-pink cherry blossom with five wide petals and a small white four-pointed star at its heart. Row 2: a wide lightning bolt split down its length, one half tangerine, one half slate blue; a navy school shield with a cream clock tower and a small gold four-pointed star; a round laboratory flask full of aquamarine liquid with a white four-pointed star floating in it; a black angular broken shard, dull dark metal outline instead of gold, with thin violet cracks and the empty shape of a missing four-pointed star.",
+   "jeu": {
+    "type": "grille",
+    "famille": "pin's",
+    "emploi": "pin's du récit, sur le sac",
+    "c": 4,
+    "r": 2,
+    "h": 160,
+    "planche": "epingles",
+    "noms": [
+     "pin-foyer",
+     "pin-foyer2",
+     "pin-ren",
+     "pin-mei",
+     "pin-kai",
+     "pin-seicho",
+     "pin-kanda",
+     "pin-null"
+    ],
+    "detoure": 1
+   }
+  },
+  {
+   "id": "pins-passif",
+   "style": "imprime",
+   "refs": [
+    "affiche-essai.jpg"
+   ],
+   "prompt": "On a flat plain mid-grey background, perfectly front-on, evenly spaced with wide clear gaps, no shadow, no backing card, no frame: ten separate small collectible HARD ENAMEL LAPEL PINS from about 2003 in a strict 5 columns by 2 rows grid, all about the same size. Each pin is ONE compact chunky solid silhouette (no holes, no thin parts sticking out, no loose pieces), with a thick raised silver metal outline around it and thinner raised metal lines between flat enamel colours; three to five enamel colours; one small hard-edged cream highlight at the upper left; must read at 40 pixels. Row 1: a gold shooting star with a short thick three-stripe tail (sky blue, cream, aqua); a vermilion heart wearing a small gold laurel band; a cream and aqua curled gust of wind around one green leaf; a white sneaker with one short wide sky-blue wing; a clenched tangerine fist inside a vermilion flame. Row 2: a smiling onigiri rice ball with a dark seaweed strip and one bite taken from its corner; a thick wooden match whose flame is a gold four-pointed star; a green four-leaf clover with a cream sticking plaster across it; a round brass compass whose needle is a four-pointed star, aqua dial; an open indigo notebook with a gold light bulb rising from its pages.",
+   "jeu": {
+    "type": "grille",
+    "famille": "pin's",
+    "emploi": "pin's trouvés et gagnés, sur le sac",
+    "c": 5,
+    "r": 2,
+    "h": 160,
+    "planche": "epingles",
+    "noms": [
+     "pin-filante",
+     "pin-champion",
+     "pin-souffle",
+     "pin-legers",
+     "pin-combatif",
+     "pin-gourmand",
+     "pin-etincelle",
+     "pin-chance",
+     "pin-explorateur",
+     "pin-prodige"
+    ],
+    "detoure": 1
+   }
+  },
+  {
+   "id": "pins-coach",
+   "style": "imprime",
+   "refs": [
+    "affiche-essai.jpg",
+    "fond-roda.jpg"
+   ],
+   "prompt": "On a flat plain mid-grey background, perfectly front-on, evenly spaced with wide clear gaps, no shadow, no backing card, no frame: nine separate small collectible HARD ENAMEL LAPEL PINS from about 2003 in a strict 3 columns by 3 rows grid, all about the same size. Each pin is ONE compact chunky solid silhouette (no holes, no thin parts sticking out, no loose pieces), with a thick raised gold metal outline around it and thinner raised metal lines between flat enamel colours; three to five enamel colours; one small hard-edged cream highlight at the upper left; must read at 40 pixels. Row 1: a gold crown whose band is an orange basketball hoop with its white net; a black judo belt tied in a knot over a round sky-blue wave; a golden football boot striking a small white ball. Row 2: a grey-brown boulder shaped like a rugby ball with two cream laces and one green tuft of grass; a round tambourine with orange and vermilion flame ribbons turning around it; a violet octagon with a cream open palm in its centre. Row 3: a pink-red tiger head in the outline of a heart; a dark blue shark fin rising from a thick aquamarine wave; a full pale gold moon with a small violet golf flag planted in its crater.",
+   "jeu": {
+    "type": "grille",
+    "famille": "pin's",
+    "emploi": "pin's des neuf coachs, sur le sac",
+    "c": 3,
+    "r": 3,
+    "h": 160,
+    "planche": "epingles",
+    "noms": [
+     "pin-nael",
+     "pin-aya",
+     "pin-teo",
+     "pin-malo",
+     "pin-yara",
+     "pin-lin",
+     "pin-arun",
+     "pin-mako",
+     "pin-ewan"
+    ],
+    "detoure": 1
+   }
+  },
+  {
    "id": "marques",
    "style": "imprime",
    "refs": [
