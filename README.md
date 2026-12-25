@@ -135,8 +135,14 @@ Perdre une vie ne te fait plus réapparaître d’un coup. Ton corps se brise en
 
 Sur la plage et le court, on joue maintenant au volley et au tennis. Au stade et au gymnase, un ballon entre en jeu si tu le veux. Tout se règle sur le choix du terrain avec **J ou X** (Règles).
 
+- **Salles fermées** — La plage a sa halle, le court sa serre de verre. Murs et plafond renvoient la balle fort et ne font jamais perdre le point : vise-les pour contourner l’adversaire.
 - **Volleyball** — Chacun son camp, trois touches, le ballon ne doit pas tomber chez toi. **J** sans direction, ou **haut + J** : passe pour toi. Saute puis **avant + J** : smash. Saute au filet quand l’adversaire smashe : contre.
-- **Tennis** — Un seul rebond, une seule frappe, une balle qui accélère à chaque échange. **Côté + J** : lifté. **Bas + J** : coupé. **Haut + J** : lob. En l’air, **avant + J** : smash. Frapper au bon instant, bien au centre, donne un retour **parfait**, plus rapide.
+- **Tennis** — Un seul rebond, une seule frappe, une balle qui accélère à chaque échange. **Côté + J** : lifté. **Bas + J** : coupé. **Haut + J** : lob. En l’air, **avant + J** : smash.
+- **Retour parfait** — Frapper au bon instant, bien au centre, renvoie plus fort et remplit mieux la jauge. C’est la meilleure réponse à un Super Shot.
+- **Plonger** — L’esquive devient un plongeon au volley, une grande fente au tennis. Le stick donne le sens ; sans direction, ton athlète part vers la balle si elle est à portée. Raté, il faut se relever.
+- **Super Shot** — Jauge pleine, le bouton d’ultime prépare ta prochaine frappe ; un second appui annule. Chaque athlète a le sien, et tous peuvent être rattrapés. Les ultimes de combat ne servent pas ici.
+- **Viser** — Une flèche sort de la balle quand tu peux la frapper : sens et force du coup, murs compris. Options › Image règle l’aide à la trajectoire (désactivée, discrète, complète) et les cinématiques de point.
+- **Revoir les gestes** — Pause › fiche des coups montre ceux du terrain, animés.
 - **Prendre la balle** — Elle part lentement et se touche même à côté : pas besoin d’être pile dessus. Au tennis, seuls les longs échanges deviennent rapides.
 - **Dans les deux** — Personne ne peut passer dans le camp adverse, et on ne se blesse pas : seule la balle compte. Le stick pendant la frappe oriente le coup. Garder le smash chargé donne plus de force. Celui qui perd le point ne perd rien d’autre.
 - **Règles d’un match** — 5, 11, 15 points ou un nombre au choix, avec ou sans deux points d’écart. « Mode : Combat » rend le duel classique sur ces terrains.

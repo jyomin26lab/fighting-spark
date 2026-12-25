@@ -432,6 +432,8 @@ function matchTick(g){
   if(kind!=='ground'){m.seq++;g.emit(kind==='rim'?'post':kind,g.ps[0],clamp(v*2,.2,1),x,y);if(kind==='net'&&m.camps)m.shake=1;continue}
   m.marks.push([x,g.clock]);if(m.marks.length>4)m.marks.shift();
   g.emit('ballbounce',g.ps[0],clamp(v*2.5,.2,1),x,y,{aura:b.aura});
+  // Point fini : le Spark quitte la balle au rebond suivant.
+  if(m.wait)b.aura=-1;
   if(!m.camps||m.wait)continue;
   const own=Math.sign(x)||1,camp=own>0?1:0,out=Math.abs(x)>m.half+S.radius*.4,by=b.team;b.state='Ground Contact';
   // Deuxième rebond : la balle est morte, le dernier à l'avoir frappée marque, où qu'elle soit allée après les murs.

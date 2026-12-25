@@ -31,7 +31,7 @@ const touch=(()=>{
   style.textContent=`@media(orientation:landscape){#tactile{--lift:calc(var(--u)*1.25)!important}}#tactile{position:fixed;inset:0;pointer-events:none;z-index:5;--u:min(13.5vmin,64px);--lift:0px}
    #tactile *{position:absolute;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
    #tactile button{pointer-events:auto;width:var(--u);height:var(--u);border-radius:50%;border:0;background:url(${iconImage}) 0 0/1200% 100%;opacity:.9;padding:0;transform:translate(50%,50%)}
-   #tactile button.on{opacity:1;box-shadow:0 0 0 4px #fff1d8;transform:translate(50%,50%) scale(.92)}#tactile button.s{width:calc(var(--u)*.84);height:calc(var(--u)*.84)}#tactile button.off{opacity:.38}
+   #tactile button.on{opacity:1;box-shadow:0 0 0 4px #fff1d8;transform:translate(50%,50%) scale(.92)}#tactile.court button:not(.on):not(.off){opacity:.6}#tactile button.s{width:calc(var(--u)*.84);height:calc(var(--u)*.84)}#tactile button.off{opacity:.38}
    #tactile .zone{pointer-events:auto;left:0;bottom:0;width:45%;height:min(75%,340px)}
    #tactile .base{width:calc(var(--u)*2.1);height:calc(var(--u)*2.1);border-radius:50%;border:2px solid #f6ead288;background:#15152055;transform:translate(-50%,-50%);pointer-events:none}
    #tactile .knob{left:50%;top:50%;width:var(--u);height:var(--u);border-radius:50%;background:#f6ead2aa;margin:calc(var(--u)*-.5)}`;
@@ -73,6 +73,8 @@ const touch=(()=>{
    // « Fiche » et « autre choix » n'apparaissent que sur les écrans qui s'en servent.
    if(shown==='menu')for(const {b,menu} of faces)if(menu==='info'||menu==='reset')b.style.display=zones.some(z=>z.cmd===menu)?'':'none';
    // L'ultime reste éteint tant que la jauge Spark n'est pas pleine, comme son étoile dans le HUD.
+   // Au volley et au tennis, l'adversaire joue derrière les boutons : ils s'éclaircissent.
+   box.classList.toggle('court',shown==='fight'&&!!game?.match?.camps);
    if(shown==='fight')faces[6].b.classList.toggle('off',!(game?.ps[Math.max(0,devices.indexOf(INDEX))].meter>=100));
   }};
 })();
