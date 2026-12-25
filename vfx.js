@@ -370,7 +370,7 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
    if(load||power)for(let i=0;i<6;i++){const c=(t*.035+rand(i))%1;quad(STREAK,x+(rand(i+3)-.5)*2.4,y+.1+c*3.4,i%2?.9:-.8,.7*(1-c),.1,pal,0,{rot:PI/2,seed:i})}
   }
   if(smash&&!p.held)charge(g,p);
-  if(dessin)choc.trainee(g,p,limb,pal);else if(cfg.trails&&key.startsWith('heavy'))trail(g,p);
+  if(dessin){choc.trainee(g,p,limb,pal);const q=g.ps[1-p.i];choc.lance(p,flameOf(q))}else if(cfg.trails&&key.startsWith('heavy'))trail(g,p);
   if(p.bubbled){
    const z=2.95+.1*sin(t*.23),left=p.bubbled<18?1+.06*sin(t*2.1):1;
    quad(BUBBLE,x,y+1.12,1.5,z*left,z*(2-left)*(1+.04*sin(t*.19)),7,0,{seed:p.i});
@@ -417,10 +417,10 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
   }else if(id===4){
    if(special&&on){
     const wheel=key==='specialF'||key==='specialU',turns=wheel?1.55:1.1;
-    quad(SLASH,x,y+1.15,1.2,4.5*f,wheel?4.5:2.6,pal,.2+.22*u,{rot:-TAU*turns*u*f,seed:1});
+    if(!dessin)quad(SLASH,x,y+1.15,1.2,4.5*f,wheel?4.5:2.6,pal,.2+.22*u,{rot:-TAU*turns*u*f,seed:1});
     quad(SLASH,x,y+1.15,-.8,4.1*f,wheel?4.1:2.3,pal,.2+.22*u,{rot:(-TAU*turns*u+PI)*f,seed:2});
     if(key==='specialU'){quad(STREAK,x-cos(way)*1.6,y+1.1-sin(way)*1.6,-.9,4.2,2.4,pal,.05,{rot:way,seed:1});quad(TORNADO,x,y+1,-.8,2.8,3.6,pal,.1,{rot:way-PI/2,seed:1})}
-    else quad(AURA,x-f*.4,y+1.25,-.9,3.2,3.3,pal,0,{rot:f*(key==='specialF'?.75:.2),seed:2,alpha:.9});
+    else if(!dessin)quad(AURA,x-f*.4,y+1.25,-.9,3.2,3.3,pal,0,{rot:f*(key==='specialF'?.75:.2),seed:2,alpha:.9});
    }
    if(h&&ult)for(let i=0;i<9;i++){const c=i*TAU/9+t*.09,s=sin(c);quad(AURA,x+cos(c)*2.5,y+1.15+s*-.35,s>0?1.3:-1,1.6,2.9+.5*sin(t*.3+i),i%3?4:BLUE,0,{seed:i})}
   }else if(id===6){
@@ -702,7 +702,7 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
    const v=(e.age-end)/18;
    if(v>=0&&v<1){
     const z=2.6+e.power*.7,r=z*.42*(1-(1-v)**3);
-    for(let i=0;i<8;i++){const c=i*TAU/8+.39;quad(AURA,x+cos(c)*r,y+sin(c)*r,1.35,z*.42*(1-v*.5),z*.75*(1-v*.35),6,0,{rot:c-PI/2,seed:i+seed,alpha:min(1,(1-v)*2)})}
+    for(let i=0;i<8;i++){const c=i*TAU/8+.39;quad(AURA,x+cos(c)*r,y+sin(c)*r,dessin?-.55:1.35,z*.42*(1-v*.5),z*.75*(1-v*.35),6,0,{rot:c-PI/2,seed:i+seed,alpha:min(1,(1-v)*2)})}
     quad(RING,x,y,1.4,z*2.1,z*2.1,6,v,{seed});quad(GLOW,x,y,1,z*2.3,z*2.3,6,0,{alpha:1-v});sparks(x,y,6+4*e.power,v,z,6,seed,1.3,dir>0?.3:PI-.3);
    }
   }else if(k==='splash'){
@@ -796,7 +796,7 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
   dessin=choc.moderne;
   // Pendant le gel du zoom de KO, l'horloge des effets continue au ralenti (ko.drift) alors que le duel est arrêté.
   n=rocks=0;slope=Math.tan(tilt);skew=Math.tan(yaw);clock=g.clock;material.uniforms.B.value=0;material.uniforms.T.value=((g.frame+(preview?0:ko.drift))%36000)/60;
-  encre.debut(material.uniforms.T.value,tilt,yaw);
+  encre.debut(material.uniforms.T.value,tilt,yaw,0,g.map.edge);
   mesh.visible=stones.visible=true;
   const hit=preview?null:ko.frame()||(dessin?choc.image(list):frameOf(list)),night=domain(g);
   if(night)quad(DOMAIN,night.p.x,night.p.y+1.3,-9,90,90,night.p.id,0,{alpha:night.k});

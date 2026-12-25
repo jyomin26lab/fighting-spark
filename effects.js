@@ -61,7 +61,7 @@ const effects=(()=>{
    c.save();c.lineCap='round';c.beginPath();c.arc(0,0,p.guard?106:99,-1.23,-1.23+2.46*k);
    c.lineWidth=10;c.strokeStyle=ink;c.stroke();c.lineWidth=5;c.strokeStyle=p.guard&&k<.25?red:paper;c.stroke();c.restore();
   }
-  if(cfg.trails&&(p.stun||key==='dodge')&&hypot(p.vx,p.vy)>.149){
+  if(!choc.moderne&&cfg.trails&&(p.stun||key==='dodge')&&hypot(p.vx,p.vy)>.149){
    place(0,0,atan2(-p.vy,p.vx*p.face));c.globalAlpha*=.68;
    for(let j=-1;j<2;j++)shape(shard,j?paper:colors[p.i],-43,j*34,.09*j,-1.62-j*.38,j?.38:1.04);
    c.restore();

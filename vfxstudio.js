@@ -3,21 +3,21 @@
 // Le duel est rejoué depuis le début à chaque saut en arrière : l'image 23 est toujours exactement la même image 23.
 const VfxStudio=(()=>{
  const {min,max,round,abs,floor}=Math,DEPART=12,CHOCS={ko:'ko',garde:'block',bris:'break',choc:'clash',chute:'slam',saut:'land'};
- const o={id:0,key:'heavy',foe:3,stage:0,charge:1,hp:40,zoom:11,vitesse:.25,joue:true,grille:0,crt:null,famille:'coup'};
+ const o={id:0,key:'heavy',foe:3,stage:0,charge:1,hp:40,zoom:14,vitesse:.25,joue:true,grille:0,crt:null,famille:'coup'};
  let g=null,n=0,acc=0,liste=[],fin=120,contact=-1,ouvert=false,r=choc.neutre(),dates=[];
  const cles=id=>['jab','jab2','jab3','side','up','down','dash','heavy','heavyU','heavyD','air','airF','airB','airU','airD','special','specialF','specialU','specialD','ult'].filter(k=>books[id][k]);
  // Place les deux corps là où le coup porte : la distance vient de la zone du coup.
  function neuf(){
   const {id,foe,key}=o;
   if(slots.includes(key)&&id!==9)g=prepareDemo(id,foe,key,o.stage).g;else g=new Duel([id,foe],o.stage,0);
-  const [a,b]=g.ps;for(const p of g.ps){p.meter=100;p.vx=p.vy=0}b.hp=g.percent=o.hp;
+  const [a,b]=g.ps;for(const p of g.ps){p.meter=key==='ult'?100:0;p.vx=p.vy=0}b.hp=g.percent=o.hp;
   if(o.famille!=='coup'){a.x=-1.2;b.x=1.2}
   else if(!slots.includes(key)||id===9){
    const z=books[id][key].zone,air=key.startsWith('air'),dos=key==='airB';a.x=-1;a.face=dos?-1:1;b.x=a.x+max(.75,min(2.4,abs(z.x)+(key==='dash'?1.4:.15)));b.face=-1;
    if(air){a.y=key==='airD'?1.5:.75;a.vy=.12;a.ground=false}if(z.y>2.3||key==='airD'&&z.y<.5){b.y=max(0,a.y+z.y-1.25);b.vy=.06;b.ground=b.y<=0;b.x=a.x+max(.3,z.x)}
    if(key==='airD')b.y=0;
   }
-  n=0;liste=[];choc.memoire=0;
+  n=0;liste=[];choc.memoire=0;pastFrames.length=0;
  }
  function commandes(i){
   if(o.famille!=='coup')return [neutral(),neutral()];
@@ -32,6 +32,7 @@ const VfxStudio=(()=>{
   liste=liste.filter(e=>++e.age<=fxLife);for(const e of g.events)if(visualEvents.has(e.type))addEffect(e,0,liste);
   if(o.famille!=='coup'&&n===DEPART){const [a,b]=g.ps,t=CHOCS[o.famille],e={type:t,i:t==='land'||t==='slam'?1:1,id:o.id,source:o.id,power:t==='slam'?2:20,dir:1,x:t==='ko'?8:t==='block'?b.x-.4:0,y:t==='ko'?5:t==='land'||t==='slam'?0:1.25,fell:.6};if(t==='land'||t==='slam')e.x=b.x;addEffect(e,0,liste)}
   if(poser)for(const p of g.ps){if(p.reborn)continue;actor(p,g.clock/60,p.x,p.y,1,p.i===1&&o.id===o.foe);choc.retenir(g,p,vfx.limb)}
+  remember(g);
  }
  function aller(k){k=clamp(round(k),0,fin);if(k<n||!g)neuf();while(n<k)pas(k-n<18)}
  // Durée utile : du premier geste à la dernière trace, mesurée une fois en jouant le coup à vide.

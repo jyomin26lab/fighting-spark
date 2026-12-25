@@ -66,7 +66,7 @@ const choc=(()=>{
    [c('coeur','etoile-lourde',.8,{f:4,d:2,p:1,gain:1.6,z:1.6}),c('etoile','flamme-ruban',1.8,{f:14,d:5,x:.6,g:.3,h:.8,trace:[0,3],gain:1.3}),c('encre','encre-griffe',1.4,{n:3,a:1,p:3,d:5,f:12,s:ENCRE,z:1.2}),jet('etincelles','braises',10,{a:2,f:22,ouv:.7,long:.4})],
    [c('coeur','spark',.8,{f:4,d:2,p:1,gain:1.8,z:1.6}),c('etoile','flamme-langue',1.4,{f:16,d:6,y:.35,droit:1,g:.3,gain:1.2}),c('element','flamme-gerbe',1,{n:3,a:2,p:6,d:7,f:15,x:.3,r:-.4}),c('encre','encre-eclat',1.1,{n:3,a:1,p:3,d:5,f:12,s:ENCRE,z:1.2}),jet('etincelles','braises',12,{a:2,f:24,ouv:3,long:.3})]],
   // LIN : le trait juste. Très peu de surface, deux coups de pinceau croisés, l'espace qui se fend, le sceau qui casse.
-  [[c('coeur','spark',.8,{f:4,d:2,p:1,gain:2.2,z:1.62,r:.3}),c('etoile','trait-croix',1.05,{f:8,d:4,g:.05,gain:1.4,trace:[0,2]}),c('encre','trait-croix',1.45,{n:2,a:1,p:3,d:7,f:15,s:ENCRE,z:1.25,g:.03,r:.1,trace:[0,3]}),c('element','fracture',.85,{n:3,a:2,p:4,d:7,f:15,g:.12,s:VERRE,z:1.3,creux:1}),
+  [[c('coeur','spark',.8,{f:4,d:2,p:1,gain:2.2,z:1.62,r:.3}),c('etoile','trait-croix',1.05,{f:8,d:4,g:.05,gain:1.4,trace:[0,2]}),c('encre','trait-croix',1.45,{devant:5,n:2,a:1,p:3,d:7,f:15,s:ENCRE,z:1.25,g:.03,r:.1,trace:[0,3]}),c('element','fracture',.85,{n:3,a:2,p:4,d:7,f:15,g:.12,s:VERRE,z:1.3,creux:1}),
     c('element','sceau-brise',1.15,{n:4,a:3,p:6,d:9,f:20,g:.35,z:1.1,tour:.015}),jet('etincelles','verre',6,{a:1,f:15,ouv:5.8,long:.3,v:.8}),jet('etincelles','aiguilles',4,{n:3,ouv:.25,long:1.1,ep:.03})]],
   // ARUN : la soudure. Gerbe d'étincelles à tête lourde, long trait horizontal, griffes, puis le tigre pour les grands coups.
   [[c('coeur','etoile-coup',.8,{f:4,d:2,p:1,gain:2.2,z:1.62}),c('etoile','lame',1.9,{n:2,f:7,d:3,droit:1,h:.5,g:.2,pal:'a',gain:1.8}),c('encre','encre-griffe',1.15,{n:3,a:1,p:3,d:6,f:13,s:ENCRE,z:1.2,r:-.2}),c('element','griffures',1.1,{n:3,a:1,p:3,d:6,f:14,g:.1,trace:[1,3],gain:1.3}),c('element','tigre',1.3,{n:4,a:3,p:7,d:10,f:20,x:.35,y:.25,droit:1,g:.25,z:-.6}),
@@ -78,11 +78,11 @@ const choc=(()=>{
   [[c('coeur','spark',.7,{f:3,d:2,p:1,gain:1.8,z:1.62}),jet('element','noyau',1,{n:1,a:0,f:11,long:.42}),c('etoile','eclats-aspires',1.25,{f:9,d:5,g:-.45,creux:1}),c('element','anneau-gravite',1.35,{n:2,a:1,p:4,d:6,f:15,g:.35,tour:.05}),c('onde','lentille',1.5,{n:3,a:4,p:10,d:8,f:17,g:.4,tour:-.03,pal:'a'}),
     c('onde','orbites',1.6,{n:4,a:4,p:10,d:9,f:20,g:.3,tour:.04,s:ADD}),c('encre','encre-dechire',1.15,{n:3,a:1,p:3,d:5,f:12,s:ENCRE,z:1.2,h:.7}),jet('etincelles','aspire',9,{a:0,f:16,ouv:6.2,long:.4,ep:.045,pal:'a'})]],
   // CHIMÈRE-09 : la dimension. Une longue entaille blanche et bleue, des lames de verre noir croisées, braises, et des éclats volés aux autres.
-  [[c('coeur','spark',.8,{f:4,d:2,p:1,gain:2,z:1.62,r:.5}),c('encre','encre-dechire',1.45,{n:2,a:0,p:3,d:6,f:15,s:ENCRE,z:1.2}),c('etoile','dechirure',1.7,{f:12,d:6,h:.85,r:.35,g:.12,pal:'a',gain:1.7,trace:[0,2]}),c('element','verre',1.35,{n:2,a:1,p:4,d:7,f:17,r:-.35,g:.12,s:VERRE,z:1.5}),
-    c('element','eclats-inverses',1.5,{n:3,a:2,p:7,d:8,f:19,g:-.3,s:VERRE,creux:1}),c('element','silhouette-dechiree',1.5,{n:4,a:3,p:7,d:9,f:20,x:.45,g:.2,z:-.6}),jet('etincelles','braises',9,{a:1,f:20,ouv:1.6,long:.4,pal:31}),jet('etincelles','voles',6,{n:3,a:2,f:20,ouv:5.8,long:.26})],
+  [[c('coeur','spark',.8,{f:4,d:2,p:1,gain:2,z:1.62,r:.5}),c('encre','encre-dechire',1.45,{n:2,a:0,p:3,d:6,f:15,s:ENCRE,z:1.2}),c('etoile','dechirure',1.7,{f:12,d:6,h:.85,r:.35,g:.12,pal:'a',gain:1.7,trace:[0,2]}),c('element','verre',1.35,{n:2,a:1,p:4,d:7,f:17,r:-.35,g:.12,s:VERRE,pal:'a',devant:4}),
+    c('element','eclats-inverses',1.5,{n:3,a:2,p:7,d:8,f:19,g:-.3,s:VERRE,pal:'a',creux:1}),c('element','silhouette-dechiree',1.5,{n:4,a:3,p:7,d:9,f:20,x:.45,g:.2,z:-.6}),jet('etincelles','braises',9,{a:1,f:20,ouv:1.6,long:.4,pal:31}),jet('etincelles','voles',6,{n:3,a:2,f:20,ouv:5.8,long:.26})],
    [c('coeur','spark',.8,{f:4,d:2,p:1,gain:2,z:1.62}),c('etoile','dechirure',2.2,{f:13,d:6,h:.7,r:.15,g:.15,pal:'a',gain:1.8,trace:[0,2]}),c('element','dechirure',1.5,{n:3,a:2,p:4,d:7,f:14,h:.7,r:1.5,g:.1}),c('encre','encre-griffe',1.5,{n:2,a:1,p:3,d:6,f:15,s:ENCRE,z:1.2}),jet('etincelles','voles',8,{n:2,a:2,f:20,ouv:5.8,long:.28})],
-   [c('coeur','etoile-coup',.7,{f:4,d:2,p:1,gain:2,z:1.62}),c('element','eclats-inverses',1.8,{n:1,a:1,p:6,d:8,f:19,g:-.35,s:VERRE,creux:1}),c('encre','encre-eclat',1.4,{n:2,a:0,p:3,d:6,f:14,s:ENCRE,z:1.2}),c('element','fracture',1.2,{n:3,a:1,p:4,d:7,f:16,g:.15,s:VERRE}),jet('etincelles','braises',12,{a:1,f:20,ouv:2,long:.4,pal:31})],
-   [c('coeur','spark',.8,{f:4,d:2,p:1,gain:2,z:1.62}),c('element','silhouette-dechiree',1.9,{n:2,a:1,p:5,d:8,f:19,x:.4,g:.25,pal:'a'}),c('element','verre',1.6,{n:2,a:1,p:4,d:7,f:17,r:.2,s:VERRE,z:1.5}),c('encre','encre-dechire',1.6,{n:3,a:0,p:3,d:6,f:15,s:ENCRE,z:1.2}),jet('etincelles','aiguilles',10,{ouv:1.4,long:.7,pal:'a'})]]
+   [c('coeur','etoile-coup',.7,{f:4,d:2,p:1,gain:2,z:1.62}),c('element','eclats-inverses',1.8,{n:1,a:1,p:6,d:8,f:19,g:-.35,s:VERRE,pal:'a',creux:1}),c('encre','encre-eclat',1.4,{n:2,a:0,p:3,d:6,f:14,s:ENCRE,z:1.2}),c('element','fracture',1.2,{n:3,a:1,p:4,d:7,f:16,g:.15,s:VERRE}),jet('etincelles','braises',12,{a:1,f:20,ouv:2,long:.4,pal:31})],
+   [c('coeur','spark',.8,{f:4,d:2,p:1,gain:2,z:1.62}),c('element','silhouette-dechiree',1.9,{n:2,a:1,p:5,d:8,f:19,x:.4,g:.25,pal:'a'}),c('element','verre',1.6,{n:2,a:1,p:4,d:7,f:17,r:.2,s:VERRE,pal:'a',devant:4}),c('encre','encre-dechire',1.6,{n:3,a:0,p:3,d:6,f:15,s:ENCRE,z:1.2}),jet('etincelles','aiguilles',10,{ouv:1.4,long:.7,pal:'a'})]]
  ];
  const recette=(id,v)=>RECETTES[id][v>=0&&RECETTES[id][v]?v:0];
 
@@ -101,7 +101,7 @@ const choc=(()=>{
    if(l.sorte==='aiguilles'){const s=D*pousse+Z*.12;aiguille(x+cos(v)*(s+L*.5),y+sin(v)*(s+L*.5),L*(1-t*.75),ep*(1-t),v,i%4===3?pal:p,1,l.z,R.lumiere)}
    else if(l.sorte==='soudure'){const s=D*1.1*pousse,yy=y+sin(v)*s-t*t*.35*Z;aiguille(x+cos(v)*(s+L*.4),yy+sin(v)*L*.4,L*(1.1-t*.9),ep*1.2*(1-t*.7),v-t*.25*cos(v),i%3?p:pal,1,l.z,R.lumiere*1.5);if(i%3===0)goutte(x+cos(v)*(s+L*.45),yy+sin(v)*L*.45,ep*1.5*(1-t),ep*1.5*(1-t),v,p)}
    else if(l.sorte==='gouttes'){const s=D*pousse,g=Z*.75*t*t,px=x+cos(v)*s,py=y+sin(v)*s*1.1+.12*Z*pousse-g,w=atan2(sin(v)*(1-t)-t*1.2,cos(v)*(1-t*.5));goutte(px,py,L*(1-t*.55),Z*l.ep*(.8+r2)*(1-t*.6),w,p)}
-   else if(l.sorte==='braises'){const s=D*pousse;forme('braise',x+cos(v)*s+.08*Z*sin(t*7+i),y+sin(v)*s+.28*Z*t*t,L*(1-t*.5),L*(1-t*.5)*.9,{pal:p,rot:v+.35*sin(t*6+i),t:max(0,t*1.5-.5),z:l.z,seed:i,halo:.3,gain:R.lumiere})}
+   else if(l.sorte==='braises'){const s=D*pousse;forme('braise',x+cos(v)*s+.08*Z*sin(t*7+i),y+sin(v)*s+.28*Z*t*t,L*.62*(1-t*.5),L*.56*(1-t*.5),{pal:p,rot:v+.35*sin(t*6+i),t:max(0,t*1.5-.5),z:l.z,seed:i,halo:.3,gain:R.lumiere})}
    else if(l.sorte==='eclats'){const s=D*pousse,z=L*(.7+.6*r3)*(1-t*.35);forme('eclat-roche',x+cos(v)*s,y+sin(v)*s+.25*Z*pousse-.95*Z*t*t,z,z,{pal:p,s:MATIERE,style:MATIERE,rot:v+t*(4+5*r2)*d,z:i%3?l.z:-.5,seed:i,halo:0,boil:0,t:max(0,t*4-3)})}
    else if(l.sorte==='verre'||l.sorte==='voles'){const s=D*(l.sorte==='voles'?1.35-pousse*.5:pousse),z=L*(1-t*.6);forme('eclat-roche',x+cos(v)*s,y+sin(v)*s,z*1.3,z*.6,{pal:l.sorte==='voles'?(i*3+seed)%9:p,style:l.sorte==='voles'?LUMIERE:VERRE,rot:v+t*2.2*(i%2?1:-1),z:l.z,seed:i,halo:.2,boil:0,gain:R.lumiere})}
    else if(l.sorte==='aspire'){const u=t<.3?1-t/.3:(t-.3)/.7,s=D*(t<.3?.25+u:.25+1.1*expo(u)),w=v+(t<.3?-.7*u:.9*u);aiguille(x+cos(w)*s,y+sin(w)*s*.8,L*(1-t*.6),ep*(1-t*.8),w+(t<.3?PI:0)+.5,p,1,l.z,R.lumiere)}
@@ -117,6 +117,8 @@ const choc=(()=>{
   }
  }
  const mix={budget:1};
+ // Les corps restent lisibles : l'encre, l'onde et l'élément passent derrière eux ; l'étoile ne reste devant que quatre images. devant : exception choisie.
+ const fond=(o,vu)=>o.devant?vu<o.devant?1.45:-.55:o.couche==='encre'?-.8:o.couche==='onde'?-.7:o.couche==='coeur'?o.z:o.couche==='etoile'?vu<4?1.4:-.5:o.z===1.4||o.z>0?-.6:o.z;
  // Joue une recette. ang : direction réelle de l'éjection, dir : côté du coup.
  function jouer(id,key,x,y,ang,d,n,age,{seed=0,pal=id,sol=null,court=0,variante=-1}={}){
   const R=reglage(id,key),acc=pal===BLUE?BLUE:ACC+id,Z=TAILLE[n]*R.taille*(court?.78:1),l=recette(id,variante>=0?variante:R.variante),P=R.teinte?teinteLibre(R.teinte):pal,D=R.duree;
@@ -131,7 +133,7 @@ const choc=(()=>{
    const k=(court?.62:.82+.06*n)*D,A=o.a,p=max(A+1,A+(o.p-A)*k),dd=A+(o.d-A)*k,F=A+(o.f-A)*k;if(age<A||age>=F)continue;
    const u=pas(age,A-.6,p),v=pas(age,dd,F),s=o.w*Z*(.5+.5*expo(u))*(u<1?1:1)*(1+(age===floor(A)+1?.07:0))*(1+o.g*doux(pas(age,A,F))),r=(o.droit?0:pr)+o.r,w=v**1.25*.98;
    const X=o.x*Z*(o.droit?1:1),px=o.droit?X:X*cos(pr)-o.y*Z*sin(pr),py=o.droit?o.y*Z:X*sin(pr)+o.y*Z*cos(pr),h=s*(o.h||1)*(o.ferme?max(.45,1-.55*pas(age,0,o.ferme)):1);
-   forme(o.nom,x+d*px,y+py,d*s,h,{pal:o.pal==='a'?acc:o.pal||P,rot:d*r,z:o.z,t:o.creux?-w:w,style:o.s,seed:seed+o.w*7,alpha:o.alpha??1,tour:o.tour?o.tour*age*d:0,halo:o.s===ENCRE?.12*R.lumiere:.4*R.lumiere,gain:(o.gain??1)*R.lumiere,contour:o.contour??(o.s===ENCRE?.9:1.25),
+   forme(o.nom,x+d*px,y+py,d*s,h,{pal:o.pal==='a'?acc:o.pal||P,rot:d*r,z:fond(o,age-A),t:o.creux?-w:w,style:o.s,seed:seed+o.w*7,alpha:o.alpha??1,tour:o.tour?o.tour*age*d:0,halo:o.s===ENCRE?.12*R.lumiere:.4*R.lumiere,gain:(o.gain??1)*R.lumiere,contour:o.contour??(o.s===ENCRE?.9:1.25),
     ...(o.trace?{axe:o.trace[0],tete:1.25*pas(age,A-.5,A+o.trace[1])+.15}:{})});
   }
   if(!R.sans.includes('coeur')&&age<4&&!court)lueur(x,y,Z*(1.5-.2*age),P,.5*(1-age/4)*R.lumiere*(cfg.flash?1:.35),1);
@@ -146,7 +148,7 @@ const choc=(()=>{
  // ── Traînées : la main, le pied, le genou, le ballon ou le club qui frappe laisse un ruban. Les positions dessinées sont retenues au pas du duel,
  // et oubliées dès que l'horloge recule ; rien n'est inventé entre deux poses.
  const MEMBRES=['main1','main-1','pied1','pied-1','avant-bras1','avant-bras-1','jambe1','jambe-1','ballon','club'],LONG=16;
- const memoire=[0,1].map(()=>({act:null,clock:-1,n:0,choix:'',t:new Float32Array(LONG),p:Object.fromEntries(MEMBRES.map(m=>[m,new Float32Array(LONG*2)]))})),tampon=new Float32Array(LONG*8);
+ const memoire=[0,1].map(()=>({act:null,clock:-1,n:0,choix:'',t:new Float32Array(LONG),p:Object.fromEntries(MEMBRES.map(m=>[m,new Float32Array(LONG*2)]))})),tampon=new Float32Array(LONG*10);
  const portee=m=>m==='ballon'||m==='club'?.35:/avant|jambe/.test(m)?-.22:0; // une extrémité l'emporte sur l'articulation qui la porte
  function retenir(g,p,limb){
   const M=memoire[p.i],a=p.act||p.hold;
@@ -159,32 +161,33 @@ const choc=(()=>{
   const z=p.showZone;if(!M.choix&&z&&p.act){let best=1e9;for(const m of MEMBRES){const b=M.p[m],i=M.n-1;if(Number.isNaN(b[i*2]))continue;const e=hypot(b[i*2]-z.x,b[i*2+1]-z.y)-portee(m);if(e<best){best=e;M.choix=m}}}
   return M;
  }
- const RUBAN=[E.R.FOUDRE,E.R.EAU,E.R.VENT,E.R.TRAIT,E.R.FEU,E.R.ENCRE,E.R.FEU,E.R.EAU,E.R.VENT,E.R.ENCRE],LARGE=[.75,1.2,1.15,1.35,1.5,.8,1.05,1.25,.9,1.25];
- // Lisse les positions en une courbe (Catmull-Rom, deux points par pas) et retire celles de plus de « duree » pas.
+ const RUBAN=[E.R.FOUDRE,E.R.EAU,E.R.VENT,E.R.TRAIT,E.R.FEU,E.R.ENCRE,E.R.FEU,E.R.EAU,E.R.TRAIT,E.R.ENCRE],LARGE=[.75,1.2,1.15,1.35,1.5,.8,1.05,1.25,.9,1.25];
+ // Lisse les positions en une courbe (Catmull-Rom, quatre points par pas) et retire celles de plus de « duree » pas.
  function courbe(M,m,clock,duree){
   const b=M.p[m];let k=0,i0=0;while(i0<M.n&&(clock-M.t[i0]>duree||Number.isNaN(b[i0*2])))i0++;
   for(let i=i0;i<M.n;i++){
    const x=b[i*2],y=b[i*2+1];if(Number.isNaN(x))break;
    if(i>i0){const h=max(i0,i-2)*2,j=(i-1)*2,l=min(M.n-1,i+1)*2,nx=Number.isNaN(b[l])?x:b[l],ny=Number.isNaN(b[l+1])?y:b[l+1];
-    tampon[k*2]=(-b[h]+9*b[j]+9*x-nx)/16;tampon[k*2+1]=(-b[h+1]+9*b[j+1]+9*y-ny)/16;k++}
+    for(let q=1;q<4;q++){const t=q/4,t2=t*t,t3=t2*t,A=(-t3+2*t2-t)/2,B=(3*t3-5*t2+2)/2,C=(-3*t3+4*t2+t)/2,D=(t3-t2)/2;tampon[k*2]=A*b[h]+B*b[j]+C*x+D*nx;tampon[k*2+1]=A*b[h+1]+B*b[j+1]+C*y+D*ny;k++}}
    tampon[k*2]=x;tampon[k*2+1]=y;k++;
   }
   return k;
  }
+ const tete=u=>sqrt(max(0,1-u**7)); // bout arrondi, sans coupe droite
  function trainee(g,p,limb,pal){
   const M=retenir(g,p,limb),a=p.act,id=p.id;if(!cfg.trails||!a||!M.choix||a.t<a.m.prep-2)return;
   const key=a.key||'',R=reglage(id,key);if(R.sans.includes('trainee')||R.longueur<=0)return;
   const fin=a.m.prep+a.m.active,rest=a.t>fin?1-(a.t-fin)/7:1;if(rest<=0)return;
   const lourd=key.startsWith('heavy'),special=key==='ult'||key==='follow'||key.startsWith('special'),k=lourd?1.5+.9*(a.charge||0)/60:special?1.35:key==='jab3'||key.startsWith('air')||key==='dash'?1:.68;
-  const P=R.teinte?teinteLibre(R.teinte):pal,acc=pal===BLUE?BLUE:ACC+id,duree=(lourd?11:special?10:6.5)*R.longueur,e=.2*k*LARGE[id]*R.taille*rest;
+  const P=R.teinte?teinteLibre(R.teinte):pal,acc=pal===BLUE?BLUE:ACC+id,duree=(lourd?11:special?10:6.5)*R.longueur,E0=.2*k*LARGE[id]*R.taille*rest;
   const membres=id===4&&special?['pied1','pied-1']:[M.choix];
   for(const m of membres){
-   const nb=courbe(M,m,g.clock,duree);if(nb<3)continue;
+   const nb=courbe(M,m,g.clock,duree);if(nb<3)continue;let l=0;for(let i=1;i<nb;i++)l+=hypot(tampon[i*2]-tampon[i*2-2],tampon[i*2+1]-tampon[i*2-1]);if(l<.45)continue;const e=min(E0,l*.16);
    // Le ruban naît épais à la frappe et se vide par la queue ; l'encre derrière lui le détache d'un décor clair.
-   if(k>1&&id!==0)ruban(tampon,u=>e*1.45*u**.8*(1-.35*u**6),{nb,pal:P,style:E.R.ENCRE,z:1.02,seed:id,gain:R.lumiere});
-   ruban(tampon,u=>e*(id===0?.34:1)*u**(id===4?.55:.8)*(1-.3*u**8),{nb,pal:P,style:RUBAN[id],z:1.12,seed:id+3,gain:R.lumiere});
-   if(k>1)ruban(tampon,u=>e*.3*u**1.5,{nb,pal:acc,style:id===5||id===9?E.R.TRAIT:RUBAN[id]===E.R.FOUDRE?E.R.TRAIT:RUBAN[id],z:1.16,seed:id+8,gain:R.lumiere});
-   if(id===0&&k>=1&&a.t<=fin){const x=tampon[nb*2-2],y=tampon[nb*2-1],i=max(0,nb-9);eclair(tampon[i*2],tampon[i*2+1],x,y,.05*k,{pal:P,seed:(g.clock>>1)*7,amp:.3,nb:6,z:1.2})}
+   if(k>1&&id!==0&&id!==8)ruban(tampon,u=>e*1.45*u**.8*tete(u),{nb,pal:P,style:E.R.ENCRE,z:-.5,seed:id,gain:R.lumiere});
+   ruban(tampon,u=>e*(id===0?.34:1)*u**(id===4?.55:.8)*tete(u),{nb,pal:P,style:RUBAN[id],z:-.42,seed:id+3,gain:R.lumiere});
+   if(k>1&&id!==4)ruban(tampon,u=>e*.3*u**1.5*tete(u),{nb,pal:acc,style:id===5||id===9?E.R.TRAIT:RUBAN[id]===E.R.FOUDRE?E.R.TRAIT:RUBAN[id],z:1.16,seed:id+8,gain:R.lumiere});
+   if(id===0&&k>=1&&a.t<=fin){const x=tampon[nb*2-2],y=tampon[nb*2-1],i=max(0,nb-17);eclair(tampon[i*2],tampon[i*2+1],x,y,.05*k,{pal:P,seed:(g.clock>>1)*7,amp:.3,nb:6,z:1.2})}
   }
  }
  // Balle ou projectile : ses positions passées, déduites de sa vitesse et de la gravité du vol (aucune mémoire à tenir).
@@ -192,6 +195,12 @@ const choc=(()=>{
  function sillage(x,y,vx,vy,long,e,pal,style,seed=0,chute=0,z=.45){
   const nb=9;for(let i=0;i<nb;i++){const t=(nb-1-i)/(nb-1)*long;vol[i*2]=x-vx*t;vol[i*2+1]=y-vy*t-chute*t*t/2}
   ruban(vol,u=>e*u**.75,{nb,pal,style,z,seed});
+ }
+
+ // Corps projeté : deux traits de pinceau et un filet d'encre dans son sillage, d'autant plus longs que l'éjection est rapide.
+ function lance(p,pal){
+  const v=hypot(p.vx,p.vy);if(!cfg.trails||!p.stun||p.held||v<.16)return;const k=min(1,(v-.16)/.3),y=p.y+1.1;
+  sillage(p.x,y,p.vx,p.vy,6+8*k,.34+.3*k,k>.35?pal:CRAIE,E.R.VENT,p.i+5,0,-.55);if(k>.6)sillage(p.x,y,p.vx,p.vy,5+4*k,.16,CRAIE,E.R.TRAIT,p.i+2,0,-.5);
  }
 
  // ── Charge des smashs, en trois temps : l'énergie se rassemble, l'élément se montre et bat, puis tout se fige, clair et stable.
@@ -267,16 +276,16 @@ const choc=(()=>{
   }
   if(k==='block'){
    // Un bouclier arrête : trois barres de pression courbes devant le corps, aucune étoile.
-   const u=pas(age,0,11);if(u>=1)return true;const s=1.5+.5*expo(u*2);
-   forme('onde-pression',x+d*(.75-.2*u),y,-d*s*.8,s*1.35,{pal:CRAIE,t:pas(age,3,11),z:1.3,gain:1.3,halo:.25});if(age<3)forme('spark',x+d*.5,y,1.4,1.4,{pal:e.id,z:1.5,gain:1.8});
-   for(let i=0;i<4;i++){const v=(d>0?PI:0)+(rand(i+seed)-.5)*1.9,q=.5+1.3*expo(u);aiguille(x+d*.5+cos(v)*q,y+sin(v)*q,.45*(1-u),.05,v,i%2?CRAIE:e.id)}
+   const u=pas(age,0,11);if(u>=1)return true;const s=1.5+.5*expo(u*2),c=g.ps[1-e.i].x<g.ps[e.i].x?-1:1;
+   forme('onde-pression',x+c*(.75-.2*u),y,c*s*.7,s*1.35,{pal:CRAIE,t:pas(age,3,11),z:1.3,gain:1.3,halo:.25});if(age<3)forme('spark',x+c*.8,y,1.4,1.4,{pal:e.id,z:1.5,gain:1.8});
+   for(let i=0;i<4;i++){const v=(c>0?0:PI)+(rand(i+seed)-.5)*1.9,q=.5+1.3*expo(u);aiguille(x+c*.5+cos(v)*q,y+sin(v)*q,.45*(1-u),.05,v,i%2?CRAIE:e.id)}
    return true;
   }
   if(k==='break'||k==='clash'){
    const casse=k==='break',u=pas(age,0,22),s=3+2.4*expo(u*2);if(u>=1)return true;
    forme('encre-eclat',x,y,s*1.15,s*.95,{pal:e.id,style:ENCRE,z:1.1,t:-pas(age,4,16),seed});
-   if(casse){forme('fracture',x,y,s*.95,s*.95,{pal:CRAIE,z:1.35,t:-pas(age,5,20),rot:.2,gain:1.4});for(let i=0;i<9;i++){const v=TAU*i/9+seed,q=.7+2.3*expo(u)*(.6+.6*rand(i+seed));forme('eclat-roche',x+cos(v)*q,y+sin(v)*q-1.4*u*u,.7*(1-u*.6),.5*(1-u*.6),{pal:i%2?CRAIE:e.id,rot:v+u*5,z:1.5,boil:0})}}
-   else{forme('trait-croix',x,y,s*1.15,s*1.15,{pal:CRAIE,z:1.4,t:pas(age,4,16),gain:1.8,tete:.3+age*.4});for(let i=0;i<10;i++){const v=TAU*rand(i*3+seed),q=.6+2.4*expo(u)*(.4+.6*rand(i+seed));aiguille(x+cos(v)*q,y+sin(v)*q,.9*(1-u),.08,v,i%2?CRAIE:pal,1,1.5,1.5)}}
+   if(casse){forme('fracture',x,y,s*.9,s*.9,{pal:CRAIE,style:VERRE,z:age<4?1.35:-.5,t:-pas(age,5,20),rot:.2,gain:1.2,alpha:.9});for(let i=0;i<9;i++){const v=TAU*i/9+seed,q=.7+2.3*expo(u)*(.6+.6*rand(i+seed));forme('eclat-roche',x+cos(v)*q,y+sin(v)*q-1.4*u*u,.7*(1-u*.6),.5*(1-u*.6),{pal:i%2?CRAIE:e.id,rot:v+u*5,z:1.5,boil:0})}}
+   else{forme('trait-croix',x,y,s*1.05,s*.85,{pal:CRAIE,z:age<5?1.4:-.5,t:pas(age,4,16),gain:1.8,tete:.3+age*.4});for(let i=0;i<10;i++){const v=TAU*rand(i*3+seed),q=.6+2.4*expo(u)*(.4+.6*rand(i+seed));aiguille(x+cos(v)*q,y+sin(v)*q,.9*(1-u),.08,v,i%2?CRAIE:pal,1,1.5,1.5)}}
    return true;
   }
   if(k==='catch'){const u=pas(age,0,10);if(u<1)forme('spark',x,y,1.8*(1-u*.5),1.8*(1-u*.5),{pal:e.id,t:pas(age,3,10),gain:1.5});return true}
@@ -284,7 +293,7 @@ const choc=(()=>{
    const u=age/14;if(u>=1)return true;const [cx,cy]=o.foyer||[x,y],f=sol??y-1;
    if(k==='charge')forme('eclats-aspires',cx,cy,2.2*(1-.7*u),2.2*(1-.7*u),{pal,t:-u*.7,z:1.4});
    else if(k==='release'){
-    const w=.35+.65*e.power,s=(1.6+2.6*w)*(age<2?.55+.4*age:1);
+    const w=.35+.65*e.power,s=(1.4+1.9*w)*(age<2?.55+.4*age:1);
     if(age<8)forme(e.power>=.9?'etoile-lourde':'etoile-coup',cx,cy,d*s,s,{pal,z:1.45,t:-pas(age,2,8),gain:1.8,rot:.2*d});
     if(e.power>=.25)forme('onde-sol',x,f+.1,(3+6*w)*(.4+.6*expo(u*1.5)),(1.1+1.7*w)*(.4+.6*expo(u*1.5)),{pal,z:.6,t:-pas(age,5,14)});
     for(let i=0;i<round((4+9*w)*mix.budget);i++){const v=TAU*rand(i*7+seed),q=.4+(1.4+2.6*w)*expo(u)*(.4+.6*rand(i+2));aiguille(cx+cos(v)*q,cy+sin(v)*q,.9*w*(1-u),.08*(1-u*.5),v,i%3?pal:ACC+src)}
@@ -297,7 +306,7 @@ const choc=(()=>{
    const n=e.power,s=2.4+1.1*n;if(age<5){forme('sceau',x,y,s*(1.7-.16*age),s*(1.7-.16*age),{pal:5,z:1.4,gain:1.4,tour:age*.12});return true}
    const a=age-5,u=pas(a,0,20);if(u>=1)return true;
    forme('encre-dechire',x,y,s*2*(.6+.4*expo(u*4)),s*1.3,{pal:5,style:ENCRE,z:1.15,t:pas(a,6,18),seed});forme('sceau-brise',x,y,s*(1+.6*expo(u*2)),s*(1+.6*expo(u*2)),{pal:5,z:1.4,t:pas(a,5,20),gain:1.5});
-   if(a<9)forme('trait-croix',x,y,s*2.1,s*2.1,{pal:30,z:1.55,t:pas(a,3,9),gain:1.8,tete:.4+a*.4});
+   if(a<9)forme('trait-croix',x,y,s*1.7,s*1.5,{pal:30,z:1.55,t:pas(a,3,9),halo:.15,tete:.4+a*.4});
    for(let i=0;i<5+3*n;i++){const v=TAU*rand(i*5+seed),q=.5+s*expo(u)*(.4+.6*rand(i+1));forme('eclat-roche',x+cos(v)*q,y+sin(v)*q,.6*(1-u),.28*(1-u),{pal:5,style:VERRE,rot:v,z:1.5,boil:0})}
    return true;
   }
@@ -328,25 +337,25 @@ const choc=(()=>{
  function traduire(m,K,x,y,z,w,h,pal,t,rot,seed,alpha,extra,planche,T){
   const el=elementDe(pal),mat=pal===DUST,style=mat?MATIERE:LUMIERE,q=el<0?3:el,plat=abs(h)<abs(w)*.45;
   if(m===K.GLOW){if(extra>1.5)lueurSombre(x,y,z,w,pal,alpha);else lueur(x,y,min(w,h)*.8,pal,.5*alpha,z);return true}
-  if(m===K.BURST){if(t<1){const s=.45+.55*expo(t*3.2);forme(mat?'nuage-rupture':ECLAT[q],x,y,w*s,h*s,{pal,z,t:-pas(t,.25,1),rot,seed,alpha,style});if(!mat&&t<.3)forme('etoile-coup',x,y,w*.55,h*.55,{pal,z:z+.05,rot:rot+seed,gain:1.8,alpha})}return true}
-  if(m===K.RING){if(t<1){const s=.1+.86*(1-(1-t)**3);forme(plat?'onde-sol':mat?'onde-pinceau':ONDE[q],x,y,w*s,h*s*(plat?1.5:1),{pal,z,t:-pas(t,.3,1)*.96,rot:plat?rot:rot+seed*1.7,seed,alpha,style:el===9?VERRE:style,tour:plat||el===0?0:t*.8,contour:1})}return true}
+  if(m===K.BURST){if(t<1){const s=.45+.55*expo(t*3.2);forme(mat?'nuage-rupture':ECLAT[q],x,y,w*s,h*s,{pal,z:w>2.4&&t>.16&&z>0?-.55:z,t:-pas(t,.25,1),rot,seed,alpha,style});if(!mat&&t<.3)forme('etoile-coup',x,y,w*.55,h*.55,{pal,z:z+.05,rot:rot+seed,gain:1.8,alpha})}return true}
+  if(m===K.RING){if(t<1){const s=.1+.86*(1-(1-t)**3);forme(plat?'onde-sol':mat?'onde-pinceau':ONDE[q],x,y,w*s,h*s*(plat?1.5:1),{pal,z:plat||w<2.4||z<0?z:-.6,t:-pas(t,.3,1)*.96,rot:plat?rot:rot+seed*1.7,seed,alpha,style:el===9?VERRE:style,tour:plat||el===0?0:t*.8,contour:1})}return true}
   if(m===K.STREAK){if(t<1){if(h<.3||w<1)aiguille(x+cos(rot)*w*.5,y+sin(rot)*w*.5,w*1.05,h*(1-t*.6),rot,pal,alpha,z);else forme(mat?'trainee-fumee':FILE[q],x,y,w,min(w,h*(el===0?1.6:2)),{pal,z,t:pas(t,.1,1),rot,seed,alpha,style,h:1,boil:.07})}return true}
   if(m===K.BOLT){if(t<1){const vu=floor(T*22)+seed,c=cos(rot+PI/2)*h*.5,s=sin(rot+PI/2)*h*.5;eclair(x+c,y+s,x-c,y-s,min(.16,w*.055)*(1.2-t),{pal,seed:floor(vu)*7,amp:.16*min(1,w/h*1.6)+.05,nb:max(5,min(11,round(h*1.4)+3)),z,alpha,branches:h>3?2:1})}return true}
-  if(m===K.SLASH){if(t<1){const f=el===4||el===6?'flamme-couronne':el===2?'croissant':el===9?'dechirure':'croissant',W=w*.92,H=h*.92;forme(f,x,y,W,H,{pal,z,rot,t:pas(t,.35,1),seed,alpha,axe:2,tete:1.35-1.25*(1-min(1,t*2.6+.25)),style,gain:1.1})}return true}
+  if(m===K.SLASH){if(t<1&&(el===4||el===6))forme('flamme-couronne',x,y,w*.98,h*.98,{pal,z,rot,t:pas(t,.35,1),seed,alpha,axe:2,tete:.8,queue:.26,gain:1.1});else if(t<1){const f=el===9?'dechirure':'croissant',W=w*.92,H=h*.92;forme(f,x,y,W,H,{pal,z,rot,t:pas(t,.35,1),seed,alpha,axe:2,tete:1.35-1.25*(1-min(1,t*2.6+.25)),style,gain:1.1})}return true}
   if(m===K.TORNADO){if(t<1)forme(el===4||el===6?'flamme-gerbe':el===1||el===7?'gerbe-eau':'spirale-vent',x,y,h*.95,w*1.15,{pal,z,rot:rot+PI/2+(el===1||el===7?-.8:0),t:pas(t,.2,1),seed,alpha,boil:.13});return true}
   if(m===K.SPIRAL){if(t<1){forme(el===8?'anneau-gravite':el===2?'tourne-ballon':'tourbillon',x,y,w*.95,h*.95,{pal,z,rot,tour:(el===1||el===7?-1:1)*T*(el===8?1.5:3.4),t:-pas(t,.1,1),seed,alpha,style})}return true}
   if(m===K.SMOKE){if(t<1)forme(w/h>1.6?'poussiere-sol':'bouffee',x,y,w*1.05,h*1.15,{pal,z,rot:seed*.7*(w/h>1.6?0:1),t:min(.97,max(0,t*1.12-.12)),seed,alpha:alpha*.95,style:MATIERE,halo:0,contour:1});return true}
-  if(m===K.BEAM){if(t<1){const l=h*1.02;forme(el===4||el===6?'flamme-ruban':el===1||el===7?'gerbe-eau':el===0?'eclair-long':'coup-pinceau',x,y,l,w*1.5*(1-t*.4),{pal,z,rot:rot+PI/2,t:pas(t,.35,1),seed,alpha,boil:.12,gain:1.3});if(el!==0)ruban([x-sin(-rot)*-h*.5,y-cos(rot)*h*.5,x,y,x-sin(rot)*h*.5,y+cos(rot)*h*.5],w*.2*(1-t),{pal,style:E.R.TRAIT,z:z+.02,alpha,seed})}return true}
+  if(m===K.BEAM){if(t<1){const l=h*1.02;forme(el===4||el===6?'flamme-ruban':el===1||el===7?'gerbe-eau':el===0?'eclair-long':'coup-pinceau',x,y,l,w*1.5*(1-t*.4),{pal,z,rot:rot+PI/2,t:pas(t,.35,1),seed,alpha,boil:.12,gain:1.3});if(el!==0)ruban([x-sin(-rot)*-h*.5,y-cos(rot)*h*.5,x,y,x-sin(rot)*h*.5,y+cos(rot)*h*.5],u=>w*.2*(1-t)*sqrt(sin(PI*clamp(u,.01,.99))),{pal,style:el===1||el===7?E.R.EAU:E.R.TRAIT,z:z+.02,alpha,seed})}return true}
   if(m===K.CIRCLE){forme(el===5?'sceau':'orbites',x,y,w,h,{pal,z,rot,t:1-min(1,extra+.02),alpha,gain:1.1,seed});return true}
   if(m===K.ORB){if(w<.75)goutte(x,y,w*1.05,h*.9,PI/2,pal,alpha,z);else if(el===8||el===5)noyau(x,y,w*1.1,h*1.1,pal,t*.8,seed,z);else forme('etoile-coup',x,y,w*1.5,h*1.5,{pal,z,rot:T*3,gain:1.8,alpha});return true}
-  if(m===K.CRACK){if(t<1)forme('fissure-sol',x,y,w*1.05,max(.5,h*1.7),{pal:el===3?28:pal,style:el===3?MATIERE:LUMIERE,z,rot,t:pas(t,.3,1),seed,alpha,boil:0,halo:.2});return true}
+  if(m===K.CRACK){if(t<1&&!plat)forme(el===6?'griffures':el===0?'foudre-fissure':'fracture',x,y,w,h,{pal,z:min(z,-.5),rot,t:pas(t,.3,1),seed,alpha,halo:.2});else if(t<1)forme('fissure-sol',x,y,w*1.05,max(.5,h*1.7),{pal:el===3?28:pal,style:el===3?MATIERE:LUMIERE,z,rot,t:pas(t,.3,1),seed,alpha,boil:0,halo:.2});return true}
   if(m===K.JAW){if(t<1)forme('machoires',x,y,w*1.1,h*1.1*max(.45,1-pas(t,0,.3)*.55),{pal,z,rot,t:-pas(t,.4,1),alpha,gain:1.2});return true}
   if(m===K.TIGER){forme('tigre',x,y,w*1.35,h*1.35,{pal,z,rot,t:pas(t,.1,1),alpha,gain:1.3,boil:.08});return true}
   if(m===K.HOLE){const s=1-t;if(s>0){forme('anneau-gravite',x,y,w,h*(extra>2.8?.55:.8),{pal,z:z-.05,rot:rot+(extra>2.8?-.55:0),t:t*.9,alpha,gain:1.4,boil:.1,seed});forme('orbites',x,y,w*1.05,h*(extra>2.8?.42:.7),{pal:33,z:z-.06,rot,tour:T*.8,style:ADD,alpha:.8*alpha,t:t*.9});noyau(x,y,w*.5*s,h*.5*s,pal,0,seed,z,.9,alpha)}return true}
   if(m===K.SEG){if(extra>1.5&&extra<2.5)aiguille(x+cos(rot)*w*.5,y+sin(rot)*w*.5,w,h*1.5,rot,pal,alpha,z,1.4);else forme('lame',x,y,w*1.1,max(h*2,.05),{pal,z,rot,alpha:extra<.5?alpha*.9:alpha,style:extra<.5?ENCRE:LUMIERE,boil:0,halo:0});return true}
   if(m===K.STAR){const s=.55+.3*extra;forme('spark',x,y,w*s*1.15,h*s*1.15,{pal,z,rot,gain:1.8,alpha,boil:.03,halo:.7});return true}
   if(m===K.SHARD){aiguille(x+cos(rot)*w*.5,y+sin(rot)*w*.5,w*1.15,h*1.1,rot,pal,alpha,z,.8);return true}
-  if(m===K.AURA){forme(AURA[q],x,y,w*(el===4||el===6?1.05:1.15),h*(el===4||el===6?1:.92),{pal,z,rot,seed:seed+floor(T*7),alpha:alpha*.95,t:.04+.05*sin(T*6+seed),style:el===5?ENCRE:el===3?MATIERE:LUMIERE,boil:.16,gain:.8});return true}
+  if(m===K.AURA){if(el===3)pal=DUST;forme(AURA[q],x,y,w*(el===4||el===6?1.05:1.15),h*(el===4||el===6?1:.92),{pal,z,rot,seed:seed+floor(T*7),alpha:alpha*.95,t:.04+.05*sin(T*6+seed),style:el===5?ENCRE:el===3?MATIERE:LUMIERE,boil:.16,gain:.8});return true}
   if(m===K.PEINT){const n=PEINT[planche[extra]];if(n)forme(n,x,y,w*(.75+.3*expo(t*2.5)),h*(.75+.3*expo(t*2.5)),{pal:n==='fissure-sol'?28:pal,z,rot,t:(n==='onde-pinceau'||n.startsWith('etoile')?-1:1)*pas(t,.25,1),seed,alpha,style:mat||n==='fissure-sol'?MATIERE:LUMIERE});return true}
   return false;
  }
@@ -379,7 +388,7 @@ const choc=(()=>{
  }
  // Ancien ou nouveau dessin : l'ancien reste entier, pour comparer.
  let moderne=true;try{moderne=localStorage.getItem('hors-cadre-vfx-ancien')!=='1'}catch{}
- return {set memoire(_){for(const m of memoire){m.n=0;m.act=null;m.clock=-1;m.choix=''}},COUCHES,BORNES,RECETTES,neutre,propre,niveau,jouer,event,charge,trainee,retenir,sillage,traduire,image,dessinerImage,deformations,recette,
+ return {set memoire(_){for(const m of memoire){m.n=0;m.act=null;m.clock=-1;m.choix=''}},COUCHES,BORNES,RECETTES,neutre,propre,niveau,jouer,event,charge,trainee,lance,retenir,sillage,traduire,image,dessinerImage,deformations,recette,
   get essai(){return essai},set essai(v){essai=v},get reglages(){return reglages},regler(k,r){if(r)reglages[k]=r;else delete reglages[k];ranger()},restaurer(d){reglages=propre(d);ranger()},
   get moderne(){return moderne&&E.noms.length>0},set moderne(v){moderne=v}};
 })();

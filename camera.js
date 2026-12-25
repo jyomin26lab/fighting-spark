@@ -151,7 +151,7 @@ function ghosts(g){
  if(!cfg.trails)return;
  for(const p of g.ps){
   const key=p.hold?.key||p.act?.key||'',fast=Math.hypot(p.vx,p.vy)>.19;
-  const rush=key==='ult'||key==='dash'||key==='follow'||key==='dodge'||key.startsWith('special')&&fast||p.stun&&Math.hypot(p.vx,p.vy)>.3||p.protect>0&&fast;
+  const rush=key==='ult'||key==='dash'||key==='follow'||key==='dodge'||key.startsWith('special')&&fast||!choc.moderne&&p.stun&&Math.hypot(p.vx,p.vy)>.3||p.protect>0&&fast;
   if(!rush||p.held)continue;
   for(let k=1;k<=3;k++){
    const past=screenId==='replay'?tape.index>=k*3&&tape.at(tape.index-k*3):pastFrames.at(-1-k*3);
