@@ -36,18 +36,21 @@ const matchView=(()=>{
   const {o,mesh,hull}=ballOf(m.kind),v=Math.hypot(b.vx,b.vy)*b.pace;
   o.visible=true;o.position.set(b.x,b.y,Z);
   // Écrasé à l'impact, étiré en vol : le volume reste le même.
-  const s=clamp(1+(m.state==='serve'?0:v*.35)-b.squash*.5,.62,1.4),flip=Math.atan2(b.vy,b.vx);
-  o.rotation.z=flip;o.scale.set(r*s,r/s,r);mesh.rotation.set(.35,.5,0);mesh.rotation.z=0;mesh.rotateOnWorldAxis(new T3.Vector3(0,0,1),b.angle-flip);
+  const s=clamp(1+(m.state==='serve'?0:v*.35)-b.squash*.5,.62,1.4);let flip=Math.atan2(b.vy,b.vx);
+  // Contre une surface, il s'aplatit sur elle, puis reprend sa forme.
+  const hit=m.camps&&fx.findLast?.(e=>e.age<9&&(e.type==='bank'||e.type==='ballbounce'));let S1=s;
+  if(hit){const k=Math.min(1,.25+hit.power)*Math.cos(hit.age*.62)*(1-hit.age/9);S1=1-.42*k;flip=hit.nx?0:Math.PI/2}
+  o.rotation.z=flip;o.scale.set(r*S1,r/Math.sqrt(S1),r/Math.sqrt(S1));mesh.rotation.set(.35,.5,0);mesh.rotation.z=0;mesh.rotateOnWorldAxis(new T3.Vector3(0,0,1),b.angle-flip);
   hull.material.color.set(b.team<0?0x140c1c:colors[b.team]);
   const hot=m.perfect!=null&&g.clock-m.perfect<40||b.charge>.5;mesh.material.emissive.set(hot?colors[b.team]||0:0).multiplyScalar(hot?.55:0);
   // Ombre : elle rétrécit et pâlit avec la hauteur. Point de chute : un anneau, et un second qui se referme jusqu'au contact.
   const floor=floorsOf(g.map).filter(([l,q,y])=>b.x>=l&&b.x<=q&&b.y>=y).reduce((a,f)=>Math.max(a,f[2]),-99),h=b.y-floor;
   shade.visible=floor>-90;shade.position.set(b.x,floor+.03,0);shade.scale.setScalar(r*(1.25-.45*Math.min(1,h/12)));shade.material.opacity=.55-.33*Math.min(1,h/12);
-  const left=path.t-(m.n-path.at),aim=live&&path.marks.length&&left>3;spot.visible=timer.visible=aim;
+  const left=path.t-(m.n-path.at),aim=live&&path.marks.length&&left>3&&(!m.camps||cfg.aide>0);spot.visible=timer.visible=aim;
   if(aim){const y=.035;for(const q of [spot,timer]){q.position.set(path.x,y,0);q.material.color.set(tint(b))}spot.scale.setScalar(r*1.15);spot.material.opacity=.75;timer.scale.setScalar(r*(1.15+Math.min(left,90)/45));timer.material.opacity=.4*(1-Math.min(1,left/110))+.12}
   let push=0;if(m.camps)for(const p of g.ps)if(Math.abs(p.x)-bodyHalf(p)<.06)push=1;
   glow+=(push-glow)*.2;wall.visible=glow>.02;wall.material.opacity=.3*glow;
-  ribbonOf(g,b,r,v);
+  ribbonOf(g,b,r,v);courtView.overlay(g);
  }
  function ribbonOf(g,b,r,v){
   const old=[b],c=new T3.Color(tint(b));
@@ -94,7 +97,8 @@ function matchTouches(g,p,at,y){
 function matchCalls(g){
  const m=g.match,k=m.call,age=k?g.clock-k.at:999;
  const word=!k?'':tr(callText[k.kind]||(['point','game'].includes(k.kind)&&k.text!==pointNames.ground?k.text:'')).toUpperCase();
- if(word&&age<80)moment(word,age,k.by>=0?colors[k.by]:paper,80,220,word.length>7?92:120);
+ // Au volley et au tennis, tout passe par l'image et le son : aucun mot, sauf avec l'affichage détaillé.
+ if(word&&age<80&&(!m.camps||rich()))moment(word,age,k.by>=0?colors[k.by]:paper,80,220,word.length>7?92:120);
  if(rich()&&age<42&&['perfect','smash','block'].includes(k.kind)){const [x,y]=project(k.x,k.y);outlined(k.kind.toUpperCase(),clamp(x,150,1450),clamp(y-80,170,640),40,k.kind==='perfect'?'#ffe35a':colors[k.by],'center')}
  // Ballon hors du cadre : une flèche au bord.
  const [x,y]=project(m.ball.x,m.ball.y);

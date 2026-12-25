@@ -85,7 +85,7 @@ function newPoint(g,first=false){
 const waits=[96,112,124,140,170],walkBack=66;
 function returnHome(g,p){
  const m=g.match,d=serveSpot(m,p)-p.x;
- return !m.replay&&m.wait>walkBack||Math.abs(d)<.3?{x:0,y:0}:{x:Math.sign(d)*(Math.abs(d)<1?.5:Math.abs(d)<4&&m.wait>24?.7:1),y:0};
+ return matchWon(g)||!m.replay&&m.wait>walkBack||Math.abs(d)<.3?{x:0,y:0}:{x:Math.sign(d)*(Math.abs(d)<1?.5:Math.abs(d)<4&&m.wait>24?.7:1),y:0};
 }
 const settled=g=>g.ps.every(p=>p.ground&&!p.act&&Math.abs(serveSpot(g.match,p)-p.x)<.4);
 const pointNames={ground:'point.ground',out:'point.out',touches:'point.touches',net:'point.net',serve:'point.serve',bounce:'point.bounce'};

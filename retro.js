@@ -243,7 +243,7 @@ const retro=(()=>{
   u.uGlow.value=k*S.glow/10*1.6;u.uVignette.value=k*S.vignette/10;u.uBright.value=S.bright/100;u.uContrast.value=S.contrast/100;u.uSat.value=S.sat/100;
   u.uPersist.value=S.crt?S.persist/10*.6:0;u.uUI.value=withUI?1:0;
   // Zoom de KO : aberration, ondulation et halo poussés le temps du gel et de la libération (nuls avec « Flashs réduits »).
-  if(typeof ko!=='undefined'&&screenId!=='replay'){const q=ko.kick();u.uChroma.value+=q.chroma;u.uWobble.value+=q.wobble;u.uGlow.value+=q.glow}
+  if(typeof ko!=='undefined'&&screenId!=='replay'){const q=courtView.film.kick()||ko.kick();u.uChroma.value+=q.chroma;u.uWobble.value+=q.wobble;u.uGlow.value+=q.glow}
   if(typeof opening!=='undefined'&&opening.on){const q=opening.kick();u.uChroma.value+=q.chroma;u.uWobble.value+=q.wobble;u.uGlow.value+=q.glow}
   quad.material=crt;
   if(u.uPersist.value>0){

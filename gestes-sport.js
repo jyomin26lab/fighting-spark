@@ -165,11 +165,46 @@ const courtMoves=(()=>{
   Object.assign(S,{v,clock:g.clock,id:p.id,face:p.face});
   return {...base,...extra,v,vise};
  }
+ // ── CHIMÈRE-09. Son squelette a ses propres poses (chimere/gestes.js) : main gauche pour placer, poing colossal pour frapper fort.
+ const nine=(()=>{
+  const F0=[.85,0,-.32,0],F1=[-.8,0,.12,0],up=[[-.5,2.3,.3,1],[.5,2.3,.3,1],[-1.1,1.8,0,1],[1.1,1.8,0,1],[-1.4,1,0],[1.4,1,0]],flat=[[-.25,.6,1.9,1],[.25,.6,1.9,1],[-.5,.9,1.6,1],[.5,.9,1.6,1],[-.6,.3,1.4],[.6,.3,1.4]];
+  const rest={h:[-.05,1.5,0],yaw:.75,lean:.38,roll:.08,nod:-.05,R:[-1.05,.75,.95],plant:.5,L:[1.2,1.35,.6],palm:.7,F0,F1},hop={F0:[.5,.5,-.25,-.5],F1:[-.55,.45,.1,-.7]};
+  const low={h:[0,1.05,0],yaw:1.1,lean:.75,R:[-.7,.47,.9],plant:1,L:[1.2,.7,.5],palm:0,F0,F1:[-1,0,.12,.3]},
+   dive={h:[-.35,1.0,0],yaw:1.45,lean:1.2,nod:-.9,R:[1.45,.75,.85],plant:0,b:[.2,.3],L:[2.05,1.05,.1],palm:1,o:.1,F0:[-1.9,.55,-.3,-1.2],F1:[-1.7,1.15,.2,-1.7],S:flat,amp:.4},
+   slide={...dive,h:[-.35,.62,0],R:[1.4,.4,.85],L:[2.0,.45,.1],F0:[-2,.1,-.3,-1.2],F1:[-1.6,.9,.2,-1.8]};
+  const swing={W:{h:[-.25,1.5,0],yaw:-.35,lean:.2,R:[-2,1.4,-.7],plant:0,b:FIST,L:[.4,2.2,.9],palm:0,F0,F1,c:[-.5,.85,.1]},F:{h:[.35,1.5,0],yaw:2.1,lean:.4,R:[2.4,1.9,-.4],plant:0,b:FIST,L:[.2,1.9,-.9],palm:0,F0:[1.2,0,-.3,0],F1,c:[.2,.9,-.4]}},
+   lift={W:{h:[0,1.2,0],yaw:.7,lean:.55,nod:-.5,R:[-1.1,.47,.9],L:[1,.8,.7],palm:1,F0,F1,c:[.4,-.6,.2]},F:{h:[0,1.9,0],yaw:.6,lean:-.15,nod:-.6,R:[-1.2,.7,.8],plant:.6,L:[1.05,3.2,.4],palm:1,o:.1,S:up,F0,F1,c:[.1,.98,0]}};
+  return (g,p,t,S,racket)=>{
+   const m=g.match,a=p.act,z=modOf(p,'size'),b=m.ball,r=sports[m.kind].radius/z,X=(b.x-p.x)*p.face/z,Y=(b.y-p.y)/z,film9=(K,u)=>{let i=0;while(i<K.length-2&&u>K[i+1][0])i++;return chimeraMix(K[i][1],K[i+1][1],ease((u-K[i][0])/(K[i+1][0]-K[i][0])))};
+   const air=o=>p.ground?o:{...o,...hop},reach=(o,k,big)=>{const c=racket?[.75,.6,-.15]:[0,0,0],at=[X-c[0]*LONG*1.15-(racket?.1:r*.5),max(.35,Y-c[1]*LONG*1.15-(racket?0:big?0:r*.75)),.35];return {...o,...(big&&!racket?{R:at,plant:0,b:FIST}:{L:at,palm:big?0:1,o:.1}),h:[clamp(X-1.6,-.2,.5),clamp((o.h||rest.h)[1]+(Y-2.2)*.25,1,2),0],...(racket?{c}:{})}};
+   if(p.stun||p.down||p.held||p.hold||p.ledge)return null;
+   if(a?.key==='super'){
+    const u=a.t/a.m.prep;if(u>=1)return [{h:[.6,1.45,0],yaw:2.2,lean:.4,R:[3.3,1.9,.3],plant:0,b:FIST,L:[-.4,1.8,-1],palm:0,S:flat,...hop,amp:1.6},.75];
+    const o=film9([[0,rest],[.35,{...chimeraPoses.clutch,h:[0,1.4,0]}],[.62,{...chimeraPoses.burst,S:up}],[1,{h:[-.4,1.6,0],yaw:-.8,lean:.15,R:[-2.2,2,-1],plant:0,b:FIST,L:[1.2,2.3,.4],palm:1,S:up,F0,F1,amp:2}]],u);return [{...o,L:[X-.1,Y-r-.1,.35],palm:1},.4];
+   }
+   if(a?.m.save){const s=a.m.save,n=a.t-s.wind,e=n-s.fly-s.slide;if(n<0)return [low,.5];if(n<s.fly)return [a.key==='dive'?racket?{...dive,c:[.95,.1,0]}:dive:{...low,L:[2.1,1.1,.4],h:[.3,1,0],F0:[1.5,0,-.3,0],F1:[-1.5,0,.12,.4],c:[.95,.1,0]},.5];if(e<0)return [a.key==='dive'?{...slide,c:[.95,.2,0]}:low,.4];return [film9([[0,a.key==='dive'?slide:low],[.5,low],[1,rest]],e/s.rise),.5]}
+   if(a?.m.court){
+    const n=a.t-a.m.prep,near=m.ball.player===p.i?g.clock-b.hitAt:99,big=/heavy|airF|airD|side|dash/.test(a.key),k=/up|U|down|jab|^air$|grab/.test(a.key)&&!/heavyD/.test(a.key)?lift:swing;
+    if(a.sport&&near<3)return [air(reach(k===lift?k.W:rest,1,big)),1];if(a.sport)return [air(chimeraMix(k.F,rest,ease((near-10)/14))),.45];
+    if(a.charging)return [k.W,.3];return n>=-2&&hypot(X-1.2,Y-1.8)<2.6?[air(reach(rest,1,big)),.55]:[air(n>a.m.active?k.F:k.W),.42];
+   }
+   if(a)return null;
+   if(m.wait&&!m.replay&&abs(p.vx)<.05&&p.ground)return [m.call?.by===p.i?m.grade>1?{...chimeraPoses.burst,S:up}:{...chimeraReference}:m.grade>1?{...chimeraPoses.slump,amp:.8}:{...rest,nod:.6,lean:.55,tilt:.25},.14];
+   if(!p.ground||abs(p.vx)>=.125)return null;
+   if(m.state==='serve'&&m.server===p.i&&abs(X-1)<1)return [{...rest,h:[0,1.68,0],lean:.2,...(racket?{R:[X-.3,Y-r-.2,.8],plant:0,b:[.1,.2]}:{L:[X-.15,Y-r-.1,.4],palm:1})},.3];
+   return [{...rest,h:[0,1.5+.03*sin(t*9),0]},.25];
+  };
+ })();
  // La pose de sport le temps d'un dessin, puis le joueur est rendu tel quel.
  function wear(g,p,t,H,draw){
+  if(p.id===9&&g.match?.camps){
+   const S=seat[p.i],T=g.match.kind==='tennis',o=nine(g,p,t,S,T),was=p.anim;p.racket=T;p.court=true;
+   if(o){const dt=g.clock-(S.clock??-9),on=S.nine&&dt>=0&&dt<12&&S.face===p.face;S.nine=on?chimeraMix(S.nine,o[0],dt?1-(1-o[1])**dt:0):chimeraMix(o[0],o[0],1);S.clock=g.clock;S.face=p.face;p.court9={...S.nine,c:o[0].c};p.anim='court'}else S.nine=null;
+   try{return draw()}finally{p.anim=was;delete p.court9;delete p.racket;delete p.court}
+  }
   const o=play(g,p,t,H);if(!o)return draw();
   const was={play:p.play,anim:p.anim,arms:p.arms};Object.assign(p,{racket:o.racket,court:true});
-  if(o.v&&p.id!==9){p.play={v:o.v,vise:o.vise,roule:o.roule};p.anim='court';if(o.arms)p.arms=o.arms}
+  if(o.v){p.play={v:o.v,vise:o.vise,roule:o.roule};p.anim='court';if(o.arms)p.arms=o.arms}
   try{return draw()}finally{Object.assign(p,was);delete p.racket;delete p.court}
  }
  // ── LA RAQUETTE. Origine au centre du tamis, manche vers le haut ; le grip porte la couleur du joueur.

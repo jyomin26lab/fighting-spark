@@ -29,7 +29,7 @@ const chimeraView=(()=>{
    for(let i=0,s=floor(t/5)*7,m=b.rupture?5:3;i<m;i++){const v=TAU*rand(s+i*5),r=(.9+1.1*rand(s+i))*k;arc(c.x+cos(v)*.25,c.y+sin(v)*.25,c.x+cos(v)*r,c.y+sin(v)*r,.07,i%2?BLUE:OWN,s+i*11)}
    if(b.rupture>0)for(let i=0;i<4;i++){const v=(t*.017+i/4)%1;quad(M.SMOKE,c.x+(rand(i)-.5)*1.4,c.y+.4+v*2.6,-.9,.8+1.4*v,.8+1.2*v,OWN,.15+.8*v,{seed:i+floor(t*.017+i/4)*4,alpha:.7})}
   }
-  if(p.held)return;
+  if(p.held||a&&g.match?.camps)return; // au volley et au tennis, les effets appartiennent au ballon (terrain-vue.js)
   // Smash : les fragments de roche viennent se ranger autour du poing, dès la préparation.
   if(/^heavy/.test(key)&&(prep||a.charging)){
    const w=a.charging?.7+a.charge/200:prep,[X,Y]=key==='heavyU'?[x,y+3.7*k]:hand;

@@ -210,10 +210,11 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
  stones.frustumCulled=false;stones.setColorAt(0,new THREE.Color());world.add(stones);
  const matrix=new THREE.Matrix4(),spot=new THREE.Vector3(),turn=new THREE.Quaternion(),size=new THREE.Vector3(),euler=new THREE.Euler(),tint=new THREE.Color();
  const rnd=Float32Array.from({length:256},(_,i)=>abs(sin(i*71.7+3.1)*43758.5)%1),rand=i=>rnd[i&255];
- let n=0,rocks=0,slope=0,skew=0,clock=0;
+ let n=0,rocks=0,slope=0,skew=0,clock=0,sink=0;
  function quad(mode,x,y,z,w,h,pal,t=0,{rot=0,seed=0,alpha=1,extra=1}={}){
   // Une largeur négative retourne un croissant vers la gauche.
   if(n>=MAX||alpha<=0||(mode===SLASH||mode===PEINT?!w:w<=0)||h===0)return;
+  z+=sink;
   // La caméra plonge légèrement : compenser pour que l'effet reste centré sur sa cible.
   data[0].setXYZW(n,x+z*skew,y+z*slope,z,rot);data[1].setXYZW(n,w,h,mode,pal);data[2].setXYZW(n,t,seed,alpha,extra);n++;
  }
@@ -496,7 +497,7 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
    if(key==='specialD'&&on)quad(SMOKE,x+f*.8,y+1.1,-.7,2.6,3,5,.15+.5*u,{seed:4});
    if(ult&&a&&!a.releaseKey&&a.t<a.m.prep){const k=1-a.t/a.m.prep;quad(RING,x+f*.9,y+1.35,1.2,9*k+.6,9*k+.6,5,.55,{seed:1,alpha:.9});quad(ORB,x+f*.95,y+1.35,1.3,.75-.4*k,.75-.4*k,5)}
   }
-  if(on&&(key==='heavy'||key==='jab3'||key==='dash'||key.startsWith('heavy')||key==='airF'||key==='airB')){
+  if(on&&!a.m.court&&(key==='heavy'||key==='jab3'||key==='dash'||key.startsWith('heavy')||key==='airF'||key==='airB')){
    const z=p.showZone,zs=(id===2?.6:1)*(1+.3*a.charge/60);if(z)quad(SLASH,x+f*.1,y+1.15,1.1,(key==='airB'?-f:f)*(1.7+z.w*.75)*zs,(1.7+z.h*.9)*zs,id,.14+.4*u,{seed:t>>3,rot:key==='heavyU'?1.2*f:key==='heavyD'?-.5*f:0,alpha:.95});
    // Un smash chargé ouvre un second croissant, à la couleur de son énergie.
    if(z&&a.charge>=15)quad(SLASH,x+f*.25,y+1.15,1.05,f*(2+z.w*.8)*zs,(2+z.h)*zs,hotOf(p),.08+.45*u,{seed:(t>>3)+4,rot:(key==='heavyU'?1.35:key==='heavyD'?-.62:.12)*f});
@@ -570,6 +571,7 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
  const finale=new Set(['goal','dunk','ringout','spike','point']),knocks=new Set(['wallbreak','splat','wallhit','post','rim','board','rope','ropebreak']);
  function event(g,e){
   if(e.type==='tread'){const c=min(1,e.age/20);if(c<1){peint('poussiere',e.x,e.y+.42,1,(1.5+c)*(e.seed&1?1:-1),1.5+c,DUST,c);debris(e.x,e.y,2,e.age,1.3,e.seed&63,.08)}return}
+  if(g.match?.camps&&courtView.event(g,e,tools9,kinds))return;
   if(finale.has(e.type))return event(g,{...e,type:'finish'});
   // Frappe de ballon : l'impact d'un coup, à la mesure de la balle, aux couleurs de l'athlète.
   if(e.type==='touch')return event(g,{...e,type:'hit',source:e.id,dir:Math.sign(e.vx)||e.dir,famille:e.perfect||e.smash?'critique':e.force>.55?'lourd':'leger',intensite:Math.max(.15,e.set?.25:e.force)});
@@ -762,7 +764,7 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
  // Niveau de l'image d'impact : 1 ou 2 pendant quelques images, sinon 0.
  function frameOf(list){
   let best=null;
-  if(cfg.flash)for(const e of list)if((e.type==='finish'||finale.has(e.type)||e.type==='detonate'&&e.power>1||e.type==='hit'&&e.famille==='critique'||e.type==='ko')&&e.age<(e.type==='finish'?6:3)){
+  if(cfg.flash)for(const e of list)if((e.type==='finish'||finale.has(e.type)&&!(e.grade<3)||e.type==='detonate'&&e.power>1||e.type==='hit'&&e.famille==='critique'||e.type==='ko')&&e.age<(e.type==='finish'?6:3)){
    const at=e.type==='detonate'?e.age-5:e.age;if(at>=0&&at<6)best={e,dark:e.type==='finish'&&at>=2&&at<4};
   }
   return best;
@@ -788,6 +790,7 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
   if(hit){const z=hit.e.type==='ko'?1:0;quad(FRAME,hit.e.x,hit.e.y,-8.9,90,90,hit.e.source??(z?g.ps[1-hit.e.i].id:hit.e.id),0,{seed:hit.e.age>>1,extra:hit.dark?1:0})}
   g.ps.forEach((p,i)=>{if(!(g.exit&&g.winner!==p.i)&&!p.act?.m.quiet)fighter(g,p,g.ps[1-i])});
   if(g.things.length||g.ps.some(p=>p.id===9))chimeraView.paint(g,tools9,kinds);
+  if(g.match?.camps)courtView.paint(g,tools9,kinds);
   globalThis.sparkMods?.paint(g,quad,kinds);
   // Sous le fond du zoom de KO, l'étincelle du coup (figée et grossie par le gel) cède la place à l'étoile d'impact de la séquence.
   const veiled=preview?0:ko.veil();
@@ -796,7 +799,9 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
   flush();return hit;
  }
  const kinds={AURA,BURST,RING,STREAK,BOLT,SLASH,TORNADO,SPIRAL,SMOKE,BEAM,CIRCLE,GLOW,ORB,CRACK,BUBBLE,JAW,HOLE,TIGER,SEG,STAR,SHARD,PEINT};
- const tools9={quad,stone,arc,gather,sparks,debris,fist,limb,ground};
+ const tools9={quad,stone,arc,gather,sparks,debris,fist,limb,ground,peint,hot:hotOf,
+  // Même empreinte d'élément, reculée derrière les corps et la balle.
+  element(...a){sink=-2.2;element(...a);sink=0},palOf:id=>id,pal:p=>flameOf(p)};
  const dye=(slot,list)=>list.forEach((h,j)=>{const v=parseInt(h.slice(1),16);palettes[slot][j]=h;material.uniforms.C.value[slot*4+j].set((v>>16)/255,(v>>8&255)/255,(v&255)/255)});
  // Cinématiques d'ultime (cinematiques.js) : même maillage, caméra libre, rien ne vient de l'état du duel.
  function film(seconds,paint,id=-1){
