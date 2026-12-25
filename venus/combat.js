@@ -6,7 +6,7 @@
 const venus=(()=>{
  const {abs,sign,max,min,round,hypot,cos,sin,atan2,PI}=Math,ID=9;
  const CRAMOISI=0,VIOLET=1,OR=2,TURQUOISE=3,ROSE=4;
- // Où pointer le stick sur la palette ouverte, de gauche à droite en éventail.
+ // Où pointer le stick sur la palette ouverte, en éventail : du côté de son dos (cramoisi) vers celui de l'adversaire (rose), comme elle la tient.
  const eventail=[PI,PI*.75,PI/2,PI/4,0];
  // Dégâts, angle, puissance, croissance. kind ball : ces coups viennent de loin, ils ne figent pas Venus.
  const tir=(name,key,damage,angle,base,growth,o)=>({name,key,damage,angle,base,growth,kind:'ball',...o});
@@ -73,7 +73,7 @@ const venus=(()=>{
   if(on===0){
    const n=hypot(u.x,u.y),dx=n>.3?u.x/n:0,dy=n>.3?u.y/n:1,d=T?4.1:3.6;a.x=p.x;a.y=p.y;p.inv=max(p.inv,9);
    const [x,y]=trajet(g,p,dx,dy,d);g.warp(p,x,y);if(dx)p.face=sign(dx);
-   p.vx=dx*.12;p.vy=max(.06,dy*.14);p.rx=p.ry=0;a.dir=[dx,dy];a.fly=true;return;
+   p.vx=dx*.12;p.vy=max(.06,dy*.14);p.rx=p.ry=0;a.cap=[dx,dy];a.fly=true;return;
   }
   const last=a.m.active-1;
   if(on===last&&u.special&&(a.vol=(a.vol||0)+1)<=(T?46:34)){
@@ -99,7 +99,7 @@ const venus=(()=>{
   const u=p.u,{m,t}=a;
   if(t===m.prep-1&&p.ground&&u.special&&!a.rendu){
    if(!a.palette){a.palette=1;a.choix=p.pigment;g.emit('palette',p,1,p.x+p.face*.5,p.y+1.3)}
-   if(hypot(u.x,u.y)>.45&&u.y>-.5){const v=atan2(max(0,u.y),u.x);let best=0;eventail.forEach((e,i)=>{if(abs(e-v)<abs(eventail[best]-v))best=i});if(best!==a.choix){a.choix=best;g.emit('touche',p,1,p.x+p.face*.5,p.y+1.3,{pigment:best})}}
+   if(hypot(u.x,u.y)>.45&&u.y>-.5){const v=atan2(max(0,u.y),u.x*p.face);let best=0;eventail.forEach((e,i)=>{if(abs(e-v)<abs(eventail[best]-v))best=i});if(best!==a.choix){a.choix=best;g.emit('touche',p,1,p.x+p.face*.5,p.y+1.3,{pigment:best})}}
    p.vx*=.7;if(++a.palette<100){a.t--;return}
   }
   if(a.palette&&!a.rendu){a.rendu=1;if(a.choix!==p.pigment){p.pigment=a.choix;g.emit('pigment',p,1,p.x+p.face*.5,p.y+1.3,{pigment:a.choix})}}

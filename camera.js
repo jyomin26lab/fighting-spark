@@ -274,6 +274,7 @@ function fightScene(g,t,advance){
   drawBall(p,t);drawShark(p);
  }
  if(g.things.length||g.ids.includes(BOSS))chimeraView.bodies(g,t);
+ if(g.things.length&&g.ids.includes(9))venusView.bodies(g,t);
  if(screenId!=='pause')remember(g);ghosts(g);matchView.draw(g);
  inkWorld(vfx.draw(g,fx,tilt,false,yaw));lighting.sparks(g,fx);
  retro.warp(choc.moderne?choc.deformations(g,fx).map(o=>o.k?[...project(o.x,o.y),o.r/vw,o.k]:null):[]);

@@ -98,7 +98,7 @@ window.venusGestes=(()=>{
     const k=max(hit,g);stance(.0,1.13,-.1,1.05,k);kick(0,.4,.84,-.7,k);kick(1,-.1,.119,0,k);target(0,1.16-.12*g*abs(u.y||0),1.68+.3*g*(u.y||0),-.12,k);target(1,-.56,1.3-.1*g*(u.y||0),.36,k);regle({head:1.1,tilt:.05+.12*g*(u.y||0)});break;}
    case 'specialU':{ // 16 Saut de Brume : elle plonge vers le portail, le corps en diagonale.
     if(on<0){stance(0,.86,.2,1,c);target(0,.42,1.5,-.12,c);target(1,.34,1.4,.2,c);break}
-    const D=A?.dir||[0,1],[dx,dy]=D,fin=lisse((on-m.active)/9),k=1-fin;stance(.02,1.15,-.04,1.1,k);
+    const D=A?.cap||[0,1],[dx,dy]=D,fin=lisse((on-m.active)/9),k=1-fin;stance(.02,1.15,-.04,1.1,k);
     regle({roll:-Math.atan2(abs(dx),max(.25,dy+.25))*.82*k,head:1.1});target(0,.18,2.7,-.06,k);target(1,-.36,1.7,.34,k);kick(0,.1,.26,-1.2,k);kick(1,-.26,.36,-1.2,k);break;}
    case 'specialD':{ // 17 Lotus Sentinelle, ou la palette ouverte à deux mains.
     if(A?.palette&&!(A.t>m.prep+2)){const e=lisse(A.palette/7),x=[-.05,-.02,0,.02,.05][A.choix??0];stance(-.04,1.1,.0,.42,e);pieds(.26,.119,-.17,-.3,.119,.2,e);target(0,.56+x,1.44,.14,e);target(1,-.0+x,1.44,.5,e);regle({head:mix(.92,.5,e),tilt:-.12*e});break}

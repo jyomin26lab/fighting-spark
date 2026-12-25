@@ -337,6 +337,7 @@ window.venusCorps=(()=>{
   R[1].set(-.2*m.width*m.pelvis,-.05,.235).applyMatrix4(v.buste.matrixWorld);R[2].set(-.265*m.width*m.pelvis,.02,.08).applyMatrix4(v.buste.matrixWorld);
   const y=v.root.rotation.y,tete=v.tete.rotation.z*.6;
   v.chaines.forEach((c,i)=>{c.viser(R[i],f,H,i?tour:tour+tete*f,-lever*f*(i?.8:1));
+   if(p.ground)for(const q of c.cible)q.y=Math.max(q.y,v.root.position.y+.05);
    if(y)for(const q of c.cible){const dx=q.x-R[i].x,dz=q.z-R[i].z;q.x=R[i].x+dx*cos(y)+dz*sin(y);q.z=R[i].z-dx*sin(y)+dz*cos(y)}});
  }
  function suivre(rig,t){
@@ -388,7 +389,7 @@ window.venusCorps=(()=>{
    if(!q)return;
    if(q.lieu){ // posé dans l'espace : sous les pieds, sous les paumes, autour d'elle
     const cle=q.nom+i,o=v.objets[cle]??=v.pivot.add(objet(q.nom)).children.at(-1),m=v.mains,e=q.ecrase||0;o.visible=true;o.scale.set(q.k*(1+e*.45),q.k*(1-e),q.k*(1+e*.45));o.rotation.set(q.rx||0,q.ry||0,q.rz||0,'YXZ');
-    if(q.lieu==='mains')o.position.addVectors(m[0].position,m[1].position).multiplyScalar(.5);else if(q.lieu==='pieds')o.position.addVectors(v.pieds[0].position,v.pieds[1].position).multiplyScalar(.5);else o.position.copy(v.buste.position);
+    if(q.lieu==='mains'){o.position.addVectors(m[0].position,m[1].position).multiplyScalar(.5);const h=o.position.y+v.pivot.position.y;o.position.y+=q.k*(1-e)*min(1,max(0,(h-1.3)/.5))}else if(q.lieu==='pieds')o.position.addVectors(v.pieds[0].position,v.pieds[1].position).multiplyScalar(.5);else o.position.copy(v.buste.position);
     o.position.x+=q.x||0;o.position.y+=(q.y||0)-(q.lieu==='mains'||q.lieu==='pieds'?.5*q.k*(1-e):0);o.position.z+=q.z||0;if(q.sol)o.position.y=q.y-v.pivot.position.y;o.ouvre?.(q.ouvert??0);return}
    const [nom,k=1,x=.12,y=0,z=0,rx=0,ry=0,rz=0,ouvert]=q,cle=nom+i,o=v.objets[cle]??=v.pivot.add(objet(nom)).children.at(-1),m=v.mains[i];
    o.visible=true;o.scale.setScalar(k);o.quaternion.copy(m.quaternion).multiply(new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz,'YXZ')));o.position.copy(m.position).add(tmp.set(x,y,z).applyQuaternion(m.quaternion));

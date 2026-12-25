@@ -593,6 +593,7 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
   const foe=g.ps.find(p=>p.id===src)||g.ps[e.i],pal=src===4&&foe?flameOf(foe):src===BOSS?chimeraView.hue(g,e):src,seed=(x*7.3+y*3.1+e.power*1.7)%13+13|0,dir=e.dir||1;
   const q=min(1,e.age/17);
   if((e.id===BOSS||src===BOSS)&&chimeraView.event(g,e,tools9,kinds))return;
+  if(e.id===9&&!hurt&&venusView.event(g,e,tools9))return;
   if(dessin){
    const p=g.ps[e.i],foyer=/^(charge|full|release)$/.test(k)&&p.act?.key===e.key?focusOf(g,p,e.key):null,bas=k==='jump'||k==='dodge'?y-1:y;
    if(choc.event(g,e,{src,pal,seed,foe,foyer,sol:ground(g,x,k==='hit'||k==='finish'||k==='combo'||k==='release'||k==='ult'?y-1:y),auSol:ground(g,x,bas)===null?null:bas,masse:k==='land'?(e.id===3?1.35:e.id===BOSS?2:1)*(feel.landing&&e.fell!=null?.55+1.2*e.fell:1):1}))return;
@@ -808,6 +809,7 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
   else if(hit){const z=hit.e.type==='ko'?1:0;quad(FRAME,hit.e.x,hit.e.y,-8.9,90,90,hit.e.source??(z?g.ps[1-hit.e.i].id:hit.e.id),0,{seed:hit.e.age>>1,extra:hit.dark?1:0})}
   g.ps.forEach((p,i)=>{if(!(g.exit&&g.winner!==p.i)&&!p.act?.m.quiet)fighter(g,p,g.ps[1-i])});
   if(g.things.length||g.ps.some(p=>p.id===BOSS))chimeraView.paint(g,tools9,kinds);
+  if(g.ps.some(p=>p.id===9))venusView.paint(g,tools9);
   if(g.match?.camps)courtView.paint(g,tools9,kinds);
   globalThis.sparkMods?.paint(g,quad,kinds);
   // Sous le fond du zoom de KO, l'étincelle du coup (figée et grossie par le gel) cède la place à l'étoile d'impact de la séquence.

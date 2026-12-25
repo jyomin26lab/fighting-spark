@@ -78,7 +78,7 @@ const teo={
 const venusMoves={
  jab:move('move.beauty_routine',4,3,7,2,12,.062,.0004,.85,1.35,1.4,.8),
  jab2:move('move.beauty_routine',4,3,8,2,16,.07,.0005,.9,1.3,1.5,.9),
- jab3:{...move('move.beauty_routine',6,5,16,4,34,.19,.0021,1.15,1.35,1.8,1.3),ghost:1},
+ jab3:{...move('move.beauty_routine',6,5,14,4,34,.19,.0021,1.15,1.35,1.8,1.3),ghost:1},
  side:{...move('move.lipstick_slash',7,4,14,9,28,.18,.0022,1.4,1.2,2.3,.75),ghost:1},
  up:{...move('move.powder_bloom',8,13,15,8,88,.25,.0023,.55,1.75,1.5,3.3),ghost:1},
  down:move('move.silk_sweep',6,7,14,8,20,.17,.002,.55,.35,2.9,.7),
@@ -387,7 +387,7 @@ const feelProfiles=[
  {height:1.04,rise:1.03,fall:1.03,prep:.92,recovery:.96,power:1.1},                                                  // Muay-thaï : équilibré, frappes vives
  {rise:1.02,fall:1.04,hang:1.1,fallMax:.96,airAccel:1.05,airKeep:1.35,decel:.9,power:1.09},                            // Natation : ondulation
  {rise:1.03,fall:1.07,hang:1.2,fallMax:.88,airAccel:.94,recovery:1.03,power:0.95},                                      // Golf : sa propre gravité
- {height:1.12,rise:1.04,fall:1.08,hang:1.35,fallMax:.92,airSpeed:1.12,airAccel:1.14,airKeep:1.3,run:1,accel:.92,decel:.95,prep:1.03,recovery:1.05,power:0.94} // Magie cosmétique : légère, longue en l'air, pas pressée au sol
+ {height:1.1,rise:1.03,fall:1.06,hang:1.3,fallMax:.92,airSpeed:1.12,airAccel:1.14,airKeep:1.3,run:1,accel:.92,decel:.95,prep:1.03,recovery:1.05,power:0.94} // Magie cosmétique : légère, longue en l'air, pas pressée au sol
 ];
 // Coups aériens : gravité, part de l'élan gardée au départ (x, y), contrôle, plafond de chute, poussée en avant au contact,
 // réception, suspension (pas, une seule fois par envol : aucun vol possible). Les écarts par athlète suivent l'idée du coup.

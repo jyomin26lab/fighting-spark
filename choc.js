@@ -19,6 +19,8 @@ const choc=(()=>{
   return out;
  }
  let reglages={};try{reglages=propre(JSON.parse(localStorage.getItem(CLE)))}catch{}
+ // Avant Venus, CHIMÈRE-09 portait le numéro 9 : ses réglages la suivent au numéro 10, une seule fois.
+ try{if(!localStorage.getItem(CLE+'-dix')){for(const k of Object.keys(reglages))if(k.startsWith('9/')){reglages['10'+k.slice(1)]=reglages[k];delete reglages[k]}localStorage.setItem(CLE+'-dix','1');localStorage.setItem(CLE,JSON.stringify(reglages))}}catch{}
  const ranger=()=>{try{localStorage.setItem(CLE,JSON.stringify(reglages))}catch{}};
  const NEUTRE=neutre();let essai=null; // essai : réglages en cours dans le studio, prioritaires et jamais enregistrés d'eux-mêmes
  const reglage=(id,key)=>essai?.id===id?essai:reglages[id+'/'+key]||reglages[id+'/*']||NEUTRE;
@@ -84,6 +86,15 @@ const choc=(()=>{
   [[c('coeur','spark',.7,{f:3,d:2,p:1,gain:1.8,z:1.62}),jet('element','noyau',1,{n:1,a:0,f:11,long:.42}),c('etoile','eclats-aspires',1.25,{f:9,d:5,g:-.45,creux:1}),c('element','anneau-gravite',1.35,{n:2,a:1,p:4,d:6,f:15,g:.35,tour:.05}),c('onde','lentille',1.5,{n:3,a:4,p:10,d:8,f:17,g:.4,tour:-.03,pal:'a'}),
     c('onde','orbites',1.6,{n:4,a:4,p:10,d:9,f:20,g:.3,tour:.04,s:ADD}),c('encre','encre-dechire',1.15,{n:3,a:1,p:3,d:5,f:12,s:ENCRE,z:1.2,h:.7}),jet('etincelles','aspire',9,{a:0,f:16,ouv:6.2,long:.4,ep:.045,pal:'a'})],
    [c('coeur','spark',.7,{f:3,d:2,p:1,gain:1.8,z:1.62}),jet('element','noyau',1,{n:2,a:0,f:12,long:.6}),c('etoile','lentille',1.2,{f:9,d:4,g:-.35,creux:1}),c('element','orbites',1.7,{n:2,a:1,p:5,d:7,f:17,g:.3,tour:.07,s:ADD,pal:'a'}),c('element','eclats-aspires',1.6,{n:3,a:2,p:6,d:7,f:16,g:-.4,creux:1}),c('onde','anneau-gravite',1.7,{n:3,a:4,p:9,d:8,f:17,g:.4,h:.6,tour:-.04}),c('encre','encre-eclat',1.2,{n:3,a:1,p:3,d:5,f:12,s:ENCRE}),jet('etincelles','aspire',11,{a:0,f:16,ouv:6.2,long:.5,ep:.045})]],
+  // VENUS : le maquillage. 0 la poudre qui éclate, 1 le rouge à lèvres étalé, 2 les cristaux et le miroir, 3 la soie et le lotus. Paillettes et pétales retombent.
+  [[c('coeur','scintille',.95,{f:4,d:2,p:1,gain:2.2,z:1.62}),c('etoile','poudre',1.25,{a:0,f:14,d:5,x:.22,g:.35,gain:1.25,creux:1}),c('encre','encre-eclat',1.25,{n:3,a:1,p:3,d:5,f:12,s:ENCRE,z:1.2}),c('element','fard',1.5,{n:2,a:2,p:7,d:8,f:21,x:.4,y:.12,g:.4,droit:1,s:MATIERE,contour:.8}),
+    c('element','lotus',1.15,{n:4,a:3,p:7,d:10,f:20,x:.2,y:.25,droit:1,g:.3,z:-.6}),jet('etincelles','paillettes',8,{a:1,f:22,ouv:2.4,long:.3,v:1.1,pal:'a'}),jet('etincelles','petales',5,{n:2,a:2,f:26,ouv:2.2,long:.32,v:1})],
+   [c('coeur','spark',.75,{f:4,d:2,p:1,gain:2,z:1.62}),c('etoile','coup-fard',1.45,{f:12,d:5,x:.12,r:.12,g:.08,gain:1.35,trace:[0,2]}),c('encre','encre-griffe',1.35,{n:2,a:1,p:3,d:6,f:13,s:ENCRE,z:1.2,r:-.15}),c('element','baiser',.8,{n:3,a:2,p:5,d:8,f:17,x:.6,y:.3,r:.18,g:.2,z:-.6}),
+    c('element','cristal',.95,{n:4,a:2,p:5,d:8,f:18,x:.6,y:-.2,g:.4,s:VERRE}),jet('etincelles','gouttes',6,{n:2,a:1,f:17,ouv:1.3,long:.3,ep:.1,v:1.1}),jet('etincelles','paillettes',7,{a:1,f:20,ouv:1.5,long:.3,pal:'a'})],
+   [c('coeur','scintille',1.05,{f:5,d:2,p:1,gain:2.4,z:1.62}),c('etoile','cristal',1.25,{f:11,d:4,g:.25,gain:1.5,pal:42,creux:1}),c('element','miroirs',1.55,{n:3,a:1,p:5,d:7,f:17,g:.3,pal:42,s:VERRE,tour:.02}),c('encre','encre-eclat',1.15,{n:3,a:1,p:3,d:5,f:12,s:ENCRE,z:1.2}),
+    c('element','couronne',1.5,{n:4,a:3,p:7,d:9,f:20,y:.45,droit:1,g:.25,pal:42}),jet('etincelles','verre',8,{a:1,f:17,ouv:5.6,long:.3,v:.9,pal:42}),jet('etincelles','paillettes',7,{a:1,f:20,ouv:5.8,long:.28,pal:'a'})],
+   [c('coeur','scintille',.85,{f:4,d:2,p:1,gain:2.1,z:1.62}),c('etoile','soie',1.55,{f:13,d:5,x:.15,g:.15,gain:1.25,trace:[2,3]}),c('encre','encre-gerbe',1.15,{n:3,a:1,p:3,d:5,f:13,x:.3,s:ENCRE,z:1.2}),c('element','lotus',1.2,{n:3,a:2,p:6,d:9,f:20,droit:1,y:.15,g:.3,z:-.6}),
+    c('onde','mandala',1.7,{n:4,a:3,p:9,d:9,f:20,g:.35,tour:.03,pal:'a',s:ADD,creux:1}),jet('etincelles','petales',8,{a:1,f:26,ouv:2.6,long:.34,v:1.1}),jet('etincelles','paillettes',5,{n:2,a:2,f:20,ouv:2,long:.26,pal:'a'})]],
   // CHIMÈRE-09 : la dimension. Une longue entaille blanche et bleue, des lames de verre noir croisées, braises, et des éclats volés aux autres.
   [[c('coeur','spark',.8,{f:4,d:2,p:1,gain:2,z:1.62,r:.5}),c('encre','encre-dechire',1.45,{n:2,a:0,p:3,d:6,f:15,s:ENCRE,z:1.2}),c('etoile','dechirure',1.7,{f:12,d:6,h:.85,r:.35,g:.12,pal:'a',gain:1.7,trace:[0,2]}),c('element','verre',1.35,{n:2,a:1,p:4,d:7,f:17,r:-.35,g:.12,s:VERRE,pal:'a',devant:4}),
     c('element','eclats-inverses',1.5,{n:3,a:2,p:7,d:8,f:19,g:-.3,s:VERRE,pal:'a',creux:1}),c('element','silhouette-dechiree',1.5,{n:4,a:3,p:7,d:9,f:20,x:.45,g:.2,z:-.6}),jet('etincelles','braises',9,{a:1,f:20,ouv:1.6,long:.4,pal:31}),jet('etincelles','voles',6,{n:3,a:2,f:20,ouv:5.8,long:.26})],
@@ -94,6 +105,7 @@ const choc=(()=>{
  // Chaque coup a sa mise en scène : une recette par direction de smash, une autre pour les gestes tournants ou plongeants.
  const CHOIX=[{base:0,heavy:3,heavyU:1,heavyD:2,airD:3,specialF:3,jab3:3},{base:0,heavyU:1,heavyD:0,airF:1,airB:1,side:1,specialF:1},{base:0,heavy:1,side:1,dash:1,special:1,ult:1},{base:0,heavyU:3,heavyD:1,airD:1,specialD:1,dash:2,specialU:3},{base:0,heavy:2,heavyU:3,heavyD:1,airF:2,airU:3,up:3,down:1,specialF:1,specialU:3,dash:2},
   {base:0,heavy:1,side:1,airF:1,airB:1,specialF:1,specialU:1},{base:0,heavy:1,jab3:1,dash:1,airU:1,specialF:1,ult:1},{base:0,heavyU:1,heavyD:1,airU:1,dash:1,airB:1,specialU:1},{base:0,heavyU:1,heavyD:1,special:1,ult:1},{base:0,heavyU:3,heavyD:1,airF:1,jab:2,jab2:2,side:2,specialF:3}];
+ CHOIX.splice(9,0,{base:0,side:1,airF:1,heavy:1,up:0,airU:2,heavyU:2,special:2,down:3,airB:3,specialD:3,throw:3,grab:3,ult:0});
  const recette=(id,key,v)=>RECETTES[id][v>=0?v%RECETTES[id].length:CHOIX[id][key]??CHOIX[id].base];
 
  // Étincelles, gouttes, éclats : peu, toutes tournées vers la vraie direction du coup, longueurs et vitesses inégales.
@@ -114,6 +126,8 @@ const choc=(()=>{
    else if(l.sorte==='braises'){const s=D*pousse;forme('braise',x+cos(v)*s+.08*Z*sin(t*7+i),y+sin(v)*s+.28*Z*t*t,L*.62*(1-t*.5),L*.56*(1-t*.5),{pal:p,rot:v+.35*sin(t*6+i),t:max(0,t*1.5-.5),z:l.z,seed:i,halo:.3,gain:R.lumiere})}
    else if(l.sorte==='eclats'){const s=D*pousse,z=L*(.7+.6*r3)*(1-t*.35);forme('eclat-roche',x+cos(v)*s,y+sin(v)*s+.25*Z*pousse-.95*Z*t*t,z,z,{pal:p,s:MATIERE,style:MATIERE,rot:v+t*(4+5*r2)*d,z:i%3?l.z:-.5,seed:i,halo:0,boil:0,t:max(0,t*4-3)})}
    else if(l.sorte==='verre'||l.sorte==='voles'){const s=D*(l.sorte==='voles'?1.35-pousse*.5:pousse),z=L*(1-t*.6);forme('eclat-roche',x+cos(v)*s,y+sin(v)*s,z*1.3,z*.6,{pal:l.sorte==='voles'?(i*3+seed)%9:p,style:l.sorte==='voles'?LUMIERE:VERRE,rot:v+t*2.2*(i%2?1:-1),z:l.z,seed:i,halo:.2,boil:0,gain:R.lumiere})}
+   else if(l.sorte==='paillettes'){const s=D*pousse,z=L*(1-t*.7)*(.65+.35*sin(age*1.1+i*2));forme('scintille',x+cos(v)*s,y+sin(v)*s-.35*Z*t*t,z,z*1.15,{pal:i%4===3?pal:p,rot:.1*sin(i),z:l.z,seed:i,halo:.35,boil:0,gain:1.5*R.lumiere})}
+   else if(l.sorte==='petales'){const s=D*pousse,z=L*(1-t*.35),b=t*9*(.6+r2)+i*2;forme('petale',x+cos(v)*s+.14*Z*sin(b*.7)*t,y+sin(v)*s+.12*Z*pousse-.55*Z*t*t,z*(.45+.55*abs(cos(b))),z,{pal:p,rot:v+t*3*(i%2?1:-1),z:i%3?l.z:-.5,seed:i,halo:.15,boil:0,t:max(0,t*3-2)})}
    else if(l.sorte==='aspire'){const u=t<.3?1-t/.3:(t-.3)/.7,s=D*(t<.3?.25+u:.25+1.1*expo(u)),w=v+(t<.3?-.7*u:.9*u);aiguille(x+cos(w)*s,y+sin(w)*s*.8,L*(1-t*.6),ep*(1-t*.8),w+(t<.3?PI:0)+.5,p,1,l.z,R.lumiere)}
   }
  }
@@ -171,7 +185,7 @@ const choc=(()=>{
   const z=p.showZone;if(!M.choix&&z&&p.act){let best=1e9;for(const m of MEMBRES){const b=M.p[m],i=M.n-1;if(Number.isNaN(b[i*2]))continue;const e=hypot(b[i*2]-z.x,b[i*2+1]-z.y)-portee(m);if(e<best){best=e;M.choix=m}}}
   return M;
  }
- const RUBAN=[E.R.FOUDRE,E.R.EAU,E.R.VENT,E.R.TRAIT,E.R.FEU,E.R.ENCRE,E.R.FEU,E.R.EAU,E.R.TRAIT,E.R.ENCRE],LARGE=[.75,1.2,1.15,1.35,1.5,.8,1.05,1.25,.9,1.25];
+ const RUBAN=[E.R.FOUDRE,E.R.EAU,E.R.VENT,E.R.TRAIT,E.R.FEU,E.R.ENCRE,E.R.FEU,E.R.EAU,E.R.TRAIT,E.R.EAU,E.R.ENCRE],LARGE=[.75,1.2,1.15,1.35,1.5,.8,1.05,1.25,.9,1.2,1.25];
  // Lisse les positions en une courbe (Catmull-Rom, quatre points par pas) et retire celles de plus de « duree » pas.
  function courbe(M,m,clock,duree){
   const b=M.p[m];let k=0,i0=0;while(i0<M.n&&(clock-M.t[i0]>duree||Number.isNaN(b[i0*2])))i0++;
@@ -220,7 +234,7 @@ const choc=(()=>{
 
  // ── Charge des smashs, en trois temps : l'énergie se rassemble, l'élément se montre et bat, puis tout se fige, clair et stable.
  // Les grandes formes restent derrière le corps ; devant, seulement de fines aiguilles et l'étincelle du membre.
- const ELEMENT=['foudre-etoile','tourbillon','tourne-ballon','pics','flamme-couronne','sceau','flamme-doree','aileron','anneau-gravite','silhouette-dechiree'];
+ const ELEMENT=['foudre-etoile','tourbillon','tourne-ballon','pics','flamme-couronne','sceau','flamme-doree','aileron','anneau-gravite','mandala','silhouette-dechiree'];
  function charge(g,p,o){
   const a=p.act,k=a.charge/60,id=p.id,f=p.face,t=g.clock,R=reglage(id,a.key),pal=R.teinte?teinteLibre(R.teinte):o.pal,acc=accent(id),plein=k>=1,bat=plein?.5+.5*sin((a.held-60)*.16):0,off=n=>R.sans.includes(n);
   const [cx,cy]=o.foyer,sol=o.sol,B=o.corps*R.taille,L=R.lumiere,mi=pas(k,.3,.75),x=p.x,y=p.y,eclat=plein?max(0,1-(a.held-60)/9):0;
@@ -242,12 +256,13 @@ const choc=(()=>{
    if(id===5&&mi>.6)forme('encre-dechire',x,y+1.1,s*1.3,s*.9,{pal,style:ENCRE,z:-.85,rot:.1*sin(t*.05),alpha:.85});
    if(id===3&&k>.3)for(let i=0;i<5;i++){const c=(t*.013+rand(i+60))%1,q=(.2+.16*rand(i+62))*min(1,(1-c)*4);forme('eclat-roche',x+(i%2?1:-1)*(1.4-.5*c)*B,sol+c*(.6+1.5*k),q,q,{pal:acc,style:MATIERE,rot:t*.03+i*2,z:i%3?1:-.7,boil:0,halo:0})}
    if(id===7)for(let i=0;i<2;i++){const c=(t*.016+i*.5)%1;forme('bulles',x+(i?.75:-.75)*B,sol+c*(1.2+1.3*k),.8*B,.8*B,{pal,z:i?1.25:-.6,t:max(0,c*2-1),boil:.02,contour:.6})}
+   if(id===9)for(let i=0;i<5;i++){const c=(t*.011+rand(i+30))%1,b=t*.05+i*TAU/5;forme('petale',x+cos(b)*(1.5-.5*c)*B,sol+c*(1.2+1.8*k),(.2+.12*rand(i+8))*min(1,(1-c)*4),.3*min(1,(1-c)*4),{pal,rot:b,z:sin(b)>0?1.2:-.7,boil:0,halo:.1})}
    if(id===BOSS)forme('eclats-inverses',cx,cy,s*(1.15-.25*v),s*(1.15-.25*v),{pal,style:VERRE,z:-.6,tour:-t*.02});
   }
   // Le sol : la poussière s'écarte dès le deuxième temps.
   if(!off('residu')&&k>.4)for(const c of [-1,1]){const q=(t*.028+(c>0?.5:0))%1;forme('poussiere-sol',x+c*(.6+q*(.7+k))*B,sol+.22,c*(.7+.5*q),.55+.25*q,{pal:DUST,style:MATIERE,z:c>0?.9:-.7,t:max(.08,q*1.1-.15),seed:floor(t*.028+(c>0?.5:0))+c,halo:0,contour:1})}
   // Pleine puissance : une seule grande ouverture, puis l'anneau reste ouvert autour du membre.
-  if(!off('onde')&&plein){const u=pas(a.held,60,72);if(u<1)forme(id===0?'onde-foudre':id===4?'flamme-couronne':id===5?'sceau':'onde-pinceau',cx,cy,(1.2+3.6*expo(u))*B,(1.2+3.6*expo(u))*B,{pal,z:-.5,t:-(u**2),gain:1.5*L,seed:3})}
+  if(!off('onde')&&plein){const u=pas(a.held,60,72);if(u<1)forme(id===0?'onde-foudre':id===4?'flamme-couronne':id===5?'sceau':id===9?'mandala':'onde-pinceau',cx,cy,(1.2+3.6*expo(u))*B,(1.2+3.6*expo(u))*B,{pal,z:-.5,t:-(u**2),gain:1.5*L,seed:3})}
  }
 
  // ── Événements. Renvoie vrai quand l'effet est entièrement dessiné ici.
@@ -284,7 +299,7 @@ const choc=(()=>{
   }
   if(k==='ult'){
    const u=pas(age,0,22);if(u>=1)return true;const s=2.4+7*expo(u);
-   forme(src===0?'onde-foudre':src===4?'flamme-couronne':src===5?'sceau':src===8?'orbites':src===BOSS?'eclats-inverses':src===1?'tourbillon':'onde-pinceau',x,y,s,s,{pal,z:-.9,t:-pas(age,6,22),tour:age*.05,style:src===BOSS?VERRE:LUMIERE,gain:1.5});
+   forme(src===0?'onde-foudre':src===4?'flamme-couronne':src===5?'sceau':src===8?'orbites':src===BOSS?'eclats-inverses':src===1?'tourbillon':src===9?'mandala':'onde-pinceau',x,y,s,s,{pal,z:-.9,t:-pas(age,6,22),tour:age*.05,style:src===BOSS?VERRE:LUMIERE,gain:1.5});
    forme('encre-eclat',x,y,s*1.1,s*.8,{pal,style:ENCRE,z:-1.2,t:-pas(age,5,18),seed});
    if(sol!==null)forme('onde-sol',x,sol+.12,s*1.25,s*.5,{pal,z:.6,t:-pas(age,5,20)});
    return true;

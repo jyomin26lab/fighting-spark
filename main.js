@@ -297,7 +297,7 @@ front.onclick=e=>{
  const [x]=pointAt(e);
  nav(z.cmd||(z.adjustable&&x<z.mid?'left':'ok'),touch.device);
 };
-const visualEvents=new Set(['sudden','cast','rebirth','charge','full','release','fizzle','warp','reflect','quake','slam','seal','detonate','rhythm','hit','finish','combo','conjure','coreopen','corehit','rupture','breach','overload','assimilate','block','break','ko','catch','bounce','clash','turn','land','jump','dodge','grip','ult','volley','bolt','swap','surge','shatter','gain','barrage','splash','geyser','stroke','flag','pot','plunge','pass','bubble','trap','pop','touch','bank','ballbounce','dive','slide','arm','super','net','point','goal','dunk','ringout','spike','wallbreak','splat','wallhit','post','rim','board','rope','ropebreak']);
+const visualEvents=new Set(['prisme','rayon','toupie','parfum','bris','brume','palette','touche','pigment','poudrier','lotus','eclos','fane','couronne','houppe','retouche','sudden','cast','rebirth','charge','full','release','fizzle','warp','reflect','quake','slam','seal','detonate','rhythm','hit','finish','combo','conjure','coreopen','corehit','rupture','breach','overload','assimilate','block','break','ko','catch','bounce','clash','turn','land','jump','dodge','grip','ult','volley','bolt','swap','surge','shatter','gain','barrage','splash','geyser','stroke','flag','pot','plunge','pass','bubble','trap','pop','touch','bank','ballbounce','dive','slide','arm','super','net','point','goal','dunk','ringout','spike','wallbreak','splat','wallhit','post','rim','board','rope','ropebreak']);
 function playCue(g,e){
  if(e.type==='cue'){sparkMods.cue(e.cue,e.i);return}
  const who=e.source??(['hit','finish','combo'].includes(e.type)?g.ids[1-e.i]:e.id);

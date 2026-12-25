@@ -35,7 +35,7 @@ ok(19,'les 27 smashs touchent un adversaire collé, de trois gabarits');
  for(const id of ids)for(const key of ['heavy','heavyD']){let d=4.5;while(d>.5&&!touch(id,key,{dx:d}))d-=.05;
   assert(d>=(key==='heavy'?2.4:2.35),name(id)+' '+key+' portée '+d.toFixed(2));const r=blow(id,0,key,{dx:d-.05}),m=books[id][key],one=(m.impacts||[m]).length===1;
   // Bout de course : la pointe, une seule fois, plus forte que la zone principale.
-  if(one){assert.equal(r.hits.length,1);assert(r.hit.pointe,name(id)+' '+key+' pointe');assert.equal(r.hp,Math.round(m.damage*feel.tipDamage))}
+  if(one){assert.equal(r.hits.length,1);if(id===9){assert(!r.hit.pointe,'le baiser et les vagues de Venus voyagent : pas de pointe');continue}assert(r.hit.pointe,name(id)+' '+key+' pointe');assert.equal(r.hp,Math.round(m.damage*feel.tipDamage))}
   if(key==='heavy')reach[name(id)]=+d.toFixed(2)}
  ok(20,'à portée maximale, la pointe touche : '+JSON.stringify(reach))}
 

@@ -26,7 +26,9 @@ const chargePoses=[
   heavyU:{s:[0,.66,.5,1.25],h:[[.4,.5,-.06],[.36,.42,.1]],f:[[.36,.119,-.2],[-.36,.119,.22]],part:'main1'},            // plié comme avant un plongeon
   heavyD:{s:[-.05,.7,.3,1.2],h:[[.55,1.2,-.22],[-.5,1.2,.34]],f:[[-.8,.28,-.28],[.12,.119,.15]],leg:0,toe:.2,part:'pied-1'}},
  {heavy:{s:[-.08,1,.05,.6],part:'club'},heavyU:{s:[-.06,.8,.3,.7],part:'club'},heavyD:{s:[-.05,.86,.2,.8],part:'club'}}, // Ewan : le club est armé par son propre geste
- {heavy:{part:'main1'},heavyU:{part:'main-1'},heavyD:{part:'main1'}}, // Venus : ses poses sont dans venus/gestes.js
+ {heavy:{s:[-.05,1.05,-.04,.42],h:[[.2,1.78,.2],[.5,1.62,.42]],f:[[.32,.119,-.18],[-.34,.119,.2]],part:'main-1'},     // Venus : le rouge aux lèvres, le miroir tenu devant elle
+  heavyU:{s:[0,.72,.3,1],h:[[.42,.92,-.06],[.18,.84,.32]],f:[[.5,.119,-.22],[-.5,.119,.24]],part:'main-1'},            // le poudrier fermé, tout près du sol
+  heavyD:{s:[-.04,.98,-.16,1.3],h:[[.22,2.3,-.22],[-.02,2.3,.26]],f:[[.58,.119,-.24],[-.56,.119,.28]],part:'main1'}},  // la houppette géante soulevée à deux mains
  {heavy:{part:'main1'},heavyU:{part:'main-1'},heavyD:{part:'main1'}} // Chimère-09 : ses poses sont dans chimere/gestes.js
 ];
 // Anatomie en facettes. Une géométrie colorée par segment mobile.
