@@ -23,7 +23,7 @@ const ArcadeIntensity={
  shift(run,d){if(!run.locked)run.currentIntensity=ArcadeDifficulty.snap(run.currentIntensity+d);run.highestIntensity=Math.max(run.highestIntensity,run.currentIntensity)}
 };
 // Terrain de chaque athlète. Un nouvel athlète sans ligne ici reçoit un terrain d'après son numéro.
-const arcadeHomes=[4,12,3,5,13,1,11,14,2],homeOf=id=>arcadeHomes[id]??id%stageDefs.length;
+const arcadeHomes=[4,12,3,5,13,1,11,14,2,0],homeOf=id=>arcadeHomes[id]??id%stageDefs.length;
 const ArcadeOpponentPool={
  kinds:{accessible:{d:-.8,reward:1,mult:1},equilibre:{d:0,reward:2,mult:1.25},risque:{d:1,reward:3,mult:1.6}},
  // Trois propositions parmi ceux qui restent ; deux quand ils ne sont plus que deux ; le dernier ne se choisit pas.
@@ -55,7 +55,7 @@ const ArcadeMinigames={
 };
 const ArcadeEncounter={
  // Une fonction par boss : il prend la suite du dernier adversaire. Chimère-09 (chimere/) garde le laboratoire Omega.
- bosses:[run=>({type:'boss',id:9,kind:'equilibre',intensity:run.currentIntensity,reward:3,mult:2.5,special:null,stage:17})],
+ bosses:[run=>({type:'boss',id:BOSS,kind:'equilibre',intensity:run.currentIntensity,reward:3,mult:2.5,special:null,stage:17})],
  // Le parcours complet, d'après le nombre d'adversaires : combats, épreuves intercalées, parfois un miroir, puis le dernier.
  plan(total,seed){
   const out=[],draw=arcadeDraw(seed,'parcours'),mirror=total>4&&draw()<.6?3+Math.floor(draw()*(total-4)):0;

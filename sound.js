@@ -91,9 +91,9 @@ const {audioOn,sound,music,duck,reelSound,vocal,fadeVocal}=(()=>{
 
  // Chaque événement empile des prises ElevenLabs : [nom, volume, vitesse, retard].
  // Un coup raté ne déclenche jamais le corps du choc.
- const elements=['foudre','eau','vent','roche','feu','ombre','esprit','abysse','gravite','chimere'];
+ const elements=['foudre','eau','vent','roche','feu','ombre','esprit','abysse','gravite','fard','chimere'];
  const signals={ready:.34,ult:1,finish:.8,ko:.8,sudden:.9,win:3.2,start:.5,announce:1.2,quake:.46,slam:.3,bolt:.4,detonate:.6,barrage:.5,geyser:.4,pot:.45};
- const pace=[1.12,1,1.18,.84,1.06,1.26,.96,1.02,.9,.72];
+ const pace=[1.12,1,1.18,.84,1.06,1.26,.96,1.02,.9,1.1,.72];
  const juggles={foot:['frappe_ballon',1],basket:['rebond',1],volley:['manchette',1.05],tennis:['balle',1.05],rugby:['frappe_ballon',.82],medecine:['reception',.7],spark:['renait_lache',1.25],pasteque:['pasteque',1],bombe:['boing',.85],haltere:['poteau',.75],poulet:['poulet',1],tete:['boing',1.2]};
  // VOLLEY ET TENNIS. La main ou la raquette, puis la matière touchée : panneau, vitre, verrière, sable, court, filet.
  // Plus c'est fort, plus c'est ample et grave. Le public réagit au point selon ce qu'il vient de voir.
@@ -210,7 +210,7 @@ function mixFor(type,id,n,key,feel){
    case 'turn':return id===0||id===2?[['crisse',.2,id?1.15:1]]:[['pas',.3,1.3]];
    case 'dribble':return [['rebond',.28,id===2?1.3:1]];
    case 'bounce':return [['rebond',id===8?.3:.55,id===8?1.9:id===2?1.25:1]];
-   case 'pass':return id===9?[['frappe_ballon',.8,.8],['chimere_appel',.6,1.3]]:id===8?[['swing',.95],['gravite_appel',.35,1.2]]:id===2?[['frappe_ballon',.9],['vent_appel',.45,1.2]]:[['rebond',.6,1.15],['foudre_appel',.4,1.1]];
+   case 'pass':return id===BOSS?[['frappe_ballon',.8,.8],['chimere_appel',.6,1.3]]:id===8?[['swing',.95],['gravite_appel',.35,1.2]]:id===2?[['frappe_ballon',.9],['vent_appel',.45,1.2]]:[['rebond',.6,1.15],['foudre_appel',.4,1.1]];
    case 'catch':return [['reception',.65]];
    // Corps au sol : mat, puis de plus en plus grave ; le plus fort fait craquer le terrain.
    case 'slam':return [[['reception',.8,.7],['pas',.5,.6]],[['lourd',.7,.72],['reception',.7,.6,.02]],[['seisme',.8,1],['lourd',.8,.6],['roche_choc',.55,.8,.05]]][Math.min(2,n)];

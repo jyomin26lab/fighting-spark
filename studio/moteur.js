@@ -142,6 +142,8 @@ window.sparkMods=(()=>{
  const marks=new WeakMap();let count=0;
  const key=id=>{const l=byId.get(id);return l?Object.values(l).map(a=>{if(!marks.has(a))marks.set(a,++count);return marks.get(a)}).join('.'):''};
  // ── Effets et sons.
+ // Une création garde ses numéros de couleur : 9 (flamme bleue) et 10 (poussière) ont cédé leur place à Venus et à CHIMÈRE-09.
+ const TEINTES={9:24,10:36};
  const fxTypes={trainee:['studio.light_trail',null,12],eclat:['studio.explosion','BURST',18],onde:['studio.shockwave','RING',20],etoile:['studio.impact_star','STAR',14],croissant:['studio.cutting_crescent','SLASH',14],aura:['studio.aura','AURA',30],lueur:['studio.glow','GLOW',20],
   eclair:['studio.lightning_bolt','BOLT',12],vitesse:['studio.speed_line','STREAK',14],tornade:['studio.tornado','TORNADO',30],tourbillon:['studio.ground_whirl','SPIRAL',30],fumee:['studio.smoke','SMOKE',26],colonne:['studio.energy_column','BEAM',22],cercle:['studio.circle','CIRCLE',30],
   bille:['studio.energy_orb','ORB',20],fissure:['studio.ground_crack','CRACK',30],bulle:['studio.bubble','BUBBLE',30],tigre:['studio.tiger_head','TIGER',20],trou:['studio.black_hole','HOLE',30],machoires:['studio.jaws','JAW',18],losange:['studio.shard','SHARD',14]};
@@ -152,7 +154,7 @@ window.sparkMods=(()=>{
   for(const e of anim.fx){
    const start=e.when==='hit'?hitAt==null?NaN:max(hitAt,0):e.f,age=(f-start)*e.speed,k=age/e.life;
    if(!(age>=0&&k<1))continue;
-   const pal=e.pal===9?24:e.pal; // la flamme bleue des créations a cédé son numéro au boss
+   const pal=TEINTES[e.pal]??e.pal;
    const J=(at,g)=>{const v=pointAt(anim,g,e.joint,dims);return [p.x+p.face*(v.x*h+e.x),p.y+v.y*h+e.y,v.z*h+.35]};
    const alpha=min(1,e.alpha*min(1,(1-k)*4)),rot=p.face>0?e.rot*D:PI-e.rot*D,opt={rot,seed:e.f+3,alpha};
    if(e.type==='trainee'){
@@ -197,7 +199,7 @@ window.sparkMods=(()=>{
    markers:list(a.markers,m=>({f:int(m.f,0,dur,0),name:text(m.name,tr('studio.marker'),30)})),attack,
    boxes:list(a.boxes,b=>({kind:['hit','hurt','safe'].includes(b.kind)?b.kind:'hit',shape:['sphere','capsule','segment'].includes(b.shape)?b.shape:'sphere',a:jt(b.a,'hips'),b:jt(b.b,'hips'),x:num(b.x,-6,6,0),y:num(b.y,-6,6,0),r:num(b.r,.03,4,.25),len:num(b.len,0,8,.6),ang:num(b.ang,-360,360,0),
     from:int(b.from,0,dur,0),to:int(b.to,0,dur,dur),damage:b.damage==null?null:num(b.damage,0,200,0),angle:b.angle==null?null:num(b.angle,-180,180,0),power:b.power==null?null:num(b.power,0,5,1),name:text(b.name,'',30)})),
-   fx:list(a.fx,e=>has(fxTypes,e.type)&&{type:e.type,f:int(e.f,0,dur,0),life:int(e.life,1,300,14),joint:jt(e.joint,'body'),x:num(e.x,-8,8,0),y:num(e.y,-8,8,0),size:num(e.size,.1,20,1.5),alpha:num(e.alpha,0,1,1),pal:int(e.pal,0,19,char),rot:num(e.rot,-360,360,0),speed:num(e.speed,.1,5,1),follow:!!e.follow,back:!!e.back,when:when(e.when)}),
+   fx:list(a.fx,e=>has(fxTypes,e.type)&&{type:e.type,f:int(e.f,0,dur,0),life:int(e.life,1,300,14),joint:jt(e.joint,'body'),x:num(e.x,-8,8,0),y:num(e.y,-8,8,0),size:num(e.size,.1,20,1.5),alpha:num(e.alpha,0,1,1),pal:int(e.pal,0,19,char<9?char:0),rot:num(e.rot,-360,360,0),speed:num(e.speed,.1,5,1),follow:!!e.follow,back:!!e.back,when:when(e.when)}),
    sounds:list(a.sounds,s=>typeof s.name==='string'&&{name:s.name.slice(0,80),f:int(s.f,0,dur,0),vol:num(s.vol,0,2,.8),rate:num(s.rate,.25,4,1),when:when(s.when)}),
    events:list(a.events,e=>['secousse','vibration'].includes(e.type)&&{type:e.type,f:int(e.f,0,dur,0),k:num(e.k,0,1,.3),when:when(e.when)})};
  }
@@ -234,7 +236,7 @@ window.sparkMods=(()=>{
   const none=new Set(applied.filter(([,v])=>v===null).map(([k])=>k));
   library=gather(applied.map(([,v])=>v).filter(Boolean)).filter(a=>!none.has(slotKey(a.char,a.slot)));use(library);return library;
  }
- return {postures,slotsOf,slotNames,isAttack,airborne,stateAt,durationOf,cycles,joints,volumeOf,hit,hurt,attackOf,fxTypes,paintAnim,paint,cue,cleanAnim,newId,bake,pick,has:id=>byId.has(id),key,off,on,use,store,load,slotKey,
+ return {postures,slotsOf,slotNames,isAttack,airborne,stateAt,durationOf,cycles,joints,volumeOf,hit,hurt,attackOf,fxTypes,TEINTES,paintAnim,paint,cue,cleanAnim,newId,bake,pick,has:id=>byId.has(id),key,off,on,use,store,load,slotKey,
   get active(){return active},get library(){return library}};
 })();
 if(typeof document!=='undefined'&&typeof indexedDB!=='undefined')sparkMods.ready=sparkMods.load();

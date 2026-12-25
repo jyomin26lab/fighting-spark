@@ -1,7 +1,7 @@
 'use strict';
 // La foulée : boucle sans couture, vraie suspension, angles d'une course, pied d'appui immobile dans le monde, même mouvement à 30 comme à 144 images par seconde.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-global.window=global;require('../vendor/three.js');require('../athletes.js');
+global.window=global;require('../vendor/three.js');require('../athletes.js');require('../venus/gestes.js');require('../venus/modele.js');
 const L=locomotion,D=180/Math.PI,N=240,out=[];
 const {roster}=new Function(fs.readFileSync(path.join(__dirname,'..','moves.js'),'utf8')+'\nreturn {roster}')();
 // 1. Le cycle, à toutes les vitesses et pour tous les profils.

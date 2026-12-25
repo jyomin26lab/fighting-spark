@@ -15,7 +15,7 @@ const chimera=(()=>{
   nine:[1,3.6,1.5,900,2],collapse:[2,30,1.3,1100,2],extinct:[2.5,30,1.3,900,2],replica:[2.5,30,1.2,1200,2],geyser:[2.5,30,0,420]
  };
  // Assimilation : ce que l'athlète joué ajoute aux poids ci-dessus.
- const echoes=[{blink:4,airF:3,special:1.3},{grab:3.5,specialD:4},{special:2.2,dash:.7},{dash:2.2,specialF:2.2,heavyD:1.5},{down:2.6,airD:1.6,extinct:1.5},{side:2,jab:1.5,dash:1.4},{jab:2,grab:1.8,nine:2},{geyser:22,extinct:1.8},{collapse:2.4,special:1.6}];
+ const echoes=[{blink:4,airF:3,special:1.3},{grab:3.5,specialD:4},{special:2.2,dash:.7},{dash:2.2,specialF:2.2,heavyD:1.5},{down:2.6,airD:1.6,extinct:1.5},{side:2,jab:1.5,dash:1.4},{jab:2,grab:1.8,nine:2},{geyser:22,extinct:1.8},{collapse:2.4,special:1.6},{special:2,collapse:2,extinct:1.4}];
  const powerful=['heavy','heavyD','dash','specialF','ult','nine','collapse','extinct','replica','airD'];
  const rival=(g,p)=>g.ps[1-p.i],lead=p=>p.mind?.echo?.id,I=g=>g.boss?.I??g.level*10/3;
  const orbOf=(g,p)=>g.things.find(o=>o.kind==='orb'&&o.i===p.i);
@@ -106,7 +106,7 @@ const chimera=(()=>{
  const holds={specialF:52,specialD:46,grab:34,ult:30};
  function carry(g,p,q,h){
   const n=++h.n,F=p.face,end=holds[h.key]??30,s=clamp(n/end,0,1),size=modOf(p,'size');
-  q.heldPhase=s;q.heldBy=9;q.heldKey=h.key;q.heldDirection=F;q.ground=false;p.vx*=.8;
+  q.heldPhase=s;q.heldBy=BOSS;q.heldKey=h.key;q.heldDirection=F;q.ground=false;p.vx*=.8;
   const at=(x,y)=>{q.x=p.x+F*x*size;q.y=max(p.y+y*size,p.y)};
   if(h.key==='specialF'){
    // Épaule, bras spectraux, rafale, sceau, détonation.
@@ -123,17 +123,17 @@ const chimera=(()=>{
   }else at(1.9,.6);
   if(n<end)return;
   p.hold=null;q.held=false;const side=h.side||F;
-  const m=h.key==='grab'?{...books[9].throw,angle:h.up?84:32}:h.key==='specialD'?{...books[9].specialD,damage:12}:h.key==='specialF'?{...books[9].specialF,damage:8}:h.m;
+  const m=h.key==='grab'?{...books[BOSS].throw,angle:h.up?84:32}:h.key==='specialD'?{...books[BOSS].specialD,damage:12}:h.key==='specialF'?{...books[BOSS].specialF,damage:8}:h.m;
   g.start(p,'throw');p.act.releaseKey=h.key;p.act.releaseDirection=side;
   g.hit(p,q,{...m,kind:'strike',key:h.key==='grab'?undefined:h.key},side,0,h.key==='ult');
   if(h.key!=='grab'&&h.key!=='ult')g.emit('detonate',p,2,q.x,q.y+1.1);
   if(p.mind)p.mind.rest=max(p.mind.rest,34);
  }
  // Petit coup d'une prise : des dégâts, jamais de projection.
- function strike(g,p,q,n){const k=max(1,round(n*modOf(p,'damage')*modOf(q,'taken')));if(g.boss?.i===q.i)n=wound(g,p,q,k);else q.hp+=k;g.stats[p.i].damage+=k;g.stats[p.i].hits++;g.emit('combo',q,5,q.x+.3*sin(q.hp),q.y+1.1+.3*cos(q.hp*1.7),{source:9,key:'nine'})}
+ function strike(g,p,q,n){const k=max(1,round(n*modOf(p,'damage')*modOf(q,'taken')));if(g.boss?.i===q.i)n=wound(g,p,q,k);else q.hp+=k;g.stats[p.i].damage+=k;g.stats[p.i].hits++;g.emit('combo',q,5,q.x+.3*sin(q.hp),q.y+1.1+.3*cos(q.hp*1.7),{source:BOSS,key:'nine'})}
  // Posture de contre touchée : il retourne la force de l'attaquant.
  function counter(g,p,q){
-  p.act.hit=true;p.face=sign(q.x-p.x)||p.face;p.hold={key:'specialD',m:books[9].specialD,n:0,dir:0};p.act=null;
+  p.act.hit=true;p.face=sign(q.x-p.x)||p.face;p.hold={key:'specialD',m:books[BOSS].specialD,n:0,dir:0};p.act=null;
   if(q.hold){q.hold=null}Object.assign(q,{held:true,act:null,guard:false,stun:0,ledge:0,deep:null,down:null,tumble:false,reaction:null,bubbled:0,vx:0,vy:0});p.vx=0;g.stop=8;g.emit('reflect',p,2,q.x,q.y+1.2);
  }
  // ── Coups reçus.
@@ -194,8 +194,8 @@ const chimera=(()=>{
  function step(g){
   const {things}=g;g.remote=true;
   for(const o of things.slice()){
-   const p=g.ps[o.i],q=rival(g,p);if(o.dead)continue;if(++o.age<=0)continue;
-   const free=!q.held&&!q.inv&&!q.reborn,blow=(m,dir)=>{o.hit=true;g.hit(p,q,{...chimeraShots[m]},dir||sign(q.x-o.x)||p.face,0,false)},box=(w,h,y=o.y+h/2)=>({x:o.x,y,w,h});
+   const p=g.ps[o.i],q=rival(g,p);if(p.id!==BOSS||o.dead)continue;if(++o.age<=0)continue;
+   const free=!q.held&&!q.inv&&!q.reborn,blow=(m,dir)=>{if((o.kind==='orb'||o.dir)&&venus.mirror(q,o)){venus.renvoi(g,q,p,{vx:(o.dir||0)*(o.v||0),...o,y:o.dir?o.y+.6:o.y},chimeraShots[m],o.kind==='orb'?'ballon':'onde');if(o.kind==='orb')Object.assign(o,{state:'hand',dead:1});else o.dead=1;return}o.hit=true;g.hit(p,q,{...chimeraShots[m]},dir||sign(q.x-o.x)||p.face,0,false)},box=(w,h,y=o.y+h/2)=>({x:o.x,y,w,h});
    if(o.kind==='orb')orb(g,p,q,o,free,blow,box);
    else if(o.dir){
     // Ondes au sol : elles s'arrêtent au bout de la plateforme et se franchissent d'un saut.
@@ -251,7 +251,7 @@ const chimera=(()=>{
   if(q.guard&&g.clock%16===0)s.guard=s.guard*.95+1;
   if(M.echo){if(--M.echo.t<=0){M.echo=null;M.wait=g.boss?.phase>1?420:660}}
   else if(M.wait>0)M.wait--;
-  else if(s.since>=9){s.since=0;M.echo={id:q.id===9?floor(g.rand()*9):q.id,t:660};g.emit('assimilate',p,1,p.x,p.y+2.2)}
+  else if(s.since>=9){s.since=0;M.echo={id:q.id===BOSS?floor(g.rand()*9):q.id,t:660};g.emit('assimilate',p,1,p.x,p.y+2.2)}
  }
  // ── Décider. Rend des commandes ordinaires ; une attaque choisie passe par p.order et suit le même chemin qu'une touche.
  function order(g,p,key,lean=0){p.mind.last=[key,...p.mind.last].slice(0,3);p.mind.cool[key]=g.clock+(plans[key]?.[3]??120)*near(1.5,1,I(g)/10);p.order=key;if(lean)p.mind.lean=lean}

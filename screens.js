@@ -24,7 +24,7 @@ function techniqueText(text,x,y,w,size,color){
 }
 function techniqueEmblem(id,x,y,color){
  c.save();c.translate(x,y);
- if(id===9){ // l'étoile du noyau, fendue
+ if(id===BOSS){ // l'étoile du noyau, fendue
   poly([0,-32,6,-6,30,0,6,6,0,32,-6,6,-30,0,-6,-6],color);poly([3,-13,-4,0,3,2,-3,14,8,0,2,-2],paper);
  }else if(id===0){
   poly([-5,-29,22,-29,3,-6,19,-6,-17,30,-5,5,-21,5],color);

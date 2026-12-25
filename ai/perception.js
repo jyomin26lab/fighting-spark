@@ -54,7 +54,7 @@ function goalCrossed(g,c,x,y){
 }
 // Un geste qui déplace son auteur (remontée, charge, esquive) suit son relevé, puis la chute libre reprend.
 function actPath(g,b,n){
- if(b.id===9)return null;
+ if(b.id===BOSS)return null;
  const K=kitOf(b,b.key),P=K?.path;if(!P)return null;
  const i0=Math.max(0,b.t-1),end=Math.min(K.free,P.length/2-1),xs=new Float32Array(n+1),ys=new Float32Array(n+1),x=t=>P[2*t],y=t=>P[2*t+1];
  // Une esquive va où la vitesse la porte ; le relevé, lui, est fait sur place.

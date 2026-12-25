@@ -197,7 +197,7 @@ const courtMoves=(()=>{
  })();
  // La pose de sport le temps d'un dessin, puis le joueur est rendu tel quel.
  function wear(g,p,t,H,draw){
-  if(p.id===9&&g.match?.camps){
+  if(p.id===BOSS&&g.match?.camps){
    const S=seat[p.i],T=g.match.kind==='tennis',o=nine(g,p,t,S,T),was=p.anim;p.racket=T;p.court=true;
    if(o){const dt=g.clock-(S.clock??-9),on=S.nine&&dt>=0&&dt<12&&S.face===p.face;S.nine=on?chimeraMix(S.nine,o[0],dt?1-(1-o[1])**dt:0):chimeraMix(o[0],o[0],1);S.clock=g.clock;S.face=p.face;p.court9={...S.nine,c:o[0].c};p.anim='court'}else S.nine=null;
    try{return draw()}finally{p.anim=was;delete p.court9;delete p.racket;delete p.court}

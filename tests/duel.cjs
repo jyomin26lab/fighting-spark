@@ -36,7 +36,8 @@ for(const {id} of roster){
  for(const [x,y,k] of [[0,0,'special'],[1,0,'specialF'],[0,1,'specialU'],[0,-1,'specialD']]){
   const [g,a,b]=pair(id);
   g.tick([u(x,y,'special')]);assert.equal(a.act.key,k);advance(g,65);
-  if(k!=='specialD')assert(b.hp>0,'contact '+id+' '+k);
+  if(id===9&&k==='specialU')assert.equal(b.hp,0,'le Saut de Brume ne frappe pas');
+  else if(k!=='specialD')assert(b.hp>0,'contact '+id+' '+k);
   else if(id===1){
    const [f,c,d]=pair(id);f.tick([u(0,-1,'special'),u(0,0,'light')]);advance(f,8);assert(d.hp>0&&c.hp===0);
   }else if(id===4||id===5){
@@ -470,12 +471,12 @@ console.log('Série légère garantie OK')
 // Un nouvel athlète fait de données seulement (ici les spéciaux de Yara) joue contre chacun des 9 sans valeur invalide.
 {
  const src=fs.readFileSync(__dirname+'/../moves.js','utf8').replace('const books=roster.map(movesFor);',
-  "specials[10]=specials[4];fighters[10]=roster[10]={...roster[4],id:10,name:'Essai'};const books=roster.map(movesFor);");
+  "specials[11]=specials[4];fighters[11]=roster[11]={...roster[4],id:11,name:'Essai'};const books=roster.map(movesFor);");
  const lib=new Function(src+'\n'+['silhouettes-data','collisions','chutes','renaissance','duel',...require('./ia-fichiers.cjs')].map(n=>fs.readFileSync(__dirname+'/../'+n+'.js','utf8')).join('\n')+';return {Duel,cpu}')();
  let hits=0;
- for(let b=0;b<9;b++){const g=new lib.Duel([10,b],b%2,0,2,{seed:b+7,minutes:1});
+ for(let b=0;b<10;b++){const g=new lib.Duel([11,b],b%2,0,2,{seed:b+7,minutes:1});
   for(let t=0;t<1800&&g.winner<0;t++){g.tick([lib.cpu(g,g.ps[0],g.ps[1]),lib.cpu(g,g.ps[1],g.ps[0])]);
-   for(const p of g.ps)assert(Number.isFinite(p.x+p.y+p.vx+p.vy+p.hp),'athlète 10 contre '+b);hits+=g.events.filter(e=>e.type==='hit'&&e.source===10).length}}
+   for(const p of g.ps)assert(Number.isFinite(p.x+p.y+p.vx+p.vy+p.hp),'athlète 11 contre '+b);hits+=g.events.filter(e=>e.type==='hit'&&e.source===11).length}}
  assert(hits>50);console.log('Athlète de données OK',hits,'coups')
 }
 {

@@ -26,6 +26,9 @@ const chargePoses=[
   heavyU:{s:[0,.66,.5,1.25],h:[[.4,.5,-.06],[.36,.42,.1]],f:[[.36,.119,-.2],[-.36,.119,.22]],part:'main1'},            // plié comme avant un plongeon
   heavyD:{s:[-.05,.7,.3,1.2],h:[[.55,1.2,-.22],[-.5,1.2,.34]],f:[[-.8,.28,-.28],[.12,.119,.15]],leg:0,toe:.2,part:'pied-1'}},
  {heavy:{s:[-.08,1,.05,.6],part:'club'},heavyU:{s:[-.06,.8,.3,.7],part:'club'},heavyD:{s:[-.05,.86,.2,.8],part:'club'}}, // Ewan : le club est armé par son propre geste
+ {heavy:{s:[-.05,1.05,-.04,.42],h:[[.2,1.78,.2],[.5,1.62,.42]],f:[[.32,.119,-.18],[-.34,.119,.2]],part:'main-1'},     // Venus : le rouge aux lèvres, le miroir tenu devant elle
+  heavyU:{s:[0,.72,.3,1],h:[[.42,.92,-.06],[.18,.84,.32]],f:[[.5,.119,-.22],[-.5,.119,.24]],part:'main-1'},            // le poudrier fermé, tout près du sol
+  heavyD:{s:[-.04,.98,-.16,1.3],h:[[.22,2.3,-.22],[-.02,2.3,.26]],f:[[.58,.119,-.24],[-.56,.119,.28]],part:'main1'}},  // la houppette géante soulevée à deux mains
  {heavy:{part:'main1'},heavyU:{part:'main-1'},heavyD:{part:'main1'}} // Chimère-09 : ses poses sont dans chimere/gestes.js
 ];
 // Anatomie en facettes. Une géométrie colorée par segment mobile.
@@ -33,7 +36,7 @@ const chargePoses=[
   'use strict';
   if(typeof require==='function'&&typeof module==='object')require('./locomotion.js');
   const T=THREE, V=(...xyz)=>new T.Vector3(...xyz);
-  const {sin,cos,PI,max,min,abs,sqrt,round}=Math, TAU=2*PI;
+  const {sin,cos,PI,max,min,abs,sqrt,round,sign}=Math, TAU=2*PI;
   const saturate=x=>max(0,min(1,x));
   const smooth=x=>{x=saturate(x);return x*x*(3-2*x)};
   const mix=(a,b,q)=>a+(b-a)*q;
@@ -118,6 +121,44 @@ const chargePoses=[
     return Object.assign(new T.Mesh(cache.get(key),mat),{castShadow:true,receiveShadow:true});
   }
   window.sculpt=sculpt;
+  // Boîte à outils des corps taillés à la main (CHIMÈRE-09, Venus) : anneaux de points reliés par de grands plans. Un anneau tourne de +z vers +x, comme dans sculpt.
+  window.facettes=tri=>{
+   const quad=(a,b,c,d,col)=>{tri(a,b,c,col);tri(a,c,d,col)};
+   const both=(a,b,c,col,back=col)=>{tri(a,b,c,col);tri(c,b,a,back)};
+   const hull=(rings,col,{cap0=true,cap1=true}={})=>{
+    const at=typeof col==='function'?col:()=>col,mid=r=>r.reduce((s,p)=>s.map((v,i)=>v+p[i]/r.length),[0,0,0]);
+    rings.forEach((r,j)=>{const n=r.length,q=rings[j-1];if(q)for(let i=0;i<n;i++){const l=(i+1)%n,c=at(i,j);tri(q[i],q[l],r[i],c);tri(r[i],q[l],r[l],c)}});
+    if(cap0){const r=rings[0],m=mid(r);r.forEach((p,i)=>tri(m,r[(i+1)%r.length],p,at(i,0)))}
+    if(cap1){const r=rings.at(-1),m=mid(r);r.forEach((p,i)=>tri(m,p,r[(i+1)%r.length],at(i,rings.length)))}
+   };
+   // Rectangle aux coins coupés : c de 0 (boîte) à 1 (losange).
+   const plate=(y,rx,rz,cx=0,cz=0,c=.45)=>{const a=1-c;return [[-a*rx,rz],[a*rx,rz],[rx,a*rz],[rx,-a*rz],[a*rx,-rz],[-a*rx,-rz],[-rx,-a*rz],[-rx,a*rz]].map(([x,z])=>[cx+x,y,cz+z])};
+   const box=(col,x,y,z,w,h,d,c=.3,top=1)=>hull([plate(y-h/2,w/2,d/2,x,z,c),plate(y+h/2,w/2*top,d/2*top,x,z,c)],col);
+   // Bloc rocheux : plate-forme irrégulière, toujours la même d'une image à l'autre.
+   const rock=(tone,seed,rows,c=.42)=>{
+    const j=(i,k)=>.06*sin(seed*7.3+i*2.1+k*4.7);
+    hull(rows.map(([y,rx,rz,cx=0,cz=0],k)=>plate(y,rx,rz,cx,cz,c).map(([x,h,z],i)=>[x+rx*j(i,k),h+(k%(rows.length-1)?.25*rx*j(i+3,k):0),z+rz*j(i+5,k)])),(i,k)=>tone[(i*3+k*5+seed)%3]);
+   };
+   // Trait lumineux ou filet : un prisme fin entre deux points.
+   const bar=(col,a,b,r=.02,s=r)=>{
+    const A=V(...a),B=V(...b),d=B.clone().sub(A).normalize(),u=abs(d.y)>.9?V(1,0,0):V(0,1,0),v=u.clone().cross(d).normalize();u.copy(d).cross(v);
+    const ring=(o,k)=>[0,1,2].map(i=>o.clone().addScaledVector(v,k*cos(i*PI*2/3)).addScaledVector(u,k*sin(i*PI*2/3)).toArray());
+    const p=ring(A,r),q=ring(B,s);for(let i=0;i<3;i++){const l=(i+1)%3;tri(p[i],p[l],q[i],col);tri(q[i],p[l],q[l],col)}
+   };
+   const path=(col,pts,r)=>pts.slice(1).forEach((p,i)=>bar(col,pts[i],p,r));
+   // Éclat ou lambeau : un triangle plié, visible des deux côtés.
+   const shred=(a,b,tip,col,back,fold=[0,0,.05])=>{const m=a.map((v,i)=>(v+b[i])/2+fold[i]);both(a,m,tip,col,back);both(m,b,tip,col,back)};
+   // Étoile du Spark à quatre branches, bombée vers +z. s : haut, droite, bas, gauche.
+   const star=(x,y,z,s,col,hot,w=.2,thick=.05)=>{
+    const tip=[[0,s[0]],[s[1],0],[0,-s[2]],[-s[3],0]],k=w*min(...s),core=[x,y,z+thick];
+    tip.forEach(([a,b],i)=>{const n=tip[(i+1)%4],e=[x+k*sign(a+n[0]),y+k*sign(b+n[1]),z],p=[x+a,y+b,z],q=[x+n[0],y+n[1],z];
+     // Le cœur est plus clair que les pointes : chaque branche se partage à mi-longueur.
+     for(const [u,v] of [[p,e],[e,q]]){const t=u===e?v:u,h=[x+(t[0]-x)*.42,y+(t[1]-y)*.42,z+thick*.7];
+      const f=(a,b,c,o)=>{const nz=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);nz>0?tri(a,b,c,o):tri(a,c,b,o)};f(core,h,e,hot);f(h,t,e,col)}
+    });
+   };
+   return {tri,quad,both,hull,plate,box,rock,bar,path,shred,star};
+  };
   window.makeBall=id=>sculpt('ball'+id,(loft,oval,rod,tri)=>{
     if(id===8){
       // Balle alvéolée : une facette sur deux est en creux.
@@ -265,7 +306,10 @@ const chargePoses=[
       thighT:[.78,.66],calfT:[.7,.52],foot:1.85,hand:1.45,head:1.02,neck:.85}),
     // Ewan, golfeur : pyramide. Petites épaules tombantes, gros ventre et bassin, jambes fines, grosse tête.
     mix2({height:1,head:1.3,neck:.6,shoulders:.85,shoulderVolume:.75,chest:.98,depth:1.4,waist:1.15,pelvis:1.3,torso:1.08,upperT:[.8,.8],foreT:[.8,.75],
-      thighT:[1.55,1.05],calfT:[.85,.7],thigh:.92,calf:.96,foot:1.35,facets:.38})
+      thighT:[1.55,1.05],calfT:[.85,.7],thigh:.92,calf:.96,foot:1.35,facets:.38}),
+    // Venus, cosmétique : longues jambes sous un pantalon ample, taille marquée, port de tête haut. Aucune autre silhouette n'a cette traîne.
+    mix2('balanced',{height:1.06,head:.94,neck:1.3,neckW:.78,torso:.98,shoulders:.92,shoulderVolume:.9,chest:.86,depth:.82,waist:.78,pelvis:.92,thigh:1.17,calf:1.17,upper:1.08,fore:1.08,
+      upperT:[.78,.7],foreT:[.78,.7],thighT:[.86,.86],calfT:[.84,.95],hand:.98,foot:1.08,facets:.55,contrast:1.1,lean:-.02})
   ];
   let overrides={};const lent={}; // lent : gabarits livrés avec le jeu par SPARK STUDIO
   const stored=()=>{try{return JSON.parse(localStorage.getItem('hors-cadre-morph'))||{}}catch{return {}}};
@@ -297,6 +341,7 @@ const chargePoses=[
   }
   const hash=o=>{let h=0;for(const ch of JSON.stringify(o))h=Math.imul(h,31)+ch.charCodeAt(0)|0;return (h>>>0).toString(36)};
   window.makeAthlete=(id,alt=false,M=morphology.get(id))=>{
+    const V9=id===9&&!M.look&&window.venusCorps,c9=V9?V9.tons(alt):null;
     const basket=id===0,judo=id===1,foot=id===2,rugby=id===3,roda=id===4,lin=id===5,muay=id===6,nage=id===7,golf=id===8;
     let skin=[0xb8683b,0xf5b183,0xd58455,0xbb6a45,0x90412f,0xf2bc93,0xc77d4b,0xb87650,0xf3b48f][id];
     let hair=[0x221926,0x231b34,0x16131c,0x422329,0x3a1c24,0x12162a,0x1c1420,0x141a2c,0xc04a19][id];
@@ -305,9 +350,11 @@ const chargePoses=[
     let pants=alt?[0xaf282c,0x273375,0x1b2f8f,0x562436,0xa12348,0x173b4c,0x20308c,0x2d6fa8,0xeadbbd][id]:
       [0x28275b,0xf7dfbf,0x15151c,0x15402e,0xffad23,0x113046,0xb8121e,0x1a3468,0x41364c][id];
     let edge=[ochre,0xe51e33,alt?0x2147d6:0xc6f21a,ivory,0x10aa99,0xf7bf50,0xffc02e,0xff6657,alt?0x2b2340:0xffc46b][id];
+    if(c9)({skin,hair,kit,pants,edge}=c9);
     // Couleurs choisies dans l'éditeur de morphologie (tenue principale seulement).
     const C=alt&&!M.look?{}:M.colors||{},hex=v=>parseInt(String(v).replace('#',''),16);
     if(C.skin)skin=hex(C.skin);if(C.hair)hair=hex(C.hair);if(C.kit)kit=hex(C.kit);if(C.pants)pants=hex(C.pants);if(C.edge)edge=hex(C.edge);
+    if(c9)Object.assign(c9,{skin,hair,kit,pants});
     const collar=alt||judo?ink:ivory, width=M.width;
     const legK=(M.thigh+M.calf)/2,armK=(M.upper+M.fore)/2,key=hash(M);
     // Longueurs réelles des quatre segments, et limites d'un pli à 30° et d'un étirement à 3 %.
@@ -327,14 +374,14 @@ const chargePoses=[
         base==='bras'?radial(M.upperT,M.shoulderVolume):base==='avant-bras'?radial(M.foreT):
         base==='cuisse'?radial(M.thighT):base==='jambe'?radial(M.calfT,1,1):null;
       // Peau satinée, tissu mat, chaussures plus lisses, club en métal et bois verni.
-      const surface=base==='club'?col=>col===0xd9d3e6||col===0xffc46b?[.28,.85]:col===ink?[.8,0]:[.36,0]:col=>[max(.12,(col===skin?.7:base==='pied'?.48:col===hair?.62:.86)-(col===skin?0:M.gloss)),0];
+      const surface=V9?V9.surface(skin):base==='club'?col=>col===0xd9d3e6||col===0xffc46b?[.28,.85]:col===ink?[.8,0]:[.36,0]:col=>[max(.12,(col===skin?.7:base==='pied'?.48:col===hair?.62:.86)-(col===skin?0:M.gloss)),0];
       // Ce qui dépasse du crâne flotte, d'autant plus que c'est loin ; la capuche et les pans de ceinture aussi. Un casque ou un bonnet, non.
       const mou=M.look?wardrobe.mou(base,M.look):base==='visage'?(c,[x,y,z])=>c===hair||c===edge&&!rugby&&!nage&&!golf?smooth((Math.hypot(x/.24,(y-.02)/.28,z/.25)-1.02)/.9):0:null;
       return {warp,surface,mou,facets:M.facets,contrast:M.contrast,sides:M.parts[base]?.sides||0};
     };
     // Un habitant de l'histoire garde le squelette et les gestes, mais chaque pièce est taillée d'après sa fiche (story/apparence.js).
     const part=(name,fn)=>{
-      if(M.look)fn=wardrobe.piece(name,M)||fn;
+      if(M.look)fn=wardrobe.piece(name,M)||fn;else if(V9)fn=V9.piece(name,c9);
       const m=sculpt(id+'-'+Number(alt)+'-'+name+'-'+key,fn,shape(name));
       m.name=name; pivot.add(m); return m;
     };
@@ -723,7 +770,7 @@ const chargePoses=[
     const height=M.height,gait=height*legK;
     // L'historique du rendu reste local au rig. Au changement de vie, le jeu fournit
     // un nouvel objet joueur et ne récupère donc ni appui ni transition d'avant le KO.
-    let last=null,source=null,transitionAt=0;
+    let last=null,source=null,transitionAt=0;const repos={a:'',t:0};
     let pose=function(p,t){
       const a=p.anim||'idle', f=p.gesture??p.phase??0;
       if(fin){
@@ -750,7 +797,8 @@ const chargePoses=[
         {coil:.25,snap:2,over:.22,inertia:6},  // Lin : presque pas d'armé visible, fajin sec et court
         {coil:.55,snap:3,over:.12,inertia:8},  // Arun : frappe en rythme, retour immédiat en garde haute
         {coil:.7,snap:4,over:.1,inertia:10},   // Mako : ondulation de prédatrice, la gueule se referme
-        {coil:.5,snap:4,over:.05,inertia:16}   // Ewan : calme, le geste reste suspendu par sa gravité
+        {coil:.5,snap:4,over:.05,inertia:16},  // Ewan : calme, le geste reste suspendu par sa gravité
+        {coil:.8,snap:3,over:.12,inertia:11}   // Venus : un geste large qui s'arrondit, puis la pose tenue
       ][id];
       // Courbe de frappe : nulle pendant l'armé, détente en accélération (sortie rapide, pas linéaire), dépassement au premier
       // contact, tenue au-delà de la phase active (prolongement), puis retour amorti. Les prises gardent le contact du moteur.
@@ -1078,7 +1126,7 @@ const chargePoses=[
       const stroke=m?smooth((striking+3)/(m.active+4)):smooth((f-.07)*1.69);
       // Une attaque tournante fait un tour par paire d'impacts : chaque contact correspond à un passage du membre.
       const turns=l&&/Tournoyante|Aspirante/.test(m.type)?Math.ceil(l.length/2):1;
-      if(poseAttack&&(!golf||a==='grab')){
+      if(poseAttack&&!V9&&(!golf||a==='grab')){
         // Armé des frappes chargées. Le poids passe du pied arrière au pied avant.
         const loaded=power||a==='special'&&(foot||muay||rugby&&p.act?.charging);
         if(loaded){
@@ -1442,7 +1490,7 @@ const chargePoses=[
           if(lin&&(power||dash)){stance(.45,.9,.22,2.4);arm(0,.62,1.32);arm(1,.18,1.5);if(!air)plant(.82,-.42)}
         }
       }
-      if(timed&&poseAttack&&!golf&&!isGrip){
+      if(timed&&poseAttack&&!golf&&!V9&&!isGrip){
         // Impacts alternés : un impact sur deux part de l'autre membre (bras ou jambe, selon celui qui frappe).
         if(impact%2===1&&/Ruée|Triple/.test(m.type)){
           const legs=max(feet[0].y,feet[1].y)>.5,l2=legs?feet:hands;
@@ -1791,6 +1839,12 @@ const chargePoses=[
           }else swing(beatAt,k,a==='special'?.66:side&&!power?.8:1,a==='specialF'||power?.06:0);
         }
       }
+      // Venus : tous ses gestes, coups compris, sont écrits dans venus/gestes.js avec les outils d'ici.
+      if(V9&&window.venusGestes&&!p.play){
+        if(a!==repos.a||!same)repos.t=t;repos.a=a;
+        venusGestes.pose(p,t,{a,f,m,hit,predict,impact,striking,stroke,run,air,idle,beat,stride,calme:t-repos.t,x,y,lean,yaw,hands,feet,toeLift},
+          {stance,plant,arm,target,aim,kick,regle:o=>{if('roll' in o)roll=o.roll;if('head' in o)turnHead=o.head;if('tilt' in o)headTilt=o.tilt;if('x' in o)x+=o.x;if('y' in o)y+=o.y;if('lean' in o)lean+=o.lean;if('yaw' in o)yaw+=o.yaw;if('sink' in o)sink=o.sink}});
+      }
       // POSE DE CHARGE d'un smash : bassin bas, appuis ancrés, membre qui frappera armé loin derrière. Elle se prend pendant la
       // préparation, se tient tant que la commande est tenue, puis cède d'un coup à la détente. Seul le haut du corps vibre : les pieds restent.
       const armed=p.act?.loadAt||(charging&&power?1:0),load=armed&&striking<0?smooth((frame+1)/armed)*(1-min(1,hit)):0;
@@ -2039,7 +2093,7 @@ const chargePoses=[
           ball.position.copy(wrist).add(V(.194*cos(angle),.194*sin(angle),.123));
           if(p.ground)ball.position.y=max(ball.position.y,.215/height-1.152);
         }
-        const tail=tails[i];tail.visible=!foot&&!rugby&&!lin&&!muay&&!nage&&!golf&&M.belt>0;tail.scale.y=M.belt||1;
+        const tail=tails[i];tail.visible=!foot&&!rugby&&!lin&&!muay&&!nage&&!golf&&!V9&&M.belt>0;tail.scale.y=M.belt||1;
         tail.position.copy(hips).add(V(-.103,.052,s*.156*M.pelvis));
         tail.rotation.set(0,s*.394,(run?-.631:.091)+s*.208+beat*.149);
       }
@@ -2109,11 +2163,13 @@ const chargePoses=[
         if(ball&&ball.position.y<-.65)ball.position.y+=low;
       }
     };
+    if(V9){V9.monter(rig,c9,M,mat);const corps=pose;pose=(p,t)=>{corps(p,t);if(body.visible)V9.poser(rig,p,t)}}
     pose({face:1,ground:true},0);
     // Mouvement secondaire : mèches, capuche et sac ont du retard sur le corps (locomotion.Ressort). À appeler une fois le corps placé dans le monde.
     const traine=[head,trunk].map((o,i)=>({o,geo:o.geometry,at:i?V(0,.6,-.25):V(0,.1,-.2),r:new locomotion.Ressort(i?{raideur:260,amorti:13,air:.004,borne:.07}:{raideur:230,amorti:11,air:.0065,borne:.13})})).filter(q=>q.geo.userData.souples),
       sac={r:new locomotion.Ressort({raideur:340,amorti:12,air:.0008,borne:.055})},point=V(),inverse=new T.Matrix4();
     rig.suivre=function(t){
+      if(V9)V9.suivre(rig,t);
       const retard=(o,at,r)=>{point.copy(at).applyMatrix4(o.matrixWorld);const d=r.suivre(point.x,point.y,point.z,t);point.x+=d[0];point.y+=d[1];point.z+=d[2];return point.applyMatrix4(inverse.copy(o.matrixWorld).invert()).sub(at)};
       for(const q of traine){
         q.o.updateWorldMatrix(true,false);const d=retard(q.o,q.at,q.r);

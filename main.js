@@ -56,7 +56,7 @@ function choose(){ids=ids.map((id,i)=>cast()[id]?id:i);if(arena>=stagesOpen())ar
 function setupMatch(){
  ids.forEach(fitBody);
  const trial=!arcade.on&&!story.on&&window.bossTrial?.(),rules=arcade.on?ArcadeEncounter.rules(arcade.run):story.on?story.rules():trial;
- game=rules?new Duel(ids,arena,rules.mode??mode,rules.level,rules):new Duel(ids,arena,mode,cfg.level,{...sportRules(cfg,arena),...(ids.includes(9)?{mods:ids.map(id=>id===9?{size:.85}:{})}:{}),seed:32181+(score[0]+score[1])*127});
+ game=rules?new Duel(ids,arena,rules.mode??mode,rules.level,rules):new Duel(ids,arena,mode,cfg.level,{...sportRules(cfg,arena),...(ids.includes(BOSS)?{mods:ids.map(id=>id===BOSS?{size:.85}:{})}:{}),seed:32181+(score[0]+score[1])*127});
  resetCamera();ko.reset();film.stop();courtView.film.stop();tape=new InstantReplay();// La revanche va droit au compte à rebours.
  intro=game.mode===2?0:countdown+(story.on?0:trial?trial.film&&film.length(9,film.entrances):rules?arcade.overture(game):score[0]+score[1]?0:film.opening(game));outro=0;slow=0;drill=null;
  doublage.filmed=intro>countdown;doublage.prepare(ids);
@@ -69,7 +69,7 @@ function matchJobs(){
  return [
   ...ids.flatMap((id,i)=>[['COMBATTANTS',()=>getPortrait(id,i)],['COMBATTANTS',()=>getCloseUp(id,i)]]),
   ...ids.flatMap((id,i)=>[0,1,2,3].map(k=>['ANIMATIONS',()=>ghostModel(k,i,id)])),
-  ...ids.map((id,i)=>['RENAISSANCE',()=>{rebirthView.seat(i).root.visible=false;if(id===7||id===9&&game.match?.camps)getShark(i)}]),
+  ...ids.map((id,i)=>['RENAISSANCE',()=>{rebirthView.seat(i).root.visible=false;if(id===7||id===BOSS&&game.match?.camps)getShark(i)}]),
   ['LUMIÈRE',()=>{lighting.prepare('studio');lighting.prepare(lookOf(game.stage))}],
   ['ARÈNE',off(()=>{clearWorld();positionCamera(0,2.5,24);stageFor(game.stage,0,game);
    // Le requin translucide du volley et du tennis a sa propre matière, sous la lumière du lieu.
@@ -297,7 +297,7 @@ front.onclick=e=>{
  const [x]=pointAt(e);
  nav(z.cmd||(z.adjustable&&x<z.mid?'left':'ok'),touch.device);
 };
-const visualEvents=new Set(['sudden','cast','rebirth','charge','full','release','fizzle','warp','reflect','quake','slam','seal','detonate','rhythm','hit','finish','combo','conjure','coreopen','corehit','rupture','breach','overload','assimilate','block','break','ko','catch','bounce','clash','turn','land','jump','dodge','grip','ult','volley','bolt','swap','surge','shatter','gain','barrage','splash','geyser','stroke','flag','pot','plunge','pass','bubble','trap','pop','touch','bank','ballbounce','dive','slide','arm','super','net','point','goal','dunk','ringout','spike','wallbreak','splat','wallhit','post','rim','board','rope','ropebreak']);
+const visualEvents=new Set(['prisme','rayon','toupie','parfum','bris','brume','palette','touche','pigment','poudrier','lotus','eclos','fane','couronne','houppe','retouche','sudden','cast','rebirth','charge','full','release','fizzle','warp','reflect','quake','slam','seal','detonate','rhythm','hit','finish','combo','conjure','coreopen','corehit','rupture','breach','overload','assimilate','block','break','ko','catch','bounce','clash','turn','land','jump','dodge','grip','ult','volley','bolt','swap','surge','shatter','gain','barrage','splash','geyser','stroke','flag','pot','plunge','pass','bubble','trap','pop','touch','bank','ballbounce','dive','slide','arm','super','net','point','goal','dunk','ringout','spike','wallbreak','splat','wallhit','post','rim','board','rope','ropebreak']);
 function playCue(g,e){
  if(e.type==='cue'){sparkMods.cue(e.cue,e.i);return}
  const who=e.source??(['hit','finish','combo'].includes(e.type)?g.ids[1-e.i]:e.id);
