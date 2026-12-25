@@ -212,4 +212,9 @@ assert.equal(dribbles,4);
   assert(vec.setFromMatrixPosition(rig.parts['pied1'].matrixWorld).distanceTo(s.foot)<1e-6);
  }
 }
+{
+ // Une entrée en scène laisse les mains sur le joueur : une copie de la partie ne doit jamais emporter la scène 3D (50 ms par copie).
+ const p={...player(0,0),play:{v:Array(23).fill(.5)}};rigFor(0).pose(p,0);
+ assert(p.fingers.length===2&&!Object.keys(p).includes('fingers'));
+}
 console.log(frames+' poses, '+contacts+' contacts, '+dribbles+' rebonds synchronisés. Neuf athlètes, deux tenues et deux directions contrôlés.');

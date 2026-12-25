@@ -231,6 +231,8 @@ function playBall(g,p,key,{charge=0,quality=.5,lift=0,limb=1,timed=false}={}){
  }else{
   if(block){angle=-16+u.y*12;speed=Math.max(.3,speedIn*.85)}
   const rad=angle*Math.PI/180;
+  // Le smash du volley laisse une demi-seconde au défenseur : le temps de lire le saut et de plonger.
+  if(m.kind==='volley'&&air&&smashShots.has(key))speed*=.82;
   speed=Math.min(speed*(1+clamp(u.x*dir,-1,1)*.07*ctrl),S.maxSpeed);
   let vx=dir*Math.cos(rad)*speed+(save?0:p.vx*(key==='dash'?.35:.18)),vy=Math.sin(rad)*speed+(save?0:p.vy*.12);
   const n=Math.hypot(vx,vy);if(n>S.maxSpeed){vx*=S.maxSpeed/n;vy*=S.maxSpeed/n}
@@ -493,7 +495,7 @@ function pathScores(g,path,i){
 function bestShot(g,p,ai,L,plays){
  const m=g.match,S=sports[m.kind],q=g.ps[1-p.i],fwd=m.camps?-courtSide(p):p.i?-1:1,pace=bodyOf(q).run*(m.camps?.72:1);let best=null;
  const sticks=(m.camps?[[0,0],[fwd,1],[-fwd,-.6]]:[[fwd,0],[fwd,1]]).map(([x,y])=>({x,y}));
- for(const u of plays.slice(0,L>1.5?3:2))for(const [k,f] of tryShots(g,p,u,sticks).entries()){
+ for(const u of m.kind==='tennis'&&plays.length>2&&L<=1.5?[plays[0],plays[1+(ai.mood*2|0)]]:plays.slice(0,L>1.5?3:2))for(const [k,f] of tryShots(g,p,u,sticks).entries()){
   if(!f)continue;let v;
   if(!m.camps)v=40*pathScores(g,f,p.i)+(f.pts.at(-2)-m.ball.x)*fwd*.5;
   else if(f.net||f.x*fwd<=0||Math.abs(f.x)>m.half+S.radius*.3)v=-30;
@@ -503,9 +505,10 @@ function bestShot(g,p,ai,L,plays){
    let high=9,late=9;for(let n=0;n<f.pts.length;n+=2){const X=f.pts[n],Y=f.pts[n+1],d=Math.abs(X-q.x);if(d<.8)high=Math.min(high,Y);if(X*fwd>.3&&Y<2.6)late=Math.min(late,d-1.2-pace*Math.max(0,n/2-10))}
    v=clamp(late,-9,5)+Math.abs(f.x-q.x)*.35-(high<3.4&&Math.abs(q.x)<m.half*.5?1.5:0)+Math.min(2,f.banks.length)*(ai.mood-.45)*1.6-(ai.spots||[]).reduce((a,s,i)=>a+(Math.abs(s-f.x)<1.6?1.4/(i+1):0),0);
   }
-  v+=(g.rand()-.5)*byLevel([12,6,2.4,1],L);if(!best||v>best.v)best={v,u,stick:sticks[k],x:f.x};
+  const key=(u.heavy?'h':'l')+(u.y||0)+(p.ground?'':'a');if(m.camps&&key===ai.last)v-=1.9; // il varie ses coups
+  v+=(g.rand()-.5)*byLevel([12,6,2.4,1],L);if(!best||v>best.v)best={v,u,stick:sticks[k],x:f.x,key};
  }
- if(best){ai.stick=best.stick;ai.spots=[best.x,...(ai.spots||[])].slice(0,3)}
+ if(best){ai.stick=best.stick;ai.last=best.key;ai.spots=[best.x,...(ai.spots||[])].slice(0,3)}
  return best?.u;
 }
 // Il arme son Super Shot quand il va attaquer, jamais sur une balle qu'il aura du mal à prendre. Il presse les mêmes boutons qu'un joueur.
@@ -524,7 +527,7 @@ function sportPlan(g,p){
   if(m.camps&&b.team===q.i&&m.state==='play'){const x=ballPath(g).x;if(x*s>0)ai.habit=(ai.habit??x)+(x-(ai.habit??x))*.3}
   ai.sharp=g.rand()<byLevel([.03,.12,.24,.36],L)*(b.aura>=0?.7:1);ai.nerve=g.rand();
   Object.assign(ai,{seq:m.seq,ready:g.clock+Math.round((Math.round(byLevel(m.kind==='tennis'?[16,7,5,4]:[20,11,5,4],L))+Math.floor(g.rand()*6))/slow),err:(g.rand()-.5)*byLevel(m.camps?m.kind==='tennis'?[4.4,2.9,1.9,1.1]:[2.8,1.5,.8,.4]:[2.6,1.1,.3,.2],L),mood:g.rand(),
-   slip:m.camps?ai.sharp?0:g.rand()<byLevel(m.kind==='tennis'?[.42,.24,.16,.09]:[.2,.09,.045,.025],L)*(b.team===p.i?.4:.45+Math.hypot(b.vx,b.vy)*1.5+Math.abs(b.x-p.x)*.02+(b.aura>=0?.8:0)+Math.min(1.4,m.rally*.07))?-7:3+Math.floor(g.rand()*3):Math.floor(g.rand()*byLevel([6,3,1.5,1.2],L))-Math.round(byLevel([2,1,0,0],L)),x:p.prev.x||0});
+   slip:m.camps?ai.sharp?0:g.rand()<byLevel(m.kind==='tennis'?[.42,.24,.16,.09]:[.2,.09,.045,.025],L)*(b.team===p.i?.4:.45+Math.hypot(b.vx,b.vy)*(m.kind==='tennis'?1.5:1.1)+Math.abs(b.x-p.x)*.02+(b.aura>=0?.8:0)+Math.min(1.4,m.rally*.07))?-7:3+Math.floor(g.rand()*3):Math.floor(g.rand()*byLevel([6,3,1.5,1.2],L))-Math.round(byLevel([2,1,0,0],L)),x:p.prev.x||0});
   // Pris à contre-pied : il lit mal l'endroit autant que l'instant.
   if(m.camps&&ai.slip<0)ai.err=(ai.err<0?-1:1)*(1.9+g.rand()*1.5);}
  const path=ballPath(g),now=m.n-path.at,n=path.pts.length/2,at=t=>{const i=Math.min(n-1,now+t);return i<0?[b.x,b.y]:[path.pts[2*i],path.pts[2*i+1]]};
@@ -550,7 +553,7 @@ function sportPlan(g,p){
  const wall=S.touches>1&&L&&ai.mood<.25+.15*L&&!m.wait&&Math.abs(p.x)<2.2&&!p.ground;
  if(g.clock<ai.ready&&!wall)return {x:Math.abs(p.x)>m.edge-1?0:ai.x*.6,y:0};
  // Hors de portée à la course : il se jette, s'il en a le cran.
- if(m.camps&&mineEnd&&!m.wait&&p.ground&&!p.act&&b.grip<0&&!(b.team===p.i&&m.touches>=S.touches)&&ai.nerve<byLevel([.2,.6,.85,1],L)){
+ if(m.camps&&mineEnd&&!m.wait&&p.ground&&!p.act&&b.grip<0&&!(b.team===p.i&&m.touches>=S.touches)&&ai.nerve<byLevel([.2,.75,.92,1],L)){
   const left=(m.bounces||!S.bounces?path.marks.at(-1)?.[1]??n:path.marks[1]?.[1]??n)-now,x=path.pts[2*Math.min(n-1,Math.max(0,now+left-3))]??path.x,far=Math.abs(x-p.x);
   if(left<26&&far>1.7+left*bodyOf(p).run*.62){const o=saveFor(g,p,Math.sign(x-p.x),true);if(!p.prev.guard&&(o||left<13&&far<5&&ai.mood>.4))return {x:Math.sign(x-p.x),y:0,guard:true}}
  }
@@ -570,7 +573,7 @@ function sportPlan(g,p){
  // Un coup avec direction retourne l'athlète ; lancé en pleine course, « côté » devient le coup de course. Un bouton encore tenu est d'abord relâché.
  // À partir de Sportif, une frappe décisive se choisit entre plusieurs, et vise l'espace libre.
  const decisive=()=>m.kind==='basket'||m.kind==='tennis'&&L>=.5||volley&&(done>=2||attack&&!p.ground);
- const swing=keys=>{const plays=[];ai.stick=null;for(const key of m.kind==='tennis'&&p.ground?[...new Set([...keys,'side','heavy','up','jab','down'])]:keys){
+ const swing=keys=>{const plays=[];ai.stick=null;for(const key of m.kind==='tennis'&&p.ground?[...new Set([...keys,'side','heavy','up','jab','down'])].filter(k=>k!=='heavy'||ai.nerve<.42):keys){
   if(plays.length>2)break;
   const u=press(key),k=key==='airF'&&p.face!==fwd?'airB':key==='side'&&p.vx*fwd>.12?'dash':key;
   if(meets(k,k==='airB'?-p.face:p.ground&&u.x?fwd:p.face,book[k].prep+ai.slip)){

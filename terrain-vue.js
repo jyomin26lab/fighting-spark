@@ -186,7 +186,7 @@ const courtView=(()=>{
   for(const p of g.ps){
    const A=arrows[p.i];if(!human(g,p)){A.o.visible=false;continue}
    if(g.clock!==A.clock&&(g.clock%3===p.i||!A.g||A.clock>g.clock)){A.clock=g.clock;A.g=screenId==='fight'?guess(g,p):A.g}
-   const f=A.g&&A.g.path?.pts.length>4&&!m.wait?A.g:null;A.a+=((f?1:0)-A.a)*(f?.28:.2);A.o.visible=A.a>.03;if(!A.o.visible){A.rot=null;continue}
+   const f=A.g&&A.g.path?.pts.length>4&&!m.wait?A.g:null;A.a=film?0:A.a+((f?1:0)-A.a)*(f?.28:.2);A.o.visible=A.a>.03;if(!A.o.visible){A.rot=null;continue}
    if(f){
     const P=f.path.pts,dx=P[2]-P[0],dy=P[3]-P[1],rot=atan2(dy,dx),v=hypot(dx,dy),len=.75+2.5*clamp(v/top,0,1)*(1+.25*f.k);
     if(A.rot===null)A.rot=rot,A.len=len;A.rot+=atan2(sin(rot-A.rot),cos(rot-A.rot))*.4;A.len+=(len-A.len)*.35;A.k=f.k;A.sup=f.sup;aimed=true;
@@ -213,7 +213,7 @@ const courtView=(()=>{
  let film=null,turn=0;
  function start(g,e){
   if(!cfg.scene||!g.match?.camps||e.type!=='point')return;
-  const q=g.ps[1-e.by],m=g.match,down=q.act?.m.save,smash=['airF','airD','super'].includes(m.key),pool=['sol','defenseur','proche','balle'];turn++;
+  const q=g.ps[1-e.by],m=g.match,down=q.act?.m.save,smash=['airF','airD','super'].includes(m.key),pool=['sol','defenseur',abs(q.x-e.x)<2?'proche':'sol','balle'];turn++; // défenseur trop loin : l'impact d'abord
   const first=e.why==='out'||e.why==='net'||e.why==='touches'?'balle':down?'rate':e.aura>=0||m.banks>1?turn%2?'plongee':'sol':smash?turn%2?'sol':'defenseur':pool[turn%4];
   const shots=e.grade===4?[[first,56],[down?'proche':'rate',34],['gagnant',999]]:e.grade===3?[[first,52],['gagnant',999]]:e.grade===2?[[first,44],['gagnant',999]]:[[first,999]];
   film={t:0,acc:0,grade:e.grade,by:e.by,x:e.x,y:max(e.y,.4),shots,side:sign(e.x),back:0,g};
@@ -226,7 +226,7 @@ const courtView=(()=>{
   f.acc+=f.t<P.slow?P.rate:P.rate+(1-P.rate)*ease((f.t-P.slow)/14);if(f.acc<1)return true;f.acc-=1;return false;
  }
  function frame(g,name,f){
-  const b=g.match.ball,w=g.ps[f.by],q=g.ps[1-f.by],s=f.side,mid=(k,l=1.25)=>[f.x+(q.x-f.x)*k,max(l,(f.y+q.y+1)*.5)],need=max(9.5,abs(q.x-f.x)+4.4);
+  const b=g.match.ball,w=g.ps[f.by],q=g.ps[1-f.by],s=f.side,mid=(k,l=1.25)=>[f.x+clamp((q.x-f.x)*k,-3.4,3.4),max(l,(f.y+q.y+1)*.5)],need=max(9.5,abs(q.x-f.x)+4.4);
   return {
    sol:()=>{const [x,y]=mid(.4);return {x,y:y+.9,w:min(15,need*.95),tilt:-.135,yaw:-s*.3,roll:s*.05}},
    balle:()=>({x:b.x*.75+f.x*.25,y:max(1.5,b.y*.6+.8),w:11.5,tilt:.02,yaw:s*.42,roll:-s*.045}),

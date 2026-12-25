@@ -66,9 +66,11 @@ function matchJobs(){
  return [
   ...ids.flatMap((id,i)=>[['COMBATTANTS',()=>getPortrait(id,i)],['COMBATTANTS',()=>getCloseUp(id,i)]]),
   ...ids.flatMap((id,i)=>[0,1,2,3].map(k=>['ANIMATIONS',()=>ghostModel(k,i,id)])),
-  ...ids.map((id,i)=>['RENAISSANCE',()=>{rebirthView.seat(i).root.visible=false;if(id===7)getShark(i)}]),
+  ...ids.map((id,i)=>['RENAISSANCE',()=>{rebirthView.seat(i).root.visible=false;if(id===7||id===9&&game.match?.camps)getShark(i)}]),
   ['LUMIÈRE',()=>{lighting.prepare('studio');lighting.prepare(lookOf(game.stage))}],
-  ['ARÈNE',off(()=>{clearWorld();positionCamera(0,2.5,24);stageFor(game.stage,0,game);present(world,cam)})],
+  ['ARÈNE',off(()=>{clearWorld();positionCamera(0,2.5,24);stageFor(game.stage,0,game);
+   // Le requin translucide du volley et du tennis a sa propre matière, sous la lumière du lieu.
+   const swim=game.match?.camps?[...sharks.values()]:[];for(const o of swim){courtView.spectral(o,.5);o.root.visible=true}present(world,cam);for(const o of swim)o.root.visible=false})],
   ['SONS ET MUSIQUE',()=>Promise.all([soundsReady,doublage.prepare(ids)]),true],['IMAGES',()=>art.pret(),true],['EFFETS SPÉCIAUX',()=>Promise.all([compileShaders(),compileFilms()]),true],
   ...film.warm(game).map(fn=>['CINÉMATIQUES',off(fn)]),
   ['ENTRÉE EN SCÈNE',off(()=>{fightScene(game,0,1);resetCamera()})]

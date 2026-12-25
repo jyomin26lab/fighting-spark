@@ -1874,7 +1874,8 @@ const chargePoses=[
         const {v}=p.play,souffle=rolling?0:idle,part=(i,dy)=>V(v[i],v[i+1]+dy,v[i+2]);
         [,,lean,yaw,turnHead,headTilt]=v;hands=[part(6,souffle),part(9,souffle)];club.copy(part(20,0)).normalize();handAngle=null;
         if(p.legs!==0){x=v[0];y=v[1]+souffle;roll=0;feet=[part(12,0),part(15,0)];toeLift=[v[18],v[19]]}
-        p.fingers=sides.map(l=>l.fingers);
+        // Hors énumération : une copie de la partie (duel.js, deepCopy) emporterait sinon toute la scène 3D avec les mains.
+        Object.defineProperty(p,'fingers',{value:sides.map(l=>l.fingers),configurable:true});
       }
 
       // Le dépassement d'impact prolonge la pose au-delà de sa cible : jamais à travers le sol.
