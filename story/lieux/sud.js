@@ -36,7 +36,7 @@ const sud=(()=>{
    },{sol:[27,31,-8.5],carte:'maison_joueur',masse:[15,6,8,C.mur,C.tuile[0],-4]});
    Z.spot({x:-62,z:110.9,r:.95,vers:['foyer',0,3.2,-S],porte:1});Z.spot({x:-62,z:101.5,r:.9,vers:['foyer',-6.9,2.65,0],porte:1});
    // Le laboratoire du docteur Kanda.
-   Z.pose(-104,-42,0,k=>{D.labo(k,0,0);k.put('borne',-3.8,17);k.put('borne',3.8,17);for(const [x,z,s] of [[-13.5,14.5,1.2],[-11,16.5,1],[11,16,1.2],[13.4,14,1],[14,4,1.2],[-14.5,8,1.2],[-8.5,18,.9],[8,17.6,.9]])k.put('hortensia',x,z,x,s);for(const [x,z] of [[-12,17.6],[12,18.4],[-15.5,12],[16,10]])k.put('rocher',x,z,x,.8);k.put('cerisier',-19,8,1,1.3);k.put('cerisier',19,6,2,1.2);k.put('banc',-7,19.4,0);coins.labo(k);k.put('sapin',-16,-12,0,1.3);k.put('sapin',17,-10,0,1.4);k.sound('labo',0,12,20,.7)},{sol:[40,40,1],carte:'labo',masse:[22,9,22,0xf6eee0,0x38c8d8]});
+   Z.pose(-104,-42,0,k=>{D.labo(k,0,0);k.put('borne',-3.8,17);k.put('borne',3.8,17);for(const [x,z,s] of [[-13.5,14.5,1.2],[-11,16.5,1],[11,16,1.2],[13.4,14,1],[14,4,1.2],[-14.5,8,1.2],[-8.5,18,.9],[8,17.6,.9]])k.put('hortensia',x,z,x,s);for(const [x,z] of [[-12,17.6],[12,18.4],[-15.5,12],[16,10]])k.put('rocher',x,z,x,.8);k.put('cerisier',-19,8,1,1.3);k.put('cerisier',19,6,2,1.2);k.put('banc',-7,19.4,0);coins.labo(k);k.put('sapin',-16,-12,0,1.3);k.put('sapin',17,-10,0,1.4);},{sol:[40,40,1],carte:'labo',masse:[22,9,22,0xf6eee0,0x38c8d8]});
    Z.spot({x:-104,z:-27.9,r:1.2,vers:['labo_accueil',0,3.6,-S],porte:1});
    // Les rues habitées.
    Z.rangee([-30,107],[-12,104],1,i=>maison(3));Z.rangee([-96,112],[-122,107],0,i=>0);
