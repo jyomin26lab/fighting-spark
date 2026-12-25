@@ -42,7 +42,7 @@ const tempers=[
 const forms=[-.55,.35,.2,-.35,.85,-.1,0,-.3,.6];
 // Rangs des adversaires de l'Histoire. Chacun change la façon de jouer, pas les dégâts. teach : mécaniques qu'un coach montre volontiers.
 const ranks={
- debutant:{skill:{follow:.05,notice:.12,blank:.4,trick:0},temper:{aggression:.4,riskTolerance:.6}},
+ debutant:{skill:{follow:.15,notice:.2,blank:.26,trick:0},temper:{aggression:.4,riskTolerance:.6}},
  eleve:{skill:{},temper:{}},
  avance:{skill:{follow:.75,plan:.5},temper:{comboPreference:.65}},
  rival:{skill:{read:1,plan:.7,trick:.5,follow:.8},temper:{aggression:.75,adaptability:1,comboPreference:.75,edgeguardPreference:.65,riskTolerance:.6}},

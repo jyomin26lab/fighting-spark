@@ -321,6 +321,38 @@ function leapOf(id){
  for(let i=0;i<80&&(i<8||!p.ground);i++){g.tick([{x:0,y:0,jump:true},{x:0,y:0}]);h.push(p.y)}
  leaps.set(key,h);return h;
 }
+// VISER. Le même coup part avec plusieurs directions de stick sur une copie du match ; le moteur dit où la balle retomberait.
+function tryShot(g,p,u,stick){
+ const s=deepCopy(g),me=s.ps[p.i],seq=s.match.seq;s.cine=null;s.stop=0;
+ for(let t=0;t<34;t++){const l=[{x:0,y:0},{x:0,y:0}];l[p.i]=t?stick:u;s.tick(l);if(s.match.seq!==seq)return s.match.ball.player===p.i&&s.match.ball.hitAt>=g.clock&&!s.match.wait?ballPath(s):null;if(t>2&&!me.act)return null}
+ return null;
+}
+// Une trajectoire qui marque sur un terrain ouvert : +1 dans la cage ou le panier adverse, −1 dans les siens.
+function pathScores(g,path,i){
+ const P=path.pts,r=sports[g.match.kind].radius;
+ for(let n=2;n<P.length;n+=2){const x=P[n],y=P[n+1],px=P[n-2],py=P[n-1];
+  for(const z of g.env.goals)if(z.s*x-r>z.mouth&&z.s*px-r<=z.mouth&&y+r<z.height+.2)return z.s>0===!i?1:-1;
+  for(const h of g.env.hoops)if(py>=h.y&&y<h.y&&Math.abs(px-h.x)<h.r-.12)return h.s>0===!i?1:-1;
+ }
+ return 0;
+}
+// Parmi les coups possibles, celui qui fait le plus courir l'adversaire, ou qui marque. Il évite de viser deux fois au même endroit.
+function bestShot(g,p,ai,L,plays){
+ const m=g.match,S=sports[m.kind],q=g.ps[1-p.i],fwd=m.camps?-courtSide(p):p.i?-1:1,pace=bodyOf(q).run*(m.camps?.72:1);let best=null;
+ for(const u of plays.slice(0,L>1.5?3:2))for(const [x,y] of m.camps?[[0,0],[fwd,1],[-fwd,-.6]]:[[fwd,0],[fwd,1]]){
+  const f=tryShot(g,p,u,{x,y});if(!f)continue;let v;
+  if(!m.camps)v=40*pathScores(g,f,p.i)+(f.pts.at(-2)-m.ball.x)*fwd*.5;
+  else if(f.net||f.x*fwd<=0||Math.abs(f.x)>m.half+S.radius*.3)v=-30;
+  else{
+   // Le contre et la volée adverses : une balle basse au-dessus d'un joueur au filet lui revient dans les mains.
+   const late=Math.abs(f.x-q.x)-pace*Math.max(0,f.t-8);let high=9;for(let n=0;n<f.pts.length;n+=2)if(Math.abs(f.pts[n]-q.x)<.8)high=Math.min(high,f.pts[n+1]);
+   v=Math.min(6,late)+Math.abs(f.x-q.x)*.35-(high<3.4&&Math.abs(q.x)<m.half*.5?1.5:0)-(ai.spots||[]).reduce((a,s,i)=>a+(Math.abs(s-f.x)<1.6?1.4/(i+1):0),0);
+  }
+  v+=(g.rand()-.5)*byLevel([12,5,1.6,.8],L);if(!best||v>best.v)best={v,u,stick:{x,y},x:f.x};
+ }
+ if(best){ai.stick=best.stick;ai.spots=[best.x,...(ai.spots||[])].slice(0,3)}
+ return best?.u;
+}
 function sportCpu(g,p){
  const m=g.match,b=m.ball,S=sports[m.kind],q=g.ps[1-p.i],s=m.camps?courtSide(p):Math.sign(b.x-p.x)||1,fwd=m.camps?-s:p.i?-1:1,L=g.level,book=books[p.id],ai=p.sp||(p.sp={seq:-1,ready:0,err:0,mood:.5,slip:0,x:0});
  // Ses courses et ses réflexes suivent le rythme de la balle, sinon il rattrape tout. Sous .7 de stick, il marcherait.
@@ -337,6 +369,7 @@ function sportCpu(g,p){
  };
  if(p.act?.charging){const a=p.act;return {x:0,y:0,heavy:a.charge<byLevel([10,30,50,55],L)&&!meets(a.key,p.face,a.m.prep-a.t+1)&&now<n-6}}
  // Pendant le geste, le stick vise la zone libre.
+ if(p.act&&ai.stick&&!p.act.sport)return {...ai.stick};
  if(p.act&&!(p.act.sport==='camp'&&p.act.t>=freeAt(p.act)))return {x:m.camps?(Math.abs(q.x)<m.half*.5?fwd:0)*(L?1:0):fwd,y:0};
  const mineEnd=path.x*s>0,home=s*m.half*(m.kind==='tennis'?.72:.55);
  if(m.state==='serve'){
@@ -361,10 +394,14 @@ function sportCpu(g,p){
  const zone=book.airF.zone,top=Math.max(...H)*.9+zone.y;
  const press=key=>key==='jab'||key==='air'?{light:true}:key==='side'||key==='heavy'?{x:fwd,[key==='heavy'?'heavy':'light']:true}:key==='up'||key==='airU'?{y:1,light:true}:key==='down'||key==='airD'?{y:-1,light:true}:{x:fwd,light:true};
  // Un coup avec direction retourne l'athlète ; lancé en pleine course, « côté » devient le coup de course. Un bouton encore tenu est d'abord relâché.
- const swing=keys=>{for(const key of m.kind==='tennis'&&p.ground?[...new Set([...keys,'side','heavy','up','jab','down'])]:keys){
+ // À partir de Sportif, une frappe décisive se choisit entre plusieurs, et vise l'espace libre.
+ // shortcut: au tennis et au football, viser ainsi fait perdre plus de points qu'il n'en rapporte (mesuré) ; à reprendre avant de l'y étendre.
+ const decisive=()=>m.kind==='basket'||volley&&(done>=2||attack&&!p.ground);
+ const swing=keys=>{const plays=[];ai.stick=null;for(const key of m.kind==='tennis'&&p.ground?[...new Set([...keys,'side','heavy','up','jab','down'])]:keys){
   const u=press(key),k=key==='airF'&&p.face!==fwd?'airB':key==='side'&&p.vx*fwd>.12?'dash':key;
-  if(meets(k,k==='airB'?-p.face:p.ground&&u.x?fwd:p.face,book[k].prep+ai.slip))return {x:0,y:0,...(u.light&&p.prev.light||u.heavy&&p.prev.heavy?null:u)};
- }return null};
+  if(meets(k,k==='airB'?-p.face:p.ground&&u.x?fwd:p.face,book[k].prep+ai.slip)){
+   if(u.light&&p.prev.light||u.heavy&&p.prev.heavy)return {x:0,y:0};plays.push({x:0,y:0,...u});if(L<.5||!decisive()||plays.length>2)break}
+ }if(!plays.length)return null;return L<.5||!decisive()||g.rand()>byLevel([0,.65,.95,1],L)?plays[0]:bestShot(g,p,ai,L,plays)||plays[0]};
  if(!p.ground){
   const low=q.x*-s>m.half*.55,hit=swing(attack||done>=2||!volley?low&&b.x*s<5?['airD','airF','air']:['airF','airD','air']:['airU','air','airF']);
   if(hit)return hit;
@@ -387,9 +424,25 @@ function sportCpu(g,p){
  if(!facing&&Math.abs(to-p.x)<.35)return {x:fwd*.3,y:0};
  return {x:go(to),y:0};
 }
-// Terrain ouvert : l'ordinateur joue le ballon quand il en est proche, sinon il combat.
+// Terrain ouvert : attaquer le ballon, défendre sa cage ou son panier, ou combattre. Il s'y tient un moment avant de changer d'avis.
 function openCpu(g,p,q){
- ballPath(g); // relevée à chaque frappe, sinon la première lecture de l'écran déciderait de la suivante
- const b=g.match.ball,d=Math.abs(b.x-p.x),free=!p.stun&&!p.down&&!p.ledge&&!p.held&&!p.hold&&Math.abs(p.x)<g.map.edge-.6;
- return !g.match.wait&&free&&d<7&&(d<Math.abs(q.x-p.x)+1||g.frame%240<110)&&Math.abs(b.x)<g.map.edge-.5?sportCpu(g,p):cpu(g,p,q);
+ const path=ballPath(g); // relevée à chaque frappe, sinon la première lecture de l'écran déciderait de la suivante
+ const m=g.match,b=m.ball,L=g.level,own=p.i?1:-1,edge=g.map.edge,d=Math.abs(b.x-p.x),dq=Math.abs(b.x-q.x),free=!p.stun&&!p.down&&!p.ledge&&!p.held&&!p.hold&&!p.reborn&&Math.abs(p.x)<edge-.6,sp=p.sp;
+ if(m.wait||!free||Math.abs(b.x)>=edge-.5)return cpu(g,p,q);
+ if(m.kind==='foot')return d<7&&(d<Math.abs(q.x-p.x)+1||g.frame%240<110)?sportCpu(g,p):cpu(g,p,q);
+ if(!sp||g.clock>=(sp.hold||0)||sp.for!==m.seq&&g.clock>=(sp.ready||0)){
+  const cage=g.env.hoops.find(h=>h.s===own)?.x*own,danger=pathScores(g,path,p.i)<0||(b.x*own>edge*.3||b.vx*own>.12)&&dq<d+1;
+  const role=danger&&g.rand()<byLevel([.25,.6,.9,1],L)?'defend':d<7&&d<dq+1||g.rand()<.4&&d<7?'ball':'fight';
+  const o=p.sp||(p.sp={seq:-1,ready:0,err:0,mood:.5,slip:0,x:0});Object.assign(o,{role,cage:cage||edge-4,hold:g.clock+40+Math.floor(g.rand()*50),for:m.seq});
+ }
+ const {role,cage}=p.sp;
+ if(role==='fight')return cpu(g,p,q);
+ if(role==='defend'){
+  // Entre le ballon et sa cage, assez loin pour réagir ; il saute quand la balle plonge vers le panier.
+  const x=Math.min(cage-.7,Math.max(b.x*own+1.5,cage-6))*own,near=Math.hypot(b.x-p.x,b.y-1.2-p.y)<3.2;
+  if(near||!p.ground)return sportCpu(g,p);
+  if(b.y>2.6&&b.vx*own>0&&d<4)return {x:Math.sign(b.x-p.x)*.6,y:0,jump:!p.prev.jump};
+  return Math.abs(x-p.x)<.4?{x:p.face===-own?0:-own*.3,y:0}:{x:Math.sign(x-p.x),y:0};
+ }
+ return sportCpu(g,p);
 }

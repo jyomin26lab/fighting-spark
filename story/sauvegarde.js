@@ -10,8 +10,14 @@ const Partie=(()=>{
  // Un prénom : lettres de n'importe quelle langue, chiffres, espace, tiret, apostrophe ; dix signes.
  const nom=v=>typeof v==='string'?[...v.normalize('NFC')].filter(ch=>/[\p{L}\p{N} '’-]/u.test(ch)).slice(0,10).join('').replace(/^\s+/,''):'';
  const table=(v,test,max=400)=>{const out={};for(const [k,x] of Object.entries(obj(v)).slice(0,max))if(word(k)&&test(x))out[k]=x;return out};
+ // Ce que chaque adversaire a retenu du joueur : {n rencontres, g victoires du joueur, h {situation:{geste:poids}}} (ai/perception.js).
+ const court=(v,max)=>Object.entries(obj(v)).filter(([k])=>/^[\w+-]{1,16}$/.test(k)).slice(0,max);
+ function souvenirs(v){
+  const out={};for(const [k,r] of court(v,30)){const h={};for(const [w,t] of court(obj(r).h,12)){const l=court(t,20).filter(([,x])=>Number.isFinite(x)&&x>=.3&&x<=99);if(l.length)h[w]=Object.fromEntries(l.map(([a,x])=>[a,Math.round(x*10)/10]))}out[k]={n:whole(obj(r).n,0,999,0),g:whole(obj(r).g,0,999,0),h}}
+  return out;
+ }
  const neuve=()=>({v:V,acte:1,nom:'',fiche:wardrobe.fresh(),style:null,xp:0,niveau:1,points:0,stats:Object.fromEntries(STATS.map(k=>[k,0])),maitrise:Array(9).fill(0),speciaux:[null,null,null,null],
-  etape:'reveil',drapeaux:{},relations:{},garde:{},objets:{},lieu:{id:'chambre',x:-2.2,z:-1.4,dir:0},heure:'aube',temps:0,le:0,pose:0,vus:[]});
+  etape:'reveil',drapeaux:{},relations:{},garde:{},objets:{},lieu:{id:'chambre',x:-2.2,z:-1.4,dir:0},heure:'aube',temps:0,le:0,pose:0,vus:[],rivaux:{}});
  function lire(d){
   d=obj(d);if(d.v>V||!whole(d.v,1,V,0))return null; // une partie d'une version future n'est pas abîmée : elle est refusée
   const p=neuve(),L=obj(d.lieu),fin=Number.isFinite;p.acte=whole(d.acte,1,9,1);p.nom=nom(d.nom);if(!p.nom)return null;
@@ -25,6 +31,7 @@ const Partie=(()=>{
   p.drapeaux=table(d.drapeaux,x=>x===true||Number.isInteger(x));p.relations=table(d.relations,x=>whole(x,-20,100,null)!=null);p.garde=table(d.garde,x=>x===true);p.objets=table(d.objets,x=>whole(x,1,99,null)!=null);
   p.lieu={id:word(L.id,'chambre'),x:fin(L.x)?clamp(L.x,-420,420):0,z:fin(L.z)?clamp(L.z,-420,420):0,dir:fin(L.dir)?L.dir:0};p.heure=HEURES.includes(d.heure)?d.heure:'matin';
   p.temps=whole(d.temps,0,1e9,0);p.pose=whole(d.pose,0,5,0);p.le=whole(d.le,0,9e15,0);if(Array.isArray(d.vus))p.vus=[...new Set(d.vus.map(x=>word(x)).filter(Boolean))].slice(0,40);
+  p.rivaux=souvenirs(d.rivaux);
   return p;
  }
  // ── Rangement : trois emplacements. Un emplacement illisible reste vide à l'écran et n'est effacé que si le joueur y commence une partie.
@@ -53,5 +60,5 @@ const Partie=(()=>{
  const floor=Math.floor;
  const lier=(p,qui,n)=>{p.relations[qui]=clamp((p.relations[qui]||0)+n,-20,100)};
  const apres=(p,e)=>ETAPES.indexOf(p.etape)>=ETAPES.indexOf(e);
- return {KEY,V,SLOTS,TOP,STATS,ETAPES,HEURES,PALIERS,nom,neuve,lire,tout,poser,exporter,importer,xpPour,gagner,placer,palier,mods,lier,apres,oublier(){memoire=null}};
+ return {souvenirs,KEY,V,SLOTS,TOP,STATS,ETAPES,HEURES,PALIERS,nom,neuve,lire,tout,poser,exporter,importer,xpPour,gagner,placer,palier,mods,lier,apres,oublier(){memoire=null}};
 })();

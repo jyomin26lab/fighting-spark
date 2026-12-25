@@ -6,7 +6,7 @@ const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),{Wor
 const root=path.join(__dirname,'..')+'/',has=f=>fs.existsSync(root+f+'.js');
 function load(){
  const files=['moves','chimere/fiche','silhouettes-data','chimere/silhouette','collisions','chutes','renaissance','sport','duel',...require('./ia-fichiers.cjs').filter(has),'chimere/combat','tests/ancienne-ia'];
- return new Function(files.map(f=>fs.readFileSync(root+f+'.js','utf8')).join('\n')+`;setFeel('ultimate');return {Duel,oldCpu,cpu:typeof cpu==='function'?cpu:oldCpu,floorsOf,active,roster,fighters,books,familyOf,stageDefs,mindOf:typeof mindOf==='function'?mindOf:null}`)();
+ return new Function(files.map(f=>fs.readFileSync(root+f+'.js','utf8')).join('\n')+`;setFeel('ultimate');return {Duel,oldCpu,cpu:typeof cpu==='function'?cpu:oldCpu,floorsOf,active,roster,fighters,books,familyOf,stageDefs,mindOf:typeof mindOf==='function'?mindOf:null,skillOf,tempers,learn,odds}`)();
 }
 const blank=()=>({attacks:0,whiffs:0,strikes:0,grabs:0,grabbed:0,keys:{},same:0,hits:0,damage:0,combos:0,comboHits:0,best:0,deaths:0,suicides:0,offstage:0,returned:0,punishes:0,blocks:0,guard:0,ults:0,stuck:0,edge:0,frames:0,wins:0,far:0,free:0});
 // side[i] = {brain, level, clever, style}
