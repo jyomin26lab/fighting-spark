@@ -63,7 +63,7 @@ const VfxStudio=(()=>{
  function ouvrir(){
   if(ouvert)return;ouvert=true;screenId='vfxstudio';document.title='VFX STUDIO';
   const toile=document.createElement('canvas');toile.width=1600;toile.height=900;toile.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000';toile.hidden=true;document.querySelector('main').append(toile);
-  const style=document.createElement('style');style.textContent=`#vfxs{position:fixed;top:0;right:0;bottom:0;width:300px;overflow:auto;background:#12131cf2;color:#eee6d8;font:13px system-ui;padding:10px 12px;z-index:9;box-sizing:border-box}
+  const style=document.createElement('style');style.textContent=`main{width:min(calc(100vw - 300px),177.77778vh)!important;margin:0 auto 0 0}#vfxs{position:fixed;top:0;right:0;bottom:0;width:300px;overflow:auto;background:#12131cf2;color:#eee6d8;font:13px system-ui;padding:10px 12px;z-index:9;box-sizing:border-box}
 #vfxs h2{font-size:12px;letter-spacing:.06em;margin:14px 0 6px;color:#ffb84a}#vfxs label{display:grid;grid-template-columns:104px 1fr 40px;gap:8px;align-items:center;margin:5px 0}#vfxs label.c{grid-template-columns:18px 1fr}
 #vfxs select,#vfxs input,#vfxs button{font:inherit;min-width:0}#vfxs select{grid-column:2/4}#vfxs button{padding:6px 8px;background:#262838;color:inherit;border:1px solid #454860;border-radius:5px;cursor:pointer}#vfxs button[aria-pressed=true]{background:#ffb84a;color:#1a1208}#vfxs button:focus-visible,#vfxs input:focus-visible,#vfxs select:focus-visible{outline:2px solid #fff}
 #vfxs .r{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}#vfxs .r>*{flex:1}#vfxs output{font-variant-numeric:tabular-nums;text-align:right}`;document.head.append(style);

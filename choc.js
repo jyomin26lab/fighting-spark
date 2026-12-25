@@ -270,7 +270,7 @@ const choc=(()=>{
    // Le rayon part du bord franchi et revient vers l'arène : colonne peinte, éclat d'encre, puis la signature de l'attaquant.
    const a=atan2(2-y,-x),u=pas(age,0,24),q=cos(a)<0?-1:1,w=q>0?a:a-PI;if(u>=1)return true;
    forme('encre-gerbe',x+cos(a)*4.6,y+sin(a)*4.6,q*12*(.6+.4*expo(u*4)),9,{pal,rot:w,style:ENCRE,z:1.3,t:pas(age,9,24),gain:1.5});
-   forme('coup-pinceau',x+cos(a)*(3+6*expo(u*2)),y+sin(a)*(3+6*expo(u*2)),q*(8+9*expo(u*2)),5.5*(1-u*.4),{pal,rot:w,z:1.45,t:pas(age,7,22),gain:1.8});
+   forme('coup-pinceau',x+cos(a)*(3+6*expo(u*2)),y+sin(a)*(3+6*expo(u*2)),q*(8+9*expo(u*2)),3.8*(1-u*.4),{pal,rot:w,z:1.45,t:pas(age,5,19),gain:1.35});
    forme('etoile-lourde',x+cos(a)*2,y+sin(a)*2,q*8*(.6+.4*expo(u*5)),8,{pal,rot:w,z:1.55,t:-pas(age,4,17),gain:2});
    jouer(src,'ult',x+cos(a)*2.4,y+sin(a)*2.4,a,q,6,age,{seed,pal});
    for(let i=0;i<16*mix.budget;i++){const v=a+(rand(i*3+seed)-.5)*1.1,s=3+13*expo(pas(age,1,26))*(.3+.7*rand(i+4));aiguille(x+cos(v)*s,y+sin(v)*s,2.4*(1-u),.22*(1-u),v,i%3?pal:ACC+src,1,1.6,1.6)}
@@ -294,7 +294,7 @@ const choc=(()=>{
    const casse=k==='break',u=pas(age,0,22),s=3+2.4*expo(u*2);if(u>=1)return true;
    forme('encre-eclat',x,y,s*1.15,s*.95,{pal:e.id,style:ENCRE,z:1.1,t:-pas(age,4,16),seed});
    if(casse){forme('fracture',x,y,s*.9,s*.9,{pal:CRAIE,style:VERRE,z:age<4?1.35:-.5,t:-pas(age,5,20),rot:.2,gain:1.2,alpha:.9});for(let i=0;i<9;i++){const v=TAU*i/9+seed,q=.7+2.3*expo(u)*(.6+.6*rand(i+seed));forme('eclat-roche',x+cos(v)*q,y+sin(v)*q-1.4*u*u,.7*(1-u*.6),.5*(1-u*.6),{pal:i%2?CRAIE:e.id,rot:v+u*5,z:1.5,boil:0})}}
-   else{forme('trait-croix',x,y,s*1.05,s*.85,{pal:CRAIE,z:age<5?1.4:-.5,t:pas(age,4,16),gain:1.8,tete:.3+age*.4});for(let i=0;i<10;i++){const v=TAU*rand(i*3+seed),q=.6+2.4*expo(u)*(.4+.6*rand(i+seed));aiguille(x+cos(v)*q,y+sin(v)*q,.9*(1-u),.08,v,i%2?CRAIE:pal,1,1.5,1.5)}}
+   else{forme('trait-croix',x,y,s*1.05,s*.85,{pal:CRAIE,z:age<4?1.4:-.5,t:pas(age,3,12),gain:1.6,tete:.3+age*.4});for(let i=0;i<10;i++){const v=TAU*rand(i*3+seed),q=.6+2.4*expo(u)*(.4+.6*rand(i+seed));aiguille(x+cos(v)*q,y+sin(v)*q,.9*(1-u),.08,v,i%2?CRAIE:pal,1,1.5,1.5)}}
    return true;
   }
   if(k==='catch'){const u=pas(age,0,10);if(u<1)forme('spark',x,y,1.8*(1-u*.5),1.8*(1-u*.5),{pal:e.id,t:pas(age,3,10),gain:1.5});return true}
