@@ -2,7 +2,7 @@
 // node tests/smashs.cjs — les 27 smashs contre des cibles réelles. Scénarios 18 à 23 de la demande, zones et charge.
 const fs=require('node:fs'),assert=require('node:assert/strict');
 require('../silhouettes.cjs');  // charge Three et les athlètes : les corps personnalisés sont relevés pour de vrai
-const L=new Function(['moves','silhouettes-data','collisions','chutes','renaissance','duel'].map(f=>fs.readFileSync(__dirname+'/../'+f+'.js','utf8')).join('\n')+'\nreturn {Duel,books,feel,roster,pushWidth,fitBody,silhouettes,smashState,smashEdits}')();
+const L=new Function(['moves','silhouettes-data','collisions','chutes','renaissance','duel',...require('./ia-fichiers.cjs')].map(f=>fs.readFileSync(__dirname+'/../'+f+'.js','utf8')).join('\n')+'\nreturn {Duel,books,feel,roster,pushWidth,fitBody,silhouettes,smashState,smashEdits}')();
 global.feel=L.feel;
 const {Duel,books,feel,roster}=L,N=()=>({x:0,y:0}),keys=['heavy','heavyU','heavyD'],ids=roster.map(f=>f.id),name=id=>roster[id].name;
 // Un smash contre une cible posée à dx devant l'attaquant ; charge en pas tenus.

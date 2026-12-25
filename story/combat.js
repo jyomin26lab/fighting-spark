@@ -6,6 +6,22 @@ const combat=(()=>{
  let regles=null,fini=null,cours=null,avantIds=null;
  // Arènes par genre de lieu.
  const ARENES={essai:18,parc:19,marche:20,riviere:21,basket:4,foot:3,volley:7,tennis:8,cour:1,dojo:12,ring:6,roda:13,piscine:14,toit:0};
+ // Qui se bat comment : rang (ai/profils.js) et façon d'être. Ce que le joueur ressent d'eux dans l'histoire doit se voir dans leur jeu.
+ const JEU={
+  holo:['debutant'],nino:['debutant',{aerialPreference:.8,mobility:.95,projectilePreference:1}],ren:['eleve',{aggression:.75,aerialPreference:.95,riskTolerance:.9}],
+  saki:['eleve',{patience:.95,grabPreference:1,aggression:.2}],dario:['avance',{projectilePreference:.85,mobility:.9}],isao:['avance',{mobility:1,riskTolerance:.75}],
+  kai:['rival',{patience:.6,comboPreference:.95}]
+ };
+ // Un adversaire déjà rencontré se souvient des habitudes du joueur et a travaillé entre-temps, surtout s'il a perdu.
+ function manieres(o){
+  const [rang,temper]=JEU[o.qui]||[o.rang||'eleve'],r=recit.P.rivaux?.[o.qui];
+  return {rang,temper,memoire:r?.h,forme:r?Math.min(.5,.05*r.n+.1*r.g):0};
+ }
+ // Après le combat : ce qu'il a appris de cette partie-ci seulement. Un match de ballon ou une leçon n'apprend rien.
+ function retenir(o,r){
+  if(!o.qui||!JEU[o.qui]||o.tuto||o.mission!=null||o.regles?.sport||!game||game.frame<600)return;
+  const l=recit.P.rivaux??={},a=l[o.qui]||{n:0,g:0};l[o.qui]={n:a.n+1,g:a.g+(r.gagne?1:0),h:mindOf(game,game.ps[1]).long};recit.P.rivaux=Partie.souvenirs(l);
+ }
  // Un mannequin de lumière : la discipline du joueur, tout en cyan.
  const HOLO={age:14,corps:'moyen',tete:1,peau:1,coiffure:'rase',cheveux:0,yeux:2,haut:'sport',bas:'jogging',chaussures:'course',teintes:{peau:'#6fe0f0',cheveux:'#2a8ab0',iris:'#ffffff',haut:'#38b8d8',accent:'#d8fbff',bas:'#2a8ab0',chaussures:'#d8fbff'}};
 
@@ -87,7 +103,7 @@ const combat=(()=>{
   casting=[{key:k0,look:P.fiche,name:P.nom},look1?{key:k1,look:look1,name:tr(o.nom)}:null];corps(k0,P.style,P.fiche);yield;if(look1){corps(k1,o.style,look1);yield}
   avantIds??=[ids.slice(),arena,mode];ids=[P.style,o.style];arena=ARENES[o.arene]??o.arene;mode=1;score=[0,0];
   const pas=o.tuto?PAS:o.mission!=null?MISSIONS[o.mission].but.map(([type,n,touches,tenir])=>({type,n,touches,tenir})):null;
-  regles={level:o.niveau??.5,minutes:o.minutes??3,stocks:o.vies??2,seed:7+floor(P.temps)%9973,mode:pas?2:1,mods:[Partie.mods(P),o.mods||{}],bodies:[k0,k1],...o.regles};
+  regles={level:o.niveau??.5,minutes:o.minutes??3,stocks:o.vies??2,seed:7+floor(P.temps)%9973,mode:pas?2:1,mods:[Partie.mods(P),o.mods||{}],bodies:[k0,k1],styles:[null,manieres(o)],...o.regles};
   if(pas)regles.minutes=0;cours={pas,gardien:o.gardien,but:o.mission!=null,style:o.mission,pilote:MISSIONS[o.mission]?.pilote,i:0,f:0,etat:{},repos:0};fini=null;
   setupMatch();if(pas){game.ps[0].x=-2.4;game.ps[1].x=pas===PAS?5:1.6}yield;
  }
@@ -127,7 +143,7 @@ const combat=(()=>{
   if(!h&&B?.rig)world.remove(B.rig.root);recit.decor=null;
   if(i<jobs.length){loading.init(jobs.slice(i),()=>go('fight'),true);go('loading')}else go('fight');yield;
   // Ici, le combat a eu lieu.
-  const r=fini||{gagne:false,abandon:true};vider();recit.tenir(false);recit.decor=null;hero.net=true;[hero.x,hero.z,hero.dir]=retour;hero.turn=hero.dir;hero.y=L.ground(hero.x,hero.z,hero.y+1);if(h){h.net=true;recit.tourne('hero',h.id);hero.turn=hero.dir;recit.tourne(h.id,'hero')}
+  const r=fini||{gagne:false,abandon:true};retenir(o,r);vider();recit.tenir(false);recit.decor=null;hero.net=true;[hero.x,hero.z,hero.dir]=retour;hero.turn=hero.dir;hero.y=L.ground(hero.x,hero.z,hero.y+1);if(h){h.net=true;recit.tourne('hero',h.id);hero.turn=hero.dir;recit.tourne(h.id,'hero')}
   recit.joue('hero',r.gagne?menus.POSES[P.pose]:'essouffle',r.gagne?'content':'decide');if(h){recit.joue(h.id,r.gagne?'essouffle':'joie','content');recit.shoot('hero'===o.camera?h:hero,h,'deux')}recit.veil.c='#fff';recit.veil.k=recit.veil.to=1;yield* recit.fade(0,18,'#fff');
   if(!r.abandon&&!o.sansGain)yield* gains(o,r.gagne);recit.joue('hero','attente','calme');if(h)recit.joue(h.id,'attente','calme');return r;
  };

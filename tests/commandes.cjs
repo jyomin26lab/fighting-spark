@@ -2,7 +2,7 @@
 // node tests/commandes.cjs — la chaîne complète, d'une vraie manette (simulée) ou d'un clavier jusqu'au coup qui part.
 // Les scénarios sont numérotés comme la demande : 01 à 24.
 const fs=require('node:fs'),assert=require('node:assert/strict');
-const src=['langue','locales/fr','locales/en','moves','silhouettes-data','collisions','chutes','renaissance','duel','input'].map(f=>fs.readFileSync(__dirname+'/../'+f+'.js','utf8')).join('\n');
+const src=['langue','locales/fr','locales/en','moves','silhouettes-data','collisions','chutes','renaissance','duel',...require('./ia-fichiers.cjs'),'input'].map(f=>fs.readFileSync(__dirname+'/../'+f+'.js','utf8')).join('\n');
 const pad={index:0,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false}))},on={};
 const L=new Function('localStorage','addEventListener','navigator',`let screenId='fight',mode=1;function pauseGame(){}function audioOn(){}function sound(){}
  ${src};return {Duel,sample,assign,cfg,books,feel,roster,readLog,smashState,freeAt,familyOf,hurtVolumes,cpu,inputLogs,hitch:v=>stale=v}`)({getItem(){return null},setItem(){}},(n,f)=>on[n]=f,{getGamepads:()=>[pad],language:'fr-FR'});

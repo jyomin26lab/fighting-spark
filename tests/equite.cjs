@@ -1,7 +1,7 @@
 'use strict'
 // La même partie, joueurs échangés et terrain retourné, doit donner le même résultat.
 const fs=require('node:fs'),assert=require('node:assert/strict')
-const {Duel,roster}=new Function(['moves','silhouettes-data','collisions','chutes','renaissance','duel'].map(f=>fs.readFileSync(__dirname+'/../'+f+'.js','utf8')).join('\n')+';return {Duel,roster}')()
+const {Duel,roster}=new Function(['moves','silhouettes-data','collisions','chutes','renaissance','duel',...require('./ia-fichiers.cjs')].map(f=>fs.readFileSync(__dirname+'/../'+f+'.js','utf8')).join('\n')+';return {Duel,roster}')()
 const keys=['light','light','heavy','special','special','grab','ult','guard','jump','stick']
 function pilot(seed){
  let s=seed>>>0||1,left=0,u={x:0,y:0}

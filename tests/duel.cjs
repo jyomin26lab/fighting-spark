@@ -1,5 +1,5 @@
 const fs=require('node:fs'),assert=require('node:assert/strict');
-const {Duel,books,active,player,roster,cpu,superFreeze,feel}=new Function(['moves','silhouettes-data','collisions','chutes','renaissance','duel'].map(x=>fs.readFileSync(__dirname+'/../'+x+'.js','utf8')).join('\n')+';return {Duel,books,active,player,roster,cpu,superFreeze,feel}')()
+const {Duel,books,active,player,roster,cpu,superFreeze,feel}=new Function(['moves','silhouettes-data','collisions','chutes','renaissance','duel',...require('./ia-fichiers.cjs')].map(x=>fs.readFileSync(__dirname+'/../'+x+'.js','utf8')).join('\n')+';return {Duel,books,active,player,roster,cpu,superFreeze,feel}')()
 const u=(x=0,y=0,key)=>({x,y,[key]:true});
 function opening(hp,miss=false,debug=false,dodge=true){
  // Scénario mesuré sur l'ancienne arène : taille SMALL (limites ±15).
@@ -471,7 +471,7 @@ console.log('Série légère garantie OK')
 {
  const src=fs.readFileSync(__dirname+'/../moves.js','utf8').replace('const books=roster.map(movesFor);',
   "specials[10]=specials[4];fighters[10]=roster[10]={...roster[4],id:10,name:'Essai'};const books=roster.map(movesFor);");
- const lib=new Function(src+'\n'+['silhouettes-data','collisions','chutes','renaissance','duel'].map(n=>fs.readFileSync(__dirname+'/../'+n+'.js','utf8')).join('\n')+';return {Duel,cpu}')();
+ const lib=new Function(src+'\n'+['silhouettes-data','collisions','chutes','renaissance','duel',...require('./ia-fichiers.cjs')].map(n=>fs.readFileSync(__dirname+'/../'+n+'.js','utf8')).join('\n')+';return {Duel,cpu}')();
  let hits=0;
  for(let b=0;b<9;b++){const g=new lib.Duel([10,b],b%2,0,2,{seed:b+7,minutes:1});
   for(let t=0;t<1800&&g.winner<0;t++){g.tick([lib.cpu(g,g.ps[0],g.ps[1]),lib.cpu(g,g.ps[1],g.ps[0])]);

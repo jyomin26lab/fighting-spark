@@ -3,7 +3,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const read=f=>fs.readFileSync(__dirname+'/../'+f+'.js','utf8');
 const {Duel,film,cfg,roster,sounds,open}=new Function("let intro=0,game=null;const countdown=110,cfg={films:true},duck=()=>{},sound=()=>{},THREE={PerspectiveCamera:class{},Vector3:class{}};\n"+
- ['moves','silhouettes-data','collisions','chutes','renaissance','duel','cinematiques','sounds-data'].map(read).concat(read('langue')+read('voix/fr-data')).join('\n')+';return {Duel,film,cfg,roster,sounds:{...samples,...voiceTakes.fr},open:{start(g){game=g;intro=countdown+film.opening(g)},step(skip){intro=film.enter(skip)},get left(){return intro-countdown}}}')();
+ ['moves','silhouettes-data','collisions','chutes','renaissance','duel',...require('./ia-fichiers.cjs'),'cinematiques','sounds-data'].map(read).concat(read('langue')+read('voix/fr-data')).join('\n')+';return {Duel,film,cfg,roster,sounds:{...samples,...voiceTakes.fr},open:{start(g){game=g;intro=countdown+film.opening(g)},step(skip){intro=film.enter(skip)},get left(){return intro-countdown}}}')();
 const u=key=>({x:0,y:0,[key]:true});
 // Même ordre que fightStep (main.js) : cinématique, puis pas de duel, puis événements montrés ou retenus.
 function play(id,by,films){

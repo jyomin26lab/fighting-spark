@@ -1,7 +1,7 @@
 'use strict'
 const fs=require('node:fs')
 const assert=require('node:assert/strict')
-const code=['moves','silhouettes-data','collisions','chutes','renaissance','duel','replay'].map(file=>fs.readFileSync(__dirname+'/../'+file+'.js','utf8')).join('\n')
+const code=['moves','silhouettes-data','collisions','chutes','renaissance','duel',...require('./ia-fichiers.cjs'),'replay'].map(file=>fs.readFileSync(__dirname+'/../'+file+'.js','utf8')).join('\n')
 const {Duel,InstantReplay,maps,books}=new Function(code+';return {Duel,InstantReplay,maps,books}')()
 const tape=new InstantReplay()
 const game=new Duel([0,2],0,0)

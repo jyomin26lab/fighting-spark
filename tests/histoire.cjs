@@ -32,4 +32,7 @@ Partie.gagner(q,1e6);assert.equal(q.niveau,Partie.TOP);while(Partie.placer(q,'pu
 q.maitrise[0]=999;const m=Partie.mods(q),base=Partie.mods(neuve({style:0}));for(const k of ['damage','launch','speed','air','taken','special','ult'])assert(Math.abs(m[k]/base[k]-1)<.1,k);
 for(const s of Partie.STATS){const w=neuve({style:0,niveau:12,stats:{...Partie.neuve().stats,[s]:11}}),n=Partie.mods(w);for(const k of ['damage','launch','speed','air','taken','special','ult'])assert(Math.abs(n[k]-1)<.1,s+' '+k)}
 Partie.lier(q,'ren',500);assert.equal(q.relations.ren,100);
+// Mémoire des adversaires : gardée par partie, nettoyée à la relecture, absente des anciennes sauvegardes.
+{const h={approche:{garde:4.2,'roule+':1}},w=neuve({rivaux:{kai:{n:2,g:1,h}}}),old=JSON.parse(JSON.stringify(neuve()));delete old.rivaux;
+ assert.deepEqual(lire(w).rivaux,w.rivaux);assert.deepEqual(lire(old).rivaux,{});assert.deepEqual(lire({...w,rivaux:{'<b>':{},kai:{n:-3,h:{approche:{garde:'x',coup:1e9,tir:2}}}}}).rivaux,{kai:{n:0,g:0,h:{approche:{tir:2}}}})}
 console.log('Histoire OK • sauvegardes, import, progression');

@@ -116,7 +116,7 @@ const recit=(()=>{
  // Panneau qui prend la main (prénom, éditeur, boutique, niveaux…) : {nav,draw,step} ; il rend sa valeur en appelant close(v).
  const ouvrir=function*(panel){skip=false;hold=0;let out,done=false;panel.close=v=>{out=v;done=true};const before=over;over=panel;panel.age=0;while(!done){panel.age++;panel.step?.();yield}over=before;return out};
  const nommer=(big,small,n=230)=>{titre={big:txt(big),small:small&&txt(small),t:0,n}};
- const lancer=(fn,...a)=>{if(scene)return false;cible=null;hero.path=null;hero.moved=0;scene=fn(...a);press.ok=false;return true};
+ const lancer=(fn,...a)=>{if(scene)return false;vie.lache();cible=null;hero.path=null;hero.moved=0;scene=fn(...a);press.ok=false;return true};
 
  // ── Un pas de 1/60 s.
  function step(u,taps){
@@ -263,7 +263,7 @@ const recit=(()=>{
  const hover=z=>{if(z?.reponse!=null&&ask)ask.i=z.reponse;else over?.hover?.(z)};
 
  const api={step,nav,draw,hover,wait,until,fade,cut,glide,rendre,joue:act2,regarde,tourne,va,place,say,choix,ouvrir,nommer,lancer,passer,aller,decouvrir,entrer,peupler,suivreMoi,who,flag,txt,head,shoot,garder,log,opts,police,lignes,outXY,icone,mondeVu,
-  get hero(){return hero},set hero(h){hero=h},get P(){return P},set P(p){P=p},get L(){return L},get gens(){return gens},get suite(){return suite},get scene(){return scene},get over(){return over},set over(v){over=v},get skip(){return skip},get dial(){return dial},get ask(){return ask},
+  get hero(){return hero},set hero(h){hero=h},get P(){return P},set P(p){P=p},get L(){return L},get gens(){return gens},get foule(){return foule},get suite(){return suite},get scene(){return scene},get over(){return over},set over(v){over=v},get skip(){return skip},get dial(){return dial},get ask(){return ask},
   get decor(){return decor},set decor(f){decor=f},get acte(){return act},set acte(a){act=a},veil,set flou(v){flou=v},get cible(){return cible},
   // Vide la scène : retour au menu principal.
   // Fin du passage accéléré : ce qui suit se joue (combat, choix).
