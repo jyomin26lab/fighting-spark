@@ -151,7 +151,7 @@ const recit=(()=>{
  // Le joueur marche : stick à fond ou clavier, il court ; à moitié ou bouclier tenu, il marche.
  function bouger(u){
   const X=u?.x||0,Y=u?.y||0,m=min(1,hypot(X,Y)),w=eye.yaw;eye.orbit=mix(eye.orbit,(u?.rx||0)*-.7,.08);if(abs(eye.orbit)<.004)eye.orbit=0;
-  hero.driven=true;const px=hero.x,pz=hero.z,top=m<.12||veil.k>.5?0:m<.72||u.guard?WALK*max(.55,min(1,m/.6)):L.def.interieur?RUN*.74:u.sprint?SPRINT:RUN;
+  hero.driven=true;const px=hero.x,pz=hero.z,top=m<.12||veil.k>.5?0:m<.72||u.guard?WALK*max(.55,min(1,m/.6)):(L.def.interieur?RUN*.74:u.sprint?SPRINT:RUN)*Regles.allure(P);
   hero.elan=(hero.elan||0)+(top-(hero.elan||0))*(top?.16:.3);if(hero.elan<.004)hero.elan=0;
   if(top){const dx=cos(w)*X-sin(w)*Y,dz=-sin(w)*X-cos(w)*Y;hero.dir=atan2(-dz,dx)}
   if(hero.elan){
@@ -210,16 +210,17 @@ const recit=(()=>{
  // ── Image.
  const NUIT=['plafond_nuit',{haut:0x10182a,bas:0x1a2840,sol:0x141c2c,n:0}];
  const near=(h,d=46)=>hypot(h.x-eye.x,h.z-eye.z)<d;
+ // devant : quand un écran le montre de près (profil, sac, niveau), personne ne passe entre l'objectif et lui.
  function mondeVu(t){
   const D=L.def.heures[P.heure]||L.def.heures.matin,free=monde.shot,F=free?.p||hero;
   clearWorld();L.root.visible=true;monde.cadre(flou);monde.percer(L,hero,!free&&!L.def.interieur);if(L.def.vaste)hikari.fondre(L,free||veil.k>.9);const cx=lens.position.x,cz=lens.position.z;
   for(const a of L.anims){const d=hypot(a.x-cx,a.z-cz);a.o.visible=!a.o.userData.range&&d<a.far+(free?20:8);if(a.o.visible)a.fn(a.o,t)}
   const sky=monde.ciel(...(L.def.interieur&&free&&free.k>.5&&act.ambiance==='veille'?NUIT:D.ciel));sky.visible=true;sky.position.set(cx,0,cz);if(L.def.horizon)hikari.horizon(L.id,P.heure).position.set(cx,(L.def.base||0)-1,cz);
-  monde.uPas.value.set(hero.x,hero.y,hero.z);monde.vole(t);hero.draw(t);let made=0;for(const h of gens){const seen=hypot(h.x-cx,h.z-cz)<(h.loin||44)*(free?1.9:1);if(!seen){h.hide();continue}if(!h.rig){if(made++&&veil.k<1)continue}h.draw(t,seen)}
+  monde.uPas.value.set(hero.x,hero.y,hero.z);monde.vole(t);hero.draw(t);let made=0;const devant=over&&free?hypot(hero.x-cx,hero.z-cz)+1.6:0;for(const h of gens){const loin=hypot(h.x-cx,h.z-cz),seen=loin>devant&&loin<(h.loin||44)*(free?1.9:1);if(!seen){h.hide();continue}if(!h.rig){if(made++&&veil.k<1)continue}h.draw(t,seen)}
   for(const f of foule){const seen=hypot(f.x-cx,f.z-cz)<(f.loin||62)*(free?2:1);if(!seen){if(f.o)f.o.visible=false;continue}if(!f.o&&!monde.cuit(f)&&made++&&veil.k<1)continue;f.draw(t)}
   const on=free&&free.k>.5?free.l:hero,dedans=L.def.interieur;lens.userData.focus={x:on.x,y:on===hero?hero.y:L.ground(on.x,on.z,on.y),z:on.z-(dedans?2:4),w:dedans?12:free&&free.k>.5?(free.w||16):24};
   retro.fog(D.fog||0);if(world.fog){world.fog.near=60;world.fog.far=L.def.vaste?360:420}
-  act.effets?.(t);lighting.place(act.ambiance||D.light);present(world,lens);
+  act.effets?.(t);over?.monde?.(t);lighting.place(act.ambiance||D.light);present(world,lens);
  }
  function draw(t){
   if(decor)decor(t);else if(L)mondeVu(t);
@@ -227,7 +228,7 @@ const recit=(()=>{
   if(veil.k>0){c.globalAlpha=ease(veil.k);box(0,0,1600,900,veil.c);c.globalAlpha=1}
   if(!scene&&!over&&cible&&veil.k<.3)icone(cible,t);
   if(titre)titrer();
-  if(over)over.draw(t);
+  progres.sante(t);if(over)over.draw(t);
   if(dial&&!over)parole(t);if(ask&&!over)reponses(t);
   if(hold>3&&scene){const k=min(1,hold/42);c.strokeStyle=ink;c.lineWidth=15;c.beginPath();c.arc(1510,90,26,0,7);c.stroke();c.strokeStyle=paper;c.lineWidth=7;c.beginPath();c.arc(1510,90,26,-PI/2,-PI/2+k*2*PI);c.stroke();for(const x of [-10,2])poly([1510+x,80,1510+x+11,90,1510+x,100],paper)}
   if(histo)memoire();
@@ -263,7 +264,7 @@ const recit=(()=>{
  const hover=z=>{if(z?.reponse!=null&&ask)ask.i=z.reponse;else over?.hover?.(z)};
 
  const api={step,nav,draw,hover,wait,until,fade,cut,glide,rendre,joue:act2,regarde,tourne,va,place,say,choix,ouvrir,nommer,lancer,passer,aller,decouvrir,entrer,peupler,suivreMoi,who,flag,txt,head,shoot,garder,log,opts,police,lignes,outXY,icone,mondeVu,
-  get hero(){return hero},set hero(h){hero=h},get P(){return P},set P(p){P=p},get L(){return L},get gens(){return gens},get suite(){return suite},get scene(){return scene},get over(){return over},set over(v){over=v},get skip(){return skip},get dial(){return dial},get ask(){return ask},
+  get hero(){return hero},set hero(h){hero=h},get P(){return P},set P(p){P=p},get L(){return L},get gens(){return gens},get suite(){return suite},get scene(){return scene},get bandes(){return bars.k},get over(){return over},set over(v){over=v},get skip(){return skip},get dial(){return dial},get ask(){return ask},
   get decor(){return decor},set decor(f){decor=f},get acte(){return act},set acte(a){act=a},veil,set flou(v){flou=v},get cible(){return cible},
   // Vide la scène : retour au menu principal.
   // Fin du passage accéléré : ce qui suit se joue (combat, choix).

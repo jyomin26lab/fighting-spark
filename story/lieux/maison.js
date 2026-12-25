@@ -90,6 +90,7 @@ const maisonnee=(()=>{
   for(let i=0;i<7;i++)b.box(4.65+i*.42,-.5-i*.26,-2.45,.42,.5,1.5,i%2?0xc08850:0xb07a44);b.box(5.92,-2.6,-3.34,3.36,5.68,.3,0xf0e2c6);b.bar([4.4,.9,-1.72],[7.4,-.95,-1.72],.1,0x8a4c26);for(let i=0;i<5;i++)b.box(4.6+i*.62,-.1-i*.38,-1.72,.07,.95,.07,0x9a5a30);
   k.floor({x0:4.2,x1:7.4,z0:-3.2,z1:-1.7,y0:0,y1:-1.85,axe:'x',marche:[4.44,7.38,7,.26,-1.56],creux:1});k.solid(5.8,-3.4,3.4,.3,3);k.solid(5.8,-1.58,3.2,.2,3,0,{clear:1});k.spot({x:6.3,z:-2.45,r:.9,vers:['palier',-3.7,-1.2,S]});
   k.spot({x:3.2,z:.9,r:.95,y:1.5,id:'armoire'});
+  k.spot({x:-2.6,z:-1.95,r:.7,y:1,id:'lit',type:'agir'});
   for(const [x,z,id,y] of [[1.7,-2.5,'console',1.2],[-3.9,-.3,'guitare',1.2],[-3.6,1.7,'chevalet',1.2],[2.8,2,'telescope',1.4],[2.25,.95,'ballon',.6],[3.2,-2.9,'livres',1.5],[-1.2,-2.5,'fenetre',1.8],[-4,.4,'affiches',2]])k.spot({x,z,r:.85,y,lire:'chambre_'+id});
  }}]}));
 

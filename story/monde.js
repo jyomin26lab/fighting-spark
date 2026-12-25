@@ -237,7 +237,7 @@ const monde=(()=>{
    this.v=null;this.turn=this.dir;this.blink=0;this.lx=this.lz=null;
   }
   get size(){return this.taille??(this.look?.adulte?1:.8+.024*((this.look?.age??12)-11))}
-  body(){if(!this.rig){this.rig=this.athlete!=null&&!this.look?makeAthlete(this.athlete):wardrobe.person(this.look);this.rig.root.visible=false;world.add(this.rig.root);this.K=this.size;this.long=(this.rig.morph.thigh+this.rig.morph.calf)/2*this.rig.morph.height*this.K;this.p={id:this.rig.id,i:0,anim:'idle',ground:true,face:1,play:{},ball:{},now:0};if(this.sac)dress.sac(this);if(this.outil)dress[this.outil]?.(this)}return this.rig}
+  body(){if(!this.rig){this.rig=this.athlete!=null&&!this.look?makeAthlete(this.athlete):wardrobe.person(this.look);this.rig.root.visible=false;world.add(this.rig.root);this.K=this.size;this.long=(this.rig.morph.thigh+this.rig.morph.calf)/2*this.rig.morph.height*this.K;this.p={id:this.rig.id,i:0,anim:'idle',ground:true,face:1,play:{},ball:{},now:0};if(this.sac){dress.sac(this);if(this.partie)sac.accrocher(this)}if(this.outil)dress[this.outil]?.(this)}return this.rig}
   // Avance vers un point ; vrai quand il y est.
   toward(x,z,speed=WALK){const dx=x-this.x,dz=z-this.z,d=hypot(dx,dz);if(d<speed*1.2){this.x=x;this.z=z;this.speed=0;return true}this.dir=atan2(-dz,dx);this.x+=dx/d*speed;this.z+=dz/d*speed;this.speed=speed;return false}
   face(x,z){this.dir=atan2(-(z-this.z),x-this.x)}

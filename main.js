@@ -15,7 +15,7 @@ function optionsRows(){
  const ring=(k,n)=>s=>{cfg[k]=wrap(cfg[k]+s,n)},flip=k=>()=>{cfg[k]=!cfg[k]},span=(k,by,lo,hi)=>s=>{cfg[k]=clamp(cfg[k]+by*s,lo,hi)},page=p=>[p,null,()=>{optionPage=p;go('options')}];
  return [...{
   '':()=>['options.game','options.video','options.audio','options.controls','options.language','options.accessibility'].map(page),
-  'options.game':()=>[...(arcade.on||story.on?[]:[['options.cpu_level',tr(levels[cfg.level]),ring('level',3)]]),['options.pad_guide_start',yn(cfg.guide),flip('guide')],['options.opening',yn(cfg.opening),flip('opening')],['options.films',yn(cfg.films),flip('films')],
+  'options.game':()=>[...(arcade.on||story.on?[]:[['options.cpu_level',tr(levels[cfg.level]),ring('level',3)]]),['options.pad_guide_start',yn(cfg.guide),flip('guide')],['options.opening',yn(cfg.opening),flip('opening')],['options.films',yn(cfg.films),flip('films')],...(story.on?[['options.sante',yn(cfg.sante),flip('sante')]]:[]),
    ['options.ko_zoom',tr(ko.presetName()),s=>ko.set('preset',wrap((ko.S.preset>=ko.PRESETS.length?(s>0?-1:0):ko.S.preset)+s,ko.PRESETS.length))],
    ['options.feel',tr(feelPresets[feelName].name),s=>{const l=Object.keys(feelPresets);setFeel(l[wrap(l.indexOf(feelName)+s,l.length)]);saveFeel()}],
    ['options.juggle',tr(['juggle.short','juggle.streak_10','juggle.streak_20','juggle.until_start'][cfg.juggle]),ring('juggle',4)]],

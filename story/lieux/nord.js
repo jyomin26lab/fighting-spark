@@ -90,7 +90,7 @@ const nord=(()=>{
  const HAUT=12;
  zone('scolaire',{vue:[[46,30,140],[0,6,30],[18,24,70],[0,14,-60],48],bornes:[-152,-170,152,164],heures:HEURES,cam:{...CAM,dist:12},rebord:9,
   vues:[{x0:-9,x1:9,z0:-142,z1:-96,dist:14,pitch:.12,haut:3.4,fov:52},{x0:81,x1:95,z0:-36,z1:-10,dist:10,pitch:.6,fov:42}],
-  relief:(x,z)=>{const u=max(0,min(1,(-104-z)/32));return .8*sin(x*.03)*cos(z*.03)*doux((z+40)/30)+HAUT*(abs(x)<13?max(0,u-.09):doux((-94-z)/36))},
+  relief:(x,z)=>{const u=max(0,min(1,(-104-z)/32));return .8*sin(x*.03)*cos(z*.03)*doux((z+40)/30)+HAUT*(abs(x)<13?max(0,u-.09*(1-doux((-136-z)/2))):doux((-94-z)/36))},
   horizon(b,p){p.plaine(b);p.monts(b,PI+.05,TAU-.05,{h:96,n:14});p.collines(b,PI-.2,TAU+.2,{n:20,h:34});p.academie(b,-PI/2,{R:205,s:1.2,k:.08});p.collines(b,0,PI,{n:14,h:20});p.ville(b,PI/2+.1,{R:290,L:140,h:24,n:22});p.mer(b,PI/2-.6,PI/2+.6,{R:335,k:.45})},
   plan(Z){
    Z.riviere([[-240,-72],[-150,-70],[-60,-74],[0,-72],[60,-70],[150,-76],[240,-74]],17,-1.9,{fond:1.5,berge:5});
@@ -101,7 +101,9 @@ const nord=(()=>{
    Z.route('sentier_haut',2,[[104,-51],[126,-54]],'terre');Z.sortie('parc',0,164,9,0,1);Z.sortie('academie',0,-170,9,0,-1);
    Z.enjambe(0,-72,0,30,9,k=>{D.pont(k,{L:30,l:9,A:1.6,genre:'pierre'});k.sound('riviere',0,0,44,.9)});
    // Le grand escalier : quarante-quatre marches, deux rangées de bannières.
-   Z.pose(0,-103,0,(k,b)=>{D.escalier(k,{w:13,h:HAUT,d:33});for(let i=0;i<5;i++)for(const s of [-1,1])b.at(s*7.6,HAUT*(i+.6)/5.3+.9,-33*(i+.5)/5.3,0,()=>{if(i%2)k.put('vasque',0,0,0,.8);else k.put('banniere',0,0,s<0?PI:0,1)})},{y:0,sol:[17,36,-17],niveler:false,carte:'escalier'});
+   Z.pose(0,-103,0,(k,b)=>{D.escalier(k,{w:13,h:HAUT,d:33});
+   // Le palier : sans lui, la dernière marche tombait d'un mètre dans l'herbe et l'on pouvait y rester coincé.
+   b.box(0,HAUT-1.4,-34.8,13,1.4,3.7,0xe8dcc4);k.floor({x0:-6.5,x1:6.5,z0:-36.6,z1:-32.9,y0:HAUT});for(let i=0;i<5;i++)for(const s of [-1,1])b.at(s*7.6,HAUT*(i+.6)/5.3+.9,-33*(i+.5)/5.3,0,()=>{if(i%2)k.put('vasque',0,0,0,.8);else k.put('banniere',0,0,s<0?PI:0,1)})},{y:0,sol:[17,36,-17],niveler:false,carte:'escalier'});
    for(const s of [-1,1])Z.pose(s*10,-92,0,(k,b)=>{b.box(0,-.5,0,3,3.4,3,0xf4ead6);b.box(0,2.9,0,3.4,.3,3.4,0xe0d0b8);k.solid(0,0,3.2,3.2,4);b.lum(()=>{for(const q of [0,O])b.at(0,1.5,0,q,()=>b.etoile(0,0,1.54,.9,0xffd23a,.12))});k.put('vasque',0,0,0,1.1,undefined,3.2)},{sol:[4,4],h:0});
    // Boutiques de l'avenue : librairie, restaurants, papeterie, sport.
    const sh=(x,z,ry,genre,store,n,o={})=>{const w=o.w||(n>2?13:12),av=7.4;return Z.pose(x,z,ry,(k,b)=>{if(n>2)D.immeuble(k,{w,d:9,n,tons:T3[abs(floor(z))%4],seed:abs(floor(z))+(o.g||0),boutique:{genre,store,porte:o.p||0}});else M.maison(k,0,0,{w,d:8,tons:T3[abs(floor(z))%4],etages:2,boutique:{genre,store,porte:o.p||0}});coins.seuil(b,w+1.6,av,z+x);if(o.t)b.at(0,0,4.6,0,()=>coins.terrasse(k,2,z));o.plus?.(k,b)},{sol:[w+2,9.5+av,(av-9.5)/2],carte:o.carte||'commerce',masse:[w,n*3+.5,9,C.mur,T3[abs(floor(z))%4][0],-4.5]})};

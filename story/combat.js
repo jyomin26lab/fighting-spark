@@ -128,16 +128,16 @@ const combat=(()=>{
   if(i<jobs.length){loading.init(jobs.slice(i),()=>go('fight'),true);go('loading')}else go('fight');yield;
   // Ici, le combat a eu lieu.
   const r=fini||{gagne:false,abandon:true};vider();
-  // L'entraînement, l'hologramme et les sports ne blessent pas ; un duel du récit laisse toujours debout. À zéro, acte1.epuise prend la suite.
+  // L'entraînement, l'hologramme et les sports ne blessent pas ; un duel du récit laisse toujours debout. À zéro, repos.epuise prend la suite.
   if(!(o.tuto||o.mission!=null||o.sansGain||o.regles?.sport||o.qui==='holo'))r.sante=Regles.apresDuel(P,{...r,plancher:o.recit?1:0});recit.tenir(false);recit.decor=null;hero.net=true;[hero.x,hero.z,hero.dir]=retour;hero.turn=hero.dir;hero.y=L.ground(hero.x,hero.z,hero.y+1);if(h){h.net=true;recit.tourne('hero',h.id);hero.turn=hero.dir;recit.tourne(h.id,'hero')}
   recit.joue('hero',r.gagne?menus.POSES[P.pose]:'essouffle',r.gagne?'content':'decide');if(h){recit.joue(h.id,r.gagne?'essouffle':'joie','content');recit.shoot('hero'===o.camera?h:hero,h,'deux')}recit.veil.c='#fff';recit.veil.k=recit.veil.to=1;yield* recit.fade(0,18,'#fff');
-  if(!r.abandon&&!o.sansGain)yield* gains(o,r.gagne);recit.joue('hero','attente','calme');if(h)recit.joue(h.id,'attente','calme');return r;
+  if(r.sante)progres.montrer();if(!r.abandon&&!o.sansGain)yield* gains(o,r.gagne);recit.joue('hero','attente','calme');if(h)recit.joue(h.id,'attente','calme');return r;
  };
  // Récompenses : une défaite amicale apprend aussi, un peu moins.
  const gains=function*(o,gagne=true){
   const P=recit.P,avant={niveau:P.niveau,xp:P.xp},xp=Regles.xp(P,(o.xp||0)*(gagne?1:.4)),st=o.maitrise?.[0]??P.style,mp=Math.round((o.maitrise?.[1]??(o.qui||o.mission!=null?14:0))*(gagne?1:.5)),jetons=gagne?o.jetons||0:0;
   Partie.gagner(P,xp);if(st!=null&&mp)P.maitrise[st]=min(999,(P.maitrise[st]||0)+mp);if(jetons)P.objets.jetons=min(99,(P.objets.jetons||0)+jetons);for(const k of o.garde||[])if(gagne)P.garde[k]=true;
-  yield* recit.ouvrir(menus.recompense({avant,xp,jetons,maitrise:mp&&st!=null?[st,mp]:null,objets:gagne?o.objets:[]}));recit.garder();
+  yield* recit.ouvrir(progres.recompense({avant,xp,jetons,maitrise:mp&&st!=null?[st,mp]:null,objets:gagne?o.objets:[]}));recit.garder();
  };
  return {ARENES,PAS,choc,MISSIONS,HOLO,duel,gains,avant,apres,draw,vider,preparer,fin:terminer,get regles(){return regles},get cours(){return cours},get fini(){return fini}};
 })();

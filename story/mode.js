@@ -9,9 +9,10 @@ const story=(()=>{
  function commencer(i,p){
   slot=i;recit.quitter?.();recit.P=p;recit.acte=acte1;recit.hero=heros(p);cine.quitter();go('aventure');acte1.ouvrir(p);
  }
+ const sacDe=p=>!!p.drapeaux.sac_recu&&wardrobe.SACS[p.fiche.sac||0];
  // Le corps du joueur : la même fiche partout, plus le sac une fois reçu.
- const heros=p=>new monde.Habitant({id:'hero',look:p.fiche,sac:!!p.drapeaux.sac_recu,x:p.lieu.x,z:p.lieu.z,dir:p.lieu.dir,timbre:[1.12,1.28,1.45,1][p.fiche.voix]});
- function habiller(){const h=recit.hero,p=P();if(h.rig){world.remove(h.rig.root);h.rig=null}h.jouets=null;h.look={...p.fiche};h.sac=!!p.drapeaux.sac_recu;h.timbre=[1.12,1.28,1.45,1][p.fiche.voix];h.net=true}
+ const heros=p=>new monde.Habitant({id:'hero',look:p.fiche,partie:p,sac:sacDe(p),x:p.lieu.x,z:p.lieu.z,dir:p.lieu.dir,timbre:[1.12,1.28,1.45,1][p.fiche.voix]});
+ function habiller(){const h=recit.hero,p=P();if(h.rig){world.remove(h.rig.root);h.rig=null}h.jouets=null;h.look={...p.fiche};h.partie=p;h.sac=sacDe(p);h.timbre=[1.12,1.28,1.45,1][p.fiche.voix];h.net=true}
  function versSauvegardes(){garder();recit.quitter();cine.quitter();slot=-1;menus.sauvegardes.ouvrir();go('histoire')}
  return {
   handles:s=>s==='histoire'||s==='aventure',
