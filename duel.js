@@ -151,7 +151,7 @@ class Duel{
  }
  start(p,key,charge=false){
   // Match à deux camps : les coups ordinaires deviennent des gestes de volley ou de tennis (courts.js).
-  const court=courtMove(this.match,key);
+  const court=this.match&&courtMove(this.match,key);
   if(p.id===9&&!court)key=chimera.route(this,p,key);
   const m=court||(p.id===9?chimera.tune(this,p,key,books[9][key]):books[p.id][key]),loadAt=charge&&key.startsWith('heavy')?Math.round(m.prep*feel.chargeAt):0;
   p.act={key,m,t:0,charging:charge&&!loadAt,charge:0,hit:false,armored:false,loadAt,held:0};p.cmd.sink=p.squat=0;p.guard=false;p.jumping=false;p.run=0;
@@ -1429,7 +1429,7 @@ class Duel{
 // une fois par direction d'influence que la cible peut encore tenir. Rien n'est écrit dans le duel réel.
 // Les fiches de coups et d'athlètes sont partagées (jamais modifiées, comparées par identité dans hit()).
 const sharedData=new WeakSet();
-{const walk=o=>{if(o&&typeof o==='object'&&!sharedData.has(o)){sharedData.add(o);Object.values(o).forEach(walk)}};walk(books);walk(fighters);walk(strokes);walk(saveMoves)}
+const shareData=o=>{if(o&&typeof o==='object'&&!sharedData.has(o)){sharedData.add(o);Object.values(o).forEach(shareData)}};shareData(books);shareData(fighters);if(typeof strokes!=='undefined'){shareData(strokes);shareData(saveMoves)}
 function deepCopy(o,seen=new Map()){
  if(o===null||typeof o!=='object'||sharedData.has(o))return o;
  if(seen.has(o))return seen.get(o);

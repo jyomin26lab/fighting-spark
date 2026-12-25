@@ -246,7 +246,7 @@ function fighterPanel(g,p,t){
  outlined(who(p.i),at(3),844,24,paper,side,60);
  // Ressource propre à l'athlète, sur le bord du portrait.
  const stock=[p.ball?p.bonus?3:2:p.bonus?3:1,p.flow,p.ball?.level||0,p.rocks,p.rhythm?(p.beatLinks?.length||0)+1:p.act?.links?.length||0,g.ps[1-p.i].mark?g.ps[1-p.i].seals:0,p.arms,p.air,p.hole?.n||0,0][p.id];
- if(cfg.hud&&p.id<9)for(let i=0;i<3;i++)gem(at(119-i*4),770+i*29,i<stock,glow);
+ if(cfg.hud&&p.id<9&&!camps)for(let i=0;i<3;i++)gem(at(119-i*4),770+i*29,i<stock,glow);
  // Dégâts : l'information la plus grande. Le nombre sursaute quand il monte.
  const old=seen[p.i];if(p.hp!==old.hp){old.at=p.hp>old.hp?t:-9;old.hp=p.hp}
  if(camps)outlined(nameOf(p).toUpperCase(),at(146),794,58,paper,side,250);
@@ -255,8 +255,8 @@ function fighterPanel(g,p,t){
   c.font=size+'px '+typeface('Impact, Haettenschweiler, sans-serif');const nw=c.measureText(p.hp).width,pw=size*.42;
   outlined(p.hp,p.i?at(146)-pw:at(146),y,size,hot,side);outlined('%',p.i?at(146):at(150)+nw,y+size*.2,size*.5,hot,side);
  }
- // Vies, ou touches qui restent dans un match de ballon. Aux points, le score est en haut de l'écran.
- if(camps)matchTouches(g,p,at,838);
+ // Vies. Au volley et au tennis, le ballon lui-même dit s'il reste une chance (match.js). Aux points, le score est en haut de l'écran.
+ if(camps){if(rich())matchTouches(g,p,at,838)}
  else if(g.mode!==2&&g.rules?.win!==1)for(let i=0;i<(g.sudden?1:g.stocks+modOf(p,'lives',0));i++){disk(at(156+i*23),840,10,ink);disk(at(156+i*23),840,7,i<p.lives?col:'#5a5866')}
  if(cfg.hud&&!camps)outlined(nameOf(p).toUpperCase(),at(392),836,25,paper,p.i?'left':'right',130);
  // Jauge Spark : l'étoile s'allume quand l'ultime est prêt.

@@ -338,7 +338,30 @@ function prepareDemo(id,rival,key){
  }
  return {id,move:moveIndex,start:infoStart,rival,g,frame:0,fx:[]};
 }
+// La même fiche au volley et au tennis : la balle arrive, l'athlète joue le geste choisi. Aucun son, le match attend derrière.
+function previewCourt(t,kind){
+ const id=ficheId,key=courtSheets[kind][moveIndex],move=key==='perfect'?'jab':key,span=key==='super'?96:78,step=Math.max(0,Math.floor((t-infoStart)*45))%span,name=[kind,id,moveIndex,infoStart].join();
+ if(demo?.name!==name||demo.frame>step){
+  const g=new Duel([id,ficheRival],kind==='tennis'?8:7,0,0,{...sportRules({...cfg,sport:1},kind==='tennis'?8:7),seed:7}),[a,b]=g.ps,air=move.startsWith('air'),save=saves[move],m=g.match;
+  Object.assign(a,{x:-7,y:air?2.1:0,vx:0,vy:air?.05:0,face:1,ground:!air,meter:key==='super'?100:0,armed:key==='super'?150:0});b.x=9;
+  Object.assign(m,{state:'play',touches:0,bounces:0,serving:false,wait:0});m.seq++;
+  const n=8,zone=save?{x:move==='dive'?3.6:2.8,y:.9}:move==='super'?{x:1,y:1.9}:courtMove(m,move).zone,wind=save?n+8:n+(move==='super'?4:courtMove(m,move).prep+2);
+  Object.assign(m.ball,{x:a.x+zone.x+.1*wind,y:zone.y+(air?2.1:0)+.035*wind,vx:-.1,vy:.012,w:0,pace:1,team:1,player:1,sup:-1,aura:-1,grip:-1,hitAt:-99});
+  demo={name,g,frame:0,fx:[],n,move:key,save};
+ }
+ const g=demo.g,[a]=g.ps;
+ while(demo.frame<step){
+  if(demo.frame++===demo.n){const k=demo.move==='perfect'||demo.move==='super'?'jab':demo.move;g.start(a,k);if(demo.save&&a.act)Object.assign(a.act,{dir:1,v:k==='dive'?.11:.09,flew:k==='dive',hop:.3})}
+  g.tick([neutral(),neutral()]);if(g.stop>5)g.stop=5;
+  demo.fx=demo.fx.filter(e=>++e.age<=fxLife);for(const e of g.events)if(visualEvents.has(e.type))addEffect(e,0,demo.fx);
+ }
+ clearWorld();positionCamera(-7+6.6,227/96,1600/96,0);
+ actor(a,g.clock/60,a.x,a.y,1,false,0,g);matchView.draw(g);vfx.draw(g,demo.fx,0,true);
+ const px=surface.width/1600;
+ renderer.clear();renderer.setScissor(0,191*px,813*px,545*px);renderer.setScissorTest(true);present(world,cam);renderer.setScissorTest(false);
+}
 function previewMove(t){
+ const court=sheetCourt();if(court)return previewCourt(t,court);
  const id=ficheId,rival=ficheRival,key=slots[moveIndex];
  const span=id===8&&key==='ult'?108:82;
  const elapsed=Math.max(0,Math.floor((t-infoStart)*40)),step=elapsed%span;

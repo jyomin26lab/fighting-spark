@@ -42,6 +42,8 @@ const matchView=(()=>{
   if(hit){const k=Math.min(1,.25+hit.power)*Math.cos(hit.age*.62)*(1-hit.age/9);S1=1-.42*k;flip=hit.nx?0:Math.PI/2}
   o.rotation.z=flip;o.scale.set(r*S1,r/Math.sqrt(S1),r/Math.sqrt(S1));mesh.rotation.set(.35,.5,0);mesh.rotation.z=0;mesh.rotateOnWorldAxis(new T3.Vector3(0,0,1),b.angle-flip);
   hull.material.color.set(b.team<0?0x140c1c:colors[b.team]);
+  // Dernière touche, ou rebond permis déjà pris : le contour du ballon bat en blanc. Plus de droit à l'erreur.
+  if(m.camps&&live&&(S.bounces?m.bounces===S.bounces:b.team>=0&&m.touches===S.touches-1)&&g.clock%14<7)hull.material.color.set(0xffffff);
   const hot=m.perfect!=null&&g.clock-m.perfect<40||b.charge>.5;mesh.material.emissive.set(hot?colors[b.team]||0:0).multiplyScalar(hot?.55:0);
   // Ombre : elle rétrécit et pâlit avec la hauteur. Point de chute : un anneau, et un second qui se referme jusqu'au contact.
   const floor=floorsOf(g.map).filter(([l,q,y])=>b.x>=l&&b.x<=q&&b.y>=y).reduce((a,f)=>Math.max(a,f[2]),-99),h=b.y-floor;

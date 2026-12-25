@@ -166,7 +166,7 @@ function nav(cmd,d=lastDevice){
  if(screenId==='techniques'){
   if(back||ok||cmd==='info'){go(...ficheOrigin);demo=null;return}
   if(horizontal)ficheId=wrap(ficheId+step,cast().length);
-  else if(vertical)moveIndex=wrap(moveIndex+step,slots.length);
+  else if(vertical)moveIndex=wrap(moveIndex+step,sheetLength());
   else if(cmd.startsWith('move'))moveIndex=Number(cmd.slice(4));
   else return;
   infoStart=performance.now()/1000;sound('menu');return;
