@@ -13,8 +13,9 @@ const gestes=(()=>{
   return pose({h:[0,1.2-drop+bob*cos(2*TAU*u)],b:[lean,-.16*s*arm*2],r:[0,0],m0:[...hand(-s),-.4+sway],m1:[...hand(s),.4-sway],p0:[a[0],a[1],-.11],p1:[b[0],b[1],.11],o:[a[2],b[2]]});
  };
  const G={
-  marche:u=>gait(u,{A:.42,H:.13,on:.58,drop:.05,lean:.05,arm:.26,fold:.03,bob:.018}),
-  course:u=>gait(u,{A:.6,H:.42,on:.42,drop:.1,lean:.26,arm:.42,fold:.34,bob:.05}),
+  // La foulée commune (locomotion.js), sans personne pour la conduire : planches, passants relevés.
+  marche:(u,P,v=2.2)=>locomotion.vecteur(locomotion.poser(u,v,P,{pose:true})),
+  course:(u,P,v=9)=>locomotion.vecteur(locomotion.poser(u,v,P)),
   furtif:u=>gait(u,{A:.3,H:.16,on:.62,drop:.2,lean:.3,arm:.1,fold:.3,bob:.01}),
   attente:t=>pose({h:[.012*wave(t,5.2),1.2],b:[.02,.05*wave(t,7)],r:[.12*wave(t,9.3)*wave(t,3.7),.02],m0:[.07,.95+br(t),-.41],m1:[.07,.95+br(t),.41]}),
   parle:t=>pose({h:[.015*wave(t,3),1.2],b:[.05,.08*wave(t,4.3)],r:[.05*wave(t,2.9),.05*wave(t,1.7)],m0:[.38+.06*wave(t,1.6),1.32+.09*wave(t,1.25),-.3],m1:[.16,1.02+.03*wave(t,2.1),.4]}),
@@ -123,5 +124,5 @@ const gestes=(()=>{
   [2.6,pose({h:[.02,H+.03],b:[.62,0],r:[0,-.1],m0:[-.12,H,-.42],m1:[-.12,H,.42],p0:[.3,.119,-.15],p1:[.32,.119,.15]})],[3.6,pose({h:[.3,1.17],b:[.06,0],r:[0,.05],m0:[.36,1,-.4],m1:[.36,1,.4],p0:[.3,.119,-.15],p1:[.32,.119,.15]})]);
  // Où le regard d'une personne se porte : rotation de tête ajoutée, bornée comme un vrai cou.
  const turnTo=(v,a,b=0)=>{v[4]+=max(-1.05,min(1.05,a));v[5]+=max(-.35,min(.45,b))};
- return {G,turnTo,pose,reveil,lever,miroir,SYMETRIQUES,names:Object.keys(G)};
+ return {G,gait,turnTo,pose,reveil,lever,miroir,SYMETRIQUES,names:Object.keys(G)};
 })();

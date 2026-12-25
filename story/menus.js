@@ -102,7 +102,7 @@ const menus=(()=>{
  function aventure(page=0){
   let i=page,dans=false,j=0,age=0,fait=0;const map=carte(),dir=recit.hero.dir;
   // Le personnage se tourne vers nous, à gauche des pages.
-  {const h=recit.hero,w=monde.eye.yaw,a=w-PI/2,R=[cos(w),-sin(w)],y=h.y+1.02;h.dir=a;h.moved=0;h.elan=0;recit.cut([h.x+sin(w)*4+R[0]*.62,y+.35,h.z+cos(w)*4-sin(w)*.62],[h.x+R[0]*.62,y,h.z-sin(w)*.62],34)}
+  {const h=recit.hero,w=monde.eye.yaw,a=w-PI/2,R=[cos(w),-sin(w)],y=h.y+1.02;h.dir=a;h.moved=0;h.elan=0;h.allure=null;recit.cut([h.x+sin(w)*4+R[0]*.62,y+.35,h.z+cos(w)*4-sin(w)*.62],[h.x+R[0]*.62,y,h.z-sin(w)*.62],34)}
   const fermer=()=>{recit.over=null;recit.rendre();recit.hero.dir=dir;recit.hero.geste='attente';recit.hero.humeur='calme';sound('menu')};
   map.partir=z=>{fermer();acte1.prendreBus(z)};
   const lignes=()=>{const p=P();switch(PAGES[i]){

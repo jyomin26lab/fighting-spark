@@ -26,7 +26,7 @@ const pieces=(()=>{
  // Escalier large entre deux hauteurs : monte vers -z, de 0 à h. Rampes de pierre et vasques.
  function escalier(k,{w=8,h=6,d=14,rampe=1}={}){
   const b=k.b,n=round(h/.27);for(let i=0;i<n;i++)b.box(0,-.8,-d*(i+.5)/n,w+.02*(i%2),h*(i+1)/n+.8,d/n+.03,shade(C.dalle[i%5],.95),{top:C.dalle[(i+2)%5]});
-  k.floor({x0:-w/2,x1:w/2,z0:-d-.4,z1:.2,y0:h,y1:0,axe:'z'});
+  k.floor({x0:-w/2,x1:w/2,z0:-d-.4,z1:.2,y0:h,y1:0,axe:'z',marche:[0,-d,n,0,h]});
   if(rampe)for(const s of [-1,1]){const x=s*(w/2+.5),m=round(d/2.2);for(let i=0;i<m;i++){const z=-d*(i+.5)/m,H=h*(i+.8)/m+.9;b.box(x,-1,z,1+.02*(i%2),H+1,d/m+.02,C.pierre[i%3],{top:0xf0e4d0});k.solid(x,z,1,d/m+.05,H+1.4,0,{clear:1})}}
  }
  // Arche de pierre et de tuiles au-dessus d'une rue : la porte d'un quartier.

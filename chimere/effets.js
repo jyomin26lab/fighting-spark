@@ -140,7 +140,7 @@ const chimeraView=(()=>{
   }
   for(const p of g.ps)if(p.id===9&&screenId==='fight'&&p.anim==='run'&&p.ground&&!p.stun){
    // Chaque appui fait trembler le sol : deux par foulée (gestes.js).
-   const n=floor((p.travelled||0)/1.75);if(n!==strides[p.i]){strides[p.i]=n;trauma=max(trauma,.055*modOf(p,'size'));addEffect({type:'tread',i:p.i,id:9,power:0,x:p.x+p.face*.6,y:p.y,seed:n,dir:p.face});sound('tread',9)}
+   const n=floor((p.travelled||0)/(1.55+.6*clamp((Math.abs(p.vx||0)-.085)/.07,0,1)));if(n!==strides[p.i]){strides[p.i]=n;trauma=max(trauma,.055*modOf(p,'size'));addEffect({type:'tread',i:p.i,id:9,power:0,x:p.x+p.face*.6,y:p.y,seed:n,dir:p.face});sound('tread',9)}
   }
  }
  return {paint,event,hue,bodies,palOf,BLUE};

@@ -28,7 +28,7 @@ const habitants=(()=>{
 
  // ── Marcheurs : des figurants qui suivent une rue, dans un sens puis dans l'autre.
  const VIT=1.65,marcheur=(id,axe,look,o={})=>{const cote=o.cote??1.4,L=[0];for(let i=1;i<axe.length;i++)L.push(L[i-1]+hypot(axe[i][0]-axe[i-1][0],axe[i][1]-axe[i-1][1]));const total=L.at(-1),v=o.v||VIT,court=v>3;
-  return {id,foule:true,x:axe[0][0],z:axe[0][1],look,key:'pas'+JSON.stringify(look)+court,geste:court?'course':'marche',fast:true,loop:(court?2.2:1.1)/v,loin:58,move(q,t){const u=(t*v+(o.d??noise(id.length+axe[0][0])*total))%(2*total),retour=u>total,s=retour?2*total-u:u;let i=1;while(i<L.length-1&&L[i]<s)i++;const k=(s-L[i-1])/(L[i]-L[i-1]),a=axe[i-1],b=axe[i],dx=(b[0]-a[0])/(L[i]-L[i-1]),dz=(b[1]-a[1])/(L[i]-L[i-1]),c=retour?-cote:cote;q.x=a[0]+(b[0]-a[0])*k-dz*c;q.z=a[1]+(b[1]-a[1])*k+dx*c;q.dir=atan2(retour?dz:-dz,retour?-dx:dx)}}};
+  return {id,foule:true,x:axe[0][0],z:axe[0][1],look,key:'pas'+JSON.stringify(look)+v,pace:v,foulee:locomotion.variante(noise(id.length*3+axe[0][0]),look.corps,look.adulte),geste:court?'course':'marche',fast:true,loin:58,move(q,t){const u=(t*v+(o.d??noise(id.length+axe[0][0])*total))%(2*total),retour=u>total,s=retour?2*total-u:u;let i=1;while(i<L.length-1&&L[i]<s)i++;const k=(s-L[i-1])/(L[i]-L[i-1]),a=axe[i-1],b=axe[i],dx=(b[0]-a[0])/(L[i]-L[i-1]),dz=(b[1]-a[1])/(L[i]-L[i-1]),c=retour?-cote:cote;q.x=a[0]+(b[0]-a[0])*k-dz*c;q.z=a[1]+(b[1]-a[1])*k+dx*c;q.dir=atan2(retour?dz:-dz,retour?-dx:dx);q.u=u/q.f.pas}}};
  const fig=(id,x,z,look,geste,dir=S,o={})=>({id,foule:true,x,z,look,geste,dir,...o});
 
  // ── Les activités.

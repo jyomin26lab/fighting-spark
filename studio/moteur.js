@@ -4,8 +4,8 @@
 window.sparkMods=(()=>{
  const {max,min,round,sin,cos,PI,hypot}=Math,D=PI/180,has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
  let active=[],originals=[];const byId=new Map(),motions=new WeakMap();
- // Distance d'une foulée complète de chaque athlète (athletes.js) : la course avance avec le terrain parcouru, jamais avec le temps.
- const cycles=[3.88,3.01,4.14,3.22,3.36,2.93,3.18,3.74,3.3];
+ // Distance d'une foulée complète de chaque athlète (locomotion.js) : la course avance avec le terrain parcouru, jamais avec le temps.
+ const cycles=locomotion.COMBAT;
  const slotKey=(char,slot)=>char+'/'+slot;
  // ── Postures sans attaque : comment elles avancent dans le jeu, et comment les relever (state : ce que le moteur fournit à l'image f sur n).
  const once=o=>({...o,loop:false}),postures={

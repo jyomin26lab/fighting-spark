@@ -236,9 +236,12 @@ function chimeraPose(p,t,k){
  }
  if(a==='run'){
   // Pas lourds et boiteux ; lancé, le bras géant devient un troisième appui.
-  const v=min(1,max(0,(abs(p.vx||0)-.085)/.07)),f=(p.travelled||0)/(3.1+1.2*v)*2*PI,A=.95+.45*v,foot=(i,w)=>{const u=f+w;return [A*cos(u)+(i?-.05:.1),max(0,-sin(u))*(.32+.3*v),i?.15:-.3,-.45*max(0,-sin(u))]},g=f+1.1;
+  const v=min(1,max(0,(abs(p.vx||0)-.085)/.07)),C=3.1+1.2*v,f=(p.travelled||0)/C*2*PI,D=.56-.17*v,g=f+1.1,
+   // Un appui recule exactement au rythme du sol (rien ne patine), puis revient en l'air : [avancée, hauteur 0 à 1].
+   pas=(u,D)=>{const s=u/2/PI-Math.floor(u/2/PI),A=D*C/2;if(s<D)return [A*(1-2*s/D),0];const k=(s-D)/(1-D),q=k*k,c=q*k,m=-1.5*A;return [(2*c-3*q+1)*-A+(c-2*q+k)*m+(3*q-2*c)*A+(c-q)*m,sin(PI*k)]},
+   foot=(i,w)=>{const [x,y]=pas(f+w,D);return [x+(i?-.05:.1),y*(.32+.36*v),i?.15:-.3,-.55*y]},bras=pas(g,D);
   const down=max(0,sin(g)),walk=make({h:[.05,1.6+.07*cos(2*f),0],yaw:.75+.16*sin(f),lean:.3,roll:.16+.09*sin(f),R:[-.75+.6*cos(f+PI),.5+.1*max(0,sin(f)),.85],plant:.85,b:[.4,1.7],L:[1.1-.35*cos(f+PI),1.5,.35],palm:.5,F0:foot(0,0),F1:foot(1,PI)});
-  const gallop=make({h:[.05,1.36+.13*cos(2*f+.6),0],yaw:.95+.3*sin(f),lean:.78,roll:.16*sin(f),nod:-.45,R:[.55+1.15*cos(g),.47+.75*max(0,-sin(g)),.9],plant:.55+.45*down,L:[.55-.8*cos(f),1.15,-.45],palm:0,o:1,F0:foot(0,0),F1:foot(1,PI)});
+  const gallop=make({h:[.05,1.36+.13*cos(2*f+.6),0],yaw:.95+.3*sin(f),lean:.78,roll:.16*sin(f),nod:-.45,R:[.55+bras[0],.47+.75*bras[1],.9],plant:.55+.45*down,L:[.55-.8*cos(f),1.15,-.45],palm:0,o:1,F0:foot(0,0),F1:foot(1,PI)});
   return chimeraMix(walk,gallop,v);
  }
  if(a==='jump')return make({h:[0,1.9,0],yaw:.6,lean:.05,roll:-.1,nod:-.25,R:[-.85,.75,.7],plant:.8,L:[1.15,2.5,.3],palm:0,F0:[.5,.2,-.25,-.7],F1:[-.55,.05,.1,-1]});

@@ -214,5 +214,14 @@ const hikari=(()=>{
  const passage=(de,vers)=>all[de]&&plans(de).sorties.find(s=>s.vers===vers);
  // Le plan d'une zone, lisible sans la construire (carte, passages).
  const plans=id=>{const q=all[id];if(!q.etat&&!q.trace){q.def.plan(q);q.trace=1}return q.plan};
- return {all,zone,avancer,menage,passage,plans,Zone,lots,haie,profils,horizon,paysage,suivre,arriver,PAS,TUILE,PRES,LOIN,fondre,enFondu:q=>fonte.l.some(l=>l[0]===q)};
+ // Ce qu'on a sous les pieds : le nom de la matière pour le bruit du pas et la poussière. Une rue passe avant l'herbe, le sable commence au bord de la mer.
+ function matiere(L,x,z,y){
+  if(L.def.interieur)return L.def.pas||'bois';const Z=all[L.id];if(!Z)return 'herbe';
+  if(y>L.def.sol(x,z)+.2)return 'dalle';
+  for(const [a,b,c,d] of Z.plan.places)if(x>a&&x<c&&z>b&&z<d)return 'dalle';
+  let type;for(const r of Z.plan.routes){const w=r.larg/2+r.trot;for(const p of r.ax){const u=x-p[0],v=z-p[1];if(u*u+v*v<w*w+1){type=r.type==='terre'&&type?type:r.type;break}}}
+  if(type)return {planches:'bois',terre:'terre'}[type]||'dalle';
+  return Z.bord&&z>Z.bord.z-26?'sable':'herbe';
+ }
+ return {matiere,all,zone,avancer,menage,passage,plans,Zone,lots,haie,profils,horizon,paysage,suivre,arriver,PAS,TUILE,PRES,LOIN,fondre,enFondu:q=>fonte.l.some(l=>l[0]===q)};
 })();

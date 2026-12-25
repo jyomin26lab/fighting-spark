@@ -226,6 +226,19 @@ Ces pistes de conception restent hors des menus.
 | 11 | Dambe | Main avant qui prépare le poing arrière | Déborder le côté exposé |
 | 12 | Kalaripayattu | Bond à trajectoire choisie au départ | Attendre au point d’arrivée |
 
+## Locomotion
+
+Un seul moteur (`locomotion.js`) fait marcher et courir tout le monde : héros, amis, habitants, passants, combattants. CHIMÈRE-09 garde sa course à elle (`chimere/gestes.js`), avec la même règle d’appui. Il ne connaît ni Three.js ni le jeu : on lui donne une vitesse et une distance, il rend une pose.
+
+1. **La vitesse appartient au jeu, la foulée la suit.** On ne change jamais une vitesse pour arranger une animation. La phase avance de la distance vraiment parcourue : contre un mur, les jambes s’arrêtent.
+2. **Une course décolle.** Contact, amortissement, passage, propulsion, **suspension**, réception opposée. Marche : toujours un pied au sol. Course et sprint : plus de la moitié du cycle en l’air.
+3. **Un pied posé ne glisse pas.** `Allure` retient où il s’est posé, et trouve sous lui la vraie hauteur du sol. Un escalier déclare ses marches (`marche:` dans `k.floor`), sinon le pied s’y enfonce.
+4. **Un personnage est un profil.** Nouveau venu : une ligne dans `PROFILS`, avec seulement ce qui le distingue. Sans profil, un passant reçoit une variante tirée de sa silhouette.
+5. **Le poids réagit.** Départ court et poussé, freinage selon l’élan, demi-tour tassé, buste vers l’intérieur du virage. Sac, cheveux et capuche suivent par `Ressort`, identique à toutes les cadences d’écran.
+6. **Un pas a une matière.** `hikari.matiere` choisit le bruit et la couleur de la poussière. Celle-ci ne se lève qu’au départ lancé, au freinage et au demi-tour, jamais en traînée.
+7. **Les zones de coups suivent le corps.** Après tout changement de course d’un combattant : `node silhouettes.cjs`.
+8. **On juge en mouvement.** `#locomotion` (développement seulement) : personnage, allure, sol, vues, ralenti, image par image, squelette, trajectoire des pieds, centre de gravité, phases, ancienne foulée à côté, image de référence en transparence, réglages en direct. Puis `node tests/locomotion.cjs`.
+
 ## Mode Arcade
 
 - `arcade/regles.js` : tout le parcours, sans affichage. Intensité, tirages, rencontres, améliorations, score, sauvegarde. Une même graine redonne le même parcours.

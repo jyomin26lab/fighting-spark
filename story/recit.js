@@ -142,6 +142,12 @@ const recit=(()=>{
  function finir(){scene=null;const s=skip;skip=serre=false;rendre();hold=0;for(const h of [hero,...gens]){h.lx=h.lz=null;h.parle=0}hero.geste='attente';hero.humeur='calme';if(s){monde.shot=null;veil.k=1;veil.to=0;veil.by=.05}else if(veil.to>0){veil.to=0;veil.by=.05}decor=null;garder()}
  const garder=()=>{P.lieu={id:L?.id||P.lieu.id,x:hero.x,z:hero.z,dir:hero.dir};act.garder?.()};
  function trace(){const l=hero.trace,q=l.at(-1);if(hypot(hero.x-q[0],hero.z-q[1])>=.25){l.push([hero.x,hero.z]);if(l.length>400){l.splice(0,160);for(const h of suite)if(h.at!=null)h.at=max(0,h.at-160)}}}
+ // Le pied touche le sol : un bruit de la bonne matière. Un départ lancé, un arrêt net ou un demi-tour lèvent un peu de poussière.
+ function pas(h){
+  const A=h.allure;if(!A)return;const sol=()=>hikari.matiere(L,h.x,h.z,h.y);
+  if(A.appuis.length&&h.moved>.02)sound('foulee',0,h.moved>.095?1:.55,sol());
+  const plante=A.choc>0;if(abs(A.choc)>6)monde.poussiere(sol(),h.x,h.y,h.z,h.turn+(plante?0:PI),plante?6:4,plante?1.1:.8);
+ }
  // Le joueur marche : stick à fond ou clavier, il court ; à moitié ou bouclier tenu, il marche.
  function bouger(u){
   const X=u?.x||0,Y=u?.y||0,m=min(1,hypot(X,Y)),w=eye.yaw;eye.orbit=mix(eye.orbit,(u?.rx||0)*-.7,.08);if(abs(eye.orbit)<.004)eye.orbit=0;
@@ -155,7 +161,7 @@ const recit=(()=>{
    // Un vide trop haut (bord de pont, tronc couché) se longe au lieu de coller le héros sur place.
    for(const a of [0,.4,-.4,.8,-.8]){const c=cos(a),s=sin(a);hero.x=px+(dx*c-dz*s)*c;hero.z=pz+(dx*s+dz*c)*c;L.slide(hero,.32,px,pz);const g=L.ground(hero.x,hero.z,hero.y+.3);if(g<=hero.y+.8&&g>=hero.y-1.1)break;hero.x=px;hero.z=pz}
   }
-  hero.moved=hypot(hero.x-px,hero.z-pz);const ph=floor(hero.u*2);hero.step(L);if(floor(hero.u*2)!==ph&&hero.moved>.02)sound('foulee',0,hero.moved>.095?1:.55,L.def.interieur?'dedans':'dehors');trace();
+  hero.moved=hypot(hero.x-px,hero.z-pz);hero.step(L);pas(hero);trace();
   if(seuil&&hypot(hero.x-seuil.x,hero.z-seuil.z)>seuil.r+.5)seuil=null;
   viser();if(frontiere())return;
   if(press.ok&&cible){const c=cible;press.ok=false;hero.elan=0;hero.face(c.x,c.z);if(c.h)lancer(c.h.parler,c.h);else act.spot(c.s)}
@@ -209,7 +215,7 @@ const recit=(()=>{
   clearWorld();L.root.visible=true;monde.cadre(flou);monde.percer(L,hero,!free&&!L.def.interieur);if(L.def.vaste)hikari.fondre(L,free||veil.k>.9);const cx=lens.position.x,cz=lens.position.z;
   for(const a of L.anims){const d=hypot(a.x-cx,a.z-cz);a.o.visible=!a.o.userData.range&&d<a.far+(free?20:8);if(a.o.visible)a.fn(a.o,t)}
   const sky=monde.ciel(...(L.def.interieur&&free&&free.k>.5&&act.ambiance==='veille'?NUIT:D.ciel));sky.visible=true;sky.position.set(cx,0,cz);if(L.def.horizon)hikari.horizon(L.id,P.heure).position.set(cx,(L.def.base||0)-1,cz);
-  hero.draw(t);let made=0;for(const h of gens){const seen=hypot(h.x-cx,h.z-cz)<(h.loin||44)*(free?1.9:1);if(!seen){h.hide();continue}if(!h.rig){if(made++&&veil.k<1)continue}h.draw(t,seen)}
+  monde.uPas.value.set(hero.x,hero.y,hero.z);monde.vole(t);hero.draw(t);let made=0;for(const h of gens){const seen=hypot(h.x-cx,h.z-cz)<(h.loin||44)*(free?1.9:1);if(!seen){h.hide();continue}if(!h.rig){if(made++&&veil.k<1)continue}h.draw(t,seen)}
   for(const f of foule){const seen=hypot(f.x-cx,f.z-cz)<(f.loin||62)*(free?2:1);if(!seen){if(f.o)f.o.visible=false;continue}if(!f.o&&!monde.cuit(f)&&made++&&veil.k<1)continue;f.draw(t)}
   const on=free&&free.k>.5?free.l:hero,dedans=L.def.interieur;lens.userData.focus={x:on.x,y:on===hero?hero.y:L.ground(on.x,on.z,on.y),z:on.z-(dedans?2:4),w:dedans?12:free&&free.k>.5?(free.w||16):24};
   retro.fog(D.fog||0);if(world.fog){world.fog.near=60;world.fog.far=L.def.vaste?360:420}

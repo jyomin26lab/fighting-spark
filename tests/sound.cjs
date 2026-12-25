@@ -118,7 +118,7 @@ for(const key of [...cues,...'tread conjure coreopen corehit rupture breach assi
 }
 // Mode Histoire : chaque son demandé par ses fichiers existe.
 {const fs=require('node:fs'),dir=__dirname+'/../story/',code=fs.readdirSync(dir).filter(f=>f.endsWith('.js')).map(f=>fs.readFileSync(dir+f,'utf8')).join('\n'),keys=new Set([...code.matchAll(/sound\('hist',0,[^,]+,'(\w+)'\)/g)].map(m=>m[1]));assert(keys.size>4);
- for(const [type,key] of [...[...keys].map(k=>['hist',k]),['foulee','dedans'],['foulee','dehors'],['syllabe','']]){const b=ctx.sources.length;api.sound(type,0,.8,key);const l=ctx.sources.slice(b);assert(l.length,type+' '+key);for(const v of l)used.add(names.get(v.buffer));ctx.advance(3)}}
+ for(const [type,key] of [...[...keys].map(k=>['hist',k]),...['bois','dalle','carrelage','metal','sable','herbe','terre'].map(k=>['foulee',k]),['syllabe','']]){const b=ctx.sources.length;api.sound(type,0,.8,key);const l=ctx.sources.slice(b);assert(l.length,type+' '+key);for(const v of l)used.add(names.get(v.buffer));ctx.advance(3)}}
 // Les cinématiques d'ultime jouent leurs prises par leur nom, sur le bus du zoom de KO.
 for(const [,key] of require('node:fs').readFileSync(__dirname+'/../cinematiques.js','utf8').matchAll(/\[[\d+*i]+,'(\w+)',/g).toArray().concat(require('node:fs').readFileSync(__dirname+'/../chimere/cinema.js','utf8').matchAll(/,'((?:boss|chimere|dit)_\w+)',/g).toArray())){
  const b=ctx.sources.length;api.sound('finFilm',0,1,[key,1]);const l=ctx.sources.slice(b);assert(l.length===1&&l[0].channel==='ko',key);used.add(names.get(l[0].buffer));ctx.advance(3)}

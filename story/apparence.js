@@ -186,6 +186,14 @@ const wardrobe=(()=>{
    F([-.05,-.14,.232],[.05,-.14,.232],[0,-.215,.26],0x3c3c4e);F([-.05,-.14,.232],[0,-.215,.26],[0,-.1,.27],0x2a2a38);F([.05,-.14,.232],[0,-.1,.27],[0,-.215,.26],0x1e1e2a);
   }
  }
+ // Ce qui balance : les mèches et les nœuds, la capuche tombée dans le dos, les pans de la ceinture. Poids de 0 à 1.
+ function mou(base,d){
+  const C=tones(d),extra=typeof d.accessoire==='number'?EXTRAS[d.accessoire]:d.accessoire,top=typeof d.haut==='number'?TOPS[d.haut]:d.haut,doux=new Set([C.hair,dark(C.hair,.82),...extra==='bandeau'?[C.edge]:[]]),pli=k=>{k=clamp(k,0,1);return k*k*(3-2*k)};
+  if(base==='visage')return (c,[x,y,z])=>doux.has(c)?pli((Math.hypot(x/.24,(y-.02)/.28,z/.25)-1.04)/.85):0;
+  if(base==='veste'&&top==='capuche')return (c,[x,y,z])=>y>.45&&z<-.14?pli((-z-.14)/.22):0;
+  if(base==='veste'&&top==='kimono')return (c,[x,y,z])=>c===INK&&z>.19&&y<.06?pli((.06-y)/.2):0;
+  return null;
+ }
  // ── Une pièce du corps. Mêmes repères que dans athletes.js : tête face à +z, membres le long de +y, main et pied vers +x.
  function piece(name,M){
   const d=M.look,C=tones(d),base=name.replace(/-?1$/,''),s=name.endsWith('-1')?-1:1,top=typeof d.haut==='number'?TOPS[d.haut]:d.haut,low=typeof d.bas==='number'?LOWS[d.bas]:d.bas,shoe=typeof d.chaussures==='number'?SHOES[d.chaussures]:d.chaussures;
@@ -289,7 +297,7 @@ const wardrobe=(()=>{
  const build=window.makeAthlete;
  window.makeAthlete=(id,alt,M)=>{const rig=build(id,alt,M);return M?.look?addFace(rig,M):rig};
  const signe=M=>{const h=M.look.haut;return {uniforme:'seicho',sport:'course',capuche:'etoile'}[typeof h==='number'?TOPS[h]:h]};
- return {signe,FIELDS,MOODS,LOOKS,TOPS,LOWS,SHOES,STYLES,EXTRAS,SKINS,HAIRS,EYES,PALETTES,fresh,clean,morphOf,tones,piece,hex,dark,light,
+ return {signe,FIELDS,MOODS,LOOKS,TOPS,LOWS,SHOES,STYLES,EXTRAS,SKINS,HAIRS,EYES,PALETTES,fresh,clean,morphOf,tones,piece,mou,hex,dark,light,
   // Un fighter habillé : son numéro donne les gestes et les coups, la fiche donne le corps.
   person:(d,id=5)=>makeAthlete(id,false,morphOf(d))};
 })();

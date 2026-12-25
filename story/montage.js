@@ -33,7 +33,7 @@ const montage=(()=>{
  }}]});
  const ballon=root=>({g:bloc(root,b=>{b.blob(0,0,0,.2,.2,.2,0xb8783c,2,.02);for(let i=0;i<8;i++){const a=i/8*TAU;b.bar([.2*cos(a),.2*sin(a),0],[.2*cos(a+.8),.2*sin(a+.8),0],.02,0x5a3418)}})});
  const MAILLOT={adulte:true,corps:'elance',haut:'raye',bas:'short',chaussures:'montantes',accessoire:0},rouge={haut:'#f0e6d0',accent:'#c8402e',bas:'#f4ecd8',chaussures:'#4a3020'},bleu={haut:'#2f5a8a',accent:'#f0e6d0',bas:'#26304a',chaussures:'#4a3020'};
- const court=(h,x,z,v,t)=>{h.x=x;h.z=z;h.dir=h.turn=v<0?PI:0;h.moved=abs(v)/60;h.u=abs(x)/(2.86*(h.long||.8))};
+ const court=(h,x,z,v,t)=>{h.x=x;h.z=z;h.dir=h.turn=v<0?PI:0;h.moved=abs(v)/60;h.body();h.u=abs(x)/(locomotion.cycle(abs(v)/h.long,h.foulee)*h.long)};
  function stade(t){
   const j=acteur('m_buteur',{look:tenue(5,{...MAILLOT,peau:3,coiffure:'court',cheveux:0,teintes:rouge})}),d=acteur('m_defenseur',{look:tenue(9,{...MAILLOT,peau:1,coiffure:'meche',cheveux:3,teintes:bleu})}),g=acteur('m_gardien',{look:tenue(14,{...MAILLOT,haut:'capuche',bas:'pantalon',peau:0,accessoire:'casquette',teintes:{haut:'#d8a84a',accent:'#5a4634',bas:'#26304a',chaussures:'#4a3020'}})}),a=acteur('m_ailier',{look:tenue(21,{...MAILLOT,peau:5,coiffure:'afro',cheveux:0,teintes:rouge})});
   const TIR=3.1,BUT=3.75,CUT=4.5,p=plateau('ballon',ballon).g,gens=[j,d,g,a],v=7.4;let P,L,f=32;ferveur=t<BUT?.16+.1*sin(t*3)**2:max(.45,1.15-(t-BUT)*.12);

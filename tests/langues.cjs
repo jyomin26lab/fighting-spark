@@ -41,8 +41,8 @@ const orphans=[...known].filter(k=>k in fr||k+'.one' in fr).filter(k=>!used.has(
 
 // 4. Aucun texte français écrit en dur : chaîne avec un accent, un petit mot français, ou égale à un texte de fr.js. Commentaires sautés.
 const french=new Set(Object.keys(fr).filter(k=>fr[k]!==en[k]&&fr[k].length>2).map(k=>fr[k]));
-// Panneaux de réglage ouverts par une adresse (#feel, #morpho, #ko, #lighting, #arene, #boss, #renderdebug…) et noms internes, que le joueur ne lit jamais.
-const tools=/^(ressenti|morpho|ko|lumiere|lumiere-editeur|atelier|arene|chimere\/essai|silhouettes|ouverture-essai|story\/diagnostic)\.js$/;
+// Panneaux de réglage ouverts par une adresse (#feel, #morpho, #ko, #lighting, #arene, #boss, #renderdebug, #locomotion…) et noms internes, que le joueur ne lit jamais.
+const tools=/^(ressenti|morpho|ko|lumiere|lumiere-editeur|atelier|arene|foulees|chimere\/essai|silhouettes|ouverture-essai|story\/diagnostic)\.js$/;
 const inner=/console\.|mesh\('|sheet\(|views=S\.views|Créations de SPARK|Error\(|\.name=|name:'|move\('|type:'|Ruée|\['(COMBATTANTS|ANIMATIONS|RENAISSANCE|LUMIÈRE|ARÈNE|SONS ET MUSIQUE|EFFETS SPÉCIAUX|CINÉMATIQUES|ENTRÉE EN SCÈNE)'|tiers:|rarityNames|Fields=|curveNames|draw\(|Draw\(/;
 for(const [f,s] of code){if(tools.test(f))continue;
  const lines=s.split('\n'),lineOf=i=>s.slice(0,i).split('\n').length,tuning=f==='moves.js'?[lines.findIndex(l=>l.startsWith('// [groupe, [clé')),lines.findIndex(l=>l.startsWith('const aerialBase'))]:[1e9,0];

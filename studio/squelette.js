@@ -39,7 +39,7 @@ window.sparkClips=(()=>{
  function read(rig){
   const {parts:P,pivot}=rig;pivot.updateMatrix();
   const h=P.veste.position.clone(),H=h.clone().applyMatrix4(pivot.matrix),free=v=>v.clone().sub(h).add(H);
-  const e=new T.Euler().setFromQuaternion(pivot.quaternion,'YXZ'),out={hips:flat(H,[0,0,0,1]),torso:flat(P.veste.quaternion),head:flat(P.visage.quaternion),spin:[e.x/D,e.y/D,pivot.rotation.z/D].map(n=>+n.toFixed(3))};
+  const e=new T.Euler().setFromQuaternion(pivot.quaternion,'YXZ'),demi=(pivot.userData.bassin||0)/2,out={hips:flat(H,[0,Math.sin(demi),0,Math.cos(demi)]),torso:flat(P.veste.quaternion),head:flat(P.visage.quaternion),spin:[e.x/D,e.y/D,pivot.rotation.z/D].map(n=>+n.toFixed(3))};
   for(const [l,[,low,end]] of Object.entries(limbs))out[l]=flat(free(P[end].position),free(P[low].position),P[end].quaternion);
   if(P.ballon)out.ball=flat(free(P.ballon.position),P.ballon.quaternion,[+P.ballon.visible]);
   if(P.club)out.club=flat(free(P.club.position),P.club.quaternion,[+P.club.visible]);

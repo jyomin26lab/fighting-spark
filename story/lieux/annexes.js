@@ -12,7 +12,7 @@ const annexes=(()=>{
   F.fenetre(b,-.6,1.15,-2.36,2,1.35,{rideau:0xffb04a});maisonnee.O.cadre(b,1.7,1.36,-2.38,1.02,.8,'photo-ville');
   b.box(3.5,0,-2.3,1.1,2.1,.1,0x9a5a30);b.box(3.5,.1,-2.24,.94,1.94,.04,0xb87440);b.blob(3.12,1.02,-2.18,.06,.06,.06,0xffd04a,2,0);F.livres(k,-4.9,1.6,1.4,1.5,N,31);F.plante(k,2.3,-1.9,.9);F.lampe(b,-.4,2.8,.3);
   for(let i=0;i<7;i++)b.box(5.8+i*.42,-.5-i*.26,.3,.42,.5,1.5,i%2?0xc08850:0xb07a44);b.box(7,-2.6,-.62,3.4,5.7,.3,0xf0e2c6);b.bar([5.6,.9,1.1],[8.6,-.95,1.1],.1,0x8a4c26);for(let i=0;i<5;i++)b.box(5.8+i*.62,-.1-i*.38,1.1,.07,.95,.07,0x9a5a30);
-  k.floor({x0:5.4,x1:8.6,z0:-.5,z1:1.1,y0:0,y1:-1.85,axe:'x',creux:1});k.solid(7,-.66,3.4,.3,3);k.solid(7,1.24,3.2,.2,3,0,{clear:1});
+  k.floor({x0:5.4,x1:8.6,z0:-.5,z1:1.1,y0:0,y1:-1.85,axe:'x',marche:[5.59,8.53,7,.26,-1.56],creux:1});k.solid(7,-.66,3.4,.3,3);k.solid(7,1.24,3.2,.2,3,0,{clear:1});
   k.spot({x:7.4,z:.3,r:.9,vers:['foyer',-1.2,-4.1,PI]});k.spot({x:-3.7,z:-2.45,r:.7,vers:['chambre',3.4,-2.45,PI],porte:1});b.box(-3.7,0,-3.4,2,2.5,.1,0x8a6a4a);k.spot({x:3.5,z:-1.7,r:.8,y:1.6,lire:'palier_porte'});k.spot({x:1.7,z:-1.8,r:.8,y:1.9,lire:'palier_photo'});salles.palier(k);
  });
  // ── Laboratoire : accueil, bureau du docteur, salle de recherche.

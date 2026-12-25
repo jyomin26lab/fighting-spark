@@ -10,8 +10,9 @@ const monde=(()=>{
  const lueur=new T.MeshBasicMaterial({vertexColors:true});
  // Le feuillage plie sous le vent selon sa hauteur ; la carte d'ombres l'ignore, le décalage ne se voit pas.
  const feuille=new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.95});
- feuille.pli=feuille.onBeforeCompile=function(s){T.Material.prototype.onBeforeCompile.call(this,s);s.uniforms.uT=vent;
-  s.vertexShader='uniform float uT;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat gust=uT*1.7+instanceMatrix[3].x*.35+instanceMatrix[3].z*.27;transformed.xz+=vec2(sin(gust),cos(gust*.8))*.011*position.y*position.y/(1.+.12*position.y);\n#endif')};
+ const uPas={value:new T.Vector3(1e6,0,0)}; // là où passe le joueur : l'herbe s'écarte de ses jambes (les troncs, plus loin, ne bougent pas)
+ feuille.pli=feuille.onBeforeCompile=function(s){T.Material.prototype.onBeforeCompile.call(this,s);s.uniforms.uT=vent;s.uniforms.uPas=uPas;
+  s.vertexShader='uniform float uT;uniform vec3 uPas;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat gust=uT*1.7+instanceMatrix[3].x*.35+instanceMatrix[3].z*.27;transformed.xz+=vec2(sin(gust),cos(gust*.8))*.011*position.y*position.y/(1.+.12*position.y);\nvec3 pied=(modelMatrix*vec4(instanceMatrix[3].xyz,1.)).xyz-uPas;float loin=length(pied.xz);if(loin<.62&&abs(pied.y)<.6){vec3 e=vec3(pied.x,0.,pied.z)/max(.05,loin)*(1.-loin/.62)*.42*min(position.y,.9);transformed+=vec3(dot(e,instanceMatrix[0].xyz)/dot(instanceMatrix[0].xyz,instanceMatrix[0].xyz),-.25*length(e),dot(e,instanceMatrix[2].xyz)/dot(instanceMatrix[2].xyz,instanceMatrix[2].xyz));}\n#endif')};
  const eau=new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.55,transparent:true,opacity:.92});
  eau.onBeforeCompile=function(s){T.Material.prototype.onBeforeCompile.call(this,s);s.uniforms.uT=houle;
   s.vertexShader='uniform float uT;varying vec3 vW;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;transformed.y+=.05*sin(uT*1.3+position.x*.8+position.z*.6)+.04*sin(uT*1.9-position.x*.5+position.z*1.1);');
@@ -178,8 +179,9 @@ const monde=(()=>{
   load(x,z,far=1e9,all){let best,low=far;for(const m of this.def.morceaux){if(this.built.has(m))continue;if(all){this.build(m);continue}const d=hypot(m.x-x,m.z-z)-(m.r||0);if(d<low){low=d;best=m}}return best?this.build(best):false}
   addSolid(s){if(this.part?.connu)return s;const n=this.solids.push(s)-1,R=s.r??hypot(s.a,s.b);for(let i=floor((s.x-R)/CELL);i<=floor((s.x+R)/CELL);i++)for(let j=floor((s.z-R)/CELL);j<=floor((s.z+R)/CELL);j++){const k=i+','+j;this.grid.has(k)?this.grid.get(k).push(n):this.grid.set(k,[n])}return s}
   near(x,z,fn){const l=this.grid.get(floor(x/CELL)+','+floor(z/CELL));if(l)for(const n of l){const s=this.solids[n];if(!s.off&&fn(s))return true}return false}
-  // Hauteur du sol : la plus haute surface atteignable d'une marche.
-  ground(x,z,y=1e9){let g=this.def.sol?this.def.sol(x,z):0;const X=x,Z=z;for(const f of this.floors){if(f.off)continue;let Y=0,K=1;x=X;z=Z;if(f.F){const [a,b,e,C,S,s]=f.F,u=X-a,v=Z-e;if(u*u+v*v>1e4)continue;x=(u*C-v*S)/s;z=(u*S+v*C)/s;Y=b;K=s}if(x<f.x0||x>f.x1||z<f.z0||z>f.z1)continue;const k=f.axe==='x'?(x-f.x0)/(f.x1-f.x0):f.axe==='z'?(z-f.z0)/(f.z1-f.z0):0,h=Y+K*(f.arc?mix(f.y0,f.y1,sin(PI*k)):mix(f.y0,f.y1??f.y0,k));if(h<=y+.62&&h>g)g=h}return g}
+  // Hauteur du sol : la plus haute surface atteignable d'une marche. Un escalier est une rampe pour le corps ; fin : le dessus des vraies marches, pour les pieds
+  // (marche : [début, fin, nombre, hauteur avant la première, hauteur de la dernière]).
+  ground(x,z,y=1e9,fin){let g=this.def.sol?this.def.sol(x,z):0;const X=x,Z=z;for(const f of this.floors){if(f.off)continue;let Y=0,K=1;x=X;z=Z;if(f.F){const [a,b,e,C,S,s]=f.F,u=X-a,v=Z-e;if(u*u+v*v>1e4)continue;x=(u*C-v*S)/s;z=(u*S+v*C)/s;Y=b;K=s}if(x<f.x0||x>f.x1||z<f.z0||z>f.z1)continue;const k=f.axe==='x'?(x-f.x0)/(f.x1-f.x0):f.axe==='z'?(z-f.z0)/(f.z1-f.z0):0,m=fin&&f.marche,h=Y+K*(m?mix(m[3],m[4],max(0,min(m[2],floor(((f.axe==='x'?x:z)-m[0])/(m[1]-m[0])*m[2])+1))/m[2]):f.arc?mix(f.y0,f.y1,sin(PI*k)):mix(f.y0,f.y1??f.y0,k));if(h<=y+.62&&h>g)g=h}return g}
   // Un corps rond glisse le long de ce qu'il touche. Rend vrai s'il a été arrêté.
   slide(o,r=.3,X=o.x,Z=o.z){
    let hit=false;for(let n=0;n<3;n++){let any=false;
@@ -251,8 +253,15 @@ const monde=(()=>{
    if(L)this.y=L.ground(this.x,this.z,this.y+.3);
    if(!this.driven)this.moved=hypot(this.x-px,this.z-pz);
    const vire=atan2(sin(this.dir-this.turn),cos(this.dir-this.turn));this.turn+=vire*(this.moved>.01?.22:.11);this.pivote=mix(this.pivote||0,this.moved<.01&&abs(vire)>.12?1:0,.18);
-   if(this.moved>.004)this.u+=this.moved/((this.moved>.095?2.86:1.45)*(this.long||.8));
+   if(this.furtif||!this.rig){if(this.moved>.004)this.u+=this.moved/(1.45*(this.long||.8));this.allure=null}
+   else{
+    const A=this.allure??=new locomotion.Allure(this.long,this.foulee,this.rig.morph);
+    const sol=L&&((x,z)=>L.ground(x,z,this.y+.45,1));
+    A.pas({x:this.x,y:sol&&!this.haut?sol(this.x,this.z):this.y,z:this.z,turn:this.turn,dir:this.dir,K:this.K,d:this.moved,pose:!this.driven,sol});this.u=A.u;
+   }
   }
+  // Sa manière de courir : celle de sa fiche (locomotion.js), sinon une variante à lui, tirée de sa silhouette.
+  get foulee(){return this._foulee??=locomotion.PROFILS[this.id]?locomotion.profil(this.id):this===recit.hero?locomotion.profil('heros'):this.athlete!=null?locomotion.profil(this.athlete):locomotion.variante(this.seed,this.look?.corps,this.look?.adulte)}
   // Un compagnon suit les pas du joueur, décalé d'un côté : il passe partout où le joueur est passé sans marcher dans son dos.
   follow(L){
    const T=this.suit.trace,n=T.length,rank=this.rang||1,gap=round((.7+.35*rank)/.25);if(n<2)return;
@@ -267,26 +276,30 @@ const monde=(()=>{
   cligne(t){const q=t*.4+this.seed,i=floor(q),u=(q-i)/.4,a=.3+1.7*noise(i*1.7+this.seed);let d=abs(u-a);if(noise(i*3.1+this.seed)>.74)d=min(d,abs(u-a-.27));return d<.045?2:d<.085?1:0}
   draw(t,near=true){
    const r=this.body();r.root.visible=this.visible;if(!this.visible)return;
-   const K=this.K,g=this.moved>.095?gestes.G.course(this.u):this.moved>.012?gestes.G[this.furtif?'furtif':'marche'](this.u):this.mime?this.mime(t):this.joue(t);
+   // L'allure conduite pas à pas (step) ; sans elle, ou déplacé par une mise en page, la foulée se lit dans u.
+   const K=this.K,suit=this.allure,A=suit&&hypot(suit.x-this.x,suit.z-this.z)<.5?suit:null,seul=!A&&this.moved>.012,dt=min(.1,max(0,t-(this.vu??t)));this.vu=t;
+   const g=seul?this.furtif?gestes.G.furtif(this.u):locomotion.vecteur(locomotion.poser(this.u,this.moved*60/this.long,this.foulee)):this.mime?this.mime(t):this.joue(t);
    if(this.libre){this.p.play=null;this.p.anim=this.libre}
    else{
-    if(!this.v||this.net){this.v=g.slice();this.net=false}else{const k=this.mime?.6:this.moved>.012?.42:.2;for(let i=0;i<g.length;i++)this.v[i]+=(g[i]-this.v[i])*k}
-    const v=this.v.slice();if(this.charge&&this.moved>.012){const w=gestes.G.porte_sac(t);for(let i=6;i<12;i++)v[i]=w[i]}
+    if(!this.v||this.net){this.v=g.slice();this.net=false}else{const k=seul&&!this.furtif?1:1-(this.mime?.4:seul?.58:.8)**(dt*60);for(let i=0;i<g.length;i++)this.v[i]+=(g[i]-this.v[i])*k}
+    const v=A?A.fondre(this.v):this.v.slice();if(this.charge&&this.moved>.012){const w=gestes.G.porte_sac(t);for(let i=6;i<12;i++)v[i]=w[i]}
     if(this.lx!=null){const a=atan2(-(this.lz-this.z),this.lx-this.x)-this.turn,q=atan2(sin(a),cos(a));this.hx=(this.hx||0)+(max(-1.1,min(1.1,-q))-(this.hx||0))*.14;this.oeil=-q-this.hx;
      // On regarde quelqu'un dans les yeux : plus petit, on baisse la tête ; plus grand, on la lève.
      const e=this.ly==null?0:atan2(this.y+1.95*K-this.ly,max(.7,hypot(this.lx-this.x,this.lz-this.z)));this.hy=(this.hy||0)+(max(-.3,min(.4,e*.8))-(this.hy||0))*.14}else{this.hx=(this.hx||0)*.86;this.hy=(this.hy||0)*.86;this.oeil=0}
     if(abs(this.hx)>.01||abs(this.hy)>.01)gestes.turnTo(v,-this.hx,this.hy);
-    if(!this.mime&&this.moved<.012){
+    if(!this.mime&&this.moved<.012&&!A?.k){
      // Rien n'est jamais immobile : le souffle soulève le buste et les épaules, le poids passe d'une hanche à l'autre, la tête ponctue la parole.
      const s=sin(t*2.1+this.seed),w=sin(t*.43+this.seed*3);v[1]+=.006*s;v[2]+=.012*s;v[7]+=.008*s;v[10]+=.008*s;if(v[13]<.13&&v[16]<.13&&v[1]>1){v[0]+=.012*w;v[3]+=.03*w}
      if(this.parle>0){v[5]+=.05*max(0,sin(t*6.3+this.seed))*(noise(floor(t*1.6)+this.seed)>.4);v[4]+=.05*sin(t*2.7+this.seed)}
      // Tourner sur place se fait avec les pieds.
      if(this.pivote>.05){const a=t*11;v[13]+=.08*this.pivote*max(0,sin(a));v[16]+=.08*this.pivote*max(0,-sin(a))}}
-    this.p.anim='idle';this.p.play={v};
+    this.p.anim='idle';this.p.play={v,roule:seul||A?.k>0,bassin:A?.k?A.out.bassin*A.k:0,plancher:A?A.niveau/(this.rig.morph.height*K):0};
    }
    if(near)r.pose(this.p,t);if(this.sansTete!=null)(r.tete??=r.root.getObjectByName('visage').parent).visible=!this.sansTete;
-   r.root.position.set(this.x,this.y+(this.haut||0),this.z);r.root.rotation.set(0,this.turn,0);r.root.scale.setScalar(K);
+   const cote=A?-A.penche+(A.k?A.out.lateral*A.k:0):0;
+   r.root.position.set(this.x,(A&&!this.haut&&!this.couche?A.y:this.y)+(this.haut||0),this.z);r.root.rotation.set(cote,this.turn,0,'YXZ');r.root.scale.setScalar(K);
    if(this.couche){r.root.rotation.set(0,this.turn,PI/2,'YZX');r.root.position.y+=.0}
+   if(near)r.suivre(t);
    for(const f of this.suivent||[])f(this,t);
    // Regard : l'œil part avant la tête ; sans personne à regarder, il se promène ; en parlant, il lui arrive de chercher ses mots.
    const cherche=this.parle>0&&noise(floor(t*.8)+this.seed*5)>.84,flane=this.lx==null&&this.moved<.012?noise(floor(t*.7)+this.seed*7):.5,oeil=cherche?1:abs(this.oeil||0)>.22?Math.sign(this.oeil):flane<.14?-1:flane>.86?1:0;
@@ -301,7 +314,7 @@ const monde=(()=>{
  // Accessoires accrochés à une pièce du corps.
  const attach=(h,part,make,pos=[0,0,0],rot=[0,0,0])=>{const b=new Moule(),o=new T.Group();make(b);b.mesh(o);o.position.set(...pos);o.rotation.set(...rot);h.rig.parts[part].add(o);return o};
  const dress={
-  sac:(h,part='veste')=>h.pack=attach(h,part,b=>{const c=h.sac===true?0x26346a:h.sac;b.box(0,-.02,-.3,.4,.5,.2,c,{tx:.86,tz:.8,top:shade(c,1.3)});b.box(0,.02,-.41,.28,.24,.05,shade(c,.8));b.at(0,.3,-.43,PI,()=>b.etoile(0,0,.02,.12,0xffffff,.03));for(const s of [-1,1]){b.bar([s*.17,.5,-.2],[s*.2,.62,.06],.07,shade(c,.7),.03);b.bar([s*.2,.62,.06],[s*.2,.2,.21],.07,shade(c,.7),.03)}}),
+  sac:(h,part='veste')=>h.rig.pack=attach(h,part,b=>{const c=h.sac===true?0x26346a:h.sac;b.box(0,-.02,-.3,.4,.5,.2,c,{tx:.86,tz:.8,top:shade(c,1.3)});b.box(0,.02,-.41,.28,.24,.05,shade(c,.8));b.at(0,.3,-.43,PI,()=>b.etoile(0,0,.02,.12,0xffffff,.03));for(const s of [-1,1]){b.bar([s*.17,.5,-.2],[s*.2,.62,.06],.07,shade(c,.7),.03);b.bar([s*.2,.62,.06],[s*.2,.2,.21],.07,shade(c,.7),.03)}}),
   // Tenue par le bord, dans la main gauche : inclinée vers le visage quand on la lit, le long de la jambe quand le bras retombe.
   tablette:h=>{const b=new Moule(),o=new T.Group(),v=new T.Vector3();b.box(0,-.016,0,.3,.032,.44,0x2a3040);b.box(0,-.018,0,.33,.022,.47,0xe8843a);b.lum(()=>{b.box(0,.017,0,.25,.003,.37,0x1c6a78);for(let i=0;i<5;i++)b.box(-.08+i*.04,.0195,-.04+.03*(i%3),.014,.003,.16+.05*(i%2),i%2?0x7af0ff:0xb8fff4)});b.mesh(o);h.rig.root.add(o);
    (h.suivent??=[]).push((h)=>{const r=h.rig;r.root.updateMatrixWorld(true);r.root.worldToLocal(v.setFromMatrixPosition(r.parts['main-1'].matrixWorld));const k=max(0,min(1,(v.y-1.05)/.22));o.position.set(v.x+.03*k,v.y+.05*k-.2*(1-k),v.z+.2*k+.0);o.rotation.set(0,0,mix(1.45,.95,k),'YZX')})},
@@ -313,23 +326,34 @@ const monde=(()=>{
   telephone:h=>attach(h,'main1',b=>{b.box(.08,-.02,0,.05,.2,.1,0x20242e)}),
   scanner:h=>h.scan=attach(h,'main1',b=>{b.box(.14,-.03,0,.2,.12,.16,0x2a2a36);b.bar([.24,.05,0],[.3,.18,0],.03,0x4a4a5a);b.lum(()=>{b.box(.14,.092,0,.15,.006,.12,0xb04aff)})}),
   manette:h=>attach(h,'main1',b=>b.box(.12,.02,-.13,.12,.05,.26,0x30344a)),
-  sacpostal:h=>attach(h,'veste',b=>{b.box(.32,-.12,.02,.14,.34,.36,0x8a5a34);b.bar([.3,.2,.1],[-.2,.62,.12],.05,0x6a4226,.03)})
+  sacpostal:h=>h.rig.pack=attach(h,'veste',b=>{b.box(.32,-.12,.02,.14,.34,.36,0x8a5a34);b.bar([.3,.2,.1],[-.2,.62,.12],.05,0x6a4226,.03)})
  };
+ // ── Poussière : quelques éclats à facettes au départ, au freinage, au demi-tour. Jamais de traînée permanente.
+ const TONS={herbe:[0x7cb34a,0x5f9a3c],terre:[0xc8a070,0xa9825a],sable:[0xf4e0ae,0xe2c88e],dalle:[0xe8dcc4,0xd2c4aa],bois:[0xead8b8,0xd8c29a],carrelage:[0xeef2f4,0xdfe6ea]};
+ const grains=[];let nuage;
+ function poussiere(matiere,x,y,z,dir,n=5,force=1){
+  const tons=TONS[matiere]||TONS.dalle;for(let i=0;i<n;i++){const a=dir+(noise(grains.length+i*3.7+x)-.5)*2.1,v=(.7+1.1*noise(i*5.3+z))*force;grains.push({x,y:y+.05,z,vx:cos(a)*v,vz:-sin(a)*v,vy:(.7+.9*noise(i*2.9+x))*force,r:.05+.06*noise(i*7.1+z),t:null,vie:.34+.2*noise(i+x),c:tons[i%2]})}
+  if(grains.length>40)grains.splice(0,grains.length-40)}
+ function vole(t){
+  if(!nuage){if(!grains.length)return;nuage=new T.InstancedMesh(new T.OctahedronGeometry(1),new T.MeshStandardMaterial({flatShading:true,roughness:1}),40);nuage.frustumCulled=false;nuage.userData.m=new T.Matrix4();nuage.userData.c=new T.Color();world.add(nuage)}
+  let n=0;const {m,c}=nuage.userData;for(let i=grains.length-1;i>=0;i--){const g=grains[i];g.t??=t;const u=t-g.t,k=u/g.vie;if(k>=1||u<0){grains.splice(i,1);continue}
+   const s=g.r*(.6+1.3*k)*(1-k*k);m.makeRotationY(i+u*3).scale(new T.Vector3(s,s*.8,s));m.setPosition(g.x+g.vx*u*(1-.5*k),max(g.y,g.y+g.vy*u-2.6*u*u),g.z+g.vz*u*(1-.5*k));nuage.setMatrixAt(n,m);nuage.setColorAt(n++,c.set(g.c))}
+  nuage.count=n;nuage.visible=n>0;nuage.instanceMatrix.needsUpdate=true;if(nuage.instanceColor)nuage.instanceColor.needsUpdate=true}
  // ── Foule : une boucle de gestes relevée sur un habitant, fondue en une seule pièce à cibles de forme. Un figurant ne coûte qu'un dessin.
  const baked=new Map();
- function figure(key,look,geste,{n=8,loop=3.2,id=5,fast}={}){
+ function figure(key,look,geste,{loop=3.2,id=5,fast,pace,taille,foulee,n=fast?12:8}={}){
   if(baked.has(key))return baked.get(key);if(typeof id!=='number')id=5; // le nom d'un passant n'est pas un numéro d'athlète
-  const rig=look.athlete!=null?makeAthlete(look.athlete):wardrobe.person(look,id),frames=[],v=new T.Vector3(),m=new T.Matrix4();let base;rig.mood?.(look.humeur||'joie');
+  const rig=look.athlete!=null?makeAthlete(look.athlete):wardrobe.person(look,id),frames=[],v=new T.Vector3(),M=rig.morph,long=(M.thigh+M.calf)/2*M.height*(taille??(look.adulte||look.athlete!=null?1:.82)),vite=(pace||1.65)/long,pas=locomotion.cycle(vite,foulee,{pose:geste==='marche'})*long;let base;rig.mood?.(look.humeur||'joie');
   const p={id:rig.id,i:0,anim:'idle',ground:true,face:1,play:null,ball:look.athlete!=null?undefined:{},now:0},list=[];
   rig.root.traverse(o=>{if(o.isMesh&&!/ballon|esprit|ecusson/.test(o.name))list.push(o)});
   for(let f=0;f<n;f++){
-   const u=f/n;if(geste){p.play={v:gestes.G[geste](fast?u:u*loop)}}else{p.phase=p.gesture=u;p.travelled=u*3}
+   const u=f/n;if(geste){p.play={v:fast?gestes.G[geste](u,foulee,vite):gestes.G[geste](u*loop),roule:!!fast}}else{p.phase=p.gesture=u;p.travelled=u*3}
    rig.pose(p,f*5);rig.pose(p,f*5+2);rig.root.updateMatrixWorld(true);
    const pos=[],col=[],surf=[];for(const o of list){if(!visibleIn(o,rig.root))continue;const g=o.geometry,P=g.attributes.position,I=g.index,N=I?I.count:P.count;for(let i=0;i<N;i++){const k=I?I.getX(i):i;v.fromBufferAttribute(P,k).applyMatrix4(o.matrixWorld);pos.push(v.x,v.y,v.z);if(!f){const C=g.attributes.color,S=g.attributes.surf;col.push(C.getX(k),C.getY(k),C.getZ(k));surf.push(S?S.getX(k):.8,S?S.getY(k):0)}}}
    if(!f){base=new T.BufferGeometry();base.setAttribute('position',new T.Float32BufferAttribute(pos,3));base.setAttribute('color',new T.Float32BufferAttribute(col,3));base.setAttribute('surf',new T.Float32BufferAttribute(surf,2));base.computeVertexNormals();base.computeBoundingSphere();base.boundingSphere.radius+=.6}
    frames.push(new T.Float32BufferAttribute(pos,3));
   }
-  base.morphAttributes.position=frames;const out={geo:base,n,loop:fast?0:loop,mat:rig.skin};baked.set(key,out);return out;
+  base.morphAttributes.position=frames;const out={geo:base,n,loop:fast?0:loop,pas,mat:rig.skin};baked.set(key,out);return out;
  }
  const visibleIn=(o,root)=>{for(;o&&o!==root;o=o.parent)if(!o.visible)return false;return true};
  class Figurant{
@@ -391,6 +415,6 @@ const monde=(()=>{
   if(soleil){const [a,h,c]=soleil;b.at(350*cos(a),h,350*sin(a),-a-PI/2,()=>{b.disc?.call;const q=[...Array(18)].map((_,i)=>[17*cos(i/18*TAU),17*sin(i/18*TAU)]);for(let i=0;i<18;i++){const e=q[i],f=q[(i+1)%18];b.tri([0,0,0],[e[0],e[1],0],[f[0],f[1],0],c);b.tri([0,0,0],[f[0],f[1],0],[e[0],e[1],0],c)}})}
   const m=new T.Mesh(b.geo(),basic);m.renderOrder=-4;g.add(m);g.visible=false;world.add(g);return domes[key]=g;
  }
- return {T,Moule,Kit,instances,Habitant,Figurant,figure,cuit:f=>baked.has(f.key||JSON.stringify([f.look,f.geste,f.id])),props,prop,lieu,places,connu,open,lens,eye,cadre,pres,percer,suivre,vueAt,ciel,emprunte,venir,partir,SURFACE_LAYERS,vent,houle,attach,dress,shade,noise,mix,ease,uT,pierre,terre,lueur,feuille,papier,vitre,eau,coupe,fiche,WALK,RUN,SPRINT,
+ return {T,Moule,Kit,instances,Habitant,Figurant,figure,poussiere,vole,uPas,cuit:f=>baked.has(f.key||JSON.stringify([f.look,f.geste,f.id])),props,prop,lieu,places,connu,open,lens,eye,cadre,pres,percer,suivre,vueAt,ciel,emprunte,venir,partir,SURFACE_LAYERS,vent,houle,attach,dress,shade,noise,mix,ease,uT,pierre,terre,lueur,feuille,papier,vitre,eau,coupe,fiche,WALK,RUN,SPRINT,
   get here(){return here},set here(v){here=v},get shot(){return shot},set shot(v){shot=v}};
 })();

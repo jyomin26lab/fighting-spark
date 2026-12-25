@@ -59,7 +59,7 @@ const mobilier=(()=>{
     for(let j=0;j<m;j++){const Q=[A[j],A[j+1],B[j+1],B[j]],o=Q.reduce((s,p)=>[s[0]+p[0]/4,s[1]+p[1]/4],[0,0]),R=Q.map(p=>{const d=hypot(p[0]-o[0],p[1]-o[1])||1;return h([p[0]-(p[0]-o[0])/d*.05,p[1]-(p[1]-o[1])/d*.05],.014)});b.quad(R[0],R[1],R[2],R[3],tons[floor(noise(i*9.1+j*4.7+pts[0][0])*tons.length)])}}
    return c;
   },
-  marches(k,x0,x1,z0,z1,y0,y1,{tons=C.dalle,n}={}){const b=k.b,N=n||max(2,round(abs(y1-y0)/.24)),d=(z1-z0)/N;for(let i=0;i<N;i++)b.box((x0+x1)/2,min(y0,y1)-.4,z0+d*(i+.5),x1-x0,mix(y0,y1,(i+1)/N)-min(y0,y1)+.4,abs(d)+.02,shade(tons[i%tons.length],.93),{top:tons[(i*3+1)%tons.length]});k.floor({x0,x1,z0:min(z0,z1),z1:max(z0,z1),y0:z0<z1?y0:y1,y1:z0<z1?y1:y0,axe:'z'})},
+  marches(k,x0,x1,z0,z1,y0,y1,{tons=C.dalle,n}={}){const b=k.b,N=n||max(2,round(abs(y1-y0)/.24)),d=(z1-z0)/N;for(let i=0;i<N;i++)b.box((x0+x1)/2,min(y0,y1)-.4,z0+d*(i+.5),x1-x0,mix(y0,y1,(i+1)/N)-min(y0,y1)+.4,abs(d)+.02,shade(tons[i%tons.length],.93),{top:tons[(i*3+1)%tons.length]});k.floor({x0,x1,z0:min(z0,z1),z1:max(z0,z1),y0:z0<z1?y0:y1,y1:z0<z1?y1:y0,axe:'z',marche:[z0,z1,N,y0,y1]})},
   // Panneau de rue : flèche et pictogramme plutôt que des mots.
   panneau(b,x,z,ry,dessin,h=2.2){b.at(x,0,z,ry,()=>{b.cyl(0,0,0,.09,.07,h,6,C.fonte);b.box(0,h-.1,.04,1.3,.8,.1,0x2a6a9a);b.box(0,h-.03,.1,1.16,.66,.02,0xf6f0e0);b.at(0,h+.3,.13,0,()=>dessin(b))})},
   // Panier de basket, but de football, filet : les terrains de la ville.

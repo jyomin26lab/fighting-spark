@@ -4,7 +4,7 @@
 const interieurs=(()=>{
  const {C,M}=mobilier,{shade,noise,mix,lieu}=monde,{sin,cos,PI,max,min,abs,round,floor,atan2}=Math,TAU=PI*2;
  // Hors de la pièce, l'ombre garde la couleur du lieu : brune à la maison, bleu nuit au laboratoire.
- const dedans=(light,def)=>{const o=light==='labo'?0x0d1a24:0x231712,nuit=['dedans_'+light,{haut:o,bas:o,sol:o,n:0}];return {...def,interieur:1,heures:{aube:{light,ciel:nuit},matin:{light,ciel:nuit},soir:{light,ciel:nuit}}}};
+ const dedans=(light,def)=>{const o=light==='labo'?0x0d1a24:0x231712,nuit=['dedans_'+light,{haut:o,bas:o,sol:o,n:0}];return {pas:light==='labo'?'carrelage':'bois',...def,interieur:1,heures:{aube:{light,ciel:nuit},matin:{light,ciel:nuit},soir:{light,ciel:nuit}}}};
  // Sol et trois murs. trous : [x0,x1] passages dans le mur du fond ; cote : passages [z0,z1] des murs latéraux {o,e}.
  function salle(k,x0,z0,x1,z1,h,{sol=[0xd8a468,0xcc965a,0xe0b078],mur=0xf4e8d2,bas=0xb88050,lattes=1,trous=[],o,e,plinthe=.9,carreaux,papier}={}){
   const b=k.b,W=x1-x0,D=z1-z0;b.interieur=true;
@@ -48,7 +48,7 @@ const interieurs=(()=>{
   b.at(0,0,7.4,0,()=>{salle(k,-8.5,-14.5,8.5,-.0,4.4,{mur:0xdce6ec,bas:0x5a7a92,sol:[0x9cb4c4,0x8ca6b8],carreaux:1.7});for(let i=0;i<5;i++)b.lum(()=>b.box(-6.8+i*3.4,3.5,-14.3,2.2,.18,.08,0xd0f4ff));b.disc(0,-7.4,4.6,.02,0xc8d8e2,24);b.lum(()=>b.ring(0,-7.4,4.4,4.55,.03,0x4ae8f0,24));F.etoileSol(b,0,-7.4,2.2,.03,0xf08a2a);for(const s of [-1,1]){b.box(s*7.6,0,-12,1.1,.5,3,0x3a7ac8);b.box(s*7.6,.5,-12,1.1,.12,3,0x58a0e0);k.solid(s*7.6,-12,1.1,3,.8)}});F.sortie(k,0,7.34,2.2,['labo',6.6,-7.6,-PI/2]);salles.essai(k);
  }}]}));
  // ── Boutique de vêtements.
- lieu('boutique',dedans('foyer',{sol:()=>0,cam:{dist:9.6,pitch:.44,yaw:0,fov:42,haut:1.1,bx0:-2.6,bx1:2.6,bz0:-1.4,bz1:1.4},morceaux:[{x:0,z:0,r:20,make(k){const b=k.b;
+ lieu('boutique',dedans('foyer',{pas:'carrelage',sol:()=>0,cam:{dist:9.6,pitch:.44,yaw:0,fov:42,haut:1.1,bx0:-2.6,bx1:2.6,bz0:-1.4,bz1:1.4},morceaux:[{x:0,z:0,r:20,make(k){const b=k.b;
   salle(k,-6.4,-4.4,6.4,4.2,3.4,{mur:0xfaeedd,bas:0x3a8a8a,sol:[0xe0b078,0xd8a468,0xe8bc88]});b.box(0,2.9,-4.3,12.8,.3,.1,0xff8a3a);
   const portant=(x,z,ry,seed)=>b.at(x,0,z,ry,()=>{for(const s of [-1,1])b.box(s*1.1,0,0,.07,1.5,.07,0x3a4050);b.box(0,1.5,0,2.3,.06,.06,0x3a4050);for(let i=0;i<8;i++){const c=[0xe8502e,0x2f6ad0,0xffc23a,0x3aa878,0xf4f0ea,0x7a5ac0,0xf07ab0][floor(noise(i+seed)*7)];b.box(-.92+i*.26,.72,0,.14,.74,.5,c,{tz:.75})}k.solid(0,0,2.4,.6,1.6,0,{clear:1})});
   F.affiche(b,1.05,1.5,-4.36,.8,.98,'pub-pulse',.015);b.at(-6.36,0,1.4,PI/2,()=>{F.affiche(b,0,1.3,0,1,1.22,'pub-volt',-.02);F.affiche(b,-1.2,1.4,0,.8,.98,'affiche-basket')});
@@ -60,7 +60,7 @@ const interieurs=(()=>{
   F.sortie(k,0,4.14,1.7,['centre',-66,-10.4,-PI/2]);k.spot({x:5.5,z:1.2,r:.9,y:1.6,id:'miroir'});salles.boutique(k);
  }}]}));
  // ── Seichō Academy : le couloir et ses salles.
- lieu('ecole',dedans('foyer',{sol:()=>0,cam:{dist:11.4,pitch:.46,yaw:0,fov:43,haut:1.2,bz0:-5.6,bz1:2},
+ lieu('ecole',dedans('foyer',{pas:'carrelage',sol:()=>0,cam:{dist:11.4,pitch:.46,yaw:0,fov:43,haut:1.2,bz0:-5.6,bz1:2},
   vues:[{x0:-8,x1:8,z0:-12,z1:7,dist:12.4,pitch:.38,bx0:-2.4,bx1:2.4,haut:1.8,bz0:-5,bz1:2.4},{x0:-51,x1:-41.2,z0:-12,z1:0,bx0:-47.6,bx1:-44.4,bz0:-6,bz1:0},{x0:-41,x1:-24.2,z0:-12,z1:0,bx0:-36,bx1:-29,bz0:-6,bz1:0},{x0:-24,x1:-8.2,z0:-12,z1:0,bx0:-19,bx1:-13,bz0:-6,bz1:0},{x0:8.2,x1:18.2,z0:-12,z1:0,bx0:11.6,bx1:15,bz0:-6,bz1:0},{x0:18.4,x1:38,z0:-12,z1:0,bx0:23,bx1:33,bz0:-6,bz1:0}],
   morceaux:[{x:0,z:0,r:20,make(k){const b=k.b,mu=0xf8eedc;
    // Couloir d'un bout à l'autre, hall au milieu.

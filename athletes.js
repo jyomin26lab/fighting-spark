@@ -31,6 +31,7 @@ const chargePoses=[
 // Anatomie en facettes. Une géométrie colorée par segment mobile.
 (() => {
   'use strict';
+  if(typeof require==='function'&&typeof module==='object')require('./locomotion.js');
   const T=THREE, V=(...xyz)=>new T.Vector3(...xyz);
   const {sin,cos,PI,max,min,abs,sqrt,round}=Math, TAU=2*PI;
   const saturate=x=>max(0,min(1,x));
@@ -56,11 +57,13 @@ const chargePoses=[
     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(index);g.computeVertexNormals();
     const m=new T.Mesh(g,brode??=new T.MeshStandardMaterial({map:art.tex('planche'),alphaTest:.5,roughness:.9,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.name='ecusson';m.receiveShadow=true;trunk.add(m);
   }
-  function sculpt(key,build,{warp=null,facets=.5,sides=0,contrast=1,surface=()=>[.8,0]}={}){
+  function sculpt(key,build,{warp=null,facets=.5,sides=0,contrast=1,surface=()=>[.8,0],mou=null}={}){
     if (!cache.has(key)){
-      const pos=[],rgb=[],surf=[],tint=new T.Color();
+      const pos=[],rgb=[],surf=[],souples=[],tint=new T.Color();
       const count=(n,low=4)=>sides||max(low,2*round(n*facets/2));
       function tri(a,b,c,col){
+        // Sommets souples (mèches, capuche) : leur poids est retenu, rig.suivre les fera balancer.
+        if(mou)[a,b,c].forEach((p,i)=>{const w=mou(col,p);if(w>.02)souples.push([pos.length+i*3,w])});
         if(warp){a=warp(a);b=warp(b);c=warp(c)}
         pos.push(...a,...b,...c);
         tint.set(col);
@@ -109,6 +112,7 @@ const chargePoses=[
       g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
       g.setAttribute('surf',new T.Float32BufferAttribute(surf,2));
       g.computeVertexNormals();
+      if(souples.length)g.userData.souples=souples;
       cache.set(key,g);
     }
     return Object.assign(new T.Mesh(cache.get(key),mat),{castShadow:true,receiveShadow:true});
@@ -324,7 +328,9 @@ const chargePoses=[
         base==='cuisse'?radial(M.thighT):base==='jambe'?radial(M.calfT,1,1):null;
       // Peau satinée, tissu mat, chaussures plus lisses, club en métal et bois verni.
       const surface=base==='club'?col=>col===0xd9d3e6||col===0xffc46b?[.28,.85]:col===ink?[.8,0]:[.36,0]:col=>[max(.12,(col===skin?.7:base==='pied'?.48:col===hair?.62:.86)-(col===skin?0:M.gloss)),0];
-      return {warp,surface,facets:M.facets,contrast:M.contrast,sides:M.parts[base]?.sides||0};
+      // Ce qui dépasse du crâne flotte, d'autant plus que c'est loin ; la capuche et les pans de ceinture aussi. Un casque ou un bonnet, non.
+      const mou=M.look?wardrobe.mou(base,M.look):base==='visage'?(c,[x,y,z])=>c===hair||c===edge&&!rugby&&!nage&&!golf?smooth((Math.hypot(x/.24,(y-.02)/.28,z/.25)-1.02)/.9):0:null;
+      return {warp,surface,mou,facets:M.facets,contrast:M.contrast,sides:M.parts[base]?.sides||0};
     };
     // Un habitant de l'histoire garde le squelette et les gestes, mais chaque pièce est taillée d'après sa fiche (story/apparence.js).
     const part=(name,fn)=>{
@@ -693,7 +699,7 @@ const chargePoses=[
     }
     // Avant anatomique d'un membre : bras ou jambe pendant le long du corps, l'avant est +x ; on fait pivoter ce repère
     // jusqu'à la direction du membre. Le genou pointe vers cet avant, le coude à l'opposé.
-    const DOWN=new THREE.Vector3(0,-1,0),turnLimb=new THREE.Quaternion();
+    const DOWN=new THREE.Vector3(0,-1,0),UP=new THREE.Vector3(0,1,0),turnLimb=new THREE.Quaternion();
     function front(end,start){
       const d=end.clone().sub(start).normalize();
       if(d.y>.985)return V(-1,0,0); // membre tendu vers le haut : demi-tour autour de l'axe latéral
@@ -771,7 +777,7 @@ const chargePoses=[
       // Le ralenti relit un objet indépendant par pas. La distance simulée reste
       // la référence de la foulée, même lors d'un retour en arrière.
       const travelled=p.travelled??(same&&run&&last.a==='run'&&!turn?(last.travelled+abs((p.x??0)-last.xWorld)):0);
-      const cycle=[3.88,3.01,4.14,3.22,3.36,2.93,3.18,3.74,3.3][id];
+      const cycle=locomotion.COMBAT[id]??4;
       const stride=p.x==null?t*3.1:travelled/cycle;
       const swing=sin(TAU*stride);
       const idle=beat*.021, shift=roda?beat*.169:idle;
@@ -783,7 +789,7 @@ const chargePoses=[
       const rest=(a==='idle'||poster||win), weight=power?.28:.137;
       let y=(judo||lin?1.039:rugby?1.074:1.101)+idle,x=shift,lean=(lin?.078:rugby?.288:.188), yaw=.94;
       let turnHead=1.026, headTilt=.023,roll=0;
-      let handAngle=null,toeLift=[0,0],ballHand=1,club=V(.1,-1,.06),sling=false,pin=false,sink=0;
+      let hipTurn=p.play?.bassin||0,rolling=run||!!p.play?.roule,handAngle=null,toeLift=[0,0],ballHand=1,club=V(.1,-1,.06),sling=false,pin=false,sink=0;
       let feet=[
         V(judo?.471:.391,.119,-.211),
         V(judo?-.457:-.394,.119,.211)
@@ -842,26 +848,13 @@ const chargePoses=[
         feet[0].set(.262,.119,-.187);feet[1].x=-.287;y+=.036;lean=.021+idle*.6;
       }
       if(run){
-        const pace=saturate(abs(p.vx??.2)/.18), braking=p.vx*p.face<0;
-        const stance=.30, half=cycle*stance*.5/gait;
-        const bounce=.5+.5*cos(2*TAU*(stride-.15));
-        y=1.096-bounce*(rugby?.14:lin?.062:.089)*pace;
-        lean=braking?-.365:[.403,.299,.547,.524,.346,.219,.317,.655,.43][id]*pace;
-        yaw=1.141+cos(TAU*(stride-.119))*(lin?.189:.359);
-        for(let i=0;i<2;i++){
-          const s=i?1:-1, u=(stride+i*.5)%1, returning=u>stance;
-          // Phase d'appui linéaire en distance parcourue, à vitesse nulle dans le monde.
-          const q=saturate((u-stance)/(1-stance));
-          const dx=returning?mix(-half,half,smooth(q))-.136*sin(q*TAU):half-u*cycle/gait;
-          const lift=sin(PI*q)*(lin?.357:foot?.654:.551)*pace;
-          feet[i].set((braking?-1:1)*dx-.033,.119+lift,s*.172);
-          toeLift[i]=-sin(PI*q)*(.64+.27*cos(PI*q));
-          const k=sin(TAU*u-.766)*pace;
-          hands[i].set(.226+k*.552,1.438+k*.309,s*.334);
-          if(judo||lin||muay)hands[i].lerp(V(.56,muay?1.69:1.471,s*.231),lin||muay?.62:.399);
-        }
-        // Course de prédatrice : buste bas, bras tirés en arrière.
-        if(nage&&!braking)for(let i=0;i<2;i++)hands[i].lerp(V(-.6+.05*swing,1.36+.06*cos(TAU*stride*2),i?.42:-.42),.86*pace);
+        // La foulée commune (locomotion.js), au profil et aux jambes de l'athlète ; la distance courue donne la phase, le pied d'appui ne glisse donc pas.
+        const speed=abs(p.vx??.2),braking=p.vx*p.face<0,v=speed*60/gait,P=locomotion.profil(id);
+        const q=locomotion.poser(stride,v,P,{M:locomotion.course(id,v,gait),pousse:p.x==null?0:saturate(1-travelled/(gait*2.5))});
+        ({x,y,lean,yaw,turnHead,headTilt}=q);hipTurn=q.bassin;
+        for(let i=0;i<2;i++){hands[i].set(...q.hands[i]);feet[i].set(...q.feet[i]);toeLift[i]=q.toe[i]}
+        // Il glisse encore dans l'autre sens : le corps se retient, le pied avant freine.
+        if(braking){lean=-.3;y-=.09;for(let i=0;i<2;i++){feet[i].x*=-1;toeLift[i]*=.3;hands[i].lerp(V(i?.1:.5,1.32,i?.62:-.62),.6)}}
       } else if(air){
         const reach=saturate(.5+(p.vy??.26)*1.5);
         x=-.04;lean=mix(-.127,.254,reach);
@@ -1878,9 +1871,9 @@ const chargePoses=[
 
       // Attitude dirigée par une cinématique (`stand`, cinematiques.js) : elle remplace les cibles. legs à 0 garde le bassin et les pieds de l'animation.
       if(p.play){
-        const {v}=p.play,part=(i,dy)=>V(v[i],v[i+1]+dy,v[i+2]);
-        [,,lean,yaw,turnHead,headTilt]=v;hands=[part(6,idle),part(9,idle)];club.copy(part(20,0)).normalize();handAngle=null;
-        if(p.legs!==0){x=v[0];y=v[1]+idle;roll=0;feet=[part(12,0),part(15,0)];toeLift=[v[18],v[19]]}
+        const {v}=p.play,souffle=rolling?0:idle,part=(i,dy)=>V(v[i],v[i+1]+dy,v[i+2]);
+        [,,lean,yaw,turnHead,headTilt]=v;hands=[part(6,souffle),part(9,souffle)];club.copy(part(20,0)).normalize();handAngle=null;
+        if(p.legs!==0){x=v[0];y=v[1]+souffle;roll=0;feet=[part(12,0),part(15,0)];toeLift=[v[18],v[19]]}
         p.fingers=sides.map(l=>l.fingers);
       }
 
@@ -1911,6 +1904,7 @@ const chargePoses=[
           }
         }
       }
+      pivot.userData.bassin=hipTurn;
       last={player:p,a,t,xWorld:p.x??0,face:p.face,travelled,x,y,lean,yaw,roll,sink,turnHead,hands,feet,toeLift,club};
       if(holds)ball.position.y-=1.152;
       body.scale.set(p.face<0?-height:height,height,height);
@@ -1993,6 +1987,8 @@ const chargePoses=[
         reach(wrist,shoulder,fold(L1,L2),(wheel?.973/.852:1.03)*(L1+L2));
         // Une main de l'autre côté du corps passe devant la poitrine (ou derrière le dos si elle y est déjà) au lieu de traverser le buste.
         if(through(shoulder,wrist,.3)){const q=local(wrist);q.z=q.z>=cz?max(q.z,box.max.z+.2):min(q.z,box.min.z-.2);wrist.copy(q.multiply(trunk.scale).applyQuaternion(trunk.quaternion).add(hips));reach(wrist,shoulder,fold(L1,L2),(wheel?.973/.852:1.03)*(L1+L2))}
+        // Le bassin accompagne la foulée : la hanche de la jambe qui avance part devant.
+        if(hipTurn)hip.sub(hips).applyAxisAngle(UP,hipTurn).add(hips);
         reach(toe,hip,fold(K1,K2),(wheel?1.247/1.122:1.03)*(K1+K2));
         // Le genou suit l'avant de la jambe ; s'il passait sous le sol (fente basse, jambe arrière), la hanche
         // tourne la jambe du plus petit angle qui le garde au-dessus (.24 : épaisseur d'une cuisse en pantalon large).
@@ -2027,7 +2023,7 @@ const chargePoses=[
           })();
         chain(limb.upper,limb.lower,shoulder,wrist,elbow,L1,L2);
         limb.shoe.position.copy(toe);
-        const toeAngle=mix(toe.y>-.975?toeLift[i]:0,i?rotation-TAU:rotation,support);
+        const toeAngle=mix(rolling||toe.y>-.975?toeLift[i]:0,i?rotation-TAU:rotation,support);
         limb.shoe.rotation.set(0,i?-.34:.169,toeAngle,'ZXY');
         limb.fingers.position.copy(wrist);
         const angle=handAngle!==null&&ballHand===i?handAngle:Math.atan2(wrist.y-knee.y,wrist.x-knee.x);
@@ -2089,19 +2085,37 @@ const chargePoses=[
       if(body.visible)window.sparkClips?.hook(rig,p,t);
       if(!p.ground||!body.visible)return;
       pivot.updateMatrix();
-      let low=0;
+      // Un pied posé plus bas que le corps (marche, pente) a le droit d'y rester.
+      const floor=p.play?.plancher||0;let low=floor;
       for(const o of solid){
         if(!o.visible)continue;
         o.updateMatrix();
         for(const q of supportOf(o.geometry)){const y=probe.copy(q).applyMatrix4(o.matrix).applyMatrix4(pivot.matrix).y;if(y<low)low=y}
       }
-      if(low<0){
+      if((low-=floor)<0){
         pivot.position.y-=low;
         // Un ballon qui rebondit au sol garde son rebond (calé sur le son), seul le corps remonte.
         if(ball&&ball.position.y<-.65)ball.position.y+=low;
       }
     };
     pose({face:1,ground:true},0);
+    // Mouvement secondaire : mèches, capuche et sac ont du retard sur le corps (locomotion.Ressort). À appeler une fois le corps placé dans le monde.
+    const traine=[head,trunk].map((o,i)=>({o,geo:o.geometry,at:i?V(0,.6,-.25):V(0,.1,-.2),r:new locomotion.Ressort(i?{raideur:260,amorti:13,air:.004,borne:.07}:{raideur:230,amorti:11,air:.0065,borne:.13})})).filter(q=>q.geo.userData.souples),
+      sac={r:new locomotion.Ressort({raideur:340,amorti:12,air:.0008,borne:.055})},point=V(),inverse=new T.Matrix4();
+    rig.suivre=function(t){
+      const retard=(o,at,r)=>{point.copy(at).applyMatrix4(o.matrixWorld);const d=r.suivre(point.x,point.y,point.z,t);point.x+=d[0];point.y+=d[1];point.z+=d[2];return point.applyMatrix4(inverse.copy(o.matrixWorld).invert()).sub(at)};
+      for(const q of traine){
+        q.o.updateWorldMatrix(true,false);const d=retard(q.o,q.at,q.r);
+        if(!q.a){if(d.length()<.004)continue;q.o.geometry=q.geo.clone();q.a=q.o.geometry.attributes.position;q.b=q.geo.attributes.position.array}
+        else if(d.length()<.0008&&q.calme)continue;
+        q.calme=d.length()<.0008;for(const [i,w] of q.geo.userData.souples){q.a.array[i]=q.b[i]+d.x*w;q.a.array[i+1]=q.b[i+1]+d.y*w;q.a.array[i+2]=q.b[i+2]+d.z*w}
+        q.a.needsUpdate=true;
+      }
+      const o=this.pack;if(!o)return;
+      trunk.updateWorldMatrix(true,false);sac.at??=V(0,-.05,-.3);const d=retard(trunk,sac.at,sac.r);
+      // Il tape contre le dos sans y entrer, se tasse en retombant et penche dans les virages.
+      o.position.set(d.x*.7,d.y,min(.006,d.z));o.scale.y=1+max(-.07,min(.07,d.y*1.1));o.rotation.set(max(-.1,min(.22,-d.z*2.2)),0,-d.x*3.2);
+    };
     // Lueur de charge : la même matière à facettes, éclairée de l'intérieur et sur ses contours, le temps que l'énergie est dans le corps.
     let hot=null;
     const glow=(color,k)=>{
