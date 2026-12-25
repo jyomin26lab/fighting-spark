@@ -570,7 +570,8 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
  function fist(x,y,tx,ty,t,s,seed,pal=6){
   const a=atan2(ty-y,tx-x),c=min(1,t*1.7),d=hypot(tx-x,ty-y)*c,bx=x+cos(a)*d,by=y+sin(a)*d;
   quad(STREAK,bx-cos(a)*.9*s,by-sin(a)*.9*s,1.35,2.5*s,.72*s,pal,max(0,t-.6)*1.1,{rot:a,seed});
-  quad(ORB,bx,by,1.5,.62*s*(1-max(0,t-.6)),.62*s*(1-max(0,t-.6)),pal);
+  if(dessin){const k=1.25*s*(1-max(0,t-.6)),m=cos(a)<0?-1:1;encre.forme('poing-esprit',bx,by,m*k*1.25,k,{pal,rot:m<0?a-PI:a,z:1.5,t:max(0,t-.6)*1.6,seed,gain:1.3})}
+  else quad(ORB,bx,by,1.5,.62*s*(1-max(0,t-.6)),.62*s*(1-max(0,t-.6)),pal);
   if(t>.55)quad(BURST,tx,ty,1.6,1.9*s,1.9*s,pal,(t-.55)*1.6,{seed,rot:seed});
  }
  // Arènes : un but, un panier ou une sortie du ring explosent comme un coup final aux couleurs de l'attaquant ;

@@ -221,7 +221,8 @@ const ko=(()=>{
   }
   // Traînée lumineuse sur la vraie trajectoire de la cible, épaisse quand elle va vite.
   const tr=seq.trail;
-  for(let i=2;i<tr.length;i+=2){
+  if(choc.moderne)choc.comete(tr,(final?1.5:.9)*min(1,seq.speed*1.6+.25),seq.id,pal);
+  else for(let i=2;i<tr.length;i+=2){
    const ax=tr[i-2],ay=tr[i-1],bx=tr[i],by=tr[i+1],d=hypot(bx-ax,by-ay),k=i/tr.length;
    if(d>.02)quad(M.STREAK,(ax+bx)/2,(ay+by)/2,-.4,d*1.6+.3,(final?.75:.45)*k*min(1.4,seq.speed*2.2+.3),pal,.25*(1-k),{rot:atan2(by-ay,bx-ax),seed:i});
   }

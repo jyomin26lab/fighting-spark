@@ -206,6 +206,11 @@ const choc=(()=>{
   ruban(vol,u=>e*u**.75,{nb,pal,style,z,seed});
  }
 
+ // Traînée du dernier coup (ko.js) : un seul ruban sur la vraie trajectoire de la cible, bord d'encre, élément de l'attaquant, filet clair.
+ function comete(pts,e,id,pal){
+  const effile=u=>u*min(1,(1-u)*3.2),encre=RUBAN[id]===E.R.ENCRE;
+  ruban(pts,u=>e*(encre?.8:.95)*effile(u),{pal,style:E.R.ENCRE,z:-.55,seed:id});if(!encre)ruban(pts,u=>e*.72*effile(u),{pal,style:RUBAN[id],z:-.5,seed:id+3});ruban(pts,u=>e*.2*effile(u),{pal:CRAIE,style:E.R.TRAIT,z:-.45,seed:id+8});
+ }
  // Corps projeté : deux traits de pinceau et un filet d'encre dans son sillage, d'autant plus longs que l'éjection est rapide.
  function lance(p,pal){
   const v=hypot(p.vx,p.vy);if(!cfg.trails||!p.stun||p.held||v<.16)return;const k=min(1,(v-.16)/.3),y=p.y+1.1;
@@ -398,7 +403,7 @@ const choc=(()=>{
  }
  // Ancien ou nouveau dessin : l'ancien reste entier, pour comparer.
  let moderne=true;try{moderne=localStorage.getItem('hors-cadre-vfx-ancien')!=='1'}catch{}
- return {set memoire(_){for(const m of memoire){m.n=0;m.act=null;m.clock=-1;m.choix=''}},COUCHES,BORNES,RECETTES,neutre,propre,niveau,jouer,event,charge,trainee,lance,retenir,sillage,traduire,image,dessinerImage,deformations,recette,
+ return {set memoire(_){for(const m of memoire){m.n=0;m.act=null;m.clock=-1;m.choix=''}},COUCHES,BORNES,RECETTES,neutre,propre,niveau,jouer,event,charge,trainee,comete,lance,retenir,sillage,traduire,image,dessinerImage,deformations,recette,
   get essai(){return essai},set essai(v){essai=v},get reglages(){return reglages},regler(k,r){if(r)reglages[k]=r;else delete reglages[k];ranger()},restaurer(d){reglages=propre(d);ranger()},
   get moderne(){return moderne&&E.noms.length>0},set moderne(v){moderne=v}};
 })();
