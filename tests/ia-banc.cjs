@@ -8,10 +8,10 @@ function load(){
  const files=['moves','chimere/fiche','silhouettes-data','chimere/silhouette','collisions','chutes','renaissance','courts','sport','duel',...require('./ia-fichiers.cjs').filter(has),'chimere/combat','tests/ancienne-ia'];
  return new Function(files.map(f=>fs.readFileSync(root+f+'.js','utf8')).join('\n')+`;setFeel('ultimate');return {Duel,oldCpu,cpu:typeof cpu==='function'?cpu:oldCpu,floorsOf,active,roster,fighters,books,familyOf,stageDefs,mindOf:typeof mindOf==='function'?mindOf:null,skillOf,tempers,learn,odds}`)();
 }
-const blank=()=>({attacks:0,whiffs:0,strikes:0,grabs:0,grabbed:0,keys:{},same:0,hits:0,damage:0,combos:0,comboHits:0,best:0,deaths:0,suicides:0,offstage:0,returned:0,punishes:0,blocks:0,guard:0,ults:0,stuck:0,edge:0,frames:0,wins:0,far:0,free:0});
+const blank=()=>({attacks:0,whiffs:0,strikes:0,grabs:0,grabbed:0,keys:{},same:0,hits:0,damage:0,combos:0,comboHits:0,best:0,deaths:0,suicides:0,offstage:0,returned:0,punishes:0,blocks:0,guard:0,ults:0,stuck:0,edge:0,frames:0,wins:0,far:0,free:0,rows:0,rowHits:0,rowBest:0,rowLong:0,rests:0,rest:0});
 // side[i] = {brain, level, clever, style}
 function fight(L,ids,stage,sides,seed,o={}){
- const g=new L.Duel(ids,stage,0,0,{seed,minutes:3,stocks:3,styles:sides.map(s=>s.style),...o}),M=[blank(),blank()],mem=[0,1].map(()=>({act:null,last:'',prev2:'',off:false,still:0,x:0,run:0,runN:0}));
+ const g=new L.Duel(ids,stage,0,0,{seed,minutes:3,stocks:3,styles:sides.map(s=>s.style),...o}),M=[blank(),blank()],mem=[0,1].map(()=>({act:null,last:'',prev2:'',off:false,still:0,x:0,run:0,runN:0,row:0,calm:0,rest:-1}));
  const lost=p=>!L.floorsOf(g.map).some(([l,r,y])=>p.x>=l&&p.x<=r&&y<=p.y+.3);
  let ms=0,peak=0;
  while(g.winner<0&&g.frame<15000){
@@ -32,6 +32,11 @@ function fight(L,ids,stage,sides,seed,o={}){
     }
    }
    if(p.hold&&p.hold.n===1&&p.hold.key==='grab')m.grabbed++;
+   // Ce que subit l'adversaire : une série dure tant qu'il n'a pas eu trois quarts de seconde à lui. Le répit va de sa liberté au prochain coup lancé près de lui.
+   const taken=q.stun||q.down||q.held||q.tumble||q.reborn;k.calm=taken?0:k.calm+1;
+   if(k.row&&k.calm===45){m.rows++;m.rowHits+=k.row;m.rowBest=Math.max(m.rowBest,k.row);if(k.row>3)m.rowLong++;k.row=0}
+   if(was[1-i].stun&&!taken)k.rest=0;else if(taken)k.rest=-1;
+   if(k.rest>=0&&(p.act&&p.act!==was[i].act&&key!=='dodge'&&Math.abs(p.x-q.x)<4||++k.rest>300)){m.rests++;m.rest+=k.rest;k.rest=-1}
    const out=!p.ground&&!p.stun&&!p.reborn&&!p.ledge&&!p.held&&lost(p);
    if(out&&!k.off){k.off=true;m.offstage++}
    if(k.off&&(p.ground||p.ledge)){k.off=false;m.returned++}
@@ -42,7 +47,7 @@ function fight(L,ids,stage,sides,seed,o={}){
    if(e.type==='hit'||e.type==='finish'){const i=1-e.i,m=M[i],k=mem[i];m.hits++;m.damage+=e.power;if(g.ps[i].act)g.ps[i].act.touched=true;
     const v=was[e.i],a=v.act;if(a&&!v.hit&&!v.stun&&a.t>=a.m.prep+a.m.active)m.punishes++;
     // Un enchaînement compte des coups différents : les impacts d'une même attaque n'en font qu'un.
-    const blow=g.ps[i].act||e.key,cont=v.stun>0&&k.run;if(cont&&blow===k.blow)0;else if(cont){k.run++;if(k.run===2)m.combos++,m.comboHits+=2;else m.comboHits++;m.best=Math.max(m.best,k.run)}else k.run=1;k.blow=blow}
+    const blow=g.ps[i].act||e.key,cont=v.stun>0&&k.run;if(cont&&blow===k.blow)0;else if(cont){k.run++;if(k.run===2)m.combos++,m.comboHits+=2;else m.comboHits++;m.best=Math.max(m.best,k.run)}else k.run=1;if(blow!==k.blow)k.row++;k.blow=blow}
    if(e.type==='block'){M[e.i].blocks++;const a=g.ps[1-e.i].act;if(a)a.touched=true}
    if(e.type==='ko'){const p=was[e.i],b=g.clock-(e.i?b2(g,1):b2(g,0));M[e.i].deaths++;const f=g.ps[e.i].reborn?.fall||g.ps[e.i];if(g.clock-(f.launchedAt??-999)>200)M[e.i].suicides++;else if(Math.abs(f.launchX||0)>g.map.edge)M[1-e.i].edge++}
   }
@@ -51,10 +56,10 @@ function fight(L,ids,stage,sides,seed,o={}){
  return {m:M,frames:g.frame,winner:g.winner,us:ms/g.frame/2*1000,peak};
 }
 const b2=(g,i)=>g.ps[i].lastFrame||0;
-const add=(a,b)=>{for(const k in b)if(k==='keys')for(const j in b.keys)a.keys[j]=(a.keys[j]||0)+b.keys[j];else if(k==='best')a.best=Math.max(a.best,b.best);else a[k]=(a[k]||0)+b[k];return a};
+const add=(a,b)=>{for(const k in b)if(k==='keys')for(const j in b.keys)a.keys[j]=(a.keys[j]||0)+b.keys[j];else if(k==='best'||k==='rowBest')a[k]=Math.max(a[k],b[k]);else a[k]=(a[k]||0)+b[k];return a};
 const entropy=k=>{const v=Object.values(k),n=v.reduce((a,b)=>a+b,0);return n?-v.reduce((s,x)=>s+x/n*Math.log2(x/n),0):0};
 const pct=(a,b)=>b?Math.round(a/b*1000)/10:0;
-const report=(m,n)=>({'victoires %':pct(m.wins,n),'variété (bits)':+entropy(m.keys).toFixed(2),'coups dans le vide %':pct(m.whiffs,m.strikes),'répétitions %':pct(m.same,m.attacks),'attaques/min':+(m.attacks/m.frames*3600).toFixed(1),'saisies % des attaques':pct(m.grabs,m.attacks),'saisies réussies %':pct(m.grabbed,m.grabs),'touches/combat':+(m.hits/n).toFixed(1),'enchaînements/combat':+(m.combos/n).toFixed(1),'longueur moyenne':+(m.comboHits/(m.combos||1)).toFixed(2),'plus long':m.best,'punitions/combat':+(m.punishes/n).toFixed(1),'suicides/combat':+(m.suicides/n).toFixed(3),'retours réussis %':pct(m.returned,m.offstage),'KO hors du terrain/combat':+(m.edge/n).toFixed(2),'gardes gagnantes/combat':+(m.blocks/n).toFixed(1),'temps en garde %':pct(m.guard,m.frames),'ultimes/combat':+(m.ults/n).toFixed(2),'blocages/combat':+(m.stuck/n).toFixed(3),'temps loin %':pct(m.far,m.frames)});
+const report=(m,n)=>({'victoires %':pct(m.wins,n),'variété (bits)':+entropy(m.keys).toFixed(2),'coups dans le vide %':pct(m.whiffs,m.strikes),'répétitions %':pct(m.same,m.attacks),'attaques/min':+(m.attacks/m.frames*3600).toFixed(1),'saisies % des attaques':pct(m.grabs,m.attacks),'saisies réussies %':pct(m.grabbed,m.grabs),'touches/combat':+(m.hits/n).toFixed(1),'enchaînements/combat':+(m.combos/n).toFixed(1),'longueur moyenne':+(m.comboHits/(m.combos||1)).toFixed(2),'plus long':m.best,'punitions/combat':+(m.punishes/n).toFixed(1),'suicides/combat':+(m.suicides/n).toFixed(3),'retours réussis %':pct(m.returned,m.offstage),'KO hors du terrain/combat':+(m.edge/n).toFixed(2),'gardes gagnantes/combat':+(m.blocks/n).toFixed(1),'temps en garde %':pct(m.guard,m.frames),'ultimes/combat':+(m.ults/n).toFixed(2),'blocages/combat':+(m.stuck/n).toFixed(3),'temps loin %':pct(m.far,m.frames),'coups par série':+(m.rowHits/(m.rows||1)).toFixed(2),'plus longue série':m.rowBest,'séries de 4 et plus/min':+(m.rowLong/m.frames*3600).toFixed(2),'répit moyen (s)':+(m.rest/(m.rests||1)/60).toFixed(2)});
 // Une série : toutes les paires demandées, réparties sur les cœurs. Chaque duel est rejoué les côtés échangés.
 function series(jobs){
  const n=Math.min(Math.max(1,os.cpus().length-2),jobs.length),out=[];

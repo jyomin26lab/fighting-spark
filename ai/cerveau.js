@@ -13,6 +13,7 @@ function cpu(g,p,q){
  if(M.act!==p.act){const a=M.act;M.act=p.act;
   if(a&&!a.hit&&!s.block&&a.m.kind==='strike'&&!p.stun&&!M.open.some(o=>o.w==='rate'))M.open.push({w:'rate',at:g.clock})}
  if(p.landedHit===8||p.stun)M.bored=0;else M.bored+=1/60;
+ breathe(g,p,s,M,S,P);
  if(p.reborn){M.plan=M.route=null;M.mode='renaissance';return rebirthCpu(g,p,q)}
  const u=forced(g,p,q,s,M,S,P)||busy(g,p,q,s,M,S,P)||guardUp(g,p,s,M,S,P)||carryOn(g,p,q,s,M,S,P);
  return prudent(g,p,u,M);
@@ -22,6 +23,23 @@ function humour(g,p,q,M){
  const P=temperOf(g,p),lead=p.lives-q.lives+(q.hp-p.hp)/120,late=g.limit&&g.time<1800&&lead<0;let a=P.aggression,r=P.riskTolerance;
  if(p.lives===1&&g.stocks>1)r-=.15;if(lead>1.2)a+=.12;if(late){a+=.35;r+=.25}
  return {...P,aggression:clamp(a,0,1.2),riskTolerance:clamp(r,.05,1)};
+}
+// RÉPIT : après quelques coups d'affilée, ou dès que sa cible lui échappe, il recule et la laisse reprendre ses appuis.
+// Le compte à rebours attend qu'elle soit debout et libre. Il se défend toujours ; un coup reçu ou une attaque qu'il remarque relance l'échange.
+function breathe(g,p,s,M,S,P){
+ // Le niveau choisi compte seul, sans la forme de l'athlète : le répit promis est le même face aux neuf.
+ const R=skillOf(g.level);
+ const taken=s.stun||s.down>=0||s.held||s.tumble||s.off||s.ledge||s.block;
+ if(p.stun||p.held){M.row=M.calm=0;return}
+ // Un geste à plusieurs impacts, ou une série de jabs, compte pour un coup. Une garde martelée fatigue autant qu'un coup reçu.
+ const blow=p.act||g.clock,struck=p.landedHit===8,knock=s.block&&!M.knock;M.knock=!!s.block;
+ if((struck||knock)&&M.blow!==blow&&!/^jab[23]/.test(p.act?.key)){M.blow=blow;if(!M.row)M.rowMax=R.string*(.75+.5*g.rand());M.row=(M.row||0)+1}
+ const full=M.row>=M.rowMax;
+ if(M.row&&(full||!taken&&!p.act&&g.clock-(M.rowAt??0)>M.late+4)){M.calm=Math.round(R.rest*(1.3-.6*P.aggression)*(.8+.4*g.rand())*(full?1:.5));M.row=0;if(!M.plan?.sure)M.plan=null}
+ if(struck||knock)M.rowAt=g.clock;
+ if(!M.calm)return;
+ if(s.act&&s.act!==M.calmAct&&s.dist<4){M.calmAct=s.act;if(g.rand()<S.read*.5)M.calm=0}
+ else if(!taken)M.calm--;
 }
 const tap=(p,u,k)=>(p.prev[k]?0:u[k]=true,u);
 
@@ -101,7 +119,7 @@ function busy(g,p,q,s,M,S,P){
  if(p.id===4&&p.rhythm&&p.rhythm<14){
   if(M.beat?.act!==a){
    const used=[...(p.beatLinks||[]),p.beatKey],safe=Math.abs(p.x)<g.map.edge-4.5,near=s.dist<4,l=[];
-   if(g.rand()<S.follow){if(safe&&near&&Math.abs(s.dy)<2.4)l.push({x:s.dir,y:0,k:'specialF'});if(!p.upUsed&&s.dist<2.6&&Math.abs(p.x)<g.map.edge-1.5)l.push({x:0,y:1,k:'specialU'});if(near&&Math.abs(s.dy)<1.6)l.push({x:0,y:0,k:'special'});if(safe&&p.ground&&near)l.push({x:0,y:-1,k:'specialD'})}
+   if(!M.calm&&g.rand()<S.follow){if(safe&&near&&Math.abs(s.dy)<2.4)l.push({x:s.dir,y:0,k:'specialF'});if(!p.upUsed&&s.dist<2.6&&Math.abs(p.x)<g.map.edge-1.5)l.push({x:0,y:1,k:'specialU'});if(near&&Math.abs(s.dy)<1.6)l.push({x:0,y:0,k:'special'});if(safe&&p.ground&&near)l.push({x:0,y:-1,k:'specialD'})}
    const go=l.filter(o=>!used.includes(o.k));M.beat={act:a,go:go.find(o=>o.k!=='specialD'&&g.rand()<.7)||go[0]};
   }
   if(M.beat.go)return tap(p,{x:M.beat.go.x,y:M.beat.go.y},'special');
@@ -227,7 +245,7 @@ function riskOf(k,p,s,P,blocked=false){
  return clamp((rest-7)/22,0,1.2)*(5+Math.min(9,p.hp*.07))*(s.dist<4.5?1:.6)*(1.35-.7*P.riskTolerance);
 }
 function decide(g,p,q,s,M,S,P){
- const list=[],now=g.clock,edge=g.map.edge;M.mode=s.stun||s.down>=0?'enchaînement':s.off||s.ledge?'bord adverse':'neutre';
+ const list=[],now=g.clock,edge=g.map.edge;M.mode=M.calm?'répit':s.stun||s.down>=0?'enchaînement':s.off||s.ledge?'bord adverse':'neutre';
  // Hésitation : un joueur peu sûr de lui ne fait parfois rien d'utile.
  if(g.rand()<S.blank&&!(s.lock>14&&g.rand()<S.follow)){M.why='hésite';M.plan={kind:'aller',to:()=>p.x+(M.err>0?1:-1)*1.2,until:now+Math.round(S.think*(.8+g.rand())),name:'hésiter',walk:true,at:now};note(M,[{name:'hésiter',score:0}]);return}
  // Ce qu'il vient de faire s'oublie avec le temps : un tir redevient bon à prendre.
@@ -248,9 +266,9 @@ function decide(g,p,q,s,M,S,P){
   if(end)v-=end;
   add(k.key,v,{...plan,key:k.key,until:now+T+10,T,charge,next:next?.key,ko:o.ko},chance);
  };
- if(!s.safe&&!s.held&&s.path||s.ledge&&!s.inv)(p.ground?fromGround:fromAir)(g,p,s,M,S,P,attack,now);
+ if(!M.calm&&(!s.safe&&!s.held&&s.path||s.ledge&&!s.inv))(p.ground?fromGround:fromAir)(g,p,s,M,S,P,attack,now);
  neutralMoves(g,p,s,M,S,P,add,now);
- tricks(g,p,q,s,M,S,P,add,now);
+ if(!M.calm)tricks(g,p,q,s,M,S,P,add,now);
  for(const o of list)o.score+=(g.rand()-.5)*S.chaos;
  list.sort((a,b)=>b.score-a.score);
  // Parmi les options presque aussi bonnes que la meilleure, il varie. Une occasion nette, elle, ne se joue pas aux dés.
@@ -318,7 +336,7 @@ function fromAir(g,p,s,M,S,P,attack){
 }
 // JEU SANS CONTACT : distance, rythme, appâts, centre, plateformes.
 function neutralMoves(g,p,s,M,S,P,add,now){
- const edge=g.map.edge,wait=Math.round(S.think*(1.1+g.rand()*.9)),d=s.dist,dir=s.dir,mine=p.meter>=100?-.6:0,gap0=Math.max(1.5,(P.gap+mine+(p.hp>100?.4:0))*(1-Math.min(.65,Math.max(0,M.bored-3)*.09))),clampX=x=>clamp(x,-edge+1.1,edge-1.1);
+ const edge=g.map.edge,wait=Math.round(S.think*(1.1+g.rand()*.9)),d=s.dist,dir=s.dir,mine=p.meter>=100?-.6:0,gap0=Math.max(1.5,(P.gap+mine+(p.hp>100?.4:0))*(1-Math.min(.65,Math.max(0,M.bored-3)*.09)))+(M.calm?1.3:0),clampX=x=>clamp(x,-edge+1.1,edge-1.1);
  const threatNear=s.meter>=100||s.phase==='charge';
  if(!p.ground){
   // En l'air sans rien à frapper : retomber où l'adversaire n'attend pas. Au-dessus de lui, chaque façon de redescendre a sa chance.
@@ -333,14 +351,14 @@ function neutralMoves(g,p,s,M,S,P,add,now){
  }
  // Cible hors d'atteinte par la marche : un chemin par les plateformes.
  const F=floorsOf(g.map),differ=standing(F,s.x,s.y)!==standing(F,p.x,p.y);
- if(differ&&(s.ground||Math.abs(s.dy)>2.5)&&!s.off&&!s.stun)add('rejoindre',4+3*P.aggression+Math.min(4,M.bored),{kind:'route',until:now+Math.max(20,wait*2)});
+ if(!M.calm&&differ&&(s.ground||Math.abs(s.dy)>2.5)&&!s.off&&!s.stun)add('rejoindre',4+3*P.aggression+Math.min(4,M.bored),{kind:'route',until:now+Math.max(20,wait*2)});
  if(s.off||s.ledge){
   // Tenir le bord : assez près pour frapper celui qui remonte, assez loin pour ne pas se faire prendre.
   const side=Math.sign(s.x)||1,x=side*(edge-1.9-.5*P.patience);add('garder le bord',3+5*S.chase*(.4+P.edgeguardPreference),{kind:'aller',to:()=>x,until:now+Math.min(12,wait),stand:true});
  }
  const over=d-gap0;
  add('se placer',2.4+Math.min(3,Math.abs(over)*.8)+(over>.4?3.2*P.aggression+Math.min(4,M.bored*.7):over<-.4?1.5*P.patience:0),{kind:'aller',to:()=>clampX(s.x-s.dir*gap0),until:now+wait,walk:Math.abs(over)<1&&P.mobility<.6});
- if(d<gap0+2.4&&!s.lock){
+ if(!M.calm&&d<gap0+2.4&&!s.lock){
   // Appât : entrer et sortir de portée pour provoquer un coup dans le vide, d'autant plus tentant que l'adversaire mord.
   const bites=odds(M,S,P,'approche','coup',.2)+odds(M,S,P,'approche','smash',.08)+odds(M,S,P,'approche','aerien',.1);
   add('provoquer',1+2.2*P.mobility*S.trick+7*bites*S.trick-(threatNear?2:0),{kind:'danse',near:gap0-.5,far:gap0+1,until:now+wait+12+Math.round(g.rand()*14)});

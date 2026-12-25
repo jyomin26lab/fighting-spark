@@ -38,6 +38,9 @@ B.series(jobs).then(res=>{
  assert(wins('expert')>70);assert(A['coups dans le vide %']<O['coups dans le vide %']-12);assert(A['punitions/combat']>O['punitions/combat']*1.3);assert(A['suicides/combat']<.04);assert(A['retours réussis %']>86);
  assert(wins('0-1')>62,'Sportif ne bat pas Découverte');assert(wins('1-2')>62,'Expert ne bat pas Sportif');assert(wins('rang')>70,'un rival ne domine pas un débutant');assert(wins('eleve')>58);
  assert(T['1-2'].A['temps en garde %']<25&&T['1-2'].A['attaques/min']>20,'trop passif');
+ // Répit : il ne s'acharne pas, d'autant moins que le niveau est bas.
+ const rest=t=>[t.A['répit moyen (s)'],t.A['plus longue série'],t.A['séries de 4 et plus/min']],[r1,b1,l1]=rest(T['0-1']),[r2,,l2]=rest(T['1-2']);console.log('répit Sportif',r1,'s, plus longue série',b1,'· Expert',r2,'s');
+ assert(r1>1.8&&b1<=6&&l1<.2,'Sportif ne laisse pas respirer');assert(r2>1.25&&r2<r1&&l2<.6,'Expert ne laisse pas respirer');
  // Tempéraments : on les reconnaît à leurs chiffres.
  const M=Array.from({length:9},()=>B.blank());for(const r of [...by.expert,...by['1-2']])B.add(M[r.job.ids[r.job.A]],r.m[r.job.A]);
  const air=i=>Object.entries(M[i].keys).filter(([k])=>k.startsWith('air')).reduce((a,[,n])=>a+n,0)/M[i].attacks,grab=i=>M[i].grabs/M[i].attacks,shots=i=>['special','specialD'].reduce((a,k)=>a+(M[i].keys[k]||0),0)/M[i].attacks;

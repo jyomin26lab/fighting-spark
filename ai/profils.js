@@ -17,6 +17,8 @@ const aiSkill={
  blank:[.14,.07,.03,.01], // moments d'hésitation
  charge:[14,24,36,44],    // charge la plus longue d'un smash
  craft:[.55,.8,.95,1],     // usage de sa propre mécanique
+ string:[1.3,2,3.5,7],    // coups portés d'affilée avant de relâcher la pression
+ rest:[150,130,80,20],    // pas de répit laissés ensuite à un adversaire redevenu libre
 };
 const skillCache=new Map();
 function skillOf(level,over){
