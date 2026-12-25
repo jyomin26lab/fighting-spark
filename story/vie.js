@@ -16,12 +16,14 @@ const vie=(()=>{
  function envie(q,t){
   const L=q.lieu;const rue=chaussee(L,q.x,q.z),de=k=>noise(floor(t)*1.7+q.x*.37+q.z*.61+k);
   for(const p of recit.foule){
-   if(p===q||p.dedans||rue)continue;const d=hypot(p.x-q.x,p.z-q.z);
-   const passe=p.move&&p.s!=null&&!p.court&&!p.acte&&p.humeurLe<=t+1&&p.geste!=='nage',cause=!p.move&&(p.geste==='parle'||p.geste==='rit');
+   if(p===q||p.dedans||p.corps||rue)continue;
+   // Chacun a son heure : une conversation avec le joueur l'a mise en retard (recit.js).
+   const tp=t+(q.retard||0)-(p.retard||0),d=hypot(p.x-q.x,p.z-q.z);
+   const passe=p.move&&p.s!=null&&!p.court&&!p.acte&&p.humeurLe<=tp+1&&p.geste!=='nage',cause=!p.move&&(p.geste==='parle'||p.geste==='rit');
    if((passe||cause)&&d>.9&&d<(cause?11:7)&&de(1)>.35){
     // L'un attend, l'autre traverse pour le rejoindre ; ils repartent ensemble.
     const k=max(0,1-1.15/d),x=q.x+(p.x-q.x)*k,z=q.z+(p.z-q.z)*k;if(chaussee(L,x,z)||chaussee(L,p.x,p.z)||!libre(L,q.x,q.z,x,z))continue;const dure=5+5*de(2),fin=t+dure+d*k/q.pace;
-    if(passe)commence(p,{quoi:'pause',geste:'salut',ensuite:de(3)>.5?'ecoute':'rit',fin,avec:q},t);commence(q,{quoi:'va',x,z,puis:'pause',geste:passe?'parle':'ecoute',dure,avec:p},t);return}
+    if(passe)commence(p,{quoi:'pause',geste:'salut',ensuite:de(3)>.5?'ecoute':'rit',fin:fin+tp-t,avec:q},tp);commence(q,{quoi:'va',x,z,puis:'pause',geste:passe?'parle':'ecoute',dure,avec:p},t);return}
    if(!p.move&&EXOS.has(p.geste)&&d>2&&d<14&&de(4)>.4){commence(q,{quoi:'pause',geste:'bras_croises',fin:t+6+5*de(5),dir:cap(p.x-q.x,p.z-q.z)},t);return}
   }
   const va=(x,z,o)=>libre(L,q.x,q.z,x,z)&&(commence(q,{quoi:'va',x,z,...o},t),true);

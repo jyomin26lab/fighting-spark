@@ -2,7 +2,7 @@
 const bindNames=['bind.left','bind.right','bind.up','bind.down','bind.jump','bind.attack','bind.special','bind.smash','bind.shield','bind.grab','bind.ultimate','bind.pause'];
 const fields=['left','right','up','down','jump','light','special','heavy','guard','grab','ult','pause'];
 const defaults=()=>({
- music:4,fx:7,shake:true,rumble:true,flash:true,trails:true,films:true,opening:true,guide:true,subs:true,lang:'',voice:'vo',dead:15,cstick:0,juggle:2,hud:1,infos:7,level:1,stocks:3,minutes:5,size:2,win:0,target:5,walls:0,ropes:0,sport:1,ballon:0,format:1,points:7,two:0,aide:1,scene:2,
+ music:4,fx:7,shake:true,rumble:true,flash:true,trails:true,films:true,opening:true,guide:true,subs:true,sante:false,lang:'',voice:'vo',dead:15,cstick:0,juggle:2,hud:1,infos:7,level:1,stocks:3,minutes:5,size:2,win:0,target:5,walls:0,ropes:0,sport:1,ballon:0,format:1,points:7,two:0,aide:1,scene:2,
  binds:[['KeyA','KeyD','KeyW','KeyS','Space','KeyJ','KeyK','KeyL','ShiftLeft','KeyU','KeyI','Escape'],
  ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Numpad0','Numpad1','Numpad2','Numpad3','ControlRight','Numpad4','Numpad5','Enter'],
  [14,15,12,13,0,2,1,3,7,6,5,9]]});
@@ -33,7 +33,7 @@ function readSettings(){
  }
  // Ancienne zone morte par défaut, trop large pour lire une impulsion.
  if(stored.cstick===undefined&&out.dead===20)out.dead=15;
- for(const name of ['flash','rumble','shake','trails','films','opening','guide','subs'])if(typeof stored[name]==='boolean')out[name]=stored[name];
+ for(const name of ['flash','rumble','shake','trails','films','opening','guide','subs','sante'])if(typeof stored[name]==='boolean')out[name]=stored[name];
  if(Object.hasOwn(languages,stored.lang))out.lang=stored.lang;
  // Un joueur d'avant les voix d'origine garde ce qu'il entendait : sa langue choisie, ou celle de ses textes ('').
  out.voice=voiceChoices.includes(stored.voice)?stored.voice:'';

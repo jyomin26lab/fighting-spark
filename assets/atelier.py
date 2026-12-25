@@ -62,10 +62,27 @@ def raccord(a,min_=.72):
                 if e<best[0]:best=(e,x1,x0)
         e,x1,x0=best;k=np.linspace(0,1,b)[None,:,None];m=a[:,x0:x1].copy();m[:,:b]=a[:,x1:x1+b]*(1-k)+a[:,x0:x0+b]*k;a=m.transpose(1,0,2)
     return a
+def contour(a,tol):
+    """Le bord extérieur d'un dessin détouré, en polygone simplifié, de 0 à 1 : les pin's en tirent leur relief (story/sac.js)."""
+    import numpy as np
+    m=np.pad(a[...,3]>128,1);suite={}
+    for y,x in np.argwhere(m): # chaque côté de pixel qui donne sur le vide, parcouru dans le même sens
+        for (dy,dx),d,f in (((-1,0),(x,y),(x+1,y)),((0,1),(x+1,y),(x+1,y+1)),((1,0),(x+1,y+1),(x,y+1)),((0,-1),(x,y+1),(x,y))):
+            if not m[y+dy,x+dx]:suite.setdefault((int(d[0]),int(d[1])),[]).append((int(f[0]),int(f[1])))
+    tours=[]
+    while suite:
+        q=next(iter(suite));t=[]
+        while q in suite:t.append(q);n=suite[q].pop();suite[q] or suite.pop(q);q=n
+        tours.append(t)
+    def simple(l):
+        (x0,y0),(x1,y1)=l[0],l[-1];n=((x1-x0)**2+(y1-y0)**2)**.5 or 1;e=[abs((x-x0)*(y1-y0)-(y-y0)*(x1-x0))/n for x,y in l];k=e.index(max(e))
+        return [l[0],l[-1]] if e[k]<tol else simple(l[:k+1])[:-1]+simple(l[k:])
+    t=max(tours,key=len);k=max(range(len(t)),key=lambda i:abs(t[i][0]-t[0][0])+abs(t[i][1]-t[0][1]));h,w=a.shape[:2]
+    return [round(v,3) for x,y in simple(t[:k+1])[:-1]+simple(t[k:]+t[:1])[:-1] for v in ((x-1)/w,(y-1)/h)]
 def preparer():
     import numpy as np,base64,io
     from PIL import Image
-    J=A/'jeu';J.mkdir(exist_ok=True);[f.unlink() for f in J.glob('*')];data={};petits={};couches={};effets={};lignes=[]
+    J=A/'jeu';J.mkdir(exist_ok=True);[f.unlink() for f in J.glob('*')];data={};petits={};feuilles={'planche':petits};couches={};effets={};lignes=[]
     def ecrire(nom,i,q=82):
         f=J/(nom+'.webp');i.save(f,quality=q,method=4,exact=False);m=np.asarray(i.convert('RGB').resize((1,1),Image.BOX))[0,0]
         data[nom]={'src':'data:image/webp;base64,'+base64.b64encode(f.read_bytes()).decode(),'w':i.width,'h':i.height,'c':int(m[0])<<16|int(m[1])<<8|int(m[2]),**({'alpha':1} if i.mode=='RGBA' else {})}
@@ -89,7 +106,7 @@ def preparer():
             v=i.convert('L').resize((g['l'],g['l']//2),Image.LANCZOS);ecrire(im['id'],Image.merge('RGB',(v,v,v)),80)
         elif t=='grille':
             for nom,z in cellules(i,g['c'],g['r'],g['noms'],g.get('detoure',0)).items():
-                k=g['h']/z.height;petits[nom]=z.convert('RGBA').resize((max(1,round(z.width*k)),g['h']),Image.LANCZOS)
+                k=g['h']/z.height;feuille=petits if 'planche' not in g else feuilles.setdefault(g['planche'],{});feuille[nom]=z.convert('RGBA').resize((max(1,round(z.width*k)),g['h']),Image.LANCZOS)
         elif t=='matieres':
             w,h=i.size
             for n,nom in enumerate(g['noms']):
@@ -101,8 +118,9 @@ def preparer():
         elif t=='effets':
             v=np.asarray(i.convert('L').resize((768,768),Image.LANCZOS))
             for n,nom in enumerate(g['noms']):effets[nom]=v[n*192:(n+1)*192]
-    if petits: # une seule planche pour toutes les petites images, rangées par hauteur sur une grille de 16, chaque bord étiré jusqu'à la case voisine : jusqu'à la taille réduite 16 fois, un dessin ne bave jamais sur un autre
-        L=2048;y=0;rangs=[];Z={}
+    for feuille,petits in feuilles.items(): # une planche pour toutes les petites images (les pin's ont la leur), rangées par hauteur sur une grille de 16, chaque bord étiré jusqu'à la case voisine : jusqu'à la taille réduite 16 fois, un dessin ne bave jamais sur un autre
+        if not petits:continue
+        L=2048 if feuille=='planche' else 1024;y=0;rangs=[];Z={}
         for nom,z in sorted(petits.items(),key=lambda e:(-e[1].height,-e[1].width)):
             w,h=[(v+15)//16*16+32 for v in z.size]
             r=next((r for r in rangs if r[0]+w<=L and h<=r[2]),None) # le premier rang qui a la place
@@ -116,7 +134,8 @@ def preparer():
             vide=P[...,3]==0
             for d in ((0,1),(0,-1),(1,0),(-1,0)):
                 v=np.roll(P,d,(0,1));m=(P[...,3]==0)&(P[...,:3].sum(-1)==0)&(v[...,:3].sum(-1)>0)&vide;P[m,:3]=v[m,:3]
-        f=J/'planche.webp';Image.fromarray(P).save(f,quality=84,method=4,exact=True);data['planche']={'src':'data:image/webp;base64,'+base64.b64encode(f.read_bytes()).decode(),'w':L,'h':H,'c':0x808080,'z':Z};print('planche',L,H,len(Z))
+        f=J/(feuille+'.webp');Image.fromarray(P).save(f,quality=84,method=4,exact=True);data[feuille]={'src':'data:image/webp;base64,'+base64.b64encode(f.read_bytes()).decode(),'w':L,'h':H,'c':0x808080,'z':Z};print(feuille,L,H,len(Z))
+        if feuille!='planche':data[feuille]['bords']={nom:contour(np.asarray(z),z.height*.012) for nom,z in petits.items()}
     if couches:
         ecrire('matieres',Image.fromarray(np.concatenate(list(couches.values()))),90);data['matieres']['noms']=list(couches)
     if effets:

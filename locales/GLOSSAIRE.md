@@ -78,8 +78,21 @@ L’anglais est américain, court et oral. Les différences britanniques (Footba
 | Centre-ville | Downtown | `story.zone_centre` | |
 | Parc des Disciplines | Disciplines Park | `story.zone_parc` | |
 | Quartier scolaire | School District | `story.zone_scolaire` | |
-| Maîtrise | Mastery | `story.stat_maitrise` | |
-| Énergie Spark | Spark Energy | `story.stat_energie` | |
+| Vitalité | Vitality | `story.stat_vitalite` | Les six statistiques de l’Histoire |
+| Agilité | Agility | `story.stat_agilite` | |
+| Spark Pins | Spark Pins | `story.sac_pins` | Jamais traduit ; « pin’s » en français courant |
+| Étoile du foyer | Home Star | `story.pin_foyer` | |
+| Fragment noir | Black Fragment | `story.pin_null` | L’Acte 1 ne nomme pas NULL |
+| Petite pousse | Little Sprout | `story.pin_pousse` | Quête « Le petit tyran » |
+| Roi du banc | King of the Bench | `story.pin_banc` | La revanche du banc |
+| À mon nom | My Name's On It | `story.pin_prenom` | Devinette de Momoe |
+| Livraison express | Express Delivery | `story.pin_express` | Livraison dans les temps |
+| Interprète des mers | Sea Interpreter | `story.pin_poisson` | Le pêcheur trop empathique |
+| Chaussette retrouvée | Found Sock | `story.pin_chaussette` | Trois chaussettes seules |
+| Chat qui dort | Sleeping Cat | `story.pin_chat` | Le collectionneur |
+| Étoile en carton | Cardboard Star | `story.pin_carton` | Le faux prodige |
+| Lueur d'Emi | Emi's Glow | `story.pin_lanterne` | La disparition |
+| Hibou des énigmes | Riddle Owl | `story.pin_hibou` | Toutes les devinettes |
 | Spark artificiel | Artificial Spark | | Pas encore dans le jeu |
 | Surcharge | Overload | | |
 | Le noyau | The Core | | |

@@ -12,17 +12,23 @@ const wardrobe=(()=>{
  // Haut, accent, bas, chaussures.
  const PALETTES=[['#f4f1e6','#2a6fd8','#2b3350','#f4f1e6'],['#e8503a','#fff1d8','#2b3350','#f4f1e6'],['#2f9a6a','#ffd84a','#4a4238','#f4f1e6'],['#ffc23a','#26304a','#3a5a8c','#e8503a'],
   ['#5ab8e8','#fff6e0','#f0e2c4','#26304a'],['#8a5ad0','#f6d0ff','#2a2440','#f4f1e6'],['#f28ab0','#fff1f4','#5a6a8c','#fff1f4'],['#26304a','#ff8a2a','#1c2030','#ff8a2a'],
-  ['#d8d2c4','#8a3a2a','#6a5640','#4a3426'],['#30b8a8','#ffe8a0','#20405a','#f4f1e6'],['#c8283a','#1a1a22','#1a1a22','#c8283a'],['#a8c840','#2a3a20','#3a4a5a','#f4f1e6']];
+  ['#d8d2c4','#8a3a2a','#6a5640','#4a3426'],['#30b8a8','#ffe8a0','#20405a','#f4f1e6'],['#c8283a','#1a1a22','#1a1a22','#c8283a'],['#a8c840','#2a3a20','#3a4a5a','#f4f1e6'],
+  // Celles des coachs : Aya, Téo, Yara, Lin, Arun.
+  ['#f6f2ea','#d8344a','#f6f2ea','#2b2436'],['#1f7a3e','#ffe04a','#f4f1e6','#1c2430'],['#ffd23a','#2fa85a','#f4f1e6','#ffd23a'],['#b3202c','#ffc23a','#1c1a24','#1c1a24'],['#e86a1f','#1a1a22','#c8283a','#1a1a22'],
+  // Celle du champion du quartier : le rose du cerisier, la confiture du registre.
+  ['#b83a4a','#ffe8c0','#3a2438','#ffb0c8']];
+ // Sac à dos : marine de maman, puis les couleurs de la boutique.
+ const SACS=[0x26346a,0xd8402f,0x1f8f6c,0x2b2636,0xf0a21c];
  // Tenues de personnages (non proposées telles quelles) : une fiche peut porter ses propres couleurs dans « teintes ».
- const TOPS=['tee','capuche','sport','chemise','debardeur','raye','bombers','uniforme','kimono','technique'];
+ const TOPS=['tee','capuche','sport','chemise','debardeur','raye','bombers','uniforme','kimono','technique','teddy','basket','rugby'];
  const LOWS=['short','pantalon','jogging','jupe','bermuda'];
  const SHOES=['basses','montantes','bottines','course','sandales'];
  const STYLES=['court','epis','ebouriffe','carre','long','queue','couettes','afro','boucle','tresses','chignon','rase','meche'];
- const EXTRAS=['rien','lunettes','rondes','casquette','bandeau','casque','barrettes','echarpe','bonnet'];
+ const EXTRAS=['rien','lunettes','rondes','casquette','bandeau','casque','barrettes','echarpe','bonnet','visiere','nageur'];
  const BUILDS=['fin','moyen','costaud','rond','elance'];
  // Champs d'une fiche de joueur : [nom, nombre de choix, valeur de départ]. L'éditeur, la vérification d'une sauvegarde et le hasard lisent cette liste.
  const FIELDS=[['corps',BUILDS.length,1],['tete',4,0],['peau',SKINS.length,1],['coiffure',STYLES.length,2],['cheveux',HAIRS.length,1],['yeux',5,0],['iris',EYES.length,0],['sourcils',4,0],
-  ['taille',5,2],['jambes',5,2],['epaules',5,2],['haut',TOPS.length,1],['bas',LOWS.length,1],['chaussures',SHOES.length,0],['accessoire',EXTRAS.length,0],['palette',PALETTES.length,0],['voix',4,0]];
+  ['taille',5,2],['jambes',5,2],['epaules',5,2],['haut',TOPS.length,1],['bas',LOWS.length,1],['chaussures',SHOES.length,0],['accessoire',EXTRAS.length,0],['palette',PALETTES.length,0],['voix',4,0],['sac',SACS.length,0]];
  const fresh=()=>Object.fromEntries([...FIELDS.map(([k,,v])=>[k,v]),['age',12]]);
  // Lecture d'une fiche venue d'un fichier : hors bornes ou d'un mauvais type, une valeur reprend celle de départ.
  function clean(d){const o=fresh();for(const [k,n] of FIELDS)if(Number.isInteger(d?.[k])&&d[k]>=0&&d[k]<n)o[k]=d[k];if([11,12,13,14].includes(d?.age))o.age=d.age;return o}
@@ -134,7 +140,7 @@ const wardrobe=(()=>{
 
  // ── Coiffures. line(a) : naissance des cheveux selon l'angle (0 devant, PI derrière).
  function hair(d,S,C,{L,O,R,F}){
-  const hat=['casquette','bonnet'].includes(typeof d.accessoire==='number'?EXTRAS[d.accessoire]:d.accessoire),wanted=typeof d.coiffure==='number'?STYLES[d.coiffure]:d.coiffure;
+  const hat=['casquette','bonnet','nageur'].includes(typeof d.accessoire==='number'?EXTRAS[d.accessoire]:d.accessoire),wanted=typeof d.coiffure==='number'?STYLES[d.coiffure]:d.coiffure;
   // Sous une casquette, le volume du dessus disparaît : la coiffure garde ses côtés, sa longueur et ses mèches.
   const style=hat?({epis:'court',ebouriffe:'court',meche:'court',afro:'boucle',chignon:'queue'})[wanted]||wanted:wanted,col=C.hair,shade=dark(col,.82),N=16;
   const cap=(line,grow=.026,top=.03,c=col)=>{
@@ -173,7 +179,10 @@ const wardrobe=(()=>{
    const c=d.monture??(kind==='rondes'?0x8a4a26:0x20222e);for(const s of [-1,1]){const n=kind==='rondes'?9:6,p=ovalPts(s*.09,-.03,kind==='rondes'?.072:.076,kind==='rondes'?.072:.056,n,kind==='rondes'?0:.52);
     p.forEach((a,i)=>{const b=p[(i+1)%n],z=q=>frontZ(S,clamp(q[0],-.19,.19),q[1])*.5+.128;R(c,[...a,z(a)],[...b,z(b)],.0095,.0095,4)});R(c,[s*.165,-.02,.2],[s*.225,-.005,.0],.009,.009,4)}R(c,[-.02,-.02,.226],[.02,-.02,.226],.009,.009,4);
   }
-  if(kind==='casquette'){const k=C.edge;L(k,[[.095,.262,.25,0,.004],[.19,.256,.244],[.28,.19,.185],[.325,.06,.06]],12);O(C.top,0,.328,0,.025);for(let i=0;i<6;i++){const at=(q,r,y)=>{const a=-.95+q*.316;return [r*sin(a),y,r*cos(a)]},a=at(i,.25,.112),b=at(i+1,.25,.112),e=at(i,.43,.08),f=at(i+1,.43,.08);F(a,e,b,C.top);F(b,e,f,C.top);F(a,b,e,INK);F(b,f,e,INK)}}
+  // La visière d'Ewan laisse les cheveux dehors ; le bonnet de bain de Mako porte ses lunettes au front.
+  if(kind==='visiere')ring(.085,.15,.05,C.edge);
+  if(kind==='nageur'){L(C.edge,[[.07,.258,.246,0,-.004],[.17,.254,.244,0,-.006],[.27,.19,.188,0,-.01],[.32,.07,.07,0,-.01]],12);L(WHITE,[[.115,.262,.25,0,-.004],[.14,.262,.25,0,-.004]],12);for(const s of [-1,1]){O(INK,s*.085,.16,.225,.066,.044,.036);O(0x4ad8f0,s*.085,.16,.242,.05,.032,.03)}}
+  if(kind==='casquette'||kind==='visiere'){if(kind==='casquette'){const k=C.edge;L(k,[[.095,.262,.25,0,.004],[.19,.256,.244],[.28,.19,.185],[.325,.06,.06]],12);O(C.top,0,.328,0,.025)}for(let i=0;i<6;i++){const at=(q,r,y)=>{const a=-.95+q*.316;return [r*sin(a),y,r*cos(a)]},a=at(i,.25,.112),b=at(i+1,.25,.112),e=at(i,.43,.08),f=at(i+1,.43,.08);F(a,e,b,C.top);F(b,e,f,C.top);F(a,b,e,INK);F(b,f,e,INK)}}
   if(kind==='bandeau'){ring(.085,.145,.045,C.edge);R(C.edge,[0,.11,-.22],[.06,.02,-.33],.026,.02,4);R(C.edge,[0,.11,-.22],[-.03,-.02,-.32],.026,.02,4)}
   if(kind==='bonnet'){L(C.edge,[[.09,.262,.252,0,-.002],[.16,.262,.254,0,-.005],[.27,.21,.21,0,-.01],[.34,.09,.09,0,-.01]],12);L(light(C.edge,.35),[[.075,.268,.258,0,-.002],[.135,.272,.262,0,-.002]],12);O(WHITE,0,.37,-.01,.055)}
   if(kind==='casque'){for(const s of [-1,1]){O(INK,s*.235,-.02,-.02,.04,.075,.075);O(C.edge,s*.262,-.02,-.02,.024,.052,.052)}const p=[[-.235,.04],[-.2,.24],[-.08,.335],[.08,.335],[.2,.24],[.235,.04]];p.slice(1).forEach((b,i)=>R(INK,[...p[i],-.02],[...b,-.02],.024,.024,4))}
@@ -197,7 +206,7 @@ const wardrobe=(()=>{
  // ── Une pièce du corps. Mêmes repères que dans athletes.js : tête face à +z, membres le long de +y, main et pied vers +x.
  function piece(name,M){
   const d=M.look,C=tones(d),base=name.replace(/-?1$/,''),s=name.endsWith('-1')?-1:1,top=typeof d.haut==='number'?TOPS[d.haut]:d.haut,low=typeof d.bas==='number'?LOWS[d.bas]:d.bas,shoe=typeof d.chaussures==='number'?SHOES[d.chaussures]:d.chaussures;
-  const extra=typeof d.accessoire==='number'?EXTRAS[d.accessoire]:d.accessoire,long=!['tee','debardeur','raye'].includes(top),puff=['capuche','bombers','sport','blouse','technique'].includes(top);
+  const extra=typeof d.accessoire==='number'?EXTRAS[d.accessoire]:d.accessoire,long=!['tee','debardeur','raye','basket','rugby'].includes(top),puff=['capuche','bombers','teddy','sport','blouse','technique'].includes(top),manche=top==='teddy'?CREAM:C.top;
   if(base==='visage')return (L,O,R,F)=>{
    const S=skull(d),kit={L,O,R,F};
    for(let j=1;j<S.length;j++)for(let i=0;i<RING;i++){const a=(i+.5)*TAU/RING,b=(i+1.5)*TAU/RING,p=onRing(S[j-1],a),q=onRing(S[j-1],b),r=onRing(S[j],a),t=onRing(S[j],b);F(p,q,r,C.skin);F(r,q,t,C.skin)}
@@ -222,6 +231,19 @@ const wardrobe=(()=>{
    }else if(top==='sport'){body(t,1.05);L(dark(t,.8),[[-.075,.275,.21],[-.01,.284,.217]],12);strip(WHITE,[[0,.67,.15],[0,.45,.232],[0,.2,.2],[0,-.1,.205]],.009);for(const s of [-1,1])strip(e,[[s*.2,.655,.12],[s*.255,.45,.17],[s*.24,.2,.13]],.022);L(e,[[.64,.18,.155],[.76,.165,.15]],10)}
    else if(top==='chemise'){body(t);F([-.1,.66,.13],[0,.5,.228],[.1,.66,.13],C.skin);for(const s of [-1,1]){R(light(t,.5),[s*.03,.71,.13],[s*.12,.6,.195],.03,.02,4);R(light(t,.5),[s*.04,.72,.11],[s*.15,.7,-.05],.034,.034,4)}strip(e,[[0,.5,.225],[0,.2,.196],[0,-.09,.2]],.008)}
    else if(top==='bombers'){body(t,1.1);L(e,[[-.08,.276,.212],[0,.29,.224]],12);L(e,[[.64,.18,.155],[.73,.17,.15]],10);F([-.05,.66,.15],[0,-.07,.22],[.05,.66,.15],WHITE);strip(e,[[-.05,.66,.155],[-.012,-.08,.226]],.011);strip(e,[[.05,.66,.155],[.012,-.08,.226]],.011)}
+   else if(top==='teddy'){
+    // Le blouson d'université : manches claires, bord-côtes rayés, boutons, une étoile brodée sur le cœur.
+    body(t,1.1);L(e,[[-.09,.278,.214],[.01,.292,.226]],12);L(CREAM,[[-.055,.284,.219],[-.03,.288,.222]],12);L(e,[[.64,.182,.157],[.74,.17,.15]],10);L(CREAM,[[.675,.18,.157],[.7,.177,.155]],10);strip(dark(t,.7),[[0,.66,.158],[0,.4,.226],[0,-.08,.226]],.008);for(let i=0;i<4;i++)O(CREAM,.0,.56-i*.15,.218+(i&&i<3?.004:0),.017);
+    const x=.14,y=.44,z=.236;for(let i=0;i<5;i++){const p=q=>[x+(q%2?.028:.062)*sin(q*PI/5),y+(q%2?.028:.062)*cos(q*PI/5),z-.02*abs(sin(q*PI/5))];F([x,y,z+.012],p(2*i),p(2*i-1),CREAM);F([x,y,z+.012],p(2*i+1),p(2*i),CREAM)}
+   }
+   else if(top==='basket'){
+    // Le maillot de Naël : large, long, sans manches, deux bandes sur les flancs et un numéro.
+    body(t,1.07,-.13);for(const s of [-1,1]){strip(e,[[s*.26,.44,.09],[s*.245,.2,.07],[s*.285,-.12,.07]],.036);strip(e,[[s*.19,.655,.1],[s*.225,.52,.18],[s*.27,.42,.12]],.016)}L(e,[[.64,.175,.15],[.68,.158,.142]],10);strip(e,[[.035,.44,.236],[.035,.2,.212]],.02);strip(e,[[.035,.44,.236],[-.045,.38,.228]],.02);
+   }
+   else if(top==='rugby'){
+    // Le maillot de Malo : épaisses rayures cousues, col blanc boutonné.
+    body(t,1.05);for(const [y,w,z] of [[-.03,.284,.217],[.17,.248,.194],[.37,.308,.222]])L(e,[[y,w,z,0,.008],[y+.095,w+(y>.1?.026:-.024),z+(y>.1?.006:-.012),0,.012]],12);F([-.06,.68,.145],[0,.46,.232],[.06,.68,.145],WHITE);for(const s of [-1,1])R(WHITE,[s*.03,.72,.13],[s*.12,.62,.185],.032,.02,4);L(WHITE,[[.65,.17,.15],[.73,.155,.14]],10);for(let i=0;i<2;i++)O(INK,0,.6-i*.07,.2+i*.018,.01);
+   }
    else if(top==='uniforme'){
     // Seichō : blazer marine à passepoil, chemise claire, cravate, écusson à l'étincelle.
     body(t,1.04,-.17);F([-.075,.67,.145],[0,.32,.225],[.075,.67,.145],WHITE);F([-.022,.6,.19],[0,.34,.238],[.022,.6,.19],e);O(e,0,.6,.185,.026);
@@ -240,15 +262,15 @@ const wardrobe=(()=>{
   };
   if(base==='bras')return (L,O,R)=>{
    L(C.skin,[[-.21,.059],[-.073,.13],[.121,.142],[.30,.134],[.654,.115],[1.067,.088]]);
-   if(top==='debardeur'){L(C.top,[[-.211,.064],[-.122,.137],[-.03,.146]]);return}
-   if(!long){L(C.top,[[-.25,.065],[-.16,.138],[.03,.168],[.25,.168],[.44,.165],[.47,.165,.165,0,0,C.edge],[.51,.163]]);return}
-   const k=puff?1.12:1;L(C.top,[[-.262,.065],[-.169,.14*k],[.03,.168*k],[.25,.162*k],[.5,.152*k],[.8,.15*k],[1.06,.142*k],[1.12,.1]]);
+   if(top==='debardeur'||top==='basket'){L(C.top,[[-.211,.064],[-.122,.137],[-.03,.146]]);return}
+   if(!long){L(C.top,[[-.25,.065],[-.16,.138],[.03,.168],[.25,.168],[.44,.165],[.47,.165,.165,0,0,C.edge],[.51,.163]]);if(top==='rugby')L(C.edge,[[.12,.172],[.26,.172]]);return}
+   const k=puff?1.12:1;L(manche,[[-.262,.065],[-.169,.14*k],[.03,.168*k],[.25,.162*k],[.5,.152*k],[.8,.15*k],[1.06,.142*k],[1.12,.1]]);
    if(top==='sport'||top==='technique')R(C.edge,[0,-.1,.165],[0,1.02,.152],.02,.02,4);
   };
   if(base==='avant-bras')return (L)=>{
    L(C.skin,[[-.108,.066],[.093,.1],[.332,.108,.1],[.843,.074],[1.02,.068]]);
-   if(!long)return;const k=puff?1.12:1,cuff=['capuche','bombers','sport'].includes(top)?(top==='capuche'?dark(C.top,.82):C.edge):top==='chemise'||top==='uniforme'?WHITE:top==='technique'?C.edge:C.top;
-   L(C.top,[[-.09,.1],[-.02,.142*k],[.3,.138*k],[.62,.118*k],[.82,.108*k],[.84,.1]]);L(cuff,[[.82,.098],[.93,.096],[.95,.08]]);
+   if(!long)return;const k=puff?1.12:1,cuff=['capuche','bombers','teddy','sport'].includes(top)?(top==='capuche'?dark(C.top,.82):C.edge):top==='chemise'||top==='uniforme'?WHITE:top==='technique'?C.edge:C.top;
+   L(manche,[[-.09,.1],[-.02,.142*k],[.3,.138*k],[.62,.118*k],[.82,.108*k],[.84,.1]]);L(cuff,[[.82,.098],[.93,.096],[.95,.08]]);
   };
   if(base==='main')return (L,O,R,F)=>{
    const c=top==='technique'?0x23232e:C.skin,block=(c,x0,x1,hy,hz,taper,oy=0,oz=0)=>{
@@ -297,7 +319,7 @@ const wardrobe=(()=>{
  const build=window.makeAthlete;
  window.makeAthlete=(id,alt,M)=>{const rig=build(id,alt,M);return M?.look?addFace(rig,M):rig};
  const signe=M=>{const h=M.look.haut;return {uniforme:'seicho',sport:'course',capuche:'etoile'}[typeof h==='number'?TOPS[h]:h]};
- return {signe,FIELDS,MOODS,LOOKS,TOPS,LOWS,SHOES,STYLES,EXTRAS,SKINS,HAIRS,EYES,PALETTES,fresh,clean,morphOf,tones,piece,mou,hex,dark,light,
+ return {signe,SACS,FIELDS,MOODS,LOOKS,TOPS,LOWS,SHOES,STYLES,EXTRAS,SKINS,HAIRS,EYES,PALETTES,fresh,clean,morphOf,tones,piece,mou,hex,dark,light,
   // Un fighter habillé : son numéro donne les gestes et les coups, la fiche donne le corps.
   person:(d,id=5)=>makeAthlete(id,false,morphOf(d))};
 })();

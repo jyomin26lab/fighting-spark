@@ -52,6 +52,11 @@ const acte1=(()=>{
   yield* R.aller('centre',0,20,N);H().visible=false;cut([16,7,40],[-4,2,-6],46);glide([-12,11,34],[-34,3,-10],46,270);yield* fade(0,24);yield* wait(210);yield* fade(1,24);
   yield* R.aller('residentiel',-30,100,N);H().visible=false;cut([10,15,176],[-3,2,90],46);glide([-34,18,146],[-62,3,104],42,330);yield* fade(0,24);nommer('titre_1','acte_1',250);yield* wait(230);glide([-58,4.4,125],[-62,3.2,104],40,130);yield* wait(110);yield* fade(1,40);H().visible=true;
  }
+ // La tête posée au creux de l'oreiller, le reste sous la couette. Rend de quoi montrer (0) ou cacher (1) le corps.
+ function aligner(h){
+  h.draw(0);h.rig.root.updateMatrixWorld(true);const visage=h.rig.root.getObjectByName('visage'),tete=new Set(),q=new THREE.Vector3().setFromMatrixPosition(visage.matrixWorld),corps=n=>h.rig.root.traverse(o=>{if(!tete.has(o))o.layers.set(n)});
+  visage.traverse(o=>tete.add(o));corps(1);h.x+=-3.7-q.x;h.haut+=.862-q.y;h.z+=-3.314-q.z;return corps;
+ }
  // Le réveil. Le corps suit une seule courbe (gestes.reveil puis gestes.lever) ; u avance vers but, la scène ne fait que dire jusqu'où.
  function* lever(){
   const h=H(),LIT=[-3.7,-2.6],MAT=.53;yield* R.aller('chambre',-2.2,-1.4,0);const D=R.L,drap=n=>{for(const k of ['dort','leve'])D[k].userData.range=k!==n};
@@ -60,8 +65,7 @@ const acte1=(()=>{
   if(h.rig){world.remove(h.rig.root);h.rig=null}h.look={...P().fiche,haut:0,bas:2,chaussures:4,accessoire:0,teintes:{haut:'#dfe8f6',accent:'#7f9fd8',bas:'#8fa8d6',chaussures:wardrobe.SKINS[P().fiche.peau]}};
   h.mime=t=>{const v=mime(u).slice(),s=sin(t*1.9);v[2]+=.012*s;v[7]+=.012*s;v[10]+=.012*s;return v};
   // Au lit, seule la tête est dessinée, toujours au même endroit de l'oreiller : aucune carrure ne traverse la couette ni ne sort du cadre.
-  h.draw(0);h.rig.root.updateMatrixWorld(true);const visage=h.rig.root.getObjectByName('visage'),tete=new Set(),q=new THREE.Vector3().setFromMatrixPosition(visage.matrixWorld),corps=n=>h.rig.root.traverse(o=>{if(!tete.has(o))o.layers.set(n)});
-  visage.traverse(o=>tete.add(o));corps(1);h.x+=-3.7-q.x;h.haut+=.862-q.y;h.z+=-3.314-q.z;
+  const corps=aligner(h);
   // Le geste avance avec la scène, jamais avec l'affichage : une machine lente ne le ralentit pas.
   const va=function*(n,p){while(abs(u-n)>.002&&!R.skip){u+=Math.max(-p,Math.min(p,n-u));yield}};
   const maman=k=>say('maman',k,{cam:false,coul:distribution.gens.maman.coul}),oeil=function*(...l){for(const [v,n] of l){h.oeilMi=v;yield* wait(n)}};
@@ -86,7 +90,7 @@ const acte1=(()=>{
   const i=yield* choix('maman_a','maman_b','maman_c');flag('reponse_maman',i+1);joue('hero',['joie','timide','pense'][i],['joie','timide','inquiet'][i]);yield* wait(34);
   for(const [k,g,m] of [[['a1','rit','rire'],['a2','montre','content']],[['b1','incline','content'],['b2','ecoute','content']],[['c1','rit','surprise'],['c2','ecoute','content']]][i])yield* say(M,'maman_'+k,{geste:g,humeur:m});
   yield* say(M,'maman_4',{geste:'explique',humeur:'content'});yield* say(M,'maman_5',{geste:'montre',humeur:'content'});yield* say(M,'maman_6',{geste:'enthousiaste',humeur:'joie'});
-  joue('hero','attente','content');yield* sacDeMaman();flag('sac_recu',true);P().objets.dossier=1;sound('upgrade');story.habiller();joue('hero','endosse','content');Partie.lier(P(),M,[10,8,8][i]);yield* wait(70);joue('hero','joie','joie');joue(M,'attente','joie');yield* wait(46);yield* say(M,'maman_7',{geste:'salut',humeur:'joie'});etape('sortir');
+  joue('hero','attente','content');yield* sacDeMaman();flag('sac_recu',true);P().objets.dossier=1;sound('upgrade');story.habiller();joue('hero','endosse','content');Partie.lier(P(),M,[10,8,8][i]);yield* wait(50);yield* etoileDuFoyer();yield* say(M,'maman_7',{geste:'salut',humeur:'joie'});etape('sortir');
  }
  // Le sac attendait sur le plan de travail. Elle va le chercher, le porte à deux mains, le tend ; il passe d'une paire de mains à l'autre.
  function* sacDeMaman(){
@@ -98,6 +102,15 @@ const acte1=(()=>{
    const x=h.x+1.02,z=h.z;regarde(M.id,'hero');M.charge=true;yield* va(M.id,[x,z],{pace:.05,wait:false});yield* wait(20);R.shoot(M.id,h,'deux');while(M.path&&!R.skip)yield;M.charge=false;tourne(M.id,'hero');tourne('hero',M.id);joue(M.id,'donne','content');yield* wait(20);joue('hero','recoit','surprise');yield* wait(26);
    ou='enfant';k=0;yield* wait(34);joue('hero',null,'content');joue(M.id,'attente','content');yield* wait(34);ou='dos';
   }finally{objet.removeFromParent();fx=suit}
+ }
+ // Son étoile, qu'elle accroche elle-même dans son dos ; puis de quoi tenir la journée. Il ne voit rien : nous, si.
+ function* etoileDuFoyer(){
+  const M=R.who('maman'),h=H();for(const k of ['pomme','onigiri','repas'])if(!P().objets[k])Regles.donner(P(),k);if(!Regles.obtenir(P(),'foyer'))return;
+  const a=h.dir,c1=cos(a),s1=-sin(a),K=h.K||.82;joue('hero','attente','content');regarde('hero',null);h.dir=a;yield* va(M.id,[[h.x+1.1*s1-.3*c1,h.z-1.1*c1-.3*s1],[h.x-1.02*c1,h.z-1.02*s1]],{pace:.05});M.dir=a;regarde(M.id,{x:h.x,z:h.z,y:h.y+1.2});
+  cut([h.x-.9*c1+3.3*s1,h.y+1.7,h.z-.9*s1-3.3*c1],[h.x-.5*c1,h.y+1.35,h.z-.5*s1],33);joue(M.id,'ajuste','content');joue('hero',null,'surprise');yield* wait(58);
+  Regles.equiper(P(),'foyer');sac.accrocher(h);sound('upgrade');cut([h.x-1.7*c1+1.1*s1,h.y+1.6*K,h.z-1.7*s1-1.1*c1],[h.x-.2*c1,h.y+1.35*K,h.z-.2*s1],27);M.visible=false;for(let i=0;i<30&&!R.skip;i++){const o=h.broches?.children[0];if(o)o.scale.setScalar(.105*(1+.9*sin(i/30*PI)*(1-i/30)));yield}joue(M.id,'attente','joie');joue('hero',null,'joie');
+  M.visible=false;if(!R.skip)yield* R.ouvrir(sac.decouvrir('foyer'));M.visible=true;
+  yield* va(M.id,[[h.x-.3*c1+1.1*s1,h.z-.3*s1-1.1*c1],[h.x+1.1*c1,h.z+1.1*s1]],{pace:.05});tourne(M.id,'hero');regarde(M.id,'hero');regarde('hero',M.id);R.shoot(M.id,h,'deux');joue(M.id,'donne','content');yield* wait(26);joue(M.id,'attente','joie');yield* sac.lever('repas',70);
  }
  // Premier pas dehors : la zone se dévoile, puis le regard glisse jusqu'au dôme du laboratoire.
  function* dehors(s){
@@ -175,7 +188,7 @@ const acte1=(()=>{
   scene({...un('kanda',{x:3.4,z:-5.2,dir:0,geste:'attente',outil:'tablette'})});tourne(K,'hero');tourne('hero',K);
   yield* say(K,i===2?'tuto_4c':'tuto_4',{geste:'joie',humeur:'joie'});if(i<2)yield* say(K,'tuto_5',{geste:'pense',humeur:'content'});joue(K,'tablette','surprise');yield* wait(70);joue(K,'tablette','calme');
   yield* say(K,'tuto_6',{geste:'rit',humeur:'rire'});yield* say(K,'tuto_7',{geste:'montre',humeur:'content'});yield* say(K,'tuto_8',{geste:'enthousiaste',humeur:'joie'});
-  Partie.lier(P(),K,10);finScene();P().heure='matin';etape('route');
+  Partie.lier(P(),K,10);yield* sac.recevoir('kanda');finScene();P().heure='matin';etape('route');
  }
  // Resté seul, le docteur relit la machine.
  function* seul(){
@@ -199,7 +212,7 @@ const acte1=(()=>{
   const h=H();balle.pris=true;joue('hero','porte','joie');sound('upgrade');h.teinte=cine.nues[P().style];h.eclat=.4;yield* wait(30);h.eclat=0;scene(un('ren',{x:h.x+7,z:h.z+3,dir:O,geste:'essouffle'}));yield* va('ren',[h.x+1.5,h.z+.5],{run:true});tourne('ren','hero');tourne('hero','ren');
   yield* say('ren','ren_4',{geste:'essouffle',humeur:'joie'});joue('hero','donne','content');balle=null;R.who('ren').extra=distribution.spark.levite;yield* say('ren','ren_5',{geste:'levite',humeur:'timide'});yield* say('ren','ren_6',{geste:'essouffle',humeur:'rire'});
   yield* say('ren','ren_7',{geste:'montre',humeur:'surprise'});const r=yield* choix('ren_a','ren_b');joue('hero',r?'timide':'salut','joie');yield* say('ren',r?'ren_8b':'ren_8a',{geste:'enthousiaste',humeur:'joie'});yield* say('ren','ren_9',{geste:'joie',humeur:'rire'});
-  R.who('ren').extra=null;Partie.lier(P(),'ren',18);flag('ren_rencontre',true);etape('mei');finScene();yield* combat.gains({xp:40,jetons:2},true);escorte();
+  R.who('ren').extra=null;Partie.lier(P(),'ren',18);flag('ren_rencontre',true);etape('mei');finScene();yield* combat.gains({xp:40,jetons:2},true);yield* sac.recevoir('ren');escorte();
  }
  // Une balle qui disparaît pour reparaître ailleurs.
  function dessinerBalle(t){
@@ -212,12 +225,12 @@ const acte1=(()=>{
  function* mei(){
   const h=H(),col=cine.nues[P().style],R1='ren',M='mei';R.suivreMoi();const x=0,z=-36;scene(un('ren',{x:R.who('ren').x,z:R.who('ren').z,dir:N}),un('mei',{x:-13,z:-44,dir:E,geste:'bras_croises'}));
   yield* va('hero',[x-1.4,z],{wait:false});yield* va(R1,[x+1.8,z+.2],{});yield* until(()=>!h.path,200);tourne(R1,'hero');tourne('hero',R1);yield* say(R1,'mei_1',{geste:'enthousiaste',humeur:'joie'});yield* say(R1,'mei_2',{geste:'garde',humeur:'decide'});
-  if(!(yield* choix('mei_oui','mei_non'))){const r=yield* combat.duel({qui:R1,look:distribution.gens.ren.look,nom:'story.nom_ren',style:0,arene:'parc',niveau:.7,vies:2,xp:60,jetons:3});flag('duel_ren',r.gagne?2:1);yield* say(R1,r.gagne?'mei_3a':'mei_3b',{geste:r.gagne?'nuque':'joie',humeur:'rire'})}else yield* say(R1,'mei_3c',{geste:'hausse',humeur:'content'});
+  if(!(yield* choix('mei_oui','mei_non'))){const r=yield* combat.duel({qui:R1,look:distribution.gens.ren.look,nom:'story.nom_ren',style:0,arene:'parc',niveau:.7,vies:2,xp:60,jetons:3,recit:true});flag('duel_ren',r.gagne?2:1);yield* say(R1,r.gagne?'mei_3a':'mei_3b',{geste:r.gagne?'nuque':'joie',humeur:'rire'})}else yield* say(R1,'mei_3c',{geste:'hausse',humeur:'content'});
   // La garde, le Spark, et une seconde de trop.
   joue('hero','garde','decide');h.teinte=col;R.shoot('hero',null,'gros');for(let i=0;i<110&&!R.skip;i++){const f=i>58&&i<86;h.teinte=f?cine.nues[floor(i/4)%9]:col;h.eclat=f?.62:.42*min(1,i/20);if(i===58)sound('hist',0,.6,'spark');yield}h.eclat=0;h.teinte=col;joue('hero','attente','surprise');
   cut([-11.4,1.6,-41.6],[-13,1.42,-44],30);joue(M,'bras_croises','surprise');yield* wait(56);yield* va(M,[[x-3.6,z-1.4]],{});tourne(M,'hero');tourne('hero',M);tourne(R1,M);
   yield* say(M,'mei_4',{geste:'pense',humeur:'calme'});yield* say(M,'mei_5',{geste:'montre',humeur:'calme'});joue('hero','hausse','surprise');yield* say(R1,'mei_6',{geste:'pense',humeur:'surprise',a:M});joue(M,'ecoute','calme');yield* wait(40);yield* say(M,'mei_7',{geste:'incline',humeur:'content'});
-  yield* say(R1,'mei_8',{geste:'enthousiaste',humeur:'joie',a:M});yield* say(M,'mei_9',{geste:'hausse',humeur:'content',a:R1});Partie.lier(P(),M,12);flag('mei_rencontree',true);etape('kai');finScene();yield* combat.gains({xp:25,jetons:1},true);escorte();
+  yield* say(R1,'mei_8',{geste:'enthousiaste',humeur:'joie',a:M});yield* say(M,'mei_9',{geste:'hausse',humeur:'content',a:R1});Partie.lier(P(),M,12);flag('mei_rencontree',true);etape('kai');finScene();yield* combat.gains({xp:25,jetons:1},true);yield* sac.recevoir('mei');escorte();
  }
 
  // ── 8. KAÏ, au pied du pont.
@@ -226,10 +239,10 @@ const acte1=(()=>{
   cut([5,1.4,-46],[0,1.5,-57.4],38);glide([3.4,1.7,-49],[0,1.6,-57.4],34,130);va('ren',[2.4,-49.4],{wait:false}).next();va('mei',[-2.6,-49.6],{wait:false}).next();yield* va('hero',[0,-52.2],{});tourne('hero',K);yield* wait(20);
   yield* say(K,'kai_1',{geste:'bras_croises',humeur:'calme'});yield* say(K,'kai_2',{geste:'ecoute',humeur:'calme'});joue('hero','garde','decide');yield* wait(24);yield* say(K,'kai_3',{geste:'hausse',humeur:'calme'});
   yield* say('ren','kai_4',{geste:'montre',humeur:'colere',a:K});yield* say(K,'kai_5',{geste:'incline',humeur:'calme',a:'ren'});yield* say(K,'kai_6',{geste:'garde',humeur:'decide',garde:true});
-  const d=yield* combat.duel({qui:K,look:distribution.gens.kai.look,nom:'story.nom_kai',style:5,arene:'riviere',niveau:1.7,vies:2,xp:110,jetons:5,garde:['haut_8'],objets:['gain_tenue']});flag('duel_kai_termine',true);flag('duel_kai',d.gagne?2:1);
+  const d=yield* combat.duel({qui:K,look:distribution.gens.kai.look,nom:'story.nom_kai',style:5,arene:'riviere',niveau:1.7,vies:2,recit:true,xp:110,jetons:5,garde:['haut_8'],objets:['gain_tenue']});flag('duel_kai_termine',true);flag('duel_kai',d.gagne?2:1);
   tourne(K,'hero');tourne('hero',K);if(d.gagne){joue(K,'attente','surprise');R.shoot(K,h,'gros');yield* wait(110);yield* say(K,'kai_g1',{geste:'poings',humeur:'calme'});yield* say(K,'kai_g2',{geste:'bras_croises',humeur:'decide'})}
   else{yield* va(K,[h.x+1.3*cos(h.dir),h.z-1.3*sin(h.dir)],{pace:.045});tourne(K,'hero');joue(K,'tend','calme');R.shoot(K,h,'deux');yield* wait(50);joue('hero','tend','decide');yield* wait(30);yield* say(K,'kai_p1',{geste:'tend',humeur:'calme'});yield* say(K,'kai_p2',{geste:'incline',humeur:'decide'})}
-  Partie.lier(P(),K,d.gagne?8:5);va(K,[[1.5,-66],[1.5,-86]],{run:true,wait:false}).next();yield* wait(40);yield* say('ren',d.gagne?'kai_7a':'kai_7b',{geste:d.gagne?'joie':'enthousiaste',humeur:d.gagne?'joie':'content'});yield* say('mei','kai_8',{geste:'pense',humeur:'calme'});etape('pont');finScene();escorte();
+  Partie.lier(P(),K,d.gagne?8:5);va(K,[[1.5,-66],[1.5,-86]],{run:true,wait:false}).next();yield* wait(40);yield* say('ren',d.gagne?'kai_7a':'kai_7b',{geste:d.gagne?'joie':'enthousiaste',humeur:d.gagne?'joie':'content'});yield* say('mei','kai_8',{geste:'pense',humeur:'calme'});if(d.gagne)yield* sac.recevoir('kai');etape('pont');finScene();escorte();
  }
 
  // ── 9. SEICHŌ ACADEMY se révèle.
@@ -248,7 +261,7 @@ const acte1=(()=>{
  function* rentree(){
   const A='accueil',c=distribution.COACHS[P().style];tourne(A,'hero');yield* say(A,'rentree_1',{geste:'incline',humeur:'content'});yield* say(A,'rentree_2',{geste:'tablette',humeur:'content'});delete P().objets.dossier;yield* say(A,'rentree_3',{geste:'montre',humeur:'content',mots:{coach:tr(fighters[P().style].name),sport:tr(fighters[P().style].sport)}});
   if(R.suite.length){R.suivreMoi();place('hero',2.4,-1.2,O);place('ren',.1,-.7,E);place('mei',0,-2,E);cut([3.5,1.75,.5],[.2,1.32,-1.4],35);yield* say('ren','rentree_4',{cam:false,geste:'salut',humeur:'joie'});yield* say('mei','rentree_5',{cam:false,geste:'incline',humeur:'content'})}
-  yield* fade(1,16);R.suivreMoi();etape('coach');R.peupler();
+  P().repos='infirmerie';yield* sac.recevoir('seicho');yield* fade(1,16);R.suivreMoi();etape('coach');R.peupler();
   // Le chemin, montré plutôt qu'expliqué : on voit où le coach attend.
   yield* wait(4);const [x,z]=academie.COACHS[P().style];yield* R.aller('academie',x,z+5,N);H().visible=false;cut([x+6,4.6,z+12],[x,1.4,z],40);glide([x+2.4,2.2,z+6.4],[x,1.3,z],36,120);yield* fade(0,14);yield* wait(110);yield* fade(1,14);yield* R.aller('ecole',2,-1.6,S);H().visible=true;yield* fade(0,14);
  }
@@ -328,14 +341,14 @@ const acte1=(()=>{
  // ── Qui est là. Les rôles d'une scène d'abord, puis les personnages de l'histoire, puis les habitants.
  function peuple(id,p){
   // Pendant une scène, la vie continue alentour : seuls les habitants trop proches s'effacent.
-  if(roles){const h=H(),pris=new Set(roles.map(q=>q.id));return [...roles,...habitants.dans(id,p).filter(q=>!pris.has(q.id)&&hypot(q.x-h.x,q.z-h.z)>(q.foule?3.5:9))]}
-  const L=habitants.dans(id,p),e=p.etape,add=(q,o)=>L.push(un(q,o));
-  if(id==='foyer')add('maman',{x:2.6,z:-1.8,dir:S,geste:e==='maman'?'hanches':'arrose',parler:function*(){yield* say('maman',Partie.apres(p,'route')?'maman_9':'maman_8',{geste:'enthousiaste',humeur:'content'})}});
+  if(roles){const h=H(),pris=new Set(roles.map(q=>q.id));return [...roles,...causeries.animer(population.accueillir(id,habitants.dans(id,p),p)).filter(q=>!pris.has(q.id)&&hypot(q.x-h.x,q.z-h.z)>(q.foule?3.5:9))]}
+  const L=population.accueillir(id,habitants.dans(id,p),p),e=p.etape,add=(q,o)=>L.push(un(q,o));
+  if(id==='foyer')add('maman',{x:2.6,z:-1.8,dir:S,geste:e==='maman'?'hanches':'arrose',parler:Partie.apres(p,'route')?repos.maman:function*(){yield* say('maman','maman_8',{geste:'enthousiaste',humeur:'content'})}});
   if(id==='labo')add('kanda',{x:2.6,z:Partie.apres(p,'tuto')?-4.6:.8,dir:S,geste:'tablette',outil:'tablette',...(e==='tuto'?{x:4.4,z:2.4,dir:O}:{}),parler:e==='tuto'?function*(){yield* say('kanda','tuto_1',{geste:'enthousiaste',humeur:'joie'});yield* entrainement()}:function*(){yield* say('kanda',e==='choix'?'labo_8':Partie.apres(p,'coach')?'kanda_apres2':'kanda_apres',{geste:'nuque',humeur:'content'})}});
   if(id==='parc'&&e==='ren')add('ren',{x:3,z:141,dir:N,geste:'essouffle',parler:function*(){yield* say('ren','ren_3',{geste:'essouffle',humeur:'rire'});if(balle)yield* voirBalle()}});
   if(id==='ecole'&&e==='journee'){add('ren',{x:28,z:-3.88,dir:S,geste:'assis',humeur:'joie',portee:3.1,parler:cafeteria});add('mei',{x:29.15,z:-3.88,dir:S,geste:'assis',humeur:'content',portee:3.1,parler:cafeteria})}
   if(id==='academie'&&['journee','coach'].includes(e))add('kai',{x:-44,z:92,dir:S,geste:'katas',parler:function*(){yield* say('kai',p.drapeaux.duel_kai===2?'kai_cour_a':'kai_cour_b',{geste:'bras_croises',humeur:'calme'})}});
-  return L;
+  return causeries.animer(L);
  }
 
  // ── Là où l'histoire se déclenche en marchant.
@@ -371,25 +384,30 @@ const acte1=(()=>{
   if(ici==='academie'&&vers==='scolaire'&&['academie','coach','journee'].includes(e))return pense('avant_fin');
   if(ici==='scolaire'&&(e==='soir'||e==='alarme'))return function*(){yield* say('mei',e==='alarme'?'attends_mei':'attends_soir',{geste:'montre',humeur:'inquiet'})};
   if(ici==='scolaire'&&vers==='academie'&&e==='libre')return null;return null}
- function* tenue(){yield* editer({habits:true});yield* fade(0,14)}
  function* miroir(){const age=P().fiche.age;yield* editer();P().fiche.age=age;yield* fade(0,14)}
  const INDICES={camionnette:['camionnette_1','indice_camionnette'],symbole:['symbole_1','indice_symbole']};
  function spot(s){
   const id=s.id;
+  if(id==='lit'){R.lancer(repos.dormir);return}
   if(id==='armoire'||id==='miroir'){R.lancer(miroir);return}
-  if(INDICES[id]){const [k,f]=INDICES[id];R.lancer(function*(){const h=H();cut([s.x+2.2*Math.sign(h.x-s.x||1),1.7,h.z+2.4],[s.x,1.3,s.z],38);yield* say('hero',k,{cam:false,geste:'pense',humeur:'inquiet'});flag(f,true)});return}
+  if(INDICES[id]){const [k,f]=INDICES[id];R.lancer(function*(){const h=H();cut([s.x+2.2*Math.sign(h.x-s.x||1),1.7,h.z+2.4],[s.x,1.3,s.z],38);yield* say('hero',k,{cam:false,geste:'pense',humeur:'inquiet'});flag(f,true);
+   // Deux traces du même groupe : ce qui brillait par terre n'est pas à lui.
+   if(flag('indice_camionnette')&&flag('indice_symbole'))yield* sac.recevoir('null')});return}
   if(id==='portillon'){R.lancer(function*(){sound('hist',0,.5,'porte');flag('raccourci_foret',true);joue('hero','ouvre');yield* wait(30);joue('hero','attente')});return}
-  if(id==='clairiere'||id==='sanctuaire'){R.lancer(function*(){const h=H(),k='secret_'+id;if(!flag(k)){flag(k,true);h.eclat=0;for(let i=0;i<90&&!R.skip;i++){h.teinte=cine.nues[floor(i/5)%9];h.eclat=.5*sin(i/90*PI);if(i===2){joue('hero','montre_haut','surprise');R.shoot('hero',null,'gros');sound('hist',0,.7,'spark')}yield}h.eclat=0;yield* say('hero',k,{geste:'pense',humeur:'surprise'});yield* combat.gains({xp:35,jetons:3},true)}else yield* say('hero',k,{geste:'pense',humeur:'calme'})});return}
+  if(id==='clairiere'||id==='sanctuaire'){R.lancer(function*(){const h=H(),k='secret_'+id;if(!flag(k)){flag(k,true);h.eclat=0;for(let i=0;i<90&&!R.skip;i++){h.teinte=cine.nues[floor(i/5)%9];h.eclat=.5*sin(i/90*PI);if(i===2){joue('hero','montre_haut','surprise');R.shoot('hero',null,'gros');sound('hist',0,.7,'spark')}yield}h.eclat=0;yield* say('hero',k,{geste:'pense',humeur:'surprise'});yield* combat.gains({xp:35,jetons:3},true);yield* sac.recevoir(id==='clairiere'?'etincelle':'chance')}else yield* say('hero',k,{geste:'pense',humeur:'calme'})});return}
   if(id==='serre'){R.lancer(pense('serre_fermee'));return}
   if(id==='barrette'){R.lancer(function*(){joue('hero','genou','surprise');yield* wait(24);P().objets.barrette=1;sound('upgrade');joue('hero','joie','joie');yield* wait(50)});return}
   if(s.lire)R.lancer(function*(){const h=H();if(s.lire==='affiche_disparu')flag('indice_affiche',true);cut([h.x+1.6,h.y+1.9,h.z+3],[s.x,h.y+1.3,s.z],36);yield* say('hero',s.lire,{cam:false,geste:'pense'});if(s.lire==='affiche_disparu')yield* say('hero','affiche_disparu2',{cam:false,geste:'pense',humeur:'inquiet'})});
  }
- const spotVisible=s=>!(s.id==='portillon'&&flag('raccourci_foret'))&&!(s.id==='barrette'&&(flag('barrette')!==1||P().objets.barrette))&&(!!s.lire||['armoire','miroir','portillon','clairiere','sanctuaire','serre','barrette',...Object.keys(INDICES)].includes(s.id));
+ const spotVisible=s=>!(s.id==='portillon'&&flag('raccourci_foret'))&&!(s.id==='barrette'&&(flag('barrette')!==1||P().objets.barrette))&&!(s.id==='lit'&&!P().drapeaux.sac_recu)&&(!!s.lire||['lit','armoire','miroir','portillon','clairiere','sanctuaire','serre','barrette',...Object.keys(INDICES)].includes(s.id));
 
  // ── À chaque pas du joueur : lieux découverts, éclats ramassés, balle touchée, silhouette qui s'éclipse. Rien ne s'affiche.
  let souffle=0;
  function pas(h){
-  const L=R.L,p=P(),id=L.id;let xp=0;vie.regards(h);if(!flag('vu_'+id)){flag('vu_'+id,true);xp+=8}
+  causeries.pas(h);vie.regards(h);const L=R.L,p=P(),id=L.id;if(p.pv<=0){R.lancer(repos.epuise);return}
+  let xp=0;const pris=p.drapeaux.sac_recu&&sac.ramasser(L,h);if(pris){h.elan=0;R.lancer(sac.prendre,L,pris);return}
+  if(!p.pins.explorateur&&Object.keys(p.drapeaux).filter(k=>/^(eclat|pris)_/.test(k)).length>=10){R.lancer(sac.recevoir,'explorateur');return}
+  if(!flag('vu_'+id)){flag('vu_'+id,true);xp+=8}
   xp+=habitants.cueillir(L,h);if(++souffle%20===0)xp+=habitants.approcher(id,h);
   if(id==='parc'&&p.etape==='ren'){if(!balle){balle={i:0,t:0};bond(1)}if(balle.x!=null&&hypot(balle.x-h.x,balle.z-h.z)<1.8){R.lancer(renBalle);return}}
   if(id==='residentiel'&&!flag('indice_silhouette')){const n=R.gens.find(q=>q.id==='null1');if(n&&!n.path&&hypot(n.x-h.x,n.z-h.z)<19){flag('indice_silhouette',true);n.furtif=false;n.pace=.16;n.once=true;n.path=[[-139,-30],[-146,-46]];n.dir=O}}
@@ -408,20 +426,19 @@ const acte1=(()=>{
  }
  const demarre=function*(){R.rendre();yield* fade(0,1)};
 
- // ── Carte, objectif, quêtes, liens, objets : ce que lit le menu d'aventure.
+ // ── Carte, objectif, liens, objets : ce que lit le menu d'aventure. Le journal est dans quetes.js.
  const DEHORS={chambre:['residentiel',-62,106],palier:['residentiel',-62,106],foyer:['residentiel',-62,106],labo_accueil:['residentiel',-104,-30],labo:['residentiel',-104,-34],labo_bureau:['residentiel',-106,-34],labo_recherche:['residentiel',-102,-34],essai:['residentiel',-104,-38],boutique:['centre',-66,-15],cafe:['centre',-46,8],librairie:['centre',51,-17],superette:['centre',116,-17],ecole:['academie',0,14],etage:['academie',0,10],toit:['academie',0,6],gymnase:['academie',130,4],dojo:['academie',-130,12]};
  for(const [k,[zone,x,z]] of Object.entries(DEHORS))DEHORS[k]={zone,x,z,dir:S};
  const BUS={residentiel:[12,-30,O],centre:[8.4,-90,S],plage:[6,-70,O],route:[4.6,300,O],parc:[6.6,172,O],scolaire:[5,-34,O],academie:[0,160,N]};
  const but={maman:['residentiel',-62,106],sortir:['residentiel',-104,-26],labo:['residentiel',-104,-26],choix:['residentiel',-104,-26],tuto:['residentiel',-104,-26],route:['parc',0,150],ren:['parc',0,60],mei:['parc',0,-40],kai:['scolaire',0,-56],pont:['academie',0,176],academie:['academie',0,24],coach:null,journee:['academie',0,24],soir:['scolaire',0,0],alarme:['scolaire',88,-6]};
  const cible=p=>{const b=p.etape==='coach'?['academie',...academie.COACHS[p.style]]:p.etape==='ren'&&balle?.x!=null?['parc',balle.x,balle.z]:but[p.etape];return b?{zone:b[0],x:b[1],z:b[2]}:null};
- const quetes=p=>{const f=p.drapeaux,q=[];if(apres('ren'))q.push(['quete_ren',!!f.ren_rencontre]);if(f.barrette)q.push(['quete_barrette',f.barrette===2]);for(const [k,g] of [['jongle_joue','quete_jongle'],['volley_joue','quete_volley'],['tennis_joue','quete_tennis'],['foot_joue','quete_foot'],['duel_nino','quete_nino'],['duel_saki','quete_saki'],['duel_dario','quete_dario'],['duel_isao','quete_isao']])if(f[k])q.push([g,f[k]===2]);if(f.raccourci_foret)q.push(['quete_portillon',true]);if(f.secret_clairiere)q.push(['quete_clairiere',true]);if(apres('coach')){q.push(['quete_observer',[...Array(9)].every((_,i)=>i===p.style||f['observe_'+i])])}return q.slice(0,11)};
- const liens=p=>Object.keys(p.relations).filter(k=>distribution.gens[k]).sort((a,b)=>p.relations[b]-p.relations[a]),objets=p=>Object.keys(p.objets).filter(k=>k!=='jetons');
+ const liens=p=>Object.keys(p.relations).filter(k=>distribution.gens[k]).sort((a,b)=>p.relations[b]-p.relations[a]),objets=p=>Object.keys(p.objets).filter(k=>k!=='jetons'&&!Regles.OBJETS[k]);
  const voyage=p=>apres('route')&&!['soir','alarme','fin'].includes(p.etape)&&!(p.etape==='ren');
  const prendreBus=z=>R.lancer(function*(){const [x,y,d]=BUS[z];sound('hist',0,.6,'passage');yield* fade(1,20);yield* R.aller(z,x,y,d);yield* fade(0,20)});
  // Affichage propre à l'acte, au-dessus du monde.
- function effets(t){habitants.eclats(R.L,t);cacherBalle();dessinerBalle(t);if(R.L.id==='labo'&&!fx)cine.ecran(t);fx?.(t)}
+ function effets(t){habitants.eclats(R.L,t);sac.trouvailles(R.L,t);cacherBalle();dessinerBalle(t);if(R.L.id==='labo'&&!fx)cine.ecran(t);fx?.(t)}
  const musique=()=>musiqueDe!=null?musiqueDe:est('alarme')?'mystere':!R.L?'':R.L.id==='academie'||['ecole','etage','toit','gymnase','dojo','scolaire'].includes(R.L.id)?'academie':'ville';
  return {ouvrir,peuple,declencheurs,porte,spot,spotVisible,bloque,pas,effets,musique,garder:()=>story.garder(),menu:()=>menus.aventure(),carte:()=>menus.aventure(1),
-  reveler:v=>v==='academie'&&est('pont')?arriver():null,rentree,lecon,tenue,cible,quetes,liens,objets,reperes:habitants.reperes,voyage,prendreBus,BUS,DEHORS,films:p=>Object.keys(FILMS).filter(k=>p.vus.includes(k)),revoir,
+  reveler:v=>v==='academie'&&est('pont')?arriver():null,rentree,lecon,aligner,cible,liens,objets,reperes:habitants.reperes,voyage,prendreBus,BUS,DEHORS,films:p=>Object.keys(FILMS).filter(k=>p.vus.includes(k)),revoir,
   nomLieu:id=>hikari.all[id]?'zone_'+id:'lieu_'+({chambre:'foyer',palier:'foyer',labo_accueil:'labo',labo_bureau:'labo',labo_recherche:'labo',essai:'labo',etage:'ecole',toit:'ecole'}[id]||id),objectif:p=>'obj_'+p.etape,get ambiance(){return ambiance},BONDS,escorte};
 })();

@@ -132,5 +132,5 @@ const creation=(()=>{
    }};
   refaire();return pan;
  }
- return {prenom,editeur,souvenirs};
+ return {prenom,editeur,souvenirs,tirer,modele,photo};
 })();

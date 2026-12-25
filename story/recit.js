@@ -28,9 +28,9 @@ const recit=(()=>{
    let h=every.get(s.id);const stay=h&&gens.includes(h)&&h.lieu===L;if(!h){h=new Habitant({...s});every.set(s.id,h)}
    if(!stay||s.force)Object.assign(h,{haut:0,couche:false,path:null,rest:0,leg:0,lx:null,suit:null,eclat:0,visible:true,geste:'attente',humeur:'calme',arret:null,furtif:false,pace:0,parler:null,libre:null},s,{turn:s.dir??h.turn,net:true});else Object.assign(h,{parler:s.parler,veut:s.veut});
    h.lieu=L;if(s.y==null)h.y=L.ground(h.x,h.z,s.sur??1.5);keep.add(h);return h});
-  for(const h of gens)if(!keep.has(h)&&!suite.includes(h))h.hide();
+  for(const h of gens){if(!keep.has(h)&&!suite.includes(h))h.hide();if(!scene)h.reprise=null}
   gens=[...next,...suite.filter(h=>!keep.has(h))];
-  for(const s of list)if(s.foule){const f=old.find(q=>q.cle===s.id&&q.lieu===L)||Object.assign(new Figurant(L,s),{cle:s.id});Object.assign(f,{x:s.x,z:s.z,dir:s.dir??f.dir});foule.push(f)}
+  for(const s of list)if(s.foule){const f=old.find(q=>q.cle===s.id&&q.lieu===L)||Object.assign(new Figurant(L,s),{cle:s.id});Object.assign(f,{x:s.x,z:s.z,dir:s.dir??f.dir,parler:s.parler});if(f.corps){f.corps=null;f.lache=true}foule.push(f)}
  }
  const suivreMoi=(...ids)=>{for(const h of suite)if(!ids.includes(h.id))h.suit=null;suite=ids.map(who).filter(Boolean);suite.forEach((h,i)=>Object.assign(h,{suit:hero,rang:i+1,at:null,parler:h.parler,path:null,geste:'attente',humeur:'calme'}))};
 
@@ -107,15 +107,36 @@ const recit=(()=>{
    else{dial.fin=(dial.fin||0)+1;if(press.ok||(opts.auto||o.auto)&&dial.fin>max(50,chars.length*1.7+(took||0)*60)){press.ok=false;break}}
    yield;
   }
-  dial=null;if(took)doublage.hush();if(h&&o.tenir!==true&&o.geste&&!o.garde)h.geste='attente';
+  dial=null;if(took)doublage.hush();if(h&&o.tenir!==true&&o.geste&&!o.garde)h.geste=h.siege||'attente';
  };
  // Doublage : si une prise existe pour cette réplique, elle remplace le murmure des syllabes. Rend sa durée.
  const voix=function*(id,key){const take=typeof doublage!=='undefined'&&id&&doublage.line(id,key);if(!take)return 0;for(let i=0;i<30&&!take.buffer&&!skip;i++)yield;return doublage.tell(take)};
  // Réponses du joueur : un choix n'est jamais fait à sa place, même en passant la scène.
- const choix=function*(...keys){skip=false;hold=0;ask={list:keys.map(k=>k[0]==='='?k.slice(1):txt(k)),i:0,age:0,pick:-1};if(monde.shot==null&&L)shoot(hero,null);while(ask.pick<0){ask.age++;yield}const i=ask.pick;log.push([P.nom,ask.list[i]]);ask=null;return i};
+ // Une devinette garde sa question sous les yeux : choix({mot:clé,de:qui},…).
+ const choix=function*(...keys){skip=false;hold=0;const q=keys[0].mot?keys.shift():null;ask={list:keys.map(k=>k[0]==='='?k.slice(1):txt(k)),i:0,age:0,pick:-1,mot:q&&{chars:[...txt(q.mot)],n:1e9,age:9,nom:txt('nom_'+(q.de.nom||q.de.id)),coul:q.de.coul||'#5ad0e8',muet:true}};if(monde.shot==null&&L)shoot(hero,null);while(ask.pick<0){ask.age++;yield}const i=ask.pick;log.push([P.nom,ask.list[i]]);ask=null;return i};
  // Panneau qui prend la main (prénom, éditeur, boutique, niveaux…) : {nav,draw,step} ; il rend sa valeur en appelant close(v).
  const ouvrir=function*(panel){skip=false;hold=0;let out,done=false;panel.close=v=>{out=v;done=true};const before=over;over=panel;panel.age=0;while(!done){panel.age++;panel.step?.();yield}over=before;return out};
  const nommer=(big,small,n=230)=>{titre={big:txt(big),small:small&&txt(small),t:0,n}};
+ // ── Une conversation interrompt ce que quelqu'un faisait ; quand le joueur s'en va, il y revient, là où il en était.
+ const POSE=/^(assis|lit$|dort|tele)/;
+ const causer=function*(q){
+  const h=q.foule&&!q.bete?incarner(q):q,av=h.reprise?.av||{geste:h.geste,humeur:h.humeur,dir:h.dir,path:h.path,leg:h.leg,rest:h.rest,arret:h.arret,x:h.x,z:h.z};h.reprise=null;
+  if(h.bete){h.fige=h.vuT;yield* h.parler(h);h.lache=true;return}
+  h.path=null;h.siege=POSE.test(av.geste)?av.geste.replace('_parle',''):null;if(!h.siege)h.geste='attente';yield* h.parler(h);h.siege=null;
+  // Ce qui vient d'être dit fait venir ou partir quelqu'un.
+  if(api.neuf){api.neuf=false;peupler()}
+  if(h.path||hypot(h.x-av.x,h.z-av.z)>1.5||!gens.includes(h))return;h.reprise={av,n:50};
+ };
+ // Un passant n'est qu'un dessin : le temps de parler, il reçoit un vrai corps, à la même place.
+ function incarner(f){const id=f.cle;let h=every.get(id);if(!h){const {look,nom,coul,timbre,taille,athlete}=f;h=new Habitant({id,look,nom,coul,timbre,athlete,...(taille?{taille}:{})});every.set(id,h)}Object.assign(h,{x:f.x,z:f.z,y:f.y??L.ground(f.x,f.z,3),dir:f.dir,turn:f.dir,geste:f.move?(f.acte?.quoi==='assis'?'assis':'attente'):f.geste,humeur:'calme',parler:f.parler,passant:f,visible:true,net:true,lieu:L,path:null,reprise:null});f.corps=h;f.fige=f.vuT;gens.push(h);return h}
+ function reprendre(h){
+  const r=h.reprise;if(--r.n>0)return;const f=h.passant;
+  if(f&&r.n>-30){h.dir=f.dir;return}h.reprise=null;
+  if(f){h.hide();gens.splice(gens.indexOf(h),1);f.corps=null;f.lache=true;return}
+  // Ce qu'il fait maintenant peut avoir changé avec ce qui vient d'être dit.
+  const s=act.peuple(L.id,P).find(s=>s.id===h.id)||{},a=r.av;if(s.extra!==h.extra){for(const o of Object.values(h.jouets||{}))o.removeFromParent();h.jouets=null}
+  Object.assign(h,{geste:s.geste||a.geste,humeur:s.humeur||'calme',dir:a.rest>0?a.dir:s.dir??a.dir,extra:s.extra,path:s.path||a.path,leg:a.leg,rest:a.rest,arret:a.arret});
+ }
  const lancer=(fn,...a)=>{if(scene)return false;vie.lache();cible=null;hero.path=null;hero.moved=0;scene=fn(...a);press.ok=false;return true};
 
  // ── Un pas de 1/60 s.
@@ -132,7 +153,7 @@ const recit=(()=>{
   press.ok=press.back=false;turnRail();
   // Entre deux plans, l'objectif revient doucement à celui de l'exploration.
   if(libreCam&&monde.shot){monde.shot.k-=1/26;if(monde.shot.k<=0)monde.shot=null}
-  if(!L)return;
+  if(!L)return;if(!scene)for(const h of [...gens])if(h.reprise)reprendre(h);
   monde.uT.value+=1/60;for(const h of gens)if(h.path||h.suit||hypot(h.x-hero.x,h.z-hero.z)<60)h.step(L);
   if(scene){hero.driven=false;hero.step(L);trace()}
   for(const h of [hero,...gens])if(!h.path&&h.apres!=null&&!h.once){h.dir=h.apres;h.apres=null}
@@ -151,7 +172,7 @@ const recit=(()=>{
  // Le joueur marche : stick à fond ou clavier, il court ; à moitié ou bouclier tenu, il marche.
  function bouger(u){
   const X=u?.x||0,Y=u?.y||0,m=min(1,hypot(X,Y)),w=eye.yaw;eye.orbit=mix(eye.orbit,(u?.rx||0)*-.7,.08);if(abs(eye.orbit)<.004)eye.orbit=0;
-  hero.driven=true;const px=hero.x,pz=hero.z,top=m<.12||veil.k>.5?0:m<.72||u.guard?WALK*max(.55,min(1,m/.6)):L.def.interieur?RUN*.74:u.sprint?SPRINT:RUN;
+  hero.driven=true;const px=hero.x,pz=hero.z,top=m<.12||veil.k>.5?0:m<.72||u.guard?WALK*max(.55,min(1,m/.6)):(L.def.interieur?RUN*.74:u.sprint?SPRINT:RUN)*Regles.allure(P);
   hero.elan=(hero.elan||0)+(top-(hero.elan||0))*(top?.16:.3);if(hero.elan<.004)hero.elan=0;
   if(top){const dx=cos(w)*X-sin(w)*Y,dz=-sin(w)*X-cos(w)*Y;hero.dir=atan2(-dz,dx)}
   if(hero.elan){
@@ -164,13 +185,14 @@ const recit=(()=>{
   hero.moved=hypot(hero.x-px,hero.z-pz);hero.step(L);pas(hero);trace();
   if(seuil&&hypot(hero.x-seuil.x,hero.z-seuil.z)>seuil.r+.5)seuil=null;
   viser();if(frontiere())return;
-  if(press.ok&&cible){const c=cible;press.ok=false;hero.elan=0;hero.face(c.x,c.z);if(c.h)lancer(c.h.parler,c.h);else act.spot(c.s)}
+  if(press.ok&&cible){const c=cible;press.ok=false;hero.elan=0;hero.face(c.x,c.z);if(c.h)lancer(causer,c.h);else act.spot(c.s)}
   P.temps+=1;act.pas?.(hero);
  }
  // Ce avec quoi on peut agir : le plus proche, devant soi.
  function viser(){
   cible=null;let low=1e9;const see=(x,z,r,o)=>{const dx=x-hero.x,dz=z-hero.z,d=hypot(dx,dz);if(d>r)return;const f=d<.5?1:(dx*cos(hero.turn)-dz*sin(hero.turn))/d,c=d-f*.6;if((f>.1||d<.9)&&c<low){low=c;cible={x,z,d,...o}}};
   for(const h of gens)if(h.parler&&h.visible&&abs(h.y-hero.y)<1.4)see(h.x,h.z,h.portee||1.9,{h,y:h.y+2.62*(h.K||h.size),type:h.veut||'parler'});
+  for(const f of foule)if(f.parler&&!f.corps&&!f.dedans&&abs(f.x-hero.x)<3&&abs(f.z-hero.z)<3){const y=f.y??L.ground(f.x,f.z,3);if(abs(y-hero.y)<1.4)see(f.x,f.z,f.portee||1.9,{h:f,y:y+(f.bulle||2.62*(f.taille||(f.look.adulte?1:.82))),type:'parler'})}
   for(const s of L.spots){if(s.si&&!s.si())continue;if(s.vers||s.porte){if(s!==seuil&&hypot(s.x-hero.x,s.z-hero.z)<s.r&&!s.main&&hero.moved>.01){seuil=s;act.porte(s);return}continue}if(act.spotVisible?.(s)===false)continue;see(s.x,s.z,s.r+.55,{s,y:L.ground(s.x,s.z,hero.y+1)+(s.y||1.5)+.5,type:s.type||'lire'})}
  }
  function declencher(){for(const d of act.declencheurs)if(d.lieu===L.id&&hero.x>=d.x0&&hero.x<=d.x1&&hero.z>=d.z0&&hero.z<=d.z1&&d.si(P)){lancer(d.scene);return}}
@@ -210,16 +232,21 @@ const recit=(()=>{
  // ── Image.
  const NUIT=['plafond_nuit',{haut:0x10182a,bas:0x1a2840,sol:0x141c2c,n:0}];
  const near=(h,d=46)=>hypot(h.x-eye.x,h.z-eye.z)<d;
+ // devant : quand un écran le montre de près (profil, sac, niveau), personne ne passe entre l'objectif et lui.
  function mondeVu(t){
   const D=L.def.heures[P.heure]||L.def.heures.matin,free=monde.shot,F=free?.p||hero;
   clearWorld();L.root.visible=true;monde.cadre(flou);monde.percer(L,hero,!free&&!L.def.interieur);if(L.def.vaste)hikari.fondre(L,free||veil.k>.9);const cx=lens.position.x,cz=lens.position.z;
   for(const a of L.anims){const d=hypot(a.x-cx,a.z-cz);a.o.visible=!a.o.userData.range&&d<a.far+(free?20:8);if(a.o.visible)a.fn(a.o,t)}
   const sky=monde.ciel(...(L.def.interieur&&free&&free.k>.5&&act.ambiance==='veille'?NUIT:D.ciel));sky.visible=true;sky.position.set(cx,0,cz);if(L.def.horizon)hikari.horizon(L.id,P.heure).position.set(cx,(L.def.base||0)-1,cz);
-  monde.uPas.value.set(hero.x,hero.y,hero.z);monde.vole(t);hero.draw(t);let made=0;for(const h of gens){const seen=hypot(h.x-cx,h.z-cz)<(h.loin||44)*(free?1.9:1);if(!seen){h.hide();continue}if(!h.rig){if(made++&&veil.k<1)continue}h.draw(t,seen)}
-  for(const f of foule){const seen=hypot(f.x-cx,f.z-cz)<(f.loin||62)*(free?2:1);if(!seen){if(f.o)f.o.visible=false;continue}if(!f.o&&!monde.cuit(f)&&made++&&veil.k<1)continue;f.draw(t)}
+  monde.uPas.value.set(hero.x,hero.y,hero.z);monde.vole(t);hero.draw(t);let made=0;const devant=over&&free?hypot(hero.x-cx,hero.z-cz)+1.6:0;for(const h of gens){const loin=hypot(h.x-cx,h.z-cz),seen=loin>devant&&loin<(h.loin||44)*(free?1.9:1);if(!seen){h.hide();continue}if(!h.rig){if(made++&&veil.k<1)continue}
+   // Au loin, quelqu'un d'immobile se repose un dessin sur trois : l'œil ne le voit pas, le téléphone si.
+   h.draw(t,free||loin<22||h.moved>.012||(frames+(h.seed*9|0))%3===0||h.net)}
+  for(const f of foule){if(f.corps){if(f.o)f.o.visible=false;continue}const seen=hypot(f.x-cx,f.z-cz)<(f.loin||62)*(free?2:1);if(!seen){if(f.o)f.o.visible=false;continue}if(!f.o&&!monde.cuit(f)&&made++&&veil.k<1)continue;
+   // Arrêté pour parler, il repart de là : son temps à lui a pris du retard.
+   if(f.lache){f.retard=t-f.fige;f.fige=null;f.lache=false}f.vuT=f.fige??t-(f.retard||0);f.draw(f.vuT)}
   const on=free&&free.k>.5?free.l:hero,dedans=L.def.interieur;lens.userData.focus={x:on.x,y:on===hero?hero.y:L.ground(on.x,on.z,on.y),z:on.z-(dedans?2:4),w:dedans?12:free&&free.k>.5?(free.w||16):24};
   retro.fog(D.fog||0);if(world.fog){world.fog.near=60;world.fog.far=L.def.vaste?360:420}
-  act.effets?.(t);lighting.place(act.ambiance||D.light);present(world,lens);
+  act.effets?.(t);over?.monde?.(t);lighting.place(act.ambiance||D.light);present(world,lens);
  }
  function draw(t){
   if(decor)decor(t);else if(L)mondeVu(t);
@@ -227,8 +254,8 @@ const recit=(()=>{
   if(veil.k>0){c.globalAlpha=ease(veil.k);box(0,0,1600,900,veil.c);c.globalAlpha=1}
   if(!scene&&!over&&cible&&veil.k<.3)icone(cible,t);
   if(titre)titrer();
-  if(over)over.draw(t);
-  if(dial&&!over)parole(t);if(ask&&!over)reponses(t);
+  progres.sante(t);if(over)over.draw(t);
+  if(dial&&!over)parole(t);if(ask&&!over){if(ask.mot){dial=ask.mot;parole(t);dial=null}reponses(t)}
   if(hold>3&&scene){const k=min(1,hold/42);c.strokeStyle=ink;c.lineWidth=15;c.beginPath();c.arc(1510,90,26,0,7);c.stroke();c.strokeStyle=paper;c.lineWidth=7;c.beginPath();c.arc(1510,90,26,-PI/2,-PI/2+k*2*PI);c.stroke();for(const x of [-10,2])poly([1510+x,80,1510+x+11,90,1510+x,100],paper)}
   if(histo)memoire();
  }
@@ -251,11 +278,11 @@ const recit=(()=>{
   if(D.nom){c.font='32px '+typeface('Impact, Haettenschweiler, sans-serif');const nw=c.measureText(D.nom).width;poly([x+42,y-26,x+84+nw,y-26,x+74+nw,y+18,x+32,y+18],D.coul);c.fillStyle='#160f26';c.textAlign='left';c.textBaseline='middle';c.fillText(D.nom,x+58,y-3)}
   D.lignes??=lignes(D.chars,w-110,36);police(36);c.textAlign='left';c.textBaseline='middle';c.fillStyle=D.nom?'#fdf6e6':'#cfe6f2';let left=floor(D.n);const top=y+(D.lignes.length>2?46:D.lignes.length>1?56:80);
   D.lignes.forEach((l,i)=>{const q=[...l];c.fillText(q.slice(0,max(0,left)).join(''),x+58,top+i*(D.lignes.length>2?38:46));left-=q.length+1});
-  if(D.n>=D.chars.length&&!opts.auto)star(x+w-34,y+118+4*sin(t*6),13,D.coul,0);if(opts.auto){for(const i of [0,1])poly([x+w-50+i*13,y+108,x+w-39+i*13,y+117,x+w-50+i*13,y+126],D.coul)}
+  if(D.n>=D.chars.length&&!opts.auto&&!D.muet)star(x+w-34,y+118+4*sin(t*6),13,D.coul,0);if(opts.auto){for(const i of [0,1])poly([x+w-50+i*13,y+108,x+w-39+i*13,y+117,x+w-50+i*13,y+126],D.coul)}
   c.restore();zones.push({x:0,y:0,w:1600,h:900,cmd:'ok'});
  }
  function reponses(t){
-  const n=ask.list.length,h=74,y0=min(640,790-n*h);zones=[];ask.list.forEach((s,i)=>{const k=settle((ask.age-i*4)/16),on=i===ask.i,x=760+60*(1-k)-(on?16:0),y=y0+i*h;c.save();c.globalAlpha=k;
+  const n=ask.list.length,h=74,y0=min(640,(ask.mot?650:790)-n*h);zones=[];ask.list.forEach((s,i)=>{const k=settle((ask.age-i*4)/16),on=i===ask.i,x=760+60*(1-k)-(on?16:0),y=y0+i*h;c.save();c.globalAlpha=k;
    poly([x+14,y,1500,y,1486,y+60,x,y+60],on?'#ff6a3a':'rgba(18,13,32,.9)');police(33);c.fillStyle=on?'#1a0f22':'#fdf6e6';c.textAlign='left';c.textBaseline='middle';c.fillText(s,x+42,y+31,1420-x);c.restore();zones.push({x,y:y-4,w:1500-x,h:h-4,reponse:i,cmd:'ok'})});
  }
  function memoire(){box(0,0,1600,900,'rgba(10,7,20,.93)');const n=6,from=max(0,log.length-n-histo.i),l=log.slice(from,from+n);l.forEach(([nom,mot],i)=>{const y=110+i*125;if(nom)outlined(nom,170,y,30,'#ffb84a');police(29);c.fillStyle='#fdf6e6';c.textAlign='left';c.textBaseline='middle';lignes([...mot],1220,29).slice(0,2).forEach((s,j)=>c.fillText(s,170,y+38+j*36))});if(from>0)poly([790,46,810,46,800,32],paper);if(histo.i>0)poly([790,858,810,858,800,872],paper);directions([backHelp],170)}
@@ -263,8 +290,8 @@ const recit=(()=>{
  const hover=z=>{if(z?.reponse!=null&&ask)ask.i=z.reponse;else over?.hover?.(z)};
 
  const api={step,nav,draw,hover,wait,until,fade,cut,glide,rendre,joue:act2,regarde,tourne,va,place,say,choix,ouvrir,nommer,lancer,passer,aller,decouvrir,entrer,peupler,suivreMoi,who,flag,txt,head,shoot,garder,log,opts,police,lignes,outXY,icone,mondeVu,
-  get hero(){return hero},set hero(h){hero=h},get P(){return P},set P(p){P=p},get L(){return L},get gens(){return gens},get foule(){return foule},get suite(){return suite},get scene(){return scene},get over(){return over},set over(v){over=v},get skip(){return skip},get dial(){return dial},get ask(){return ask},
-  get decor(){return decor},set decor(f){decor=f},get acte(){return act},set acte(a){act=a},veil,set flou(v){flou=v},get cible(){return cible},
+  get hero(){return hero},set hero(h){hero=h},get P(){return P},set P(p){P=p},get L(){return L},get gens(){return gens},get foule(){return foule},get suite(){return suite},get scene(){return scene},get bandes(){return bars.k},get over(){return over},set over(v){over=v},get skip(){return skip},get dial(){return dial},get ask(){return ask},
+  get decor(){return decor},set decor(f){decor=f},get acte(){return act},set acte(a){act=a},veil,set flou(v){flou=v},get cible(){return cible},neuf:false,
   // Vide la scène : retour au menu principal.
   // Fin du passage accéléré : ce qui suit se joue (combat, choix).
   tenir(v=true){skip=false;hold=0;serre=v},

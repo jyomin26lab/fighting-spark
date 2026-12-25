@@ -35,7 +35,14 @@ Première ligne du menu. Tu crées ton personnage, tu découvres ton Spark chez 
 - **Le menu d’aventure** — Échap ou Start : profil, carte, objectifs, disciplines, techniques, relations, inventaire, tenue, sauvegarde, options. R ou Y ouvre directement la carte. Un second appui y montre le plan du quartier, et les arrêts de bus une fois l’académie atteinte.
 - **Pendant une scène** — Entrée avance le texte, J ou X montre ce qui a été dit, R ou Y le fait défiler tout seul. Garde Échap ou Start pour passer la scène.
 - **Sept grands quartiers** — Résidentiel, plage, centre, Route 01, parc, quartier scolaire, académie. Traverser la région en courant prend environ cinq minutes.
-- **Combats** — Les duels de la route se refusent. Perdre ne bloque rien, même contre Kaï. Chaque niveau te donne un point à placer dans la statistique de ton choix ; l’écart reste volontairement petit.
+- **Combats** — Les duels de la route se refusent. Perdre ne bloque rien, même contre Kaï. Chaque niveau fait grandir un peu tes six statistiques, et tu en choisis une à pousser davantage ; l’écart reste volontairement petit.
+- **Ta santé** — Un vrai duel fatigue : une part des dégâts reçus, un peu plus en cas de défaite, rien si l’on ne te touche pas. Les entraînements et les sports ne coûtent rien. La jauge passe en haut à gauche quand elle change, puis s’efface ; une option la garde affichée. À zéro, tu te réveilles au lit ou à l’infirmerie, sans rien perdre.
+- **Se soigner** — Parler à maman, dormir dans ton lit, l’infirmerie et la cantine de l’académie, ou manger ce que tu as dans le sac.
+- **Ton sac à dos** — Menu d’aventure, Inventaire : soins, améliorations de quelques combats, vêtements, Spark Pins, objets importants, collection. Les pin’s équipés s’accrochent vraiment au sac. Un emplacement de plus aux niveaux 2, 4, 6, 8 et 10.
+- **Trouver des pin’s** — L’histoire, des duels, des recoins, et les neuf coachs : retourne en voir un et relève son défi.
+- **Les habitants** — Tout le monde a quelque chose à dire, et le redit rarement. Ce que tu as fait, ce que tu portes, l’heure et tes victoires changent les conversations. Repasse voir les gens.
+- **Quêtes et devinettes** — Seize histoires à vivre en ville et quinze devinettes, toutes facultatives. Rien ne les signale dans la rue : on les trouve en parlant. Se tromper ou refuser ne coûte rien. Le menu Objectifs garde celles que tu connais ; Entrée ou A sur l’une d’elles ajoute une étoile bleue sur la carte.
+- **Le soir** — Une fois l’Acte 1 terminé, dormir dans ton lit fait passer du jour au soir, et l’on ne croise pas les mêmes gens.
 - **À côté** — Volley, tennis, tirs au but, jongles, duels, vêtements, objets perdus, éclats à ramasser et quelques endroits que la carte ne montre pas.
 
 Au doigt : le stick à gauche ; à droite, valider, sprinter, la carte et le menu. Pendant une scène, touche l’image pour continuer et garde le bouton pause pour passer.

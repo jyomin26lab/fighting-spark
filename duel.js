@@ -1,6 +1,15 @@
 'use strict';
 // Écarts d'un combattant par rapport à sa fiche (mode Arcade, arcade/regles.js). Absents, ils valent 1, ou 0 pour un compte.
 const modOf=(p,k,none=1)=>p.mods?.[k]??none;
+// Écarts qui dépendent de la situation (pin's du mode Histoire). Lus seulement si la fiche en porte un.
+const SITUATIONS={
+ jambes:(g,p,q,m)=>p.id===2&&m.kind==='ball'||/j/i.test(shapeOf(p.body??p.id).poses[p.act?.key]?.limbs||''),
+ varie:(g,p,q,m)=>q.stun>0&&g.clock-g.stats[p.i].lastHit<=36&&!(p.usage||[]).slice(0,2).includes(m.name),
+ pres:(g,p,q)=>Math.abs(p.x-q.x)<1.2&&Math.abs(p.y-q.y)<1.2,
+ contre:(g,p,q,m)=>m.kind==='counter'||!!q.act&&!q.act.hit&&q.act.m.kind==='strike'&&q.act.t<q.act.m.prep+q.act.m.active,
+ plein:(g,p,q,m,charge)=>charge>=50
+};
+const situation=(g,p,q,m,charge)=>{let k=1;for(const s in SITUATIONS)if(p.mods?.[s]&&SITUATIONS[s](g,p,q,m,charge))k*=p.mods[s];return k};
 const bodyOf=p=>p.mods?.body||bodies[p.id];
 const airJumps=p=>1+modOf(p,'jumps',0);
 const modded=(m,B)=>{const at=k=>m[k]??1;return {...m,body:{...B,walk:B.walk*at('speed'),run:B.run*at('speed'),dash:B.dash*at('speed'),air:B.air*at('air'),airAccel:B.airAccel*at('accel'),airTurn:B.airTurn*at('accel'),jump:B.jump*at('jump'),hop:B.hop*at('jump'),double:B.double*at('jump')*at('double')}}};
@@ -258,6 +267,7 @@ class Duel{
   if(!camps&&(b.guard||shift)&&!brake&&(u.x||u.y||!p.ground)&&(p.ground||p.roll<=modOf(p,'dodges',0))){
    p.vx=u.x*.256;p.vy=p.ground?0:u.y*.237;this.start(p,'dodge');return;
   }
+  if(p.mods&&!p.guard)p.leve=this.clock;
   p.guard=!!(p.ground&&u.guard&&p.shield>0);
   if(p.guard&&feel.flick){
    // Sortir de la garde sans la baisser : saisie (ou attaque), smash haut, spécial haut. La garde levée a consommé sa pression.
@@ -1006,7 +1016,7 @@ class Duel{
   const usure=ult?1:fresh?Math.max(.75,1-usage.reduce((s,k,i)=>s+(k===m.name?[.1,.07,.05,.03][i]:0),0)):p.usure;
   const load=(m.chargeK??1)*charge/60,factor=(1+.25*load)*usure;let damage=Math.round(m.damage*(1+.4*load)*usure);
   if(q.guard&&(m.kind==='strike'||m.kind==='ball')){
-   this.stats[q.i].blocks++;q.shield-=damage*2.7*(m.shield??1)*modOf(q,'guard');q.vx=dir*.11;q.block=Math.round(2+.9*damage);this.stop=3;this.emit('block',q);
+   this.stats[q.i].blocks++;q.shield-=damage*2.7*(m.shield??1)*modOf(q,'guard')*(this.clock-(q.leve??-99)<=8?modOf(q,'juste'):1);q.vx=dir*.11;q.block=Math.round(2+.9*damage);this.stop=3;this.emit('block',q);
    if(q.id===1)this.gain(q,'flow');
    if(q.shield<=0){q.guard=false;q.stun=65;q.shield=0;this.emit('break',q)}
    return;
@@ -1045,7 +1055,7 @@ class Duel{
   if(p.mods||q.mods){
    // Les écarts agissent en dernier. Le reste de l'arrondi est gardé : +5 % compte aussi sur un petit coup.
    const exact=damage*modOf(p,'damage')*(key.startsWith('air')?modOf(p,'aerial'):1)*(thrown?modOf(p,'throws'):1)*(/^(special|follow|ball|bolt|well)/.test(key)?modOf(p,'special'):1)*(ult?modOf(p,'ult'):1)
-    *(this.stats[p.i].hits?1:modOf(p,'first'))*(p.hp>=100?modOf(p,'rage'):1)*modOf(q,'taken')+(p.rest||0);
+    *(this.stats[p.i].hits?1:modOf(p,'first'))*(p.hp>=100?modOf(p,'rage'):1)*situation(this,p,q,m,charge)*modOf(q,'taken')+(p.rest||0);
    damage=Math.floor(exact+1e-9);p.rest=exact-damage;
   }
   if(this.boss?.i===q.i)damage=chimera.wound(this,p,q,damage,m);

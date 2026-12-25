@@ -237,7 +237,7 @@ const monde=(()=>{
    this.v=null;this.turn=this.dir;this.blink=0;this.lx=this.lz=null;
   }
   get size(){return this.taille??(this.look?.adulte?1:.8+.024*((this.look?.age??12)-11))}
-  body(){if(!this.rig){this.rig=this.athlete!=null&&!this.look?makeAthlete(this.athlete):wardrobe.person(this.look);this.rig.root.visible=false;world.add(this.rig.root);this.K=this.size;this.long=(this.rig.morph.thigh+this.rig.morph.calf)/2*this.rig.morph.height*this.K;this.p={id:this.rig.id,i:0,anim:'idle',ground:true,face:1,play:{},ball:{},now:0};if(this.sac)dress.sac(this);if(this.outil)dress[this.outil]?.(this)}return this.rig}
+  body(){if(!this.rig){this.rig=this.athlete!=null&&!this.look?makeAthlete(this.athlete):wardrobe.person(this.look);this.rig.root.visible=false;world.add(this.rig.root);this.K=this.size;this.long=(this.rig.morph.thigh+this.rig.morph.calf)/2*this.rig.morph.height*this.K;this.p={id:this.rig.id,i:0,anim:'idle',ground:true,face:1,play:{},ball:{},now:0};if(this.sac){dress.sac(this);if(this.partie)sac.accrocher(this)}if(this.outil)dress[this.outil]?.(this)}return this.rig}
   // Avance vers un point ; vrai quand il y est.
   toward(x,z,speed=WALK){const dx=x-this.x,dz=z-this.z,d=hypot(dx,dz);if(d<speed*1.2){this.x=x;this.z=z;this.speed=0;return true}this.dir=atan2(-dz,dx);this.x+=dx/d*speed;this.z+=dz/d*speed;this.speed=speed;return false}
   face(x,z){this.dir=atan2(-(z-this.z),x-this.x)}
@@ -275,7 +275,7 @@ const monde=(()=>{
   // Clignements : irréguliers, parfois doubles. 1 : paupière à mi-course, 2 : fermée.
   cligne(t){const q=t*.4+this.seed,i=floor(q),u=(q-i)/.4,a=.3+1.7*noise(i*1.7+this.seed);let d=abs(u-a);if(noise(i*3.1+this.seed)>.74)d=min(d,abs(u-a-.27));return d<.045?2:d<.085?1:0}
   draw(t,near=true){
-   const r=this.body();r.root.visible=this.visible;if(!this.visible)return;
+   const r=this.body();if(!r.root.parent)world.add(r.root);r.root.visible=this.visible;if(!this.visible)return;
    // L'allure conduite pas à pas (step) ; sans elle, ou déplacé par une mise en page, la foulée se lit dans u.
    const K=this.K,suit=this.allure,A=suit&&hypot(suit.x-this.x,suit.z-this.z)<.5?suit:null,seul=!A&&this.moved>.012,dt=min(.1,max(0,t-(this.vu??t)));this.vu=t;
    const g=seul?this.furtif?gestes.G.furtif(this.u):locomotion.vecteur(locomotion.poser(this.u,this.moved*60/this.long,this.foulee)):this.mime?this.mime(t):this.joue(t);
@@ -308,7 +308,8 @@ const monde=(()=>{
    if(this.eclat){r.glow(this.teinte||'#ffffff',this.eclat)}else if(this.lit)r.glow(0,0);this.lit=!!this.eclat;
    this.extra?.(this,t);
   }
-  hide(){if(this.rig)this.rig.root.visible=false}
+  // Hors de vue, le corps quitte la scène : cent habitants endormis ne coûtent rien.
+  hide(){if(this.rig){this.rig.root.visible=false;this.rig.root.removeFromParent()}}
   point(name){this.rig.root.updateMatrixWorld(true);return new T.Vector3().setFromMatrixPosition(this.rig.parts[name].matrixWorld)}
  }
  // Accessoires accrochés à une pièce du corps.
