@@ -76,7 +76,7 @@
    ficele(t,{x:.95+1.1*G(),z:-.15,lien:k,balance:.09-.05*serre,maquille:PEUR});shade(-.72,.55);shade(.95+1.1*G(),-.15);
    const a=hand(p,0),b=boutLien(k);soie('lien',[a,[mix(a[0],b[0],.5),mix(a[1],b[1],.5)-.22*(1-serre),.5],b],.26);
    hit(26,.09,8);if(t>=7)paillettes([.1,2,-1.2],2.4,10,t,.2);if(t<9)flash(5,5,.35)}
-   ,[[5,'venus_lampes',1],[8,'venus_soie',.7,1.2],[26,'venus_soie',.9,.85],[27,'cible',.35,1.3]]],
+   ,[[5,'venus_lampes',1],[8,'venus_soie',.7,1.2],[26,'venus_soie',.9,.85],[27,'saisie',.35,1.3]]],
   // Un coup de blush sur chaque joue.
   [38,t=>{
    mood(1);const a=t<9?io(t/9):1,b=t<19?0:io(span(t,19,25)),tap=q=>max(0,sin(PI*span(t,q-3,q+5))),r=tap(9)+tap(26);
