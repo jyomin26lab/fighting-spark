@@ -7,7 +7,7 @@ const art=(()=>{
  // brut : valeurs lues telles quelles (masques, matières), jamais une couleur.
  function tex(nom,{brut}={}){
   if(textures.has(nom))return textures.get(nom);const c=document.createElement('canvas'),g=c.getContext('2d'),t=new T.Texture(c);c.width=c.height=1;g.fillStyle='#'+(brut?0:D[nom].c).toString(16).padStart(6,'0');g.fillRect(0,0,1,1);
-  if(!brut)t.colorSpace=T.SRGBColorSpace;t.wrapS=T.MirroredRepeatWrapping;t.anisotropy=4;t.needsUpdate=true;textures.set(nom,t);
+  if(!brut)t.colorSpace=T.SRGBColorSpace;t.wrapS=T.MirroredRepeatWrapping;t.anisotropy=8;t.loin=true;t.needsUpdate=true;textures.set(nom,t);
   image(nom).then(i=>{if(!i)return;t.dispose();t.image=i;t.needsUpdate=true});return t;
  }
  // Toile de fond : l'image occupe l de large, sa ligne de sol (fraction de sa hauteur) posée à l'origine. Sur les côtés elle repart en miroir,

@@ -206,7 +206,7 @@ const recit=(()=>{
  const near=(h,d=46)=>hypot(h.x-eye.x,h.z-eye.z)<d;
  function mondeVu(t){
   const D=L.def.heures[P.heure]||L.def.heures.matin,free=monde.shot,F=free?.p||hero;
-  clearWorld();L.root.visible=true;monde.coupe.value.set(hero.x,hero.y+1,hero.z,free||L.def.interieur?0:1.5);monde.cadre(flou);const cx=lens.position.x,cz=lens.position.z;
+  clearWorld();L.root.visible=true;monde.cadre(flou);monde.percer(L,hero,!free&&!L.def.interieur);if(L.def.vaste)hikari.fondre(L,free||veil.k>.9);const cx=lens.position.x,cz=lens.position.z;
   for(const a of L.anims){const d=hypot(a.x-cx,a.z-cz);a.o.visible=!a.o.userData.range&&d<a.far+(free?20:8);if(a.o.visible)a.fn(a.o,t)}
   const sky=monde.ciel(...(L.def.interieur&&free&&free.k>.5&&act.ambiance==='veille'?NUIT:D.ciel));sky.visible=true;sky.position.set(cx,0,cz);if(L.def.horizon)hikari.horizon(L.id,P.heure).position.set(cx,(L.def.base||0)-1,cz);
   hero.draw(t);let made=0;for(const h of gens){const seen=hypot(h.x-cx,h.z-cz)<(h.loin||44)*(free?1.9:1);if(!seen){h.hide();continue}if(!h.rig){if(made++&&veil.k<1)continue}h.draw(t,seen)}

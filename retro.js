@@ -69,7 +69,8 @@ const retro=(()=>{
  // Toutes les matières standard de Three passent par project_vertex ; les shaders d'effets ne sont pas touchés.
  const grid={value:new T.Vector2(0,0)};
  T.Material.prototype.onBeforeCompile=function(shader){
-  if(!shader.vertexShader.includes('#include <project_vertex>'))return;
+  // fixe : un décor de l'histoire ne s'aimante pas. Deux faces voisines, découpées autrement, s'arrondiraient chacune de son côté et se traverseraient ; les corps, eux, gardent leur tremblement.
+  if(this.fixe||!shader.vertexShader.includes('#include <project_vertex>'))return;
   shader.uniforms.retroGrid=grid;
   shader.vertexShader='uniform vec2 retroGrid;\n'+shader.vertexShader.replace('#include <project_vertex>',
    '#include <project_vertex>\n\tif(retroGrid.x>0.){vec2 g=gl_Position.xy/gl_Position.w;gl_Position.xy=floor(g*retroGrid+.5)/retroGrid*gl_Position.w;}');
@@ -266,7 +267,8 @@ const retro=(()=>{
  function scene(){
   const filter=S.texture?T.LinearFilter:T.NearestFilter;
   world.traverse(o=>{const m=o.material;if(!m||!m.map||m.map===ui)return;
-   if(m.map.magFilter!==filter){m.map.magFilter=filter;m.map.minFilter=S.texture?T.LinearMipmapLinearFilter:T.NearestFilter;m.map.needsUpdate=true}});
+   // De près, le grain choisi (net ou lissé) ; de loin, une image peinte (loin, art.js) garde toujours ses tailles réduites, sinon ses pixels scintillent dès que la caméra bouge. Les sols des combats, vus de près et de biais, restent nets.
+   if(m.map.magFilter!==filter){m.map.magFilter=filter;m.map.minFilter=m.map.loin||S.texture?T.LinearMipmapLinearFilter:filter;m.map.needsUpdate=true}});
  }
  function fog(color){
   // Brouillard coloré : la caméra est à 35 unités des combattants (jamais voilés), le panorama à 51 (voilé de 25 % à 83 %).

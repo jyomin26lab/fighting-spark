@@ -4,7 +4,6 @@
 const hikari=(()=>{
  const T=THREE,{Moule,noise,shade,mix}=monde,{C,M}=mobilier,{sin,cos,PI,max,min,abs,floor,ceil,round,hypot,atan2}=Math,TAU=PI*2;
  const PAS=3,TUILE=42,MARGE=66,PRES=92,LOIN=150,doux=k=>{k=max(0,min(1,k));return k*k*(3-2*k)};
- const BITUME=[0x62687a,0x5a6072],TROTTOIR=[0xe6dccb,0xdcd0bc,0xeee4d2],TERRE=[0xd8b27a,0xcfa66c,0xe0bc88],PLANCHE=[0xc08a52,0xb07a44,0xcc9862];
  // Teintes du sol, en lumière linéaire pour se fondre l'une dans l'autre.
  const TEINTES=Object.fromEntries(Object.entries({herbe:0x7db648,ombre:0x4f9a4c,soleil:0xb4c956,terre:0xb59a5c,talus:0x8f9a50,roc:0x948ea0,sable:0xf6dca4,sable2:0xf0cf90,mouille:0xc09a68}).map(([k,c])=>[k,new T.Color(c).toArray()]));
  const all={};
@@ -30,7 +29,7 @@ const hikari=(()=>{
   met(nom,x,z,ry=0,s=1,tint){this.items.push({x,z,ry:0,prop:nom,a:ry,s,tint});this.pris(x,z,1.1,1.1);return this}
   // Dallage d'une place, coupé en carrés pour que chaque morceau porte le sien.
   place(x0,z0,x1,z1,o={}){this.plat((x0+x1)/2,(z0+z1)/2,x1-x0,z1-z0,0,o.h,o.fondu??5);if(o.libre!==1)this.pris((x0+x1)/2,(z0+z1)/2,x1-x0,z1-z0);this.plan.places.push([x0,z0,x1,z1,o.ton||0]);
-   const nx=max(1,round((x1-x0)/20)),nz=max(1,round((z1-z0)/20));for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const a=mix(x0,x1,i/nx),b=mix(z0,z1,j/nz),c=mix(x0,x1,(i+1)/nx),d=mix(z0,z1,(j+1)/nz),X=(a+c)/2,Z=(b+d)/2;this.items.push({x:X,z:Z,ry:0,fn:(k,q)=>o.uni?q.rect(a-X,b-Z,c-X,d-Z,.045,o.uni):q.paves(a-X,b-Z,c-X,d-Z,.045,o.tons||C.dalle,o.size||1.7,i*7+j*13,o.joint||C.joint)})}}
+   const nx=max(1,round((x1-x0)/20)),nz=max(1,round((z1-z0)/20));for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const a=mix(x0,x1,i/nx),b=mix(z0,z1,j/nz),c=mix(x0,x1,(i+1)/nx),d=mix(z0,z1,(j+1)/nz),X=(a+c)/2,Z=(b+d)/2;this.items.push({x:X,z:Z,ry:0,fn:(k,q)=>{q.trous=surfaces.passages(this,X,Z,a,b,c,d);o.uni?q.rect(a-X,b-Z,c-X,d-Z,.045,o.uni):q.paves(a-X,b-Z,c-X,d-Z,.045,o.tons||C.dalle,o.size||1.7,i*7+j*13,o.joint||C.joint);q.trous=null}})}}
   // Rivière : le lit est creusé dans le terrain, l'eau suit la ligne à hauteur donnée [x,z] ou [x,z,niveau].
   riviere(pts,larg,niveau,o={}){const c=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(p[0],p[2]??niveau,p[1])),false,'centripetal');c.arcLengthDivisions=400;const n=max(2,round(c.getLength()/3)),ax=[],q=new T.Vector3(),g=new T.Vector3();for(let i=0;i<=n;i++){c.getPointAt(i/n,q);c.getTangentAt(i/n,g);const l=hypot(g.x,g.z)||1;ax.push([q.x,q.z,g.x/l,g.z/l,q.y])}const r={ax,larg,fond:o.fond??1.5,berge:o.berge??4.5};this.rivieres.push(r);this.plan.eaux.push({ax,larg});return r}
   // Lac : une ellipse d'eau, au niveau donné ou juste sous le terrain de son centre.
@@ -75,6 +74,7 @@ const hikari=(()=>{
      }
      if(j%50===49)yield;
     }
+    surfaces.emprises(this);
     // Occupation du sol, au mètre : rien ne pousse sur une rue ni dans un mur.
     const mark=(x,z,v=1)=>{const i=round(x-this.X0),j=round(z-this.Z0);if(i>=0&&j>=0&&i<this.ow&&j<this.nz*PAS+1)this.occ[j*this.ow+i]=v};
     for(const [x,z,a,b,co,s] of this.prises||[])for(let u=-a-.6;u<=a+.6;u+=.8)for(let v=-b-.6;v<=b+.6;v+=.8)mark(x+u*co+v*s,z-u*s+v*co);
@@ -93,8 +93,9 @@ const hikari=(()=>{
     for(let j=0;j*TUILE<this.nz*PAS;j++)for(let i=0;i*TUILE<this.nx*PAS;i++)tile(this.X0+i*TUILE+1,this.Z0+j*TUILE+1);
     for(const it of this.items){const q=tile(it.x,it.z);q.items.push(it);if(it.phare)q.r=max(q.r,it.phare)}
     for(const r of this.plan.routes)for(let i=0;i<r.ax.length-1;i+=6){const [x,z]=r.ax[min(r.ax.length-1,i+3)];tile(x,z).rubans.push([r,i,min(r.ax.length-1,i+6)])}
-    // Une tuile chargée se bâtit en plusieurs images, par paquets ; la tuile elle-même vient en dernier, c'est elle qui efface la silhouette du lointain.
-    for(const q of tiles.values()){q.tous=q.items;let part=q,n=0;q.items=[];for(const it of q.tous){if(n>=5){part={x:q.x,z:q.z,r:q.r,items:[],rubans:[]};const p=part;p.make=kit=>this.batir(kit,p);this.def.morceaux.push(p);n=0}part.items.push(it);n+=it.masse?2.6:it.prop?.12:1}}
+    // Une tuile chargée se bâtit en plusieurs images, par paquets, sans se montrer ; quand il ne lui manque plus rien, elle prend d'un coup la place de sa silhouette (fondre).
+    for(const q of tiles.values()){q.tous=q.items;q.parts=[];q.vue=false;let part=q,n=0;q.items=[];for(const it of q.tous){if(n>=5){part={x:q.x,z:q.z,r:q.r,items:[],rubans:[]};const p=part;p.make=kit=>this.batir(kit,p);this.def.morceaux.push(p);q.parts.push(p);n=0}part.items.push(it);n+=it.masse?2.6:it.prop?.12:1}
+     if(q.items.length||q.rubans.length)q.parts.push(q);for(const p of q.parts)p.tuile=q}
     this.def.morceaux.push(...tiles.values());this.items=null;yield;
    }
    const L=monde.open(this.id);if(!this.lieu){for(const s of this.spots||[])L.spots.push(s);for(const [name,x,z,r,k] of this.sons||[])L.sounds.push({name,x,z,r,k})}this.lieu=L;
@@ -104,7 +105,7 @@ const hikari=(()=>{
    this.etat=2;
   }
   // Rend tout ce que la zone occupe, sauf son plan : y revenir ne coûte que les maillages.
-  vider(){const L=this.lieu;if(!L||!this.sols)return;for(const p of [...L.built])L.unbuild(p);if(this.sols){this.sols.traverse(o=>o.isMesh&&o.geometry.dispose());L.root.remove(this.sols);this.sols=null;this.merMesh=null}for(const t of this.tiles.values())t.loin=null;this.etat=min(this.etat,1)}
+  vider(){const L=this.lieu;if(!L||!this.sols)return;for(const p of [...L.built])L.unbuild(p);if(this.sols){this.sols.traverse(o=>o.isMesh&&o.geometry.dispose());L.root.remove(this.sols);this.sols=null;this.merMesh=null}for(const t of this.tiles.values()){t.loin=null;t.vue=t.adieu=false}if(fonte.L===L)fonte.l=[];this.etat=min(this.etat,1)}
   // ── Lecture du terrain : exactement les triangles dessinés.
   sol(x,z){const n=this.nx+1,u=max(0,min(this.nx-.001,(x-this.X0)/PAS)),v=max(0,min(this.nz-.001,(z-this.Z0)/PAS)),i=floor(u),j=floor(v),f=u-i,g=v-j,H=this.H,q=j*n+i,G=H[q],F=H[q+1],A=H[q+n],E=H[q+n+1];return f+g<=1?G+(F-G)*f+(A-G)*g:E+(A-E)*(1-f)+(F-E)*(1-g)}
   pente(x,z){const e=1.2;return hypot(this.sol(x+e,z)-this.sol(x-e,z),this.sol(x,z+e)-this.sol(x,z-e))/(2*e)}
@@ -115,7 +116,7 @@ const hikari=(()=>{
    for(const r of this.rivieres){const w=r.larg/2+r.berge;for(let i=0;i<r.ax.length;i+=1){const p=r.ax[i];if(abs(p[0]-x)<w&&abs(p[1]-z)<w&&hypot(p[0]-x,p[1]-z)<w&&g<p[4]-.25)return true}}return false}
   interdit(x,z,y,L){const [a,b,c,d]=this.def.bornes;if(x<a||x>c||z<b||z>d)return true;
    // Poches d'où l'on ne pourrait pas remonter.
-   for(const [u,v,r] of this.def.clos||[])if(hypot(x-u,z-v)<r)return true;const s=this.sol(x,z);if(L.ground(x,z,y)>s+.02)return false;return this.pente(x,z)>1.25||this.noye(x,z,s)}
+   for(const [u,v,r] of this.def.clos||[])if(hypot(x-u,z-v)<r)return true;const s=this.sol(x,z);if(L.ground(x,z,y)>s+surfaces.dessus(this,x,z)+.02)return false;return this.pente(x,z)>1.25||this.noye(x,z,s)}
   // ── Construction d'une tuile.
   terrain(t){
    const b=new Moule(),n=this.nx+1,c=TUILE/PAS,H=this.H,{p,c:K,g:R}=b.solid,N=b.solid.n=[],rang=matieres.rang,taille=matieres.taille;
@@ -124,7 +125,7 @@ const hikari=(()=>{
     let use=0,rue=0;for(const [a,b] of [[-2,0],[2,0],[0,2],[0,-2],[0,0]]){const o=round(z-this.Z0+b)*this.ow+round(x-this.X0+a);if(this.occ[o])use++;if(this.occ[o]===2)rue++}use=use&&use<5?.22+.08*use:0;
     const sable=this.bord&&z>this.bord.z-6||this.def.teinte?.(x,z,H[q],raide)===C.sable,u=.5+.5*sin(x*.052+2*sin(z*.031)),v=.5+.5*sin(z*.074+x*.02+1.7*sin(x*.017)),m=(a,b,k)=>a.map((q,i)=>q+(b[i]-q)*k);
     let c=sable?m(TEINTES.sable,TEINTES.sable2,k*.7+.3*v):m(m(TEINTES.ombre,TEINTES.herbe,.35+.65*u),TEINTES.soleil,.5*v*v+.12*k);if(!sable)c=m(c,TEINTES.terre,use);else if(this.bord)c=m(c,TEINTES.mouille,.75*doux((z-this.bord.z+7+1.6*sin(x*.11))/3));
-    c=m(c,TEINTES.talus,doux((raide-.5)/.35));c=m(c,TEINTES.roc,doux((raide-.95)/.4));return [c.map(q=>q*(.93+.1*k)),[-gx/l,1/l,-gz/l],raide,sable,use,rue===5?.13:0]};
+    c=m(c,TEINTES.talus,doux((raide-.5)/.35));c=m(c,TEINTES.roc,doux((raide-.95)/.4));return [c.map(q=>q*(.93+.1*k)),[-gx/l,1/l,-gz/l],raide,sable,use,rue===5?surfaces.CREUX:0]};
    const vus=new Map(),S=(i,j)=>{const k=j*n+i;let q=vus.get(k);if(!q)vus.set(k,q=teinte(i,j));return q};
    for(let j=t.j*c;j<min(this.nz,(t.j+1)*c);j++)for(let i=t.i*c;i<min(this.nx,(t.i+1)*c);i++){const a=[i,j+1],e=[i+1,j+1],f=[i+1,j],g=[i,j];
     for(const l of [[a,e,f],[a,f,g]]){const q=l.map(v=>S(...v)),d=(q[0][2]+q[1][2]+q[2][2])/3,m=d>.95?rang.roche:q.filter(v=>v[3]).length>1?rang.sable:d>.62||q[0][4]+q[1][4]+q[2][4]>1.6?rang.terre:rang.herbe,s=taille[m];
@@ -135,7 +136,7 @@ const hikari=(()=>{
    const b=new Moule();for(const it of t.tous){const y=this.sol(it.x,it.z);
     if(it.prop){const f=profils[it.prop];if(f)b.at(it.x,y,it.z,it.a,()=>f(b),it.s)}
     else if(it.masse){const [w,h,d,col,toit,dz=0]=it.masse;b.at(it.x,y,it.z,it.ry,()=>{b.box(0,-.5,dz,w,h+.5,d,col);if(toit)b.box(0,h,dz,w+1,min(3.4,d*.4),d+1,toit,{tx:.96,tz:.06})})}}
-   if(b.empty)return;const g=new T.Group();b.mesh(g,monde.pierre,false);g.traverse(o=>{o.matrixAutoUpdate=false});g.visible=!this.lieu.built.has(t);t.loin=g;this.sols.add(g);
+   if(b.empty)return;const g=new T.Group();b.mesh(g,monde.pierre,false);g.traverse(o=>{o.matrixAutoUpdate=false});g.visible=!t.vue;t.loin=g;this.sols.add(g);
   }
   batir(k,t){
    const b=k.b;for(const it of t.items){
@@ -144,30 +145,7 @@ const hikari=(()=>{
     const y=it.bas?mix(this.sol(...it.bas[0]),this.sol(...it.bas[1]),.5):it.yf?.()??it.y??this.sol(it.x,it.z);
     b.at(it.x,y,it.z,it.ry,()=>{if(it.prop)k.put(it.prop,0,0,it.a,it.s,it.tint);else it.fn(k,b)});
    }
-   for(const [r,i,j] of t.rubans)this.ruban(k,r,i,j);
-  }
-  // Rue : des rangées en travers de la ligne, au ras du terrain.
-  ruban(k,r,i0,i1){
-   const b=k.b;
-   const lift=.05+(r.trot?.03:.007*(r.n%6)),w=r.larg/2,H=(x,z,d=0)=>[x,this.sol(x,z)+lift+d,z],at=(i,u)=>{const p=r.ax[i];return [p[0]-p[3]*u,p[1]+p[2]*u]};
-   const m=max(2,round(r.larg/1.35)),bout=i=>i===0||i===r.ax.length-1;
-   for(let i=i0;i<i1;i++){
-    if(r.trot){
-     const q=(u,v,c,d,e=d,k=1)=>b.quad(H(...at(i,v),e),H(...at(i+1,v),e),H(...at(i+1,u),d),H(...at(i,u),d),c,k,1),T=w+r.trot,B=0xb0a8a0;
-     b.en('asphalte',()=>{q(-w,0,BITUME[0],0);q(0,w,BITUME[0],0)});
-     // Bordure en relief, caniveau sombre, dalles du trottoir ; de loin en loin, une plaque d'égout ou une reprise d'enrobé.
-     for(const s of [-1,1]){const o=(u,v,...a)=>s>0?q(u,v,...a):q(-v,-u,...a);o(w-.34,w,0x4a5060,.004);b.en('beton',()=>{o(w,w+.22,B,.1);o(w-.01,w,0x8a8480,s>0?0:.1,s>0?.1:0)});b.en('dalle',()=>o(w+.22,T,TROTTOIR[(i*2+(s>0))%3],.09));o(T,T+.05,0x9a9288,s>0?.09:-.1,s>0?-.1:.09)}
-     const n=noise(i*3.1+r.n*7),[X,Z]=at(i,w*(n>.5?.45:-.5)),Y=this.sol(X,Z)+lift+.012;if(n<.05)b.disc(X,Z,.42,Y,0x3e4452,10);else if(n>.95)b.en('asphalte',()=>b.disc(X,Z,.95,Y,0x4c5262,7,.6));else if(n<.09)for(let j=0;j<5;j++){const [x,z]=at(i,w-.22);b.rect(x-.26+j*.11,z-.16,x-.2+j*.11,z+.16,this.sol(x,z)+lift+.02,0x1e222c)}
-     if(r.type==='route'?i%4<2:i%6<2)q(-.07,.07,0xf4ecd8,.012);continue}
-    const brut=r.type==='terre',tons=brut?TERRE:r.type==='planches'?PLANCHE:C.dalle,joint=brut?0xc09a62:r.type==='planches'?0x7a5230:C.joint,node=(i,j)=>{const e=j===0||j===m,u=(j/m-.5)*r.larg+(brut&&e?(noise(i*3.1+j+r.n)-.5)*.5:e?0:(noise(i*3.3+j*7.1+r.n)-.5)*.6),v=bout(i)||r.type==='planches'?0:(noise(i*5.7+j*2.3+r.n)-.5)*.55,p=at(i,u);return [p[0]+r.ax[i][2]*v,p[1]+r.ax[i][3]*v]};
-    if(r.type==='planches'){for(const q of [0,.5]){const l=(i,u,k)=>{const a=at(i,u),e=at(i+1,u);return [mix(a[0],e[0],k),mix(a[1],e[1],k)]};b.quad(H(...l(i,w,q+.04)),H(...l(i,w,q+.47)),H(...l(i,-w,q+.47)),H(...l(i,-w,q+.04)),tons[(i*2+q*2)%3])}continue}
-    const A=[...Array(m+1)].map((_,j)=>node(i,j)),B=[...Array(m+1)].map((_,j)=>node(i+1,j));
-    if(brut){b.en('terre',()=>{const O=(p,q,k)=>[mix(q[0],p[0],k),mix(q[1],p[1],k)];for(let j=0;j<m;j++)b.quad(H(...A[j]),H(...A[j+1]),H(...B[j+1]),H(...B[j]),tons[(j>0&&j<m-1)*1]);for(const [a,e,c,d] of [[A[0],A[1],B[0],B[1]],[A[m],A[m-1],B[m],B[m-1]]]){const u=O(a,e,1.22),v=O(c,d,1.22);a===A[0]?b.quad(H(...u,-.03),H(...a),H(...c),H(...v,-.03),0xa8a05a):b.quad(H(...a),H(...u,-.03),H(...v,-.03),H(...c),0xa8a05a)}});
-     // Le chemin est bordé d'herbes et de cailloux que personne ne coupe.
-     for(const p of [A[0],A[m]])if(noise(i*2.7+p[0])>.55)k.put(noise(i+p[1])>.7?'galet':'touffe',p[0]-0,p[1]-0,i,.7+.3*noise(i),undefined,this.sol(p[0],p[1]));continue}
-    for(let j=0;j<m;j++)b.quad(H(...A[j]),H(...A[j+1]),H(...B[j+1]),H(...B[j]),joint);
-    for(let j=0;j<m;j++){const Q=[A[j],A[j+1],B[j+1],B[j]],o=Q.reduce((s,p)=>[s[0]+p[0]/4,s[1]+p[1]/4],[0,0]),R=Q.map(p=>{const d=hypot(p[0]-o[0],p[1]-o[1])||1;return H(p[0]-(p[0]-o[0])/d*.05,p[1]-(p[1]-o[1])/d*.05,.014)});b.quad(...R,tons[floor(noise(i*3.7+j*9.1+r.n)*tons.length)])}
-   }
+   for(const [r,i,j] of t.rubans)surfaces.createRoadSurface(k,this,r,i,j);
   }
   // Une rangée de maisons le long d'une rue, façades tournées vers elle. quoi(i) rend les réglages de la maison, ou rien pour laisser un trou.
   rangee([x0,z0],[x1,z1],n,quoi){const a=atan2(-(z1-z0),x1-x0);for(let i=0;i<n;i++){const o=quoi(i);if(!o)continue;const u=(i+.5)/n;lots.maison(this,mix(x0,x1,u),mix(z0,z1,u),a,o)}}
@@ -180,7 +158,7 @@ const hikari=(()=>{
  const lots={
   maison(Z,x,z,ry,o={}){const {w=10,d=8,etages=1,tons=C.bleu,h=3}=o,W=o.jardin===0?w:w+4,H=o.style==='moderne'?5.6:etages*h*.97+.2;return Z.pose(x,z,ry,k=>{M.maison(k,0,0,{w,d,etages,tons,...o});o.plus?.(k,k.b)},{sol:[W,d+3,-d/2+1],carte:o.boutique?'commerce':'maison',masse:[w,H,d,o.style==='cottage'?0xc8b8a0:o.mur||C.mur,o.style==='moderne'?0:tons[0],-d/2]})}
  };
- const zone=(id,def)=>{def.morceaux=[];def.vaste=1;def.interdit=(x,z,y,L)=>all[id].interdit(x,z,y,L);def.sol=(x,z)=>all[id].sol(x,z);all[id]=new Zone(id,def);monde.lieu(id,def);return all[id]};
+ const zone=(id,def)=>{def.morceaux=[];def.vaste=1;def.interdit=(x,z,y,L)=>all[id].interdit(x,z,y,L);def.sol=(x,z)=>surfaces.getSurfaceHeight(all[id],x,z);def.terrain=(x,z)=>all[id].sol(x,z);all[id]=new Zone(id,def);monde.lieu(id,def);return all[id]};
  // ── Horizon commun : montagnes, mer, ville, académie sur sa colline, à leur place par rapport à la zone. Il suit la caméra ; sa lumière est peinte dans la couleur.
  const horizons=new Map(),uTeinte=new T.Color();
  const peint=new T.MeshBasicMaterial({vertexColors:true,fog:false});
@@ -212,7 +190,17 @@ const hikari=(()=>{
  };
  // Chargement et déchargement autour du joueur : un morceau par image. Pendant un plan de cinéma, on garde ce qui entoure le joueur.
  function suivre(L,x,z,n=1,garde){const m=L.def.morceaux;let made=0;for(;made<n;made++){let best,low=PRES;for(const p of m){if(L.built.has(p)||!p.items.length&&!p.rubans.length)continue;const d=hypot(p.x-x,p.z-z)-p.r;if(d<low){low=d;best=p}}if(!best)break;L.build(best)}
-  if(!made&&!garde)for(const p of L.built)if(hypot(p.x-x,p.z-z)-p.r>LOIN){L.unbuild(p);break}return made}
+  // PRES pour charger, LOIN pour rendre : l'écart entre les deux évite qu'un aller-retour sur une limite ne fasse battre le décor.
+  if(!made&&!garde)for(const q of all[L.id].tiles.values()){const loin=hypot(q.x-x,q.z-z)-q.r>LOIN;if(q.vue)q.adieu=loin;else if(loin&&!fonte.l.some(l=>l[0]===q))for(const p of q.parts)L.unbuild(p)}return made}
+ // Passage d'une tuile entre sa silhouette et son détail : un fondu tramé d'un tiers de seconde, ou d'un coup (net : sous le voile, ou quand le plan change). Jamais les deux entières à la fois.
+ const fonte={L:null,l:[],k:0};
+ function fondre(L,net){
+  const F=fonte,finir=()=>{for(const [q,vue] of F.l){for(const p of q.parts)if(p.root){monde.emprunte(p.root,0);p.root.visible=vue}if(q.loin){monde.emprunte(q.loin,0);q.loin.visible=!vue}q.vue=vue;q.adieu=false;if(!vue)for(const p of q.parts)F.L.unbuild(p)}F.l=[]};
+  if(F.L!==L){finir();F.L=L}if(net&&F.l.length)finir();
+  if(!F.l.length){for(const q of all[L.id].tiles.values())if(q.parts.length&&(q.vue?q.adieu:q.parts.every(p=>L.built.has(p))))F.l.push([q,!q.vue]);if(!F.l.length)return;if(net){finir();return}
+   F.k=0;for(const [q,vue] of F.l){for(const p of q.parts){monde.emprunte(p.root,vue?1:-1);p.root.visible=true}if(q.loin){monde.emprunte(q.loin,vue?-1:1);q.loin.visible=true}}}
+  F.k+=1/20;if(F.k>=1){finir();return}monde.venir.value=F.k;monde.partir.value=-F.k;
+ }
  // Étapes pour arriver quelque part : le terrain, puis tout ce qui se voit d'emblée.
  function* arriver(id,x,z){const q=all[id];if(!q)return;yield* q.preparer();const L=q.lieu;for(;;){let best,low=62;for(const p of L.def.morceaux){if(L.built.has(p)||!p.items.length&&!p.rubans.length)continue;const d=hypot(p.x-x,p.z-z)-p.r;if(d<low){low=d;best=p}}if(!best)break;L.build(best);yield}}
  // Préparation d'une zone, image après image : zone voisine pendant la marche, destination sous le voile. Rend vrai quand tout est prêt.
@@ -226,5 +214,5 @@ const hikari=(()=>{
  const passage=(de,vers)=>all[de]&&plans(de).sorties.find(s=>s.vers===vers);
  // Le plan d'une zone, lisible sans la construire (carte, passages).
  const plans=id=>{const q=all[id];if(!q.etat&&!q.trace){q.def.plan(q);q.trace=1}return q.plan};
- return {all,zone,avancer,menage,passage,plans,Zone,lots,haie,profils,horizon,paysage,suivre,arriver,PAS,TUILE,BITUME,TROTTOIR};
+ return {all,zone,avancer,menage,passage,plans,Zone,lots,haie,profils,horizon,paysage,suivre,arriver,PAS,TUILE,PRES,LOIN,fondre,enFondu:q=>fonte.l.some(l=>l[0]===q)};
 })();

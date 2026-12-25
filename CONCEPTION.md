@@ -273,6 +273,25 @@ Contrôle : `node tests/histoire.cjs` (sauvegardes, import, progression), puis `
 
 Limites : pas de doublage ; les habitants ne se déplacent pas d’une zone à l’autre ; l’heure ne change qu’avec l’histoire.
 
+### La stabilité de l’image
+
+Un décor ne doit jamais clignoter. Ces dix règles valent pour toute nouvelle zone et pour toute image générée (ImageGen).
+
+1. **Aucune face en double.** Une boîte posée contre une autre s’arrête à elle ; une face cachée ne se construit pas.
+2. **Aucune face superposée sans couche.** Ce qui se pose sur autre chose passe par `b.sur('DECAL', …)` ou par une fonction de `surfaces.js`. `SURFACE_LAYERS` donne l’ordre, pas une hauteur. Ne coupez jamais `depthTest` ou `depthWrite` pour cacher un conflit.
+3. **Une seule hauteur du sol.** `surfaces.getSurfaceHeight` pour les pas, `surfaces.sampleTerrainHeight` pour le terrain nu. Pas de hauteur écrite à la main dans un lieu.
+4. **Les rues se croisent, elles ne s’empilent pas.** `createRoadSurface` découpe les emprises, ouvre le terrain dessous et pose les passages piétons.
+5. **Un repère de matière cohérent.** Un pavé, une planche, une façade gardent leur sens (`b.fil`) ; un joint se dessine avec `b.joint`, qui le fond dans la couleur moyenne au loin.
+6. **Le bon filtrage.** De loin, toujours les tailles réduites de l’image (mipmaps) ; de près, le grain rétro. Les toiles dessinées en direct et les textures de données gardent leur réglage.
+7. **Des transparences simples.** Plantes et images détourées : `alphaTest`, jamais `transparent`. La vraie transparence est réservée à l’eau, au verre et aux effets.
+8. **Un détail qui arrive en fondu.** Silhouette et détail d’une tuile ne sont jamais entiers en même temps ; on charge à `PRES`, on rend à `LOIN`.
+9. **Un terrain continu.** Ce qui épouse le relief est découpé sur sa grille (`draper`), sinon une fente s’ouvre.
+10. **Une validation en mouvement.** Une capture fixe ne montre pas un clignotement. Marchez, tournez, passez derrière un arbre, puis ouvrez `#renderdebug` et cherchez les faces suspectes.
+
+Images générées : elles entrent par `assets/atelier.py`, qui les range avec 16 pixels de marge et prolonge leurs bords. Ne posez jamais une image directement dans la planche.
+
+`#renderdebug` (développement seulement) montre fil de fer, normales, profondeur, repères, matières, couches, transparences, morceaux, silhouettes, instances et ombres, et coupe chaque effet séparément. Son relevé ne supprime rien : il donne des endroits à regarder.
+
 ## Boss final : Chimère-09
 
 - Combattant n° 9 de `fighters`, jamais de `roster` : aucune liste des neuf athlètes ne le contient par accident. `cast()` l’ajoute au Versus une fois `arcade.boss` vrai.

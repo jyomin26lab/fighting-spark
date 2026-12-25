@@ -14,7 +14,7 @@
   livres(b){for(const s of [-1,1]){b.quad(...(s>0?[[0,-.2,.12],[.36,-.14,.04],[.36,.24,.04],[0,.18,.12]]:[[-.36,-.14,.04],[0,-.2,.12],[0,.18,.12],[-.36,.24,.04]]),PAP,.82,1);for(let i=0;i<3;i++)b.bar([s*.07,.08-i*.1,.13],[s*.28,.12-i*.1,.08],.02,0x8a7a6a)}b.box(0,-.24,.03,.76,.05,.04,0x3a6aa8)},
   vetements(b){plan(b,[[-.18,-.28],[.18,-.28],[.18,.22],[-.18,.22]],.08,0xe8583a);for(const s of [-1,1])plan(b,s>0?[[.16,.06],[.28,-.02],[.38,.14],[.18,.24]]:[[-.38,.14],[-.28,-.02],[-.16,.06],[-.18,.24]],.08,0xe8583a);b.etoile(0,-.02,.09,.12,PAP,.02)},
   sport(b){b.blob(0,0,.06,.27,.27,.14,0xe8792a,3,.01);b.bar([-.26,0,.2],[.26,0,.2],.025,0x4a2a1a);b.bar([0,-.26,.2],[0,.26,.2],.025,0x4a2a1a)},
-  cafe(b){b.cyl(-.04,-.2,.06,.15,.21,.3,10,PAP);b.cyl(-.04,.08,.06,.18,.18,.02,10,0x6a4426);anneau(b,.2,-.04,.09,.045,.06,PAP,8);b.cyl(-.04,-.24,.06,.3,.3,.03,12,0xe8dcc8);for(const s of [-.1,.02])b.bar([s,.16,.06],[s+.05,.36,.06],.035,0xd8ccc0)},
+  cafe(b){b.cyl(-.04,-.2,.06,.15,.21,.3,10,PAP);b.cyl(-.04,.09,.06,.18,.18,.02,10,0x6a4426);anneau(b,.2,-.04,.09,.045,.06,PAP,8);b.cyl(-.04,-.24,.06,.3,.3,.03,12,0xe8dcc8);for(const s of [-.1,.02])b.bar([s,.16,.06],[s+.05,.36,.06],.035,0xd8ccc0)},
   bol(b){b.cyl(0,-.22,.05,.14,.32,.28,12,0xc8382c);b.cyl(0,.05,.05,.29,.29,.02,12,0xf0c878);for(let i=0;i<5;i++)b.blob(-.16+i*.08,.09,.1,.07,.05,.06,i%2?PAP:0xf4d890,i,.1);for(const s of [0,.07])b.bar([.02+s,.08,.05],[.34+s,.4,.02],.03,0x7a4426)},
   fleuriste(b){for(let i=0;i<6;i++){const a=i/6*TAU;b.blob(.17*cos(a),.05+.17*sin(a),.05,.11,.11,.05,0xf48ab8,i,.06)}b.blob(0,.05,.1,.09,.09,.06,OR,1,.05);b.bar([0,-.14,.03],[.03,-.36,.03],.04,0x4a8a34);b.blob(.14,-.26,.04,.12,.05,.03,0x5fa03c,2,.1)},
   disques(b){rond(b,0,0,.3,.06,0x1c1c26,18);anneau(b,0,0,.21,.012,.065,0x4a4a58,16);rond(b,0,0,.11,.07,0xe8583a,10);rond(b,0,0,.025,.08,PAP,6)},
@@ -26,7 +26,7 @@
   outils(b){b.bar([-.2,-.26,.05],[.12,.12,.05],.08,0x8a5a34);b.at(.16,.18,.05,0,()=>b.box(0,-.06,0,.36,.14,.12,0x8a96a4))}
  };
  // ── Ce qu'on voit derrière la vitre : v(b,W,k) pour une baie de largeur W, le bas de la vitrine à y=0, haute de 1.6.
- const etageres=(b,W,ys,c=0x9a6a3c)=>{for(const y of ys)b.box(0,y,.09,W,.045,.2,c)};
+ const etageres=(b,W,ys,c=0x9a6a3c)=>{for(const y of ys)b.box(0,y,.09,W,.045,.18,c)};
  const file=(n,W,fn)=>{for(let i=0;i<n;i++)fn(-W/2+W*(i+.5)/n,i)};
  const VITRINE={
   boulanger(b,W){etageres(b,W,[0,.62]);file(max(3,round(W/.36)),W,(x,i)=>{i%3===2?b.cyl(x,.045,.1,.11,.13,.12,8,0xe8b05c):b.blob(x,.13,.12,.15,.09,.09,[0xd8923c,0xc87c30][i%2],i,.12);b.cyl(x,.665,.1,.1,.1,.02,8,PAP);b.blob(x,.75,.1,.08,.08,.07,[0xf4a0b8,0x8a4a2a,0xffe08a,0xe84a3a][i%4],i,.1)});file(max(2,round(W/.5)),W,(x,i)=>b.bar([x-.03,1.15,.07],[x+.06,1.55,.07],.09,0xd8a050))},
@@ -81,7 +81,7 @@
    b.lum(()=>{for(let i=0;i<q;i+=2){const x=a+L*(i+.2)/q;b.quad([x,.72,.31],[x+.05,.72,.31],[x+.37,2.22,.31],[x+.32,2.22,.31],0xf4e8d0,.7,1.05)}})}
   M.porte(b,px,.02,.1,1.25,2.15,shade(c,.86),{cadre:shade(c,1.15)});b.en('dalle',()=>b.box(px,-.12,.5,1.9,.18,.6,0xd8ccbc));
   // Bandeau et enseigne en volume ; une autre, plantée en drapeau, se lit de loin dans la rue.
-  b.box(0,2.34,.16,W+.1,.58,.2,c);b.box(0,2.9,.2,W+.3,.1,.34,shade(c,1.25));
+  b.box(0,2.34,.16,W+.1,.58,.2,c);b.box(0,2.9,.2,W+.3,.12,.34,shade(c,1.25));
   const X=porte?-porte*w*.12:0;rond(b,X,2.63,.36,.27,PAP,18);b.at(X,2.62,.29,0,()=>emblemeDe(b,genre),.86);for(const s of [-1,1])for(let i=0;i<3;i++)b.box(X+s*(.62+i*.24),2.6,.27,.14,.05,.02,i%2?OR:PAP);
   const ex=porte>0?-W/2+.1:W/2-.1;b.bar([ex,3.36,.1],[ex,3.36,1.12],.05,ENC);b.bar([ex,3.36,.9],[ex,3.05,.1],.03,ENC);b.at(ex,2.94,.74,0,()=>{for(const s of [1,-1])b.at(0,0,0,s*N,()=>{rond(b,0,0,.36,.045,c,16);rond(b,0,0,.31,.05,PAP,16);b.at(0,-.02,.07,0,()=>emblemeDe(b,genre),.78)});b.bar([0,.36,0],[0,.42,0],.04,ENC)});
   // Stores : chacun sa coupe.
@@ -110,7 +110,7 @@
    // Escalier de secours, une volée par étage.
    if(style==='brique'&&s>0)b.en('metal',()=>{for(let j=1;j<n;j++){const y=j*h+.1,e=j%2?1:-1;b.box(-d*.05,y,.6,2.6,.07,1,sombre,{under:1});M.garde(b,-d*.05-1.3,1.1,-d*.05+1.3,1.1,y,sombre,.36,.8);if(j>1)for(let i=0;i<8;i++)b.box(-d*.05+e*(-1+i*.27),y-h+i*h/8+.2,.7,.26,.05,.5,sombre)}b.bar([-d*.05-.6,h+.1,1],[-d*.05-.6,.9,1],.05,sombre);b.bar([-d*.05-.2,h+.1,1],[-d*.05-.2,.9,1],.05,sombre);for(let i=0;i<6;i++)b.bar([-d*.05-.6,1.1+i*.34,1],[-d*.05-.2,1.1+i*.34,1],.04,sombre)})});
   b.at(0,0,-d,PI,()=>{const m=max(2,round(w/3.4));for(let j=0;j<n;j++)for(let i=0;i<m;i++){const x=-w/2+w*(i+.5)/m;if(!j&&i===m-1){M.porte(b,x,0,.03,1,2.1,0x5a6a74);b.box(x,2.5,.4,1.5,.08,.8,sombre);continue}if(noise(seed+i*5+j*3)>.18)M.fenetre(b,x,j*h+1,.03,1.1,1.2,{...p,graine:seed+40+i+j*7})}
-   if(n>1)M.linge(b,-w*.42,.5,-w*.08,.5,h*2-.3,seed);b.bar([w*.02,0,.12],[w*.02,n*h,.12],.15,0x7a848c);for(let i=0;i<2;i++){b.box(-w*.32+i*.8,0,.55,.7,.95,.6,[0x4a8a5a,0x5a7a9a][i],{tx:1.08});b.box(-w*.32+i*.8,.95,.58,.78,.08,.7,[0x3a7a4a,0x4a6a8a][i])}k.put('carton',w*.3,-.0-.7,.3)});
+   if(n>1)M.linge(b,-w*.42,.5,-w*.08,.5,h*2-.3,seed);b.bar([w*.02,0,.13],[w*.02,n*h,.13],.15,0x7a848c);for(let i=0;i<2;i++){b.box(-w*.32+i*.8,0,.55,.7,.95,.6,[0x4a8a5a,0x5a7a9a][i],{tx:1.08});b.box(-w*.32+i*.8,.95,.58,.78,.08,.7,[0x3a7a4a,0x4a6a8a][i])}k.put('carton',w*.3,-.0-.7,.3)});
  }
  // Sur le toit : chacun y a installé ce qui lui manquait en bas.
  function sommet(k,w,d,H,seed,clair){
@@ -119,7 +119,7 @@
    ()=>{for(let i=0;i<3;i++)b.at(-w*.26+i*2,H,-d*.55,0,()=>{b.quad([-.85,.3,.8],[.85,.3,.8],[.85,1.2,-.6],[-.85,1.2,-.6],0x2a4a7a,.8,1.2);for(let j=1;j<4;j++)b.bar([-.85,.3+j*.225,.81-j*.35],[.85,.3+j*.225,.81-j*.35],.03,0x9ac0dc);for(const s of [-.7,.7])b.box(s,0,-.5,.07,1.15,.07,0x8a94a0)});b.box(w*.32,H,-d*.6,2.2,2.1,2,shade(clair,.94));b.box(w*.32,H+2.1,-d*.6,2.5,.14,2.3,0x8a949c);b.box(w*.32,H,-d*.6+1.02,.9,1.8,.06,0x4a6a8a)}
   ][seed%3]();M.antenne(b,-w*.4,H,-d*.35);if(seed%2)M.antenne(b,w*.42,H,-d*.8);
  }
- const entree=(k,c,c2,s=1)=>{const b=k.b;M.porte(b,0,.05,.05,1.7,2.3,c);b.box(0,2.66,.75,2.9,.12,1.4,c2,{under:1});for(const q of [-1,1])b.bar([q*1.3,2.7,1.35],[q*1.3,3.15,.1],.04,ENC);b.en('dalle',()=>{b.box(0,-.2,.7,3,.24,1.4,0xd8ccbc);b.box(0,-.3,1.5,3.4,.2,.7,0xc8bcac)});b.box(1.7,1.1,.08,.62,.7,.12,0x8a949c);for(let i=0;i<6;i++)b.box(1.52+(i%2)*.36,1.14+.2*floor(i/2),.145,.3,.16,.02,i===3?0xe8a040:0xc8d0d4)};
+ const entree=(k,c,c2,s=1)=>{const b=k.b;M.porte(b,0,.05,.05,1.7,2.3,c);b.box(0,2.66,.75,2.9,.12,1.4,c2,{under:1});for(const q of [-1,1])b.bar([q*1.3,2.7,1.35],[q*1.3,3.15,.1],.04,ENC);b.en('dalle',()=>{b.box(0,-.2,.7,3,.24,1.4,0xd8ccbc);b.box(0,-.3,1.5,3.4,.2,.7,0xc8bcac)});b.box(1.72,1.1,.09,.62,.7,.14,0x8a949c);for(let i=0;i<6;i++)b.box(1.52+(i%2)*.36,1.14+.2*floor(i/2),.165,.3,.16,.02,i===3?0xe8a040:0xc8d0d4)};
  const IMM={
   // Brique, chaînes d'angle et balcon filant : le centre d'avant.
   brique(k,p){const {b,w,d,n,h,H,seed,boutique}=p,B=BRIQ[seed%3],P=0xe8dcc4,o={cadre:0xf0e8d8,appui:P};
@@ -153,7 +153,7 @@
   // Pavillons de l'académie : arcades, pilastres, toit bleu.
   campus(k,p){const {b,w,d,n,h,H,seed}=p,B=0xf6eedf,P=0xffffff,BL=0x3a5ab0,m=2*round(w/7.4)+1,L=w/m,o={cadre:P,appui:0xe0d4c0};
    b.en('crepi',()=>b.box(0,0,-d/2,w,H,d,B));b.en('dalle',()=>b.box(0,-.4,-d/2,w+.5,.9,d+.5,0xc4b8a8));
-   for(let i=0;i<=m;i++){const x=-w/2+L*i;b.box(x,.5,.14,.62,H-.5,.36,P);b.box(x,.5,.18,.84,.5,.5,0xe0d4c0);b.box(x,H-.5,.18,.84,.3,.5,0xe0d4c0)}
+   for(let i=0;i<=m;i++){const x=-w/2+L*i;b.box(x,.5,.14,.62,H-.52,.36,P);b.box(x,.5,.18,.84,.5,.5,0xe0d4c0);b.box(x,H-.5,.18,.84,.3,.5,0xe0d4c0)}
    for(let i=0;i<m;i++){const x=-w/2+L*(i+.5),R=min(1.05,L/2-.5);if(i!==(m-1)/2){b.box(x,.75,.04,R*2,1.3,.05,0x4a7ab8);for(let q=0;q<8;q++){const a=q/8*PI,e=(q+1)/8*PI;b.tri([x,2.05,.07],[x+R*cos(a),2.05+.8*sin(a),.07],[x+R*cos(e),2.05+.8*sin(e),.07],0x5a90cc);b.bar([x+R*cos(a),2.05+.8*sin(a),.1],[x+R*cos(e),2.05+.8*sin(e),.1],.13,P)}for(const s of [-1,0,1])b.box(x+s*R,.7,.1,.09,s?1.4:2.1,.1,P);b.box(x,.6,.16,R*2+.4,.12,.36,0xe0d4c0)}
     for(let j=1;j<n;j++)M.fenetre(b,x,j*h+.7,.03,1.5,1.7,{...o,rideau:0xdfe8f4,graine:seed+i+j*7})}
    for(let j=1;j<n;j++)b.box(0,j*h-.02,.06,w+.1,.2,.24,0xe8dcc8);b.box(0,H-.1,-d/2,w+.9,.34,d+.9,P);b.at(0,0,0,0,()=>M.toit(b,0,H+.24,-d/2,w,3,d,C.bleu,.7,{mur:B}));

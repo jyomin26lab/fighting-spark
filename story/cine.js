@@ -7,7 +7,7 @@ const cine=(()=>{
  const plateaux=new Map();
  function plateau(name,make){if(!plateaux.has(name)){const root=new T.Group(),o={root,...make(root)};world.add(root);plateaux.set(name,o)}const p=plateaux.get(name);p.root.visible=true;return p}
  const bloc=(root,make,mat)=>{const g=new T.Group(),b=new Moule();make(b);b.mesh(g,mat);root.add(g);return g};
- function vue(p,l,f=36,roll=0){lens.fov=f;lens.position.set(...p);lens.lookAt(...l);if(roll)lens.rotateZ(roll);lens.updateProjectionMatrix();lens.updateMatrixWorld();lens.userData.focus={x:l[0],y:l[1],z:l[2],w:12}}
+ function vue(p,l,f=36,roll=0){lens.fov=f;lens.position.set(...p);lens.lookAt(...l);if(roll)lens.rotateZ(roll);lens.near=monde.pres(hypot(p[0]-l[0],p[1]-l[1],p[2]-l[2]));lens.updateProjectionMatrix();lens.updateMatrixWorld();lens.userData.focus={x:l[0],y:l[1],z:l[2],w:12}}
  // Fond peint derrière la 3D : deux tons, une lueur, des étoiles.
  function fond(haut,bas,lueur,x=800,y=430,r=700,etoiles=0,t=0){if(cuire)return;const c0=c;c=bg;retro.backdrop=true;const g=c.createLinearGradient(0,0,0,900);g.addColorStop(0,haut);g.addColorStop(1,bas);box(0,0,1600,900,g);if(lueur){const q=c.createRadialGradient(x,y,10,x,y,r);q.addColorStop(0,lueur);q.addColorStop(1,lueur.slice(0,7)+'00');box(0,0,1600,900,q)}
   for(let i=0;i<etoiles;i++){c.globalAlpha=.4+.6*noise(i+floor(t*3+i*.3));box(1600*noise(i*3.1),900*noise(i*5.7),i%9?3:5,i%9?3:5,'#fff')}c.globalAlpha=1;c=c0}
@@ -36,7 +36,7 @@ const cine=(()=>{
  // Une vue d'une zone sans personne à suivre : les aperçus du menu, les rues du montage d'introduction. Ce qui manque encore se construit.
  function ville(t,id,heure,p,l,f=44,roll=0,gens=[],net=46,film){
   const L=monde.open(id);debut();if(!hikari.avancer(id,8,l[0],l[2])){fond('#2a86e0','#bfe8fa');fin('matin');return}
-  hikari.menage(id);hikari.suivre(L,l[0],l[2]);const D=L.def.heures[heure];L.root.visible=true;monde.uT.value=t;monde.coupe.value.set(0,0,0,0);
+  hikari.menage(id);hikari.suivre(L,l[0],l[2]);hikari.fondre(L,true);const D=L.def.heures[heure];L.root.visible=true;monde.uT.value=t;monde.coupe.value.set(0,0,0,0);
   for(const a of L.anims){a.o.visible=hypot(a.x-p[0],a.z-p[2])<a.far+60;if(a.o.visible)a.fn(a.o,t)}const s=monde.ciel(...D.ciel);s.visible=true;s.position.set(p[0],0,p[2]);hikari.horizon(id,heure).position.set(p[0],(L.def.base||0)-1,p[2]);
   for(const g of gens)g.draw(t);vue(p,l,f,roll);lens.userData.focus={x:p[0]+(l[0]-p[0])*.4,y:0,z:p[2]+(l[2]-p[2])*.4,w:net};if(film)vfx.film(t,film);retro.fog(D.fog);if(world.fog){world.fog.near=60;world.fog.far=380}lighting.place(D.light);montrer();
  }

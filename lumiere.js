@@ -130,6 +130,8 @@ const lighting=(()=>{
  // ── Lumières. Leur nombre ne change jamais : en ajouter une recompilerait toutes les matières en plein combat.
  const fill=new T.DirectionalLight(0xffffff,0),pool=[0,1,2,3].map(()=>Object.assign(new T.PointLight(0xffffff,0,9,1.6),{key:null,want:0}));
  world.add(fill,...pool,sun.target);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
+ // Au bord de la carte, l'ombre s'éteint au lieu de s'arrêter net : pendant la marche, elle entre dans le cadre sans surgir.
+ T.ShaderChunk.shadowmap_pars_fragment=T.ShaderChunk.shadowmap_pars_fragment.replace('return mix( 1.0, shadow, shadowIntensity );','vec2 rive=min(shadowCoord.xy,1.-shadowCoord.xy);return mix(1.,shadow,shadowIntensity*smoothstep(0.,.06,min(rive.x,rive.y)));');
  sun.shadow.normalBias=.035;sun.shadow.bias=-.0006;sun.shadow.camera.near=1;sun.shadow.camera.far=70;
  const fire=new T.Color().setRGB(1,.117,.06),tint=new T.Color(),aim=new T.Vector3(),look=new T.Vector3();
  let name='studio',flick=1,hot=0,ult=null,film=null,ink=0,live=false,hdri=true;
@@ -162,9 +164,9 @@ const lighting=(()=>{
    if(k){fill.color.lerp(tint.set(vfx.palettes[ult.p.id][1]),.6*k);rim.color.lerp(tint.set(vfx.palettes[ult.p.id][2]),.45*k)}
    sky.intensity=1;sky.color.setScalar(P.amb*power);sky.groundColor.set(P.bounceC).multiplyScalar(P.bounce*dim*power);
    if(!on){sky.color.add(tint.setRGB(...M.up).multiplyScalar(env*2.6));sky.groundColor.add(tint.setRGB(...M.down).multiplyScalar(env*2.6))}
-   // Ombres portées : le cadre suit la caméra par pas entiers de la carte, pour que les bords ne grouillent pas.
+   // Ombres portées : le cadre avance par pas entiers de la carte, comptés dans le plan de la lumière. Comptés dans celui du monde, ils tombaient entre deux points dès que le soleil n'est pas d'aplomb, et les bords grouillaient pendant la marche.
    const size=q>2?2048:1024,S=sun.shadow,wide=max(6,Math.ceil(w/3)*3),step=2*wide/size;
-   x=round(x/step)*step;y=round(y/step)*step;sun.target.position.set(x,y,z);toward(sun,P.az+yaw,P.el,x,y,z);
+   {const a=(P.az+yaw)*D,e=P.el*D,sa=sin(a),ca=cos(a),se=sin(e),ce=cos(e),u=x*ca-z*sa,v=y*ce-(x*sa+z*ca)*se,du=round(u/step)*step-u,dv=round(v/step)*step-v;x+=du*ca-dv*se*sa;y+=dv*ce;z+=-du*sa-dv*se*ca}sun.target.position.set(x,y,z);toward(sun,P.az+yaw,P.el,x,y,z);
    sun.castShadow=q>1&&P.shadow>0;S.intensity=P.shadow;S.radius=P.soft*(q>2?1.6:1);
    if(S.mapSize.x!==size){S.mapSize.set(size,size);S.map?.dispose();S.map=null}
    if(S.camera.right!==wide){Object.assign(S.camera,{left:-wide,right:wide,top:wide,bottom:-wide});S.camera.updateProjectionMatrix()}

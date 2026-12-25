@@ -38,7 +38,7 @@ const matieres=(()=>{
  L.forEach(([nom,,fn],n)=>{rang[nom]=n;let m=0;const v=new Float32Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++)m+=v[y*N+x]=fn(x,y);m/=N*N;
   // Centrée : vue de loin, une matière rend exactement la couleur d'origine. Le creux tire vers le froid, le relief vers le chaud.
   for(let i=0;i<N*N;i++){const q=v[i]-m;for(let c=0;c<3;c++)data[(n*N*N+i)*4+c]=max(0,min(255,128*(1+q*(1+[.12,0,-.16][c]*Math.sign(q)))));data[(n*N*N+i)*4+3]=255}});
- const tex=new THREE.DataArrayTexture(data,N,N,L.length);Object.assign(tex,{format:THREE.RGBAFormat,wrapS:THREE.RepeatWrapping,wrapT:THREE.RepeatWrapping,magFilter:THREE.LinearFilter,minFilter:THREE.LinearMipmapLinearFilter,generateMipmaps:true,anisotropy:4,needsUpdate:true});
+ const tex=new THREE.DataArrayTexture(data,N,N,L.length);Object.assign(tex,{format:THREE.RGBAFormat,wrapS:THREE.RepeatWrapping,wrapT:THREE.RepeatWrapping,magFilter:THREE.LinearFilter,minFilter:THREE.LinearMipmapLinearFilter,generateMipmaps:true,anisotropy:8,needsUpdate:true});
  // Les matières peintes prennent la place des lavis à la première compilation : une image à étages de 256 × 256.
  let demande=false;
  const peindre=()=>{if(demande||!art.a('matieres'))return;demande=true;art.image('matieres').then(i=>{if(!i)return;
@@ -48,9 +48,13 @@ const matieres=(()=>{
  // Matière d'une couleur : les bruns clairs sont du bois, les crèmes du crépi, les gris du béton ou du métal, les verts de l'herbe.
  const deduire=(r,g,b)=>{const M=max(r,g,b),m=min(r,g,b),s=M?(M-m)/M:0,H=M===m?0:M===r?((g-b)/(M-m)+6)%6*60:M===g?(b-r)/(M-m)*60+120:(r-g)/(M-m)*60+240;
   if(H>=14&&H<=41&&s>.4&&s<.82&&M<.9&&M>.24)return rang.bois;if(s<.36&&M>.62&&H>20&&H<56&&s>.04)return rang.crepi;if(s<.24&&M>.28&&M<.9)return H>190&&H<260&&s>.06?rang.metal:rang.beton;if(H>70&&H<165&&s>.4)return rang.feuille;return 0};
+ // Une couche de surface avance vers l'œil d'un cinq-millième de sa distance, sans bouger à l'écran : deux faces posées l'une sur l'autre ont toujours la même gagnante, de près comme de loin.
+ const couche=n=>`{float cz=mvPosition.z*(1.-${n}*.0002);if(projectionMatrix[3][3]==0.)gl_Position.z=(projectionMatrix[2][2]*cz+projectionMatrix[3][2])*gl_Position.w/-cz;else gl_Position.z-=${n}*.00004;}`;
  // Pose la matière sur un matériau de la région.
- const habiller=m=>{const was=m.onBeforeCompile;m.onBeforeCompile=function(s,r){was.call(this,s,r);peindre();s.uniforms.uMat={value:tex};
-  s.vertexShader='attribute vec3 grain;varying vec3 vGr;\n'+s.vertexShader.replace('#include <begin_vertex>','vGr=grain;\n#include <begin_vertex>');
-  s.fragmentShader='uniform sampler2DArray uMat;varying vec3 vGr;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=2.*texture(uMat,vec3(vGr.xy,floor(vGr.z+.5))).rgb;')}};
- return {rang,taille,long,deduire,habiller,tex};
+ const uMat={value:tex};
+ const habiller=m=>{const was=m.onBeforeCompile;m.onBeforeCompile=function(s,r){was.call(this,s,r);peindre();s.uniforms.uMat=uMat;
+  // grain : repère de la matière (x,y), puis son rang plus la couche de surface en seizièmes (monde.js, SURFACE_LAYERS).
+  s.vertexShader='attribute vec3 grain;varying vec3 vGr;\n'+s.vertexShader.replace('#include <begin_vertex>','vGr=grain;\n#include <begin_vertex>').replace('#include <project_vertex>','#include <project_vertex>\n'+couche('min(floor(fract(grain.z)*16.+.5),7.-6.*step(6.5,fract(grain.z)*16.))'));
+  s.fragmentShader='uniform sampler2DArray uMat;varying vec3 vGr;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nvec3 grn=2.*texture(uMat,vec3(vGr.xy,floor(vGr.z+.5))).rgb;if(vGr.z>.43&&vGr.z<.45)grn=mix(vec3(1.),vGr.xyy,smoothstep(.05,.16,length(fwidth(vViewPosition))));diffuseColor.rgb*=grn;')}};
+ return {rang,taille,long,deduire,habiller,couche,tex,uMat};
 })();

@@ -4,55 +4,78 @@
 const monde=(()=>{
  const T=THREE,{sin,cos,PI,max,min,abs,floor,ceil,round,hypot,atan2,sqrt}=Math,TAU=PI*2,mix=(a,b,k)=>a+(b-a)*k,ease=k=>k*k*(3-2*k);
  const noise=n=>{const v=sin(n*127.1+311.7)*43758.5453;return v-floor(v)};
- const uT={value:0};
+ // Le vent et la houle suivent l'horloge du monde ; chacun s'arrête à part dans le diagnostic du rendu.
+ const uT={value:0},souffle=()=>({arret:false,get value(){return this.arret?0:uT.value}}),vent=souffle(),houle=souffle();
  const pierre=new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.95}),terre=pierre.clone();terre.flatShading=false; // terre : le terrain, qui ne s'efface jamais devant le personnage
  const lueur=new T.MeshBasicMaterial({vertexColors:true});
  // Le feuillage plie sous le vent selon sa hauteur ; la carte d'ombres l'ignore, le décalage ne se voit pas.
  const feuille=new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.95});
- feuille.pli=feuille.onBeforeCompile=function(s){T.Material.prototype.onBeforeCompile.call(this,s);s.uniforms.uT=uT;
+ feuille.pli=feuille.onBeforeCompile=function(s){T.Material.prototype.onBeforeCompile.call(this,s);s.uniforms.uT=vent;
   s.vertexShader='uniform float uT;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat gust=uT*1.7+instanceMatrix[3].x*.35+instanceMatrix[3].z*.27;transformed.xz+=vec2(sin(gust),cos(gust*.8))*.011*position.y*position.y/(1.+.12*position.y);\n#endif')};
  const eau=new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.55,transparent:true,opacity:.92});
- eau.onBeforeCompile=function(s){T.Material.prototype.onBeforeCompile.call(this,s);s.uniforms.uT=uT;
+ eau.onBeforeCompile=function(s){T.Material.prototype.onBeforeCompile.call(this,s);s.uniforms.uT=houle;
   s.vertexShader='uniform float uT;varying vec3 vW;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;transformed.y+=.05*sin(uT*1.3+position.x*.8+position.z*.6)+.04*sin(uT*1.9-position.x*.5+position.z*1.1);');
   s.fragmentShader='uniform float uT;varying vec3 vW;\n'+s.fragmentShader.replace('#include <opaque_fragment>','vec2 q=floor(vW.xz*2.6+vec2(uT*.5,uT*.22));float h=fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);float tw=step(.965,h)*(.5+.5*sin(uT*3.+h*90.));outgoingLight+=vec3(.75,.95,1.)*tw*.8;\n#include <opaque_fragment>')};
 
  // Ce qui s'interpose entre la caméra et le joueur s'ajoure, au lieu de le cacher : arbres, toits, enseignes. w : rayon, 0 pendant les plans du récit.
- const coupe={value:new T.Vector4(0,0,0,0)},ajourer=m=>{const was=m.onBeforeCompile;m.onBeforeCompile=function(s,r){was.call(this,s,r);s.uniforms.uCut=coupe;
+ // Ce qui frôle l'objectif s'efface aussi, selon sa seule distance.
+ // Le bord du passage est tramé sur la grille 4 × 4 de l'image, fixe à l'écran. sol : ce qui porte une couche (rue, dalle, tapis) n'est jamais percé.
+ // Le même tramage fond une tuile détaillée dans sa silhouette (uFondu : part visible, négative pour celle qui s'en va) : voir fondre().
+ const coupe={value:new T.Vector4(0,0,0,0)},plein={value:1},ajourer=(m,sol)=>{const was=m.onBeforeCompile;m.onBeforeCompile=function(s,r){was.call(this,s,r);s.uniforms.uCut=coupe;s.uniforms.uFondu=this.fondu||plein;
   s.vertexShader='varying vec3 vP;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec4 wP=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nwP=instanceMatrix*wP;\n#endif\nvP=(modelMatrix*wP).xyz;');
-  s.fragmentShader='uniform vec4 uCut;varying vec3 vP;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(uCut.w>0.&&vP.y>uCut.y-.6){vec3 d=uCut.xyz-cameraPosition;float L=length(d);d/=L;vec3 q=vP-cameraPosition;float t=dot(q,d);if(t<L-.9){float n=1.-t/L,e=.35+uCut.w*t/L+5.*n*n,k=smoothstep(e*.72,e,length(q-d*t));if(k<.02+.96*fract(sin(dot(floor(gl_FragCoord.xy),vec2(12.9898,78.233)))*43758.5453))discard;}}')};return m};
- for(const m of [pierre,feuille,lueur])ajourer(m);
-
+  s.fragmentShader='uniform vec4 uCut;uniform float uFondu;varying vec3 vP;\nfloat b2(vec2 a){a=floor(a);return fract(a.x*.5+a.y*a.y*.75);}\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nfloat bay=b2(gl_FragCoord.xy*.5)*.25+b2(gl_FragCoord.xy);if(uFondu<1.&&(uFondu<0.?bay<-uFondu:bay>=uFondu))discard;\nif(uCut.w>0.&&vP.y>uCut.y-.6'+(sol?'&&abs(vGr.z-floor(vGr.z+.5))<.03':'')+'){vec3 d=uCut.xyz-cameraPosition;float L=length(d);d/=L;vec3 q=vP-cameraPosition;if(smoothstep(2.2,4.4,length(q))<=bay)discard;float t=dot(q,d);if(t<L-.9){float n=1.-t/L,e=max(.001,uCut.w*(.23+t/L+3.3*n*n)*smoothstep(-.6,-.1,vP.y-uCut.y)*smoothstep(.9,1.4,L-t));if(smoothstep(e*.8,e,length(q-d*t))<=bay)discard;}}')};return m};
+ // Couches de surface : qui passe devant quand deux faces se touchent. Un ordre, pas des hauteurs ; Moule.sur() le pose, matieres.couche() l'applique à la profondeur.
+ const SURFACE_LAYERS={TERRAIN:0,ROAD:1,SIDEWALK:2,PAVEMENT:3,ROAD_MARKING:4,DECAL:5,DECORATION:6};
+ // Un matériau du décor : jamais aimanté à la grille de l'écran, sa propre clé de programme (sans elle, Three confond ceux dont le code s'écrit pareil : la pierre pliait au vent avec le feuillage),
+ // et, pour ce qui n'a pas de grain, une couche fixe.
+ const decor=(m,nom,couche)=>{const was=m.onBeforeCompile;m.fixe=true;m.customProgramCacheKey=()=>'monde-'+nom;if(couche)m.onBeforeCompile=function(s,r){was.call(this,s,r);s.vertexShader=s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n'+matieres.couche(couche+'.'))};return m};
+ for(const m of [pierre,feuille,lueur])ajourer(m,m!==lueur);
  for(const m of [pierre,terre,feuille])matieres.habiller(m);
+ decor(pierre,'pierre');decor(terre,'terre');decor(feuille,'feuille');decor(eau,'eau');decor(lueur,'lueur',SURFACE_LAYERS.DECORATION);
  // Exposition des décors en plein jour : sans elle, un dallage clair brûle et l'ombre du joueur disparaît.
  const gain={value:new T.Vector3(.64,.63,.62)},front={value:new T.Vector3(.86,.86,.88)};for(const m of [pierre,terre,feuille,eau])Object.assign(m.userData,{gain,front,sheen:{value:m===eau?.6:.1}});
 
  // Images de la planche : papier (affiches, toiles), plante (la même, qui plie au vent), vitre (écrans et vitrines, qui éclairent d'eux-mêmes). Créées à la première image posée.
- const faits={},image=(nom,make)=>()=>faits[nom]??=ajourer(make()),carte=o=>({map:art.tex('planche'),vertexColors:true,alphaTest:.5,...o});
- const papier=image('papier',()=>Object.assign(new T.MeshStandardMaterial(carte({roughness:.95})),{userData:{gain,front,sheen:{value:.1}}})),vitre=image('vitre',()=>new T.MeshBasicMaterial(carte()));
- const plante=image('plante',()=>{const m=new T.MeshStandardMaterial(carte({roughness:.95}));Object.assign(m.userData,{gain:{value:new T.Vector3(.8,.8,.78)},front:{value:new T.Vector3(.8,.8,.78)},sheen:{value:0}});m.onBeforeCompile=feuille.pli;return m});
+ const faits={},image=(nom,make,couche)=>()=>faits[nom]??=decor(ajourer(make()),nom,couche),carte=o=>({map:art.tex('planche'),vertexColors:true,alphaTest:.5,...o}),
+  // Une affiche garde un peu plus de netteté que la réduction exacte n'en laisserait : la trame de l'image n'est qu'à 480 lignes.
+  net=m=>{const was=m.onBeforeCompile;m.onBeforeCompile=function(s,r){was.call(this,s,r);s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','diffuseColor*=texture2D(map,vMapUv,-.7);')};return m},
+  // Vue de loin, la transparence d'un feuillage se moyenne et il s'amincit : on lui rend sa densité, d'autant plus que l'image est réduite.
+  touffu=m=>{const was=m.onBeforeCompile;m.onBeforeCompile=function(s,r){was.call(this,s,r);s.fragmentShader=s.fragmentShader.replace('#include <alphatest_fragment>','{vec2 px=vMapUv*vec2(textureSize(map,0));vec2 gx=dFdx(px),gy=dFdy(px);diffuseColor.a*=1.+.25*max(0.,.5*log2(max(max(dot(gx,gx),dot(gy,gy)),1.)));}\n#include <alphatest_fragment>')};return m};
+ const papier=image('papier',()=>net(Object.assign(new T.MeshStandardMaterial(carte({roughness:.95})),{userData:{gain,front,sheen:{value:.1}}})),SURFACE_LAYERS.DECAL),vitre=image('vitre',()=>net(new T.MeshBasicMaterial(carte())),SURFACE_LAYERS.DECORATION);
+ const plante=image('plante',()=>{const m=new T.MeshStandardMaterial(carte({roughness:.95}));Object.assign(m.userData,{gain:{value:new T.Vector3(.8,.8,.78)},front:{value:new T.Vector3(.8,.8,.78)},sheen:{value:0}});m.onBeforeCompile=feuille.pli;return touffu(m)});
+
+ // ── Fondu tramé entre deux versions d'un même endroit. Le temps du fondu, les maillages empruntent un double de leur matériau (même programme, son propre réglage).
+ const venir={value:0},partir={value:-1},doubles=new Map();
+ function emprunte(root,sens){root.traverse(o=>{const m=o.material;if(!m)return;if(!sens){if(o.userData.vrai){o.material=o.userData.vrai;delete o.userData.vrai}return}if(!m.fixe||m===eau||o.userData.vrai)return;
+  const k=m.uuid+sens;let q=doubles.get(k);if(!q){q=m.clone();Object.assign(q,{fixe:true,onBeforeCompile:m.onBeforeCompile,customProgramCacheKey:m.customProgramCacheKey,fondu:sens>0?venir:partir});Object.assign(q.userData,m.userData);doubles.set(k,q)}o.userData.vrai=m;o.material=q})}
 
  // ── Maçonnerie : des facettes colorées, dans un repère qu'on déplace avec at().
  const tone=new T.Color(),cache=new Map(),rgb=h=>{let q=cache.get(h);if(!q){tone.set(h);cache.set(h,q=[tone.r,tone.g,tone.b]);q.m=matieres.deduire((h>>16&255)/255,(h>>8&255)/255,(h&255)/255)}return q};
  const shade=(h,k)=>{const f=v=>max(0,min(255,round(k<=1?v*k:255-(255-v)/k)));return f(h>>16)<<16|f(h>>8&255)<<8|f(h&255)};
  class Moule{
-  constructor(){this.solid={p:[],c:[],g:[]};this.light={p:[],c:[]};this.img={p:[],c:[],n:[],u:[]};this.vue={p:[],c:[],n:[],u:[]};this.to=this.solid;this.f=[0,0,0,1,0,1];this.m=null}
+  constructor(){this.solid={p:[],c:[],g:[]};this.light={p:[],c:[]};this.img={p:[],c:[],n:[],u:[]};this.vue={p:[],c:[],n:[],u:[]};this.to=this.solid;this.f=[0,0,0,1,0,1];this.m=null;this.couche=0}
   // Impose une matière à ce que fn construit ; sinon elle se déduit de la couleur.
   // Matière déduite d'une couleur. Entre quatre murs, un vert est une peinture, pas un feuillage.
   nat(col){const m=rgb(col).m;return this.interieur&&m===matieres.rang.feuille?0:m}
   en(nom,fn){const o=this.m;this.m=nom?matieres.rang[nom]:null;fn();this.m=o}
+  // Pose ce que fn construit sur la surface qui le porte (SURFACE_LAYERS) : une peinture sur l'asphalte, un cadre contre un mur.
+  sur(n,fn){const o=this.couche;this.couche=n/16;fn();this.couche=o}
+  // Joints d'un dallage : plus fins qu'un pixel à vingt mètres, ils scintilleraient. Ils portent ce qu'il faut pour rejoindre la teinte moyenne des dalles avec la distance (matieres.js), comme le ferait une texture réduite.
+  joint(col,cols,fn){const a=rgb(col),m=[0,1,2].map(i=>cols.reduce((s,c)=>s+rgb(c)[i],0)/cols.length/max(.02,a[i])),o=this.jt;this.jt=[m[0],(m[1]+m[2])/2];fn();this.jt=o}
   at(x,y,z,ry,fn,s=1){const o=this.f,[X,Y,Z,C,S,k]=o;this.f=[X+(x*C+z*S)*k,Y+y*k,Z+(z*C-x*S)*k,C*cos(ry)-S*sin(ry),S*cos(ry)+C*sin(ry),k*s];fn();this.f=o}
   lum(fn){this.to=this.light;fn();this.to=this.solid}
   v([x,y,z]){const [X,Y,Z,C,S,k]=this.f;return [X+(x*C+z*S)*k,Y+y*k,Z+(z*C-x*S)*k]}
   // ka, kb, kc : clarté peinte à chaque sommet. G : repère de matière déjà calculé (les deux moitiés d'un quadrilatère partagent le leur).
   tri(a,b,c,col,ka=1,kb=1,kc=1,G){
    const q=rgb(col),{p,c:k,g}=this.to,[r,v,l]=q;p.push(...this.v(a),...this.v(b),...this.v(c));k.push(r*ka,v*ka,l*ka,r*kb,v*kb,l*kb,r*kc,v*kc,l*kc);if(!g)return;
-   const m=this.m??this.nat(col);if(!m){g.push(0,0,0,0,0,0,0,0,0);return}
-   const [X,Y,Z,U,V,W]=G||this.repere(a,b,c,m),s=matieres.taille[m];for(const e of [a,b,c])g.push((e[0]*X+e[1]*Y+e[2]*Z)*s,(e[0]*U+e[1]*V+e[2]*W)*s,m);
+   if(this.jt){const [x,y]=this.jt;g.push(x,y,.4375,x,y,.4375,x,y,.4375);return}
+   const m=this.m??this.nat(col),w=m+this.couche;if(!m){g.push(0,0,w,0,0,w,0,0,w);return}
+   const [X,Y,Z,U,V,W]=G||this.repere(a,b,c,m),s=matieres.taille[m];for(const e of [a,b,c])g.push((e[0]*X+e[1]*Y+e[2]*Z)*s,(e[0]*U+e[1]*V+e[2]*W)*s,w);
   }
-  // Repère d'une facette : l'horizontale et la montée, ou le sens de la longueur pour le bois et l'écorce.
+  // Repère d'une facette : l'horizontale et la montée, ou le sens de la longueur pour le bois et l'écorce (fil : celui d'une planche découpée en plusieurs facettes).
   repere(a,b,c,m){
    const x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2],u=c[0]-b[0],v=c[1]-b[1],w=c[2]-b[2];let nx=y*w-z*v,ny=z*u-x*w,nz=x*v-y*u,l=sqrt(nx*nx+ny*ny+nz*nz)||1;nx/=l;ny/=l;nz/=l;
-   let p,q,r;if(matieres.long[m]){[p,q,r]=x*x+y*y+z*z>=u*u+v*v+w*w?[x,y,z]:[u,v,w]}else if(ny*ny>.98){p=1;q=0;r=0}else{p=nz;q=0;r=-nx}
+   let p,q,r;if(matieres.long[m]){[p,q,r]=this.fil||(x*x+y*y+z*z>=u*u+v*v+w*w?[x,y,z]:[u,v,w])}else if(ny*ny>.98){p=1;q=0;r=0}else{p=nz;q=0;r=-nx}
    l=sqrt(p*p+q*q+r*r)||1;p/=l;q/=l;r/=l;return [p,q,r,ny*r-nz*q,nz*p-nx*r,nx*q-ny*p];
   }
   // bas, haut : clarté des deux bords, du premier côté (a,b) au second (d,c).
@@ -76,15 +99,17 @@ const monde=(()=>{
    for(const v of g.v){const n=1-rough*noise(v[0]*3.1+v[1]*5.3+v[2]*7.7+seed*13.7);q.push([x+v[0]*rx*n,y+v[1]*ry*n,z+v[2]*rz*n])}
    g.f.forEach((f,i)=>{const [a,b,c]=f.map(j=>q[j]),h=(a[1]+b[1]+c[1])/3-y,k=tones?tones[min(tones.length-1,max(0,floor((h/ry*.5+.5)*tones.length+noise(i+seed)*.9-.45)))]:shade(col,.9+.2*noise(i*1.7+seed));this.tri(a,b,c,k,...f.map(j=>K(g.v[j][1])))});this.m=was;
   }
-  // Polygone horizontal convexe [[x,z]…].
-  flat(pts,y,col){for(let i=1;i<pts.length-1;i++){const [a,b,c]=[pts[0],pts[i],pts[i+1]],w=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);const P=q=>[q[0],y,q[1]];w>0?this.tri(P(a),P(c),P(b),col):this.tri(P(a),P(b),P(c),col)}}
+  // Polygone horizontal convexe [[x,z]…]. y : hauteur, ou fonction du point. trous : emprises à laisser libres (surfaces.js), dans le même repère.
+  flat(pts,y,col){
+   if(this.trous?.length){const t=this.trous;this.trous=null;for(const p of surfaces.decouper(pts,t))this.flat(p,y,col);this.trous=t;return}
+   for(let i=1;i<pts.length-1;i++){const [a,b,c]=[pts[0],pts[i],pts[i+1]],w=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);const P=q=>[q[0],typeof y==='number'?y:y(q),q[1]];w>0?this.tri(P(a),P(c),P(b),col):this.tri(P(a),P(b),P(c),col)}}
   rect(x0,z0,x1,z1,y,col){this.flat([[x0,z0],[x1,z0],[x1,z1],[x0,z1]],y,col)}
   disc(x,z,r,y,col,n=20,rz=r){this.flat(Array.from({length:n},(_,i)=>[x+r*cos(i/n*TAU),z+rz*sin(i/n*TAU)]),y,col)}
   ring(x,z,r0,r1,y,col,n=28,a0=0,a1=TAU){for(let i=0;i<n;i++){const a=mix(a0,a1,i/n),b=mix(a0,a1,(i+1)/n);this.flat([[x+r0*cos(a),z+r0*sin(a)],[x+r1*cos(a),z+r1*sin(a)],[x+r1*cos(b),z+r1*sin(b)],[x+r0*cos(b),z+r0*sin(b)]],y,col)}}
   // Dallage irrégulier entre deux bords : une grille dont les nœuds sont dérangés, joints sombres dessous.
   paves(x0,z0,x1,z1,y,cols,size=1.5,seed=1,edge){
    const nx=max(1,round((x1-x0)/size)),nz=max(1,round((z1-z0)/size)),N=(i,j)=>{const e=i===0||i===nx,f=j===0||j===nz;return [mix(x0,x1,i/nx)+(e?0:(noise(i*7.3+j*3.1+seed)-.5)*size*.62),mix(z0,z1,j/nz)+(f?0:(noise(i*2.9+j*8.7+seed+5)-.5)*size*.62)]};
-   this.rect(x0,z0,x1,z1,y,edge??shade(cols[0],.8));
+   this.joint(edge??shade(cols[0],.8),cols,()=>this.rect(x0,z0,x1,z1,y,edge??shade(cols[0],.8)));
    for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){let q=[N(i,j),N(i+1,j),N(i+1,j+1),N(i,j+1)];const m=q.reduce((s,p)=>[s[0]+p[0]/4,s[1]+p[1]/4],[0,0]);q=q.map(p=>{const d=hypot(p[0]-m[0],p[1]-m[1]);return [p[0]-(p[0]-m[0])/d*.055,p[1]-(p[1]-m[1])/d*.055]});this.flat(q,y+.022,cols[floor(noise(i*5.1+j*9.7+seed)*cols.length)])}
   }
   // Étoile à quatre branches du jeu, debout face à +z.
@@ -124,18 +149,29 @@ const monde=(()=>{
    o.castShadow=geo==='geo'&&!P.flat;o.receiveShadow=!vif;o.computeBoundingSphere();parent.add(o)}
  }
 
+ // Volume plein d'un morceau, en cubes d'un mètre : sert à savoir si quelque chose cache le joueur (feuillages et toits compris, que les collisions ignorent).
+ const cube=(x,y,z)=>(floor(x)+1024)*4194304+(floor(z)+1024)*2048+floor(y)+256,creux=new Map();
+ function cubes(p,out,put){for(let i=0;i<p.length;i+=9){const n=min(12,ceil(max(hypot(p[i+3]-p[i],p[i+4]-p[i+1],p[i+5]-p[i+2]),hypot(p[i+6]-p[i],p[i+7]-p[i+1],p[i+8]-p[i+2]),hypot(p[i+6]-p[i+3],p[i+7]-p[i+4],p[i+8]-p[i+5]))/.9));if(n<2){put(out,(p[i]+p[i+3]+p[i+6])/3,(p[i+1]+p[i+4]+p[i+7])/3,(p[i+2]+p[i+5]+p[i+8])/3);continue}
+  for(let a=0;a<=n;a++)for(let b=0;b<=n-a;b++){const u=a/n,v=b/n,w=1-u-v;put(out,p[i]*w+p[i+3]*u+p[i+6]*v,p[i+1]*w+p[i+4]*u+p[i+7]*v,p[i+2]*w+p[i+5]*u+p[i+8]*v)}}return out}
+ function masses(p,sets){
+  const out=cubes(p,new Set(),(s,x,y,z)=>s.add(cube(x,y,z)));
+  for(const nom in sets){let l=creux.get(nom);if(!l){const m=cubes(props[nom].geo?.attributes.position.array||[],new Map(),(s,x,y,z)=>{if(y>1.1)s.set(cube(x,y,z),[x,y,z])});creux.set(nom,l=[...m.values()])}
+   if(l.length)for(const [X,Y,Z,a,s] of sets[nom]){const c=cos(a)*s,q=sin(a)*s;for(const [x,y,z] of l)out.add(cube(X+x*c+z*q,Y+y*s,Z+z*c-x*q))}}
+  return out;
+ }
+
  // ── Lieux. def : {morceaux:[{x,z,r,make(kit)}], sol, vues, …} ; un morceau se construit quand on s'en approche, un par image.
  const places={},CELL=6;let here=null;
  class Lieu{
   constructor(id,def){Object.assign(this,{id,def,root:new T.Group(),grid:new Map(),solids:[],floors:[],anims:[],spots:[],sounds:[],folk:[],built:new Set(),floorCells:new Map()});this.root.visible=false;world.add(this.root)}
   build(part){
    if(this.built.has(part))return false;this.built.add(part);this.part=part;const at=performance.now(),root=new T.Group(),b=new Moule(),sets={};this.root.add(root);
-   part.make(new Kit(this,root,b,sets));b.mesh(root);for(const k in sets)instances(root,k,sets[k]);root.matrixAutoUpdate=false;root.traverse(o=>{if(!o.userData.live){o.updateMatrix();o.matrixAutoUpdate=false}});
-   this.part=null;part.connu=true;part.root=root;if(part.loin)part.loin.visible=false;this.cost=max(this.cost||0,performance.now()-at);return true;
+   part.make(new Kit(this,root,b,sets));b.mesh(root);for(const k in sets)instances(root,k,sets[k]);part.masse=masses(b.solid.p,sets);root.matrixAutoUpdate=false;root.traverse(o=>{if(!o.userData.live){o.updateMatrix();o.matrixAutoUpdate=false}});
+   this.part=null;part.connu=true;part.root=root;if(part.tuile)root.visible=false;this.cost=max(this.cost||0,performance.now()-at);return true;
   }
   // Rend la mémoire d'un morceau lointain. Ses collisions, simples nombres, restent : le retrouver ne les ajoute pas deux fois.
   unbuild(part){
-   if(!this.built.delete(part))return;const r=part.root;part.root=null;this.root.remove(r);if(part.loin)part.loin.visible=true;this.anims=this.anims.filter(a=>a.part!==part);
+   if(!this.built.delete(part))return;const r=part.root;part.root=null;this.root.remove(r);part.masse=null;this.anims=this.anims.filter(a=>a.part!==part);
    r.traverse(o=>{if(o.isInstancedMesh)o.dispose();else if(o.isMesh&&!o.userData.garde)o.geometry.dispose()});
   }
   // Morceau le plus proche qui manque encore ; all : tout construire d'un coup (test, petit lieu).
@@ -312,7 +348,7 @@ const monde=(()=>{
  function vueAt(L,x,z){for(const v of L.def.vues||[])if(x>=v.x0&&x<=v.x1&&z>=v.z0&&z<=v.z1)return {...L.def.cam,...v};return L.def.cam}
  function blocked(L,x,y,z,d,p,w){const cp=cos(p),n=ceil(d/.7);for(let i=2;i<=n;i++){const k=i/n*d;if(L.inside(x+sin(w)*cp*k,y+sin(p)*k,z+cos(w)*cp*k))return k}return 0}
  function suivre(L,h,snap){
-  eye.sol=L.def.sol;
+  eye.sol=L.def.terrain||L.def.sol;
   const v=vueAt(L,h.x,h.z),k=snap?1:.07,hx=h.x+(v.dx||0),hy=h.y+(v.haut??1.15),hz=h.z+(v.dz||0);
   const yaw=(v.yaw||0)+eye.orbit;let d=v.dist,p=v.pitch;
   if(blocked(L,h.x,h.y+1.1,h.z,d,p,yaw)){let ok=false;for(const q of [.18,.36,.54,.72])if(p+q<1.35&&!blocked(L,h.x,h.y+1.1,h.z,d*.95,p+q,yaw)){p+=q;d*=.95;ok=true;break}if(!ok){p=min(1.3,p+.3);d=max(3.6,(blocked(L,h.x,h.y+1.1,h.z,d,p,yaw)||d)-.8)}}
@@ -328,7 +364,17 @@ const monde=(()=>{
   if(eye.sol)for(const q of [.3,.5,.75,1])at.y=max(at.y,to.y+(eye.sol(mix(to.x,at.x,q),mix(to.z,at.z,q))+.7-to.y)/q);
   if(shot){const k=ease(min(1,max(0,shot.k)));at.lerp(shot.p,k);to.lerp(shot.l,k);fov=mix(fov,shot.f,k)}
   if(shake){at.x+=shake*(noise(uT.value*60)-.5);at.y+=shake*(noise(uT.value*61+4)-.5)}
-  lens.position.copy(at);lens.lookAt(to);if(shot?.roll)lens.rotateZ(shot.roll*min(1,shot.k));lens.fov=fov;lens.near=shot?.15:.7;lens.updateProjectionMatrix();lens.updateMatrixWorld();
+  lens.position.copy(at);lens.lookAt(to);if(shot?.roll)lens.rotateZ(shot.roll*min(1,shot.k));lens.fov=fov;lens.near=pres(at.distanceTo(to));lens.updateProjectionMatrix();lens.updateMatrixWorld();
+ }
+ // Plan de coupe avant : la précision de la profondeur en dépend presque seule (far, à 520, n'en coûte pas un millième). Un gros plan le veut près, une vue large le veut loin.
+ const pres=d=>max(.15,min(.7,d*.06));
+ // Ce qui cache le joueur s'ouvre peu à peu et se referme de même. Il faut trois images cachées pour ouvrir, trente dégagées pour refermer : longer une lisière ne fait pas battre le décor.
+ const passage={o:0,cache:0,libre:99};
+ function percer(L,h,actif){
+  let c=false;if(actif){const y=h.y+1.1,dx=at.x-h.x,dy=at.y-y,dz=at.z-h.z,l=hypot(dx,dy,dz),n=ceil(l/.6),u=dz/hypot(dx,dz)*.45,v=-dx/hypot(dx,dz)*.45,l_=[];for(const p of L.built)if(p.masse&&hypot(p.x-at.x,p.z-at.z)<(p.r||30)+16)l_.push(p.masse);
+   for(let i=ceil(1.3/.6);i<=n+1&&!c;i++){const k=i/n;for(const s of [0,-1,1]){const x=h.x+dx*k+s*u,Y=y+dy*k,z=h.z+dz*k+s*v,q=cube(x,Y,z);if(Y<h.y+1.6)continue;if(l_.some(m=>m.has(q))){c=true;break}}}}
+  const P=passage;if(c){P.cache++;P.libre=0}else{P.libre++;P.cache=0}
+  P.but=P.cache>2?1:P.libre>30?0:P.but||0;P.o=actif?max(0,min(1,P.o+(P.but>P.o?.07:P.but<P.o?-.035:0))):0;coupe.value.set(h.x,h.y+1,h.z,actif?max(1e-4,1.5*ease(P.o)):0);
  }
  // ── Ciel : un dôme en dégradé qui suit la caméra, avec le soleil et des nuages à facettes.
  const domes={};
@@ -345,6 +391,6 @@ const monde=(()=>{
   if(soleil){const [a,h,c]=soleil;b.at(350*cos(a),h,350*sin(a),-a-PI/2,()=>{b.disc?.call;const q=[...Array(18)].map((_,i)=>[17*cos(i/18*TAU),17*sin(i/18*TAU)]);for(let i=0;i<18;i++){const e=q[i],f=q[(i+1)%18];b.tri([0,0,0],[e[0],e[1],0],[f[0],f[1],0],c);b.tri([0,0,0],[f[0],f[1],0],[e[0],e[1],0],c)}})}
   const m=new T.Mesh(b.geo(),basic);m.renderOrder=-4;g.add(m);g.visible=false;world.add(g);return domes[key]=g;
  }
- return {T,Moule,Kit,instances,Habitant,Figurant,figure,cuit:f=>baked.has(f.key||JSON.stringify([f.look,f.geste,f.id])),props,prop,lieu,places,connu,open,lens,eye,cadre,suivre,vueAt,ciel,attach,dress,shade,noise,mix,ease,uT,pierre,terre,lueur,feuille,papier,vitre,eau,coupe,fiche,WALK,RUN,SPRINT,
+ return {T,Moule,Kit,instances,Habitant,Figurant,figure,cuit:f=>baked.has(f.key||JSON.stringify([f.look,f.geste,f.id])),props,prop,lieu,places,connu,open,lens,eye,cadre,pres,percer,suivre,vueAt,ciel,emprunte,venir,partir,SURFACE_LAYERS,vent,houle,attach,dress,shade,noise,mix,ease,uT,pierre,terre,lueur,feuille,papier,vitre,eau,coupe,fiche,WALK,RUN,SPRINT,
   get here(){return here},set here(v){here=v},get shot(){return shot},set shot(v){shot=v}};
 })();

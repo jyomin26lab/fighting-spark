@@ -101,15 +101,18 @@ def preparer():
         elif t=='effets':
             v=np.asarray(i.convert('L').resize((768,768),Image.LANCZOS))
             for n,nom in enumerate(g['noms']):effets[nom]=v[n*192:(n+1)*192]
-    if petits: # une seule planche pour toutes les petites images, rangées par hauteur, bords étirés de 4 pixels contre les bavures
-        L=2048;x=y=ligne=0;Z={}
+    if petits: # une seule planche pour toutes les petites images, rangées par hauteur sur une grille de 16, chaque bord étiré jusqu'à la case voisine : jusqu'à la taille réduite 16 fois, un dessin ne bave jamais sur un autre
+        L=2048;y=0;rangs=[];Z={}
         for nom,z in sorted(petits.items(),key=lambda e:(-e[1].height,-e[1].width)):
-            if x+z.width+8>L:x=0;y+=ligne;ligne=0
-            Z[nom]=(x+4,y+4,z.width,z.height);x+=z.width+8;ligne=max(ligne,z.height+8)
-        H=(y+ligne+255)//256*256;P=np.zeros((H,L,4),'uint8')
-        for nom,(x,y,w,h) in Z.items():P[y-4:y+h+4,x-4:x+w+4]=np.pad(np.asarray(petits[nom]),((4,4),(4,4),(0,0)),'edge') if np.asarray(petits[nom])[...,3].min()>250 else np.pad(np.asarray(petits[nom]),((4,4),(4,4),(0,0)))
+            w,h=[(v+15)//16*16+32 for v in z.size]
+            r=next((r for r in rangs if r[0]+w<=L and h<=r[2]),None) # le premier rang qui a la place
+            if not r:r=[0,y,h];rangs.append(r);y+=h
+            Z[nom]=(r[0]+16,r[1]+16,z.width,z.height);r[0]+=w
+        H=(y+255)//256*256;P=np.zeros((H,L,4),'uint8')
+        for nom,(x,y,w,h) in Z.items():
+            a=np.asarray(petits[nom]);d,b=16+-w%16,16+-h%16;P[y-16:y+h+b,x-16:x+w+d]=np.pad(a,((16,b),(16,d),(0,0)),**({'mode':'edge'} if a[...,3].min()>250 else {}))
         # Sous la transparence, la couleur du bord : sinon un liseré sombre apparaît dans les petites tailles.
-        for _ in range(12):
+        for _ in range(24):
             vide=P[...,3]==0
             for d in ((0,1),(0,-1),(1,0),(-1,0)):
                 v=np.roll(P,d,(0,1));m=(P[...,3]==0)&(P[...,:3].sum(-1)==0)&(v[...,:3].sum(-1)>0)&vide;P[m,:3]=v[m,:3]

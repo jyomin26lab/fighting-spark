@@ -16,7 +16,7 @@ const montage=(()=>{
   b.rect(-60,-24,60,40,-.01,0x8aa050);b.en('herbe',()=>{for(let i=0;i<14;i++)b.rect(-24+i*3.43,-15,-24+(i+1)*3.43,15,.03,i%2?0x7aa845:0x6c9a3c)});b.rect(-29,-18.4,29,-15.4,.02,0xb88a58);
   M.lignes(b,0,0,44,28,.05,0xf4ecd8);b.rect(-.06,-14,.06,14,.05,0xf4ecd8);b.ring(0,0,4,4.12,.05,0xf4ecd8);M.lignes(b,18.8,0,6.4,15,.052,0xf4ecd8);M.but(k,22,0,S);for(let i=0;i<26;i++)b.disc(20-3*noise(i),-3+6*noise(i+7),.3+.4*noise(i+2),.045,0xb09058,6);
   // La tribune : gradins, poteaux, toit de tôle peinte, mur d'arches derrière.
-  for(let j=0;j<7;j++)b.box(0,0,-19.2-j*1.05,66,1.1+j*.62,1.06,j%2?0xa87848:0x946638,{top:0xc09058});b.box(0,0,-18.6,66,1.25,.16,0xe8d8b4);for(let i=0;i<17;i++){b.box(-32+i*4,.1,-18.5,3.6,1.04,.05,0x5a4634);b.art('foot-'+['velo','pain','bottes','radio'][i%4],-32+i*4,.13,-18.46,3.5,.98)}
+  for(let j=0;j<7;j++)b.box(0,0,-19.2-j*1.05,66+.04*(j%2),1.1+j*.62,1.06,j%2?0xa87848:0x946638,{top:0xc09058});b.box(0,0,-18.6,66.02,1.25,.16,0xe8d8b4);for(let i=0;i<17;i++){b.box(-32+i*4,.1,-18.5,3.6,1.04,.05,0x5a4634);b.art('foot-'+['velo','pain','bottes','radio'][i%4],-32+i*4,.13,-18.46,3.5,.98)}
   // Les banderoles des supporters pendent de l'auvent ; la ville entre au-dessus des petites tribunes.
   ['coq','ancre','ballon','mains'].forEach((n,i)=>b.art('foot-'+n,-21+i*12,7.1,-17.1,6.2,1.8));b.at(-58,-3,0,N,()=>k.tableau('foot-dehors',0,0,0,120,40));b.at(74,-3,0,S,()=>k.tableau('foot-dehors',0,0,0,120,40));
   b.en('brique',()=>b.box(0,0,-27.4,68,11,.8,br));for(let i=0;i<12;i++)b.box(-30+i*5.5,7.2,-26.95,2.6,2.6,.1,0x5a2e24,{tx:.8});for(let i=0;i<9;i++){b.box(-32+i*8,0,-19.1,.26,9.4,.26,0x3f5a50);b.bar([-32+i*8,8.2,-19.1],[-30.8+i*8,9.4,-19.1],.16,0x3f5a50)}
@@ -50,7 +50,7 @@ const montage=(()=>{
  lieu('souvenir_dojo',dedans('foyer',{sol:()=>0,morceaux:[{x:0,z:0,r:24,make(k){const b=k.b,bo=0x5a3424;
   salle(k,-7,-5,7,5,4.2,{mur:0xe8dcc0,bas:0x4a2c1e,sol:[0x9a6238,0x8e5832,0xa66c40],plinthe:.4});
   // Mur du fond : panneaux coulissants, l'un ouvert sur l'érable du jardin.
-  b.box(0,3.1,-4.9,14,.28,.3,bo);for(const x of [-7,-3.5,0,3.5,7])b.box(x,0,-4.86,.26,4.2,.26,bo);for(const X of [-5.25,1.75,5.25]){b.lum(()=>{for(const s of [-1,1])b.art('dojo-papier',X+s*.8,.12,-4.79,1.6,2.95)});for(let i=0;i<=4;i++)b.box(X-1.6+i*.8,.1,-4.76,.05,3,.04,bo);for(let j=0;j<=5;j++)b.box(X,.12+j*.58,-4.76,3.2,.05,.04,bo)}
+  b.box(0,3.1,-4.9,14,.28,.3,bo);for(const x of [-7,-3.5,0,3.5,7])b.box(x,0,-4.86,.26,4.18,.26,bo);for(const X of [-5.25,1.75,5.25]){b.lum(()=>{for(const s of [-1,1])b.art('dojo-papier',X+s*.8,.12,-4.79,1.6,2.95)});for(let i=0;i<=4;i++)b.box(X-1.6+i*.8,.1,-4.76,.05,3,.04,bo);for(let j=0;j<=5;j++)b.box(X,.12+j*.58,-4.76,3.2,.05,.04,bo)}
   b.sol('v-erable',-.9,-3.9,1.5,1.1,.03,.4);
   k.tableau('jardin',-1.75,.1,-4.8,3.2,2.98,[.085,0,.68,.95]);
   // Poutres et charpente.
