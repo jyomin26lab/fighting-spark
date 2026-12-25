@@ -106,12 +106,12 @@ window.venusCorps=(()=>{
    m([[-.055,.26,.03],[-.105,.235,.13],[-.155,.165,.155],[-.188,.075,.13],[-.198,.0,.112]],.05,.032);
    m([[-.1,.24,.0],[-.18,.17,.06],[-.212,.05,.075],[-.216,-.07,.075],[-.196,-.17,.09]],.034,.026);
    m([[.1,.24,-.02],[.19,.16,.03],[.222,.04,.04],[.226,-.08,.03]],.03,.024);
-   // Le lotus d'or couronne la racine de la queue de cheval.
+   // Le lotus d'or couronne la racine de la queue de cheval ; son plus grand pétale est devant (a = 0).
    const G=[0,.262,-.085],A=V(0,.86,-.5).normalize(),X=V(1,0,0),Z=X.clone().cross(A);
-   const sur=(a,r,h)=>V(...G).addScaledVector(X,sin(a)*r).addScaledVector(Z,-cos(a)*r).addScaledVector(A,h).toArray(),de=a=>X.clone().multiplyScalar(sin(a)).addScaledVector(Z,-cos(a));
-   B.hull([-.03,.012,.03].map((h,j)=>Array.from({length:10},(_,i)=>sur(PI-i*TAU/10,[.098,.108,.094][j],h))),(i,j)=>i%2?OR:OR2,{cap0:false,cap1:false});
-   for(let i=0;i<9;i++){const a=(i-4)*.6,l=.135-.014*abs(i-4);petale(B,sur(a,.088,0),sur(a,.178,l),.052,de(a).toArray())}
-   for(let i=0;i<8;i++){const a=(i-3.5)*.62;petale(B,sur(a,.08,.01),sur(a,.118,.185-.016*abs(i-3.5)),.046,de(a).toArray(),OR2,OR)}
+   const sur=(a,r,h)=>V(...G).addScaledVector(X,sin(a)*r).addScaledVector(Z,cos(a)*r).addScaledVector(A,h).toArray(),de=a=>X.clone().multiplyScalar(sin(a)).addScaledVector(Z,cos(a));
+   B.hull([-.03,.012,.03].map((h,j)=>Array.from({length:10},(_,i)=>sur(i*TAU/10,[.098,.108,.094][j],h))),(i,j)=>i%2?OR:OR2,{cap0:false,cap1:false});
+   for(let i=0;i<9;i++){const a=(i-4)*.6,l=.17-.018*abs(i-4);petale(B,sur(a,.088,0),sur(a,.19,l),.06,de(a).toArray())}
+   for(let i=0;i<8;i++){const a=(i-3.5)*.62;petale(B,sur(a,.08,.01),sur(a,.125,.235-.022*abs(i-3.5)),.054,de(a).toArray(),OR2,OR)}
    gemme(B,...sur(0,.11,.012),.02,de(0).toArray());
   },
   veste:c=>(L,O,R,F)=>{

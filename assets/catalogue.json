@@ -1871,7 +1871,10 @@
     "type": "formes",
     "famille": "formes d’effets",
     "emploi": "combat : Venus, rouge à lèvres et baisers",
-    "milieu": [0.5, 0.461],
+    "milieu": [
+     0.5,
+     0.461
+    ],
     "noms": [
      "fard",
      "baiser",
@@ -1987,27 +1990,6 @@
     ],
     "detoure": 1
    }
-  },
-  {
-   "id": "venus-accueil-1",
-   "style": "imprime",
-   "format": "portrait 2:3",
-   "refs": [
-    "venus-fiche.jpg",
-    "affiche-athletes.jpg"
-   ],
-   "prompt": "Full-body character illustration on a real fully TRANSPARENT background, one single figure, nothing else, whole body visible with a small margin. A young adult Sri Lankan professional makeup artist and fighter, Venus: warm dark-brown skin, large almond eyes with strong winged eyeliner and fuchsia eyeshadow, thick drawn black eyebrows, glossy deep-pink lipstick, a small beauty mark on the cheek, confident smile; a very long voluminous black ponytail with dark violet reflections built from big faceted locks, held high by a gold lotus-shaped hair tie; turquoise diamond earrings in gold; an aubergine high-collar top with short puffed sleeves and gold trim, fully covering the torso; loose aubergine combat trousers gathered at the ankles; a fuchsia sari-like cloth with a gold lotus-vine border worn over one shoulder, across the chest to the hip, its long end flying behind her; a makeup-artist belt with small pouches and brushes and a round turquoise and gold clasp; violet fingerless gloves; gold armbands and wide gold wrist cuffs; chunky violet and ivory high-top sneakers. Exactly the character, outfit and colours of the attached design sheet; exactly the painted low-poly faceted rendering, thin outline and coloured rim light of the attached poster of the other fighters. Pose: she WAITS, body in three-quarter view turned toward the LEFT of the image, weight on one leg, one hand on her hip, the other hand raised near her face holding an open gold compact mirror, looking at the viewer over it with an amused half smile. Calm, elegant, balanced."
-  },
-  {
-   "id": "venus-accueil-2",
-   "style": "imprime",
-   "format": "square 1:1",
-   "refs": [
-    "venus-fiche.jpg",
-    "affiche-athletes.jpg",
-    "venus-speciaux.jpg"
-   ],
-   "prompt": "Full-body character illustration on a real fully TRANSPARENT background, one single figure, nothing else, whole body visible with a small margin. A young adult Sri Lankan professional makeup artist and fighter, Venus: warm dark-brown skin, large almond eyes with strong winged eyeliner and fuchsia eyeshadow, thick drawn black eyebrows, glossy deep-pink lipstick, a small beauty mark on the cheek, confident smile; a very long voluminous black ponytail with dark violet reflections built from big faceted locks, held high by a gold lotus-shaped hair tie; turquoise diamond earrings in gold; an aubergine high-collar top with short puffed sleeves and gold trim, fully covering the torso; loose aubergine combat trousers gathered at the ankles; a fuchsia sari-like cloth with a gold lotus-vine border worn over one shoulder, across the chest to the hip, its long end flying behind her; a makeup-artist belt with small pouches and brushes and a round turquoise and gold clasp; violet fingerless gloves; gold armbands and wide gold wrist cuffs; chunky violet and ivory high-top sneakers. Exactly the character, outfit and colours of the attached design sheet; exactly the painted low-poly faceted rendering, thin outline and coloured rim light of the attached poster of the other fighters. Pose: dynamic ATTACK toward the LEFT and slightly toward the viewer, low wide lunge, front arm fully extended toward the viewer holding a giant open crimson lipstick like a sword, strong foreshortening, rear hand back with three makeup brushes between the fingers, cloth and ponytail whipping behind her in big curves, fierce confident smile."
   }
  ],
  "force": {
@@ -2022,4 +2004,4 @@
   "bois": 0.8,
   "gravier": 0.7
  }
-}
+}
