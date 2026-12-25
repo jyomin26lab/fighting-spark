@@ -21,6 +21,8 @@ const run=async expression=>{const r=await send('Runtime.evaluate',{expression,r
 const R=async f=>JSON.parse(await run('(async()=>JSON.stringify(await (async()=>{'+f+'})())??"null")()'))
 for(let i=0;i<120&&!await run('typeof story!=="undefined"&&typeof frames!=="undefined"&&frames>3').catch(()=>0);i++)await wait(200)
 await run(fs.readFileSync(new URL('pilote.js',import.meta.url),'utf8'))
+// Une scène qui ne rend jamais la main laisse le joueur devant un écran noir : l'essai s'arrête là, au lieu de recharger la partie et de continuer.
+await run(`PIL.libre=async()=>{if(await PIL.jusque(()=>screenId==='aventure'&&!recit.scene&&recit.veil.k<.3,12000))return true;throw Error('une scène ne finit jamais, étape '+recit.P.etape)};1`)
 // Ce qu'il faut faire à chaque étape, et par où passer.
 await run(`PIL.vic=${vainqueur};PIL.fl=20;PIL.HIST=[];
 {const v0=PIL.jusque;let der='';
@@ -48,7 +50,7 @@ await run('story.open(-1);cine.passage.passer();story.commencer(2,Partie.neuve()
 const relire=()=>R("const vu=()=>{const {temps,le,lieu,...p}=recit.P;return JSON.stringify({...p,ou:lieu.id})};story.garder();const avant=vu();Partie.oublier();const p=Partie.tout()[2];story.versSauvegardes();story.commencer(2,JSON.parse(JSON.stringify(p)));await PIL.libre();return [avant,vu(),JSON.stringify(recit.hero.look)===JSON.stringify(recit.P.fiche)]")
 let der='',meme=0;const vues=[]
 for(;;){
- assert(await R('return await PIL.libre()'),'une scène ne finit jamais, après l’étape '+der);const e=await run('recit.P.etape');if(e==='libre')break
+ await R('return await PIL.libre()');const e=await run('recit.P.etape');if(e==='libre')break
  if(e===der)assert(++meme<10,'bloqué à l’étape '+e);else{meme=0;vues.push(der=e);if(e!=='reveil'){const [a,b,look]=await relire();assert.equal(b,a,'la sauvegarde change la partie à l’étape '+e);assert(look,'le personnage relu n’a plus la même apparence')}}
  const r=await R(`ALLER.e=recit.P.etape;return await JEU['${e}']()`);if(r?.fail){console.log(e,r.fail);assert(++meme<4,e+' : '+r.fail)}
  await R('return await PIL.jusque(()=>!recit.scene&&screenId==="aventure",6000)')
