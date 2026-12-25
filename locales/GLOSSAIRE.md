@@ -58,6 +58,7 @@ L’anglais est américain, court et oral. Les différences britanniques (Footba
 | Entraînement | Training | `menu.training` | |
 | Mannequin | Training Dummy | `training.dummy` | |
 | Zone morte | Dead Zone | `options.dead_zone` | |
+| Saut au stick | Stick Jump | `options.stick_jump` | |
 | Commandes | Controls | `options.controls` | |
 | Touches | Button Mapping | `options.bindings` | |
 | Revanche | Rematch | `battle.rematch` | |
