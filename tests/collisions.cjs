@@ -3,7 +3,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const {bakeAll,file}=require('../silhouettes.cjs'); // installe THREE et makeAthlete
 const read=f=>fs.readFileSync(__dirname+'/../'+f+'.js','utf8');
-const L=new Function(['moves','silhouettes-data','collisions','chutes','renaissance','duel'].map(read).join('\n')+`;setFeel('ultimate');
+const L=new Function(['moves','silhouettes-data','collisions','chutes','renaissance','duel',...require('./ia-fichiers.cjs')].map(read).join('\n')+`;setFeel('ultimate');
  return {Duel,cpu,roster,books,maps,feel,setFeel,silhouettes,hurtVolumes,hitVolumes,touching,strikeContact,active,bakeBody,pushWidth,wakeOptions,animOf,floorsOf,setCustom:v=>{feelCustom=v;setFeel('custom')}}`)();
 const {Duel,cpu,roster,books,feel,hurtVolumes}=L,u=(x=0,y=0,k)=>({x,y,...(k?{[k]:true}:{})}),none=()=>u();
 const low=v=>Math.min(...v.map(c=>Math.min(c.y1,c.y2)-c.r)),high=v=>Math.max(...v.map(c=>Math.max(c.y1,c.y2)+c.r)),span=v=>Math.max(...v.map(c=>Math.max(c.x1,c.x2)+c.r))-Math.min(...v.map(c=>Math.min(c.x1,c.x2)-c.r));

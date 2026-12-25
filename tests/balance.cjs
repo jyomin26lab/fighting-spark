@@ -3,7 +3,7 @@
 // Exécution locale avec Node, sans WebGL. Option --json pour comparer deux réglages.
 const fs = require('node:fs')
 const assert = require('node:assert/strict')
-const source = ['moves','silhouettes-data','collisions','chutes','renaissance','duel'].map(name =>
+const source = ['moves','silhouettes-data','collisions','chutes','renaissance','duel',...require('./ia-fichiers.cjs')].map(name =>
   fs.readFileSync(__dirname + '/../' + name + '.js', 'utf8')
 ).join('\n')
 const { Duel, cpu, roster, books, neutral } =
@@ -79,7 +79,8 @@ function ultimate(attacker, target, percent) {
   const label = roster[attacker].name + ' contre ' + roster[target].name + ' à ' + percent + ' %'
   game.tick([{ ...neutral(), ult: true }, neutral()])
   assert.equal(a.meter, 0, 'Coût de l’ultime ' + label)
-  for (let i = 0; i < 360; i++) {
+  // Accroché au bord, l'ordinateur prend maintenant le temps d'attendre une ouverture.
+  for (let i = 0; i < 600; i++) {
     let response = neutral()
     if (b.hp > percent) {
       assert.equal(b.hp, percent + books[attacker].ult.damage, 'Dégâts ' + label)
@@ -92,18 +93,21 @@ function ultimate(attacker, target, percent) {
   assert.fail('Cible non touchée ou sans résolution ' + label)
 }
 
-// Un processus par niveau : trois fois moins d'attente, mêmes duels.
+// Neuf processus, trois par niveau : moins d'attente, mêmes duels.
 const part = process.argv.find(a => a.startsWith('--niveau='))
 if (part) {
-  const level = +part.slice(9)
-  for (const a of roster) for (const b of roster) play(a.id, b.id, level)
+  const [level, third] = part.slice(9).split('.').map(Number)
+  for (const a of roster) if (a.id % 3 === third) for (const b of roster) play(a.id, b.id, level)
   process.stdout.write(JSON.stringify({ athletes, round: rounds[level], causes, zero }))
   return
 }
 const run = require('node:util').promisify(require('node:child_process').execFile)
-Promise.all(levels.map((_, i) => run(process.execPath, [__filename, '--niveau=' + i], { maxBuffer: 1e8 }))).then(parts => {
-parts.map(p => JSON.parse(p.stdout)).forEach((p, level) => {
-  rounds[level] = p.round
+Promise.all(levels.flatMap((_, i) => [0, 1, 2].map(k => run(process.execPath, [__filename, '--niveau=' + i + '.' + k], { maxBuffer: 1e8 })))).then(parts => {
+parts.map(p => JSON.parse(p.stdout)).forEach((p, i) => {
+  const r = rounds[Math.floor(i / 3)]
+  for (const k of ['matchs', 'auTemps', 'secondes']) r[k] += p.round[k]
+  r.plusCourt = Math.min(r.plusCourt, p.round.plusCourt ?? Infinity)
+  r.plusLong = Math.max(r.plusLong, p.round.plusLong)
   p.athletes.forEach((row, id) => { for (const k in row) if (k !== 'nom') athletes[id][k] += row[k] })
   for (const k in p.causes) causes[k] = (causes[k] || 0) + p.causes[k]
   zero.push(...p.zero)

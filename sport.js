@@ -389,6 +389,7 @@ function sportCpu(g,p){
 }
 // Terrain ouvert : l'ordinateur joue le ballon quand il en est proche, sinon il combat.
 function openCpu(g,p,q){
+ ballPath(g); // relevée à chaque frappe, sinon la première lecture de l'écran déciderait de la suivante
  const b=g.match.ball,d=Math.abs(b.x-p.x),free=!p.stun&&!p.down&&!p.ledge&&!p.held&&!p.hold&&Math.abs(p.x)<g.map.edge-.6;
  return !g.match.wait&&free&&d<7&&(d<Math.abs(q.x-p.x)+1||g.frame%240<110)&&Math.abs(b.x)<g.map.edge-.5?sportCpu(g,p):cpu(g,p,q);
 }

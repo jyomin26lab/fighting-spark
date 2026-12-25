@@ -2,7 +2,7 @@
 // Ressenti : ORIGINAL reproduit l'ancien moteur au pas près, ULTIMATE FEEL tient les objectifs, et rien ne vole indéfiniment.
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const read=f=>fs.readFileSync(__dirname+'/../'+f+'.js','utf8');
-const L=new Function(['moves','silhouettes-data','collisions','chutes','renaissance','duel','ressenti'].map(read).join('\n')+';return {Duel,cpu,maps,roster,fighters,books,bodies,feel,feelOriginal,feelPresets,feelKeys,moveFrames,familyOf,setFeel,readFeel,feelMeasure,feelLab,feelInput,feelJump,feelFull,withFeel,active,setCustom:v=>{feelCustom=v;setFeel("custom")}}')();
+const L=new Function(['moves','silhouettes-data','collisions','chutes','renaissance','duel','tests/ancienne-ia',...require('./ia-fichiers.cjs'),'ressenti'].map(read).join('\n')+';return {Duel,cpu:oldCpu,maps,roster,fighters,books,bodies,feel,feelOriginal,feelPresets,feelKeys,moveFrames,familyOf,setFeel,readFeel,feelMeasure,feelLab,feelInput,feelJump,feelFull,withFeel,active,setCustom:v=>{feelCustom=v;setFeel("custom")}}')();
 const {Duel,cpu,maps,roster,books,feel,feelMeasure,feelLab,feelInput:u,feelJump,feelFull,withFeel,setFeel}=L;
 const both=fn=>[withFeel('original',fn),withFeel('ultimate',fn)];
 const near=(a,b,k,what)=>assert(Math.abs(a/b-1)<=k,what+' : '+a+' au lieu de '+b);
