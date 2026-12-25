@@ -7,7 +7,7 @@ const encre=(()=>{
  const noms=art.D.formes?.noms||[],place=Object.fromEntries(noms.map((n,i)=>[n,i]));
  // Encre, fond, corps, lumière, cœur. 0 à 9 : athlètes ; 10 : CHIMÈRE-09 ; 11 à 19 : l'énergie de smash des neuf premiers ; 20 à 23 : teintes calculées
  // (athlète personnalisé, intensité de l'Arcade) ; 24 : flamme bleue ; 25 à 34 : seconde couleur de chaque athlète ; 35 : craie, pour les chocs neutres ;
- // 36 : poussière ; 37 : énergie de smash de Venus ; 38 : seconde couleur de CHIMÈRE-09 ; 39 à 43 : les pigments de Venus (cramoisi, violet, or, turquoise, rose).
+ // 36 : poussière ; 37 : énergie de smash de Venus ; 38 : seconde couleur de CHIMÈRE-09 ; 39 à 43 : les pigments de Venus (cramoisi, violet, or, turquoise, rose) ; 44 : son art corrompu par CHIMÈRE-09.
  // Les numéros déjà enregistrés dans les créations du studio ne bougent pas : un nouvel athlète s'ajoute à la fin, hot() et acc() le retrouvent.
  const base=[
   ['#040a26','#0a2ecc','#1f8bff','#8cf0ff','#ffffff'],['#03122e','#0a55b8','#12a6e8','#a8f4ff','#ffffff'],['#03150c','#0d7a3a','#3ee06a','#d6ffb0','#ffffff'],
@@ -20,7 +20,7 @@ const encre=(()=>{
   ['#1a0500','#ff4a10','#ff8a2a','#ffe9cf','#ffffff'],['#2a0a0c','#b83a32','#ff7d6b','#ffd0c0','#ffffff'],['#120a00','#8a5200','#ffb84a','#ffe6ac','#fffdf2'],
   ['#1a0c02','#8a4a08','#f4b52e','#ffe48a','#fffdf0']];
  const suite=[['#33231f','#8d7468','#cbb29c','#efe0c8','#fffaf0'],['#16041c','#55205c','#ff2f8e','#ffc46a','#fffdf0'],['#05020c','#1a2a9a','#3a86ff','#bfe6ff','#ffffff'],
-  ['#220208','#8c0a1c','#e0142e','#ff7a72','#fff0ea'],['#10041c','#4a1a78','#8f3fd6','#d9a4ff','#ffffff'],['#1e0f02','#94560a','#f4b52e','#ffe68e','#fffdf2'],['#02161a','#0a6a70','#16c4bc','#9dfff0','#ffffff'],['#26061a','#b03a72','#ff6fa8','#ffc4dc','#fffafc']];
+  ['#220208','#8c0a1c','#e0142e','#ff7a72','#fff0ea'],['#10041c','#4a1a78','#8f3fd6','#d9a4ff','#ffffff'],['#1e0f02','#94560a','#f4b52e','#ffe68e','#fffdf2'],['#02161a','#0a6a70','#16c4bc','#9dfff0','#ffffff'],['#26061a','#b03a72','#ff6fa8','#ffc4dc','#fffafc'],['#010003','#12041a','#3a0c38','#ff2f9a','#ffd0ea']];
  const teintes=[...base,...base.slice(0,9),...Array(4).fill(base[0]),['#04093a','#1730d8','#2f86ff','#9fe4ff','#ffffff'],...second,['#0a060c','#6a5c66','#d8ccc4','#fff6ec','#ffffff'],...suite].map(l=>[...l]);
  const DUST=36,BLUE=24,ACC=25,CRAIE=35,hot=id=>id<9?11+id:id===9?37:id,acc=id=>id===BOSS?38:ACC+id,couleur=new T.Color(),data=new Float32Array(teintes.length*20);
  const carte=new T.DataTexture(data,5,teintes.length,T.RGBAFormat,T.FloatType);

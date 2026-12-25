@@ -99,7 +99,7 @@ const chimera=(()=>{
   p.mind.shot='';g.emit('pass',p,2,o.x,o.y);
  }
  // Sceaux de Lin assimilé : un coup de poing colossal laisse une marque qui éclate plus tard.
- const afterHit=(g,p,q,key)=>{if(lead(p)===5&&['jab3','side','heavy','down'].includes(key))put(g,p,'seal',{x:q.x,y:floorAt(g,q.x,q.y),boom:52,air:1});if(lead(p)===7&&key==='jab3')put(g,p,'geyser',{x:q.x,y:floorAt(g,q.x,q.y),boom:46})};
+ const afterHit=(g,p,q,key)=>{if(lead(p)===5&&['jab3','side','heavy','down'].includes(key))put(g,p,'seal',{x:q.x,y:floorAt(g,q.x,q.y),boom:52,air:1});if(lead(p)===9&&['jab3','side','heavy','down'].includes(key))put(g,p,'seal',{x:q.x,y:floorAt(g,q.x,q.y),boom:58,noir:1});if(lead(p)===7&&key==='jab3')put(g,p,'geyser',{x:q.x,y:floorAt(g,q.x,q.y),boom:46})};
  // Dunk : pris au sommet du geste, sous le poing, la cible part vers le bas.
  const sweet=(p,q,a,m)=>a.key==='airF'&&a.t<=m.prep+3&&q.y+1<p.y+2.4&&!q.ground?{...m,angle:-68,base:m.base*1.08,precise:true}:m;
  // ── Prises. Chaque étape a son instant ; la cible est relâchée par un vrai coup, donc avec influence, rattrapage et vies habituels.

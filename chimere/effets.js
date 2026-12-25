@@ -15,7 +15,7 @@ const chimeraView=(()=>{
   const lead=chimera.lead(p),pal=palOf(g,p),f0=T.ground(g,x,y)??y,c=chimera.chest(p),hand=limb(g,p,'main1')||[x+f*1.6*k,y+1.4*k],palm=limb(g,p,'main-1')||[x+f*1.2*k,y+2*k];
   if(b?.fallen)return;
   // Assimilation et surcharge : une aura derrière lui, jamais devant.
-  if(lead!=null)quad(M.AURA,x-p.vx*2,y+1.9*k,-1.1,3.8*k,5*k,lead,0,{seed:3,alpha:.42+.1*sin(t*.09)});
+  if(lead===9)venusView.corrompu(x,y,k,t);else if(lead!=null)quad(M.AURA,x-p.vx*2,y+1.9*k,-1.1,3.8*k,5*k,lead,0,{seed:3,alpha:.42+.1*sin(t*.09)});
   if(b?.phase>1){
    for(let i=0;i<5;i++)quad(M.AURA,x+(i-2)*.62*k,y+(1.2+.5*rand(i))*k,-1.15,1.5*k,(2.6+1.4*rand(i+4)+.3*sin(t*.13+i*2))*k,lead??(i*2+floor(t/11))%9,0,{seed:i+6,alpha:.5});
    if(t%26<9){const s=floor(t/26),v=TAU*rand(s),r=1.3*k;arc(c.x+cos(v)*.4,c.y+sin(v)*.4,c.x+cos(v)*r,c.y+sin(v)*r,.05,s%9,s*5)}
@@ -100,7 +100,7 @@ const chimeraView=(()=>{
      quad(M.CRACK,x-d*.9,y+.06,.62,2.9,.4,o.kind==='shock'?OWN:3,.1,{seed:d+2});quad(M.SMOKE,x-d*1.1,y+.45,.9,1.5,1.1,DUST,.35,{seed:t>>3,alpha:.7*end});
      if(o.kind==='shock')quad(M.SLASH,x,y+.85,1.1,d*2.4*end,2.4*end,OWN,.2+.5*a/o.life,{seed:2})}
    }else if(o.kind==='seal'){
-    const k=a/o.boom;if(a<o.boom){const Y=y+(o.air?1:.75),z=1.9*min(1,a/9);quad(M.CIRCLE,x,Y,1.1,z,z,5,0,{rot:t*(.03+.1*k),extra:k});quad(M.RING,x,Y,1.15,z*(2.4-1.5*k),z*(2.4-1.5*k),5,.4);if(!o.air)quad(M.RING,x,y+.07,.7,2.6,.6,5,(t%20)/20)}
+    const k=a/o.boom;if(o.noir)venusView.lotusNoir(x,y,k,t);else if(a<o.boom){const Y=y+(o.air?1:.75),z=1.9*min(1,a/9);quad(M.CIRCLE,x,Y,1.1,z,z,5,0,{rot:t*(.03+.1*k),extra:k});quad(M.RING,x,Y,1.15,z*(2.4-1.5*k),z*(2.4-1.5*k),5,.4);if(!o.air)quad(M.RING,x,y+.07,.7,2.6,.6,5,(t%20)/20)}
    }else if(o.kind==='geyser'){
     if(a<o.boom){const k=max(0,a/o.boom);quad(M.SPIRAL,x,y+.08,.7,2.8*k+.6,.75*k+.1,7,.05,{seed:1});for(let i=0;i<6;i++){const c=(t*.05+rand(i))%1;quad(M.BUBBLE,x+(rand(i+4)-.5)*1.7,y+.1+c*1.6*k,1,.28*(1-c),.28*(1-c),7)}}
     else{const k=(a-o.boom)/20;quad(M.BEAM,x,y+2.5,-.6,2.6,6,7,k,{seed:1});quad(M.TORNADO,x,y+2.3,.8,2.2,5,7,.1+.8*k,{seed:3})}

@@ -2,8 +2,8 @@
 // VENUS, ses effets. Tout est peint par encre.js, d'après l'âge du coup, de l'événement ou de la chose posée : pause, ralenti et image par image montrent la même image.
 // Le pigment choisi teinte ce qui sort de ses mains ; le miroir garde son turquoise et le rouge à lèvres son cramoisi, pour qu'on les reconnaisse toujours.
 const venusView=(()=>{
- const {sin,cos,PI,abs,min,max,floor,hypot,atan2,sign}=Math,TAU=PI*2,ID=9,E=encre,{forme,aiguille,goutte,lueur,ruban,rand,R,S:{LUMIERE,ENCRE,ADD,MATIERE,VERRE}}=E;
- const OR=34,ROUGE=39,VIOLET=40,JAUNE=41,CRISTAL=42,ROSE=43,CRAIE=35;
+ const {sin,cos,PI,abs,min,max,floor,hypot,atan2,sign}=Math,TAU=PI*2,ID=9,mix=(a,b,k)=>a+(b-a)*k,E=encre,{forme,aiguille,goutte,lueur,ruban,rand,R,S:{LUMIERE,ENCRE,ADD,MATIERE,VERRE}}=E;
+ const OR=34,ROUGE=39,VIOLET=40,JAUNE=41,CRISTAL=42,ROSE=43,NOIR=44,CRAIE=35;
  const pas=(t,a,b)=>clamp((t-a)/(b-a),0,1),expo=t=>t>=1?1:1-2**(-9*t),fard=p=>39+(p.pigment||0);
  const eclat=(x,y,s,i,pal=JAUNE,z=1.5)=>forme('scintille',x,y,s,s*1.15,{pal,z,rot:.1*sin(i),seed:i,boil:0,halo:.4,gain:1.7});
  const petale=(x,y,s,b,pal=ROSE,z=1.4,t=0)=>forme('petale',x,y,s*(.4+.6*abs(cos(b))),s,{pal,z,rot:b,t,seed:floor(b)&7,boil:0,halo:.12});
@@ -221,5 +221,17 @@ const venusView=(()=>{
   for(let i=0;i<8;i++){const c=(t*.028+i/8)%1;petale(x-bx*(.6+4.6*c)+by*.5*sin(c*7+i),y-by*(.6+4.6*c)-bx*.5*sin(c*7+i)-.9*c*c,.36*(1-c*.7),t*.16+i*2,i%4?ROSE:JAUNE,-.42,max(0,c*2-1))}
  }
  bloom.depart=[];
- return {paint,event,bodies,bloom,pluie,portail,orbite,eclat,petale};
+ // ── Ce que CHIMÈRE-09 fait de son art : miroirs brisés, cristaux fêlés, pigments qui ne tiennent pas en place, poudre noire piquée de fuchsia. Tout reste derrière elle.
+ function corrompu(x,y,k,t){
+  const Y=y+1.9*k;for(let i=0;i<3;i++)forme('poudre',x+(i-1)*1.1*k+.2*sin(t*.03+i),Y-.5*k+.35*i,2.4*k,2.1*k,{pal:NOIR,style:MATIERE,z:-1.2-.02*i,t:.35+.25*sin(t*.021+i*2),seed:i+(t>>4)});
+  for(let i=0;i<6;i++){const v=i*TAU/6+t*.011,r=(1.9+.25*sin(t*.05+i*3))*k,saute=(t+i*17)%53<4?.25:0;forme(i%2?'miroirs':'cristal',x+cos(v)*r+saute,Y+sin(v)*r*.95,(i%2?.95:.6)*k,(i%2?1.05:1.15)*k,{pal:i%2?CRISTAL:NOIR,style:VERRE,z:-.95,rot:v*2+saute*3,t:.22+.12*(i%3),seed:i,boil:0,gain:1.3})}
+  for(let i=0;i<7;i++){const u=(t*.012+rand(i))%1,s=39+((i+(t>>3))%5);forme('petale',x+(rand(i+3)-.5)*4.2*k,y+3.6*k*(1-u),.34,.5,{pal:NOIR,style:MATIERE,z:-.85,rot:t*.05+i,t:u*.6,seed:i,boil:0});goutte(x+(rand(i+9)-.5)*3.6*k,y+.4+3.2*k*u,.2*(1-u)+.03,.16*(1-u)+.03,PI/2,s,1,-.8);eclat(x+(rand(i+5)-.5)*3.8*k,y+.5+3*k*((u*1.7+.3)%1),.3*sin(PI*u),i,ROSE,-.8)}
+ }
+ // Un lotus noir : il pousse sous les pieds touchés, s'ouvre, puis éclate en éclats fuchsia.
+ function lotusNoir(x,y,k,t){
+  if(k<1){const o=expo(k*1.4);for(let i=0;i<7;i++){const v=PI*(.08+.84*i/6),q=(.6+.75*o)*(i%2?.86:1);forme('petale',x+cos(v)*q*.55*o,y+.12+sin(v)*q*.5,q*.5,q*1.1,{pal:NOIR,style:MATIERE,z:i%2?1.15:.7,rot:mix(PI/2,v,o)-PI/2,seed:i,boil:0,t:.05,halo:.1})}
+   eclat(x,y+.45,.5+.9*k*k*(t%6<3?1:.6),t>>2,ROSE,1.3);if(k>.6)orbite(x,y+.08,1.5*(1.7-k),.32*(1.7-k),0,TAU*.98,.05,ROSE,R.TRAIT,1);return}
+  const u=min(1,(k-1)*3);for(let i=0;i<10;i++){const v=TAU*i/10,d=2.2*expo(u);forme(i%2?'petale':'cristal',x+cos(v)*d,y+.7+sin(v)*d-u*u,.5*(1-u),.9*(1-u),{pal:NOIR,style:i%2?MATIERE:VERRE,z:1.2,rot:v-PI/2+u*3,seed:i,boil:0})}
+ }
+ return {paint,event,bodies,bloom,corrompu,lotusNoir,pluie,portail,orbite,eclat,petale};
 })();
