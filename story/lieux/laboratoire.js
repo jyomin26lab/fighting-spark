@@ -81,7 +81,7 @@ const laboratoire=(()=>{
   // Bande au sol, de la porte à l'anneau, effacée par les pas.
   for(let i=0;i<7;i++)b.rect(-.09+.02*noise(i),3.5+i*.52,.09-.03*noise(i+3),3.5+i*.52+.2+.14*noise(i*2),.022,AM);
   F.sortie(k,0,7.34,2.2,['labo_accueil',0,-3.4,S]);b.box(6.6,0,-10,2,2.6,.1,0x9ae8f4);k.solid(6.6,-9.75,2.4,.4,3,0,{clear:1});b.lum(()=>b.box(6.6,2.62,-8.94,1.5,.1,.06,TQ));
-  k.spot({x:-8.4,z:-3.4,r:1.2,y:1.8,lire:'labo_bocaux'});k.spot({x:8.6,z:-7.9,r:1,y:2,lire:'labo_photos'});k.spot({x:7.3,z:2.75,r:.8,y:1.3,lire:'labo_tasse'});k.sound('labo',0,-1.4,12,.8);k.spot({x:6.6,z:-8.9,r:.7,id:'essai'});
+  k.spot({x:-8.4,z:-3.4,r:1.2,y:1.8,lire:'labo_bocaux'});k.spot({x:8.6,z:-7.9,r:1,y:2,lire:'labo_photos'});k.spot({x:7.3,z:2.75,r:.8,y:1.3,lire:'labo_tasse'});k.spot({x:6.6,z:-8.9,r:.7,id:'essai'});
  }}]}));
  return {ecran,hublot,tube,cable,coude,microscope,tiroirs,enquete,MUR,CR,AM,LA,TQ,AC,NO};
 })();

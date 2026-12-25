@@ -277,7 +277,6 @@ SOUNDS = {
     "amb_fontaine": ("small town square fountain, light water jets splashing in a stone basin, steady", 12, 0),
     "amb_marche": ("small cheerful outdoor morning market, soft distant indistinct chatter, crates and paper bags, no clear words, steady", 14, 0),
     "amb_ecole": ("lively school courtyard, distant indistinct chatter of many students, footsteps, far away ball bounces, no clear words, steady", 14, 0),
-    "amb_labo": ("bright modern science laboratory, soft machine hum, light computer beeps and quiet bubbling, calm, steady", 12, 0),
 }
 HUMS = {"charge_boucle", "renait_souffle", "jauge_flamme"}
 LOOPS = {name for name in SOUNDS if name.startswith("amb_") or name in HUMS}

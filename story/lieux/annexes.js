@@ -45,7 +45,7 @@ const annexes=(()=>{
   F.plante(k,-7.8,-3.7,1.2);F.plante(k,7.8,-3.7,1.2);F.plante(k,-7.7,3.7,1.1);tube(k,-7.7,1.6,2.6,TQ,1);for(const z of [-2,1.2])hublot(b,-8.55,2.5,z,.62,N);for(const z of [-2,2.4])hublot(b,8.55,2.5,z,.62,-N);
   // Une pendule de laboratoire, arrêtée sur rien : son balancier est une petite étoile.
   b.box(7.02,1.7,-4.46,.5,1.3,.14,0x7a4a2a);b.cyl(7.02,2.66,-4.36,.01,.01,.01,4,NO);b.blob(7.02,2.62,-4.38,.2,.2,.03,PAP,1,0);b.bar([7.02,2.62,-4.33],[7.02,2.77,-4.33],.02,NO);b.bar([7.02,2.62,-4.33],[7.12,2.58,-4.33],.025,NO);b.box(7.02,1.78,-4.38,.34,.56,.02,0x4a2c1a);k.live(7.02,2.32,-4.34,b=>{b.bar([0,0,0],[0,-.34,0],.018,LA);b.etoile(0,-.38,0,.08,LA,.01)},(o,t)=>{o.rotation.z=.3*sin(t*2.6)},20);
-  k.sound('labo',0,0,9,.3);F.sortie(k,0,4.74,2.2,['residentiel',-104,-25.6,S]);k.spot({x:2.8,z:-3.9,r:.9,y:2.1,lire:'labo_affichage'});
+  F.sortie(k,0,4.74,2.2,['residentiel',-104,-25.6,S]);k.spot({x:2.8,z:-3.9,r:.9,y:2.1,lire:'labo_affichage'});
  });
  piece('labo_bureau','labo',{dist:8.6,bx0:-1.8,bx1:1.8,bz0:-1,bz1:.6},k=>{const b=k.b;
   salle(k,-5,-3.8,5,3.4,3.3,{mur:0xf4e6cc,bas:0x8a5a34});F.tapis(b,0,.3,4.4,2.6,0x3a8a7a);F.table(k,0,-1.7,2.8,1.1,.8,0xb87a44);F.chaise(k,0,-2.7,0,0x3a7ac8,1.1);for(let i=0;i<14;i++)b.at(-.9+.5*noise(i),.8+i*.012,-1.6+.3*noise(i+3),noise(i)*2,()=>b.box(0,0,0,.34,.012,.46,0xfffdf4));
@@ -58,7 +58,7 @@ const annexes=(()=>{
   F.livres(k,-8,1.8,2.6,2.6,N,61);F.plante(k,-7.6,4,1.1);for(const x of [-6.4,-5.2]){b.cyl(x,0,2.6,.42,.42,.3,10,0x3a4458);b.lum(()=>b.cyl(x,.3,2.6,.32,.32,1.5,10,0x8ad8ff));b.cyl(x,1.8,2.6,.42,.3,.3,10,0x3a4458);k.round(x,2.6,.44,2.2,{clear:1})}
   // La porte dont personne ne parle : épaisse, sans vitre, un voyant violet.
   b.box(5.2,0,-5.24,3.2,3.1,.3,0x3a4052);b.box(5.2,.12,-5.06,2.6,2.8,.1,0x232838);b.box(5.2,.12,-5,.08,2.8,.06,0x4a5268);for(const s of [-1,1])for(let i=0;i<4;i++)b.box(5.2+s*.9,.4+i*.7,-5,.5,.1,.05,0x4a5268);b.box(7.1,1.2,-5.2,.44,.64,.12,0x232838);b.lum(()=>{b.box(7.1,1.62,-5.12,.3,.08,.03,0x9a5aff);b.box(5.2,3,-5.06,2.4,.05,.03,0x7a3ae0)});
-  F.sortie(k,0,4.54,2,['labo_accueil',5.5,-3.4,S]);k.spot({x:5.2,z:-4.6,r:1.1,y:2,lire:'recherche_porte'});k.spot({x:-3.4,z:-4.5,r:1,y:2.2,lire:'recherche_ecrans'});k.sound('labo',0,-1,12,.6);salles.recherche(k);
+  F.sortie(k,0,4.54,2,['labo_accueil',5.5,-3.4,S]);k.spot({x:5.2,z:-4.6,r:1.1,y:2,lire:'recherche_porte'});k.spot({x:-3.4,z:-4.5,r:1,y:2.2,lire:'recherche_ecrans'});salles.recherche(k);
  });
  // ── Commerces du centre-ville.
  piece('cafe','foyer',{dist:10.4,bx0:-3,bx1:3,bz0:-1.4,bz1:1.4},k=>{const b=k.b;

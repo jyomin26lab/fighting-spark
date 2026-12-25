@@ -411,7 +411,7 @@ function mixFor(type,id,n,key,feel){
   if(screenId==='pause'||screenId==='intro'||screenId==='boot'&&!song||!song&&ac.currentTime<reelSound.until)return;
   const last=arcade.on&&arcade.final,name=last?'finale':playing?(game.stage%2?'cour':'toit'):arcade.on?'arcade':story.on?story.theme??'ville':'menu';
   furnace();tension();
-  ambience(playing&&({parc:'oiseaux',essai:'labo'}[game.map?.look]||game.map?.look));
+  ambience(playing&&(game.map?.look==='parc'?'oiseaux':game.map?.look));
   places();
   // Fin de la première configuration : le thème s'éteint avant le film d'ouverture.
   const hush=screenId==='setup'&&setup.leaving;
