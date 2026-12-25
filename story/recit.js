@@ -157,7 +157,8 @@ const recit=(()=>{
   monde.uT.value+=1/60;for(const h of gens)if(h.path||h.suit||hypot(h.x-hero.x,h.z-hero.z)<60)h.step(L);
   if(scene){hero.driven=false;hero.step(L);trace()}
   for(const h of [hero,...gens])if(!h.path&&h.apres!=null&&!h.once){h.dir=h.apres;h.apres=null}
-  if(L.def.vaste){const v=monde.shot?.k>=1?monde.shot.l:hero;if(!hikari.suivre(L,v.x,v.z,1,v!==hero))voisine()}else if(L.def.morceaux.length>1&&veil.k<1)L.load(hero.x,hero.z,70);
+  // Rien ne se démonte pendant une scène : elle prépare parfois un endroit loin du joueur, qui serait défait à mesure.
+  if(L.def.vaste){const v=monde.shot?.k>=1?monde.shot.l:hero;if(!hikari.suivre(L,v.x,v.z,1,!!scene||v!==hero))voisine()}else if(L.def.morceaux.length>1&&veil.k<1)L.load(hero.x,hero.z,70);
   monde.suivre(L,hero,false);if(!scene)declencher();
  }
  function finir(){scene=null;const s=skip;skip=serre=false;rendre();hold=0;for(const h of [hero,...gens]){h.lx=h.lz=null;h.parle=0}hero.geste='attente';hero.humeur='calme';if(s){monde.shot=null;veil.k=1;veil.to=0;veil.by=.05}else if(veil.to>0){veil.to=0;veil.by=.05}decor=null;garder()}
