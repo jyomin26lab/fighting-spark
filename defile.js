@@ -1,5 +1,5 @@
 'use strict';
-// Défilé de l'accueil : les neuf athlètes en illustration (accueil/athletes-data.js), un par un. Chacun a deux dessins, l'attente puis son
+// Défilé de l'accueil : les athlètes en illustration (accueil/athletes-data.js), un par un. Chacun a deux dessins, l'attente puis son
 // geste ; le mouvement vient d'ici : glissade, souffle, élan, geste, sortie. s : secondes depuis le début du défilé.
 const parade=(()=>{
  const TIME={enter:.55,wind:2.05,strike:2.3,out:4.3,end:4.7},cast=[],smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};

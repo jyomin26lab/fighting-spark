@@ -43,7 +43,7 @@ Première ligne du menu. Tu crées ton personnage, tu découvres ton Spark chez 
 - **Ta santé** — Un vrai duel fatigue : une part des dégâts reçus, un peu plus en cas de défaite, rien si l’on ne te touche pas. Les entraînements et les sports ne coûtent rien. La jauge passe en haut à gauche quand elle change, puis s’efface ; une option la garde affichée. À zéro, tu te réveilles au lit ou à l’infirmerie, sans rien perdre.
 - **Se soigner** — Parler à maman, dormir dans ton lit, l’infirmerie et la cantine de l’académie, ou manger ce que tu as dans le sac.
 - **Ton sac à dos** — Menu d’aventure, Inventaire : soins, améliorations de quelques combats, vêtements, Spark Pins, objets importants, collection. Les pin’s équipés s’accrochent vraiment au sac. Un emplacement de plus aux niveaux 2, 4, 6, 8 et 10.
-- **Trouver des pin’s** — L’histoire, des duels, des recoins, et les neuf coachs : retourne en voir un et relève son défi.
+- **Trouver des pin’s** — L’histoire, des duels, des recoins, et les dix coachs : retourne en voir un et relève son défi.
 - **Les habitants** — Tout le monde a quelque chose à dire, et le redit rarement. Ce que tu as fait, ce que tu portes, l’heure et tes victoires changent les conversations. Repasse voir les gens.
 - **Quêtes et devinettes** — Seize histoires à vivre en ville et quinze devinettes, toutes facultatives. Rien ne les signale dans la rue : on les trouve en parlant. Se tromper ou refuser ne coûte rien. Le menu Objectifs garde celles que tu connais ; Entrée ou A sur l’une d’elles ajoute une étoile bleue sur la carte.
 - **Le soir** — Une fois l’Acte 1 terminé, dormir dans ton lit fait passer du jour au soir, et l’on ne croise pas les mêmes gens.
@@ -65,6 +65,17 @@ Un parcours en solo : tous les autres athlètes, un par un, avec un adversaire d
 - **Continue** — Deux au départ, dix secondes pour décider.
 - **Pause** — Le parcours s’enregistre avant chaque rencontre. Quitte quand tu veux : « Reprendre » t’attend dans le menu Arcade.
 - **Résultat** — Un rang de D à SPARK, et une médaille sur le portrait de chaque athlète qui a terminé.
+
+## Venus Perera, dixième athlète
+
+Venus vient de Colombo. Elle est maquilleuse, et son Spark s’appelle Glamour divin. Elle frappe peu fort de près : elle préfère tenir l’adversaire loin d’elle.
+
+- **Son miroir** — K l’ouvre. Un tir qui arrive à ce moment-là repart d’où il vient, puis un rayon suit.
+- **Son lotus** — Bas + K pose un poudrier. Il s’ouvre quand l’adversaire passe, ou quand le rayon le touche de loin.
+- **Sa bouteille de parfum** — Côté + K maintenu : tu la guides. Relâche, elle éclate. Venus ne peut pas se défendre pendant ce temps.
+- **Ses cinq fards** — Au sol, garde bas + K et vise : cramoisi pour la force, violet pour le contrôle, or pour la garde, turquoise pour la mobilité, rose pour les pièges. Ses effets prennent la couleur choisie.
+- **Dans l’Histoire** — Son atelier est à l’Académie. Elle a sa leçon, son défi et son pin.
+- **Au volley et au tennis** — Son super s’appelle Crystal Bloom : la balle passe dans un miroir et retombe parmi les pétales.
 
 ## Boss final : Chimère-09
 
@@ -95,7 +106,7 @@ Trois niveaux à ne pas confondre : le **brouillon** est gardé dans ce navigate
 
 ## Effets de combat et VFX STUDIO
 
-Chaque athlète a ses propres effets peints : éclairs brisés pour Naël, vagues pour Aya, lames de vent pour Téo, roche pour Malo, rubans de feu pour Yara, encre et sceaux pour Lin, tigre et griffes dorés pour Arun, requins pour Mako, anneaux de gravité pour Ewan, déchirures pour CHIMÈRE-09. Plus le coup est fort, plus il y a de formes ; un petit coup reste discret.
+Chaque athlète a ses propres effets peints : éclairs brisés pour Naël, vagues pour Aya, lames de vent pour Téo, roche pour Malo, rubans de feu pour Yara, encre et sceaux pour Lin, tigre et griffes dorés pour Arun, requins pour Mako, anneaux de gravité pour Ewan, poudre, fards et pétales de lotus pour Venus, déchirures pour CHIMÈRE-09. Plus le coup est fort, plus il y a de formes ; un petit coup reste discret.
 
 Pour les régler sans coder, ajoute `#vfxstudio` à la fin de l’adresse du jeu, ou passe par **Affichage › VFX STUDIO** dans SPARK STUDIO. Tu choisis un athlète et un coup, tu avances image par image, tu compares quatre versions côte à côte ou l’ancienne et la nouvelle. Les réglages valent pour ce navigateur, et tu peux revenir à l’original à tout moment.
 
@@ -114,7 +125,7 @@ L’écran montre les combattants. Le reste se lit d’un coup d’œil : dégâ
 
 Les textes existent en français et en anglais : **Options › Langue** choisit celle des textes et les sous-titres. **Options › Audio › Langue des voix** propose trois réglages, sans lien avec la langue des textes :
 
-- **Original** (réglage d’un nouveau joueur) : chaque combattant parle la langue de son pays. Naël vient de Brooklyn, Aya de Kyoto, Téo de Buenos Aires, Malo de Toulouse, Yara de Salvador de Bahia, Lin de Cangzhou, Arun de Bangkok, Mako de Sydney, Ewan de St Andrews. L’annonceur et la narration suivent la langue des textes, CHIMÈRE-09 aussi.
+- **Original** (réglage d’un nouveau joueur) : chaque combattant parle la langue de son pays. Naël vient de Brooklyn, Aya de Kyoto, Téo de Buenos Aires, Malo de Toulouse, Yara de Salvador de Bahia, Lin de Cangzhou, Arun de Bangkok, Mako de Sydney, Ewan de St Andrews, Venus de Colombo. L’annonceur et la narration suivent la langue des textes, CHIMÈRE-09 aussi.
 - **Français** ou **English** : toute la distribution est doublée.
 
 Le changement est immédiat et gardé sur l’appareil. Au premier lancement, les textes suivent la langue du navigateur : français pour les francophones, anglais pour tous les autres.
@@ -135,7 +146,7 @@ Au premier match, chaque athlète fait son entrée dans son univers : une petite
 
 ## Cinématiques d’ultime
 
-Quand un ultime touche, une cinématique propre à l’athlète joue avant le coup final : orage et dunk pour Naël, grande vague pour Aya, stade et ballon-cyclone pour Téo, avalanche pour Malo, soleil et feu pour Yara, lune rouge pour Lin, temple pour Arun, abysses pour Mako, espace pour Ewan. Les dégâts et la trajectoire ne changent pas. Options › Jeu › Cinématiques coupe les ultimes et les entrées.
+Quand un ultime touche, une cinématique propre à l’athlète joue avant le coup final : orage et dunk pour Naël, grande vague pour Aya, stade et ballon-cyclone pour Téo, avalanche pour Malo, soleil et feu pour Yara, lune rouge pour Lin, temple pour Arun, abysses pour Mako, espace pour Ewan, loge et relooking pour Venus. Les dégâts et la trajectoire ne changent pas. Options › Jeu › Cinématiques coupe les ultimes et les entrées.
 
 ## Nouveautés de la version 20 : Spark Rebirth
 
@@ -144,7 +155,7 @@ Perdre une vie ne te fait plus réapparaître d’un coup. Ton corps se brise en
 - **Bouger** — **Gauche / droite** déplace ton Spark sur 40 % du terrain. Au volley et au tennis, tu restes dans ton camp.
 - **Revenir** — **Bas** te laisse tomber, **saut** te relance vers le haut, **attaque**, **spécial** et **esquive** partent aussitôt. Sans commande, tu reviens au bout de 3 secondes.
 - **Protection** — Rien ne te touche pendant la reconstruction. Après ton départ, tu restes invincible 2 secondes si tu pars tout de suite, 1 seconde si tu attends jusqu’au bout. La barre au-dessus de ta tête montre ce qu’il reste.
-- **Neuf renaissances** — Cerceau et parquet pour Naël, courants d’eau pour Aya, ballon électrique pour Téo, terre pour Malo, vent et roue pour Yara, rochers pour Lin, flammes pour Arun, abysses pour Mako, orbites pour Ewan. Un athlète personnalisé renaît en fragments multicolores.
+- **Dix renaissances** — Cerceau et parquet pour Naël, courants d’eau pour Aya, ballon électrique pour Téo, terre pour Malo, vent et roue pour Yara, rochers pour Lin, flammes pour Arun, abysses pour Mako, orbites pour Ewan, lotus pour Venus. Un athlète personnalisé renaît en fragments multicolores.
 - **Quand** — À chaque vie perdue s’il t’en reste une. La dernière vie met fin au duel. Les matchs aux points gardent leur retour rapide.
 - **Réglages** — Durées, hauteur, protection et nombre de fragments se règlent en direct dans `#feel`. « Flashs réduits » supprime la pulsation et garde la lueur.
 
@@ -293,7 +304,7 @@ Par défaut, chaque joueur dispose de trois vies et le duel dure cinq minutes. L
 - La saisie traverse la garde. Esquive pour éviter une prise ou un ultime. Surveille la jauge sous le portrait. À 100, déclenche l’ultime manuellement.
 - En entraînement, ouvre la pause pour changer le mannequin, ses dégâts, remplir les jauges, rétablir les positions et choisir une à une les données affichées.
 
-## Neuf exercices
+## Dix exercices
 
 1. **Naël, la balise** — Lance le ballon avec K au repos. Quand il passe près de l’adversaire, presse bas + K : tu apparais dessus et la foudre y tombe. Un K sans direction le rappelle.
 2. **Aya, le courant** — Bloque ou esquive de justesse pour remplir tes trois gouttes, puis lance une projection. Côté + K envoie une vague qui ramène la cible devant toi.
@@ -304,8 +315,9 @@ Par défaut, chaque joueur dispose de trois vies et le duel dure cinq minutes. L
 7. **Arun, les huit bras** — Attrape la cible avec K, presse K trois fois pour trois genoux, puis rattrape-la avec côté + K : tes six bras d’esprit frappent aussi.
 8. **Mako, l’apnée** — Lance une bulle avec bas + K. Dès qu’elle se referme, maintiens K pour plonger, nage sous la cible et relâche : le geyser frappe plus fort si tu retiens ton souffle.
 9. **Ewan, trois trous** — Plante le drapeau avec bas + K, recule, puis rentre trois balles avec côté + K. Garde la cible près du trou : elle est aspirée à chaque implosion.
+10. **Venus, le lotus et le prisme** — Pose un lotus avec bas + K, recule, puis tire avec K : le rayon l’ouvre de loin. Au sol, garde bas + K, vise un fard et relâche pour changer la couleur de ses coups. K au moment où un tir arrive le renvoie.
 
-[Les quarante-cinq techniques](TECHNIQUES.md) · [Six ultimes en images](artifacts/ultimes-v3.jpg) · [Arun en images](artifacts/arun.jpg) · [Mako en images](artifacts/mako.jpg) · [Ewan en images](artifacts/ewan.jpg) · [Code et extensions](CONCEPTION.md) · [Relevé de tests de la version 2](artifacts/final-evidence.md)
+[Les cinquante techniques](TECHNIQUES.md) · [Six ultimes en images](artifacts/ultimes-v3.jpg) · [Arun en images](artifacts/arun.jpg) · [Mako en images](artifacts/mako.jpg) · [Ewan en images](artifacts/ewan.jpg) · [Code et extensions](CONCEPTION.md) · [Relevé de tests de la version 2](artifacts/final-evidence.md)
 
 ## Crédits
 

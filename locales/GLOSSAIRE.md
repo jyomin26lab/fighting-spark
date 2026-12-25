@@ -69,6 +69,10 @@ L’anglais est américain, court et oral. Les différences britanniques (Footba
 
 | Français | English | Clé | Emploi |
 |---|---|---|---|
+| Glamour divin | Divine Glamour | `moves.venus.element` | Le Spark de Venus |
+| Pigment (cramoisi, violet, or, turquoise, rose) | Pigment (Crimson, Purple, Gold, Turquoise, Pink) | | Les cinq fards de Venus ; « fard » en français courant |
+| Lotus de Venus | Venus's Lotus | `story.pin_venus` | Le pin de son défi |
+| Crystal Bloom | Crystal Bloom | `super.crystal_bloom` | Super de Venus au volley et au tennis |
 | Projet Chimera | Project Chimera | `sport.chimera` | |
 | Chimère-09 | Chimera-09 | `fighter.chimera` | |
 | Laboratoire Omega | Omega Laboratory | `stage.laboratory` | |
@@ -98,9 +102,9 @@ L’anglais est américain, court et oral. Les différences britanniques (Footba
 | Surcharge | Overload | | |
 | Le noyau | The Core | | |
 
-Ne se traduisent pas : Hikari, Seichō Academy, Route 01, NULL (jamais prononcé dans l’Acte 1) ; Kanda, Ren, Mei, Kaï ; FIGHTING SPARK, Spark, Spark Rebirth, Spark Studio, Spark Arcade, Overspark, Spark Assimilation, Spark Singularity ; Naël, Aya, Téo, Malo, Yara, Lin, Arun, Mako, Ewan, accents compris.
+Ne se traduisent pas : Hikari, Seichō Academy, Route 01, NULL (jamais prononcé dans l’Acte 1) ; Kanda, Ren, Mei, Kaï ; FIGHTING SPARK, Spark, Spark Rebirth, Spark Studio, Spark Arcade, Overspark, Spark Assimilation, Spark Singularity ; Naël, Aya, Téo, Malo, Yara, Lin, Arun, Mako, Ewan, Venus, accents compris.
 
-Disciplines : Basketball, Judo, Soccer (Football en britannique), Rugby, Capoeira, Bajiquan, Muay Thai, Swimming, Golf.
+Disciplines : Basketball, Judo, Soccer (Football en britannique), Rugby, Capoeira, Bajiquan, Muay Thai, Swimming, Golf, Cosmetic Magic.
 
 ## Noms d’attaques
 

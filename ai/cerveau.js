@@ -197,6 +197,11 @@ function guardUp(g,p,s,M,S,P){
   else M.plan=null;
   M.think=0;return null;
  }
+ if(L?.kind==='miroir'){
+  M.mode='défense';const T=threatOf(g,p,s);
+  if(T&&free&&g.clock<L.until&&T.eta>=3)return p.face===s.dir||!p.ground?{x:0,y:0,special:T.eta<9}:{x:.3*s.dir,y:0};
+  M.plan=null;return null;
+ }
  if(!free&&!(p.act&&p.act.t>=freeAt(p.act)))return p.block?{x:0,y:0,guard:true}:null;
  const T=threatOf(g,p,s);if(!T){M.alert=0;return null}
  M.alert=T.eta;
@@ -218,8 +223,8 @@ function guardUp(g,p,s,M,S,P){
   if(p.id===3&&T.dmg<=9&&strike&&T.eta<10)add('armure',8*S.craft,{kind:'geste',keys:{special:true},until:now+6});
   if(T.eta>5)for(const key of ['jab','side','down','special']){const k=kitOf(p,key);if(k?.frames.length&&k.prep<T.eta-1&&contact(k,s.dir,grounded(p),n=>s.at(n),s,0)>=0){add('devancer',5+4*P.aggression+(T.charge?4:0),{kind:'coup',key,until:now+6});break}}
  }else if(T.eta>=2&&T.eta<14&&!p.roll)add('esquive aérienne',strike?5:6,{kind:'esquive',x:Math.abs(p.x)>g.map.edge-3?-Math.sign(p.x):away,y:0,until:now+4});
- // Le miroir met trois pas à s'ouvrir et ne renvoie que le temps de s'ouvrir.
- if(p.id===venus.ID&&T.kind==='ball'&&!['quake','deep','lotus'].includes(T.key)&&T.eta>=3&&T.eta<2+venus.garde(p))add('miroir',(8+6*P.defense)*S.craft,{kind:'geste',keys:{special:true},face:s.dir,until:now+4});
+ // Le miroir met trois pas à s'ouvrir et ne renvoie que le temps de s'ouvrir : elle laisse donc venir le tir.
+ if(p.id===venus.ID&&T.kind==='ball'&&!['quake','deep','lotus'].includes(T.key)&&T.eta>=3)add('miroir',(8+6*P.defense)*S.craft,{kind:'miroir',until:now+Math.ceil(T.until)+2});
  if(!list.length)return null;
  const o=list.sort((a,b)=>b.v-a.v)[0];M.plan={at:now,...o.plan,sure:true};M.mode='défense';M.why='face à '+T.key+' : '+o.n;note(M,list.map(l=>({name:l.n,score:l.v})));
  return null;

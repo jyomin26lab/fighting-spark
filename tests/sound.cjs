@@ -125,7 +125,7 @@ for(const key of [...cues,...'tread conjure coreopen corehit rupture breach assi
 }
 // Venus : chaque accessoire a son bruit, chaque pigment sa hauteur.
 for(const key of 'prisme rayon toupie parfum bris brume palette touche poudrier lotus eclos couronne houppe retouche'.split(' ')){const b=ctx.sources.length;assert(voices(key,9,1).length,key);for(const v of ctx.sources.slice(b))used.add(names.get(v.buffer));ctx.advance(3)}
-assert.equal(new Set([0,1,2,3,4].map(pigment=>{const b=ctx.sources.length;api.sound('pigment',9,1,'',{pigment});const rate=ctx.sources[b].playbackRate.value;ctx.advance(3);return rate.toFixed(1)})).size,5);
+{const rates=[1,0,2,3,4].map(pigment=>{const b=ctx.sources.length;api.sound('pigment',9,1,'',{pigment});ctx.advance(3);return ctx.sources[b].playbackRate.value});assert(rates.every((r,i)=>!i||r>rates[i-1]),'hauteur des pigments')}
 // Mode Histoire : chaque son demandé par ses fichiers existe.
 {const fs=require('node:fs'),dir=__dirname+'/../story/',code=fs.readdirSync(dir).filter(f=>f.endsWith('.js')).map(f=>fs.readFileSync(dir+f,'utf8')).join('\n'),keys=new Set([...code.matchAll(/sound\('hist',0,[^,]+,'(\w+)'\)/g)].map(m=>m[1]));assert(keys.size>4);
  for(const [type,key] of [...[...keys].map(k=>['hist',k]),...['bois','dalle','carrelage','metal','sable','herbe','terre'].map(k=>['foulee',k]),['syllabe','']]){const b=ctx.sources.length;api.sound(type,0,.8,key);const l=ctx.sources.slice(b);assert(l.length,type+' '+key);for(const v of l)used.add(names.get(v.buffer));ctx.advance(3)}}
