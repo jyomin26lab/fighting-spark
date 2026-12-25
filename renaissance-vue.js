@@ -72,7 +72,9 @@ vec4 mvPosition=viewMatrix*flying;gl_Position=projectionMatrix*mvPosition;`;
   const shell=new T.Mesh(new T.IcosahedronGeometry(1,1),new T.MeshLambertMaterial({...light,flatShading:true,emissive:0xffffff}));
   shell.material.onBeforeCompile=function(s){T.Material.prototype.onBeforeCompile.call(this,s);s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','float edge=1.-abs(normal.z);diffuseColor.a*=.25+.9*edge*edge;outgoingLight*=.5+1.4*edge;\n#include <opaque_fragment>')};
   const ball=makeBall(2);ball.material=new T.MeshLambertMaterial({vertexColors:true,flatShading:true,emissive:0x5fb4ff,emissiveIntensity:.45});
-  const rings=Array.from({length:5},()=>new T.Mesh(new T.TorusGeometry(1,.03,3,16),new T.MeshBasicMaterial({...light})));
+  // Anneaux tracés d'un geste : ouverts, pleins au milieu, effilés aux deux bouts.
+  const trait=i=>{const o=TAU*(.66+.06*(i%4)),g=new T.TorusGeometry(1,.055,3,44,o),a=g.attributes.position;for(let j=0;j<a.count;j++){const x=a.getX(j),y=a.getY(j),u=(j%45)/44,k=sin(PI*u)**.6,q=o*u;a.setXYZ(j,cos(q)+(x-cos(q))*k,sin(q)+(y-sin(q))*k,a.getZ(j)*k)}return g};
+  const rings=Array.from({length:5},(_,i)=>new T.Mesh(trait(i),new T.MeshBasicMaterial({...light})));
   const bits=[new T.TetrahedronGeometry(1),new T.OctahedronGeometry(1)].map(geo=>{const m=new T.InstancedMesh(geo,new T.MeshLambertMaterial({flatShading:true,emissive:0x9a9a9a}),130);m.setColorAt(0,col);m.frustumCulled=false;return m});
   root.add(core,shell,ball,...rings,...bits);root.traverse(o=>{if(o.isMesh)o.renderOrder=4});world.add(root);
   return seats[i]={root,core,shell,ball,rings,bits,n:[0,0]};

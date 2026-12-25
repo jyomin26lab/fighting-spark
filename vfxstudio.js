@@ -57,7 +57,7 @@ const VfxStudio=(()=>{
   });
   q.fillStyle='#fff';q.fillRect(w-1,0,2,toile.height);q.fillRect(0,h-1,toile.width,2);choc.moderne=garde;choc.essai={...r,id:o.id};
  }
- const VUES={1:()=>[0,1,2,3].map(v=>({nom:'ABCD'[v],reglage:{variante:v}})),2:()=>[{nom:tr('vfxstudio.old'),moderne:false},{nom:tr('vfxstudio.new')},{nom:tr('vfxstudio.no_ink'),reglage:{sans:['encre']}},{nom:tr('vfxstudio.shape_only'),reglage:{sans:['etincelles','residu','onde','trainee']}}]};
+ const VUES={1:()=>{const nb=choc.RECETTES[o.id].length;return [0,1,2,3].map(v=>({nom:'ABCD'[v%nb]+(v<nb?'':' · '+tr('vfxstudio.no_ink')),reglage:{variante:v%nb,...(v<nb?{}:{sans:['encre']})}}))},2:()=>[{nom:tr('vfxstudio.old'),moderne:false},{nom:tr('vfxstudio.new')},{nom:tr('vfxstudio.no_ink'),reglage:{sans:['encre']}},{nom:tr('vfxstudio.shape_only'),reglage:{sans:['etincelles','residu','onde','trainee']}}]};
 
  // ── Interface.
  function ouvrir(){
@@ -95,7 +95,7 @@ const VfxStudio=(()=>{
    rang(...[[0,'vfxstudio.single'],[1,'vfxstudio.variants'],[2,'vfxstudio.versions']].map(([v,k])=>bouton(k,()=>{o.grille=v;batir()},()=>o.grille===v)));
    rang(bouton(choc.moderne?'vfxstudio.showing_new':'vfxstudio.showing_old',()=>{choc.moderne=!choc.moderne;batir()}),bouton('vfxstudio.crt',()=>{retro.S.crt=!retro.S.crt},()=>!!retro.S.crt));
    titre('vfxstudio.settings');const maj=()=>choc.essai={...r,id:o.id};
-   choix('vfxstudio.variant',[[-1,'vfxstudio.original'],[0,'A'],[1,'B'],[2,'C'],[3,'D']],()=>r.variante,v=>{r.variante=+v;maj()});
+   choix('vfxstudio.variant',[[-1,'vfxstudio.original'],...choc.RECETTES[o.id].map((_,i)=>[i,'ABCD'[i]])],()=>r.variante,v=>{r.variante=+v;maj()});
    for(const [k,[lo,hi]] of Object.entries(choc.BORNES))curseur('vfxstudio.p_'+k,()=>r[k],v=>{r[k]=v;maj()},lo,hi,.05);
    const t=el('input',{type:'color',value:r.teinte||encre.teintes[o.id][2]});t.oninput=()=>{r.teinte=t.value;maj()};box.append(el('label',{},tr('vfxstudio.color'),t));
    titre('vfxstudio.layers');

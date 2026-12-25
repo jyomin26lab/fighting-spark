@@ -8,6 +8,7 @@ locales['en-GB']={
  'options.color_aid':'Colour Assist',
  'setup.customize':'Customise',
  'studio.color':'Colour',
+ 'vfxstudio.color':'Colour',
  'studio.colors':'Colours',
  'studio.shape_colors_and_accessories':'Shape, colours and accessories',
  'studio.move_canceled':'Move cancelled.',

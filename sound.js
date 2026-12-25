@@ -117,7 +117,37 @@ const {audioOn,sound,music,duck,reelSound,vocal,fadeVocal}=(()=>{
    }
   }
  }
- function mixFor(type,id,n,key,feel){
+ // Un impact, couche par couche : attaque sèche, corps (poing ou pied), élément, puis basse et éjection pour les seuls coups puissants.
+// L'attaque tombe sur l'image du contact ; l'éjection part quand le gel se termine.
+function impactMix(id,el,key,tilt,e){
+ const k=e.intensite,f=e.famille,serie=e.impact&&!e.fin,body=e.pied?'pied':'leger',big=e.pied?'pied_lourd':'lourd';
+ // Dans une attaque à plusieurs impacts, chaque impact sonne un ton plus haut que le précédent : la montée se fait entendre.
+ const rise=1+.06*Math.min(8,(e.impact||1)-1);
+ if(e.contre)return [['parade',.9],[big,.35+.3*k,1.05],[el+'_choc',.3+.3*k,1.1*tilt,.01]];
+ if(f==='leger')return [[body,(serie?.34:.45)+.5*k,1.12*pace[id]*rise],[el+'_choc',(serie?.1:.16)+.5*k,1.2*tilt*rise,.004]];
+ const low=(f==='critique'?.85:f==='special'?1:.94)*(1.1-.2*k),full=e.charge>=.95;
+ return [
+  ['claque',.3+.35*k,1.1-.2*k],
+  [full?'smash_plein':big,.5+.45*k,full?1:low],
+  ...(id===8&&(key==='specialF'||key?.startsWith('heavy'))?[['swing',.7,.9]]:[]),
+  [el+'_choc',.4+.5*k,(1.12-.25*k)*tilt,.004],
+  ...(id===5?[['encre',.25+.4*k,1.1-.2*k,.01]]:id===8&&k>.5?[['effondre',.5*k,1,.01]]:[]),
+  ...(k>.45||e.charge>0?[['grave',.3+.5*Math.max(k,e.charge||0),1.1-.25*k]]:[]),
+  ...(f==='critique'?[['critique',.7]]:[]),
+  ...(e.charge>0?[['ko_crac',.2+.4*e.charge,1.1]]:[]),
+  // À la pointe, un éclat sec en plus.
+  ...(e.pointe?[['ko_crac',.5,1.35],['charge_pleine',.28,1.5,.02]]:[]),
+  ...(k>.55?[['envol',.2+.35*k,1.1-.2*k,(e.gel||0)/60]]:[])];
+}
+// Variantes d'une même prise (nom, nom2, nom3) : elles tournent, un enchaînement ne répète jamais deux fois de suite le même son.
+const turns=new Map();
+function takeOf(name){
+ let t=turns.get(name);
+ if(!t){t={list:[name,name+2,name+3].filter(n=>soundBank.has(n)),i:0};if(t.list.length)turns.set(name,t)}
+ return t.list.length?t.list[t.i++%t.list.length]:name;
+}
+let lowUntil=0;
+function mixFor(type,id,n,key,feel){
   if(game?.match?.camps){const court=courtMix(type,id,n,feel);if(court)return court}
   const el=elements[id]||elements[0],force=Math.min(1,Math.max(0,n)/24);
   const tilt=key==='specialU'?1.16:key==='specialD'?.86:key==='specialF'?1.07:key==='follow'?1.12:1;
@@ -156,7 +186,7 @@ const {audioOn,sound,music,duck,reelSound,vocal,fadeVocal}=(()=>{
    case 'geyser':return [['geyser',Math.min(1,.5+.13*n),1.2-.09*n],['plongee',.5,.85],...(n>2?[['lourd',.4,.75]]:[])];
    case 'stroke':return key==='specialU'?[['plongee',.75,1+.1*n],['souffle_lourd',.35,1.2]]:[['abysse_appel',.3,1.1+.2*n]];
    case 'flag':return n?[['drapeau',.85],['gravite_appel',.45,.8,.08]]:[['garde',.6,1.2],['drapeau',.3,1.4]];
-   case 'pot':return [['implosion',.7+.1*n,1.2-.13*n],['reception',.5,1.6],...(n>2?[['final',.6,.9,.1]]:[])];
+   case 'pot':return [['effondre',.6],['implosion',.7+.1*n,1.2-.13*n],['reception',.5,1.6],...(n>2?[['final',.6,.9,.1]]:[])];
    case 'plunge':return [['gravite_appel',.7,1.4],['souffle_lourd',.4,.8]];
    case 'bubble':return [['plongee',.4,1.5],['abysse_appel',.5,1.3]];
    case 'trap':return [['abysse_choc',.8,1.2],['plongee',.5,.75]];
@@ -165,7 +195,7 @@ const {audioOn,sound,music,duck,reelSound,vocal,fadeVocal}=(()=>{
    case 'quake':return [['seisme',.95,1.1-.07*n],['lourd',.6,.7],['roche_choc',.6,.8,.06]];
    case 'rhythm':return [['enchaine',.65,.84+.16*n],['feu_appel',.5,.9+.12*n]];
    case 'seal':return [['sceau',.5+.1*n,.84+.12*n]];
-   case 'detonate':return [['rupture',.7+.1*n,1.12-.1*n],['ombre_choc',.6,.8],...(n>1?[['final',.5,1.1,.08]]:[])];
+   case 'detonate':return [['encre',.6,.9],['rupture',.7+.1*n,1.12-.1*n],['ombre_choc',.6,.8],...(n>1?[['final',.5,1.1,.08]]:[])];
    case 'jump':return [['saut',.4]];
    case 'dodge':return [['esquive',.6]];
    // Smash chargé : départ, pleine puissance, libération ; le maintien est une boucle à part (holding).
@@ -194,19 +224,12 @@ const {audioOn,sound,music,duck,reelSound,vocal,fadeVocal}=(()=>{
    // Sans genou, une touche de combo sonne comme un coup.
    case 'hit':
     if(feel){
-     // La famille donne le timbre, l'intensité donne la force ; plus c'est fort, plus c'est grave.
-     const k=feel.intensite,f=feel.famille,pitch={leger:1.15,lourd:.88,special:1,critique:.8}[f];
-     // Dans une attaque à plusieurs impacts, chaque impact sonne un ton plus haut que le précédent : la montée se fait entendre.
-     const rise=1+.06*((feel.impact||1)-1);
-     if(f==='leger')return [['leger',.45+.5*k,pitch*pace[id]*rise],[el+'_choc',.16+.5*k,1.2*tilt*rise,.004]];
-     return [['lourd',.5+.5*k,pitch*(1.1-.25*k)],...(id===8&&(key==='specialF'||key?.startsWith('heavy'))?[['swing',.7,.9]]:[]),[el+'_choc',.4+.5*k,(1.12-.25*k)*tilt,.004],...(f==='critique'?[['final',.55,1.05]]:[]),
-      // Smash chargé : craquement et basses proportionnels à la charge. À la pointe, un éclat sec en plus.
-      ...(feel.charge>0?[['ko_crac',.25+.45*feel.charge,1.1],['ko_choc',.12+.4*feel.charge,1.25-.25*feel.charge,.006]]:[]),...(feel.pointe?[['ko_crac',.5,1.35],['charge_pleine',.28,1.5,.02]]:[])];
+     return impactMix(id,el,key,tilt,feel);
     }
     return n<9?
     [['leger',.5+force,1.12*pace[id]],[el+'_choc',.16+.5*force,1.2*tilt,.004]]:
     [['lourd',.55+.45*force,1.14-.3*force],...(id===8&&(key==='specialF'||key?.startsWith('heavy'))?[['swing',.7,.9]]:[]),[el+'_choc',.4+.5*force,(1.12-.25*force)*tilt,.004]];
-   case 'finish':return [...(id===7?[['morsure',1,.85]]:id===8?[['swing',1,.85]]:[]),['final',1],['lourd',.8,.82],[el+'_choc',.8,.85,.01]];
+   case 'finish':return [['claque',.8],['grave',.9,.8],...(id===7?[['morsure',1,.85]]:id===8?[['swing',1,.85]]:[]),['final',1],['lourd',.8,.82],[el+'_choc',.8,.85,.01]];
    case 'ko':return [['ko',1],['final',.5,.92]];
    // Zoom de KO : prises ElevenLabs superposées sur la même horloge (craquement, explosion, décharge, résonance).
    // Le bajiquan de Lin descend d'un cran : l'impact le plus grave du jeu. n donne le côté de l'éjection.
@@ -278,8 +301,10 @@ const {audioOn,sound,music,duck,reelSound,vocal,fadeVocal}=(()=>{
   syncMix();
   if(type==='announce')for(const src of voices)if(src.said){src.stop();voices.delete(src)}
   for(const [name,volume,speed=1,delay=0,pan=0] of mixFor(type,id,n,key,feel)){
-   const buffer=soundBank.get(name),route=type==='voix'?'parole':voiceBus(name)||bus;
-   if(!buffer||!level[route]||voices.size>=38)continue;
+   const route=type==='voix'?'parole':voiceBus(name)||bus,buffer=level[route]&&soundBank.get(takeOf(name));
+   if(!buffer||voices.size>=38)continue;
+   // Une seule basse à la fois : un combo rapide ne sature pas le grave.
+   if(name==='grave'){if(now<lowUntil)continue;lowUntil=now+.16}
    const src=ac.createBufferSource(),env=ac.createGain();
    src.buffer=buffer;src.playbackRate.value=speed*(.96+Math.random()*.08);
    // Panoramique : le souffle traverse l'image vers le côté de l'éjection.

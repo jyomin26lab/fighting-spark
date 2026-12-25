@@ -1123,7 +1123,7 @@ class Duel{
   q.hitlag=Math.max(0,gel+(f.famille==='critique'&&!ult?3:0)-this.stop);
   // Point touché et direction réelle de l'éjection : le dessin s'en sert, le combat ne les relit jamais.
   const z=solid&&!this.remote&&p.showZone,mil=(c,l,d,m)=>(Math.max(c-l/2,d-m/2)+Math.min(c+l/2,d+m/2))/2;
-  this.emit(ult?'finish':'hit',q,damage,q.x,q.y+1.15,{cx:z?clamp(mil(z.x,z.w,q.x,.86),q.x-.5,q.x+.5):q.x,cy:z?clamp(mil(z.y,z.h,q.y+1.1,2.1),q.y+.3,q.y+2.1):q.y+1.15,ang:Math.atan2(q.vy,q.vx),source:p.id,key:m.key||p.act?.key,dir,...f,gel,impact:m.impact,of:m.of,pointe:!!m.precise,charge:charge/60});
+  this.emit(ult?'finish':'hit',q,damage,q.x,q.y+1.15,{cx:z?clamp(mil(z.x,z.w,q.x,.86),q.x-.5,q.x+.5):q.x,cy:z?clamp(mil(z.y,z.h,q.y+1.1,2.1),q.y+.3,q.y+2.1):q.y+1.15,ang:Math.atan2(q.vy,q.vx),source:p.id,key:m.key||p.act?.key,dir,...f,gel,impact:m.impact,of:m.of,pointe:!!m.precise,charge:charge/60,fin:!!m.fin,contre:m.kind==='counter',pied:/j/i.test(shapeOf(p.body??p.id).poses[m.key||p.act?.key]?.limbs||'')});
  }
  // Une seule mesure de 0 à 1 pour tout le ressenti : dégâts, vitesse d'éjection, menace de sortie.
  feel(damage,power,danger,key,ult){

@@ -46,13 +46,15 @@ const choc=(()=>{
     c('onde','onde-foudre',1.25,{n:3,a:3,p:8,d:8,f:15,g:.45,gain:1.3,creux:1}),jet('etincelles','aiguilles',9,{pal:'a',long:.55,ouv:1.3}),c('residu','foudre-fissure',.9,{n:4,a:7,p:9,d:12,f:22,x:.35,s:ADD,alpha:.8})],
    [c('coeur','etoile-coup',.95,{f:4,d:2,p:1,gain:2.2,z:1.62}),jet('element','eclair',2,{n:1,a:0,f:9,long:1.9,ep:.08,ouv:.5}),c('encre','encre-eclat',1.5,{n:3,a:1,p:3,d:4,f:12,s:ENCRE,z:1.2}),jet('etincelles','aiguilles',14,{pal:'a',long:.7,ouv:.8})],
    [c('coeur','spark',.9,{f:4,d:2,p:1,gain:2,z:1.62}),c('onde','onde-foudre',1.5,{n:2,a:1,p:5,d:6,f:14,g:.4,gain:1.6,creux:1}),c('onde','onde-foudre',.8,{n:3,a:3,p:7,d:7,f:14,g:.5,r:2.2,pal:'a',creux:1}),c('encre','encre-griffe',1.35,{n:3,a:1,p:3,d:5,f:12,s:ENCRE,z:1.2}),jet('etincelles','aiguilles',10,{ouv:6.2,long:.45})],
-   [c('coeur','etoile-lourde',.8,{f:4,d:2,p:1,gain:1.8,z:1.6}),c('element','eclair-fourche',1.5,{n:2,f:10,d:5,x:.55,trace:[0,3],gain:1.6}),c('element','foudre-fissure',1.4,{n:3,a:2,p:5,d:8,f:18,x:.5,trace:[0,4]}),c('encre','encre-gerbe',1.5,{n:3,a:1,p:3,d:5,f:13,x:.45,s:ENCRE,z:1.2}),jet('etincelles','aiguilles',10,{pal:'a',long:.6})]],
+   [c('coeur','etoile-lourde',.8,{f:4,d:2,p:1,gain:1.8,z:1.6}),c('element','eclair-fourche',1.5,{n:2,f:10,d:5,x:.55,trace:[0,3],gain:1.6}),c('element','foudre-fissure',1.4,{n:3,a:2,p:5,d:8,f:18,x:.5,trace:[0,4]}),c('encre','encre-gerbe',1.5,{n:3,a:1,p:3,d:5,f:13,x:.45,s:ENCRE,z:1.2}),c('onde','onde-foudre',1.05,{n:4,a:3,p:8,d:8,f:15,g:.5,gain:1.3,creux:1}),jet('etincelles','aiguilles',10,{pal:'a',long:.6})]],
   // AYA : l'eau tenue. La vague se referme, l'écume se déchire, les gouttes tombent en arc.
   [[c('coeur','etoile-jab',.75,{f:3,d:2,p:1,gain:1.6,z:1.6}),c('encre','encre-gerbe',1.15,{n:3,a:1,p:3,d:5,f:13,x:.25,s:ENCRE,z:1.2}),c('etoile','gerbe-eau',1,{f:9,d:4,x:.32,y:.22,r:-.45,g:.2}),c('element','vague',1.15,{n:3,a:2,p:6,d:9,f:18,x:.15,y:.12,droit:1,g:.15,trace:[2,4]}),
-    c('onde','tourbillon',1.35,{n:4,a:3,p:9,d:8,f:17,g:.4,tour:.09,creux:1}),c('onde','onde-pinceau',1.2,{n:3,m:3,a:3,p:9,d:7,f:14,g:.4,creux:1}),jet('etincelles','gouttes',7,{a:1,f:17,ouv:1.6,long:.3,ep:.1,v:1.1})]],
+    c('onde','tourbillon',1.35,{n:4,a:3,p:9,d:8,f:17,g:.4,tour:.09,creux:1}),c('onde','onde-pinceau',1.2,{n:3,m:3,a:3,p:9,d:7,f:14,g:.4,creux:1}),jet('etincelles','gouttes',7,{a:1,f:17,ouv:1.6,long:.3,ep:.1,v:1.1})],
+   [c('coeur','etoile-jab',.7,{f:3,d:2,p:1,gain:1.6,z:1.6}),c('etoile','croissant',1.35,{f:11,d:4,x:.1,g:.15,trace:[2,3],gain:1.2}),c('encre','encre-dechire',1.2,{n:3,a:1,p:3,d:5,f:13,s:ENCRE}),c('element','ruban-eau',1.35,{n:2,a:2,p:6,d:7,f:16,x:.7,r:.15,g:.25,h:.8}),c('element','tourbillon',1.25,{n:3,a:1,p:6,d:7,f:16,g:.3,tour:.12,creux:1}),jet('etincelles','gouttes',9,{a:1,f:18,ouv:2.6,long:.3,ep:.1,v:1.1})]],
   // TÉO : l'air. Un croissant de frappe, des lames obliques, une spirale de pression dans l'axe du tir.
   [[c('coeur','etoile-jab',.75,{f:3,d:2,p:1,gain:1.8,z:1.6}),c('etoile','etoile-pied',1.15,{f:8,d:3,x:.12,g:.22,gain:1.2}),c('encre','encre-griffe',1.1,{n:3,a:1,p:3,d:5,f:12,r:-.6,s:ENCRE,z:1.2}),c('element','lame-vent',1.05,{n:2,a:2,p:5,d:5,f:12,x:.45,y:.22,r:.22,g:.5,h:.6}),c('element','lame-vent',.8,{n:3,a:3,p:6,d:6,f:13,x:.5,y:-.25,r:-.28,g:.6,h:.6,pal:'a'}),
-    c('element','spirale-vent',1.4,{n:4,a:2,p:6,d:7,f:15,x:.65,g:.35,h:.75,trace:[0,4]}),c('onde','tourne-ballon',1.2,{n:3,a:3,p:8,d:7,f:14,g:.45,tour:.12,creux:1}),jet('etincelles','aiguilles',7,{ouv:.7,long:.8,ep:.032})]],
+    c('element','spirale-vent',1.4,{n:4,a:2,p:6,d:7,f:15,x:.65,g:.35,h:.75,trace:[0,4]}),c('onde','tourne-ballon',1.2,{n:3,a:3,p:8,d:7,f:14,g:.45,tour:.12,creux:1}),jet('etincelles','aiguilles',7,{ouv:.7,long:.8,ep:.032})],
+   [c('coeur','spark',.8,{f:3,d:2,p:1,gain:1.8,z:1.6}),c('etoile','cone-pression',1.6,{f:9,d:3,x:.55,g:.3,trace:[0,2],gain:1.3}),c('encre','encre-gerbe',1.2,{n:3,a:1,p:3,d:5,f:12,x:.35,s:ENCRE}),c('element','spirale-vent',1.25,{n:3,a:1,p:5,d:6,f:14,x:.5,g:.4,h:.8,trace:[0,3]}),c('onde','tourne-ballon',1.4,{n:2,a:2,p:7,d:6,f:13,g:.4,tour:.14,creux:1}),jet('etincelles','aiguilles',8,{ouv:.4,long:1,ep:.03})]],
   // MALO : la masse. L'encre épaisse, la roche qui part, le sol qui casse, la poussière lourde.
   [[c('coeur','etoile-lourde',.85,{f:5,d:3,p:1,gain:1.8,z:1.6}),c('encre','encre-eclat',1.4,{n:2,a:1,p:3,d:6,f:15,s:ENCRE,z:1.15,g:.15}),c('etoile','etoile-coup',1.1,{f:8,d:4,g:.1,creux:1}),c('element','rochers',1.05,{n:3,a:2,p:7,d:15,f:24,x:.45,y:.2,g:.55,r:-.2,pal:'a',s:MATIERE}),
     c('onde','onde-pression',1.15,{n:4,a:3,p:9,d:7,f:14,x:.35,g:.4}),jet('sol','fissure',1,{n:3,a:1,f:30}),jet('sol','poussiere',2,{n:3,a:3,f:26}),c('residu','nuage-rupture',1.35,{n:4,a:5,p:12,d:11,f:26,g:.35,pal:DUST,s:MATIERE,z:-.6,creux:1}),jet('etincelles','eclats',7,{a:1,f:22,ouv:1.7,long:.24,v:1.1,pal:'a'}),jet('etincelles','aiguilles',6,{ouv:1.1,long:.5,ep:.07})],
@@ -67,16 +69,20 @@ const choc=(()=>{
    [c('coeur','spark',.8,{f:4,d:2,p:1,gain:1.8,z:1.6}),c('etoile','flamme-langue',1.4,{f:16,d:6,y:.35,droit:1,g:.3,gain:1.2}),c('element','flamme-gerbe',1,{n:3,a:2,p:6,d:7,f:15,x:.3,r:-.4}),c('encre','encre-eclat',1.1,{n:3,a:1,p:3,d:5,f:12,s:ENCRE,z:1.2}),jet('etincelles','braises',12,{a:2,f:24,ouv:3,long:.3})]],
   // LIN : le trait juste. Très peu de surface, deux coups de pinceau croisés, l'espace qui se fend, le sceau qui casse.
   [[c('coeur','spark',.8,{f:4,d:2,p:1,gain:2.2,z:1.62,r:.3}),c('etoile','trait-croix',1.05,{f:8,d:4,g:.05,gain:1.4,trace:[0,2]}),c('encre','trait-croix',1.45,{devant:5,n:2,a:1,p:3,d:7,f:15,s:ENCRE,z:1.25,g:.03,r:.1,trace:[0,3]}),c('element','fracture',.85,{n:3,a:2,p:4,d:7,f:15,g:.12,s:VERRE,z:1.3,creux:1}),
-    c('element','sceau-brise',1.15,{n:4,a:3,p:6,d:9,f:20,g:.35,z:1.1,tour:.015}),jet('etincelles','verre',6,{a:1,f:15,ouv:5.8,long:.3,v:.8}),jet('etincelles','aiguilles',4,{n:3,ouv:.25,long:1.1,ep:.03})]],
+    c('element','sceau-brise',1.15,{n:4,a:3,p:6,d:9,f:20,g:.35,z:1.1,tour:.015}),jet('etincelles','verre',6,{a:1,f:15,ouv:5.8,long:.3,v:.8}),jet('etincelles','aiguilles',4,{n:3,ouv:.25,long:1.1,ep:.03})],
+   [c('coeur','spark',.75,{f:4,d:2,p:1,gain:2.2,z:1.62}),c('etoile','entaille',1.7,{f:9,d:4,r:.7,g:.06,gain:1.5,trace:[0,2],h:.8}),c('encre','encre-griffe',1.5,{n:2,a:1,p:3,d:7,f:15,s:ENCRE,r:-.8,trace:[0,3]}),c('element','sceau',1.1,{n:3,a:2,p:5,d:8,f:17,g:.2,tour:.02}),c('element','fracture',1.2,{n:4,a:3,p:5,d:8,f:16,g:.12,s:VERRE,creux:1}),jet('etincelles','verre',8,{a:1,f:15,ouv:1.4,long:.3,v:.9})]],
   // ARUN : la soudure. Gerbe d'étincelles à tête lourde, long trait horizontal, griffes, puis le tigre pour les grands coups.
   [[c('coeur','etoile-coup',.8,{f:4,d:2,p:1,gain:2.2,z:1.62}),c('etoile','lame',1.9,{n:2,f:7,d:3,droit:1,h:.5,g:.2,pal:'a',gain:1.8}),c('encre','encre-griffe',1.15,{n:3,a:1,p:3,d:6,f:13,s:ENCRE,z:1.2,r:-.2}),c('element','griffures',1.1,{n:3,a:1,p:3,d:6,f:14,g:.1,trace:[1,3],gain:1.3}),c('element','tigre',1.3,{n:4,a:3,p:7,d:10,f:20,x:.35,y:.25,droit:1,g:.25,z:-.6}),
-    c('onde','onde-pression',1,{n:4,a:4,p:9,d:7,f:14,x:.55,g:.5,s:ADD}),jet('etincelles','soudure',12,{a:0,f:12,ouv:1.9,long:.55,ep:.09,pal:'a'}),c('residu','flamme-doree',.75,{n:3,a:8,p:12,d:12,f:23,y:.25,droit:1,s:ADD,alpha:.7})]],
+    c('onde','onde-pression',1,{n:4,a:4,p:9,d:7,f:14,x:.55,g:.5,s:ADD}),jet('etincelles','soudure',12,{a:0,f:12,ouv:1.9,long:.55,ep:.09,pal:'a'}),c('residu','flamme-doree',.75,{n:3,a:8,p:12,d:12,f:23,y:.25,droit:1,s:ADD,alpha:.7})],
+   [c('coeur','etoile-coup',.8,{f:4,d:2,p:1,gain:2.2,z:1.62}),c('etoile','poing-esprit',1.3,{n:2,f:11,d:4,x:.35,g:.2,trace:[0,2],gain:1.3}),c('encre','encre-eclat',1.25,{n:3,a:1,p:3,d:6,f:13,s:ENCRE}),c('element','griffures',1.25,{n:3,a:2,p:4,d:7,f:15,r:.5,g:.1,trace:[1,3],gain:1.3}),c('element','flamme-doree',1.3,{n:4,a:3,p:8,d:10,f:21,y:.3,droit:1,g:.25}),jet('etincelles','soudure',14,{a:0,f:12,ouv:1.3,long:.65,ep:.09,pal:'a'})]],
   // MAKO : le grand fond. Mâchoires qui claquent, gerbe asymétrique sombre, bulles qui remontent, requin pour les grands coups.
   [[c('coeur','etoile-jab',.75,{f:3,d:2,p:1,gain:1.6,z:1.6}),c('etoile','gerbe-eau',.95,{f:10,d:4,x:.3,y:.3,r:-.2,g:.25}),c('element','machoires',1,{n:2,a:0,p:2,d:5,f:11,g:-.15,creux:1,ferme:4,z:1.55}),c('encre','encre-dechire',1.2,{n:3,a:1,p:3,d:5,f:13,s:ENCRE,z:1.2}),c('element','requin',1.7,{n:4,a:2,p:6,d:10,f:20,x:.25,y:.1,droit:1,g:.25,z:-.6}),
-    c('element','ruban-eau',1.2,{n:3,a:3,p:7,d:7,f:16,x:.6,y:-.2,g:.35,h:.8}),c('residu','bulles',.7,{n:2,a:6,p:14,d:16,f:28,y:.35,droit:1,g:.6,contour:.6}),jet('etincelles','gouttes',6,{a:1,f:17,ouv:1.1,long:.34,ep:.09,v:1.2})]],
+    c('element','ruban-eau',1.2,{n:3,a:3,p:7,d:7,f:16,x:.6,y:-.2,g:.35,h:.8}),c('residu','bulles',.7,{n:2,a:6,p:14,d:16,f:28,y:.35,droit:1,g:.6,contour:.6}),jet('etincelles','gouttes',6,{a:1,f:17,ouv:1.1,long:.34,ep:.09,v:1.2})],
+   [c('coeur','etoile-jab',.75,{f:3,d:2,p:1,gain:1.6,z:1.6}),c('etoile','ruban-eau',1.5,{f:11,d:4,x:.4,g:.25,h:.85,trace:[0,2]}),c('encre','encre-gerbe',1.3,{n:3,a:1,p:3,d:5,f:13,x:.35,s:ENCRE}),c('element','aileron',1.15,{n:2,a:1,p:4,d:7,f:15,x:.35,y:.1,droit:1,g:.2,trace:[1,3]}),c('element','gerbe-eau',1.3,{n:3,a:2,p:6,d:7,f:16,x:.4,y:.4,r:-.1,g:.3}),c('residu','bulles',.8,{n:2,a:6,p:14,d:16,f:28,y:.35,droit:1,g:.6,contour:.6}),jet('etincelles','gouttes',8,{a:1,f:17,ouv:1.5,long:.34,ep:.09,v:1.2})]],
   // EWAN : la gravité. L'espace se creuse trois images, un noyau noir, puis les éclats repartent sur des orbites incomplètes.
   [[c('coeur','spark',.7,{f:3,d:2,p:1,gain:1.8,z:1.62}),jet('element','noyau',1,{n:1,a:0,f:11,long:.42}),c('etoile','eclats-aspires',1.25,{f:9,d:5,g:-.45,creux:1}),c('element','anneau-gravite',1.35,{n:2,a:1,p:4,d:6,f:15,g:.35,tour:.05}),c('onde','lentille',1.5,{n:3,a:4,p:10,d:8,f:17,g:.4,tour:-.03,pal:'a'}),
-    c('onde','orbites',1.6,{n:4,a:4,p:10,d:9,f:20,g:.3,tour:.04,s:ADD}),c('encre','encre-dechire',1.15,{n:3,a:1,p:3,d:5,f:12,s:ENCRE,z:1.2,h:.7}),jet('etincelles','aspire',9,{a:0,f:16,ouv:6.2,long:.4,ep:.045,pal:'a'})]],
+    c('onde','orbites',1.6,{n:4,a:4,p:10,d:9,f:20,g:.3,tour:.04,s:ADD}),c('encre','encre-dechire',1.15,{n:3,a:1,p:3,d:5,f:12,s:ENCRE,z:1.2,h:.7}),jet('etincelles','aspire',9,{a:0,f:16,ouv:6.2,long:.4,ep:.045,pal:'a'})],
+   [c('coeur','spark',.7,{f:3,d:2,p:1,gain:1.8,z:1.62}),jet('element','noyau',1,{n:2,a:0,f:12,long:.6}),c('etoile','lentille',1.2,{f:9,d:4,g:-.35,creux:1}),c('element','orbites',1.7,{n:2,a:1,p:5,d:7,f:17,g:.3,tour:.07,s:ADD,pal:'a'}),c('element','eclats-aspires',1.6,{n:3,a:2,p:6,d:7,f:16,g:-.4,creux:1}),c('onde','anneau-gravite',1.7,{n:3,a:4,p:9,d:8,f:17,g:.4,h:.6,tour:-.04}),c('encre','encre-eclat',1.2,{n:3,a:1,p:3,d:5,f:12,s:ENCRE}),jet('etincelles','aspire',11,{a:0,f:16,ouv:6.2,long:.5,ep:.045})]],
   // CHIMÈRE-09 : la dimension. Une longue entaille blanche et bleue, des lames de verre noir croisées, braises, et des éclats volés aux autres.
   [[c('coeur','spark',.8,{f:4,d:2,p:1,gain:2,z:1.62,r:.5}),c('encre','encre-dechire',1.45,{n:2,a:0,p:3,d:6,f:15,s:ENCRE,z:1.2}),c('etoile','dechirure',1.7,{f:12,d:6,h:.85,r:.35,g:.12,pal:'a',gain:1.7,trace:[0,2]}),c('element','verre',1.35,{n:2,a:1,p:4,d:7,f:17,r:-.35,g:.12,s:VERRE,pal:'a',devant:4}),
     c('element','eclats-inverses',1.5,{n:3,a:2,p:7,d:8,f:19,g:-.3,s:VERRE,pal:'a',creux:1}),c('element','silhouette-dechiree',1.5,{n:4,a:3,p:7,d:9,f:20,x:.45,g:.2,z:-.6}),jet('etincelles','braises',9,{a:1,f:20,ouv:1.6,long:.4,pal:31}),jet('etincelles','voles',6,{n:3,a:2,f:20,ouv:5.8,long:.26})],
@@ -84,7 +90,10 @@ const choc=(()=>{
    [c('coeur','etoile-coup',.7,{f:4,d:2,p:1,gain:2,z:1.62}),c('element','eclats-inverses',1.8,{n:1,a:1,p:6,d:8,f:19,g:-.35,s:VERRE,pal:'a',creux:1}),c('encre','encre-eclat',1.4,{n:2,a:0,p:3,d:6,f:14,s:ENCRE,z:1.2}),c('element','fracture',1.2,{n:3,a:1,p:4,d:7,f:16,g:.15,s:VERRE}),jet('etincelles','braises',12,{a:1,f:20,ouv:2,long:.4,pal:31})],
    [c('coeur','spark',.8,{f:4,d:2,p:1,gain:2,z:1.62}),c('element','silhouette-dechiree',1.9,{n:2,a:1,p:5,d:8,f:19,x:.4,g:.25,pal:'a'}),c('element','verre',1.6,{n:2,a:1,p:4,d:7,f:17,r:.2,s:VERRE,pal:'a',devant:4}),c('encre','encre-dechire',1.6,{n:3,a:0,p:3,d:6,f:15,s:ENCRE,z:1.2}),jet('etincelles','aiguilles',10,{ouv:1.4,long:.7,pal:'a'})]]
  ];
- const recette=(id,v)=>RECETTES[id][v>=0&&RECETTES[id][v]?v:0];
+ // Chaque coup a sa mise en scène : une recette par direction de smash, une autre pour les gestes tournants ou plongeants.
+ const CHOIX=[{base:0,heavy:3,heavyU:1,heavyD:2,airD:3,specialF:3,jab3:3},{base:0,heavyU:1,heavyD:0,airF:1,airB:1,side:1,specialF:1},{base:0,heavy:1,side:1,dash:1,special:1,ult:1},{base:0,heavyU:3,heavyD:1,airD:1,specialD:1,dash:2,specialU:3},{base:0,heavy:2,heavyU:3,heavyD:1,airF:2,airU:3,up:3,down:1,specialF:1,specialU:3,dash:2},
+  {base:0,heavy:1,side:1,airF:1,airB:1,specialF:1,specialU:1},{base:0,heavy:1,jab3:1,dash:1,airU:1,specialF:1,ult:1},{base:0,heavyU:1,heavyD:1,airU:1,dash:1,airB:1,specialU:1},{base:0,heavyU:1,heavyD:1,special:1,ult:1},{base:0,heavyU:3,heavyD:1,airF:1,jab:2,jab2:2,side:2,specialF:3}];
+ const recette=(id,key,v)=>RECETTES[id][v>=0?v%RECETTES[id].length:CHOIX[id][key]??CHOIX[id].base];
 
  // Étincelles, gouttes, éclats : peu, toutes tournées vers la vraie direction du coup, longueurs et vitesses inégales.
  function lancer(q,l,x,y,a,d,Z,n,age,seed,pal,acc,R){
@@ -92,7 +101,7 @@ const choc=(()=>{
   const nb=max(l.nb?1:0,round(l.nb*(.35+.2*n)*R.quantite*(l.couche==='etincelles'?q.budget:1))),pousse=expo(t);
   if(l.sorte==='eclair'){
    const vu=age>>1;for(let i=0;i<nb;i++){if(age>l.f-3&&(vu+i)%2)continue;const v=a+(rand(seed+i*5+3)-.5)*l.ouv+(l.ouv>1?i*TAU/nb:0)+(i&&l.ouv<1?PI*.5:0),L=Z*l.long*(.8+.4*rand(i+seed)),b=l.ouv<1?.5:.12;
-    eclair(x-cos(v)*L*b,y-sin(v)*L*b,x+cos(v)*L*(1-b*.4),y+sin(v)*L*(1-b*.4),Z*l.ep*(1-t*.75),{pal:p,seed:seed+i*17+vu*3,z:l.z,branches:n>3?2:1,gain:R.lumiere})}
+    eclair(x-cos(v)*L*b,y-sin(v)*L*b,x+cos(v)*L*(1-b*.4),y+sin(v)*L*(1-b*.4),Z*l.ep*(1-t*.75),{pal:p,seed:seed+i*17+vu*3,z:l.z,nb:10,amp:.1,branches:n>3?2:1,gain:R.lumiere})}
    return;
   }
   if(l.sorte==='noyau'){const s=Z*l.long*(age<3?1.5-.17*age:1-.6*pas(age,3,l.f));noyau(x,y,s,s,p,pas(age,6,l.f)*.9,seed,l.z+.1,R.lumiere);return}
@@ -120,8 +129,8 @@ const choc=(()=>{
  // Les corps restent lisibles : l'encre, l'onde et l'élément passent derrière eux ; l'étoile ne reste devant que quatre images. devant : exception choisie.
  const fond=(o,vu)=>o.devant?vu<o.devant?1.45:-.55:o.couche==='encre'?-.8:o.couche==='onde'?-.7:o.couche==='coeur'?o.z:o.couche==='etoile'?vu<4?1.4:-.5:o.z===1.4||o.z>0?-.6:o.z;
  // Joue une recette. ang : direction réelle de l'éjection, dir : côté du coup.
- function jouer(id,key,x,y,ang,d,n,age,{seed=0,pal=id,sol=null,court=0,variante=-1}={}){
-  const R=reglage(id,key),acc=pal===BLUE?BLUE:ACC+id,Z=TAILLE[n]*R.taille*(court?.78:1),l=recette(id,variante>=0?variante:R.variante),P=R.teinte?teinteLibre(R.teinte):pal,D=R.duree;
+ function jouer(id,key,x,y,ang,d,n,age,{seed=0,pal=id,sol=null,court=0}={}){
+  const R=reglage(id,key),acc=pal===BLUE?BLUE:ACC+id,Z=TAILLE[n]*R.taille*(court?.78:1),l=recette(id,key,R.variante),P=R.teinte?teinteLibre(R.teinte):pal,D=R.duree;
   mix.budget=[.6,.8,1,1.3][retro.S.quality]*(.5+.5*E.force);
   // Les coups qui montent ou descendent gardent leur axe ; un coup à plat ne penche pas de plus de 40°.
   let a=ang;const plat=d>0?a:PI-a,q=abs(sin(a))>.9?plat:clamp(plat,-.7,.7);a=d>0?q:PI-q;const pr=q; // angle vu depuis le côté du coup
@@ -369,9 +378,10 @@ const choc=(()=>{
   return best&&!vu?{e:best.e,dark:best.at===1,local:true,at:best.at}:null;
  }
  function dessinerImage(h,pal){
-  const {e}=h,x=e.cx??e.x,y=e.cy??e.y,s=e.type==='finish'||e.type==='ko'?15:9.5,d=e.dir||1;
-  forme('encre-eclat',x,y,s*1.35,s*1.05,{pal:h.dark?CRAIE:pal,style:h.dark?LUMIERE:ENCRE,z:-3.2,rot:.12*d,boil:0,gain:2,contour:3});
-  forme('etoile-lourde',x+d*s*.12,y,d*s*.95,s*.95,{pal:h.dark?pal:CRAIE,style:h.dark?ENCRE:LUMIERE,z:-3.1,rot:e.ang!=null&&d>0?e.ang*.5:0,boil:0,gain:2,contour:3});
+  // Chaque athlète a son éclat et son inclinaison : jamais deux fois la même silhouette blanche.
+  const {e}=h,x=e.cx??e.x,y=e.cy??e.y,s=e.type==='finish'||e.type==='ko'?15:9.5,d=e.dir||1,q=pal<10?pal:0,r=(q*.73)%1.2-.5;
+  forme(['encre-eclat','encre-dechire','encre-griffe'][q%3],x,y,s*1.35,s*1.05,{pal:h.dark?CRAIE:pal,style:h.dark?LUMIERE:ENCRE,z:-3.2,rot:r*d,seed:q,boil:0,gain:2,contour:3});
+  forme(['etoile-lourde','etoile-coup','trait-croix','etoile-lourde','etoile-pied'][q%5],x+d*s*.12,y,d*s*.95,s*.95,{pal:h.dark?pal:CRAIE,style:h.dark?ENCRE:LUMIERE,z:-3.1,rot:(e.ang!=null&&d>0?e.ang*.5:0)-r*.5*d,boil:0,gain:2,contour:3});
  }
  // Déformation locale de l'image : quelques pixels poussés autour d'un choc critique, d'une gravité ou d'un KO. Rien avec « Flashs réduits » ou « Caméra calme ».
  const ondes=[0,1,2].map(()=>({x:0,y:0,r:0,k:0}));

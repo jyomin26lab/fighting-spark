@@ -31,8 +31,8 @@ const encre=(()=>{
  const bruit=`float H(vec2 v){v=fract(v*vec2(123.34,345.45));v+=dot(v,v+34.345);return fract(v.x*v.y);}
 float N(vec2 v){vec2 i=floor(v),f=fract(v);f=f*f*(3.-2.*f);return mix(mix(H(i),H(i+vec2(1,0)),f.x),mix(H(i+vec2(0,1)),H(i+vec2(1,1)),f.x),f.y);}`;
  const vertex=`attribute vec4 iA,iB,iC,iD,iE;varying vec2 p,W;varying vec4 C,D,E;varying float K;uniform float B;
-void main(){p=uv*2.-1.;C=iC;D=iD;K=iB.w;E=vec4(iE.yzw,iB.z);float c=cos(iE.x),s=sin(iE.x);p=mat2(c,-s,s,c)*p;
-c=cos(iA.w);s=sin(iA.w);vec2 q=position.xy*iB.xy;vec2 o=vec2(c*q.x-s*q.y,s*q.x+c*q.y);W=iA.y<-.2||B>.5?vec2(0.,9.):iA.xy+o;
+void main(){p=uv*2.-1.;C=iC;D=iD;K=iB.w;E=vec4(iE.yzw,mod(iB.z,64.));float c=cos(iE.x),s=sin(iE.x);p=mat2(c,-s,s,c)*p;
+c=cos(iA.w);s=sin(iA.w);vec2 q=position.xy*iB.xy;vec2 o=vec2(c*q.x-s*q.y,s*q.x+c*q.y);W=iB.z>63.5||B>.5?vec2(0.,9.):iA.xy+o;
 if(B>.5){vec4 v=viewMatrix*vec4(iA.xyz+(iB.y<0.?vec3(o.x,0.,o.y):vec3(0)),1.);if(iB.y>0.)v.xy+=o;gl_Position=projectionMatrix*v;}
 else gl_Position=projectionMatrix*viewMatrix*vec4(iA.xyz+vec3(o,0.),1.);}`;
  const fragment=`precision highp float;uniform sampler2D M,Q;uniform float T,G;varying vec2 p,W;varying vec4 C,D,E;varying float K;${bruit}
@@ -114,13 +114,13 @@ o*=b.x;if(max(o.a,o.b)<.004&&o.r<.004)discard;gl_FragColor=o;
 }`}));rubans.frustumCulled=false;rubans.renderOrder=5.05;world.add(rubans);
  const [rp,ra,rb]=rtab.map(a=>a.array),ri=index.array;
 
- let n=0,v=0,k=0,slope=0,skew=0,recul=0,force=1;
+ let n=0,v=0,k=0,slope=0,skew=0,recul=0,force=1,sous=false; // sous : effet né sous l'arène, le sol ne le coupe pas
  const rnd=Float32Array.from({length:256},(_,i)=>abs(sin(i*51.3+7.7)*43758.5)%1),rand=i=>rnd[i&255];
  // Une largeur négative retourne la forme de gauche à droite.
  function pose(tuile,style,x,y,z,w,h,rot,pal,usure,graine,alpha,tete,queue,axe,trouble,tour,halo,gain,contour){
   if(n>=MAX||alpha<=.003||abs(usure)>=1||!w||!h)return;
   z+=recul;const i=n++*4;
-  A[i]=x+z*skew;A[i+1]=y+z*slope;A[i+2]=z;A[i+3]=rot;B[i]=w;B[i+1]=h;B[i+2]=tuile;B[i+3]=pal;C[i]=usure;C[i+1]=graine;C[i+2]=alpha*(.35+.65*force);C[i+3]=style;
+  A[i]=x+z*skew;A[i+1]=y+z*slope;A[i+2]=z;A[i+3]=rot;B[i]=w;B[i+1]=h;B[i+2]=tuile+(sous?64:0);B[i+3]=pal;C[i]=usure;C[i+1]=graine;C[i+2]=alpha*(.35+.65*force);C[i+3]=style;
   D[i]=tete;D[i+1]=queue;D[i+2]=axe;D[i+3]=trouble;E[i]=tour;E[i+1]=halo;E[i+2]=gain;E[i+3]=contour;
  }
  function forme(nom,x,y,w,h,{pal=CRAIE,rot=0,z=1.4,t=0,style=0,seed=0,alpha=1,tete=2,queue=-1,axe=0,boil=.05,tour=0,halo=.35,gain=1,contour=1.2}={}){
@@ -135,7 +135,7 @@ o*=b.x;if(max(o.a,o.b)<.004&&o.r<.004)discard;gl_FragColor=o;
  function ruban(pts,large,{pal=CRAIE,style=R.TRAIT,z=1.3,alpha=1,seed=0,gain=1,nb=pts.length/2}={}){
   if(nb<2||v+nb*2>PTS||k+nb*6>ri.length||alpha<=.003)return;
   let l=0;for(let i=1;i<nb;i++)l+=hypot(pts[i*2]-pts[i*2-2],pts[i*2+1]-pts[i*2-1]);if(l<.02)return;
-  let d=0;z+=recul;const op=alpha*(.35+.65*force)*(pts[1]<-.3&&pts[nb*2-1]<-.3?-1:1); // négative : ruban tracé sous l'arène, le sol ne le coupe pas
+  let d=0;z+=recul;const op=alpha*(.35+.65*force)*(sous?-1:1);
   for(let i=0;i<nb;i++){
    const x=pts[i*2],y=pts[i*2+1],a=max(0,i-1),b=min(nb-1,i+1);let tx=pts[b*2]-pts[a*2],ty=pts[b*2+1]-pts[a*2+1];const q=hypot(tx,ty)||1;tx/=q;ty/=q;
    if(i)d+=hypot(x-pts[i*2-2],y-pts[i*2-1]);
@@ -158,7 +158,7 @@ o*=b.x;if(max(o.a,o.b)<.004&&o.r<.004)discard;gl_FragColor=o;
    ruban([x,y,x+cos(a+.4)*q*.45,y+sin(a+.4)*q*.45,x+cos(a)*q,y+sin(a)*q],u=>e*.55*(1-u*.9),{pal,style:R.FOUDRE,z,alpha,seed:seed+b,gain});
   }
  }
- function debut(t,tilt=0,yaw=0,libre=0,sol=0){U.G.value=sol;n=v=k=0;recul=0;slope=Math.tan(tilt);skew=Math.tan(yaw);U.T.value=t;U.B.value=libre;force=(cfg.vfx??10)/10}
+ function debut(t,tilt=0,yaw=0,libre=0,sol=0){U.G.value=sol;n=v=k=0;recul=0;sous=false;slope=Math.tan(tilt);skew=Math.tan(yaw);U.T.value=t;U.B.value=libre;force=(cfg.vfx??10)/10}
  function envoi(){
   geo.instanceCount=n;formes.visible=n>0;rubans.visible=k>0;rgeo.setDrawRange(0,k);
   for(const a of tab){a.clearUpdateRanges();a.addUpdateRange(0,n*4);a.needsUpdate=n>0}
@@ -166,5 +166,5 @@ o*=b.x;if(max(o.a,o.b)<.004&&o.r<.004)discard;gl_FragColor=o;
   index.clearUpdateRanges();index.addUpdateRange(0,k);index.needsUpdate=k>0;
  }
  return {S,R,DUST,BLUE,ACC,CRAIE,noms,teintes,teindre,deriver,forme,aiguille,goutte,lueur,noyau,ruban,eclair,debut,envoi,rand,
-  get force(){return force},set recul(z){recul=z},get recul(){return recul},get charge(){return [n,v]},cache(){formes.visible=rubans.visible=false}};
+  get force(){return force},set sous(b){sous=b},set recul(z){recul=z},get recul(){return recul},get charge(){return [n,v]},cache(){formes.visible=rubans.visible=false}};
 })();

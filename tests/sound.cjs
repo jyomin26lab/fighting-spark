@@ -130,6 +130,14 @@ for(const key of [...cues,...'tread conjure coreopen corehit rupture breach assi
 for(const [,key] of require('node:fs').readFileSync(__dirname+'/../cinematiques.js','utf8').matchAll(/\[[\d+*i]+,'(\w+)',/g).toArray().concat(require('node:fs').readFileSync(__dirname+'/../chimere/cinema.js','utf8').matchAll(/,'((?:boss|chimere|dit)_\w+)',/g).toArray())){
  const b=ctx.sources.length;api.sound('finFilm',0,1,[key,1]);const l=ctx.sources.slice(b);assert(l.length===1&&l[0].channel===(key.startsWith('dit_')?'parole':key.startsWith('voix_')?'annonce':'ko'),key);used.add(names.get(l[0].buffer));ctx.advance(3)}
 // Les ambiances d'arène (amb_*), la bande-son de l'ouverture (ouv_*) et le maintien d'une charge tournent en boucle, hors des événements.
+// Couches d'un impact : deux pour un coup léger, le grave réservé aux coups puissants et jamais empilé, l'éjection à la fin du gel, jamais deux fois de suite la même prise.
+{const e={intensite:.2,famille:'leger',gel:4},hear=(id,o,key='side')=>{const b=ctx.sources.length;api.sound('hit',id,9,key,{...e,...o});const l=ctx.sources.slice(b).map(v=>[names.get(v.buffer),v.begin-ctx.currentTime]);l.forEach(([n])=>used.add(n));return l};
+ for(let id=0;id<10;id++)for(const pied of [false,true])for(let i=0;i<3;i++){
+  const jab=hear(id,{pied});assert.equal(jab.length,2);assert(jab[0][0].startsWith(pied?'pied':'leger'));ctx.advance(.05);assert.notEqual(hear(id,{pied})[0][0],jab[0][0]);ctx.advance(2);
+  const smash=hear(id,{pied,intensite:1,famille:'critique',gel:12,charge:i/2},'heavy'),launch=smash.find(([n])=>n.startsWith('envol'));assert(Math.abs(launch[1]-.2)<1e-9,'éjection à la fin du gel');
+  assert(smash.some(([n])=>n==='grave')&&smash.length<=10);assert(!hear(id,{pied,intensite:1,famille:'lourd'}).some(([n])=>n==='grave'),'une seule basse à la fois');ctx.advance(3);
+ }
+ assert(hear(1,{contre:true}).some(([n])=>n==='parade'));ctx.advance(3)}
 assert.deepEqual([...names.values()].filter(name=>!used.has(name)&&!name.startsWith('amb_')&&!name.startsWith('ouv_')&&!['charge_boucle','renait_souffle','jauge_flamme'].includes(name)),[]);
 const signatures=new Set();
 for(let i=0;i<9;i++){
@@ -228,10 +236,10 @@ async function suite(make,cues,exportAudio){
    if(k==='currentTime')return now;
    return typeof ctx[k]==='function'?ctx[k].bind(ctx):ctx[k];
   }})}}};
-  const api=make({addEventListener(){}},win,{music:name==='music'?5:0,fx:demo?7:10},{stage:0,mode:1,ps:[{lives:3},{lives:3}]});
+  const api=make({addEventListener(){}},win,{music:name==='music'?5:0,fx:demo?7:10,master:10,speech:7,calls:7},{stage:0,mode:1,ps:[{lives:3},{lives:3}]});
   await api.soundsReady;api.game.stage=name==='music'&&id===1?1:0;api.audioOn();api.scene(name==='music'&&id===2?'home':'fight');
-  for(const [when,type,damage=1,key=''] of sequence){
-   now=when;api.sound(type,id,damage,key);
+  for(const [when,type,damage=1,key='',feel=null] of sequence){
+   now=when;api.sound(type,id,damage,key,feel);
   }
   const output=await audio.startRendering();
   let peak=0,energy=0,side=0;
@@ -275,6 +283,8 @@ async function suite(make,cues,exportAudio){
    [1.73,'ult',1,'ult'],[2.04,'swish',1,'ult'],[2.35,'finish',27,'ult']
   ];
   if(i===5)sequence.push([2.35,'detonate',27,'ult']);
+  // Dix impacts serrés puis le dernier, chargé à fond : le cas le plus dense du jeu.
+  jobs.push(render('combo',i,2.4,Array.from({length:10},(_,j)=>[.05+j*.075,'hit',j>8?20:3,'heavy',{intensite:j>8?1:.25,famille:j>8?'critique':'leger',impact:j+1,of:10,fin:j>8,gel:j>8?14:3,charge:j>8?1:0,pied:i%2>0}])));
   jobs.push(render('demo',i,4,sequence,true));
   jobs.push(render('simultaneous',i,2,[[.05,'finish',27,'ult'],[.05,signature],[.05,'hit',22],[.05,'ko']]));
  }
@@ -286,6 +296,7 @@ if(process.argv.includes('--browser')||process.argv.includes('--demo')){
  const dir=fs.mkdtempSync(require('node:path').join(require('node:os').tmpdir(),'hc-audio-'));
  // La page renvoie son résultat ici : --dump-dom copiait la page avant la fin du rendu.
  const page=`<meta charset=utf8><script>
+ globalThis.ko={S:{volume:1}};globalThis.arcade={on:false,final:false,heat:.3};globalThis.story={on:false,theme:null};globalThis.recit={L:null,hero:null,P:{heure:"matin"}};globalThis.monde={eye:{yaw:0}};
  (${suite.toString()})(${env.toString()},${JSON.stringify(cues)},${toWav}).then(JSON.stringify,String).then(body=>fetch('/',{method:'POST',body}));
  </script>`;
  let child;
@@ -302,13 +313,13 @@ if(process.argv.includes('--browser')||process.argv.includes('--demo')){
  }).finally(()=>child?.kill());
  assert(json.startsWith('{'),json);
  const {report,preview,sampleRate,seams}=JSON.parse(json);
- assert.equal(report.length,cues.length+21);
- assert(seams.length===3&&seams.every(s=>s.tail>.1&&s.jump<=s.usual),JSON.stringify(seams));
+ assert.equal(report.length,cues.length+30);
+ assert(seams.length&&seams.every(s=>s.tail>.1&&s.jump<=s.usual),JSON.stringify(seams));
  for(const m of report){
   assert(m.rms>.00001&&m.peak<1,JSON.stringify(m));
   if(m.name==='demo')assert(m.side>.005,JSON.stringify(m));
  }
- console.table(report.filter(m=>m.name==='demo'||m.name==='music'));console.table(seams);
+ console.table(report.filter(m=>m.name==='demo'||m.name==='music'||m.name==='combo'));console.table(seams);
  console.log('Chrome OfflineAudioContext •',report.length,'rendus, pic maximal',Math.max(...report.map(m=>m.peak)));
  if(toWav){
   const pcm=Buffer.concat(preview.map(s=>Buffer.from(s,'base64')));
