@@ -99,7 +99,7 @@ const recit=(()=>{
   if(skip)return;
   const b=o.a?who(o.a):h===hero?null:hero;
   if(h&&o.cam!==false&&L){const fort=FORTES.has(o.humeur);if(o.plan||!tenir(h,b,fort))shoot(h,b,o.plan||(fort?'gros':undefined))}if(h&&b&&h!==b){if(o.regard!==false){regarde(h.id,b);virer(h,b);virer(b,h)}if(b.lx==null||b===hero)regarde(b.id,h)}
-  const chars=[...mot],took=voix(key);dial={h,nom,chars,n:0,age:0,coul:o.coul||h?.coul||(id==='hero'?'#ff6a3a':'#5ad0e8'),bruit:!took,pitch:h?.timbre||1,sous:o.sous};press.ok=false;
+  const chars=[...mot],took=yield* voix(id,key);dial={h,nom,chars,n:0,age:0,coul:o.coul||h?.coul||(id==='hero'?'#ff6a3a':'#5ad0e8'),bruit:!took,pitch:h?.timbre||1,sous:o.sous};press.ok=false;
   const pace=o.lent?.22:.62;
   while(!skip){
    dial.age++;
@@ -107,10 +107,10 @@ const recit=(()=>{
    else{dial.fin=(dial.fin||0)+1;if(press.ok||(opts.auto||o.auto)&&dial.fin>max(50,chars.length*1.7+(took||0)*60)){press.ok=false;break}}
    yield;
   }
-  dial=null;if(h&&o.tenir!==true&&o.geste&&!o.garde)h.geste='attente';
+  dial=null;if(took)doublage.hush();if(h&&o.tenir!==true&&o.geste&&!o.garde)h.geste='attente';
  };
  // Doublage : si une prise existe pour cette réplique, elle remplace le murmure des syllabes. Rend sa durée.
- const voix=key=>typeof soundBank!=='undefined'&&soundBank.has('rec_'+key)?(sound('voix',0,1,'rec_'+key),soundBank.get('rec_'+key).duration):0;
+ const voix=function*(id,key){const take=typeof doublage!=='undefined'&&id&&doublage.line(id,key);if(!take)return 0;for(let i=0;i<30&&!take.buffer&&!skip;i++)yield;return doublage.tell(take)};
  // Réponses du joueur : un choix n'est jamais fait à sa place, même en passant la scène.
  const choix=function*(...keys){skip=false;hold=0;ask={list:keys.map(k=>k[0]==='='?k.slice(1):txt(k)),i:0,age:0,pick:-1};if(monde.shot==null&&L)shoot(hero,null);while(ask.pick<0){ask.age++;yield}const i=ask.pick;log.push([P.nom,ask.list[i]]);ask=null;return i};
  // Panneau qui prend la main (prénom, éditeur, boutique, niveaux…) : {nav,draw,step} ; il rend sa valeur en appelant close(v).

@@ -276,6 +276,7 @@ const arcade=(()=>{
   else if(p==='continue'){show('continue',0,{left:10,ps:seat(run.playerId),pick:0});sound('announce',0,.2,'continuer')}
   else{
    const rank=ArcadeScore.rank(run),best=run.won&&ArcadeSave.record(data.records,run,rank);keep();show('ranking',0,{rank,best,ps:seat(run.playerId)});if(run.won)sound('win');sound('announce',0,run.won?.8:.3,run.won?'bravo':'perdu');
+   doublage.alone(0,run.playerId,run.won?'victoire':'defaite',{delay:run.won?2.4:2,caption:'voice.'+voiceNames[run.playerId]+(run.won?'_victoire':'_defaite')});
   }
  }
  function fight(direct){const e=run.currentEncounter;dim();ids=[run.playerId,e.id];arena=e.stage;score=[0,0];mode=1;S={direct};launch()}
