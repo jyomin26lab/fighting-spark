@@ -95,7 +95,12 @@ L’écran montre les combattants. Le reste se lit d’un coup d’œil : dégâ
 
 ## Langues
 
-Le jeu existe en français et en anglais, textes et voix. **Options › Langue** choisit séparément la langue des textes, celle des voix et les sous-titres ; le changement est immédiat et gardé sur l’appareil. Au premier lancement, le jeu suit la langue du navigateur : français pour les francophones, anglais pour tous les autres.
+Les textes existent en français et en anglais : **Options › Langue** choisit celle des textes et les sous-titres. **Options › Audio › Langue des voix** propose trois réglages, sans lien avec la langue des textes :
+
+- **Original** (réglage d’un nouveau joueur) : chaque combattant parle la langue de son pays. Naël vient de Brooklyn, Aya de Kyoto, Téo de Buenos Aires, Malo de Toulouse, Yara de Salvador de Bahia, Lin de Cangzhou, Arun de Bangkok, Mako de Sydney, Ewan de St Andrews. L’annonceur et la narration suivent la langue des textes, CHIMÈRE-09 aussi.
+- **Français** ou **English** : toute la distribution est doublée.
+
+Le changement est immédiat et gardé sur l’appareil. Au premier lancement, les textes suivent la langue du navigateur : français pour les francophones, anglais pour tous les autres.
 
 ## Chargement : Spark Juggle
 

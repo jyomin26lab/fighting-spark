@@ -1,7 +1,7 @@
 # Bruitages ElevenLabs du jeu. python sons/generer.py enregistre les sons manquants dans sons/originaux
 # (supprimer un fichier pour le refaire), les rogne, les égalise et écrit ../sounds-data.js,
 # plus ../voix/fr-data.js et ../voix/en-data.js pour les répliques propres à une langue.
-import base64, json, os, subprocess, sys, urllib.error, urllib.request
+import atexit, base64, json, os, re, subprocess, sys, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 
@@ -239,22 +239,110 @@ LOOPS = {name for name in SOUNDS if name.startswith("amb_") or name in HUMS}
 # joué (« joue » : [ton] entre crochets et orthographe qui guide la prononciation) et sa durée cible. « commun » : une seule prise
 # pour toutes les langues. « enregistre » retient le texte des prises : changer un texte refait cette prise et elle seule.
 # « statut » : « validé » par une écoute humaine, ou « à écouter » ; une prise refaite repasse à écouter.
+REFAITS = set()
 LINES_FILE = os.path.join(HERE, "voix.json")
 LINES = {e["id"]: e for e in json.load(open(LINES_FILE, encoding="utf-8"))}
-LANGS = ("fr", "en")
+LANGS = ("fr", "en", "vo")  # vo : langue d'origine du combattant
+# Distribution : voix d'origine, langue et réglages de chaque combattant (voix/distribution.js, corps en JSON strict).
+FICHES = json.loads(open(os.path.join(HERE, "..", "voix", "distribution.js"), encoding="utf-8").read().split("const voiceCast=")[1].rstrip().rstrip(";"))
 # Chimère-09 parle avec les neuf voix qu'on lui a données : chacune dit la phrase, une plus grave mène.
 CHOIR = [k for k, e in LINES.items() if e["voix"] == "chœur"]
 CAST = [k for k in LINES if k.startswith("dit_") and k not in CHOIR]
+# Cris et efforts : une prise par famille, coupée aux silences. Chacun crie dans sa langue ; l'interprète des doublages crie en anglais.
+FAMILLES = {"leger": (4, "quick effort grunts, fighting"), "fort": (3, "powerful battle shouts"), "charge": (2, "straining, gathering power, rising growl"), "mal": (4, "short grunts of pain, getting hit"),
+            "lourd": (2, "loud cries of pain, hit hard"), "ejecte": (2, "screaming, thrown far away"), "ko": (2, "long desperate scream, falling away")}
+CRIS = {
+    "en": ("Hah! Hup! Tss! Hyah!", "HYAAH! RAAH! HAAA!", "Hnnngh! Grrraaah!", "Ugh! Agh! Oof! Nngh!", "AAGH! GUH!", "WAAAH! AAAH!", "AAAAAAAH! NOOOOO!"),
+    "ja": ("はっ！ えいっ！ やっ！ とうっ！", "はあっ！ せいっ！ やあああっ！", "はああああ！ くううう！", "くっ！ うっ！ あっ！ んっ！", "ああっ！ くあっ！", "きゃああ！ うああっ！", "きゃああああっ！ ああああああっ！"),
+    "es": ("¡Hah! ¡Hop! ¡Eh! ¡Ahí!", "¡HAAA! ¡TOMÁ! ¡YAAAH!", "¡Hnnngh! ¡Grrraaah!", "¡Uh! ¡Ay! ¡Uf! ¡Agh!", "¡AAGH! ¡UUUH!", "¡UAAAH! ¡AAAY!", "¡AAAAAAAH! ¡NOOOOO!"),
+    "fr": ("Han ! Hop ! Ha ! Hé !", "RAAAH ! HAAA ! OUAAAH !", "Hnnngh ! Grrraaah !", "Ouf ! Argh ! Aïe ! Hng !", "AAARGH ! OUUUH !", "OUAAAH ! AAAAH !", "AAAAAAAH ! NOOOOON !"),
+    "pt": ("Hah! Ê! Opa! Hup!", "HAAA! IÊÊÊ! YAAAH!", "Hnnngh! Grrraaah!", "Ai! Ui! Uh! Argh!", "AAAI! UUUH!", "UAAAH! AAAAH!", "AAAAAAAH! NÃÃÃO!"),
+    "zh": ("哈！ 哼！ 嘿！ 喝！", "哈啊！ 喝啊！ 呀啊！", "嗯嗯嗯！ 啊啊啊！", "呃！ 唔！ 啊！ 嗯！", "啊！ 呃啊！", "啊啊啊！ 哇啊！", "啊啊啊啊啊！ 呃啊啊啊！"),
+    "th": ("ฮึบ! เฮ้ย! ย่าห์! ฮ่า!", "ย้ากก! ฮ้าาา! เอ้ยย!", "ฮึ่มมม! ย้าาาก!", "อึก! อั่ก! โอ๊ย! อุ๊บ!", "โอ๊ยย! อ๊ากก!", "ว้ากกก! อ๊าาา!", "อ๊ากกกกก! ว้ากกกกก!"),
+}
+# Ce que murmurent, dans leur langue, ceux que Chimère-09 a absorbés : « rends-le-moi ».
+MURMURES = {"nael": "Give it back...", "aya": "返して……", "teo": "Devolvémelo...", "malo": "Rends-le-moi...", "yara": "Devolve...", "lin": "还给我……", "arun": "คืนมา...", "mako": "Let me go...", "ewan": "That's mine..."}
 LEAD = "dit_arun"
 
 
 def spoken(name, lang):
     e = LINES[name]
+    if lang == "vo":
+        return e["joue"]["vo"]
     return e.get("joue", e)[lang].replace("’", "'").replace("…", "...")
 
 
 def raw(name, lang="fr"):
     return os.path.join(RAW, "" if lang == "fr" or name not in LINES or LINES[name].get("commun") else lang, name + ".mp3")
+
+
+def fiche(name):
+    return FICHES[name.split("_")[1]]
+
+
+def dire(path, voice, lang, text, settings):
+    fetch(path, f"text-to-speech/{voice}?output_format=mp3_44100_192", {"text": text, "model_id": "eleven_v4", "language_code": lang, **({"voice_settings": settings} if settings else {})})
+
+
+# Les cris d'une prise, dans l'ordre : autant de morceaux que demandé, les plus forts.
+def morceaux(x, n):
+    level = np.convolve(np.abs(x).max(1), np.ones(960) / 960, "same")
+    on = level > .07 * level.max()
+    bords = np.flatnonzero(np.diff(np.concatenate([[0], on, [0]]).astype(int)))
+    out = []
+    for a, b in zip(bords[::2], bords[1::2]):
+        if out and a - out[-1][1] < .11 * RATE:
+            out[-1][1] = b
+        else:
+            out.append([a, b])
+    out = sorted((s for s in out if s[1] - s[0] > .1 * RATE), key=lambda s: -level[s[0]:s[1]].max())[:n]
+    return [x[max(0, a - 960):b + 2400] for a, b in sorted(out)]
+
+
+def crier(job):
+    who, src, famille = job
+    f, (n, ton) = FICHES[who], FAMILLES[famille]
+    lang = f["nativeLanguage"] if src == "vo" else "en"
+    text = CRIS[lang][list(FAMILLES).index(famille)]
+    path = os.path.join(RAW, "cris", f"{who}_{src}_{famille}.mp3")
+    for essai in range(4):
+        if not os.path.exists(path):
+            REFAITS.update((f"cri_{who}_{famille}{i + 1}", src) for i in range(n))
+            dire(path, f["voiceId" if src == "vo" else "fallbackVoice"], lang, f"[{ton}] " + re.sub(r"(?<=[!！]) ", " [pause] ", text), None)
+        got = morceaux(pcm(path), n)
+        if len(got) == n:
+            return [(f"cri_{who}_{famille}{i + 1}", src, x) for i, x in enumerate(got)]
+        if essai < 3:
+            os.remove(path)
+    print("cris incomplets", path, len(got), "sur", n)
+    return [(f"cri_{who}_{famille}{i + 1}", src, x) for i, x in enumerate(got)]
+
+
+def melange(parts):
+    out = np.zeros((max(len(x) + at for x, at, _, _ in parts), 2), np.float32)
+    for x, at, volume, pan in parts:
+        out[at:at + len(x)] += x / np.abs(x).max() * volume * np.array([min(1, 1 - pan), min(1, 1 + pan)], np.float32)
+    return out / np.abs(out).max()
+
+
+# Chimère-09 crie avec les cris des autres, plus graves, et murmure dans leurs langues quand elle change de forme.
+def chimere(cris):
+    prises = {(name, src): x for name, src, x in cris}
+    out = []
+    for famille, (n, _) in FAMILLES.items():
+        for i in range(1, n + 1):
+            parts = [(filtered(prises[f"cri_{who}_{famille}{i}", "vo"], f"asetrate={int(RATE * pitch)},aresample={RATE}"), int(at * RATE), volume, pan)
+                     for who, pitch, at, volume, pan in (("arun", .74, 0, 1, 0), ("malo", .82, .012, .55, -.5), ("yara", .9, .02, .35, .5)) if (f"cri_{who}_{famille}{i}", "vo") in prises]
+            out.append((f"cri_chimere_{famille}{i}", "cris", melange(parts)))
+    for k, trio in enumerate((("aya", "teo", "malo"), ("lin", "nael", "yara"), ("arun", "ewan", "mako"))):
+        parts = []
+        for i, who in enumerate(trio):
+            path = os.path.join(RAW, "cris", f"{who}_murmure.mp3")
+            if not os.path.exists(path):
+                dire(path, FICHES[who]["voiceId"], FICHES[who]["nativeLanguage"], "[whispering, pleading] " + MURMURES[who], None)
+            parts.append((pcm(path), int(i * .38 * RATE), 1, (-.8, 0, .8)[i]))
+        out.append((f"cri_chimere_murmure{k + 1}", "cris", melange(parts)))
+    return out
 
 
 def choir(name, lang):
@@ -313,10 +401,12 @@ def record(job):
                     os.remove(old)
             choir(name, lang)
         else:
+            dire(path, fiche(name)["voiceId"], fiche(name)["nativeLanguage"], text, fiche(name)["voiceSettings"]) if lang == "vo" else dire(path, LINES[name]["voix"], lang, text, None) if name[:4] in ("mot_", "rec_") else \
             fetch(path, "text-to-speech/" + LINES[name]["voix"], {"text": text, "model_id": "eleven_v3", "language_code": lang, "voice_settings": {"stability": .5}} if text[0] == "[" else
                   {"text": text, "model_id": "eleven_multilingual_v2",
                    "voice_settings": {"stability": .3, "similarity_boost": .8, "style": .9, "use_speaker_boost": True}})
         done[lang] = text
+        REFAITS.add((name, lang))
         LINES[name].setdefault("statut", {})[lang] = "à écouter"
     print("enregistré", lang, name)
 
@@ -336,10 +426,17 @@ def place(x, starts):
 
 def fetch(path, service, body):
     req = urllib.request.Request("https://api.elevenlabs.io/v1/" + service, json.dumps(body).encode(), {"xi-api-key": os.environ["ELEVENLABS_API_KEY"], "Content-Type": "application/json"})
-    try:
-        data = urllib.request.urlopen(req, timeout=90).read()
-    except urllib.error.HTTPError as e:
-        sys.exit(f"{path}: {e.code} {e.read()[:300]}")
+    for essai in range(5):
+        try:
+            data = urllib.request.urlopen(req, timeout=90).read()
+            break
+        except urllib.error.HTTPError as e:
+            if essai == 4 or e.code not in (429, 500, 502, 503):
+                sys.exit(f"{path}: {e.code} {e.read()[:300]}")
+        except OSError:  # coupure réseau
+            if essai == 4:
+                raise
+        time.sleep(3 + 4 * essai)
     with open(path, "wb") as f:
         f.write(data)
 
@@ -350,14 +447,14 @@ def highpass(x, cut):
 
 
 def prepare(job):
-    name, lang = job
-    x = pcm(raw(name, lang))
+    name, lang, *cri = job
+    x = cri[0] if cri else pcm(raw(name, lang))
     # Les graves extrêmes mangent le volume sans s'entendre sur un ordinateur portable.
     air = name.endswith("_appel") or name in ("souffle", "souffle_lourd", "esquive", "saut", "fumee")
     x = highpass(np.concatenate([x, np.zeros((RATE // 10, 2), np.float32)]), 220 if air else 70)
     level = np.abs(x).max(1)
     peak = level.max()
-    start = max(0, int(np.argmax(level > (SOUNDS[name][2] if name in SOUNDS else .06 if name.startswith("dit_") else .2) * peak)) - 120)
+    start = max(0, int(np.argmax(level > (SOUNDS[name][2] if name in SOUNDS else .06 if name[:4] in ("dit_", "mot_", "rec_", "cri_") else .2) * peak)) - 120)
     end = len(level) - int(np.argmax(level[::-1] > .012 * peak))
     # Les ambiances bouclent : ni coupe ni fondu long, seulement de quoi éviter un clic.
     if name in LOOPS:
@@ -381,36 +478,56 @@ def prepare(job):
     power = np.convolve(heard, np.ones(n) / n, "valid" if len(x) > n else "same").max() ** .5
     x *= min(.22 / power, 2.4 / np.abs(x).max())
     x = np.tanh(x * .95) * .95
-    ogg = subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ac", "2", "-ar", str(RATE), "-i", "-", "-c:a", "libopus", "-b:a", "80k", "-f", "ogg", "-"],
+    ogg = subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ac", "2", "-ar", str(RATE), "-i", "-", *(["-ac", "1", "-c:a", "libopus", "-b:a", "28k"] if name[:4] in ("mot_", "rec_", "cri_") and "chimere" not in name else ["-c:a", "libopus", "-b:a", "80k"]), "-f", "ogg", "-"],
                          input=x.astype(np.float32).tobytes(), capture_output=True, check=True).stdout
     return name, lang, ogg, len(x) / RATE, (start / RATE)
+
+
+# Ce qui est déjà dans le jeu y reste à l'octet près : seule une prise nouvelle ou refaite est encodée.
+def deja(path):
+    try:
+        return dict(re.findall(r"^ (\w+):'([^']*)'", open(os.path.join(HERE, "..", path), encoding="utf-8").read(), re.M))
+    except FileNotFoundError:
+        return {}
 
 
 def write(path, title, items):
     with open(os.path.join(HERE, "..", path), "w", encoding="utf-8", newline="\n") as f:
         f.write("'use strict';\n// Fichier produit par sons/generer.py : " + title + " en Ogg Opus.\n" + items[0])
-        f.write(",\n".join(f" {name}:'{base64.b64encode(ogg).decode()}'" for name, ogg in items[1]) + "\n};\n")
+        f.write(",\n".join(f" {name}:'{data}'" for name, data in items[1]) + "\n};\n")
+
+
+def noter():
+    with open(LINES_FILE, "w", encoding="utf-8", newline="\n") as f:
+        f.write("[\n" + ",\n".join(" " + json.dumps(e, ensure_ascii=False) for e in LINES.values()) + "\n]\n")
 
 
 if __name__ == "__main__":
-    os.makedirs(os.path.join(RAW, "en"), exist_ok=True)
-    jobs = [(name, "fr") for name in SOUNDS] + [(name, lang) for name, e in LINES.items() for lang in LANGS if lang == "fr" or not e.get("commun")]
+    atexit.register(noter)  # même interrompu, il retient les prises déjà payées
+    for dossier in ("en", "vo", "cris"):
+        os.makedirs(os.path.join(RAW, dossier), exist_ok=True)
+    jobs = [(name, "fr") for name in SOUNDS] + [(name, lang) for name, e in LINES.items() for lang in LANGS if (lang == "fr" or not e.get("commun")) and (lang != "vo" or "vo" in e)]
     # Quatre enregistrements à la fois : l'abonnement ElevenLabs en refuse au-delà de six. Le chœur passe après les voix qu'il reprend.
     with ThreadPoolExecutor(4) as pool:
         list(pool.map(record, [j for j in jobs if j[0] not in CHOIR]))
         list(pool.map(record, [j for j in jobs if j[0] in CHOIR]))
-        done = list(pool.map(prepare, jobs))
-    for name, lang, ogg, seconds, cut in done:
+        cris = [c for liste in pool.map(crier, [(who, src, famille) for who in FICHES if who != "chimere" for src in ("vo", "cris") for famille in FAMILLES]) for c in liste]
+        jobs += cris + (chimere(cris) if any(src == "vo" for _, src in REFAITS if _.startswith("cri_")) or not deja("voix/cris-data.js").get("cri_chimere_murmure1") else [(k, "cris") for k in deja("voix/cris-data.js") if k.startswith("cri_chimere_")])
+        partage = lambda job: job[0] in SOUNDS or LINES.get(job[0], {}).get("commun")
+        fichier = lambda job: "sounds-data.js" if partage(job) else f"voix/{job[1]}-data.js"
+        encode = {(path, name): data for path in {fichier(j) for j in jobs} for name, data in deja(path).items()}
+        neufs = [j for j in jobs if (fichier(j), j[0]) not in encode or j[:2] in REFAITS or len(j) > 2 and j[0].startswith("cri_chimere_")]
+        done = list(pool.map(prepare, neufs))
+    for job, (name, lang, ogg, seconds, cut) in zip(neufs, done):
         assert seconds > .03, name  # le craquement du zoom de KO dure 50 ms
+        encode[fichier(job), name] = base64.b64encode(ogg).decode()
         if name in LINES:
             e = LINES[name]
             e.setdefault("duree", {})[lang] = round(seconds, 2)
             e.setdefault("fichier", {})[lang] = os.path.relpath(raw(name, lang), os.path.join(HERE, "..")).replace(os.sep, "/")
         print(f"{lang} {name:18} {seconds:5.2f} s  coupe {cut:4.2f}  {len(ogg) // 1024} Ko")
-    shared = [d for d in done if d[0] not in LINES or LINES[d[0]].get("commun")]
-    write("sounds-data.js", "bruitages ElevenLabs et annonces communes à toutes les langues", ("const samples={\n", [(d[0], d[2]) for d in shared]))
-    for lang in LANGS:
-        write(f"voix/{lang}-data.js", "répliques", (f"voiceTakes.{lang}={{\n", [(d[0], d[2]) for d in done if d not in shared and d[1] == lang]))
-    with open(LINES_FILE, "w", encoding="utf-8", newline="\n") as f:
-        f.write("[\n" + ",\n".join(" " + json.dumps(e, ensure_ascii=False) for e in LINES.values()) + "\n]\n")
-    print(sum(len(d[2]) for d in done) // 1024, "Ko,", len(done), "prises")
+    prises = lambda path: [(j[0], encode[path, j[0]]) for j in jobs if fichier(j) == path]
+    write("sounds-data.js", "bruitages ElevenLabs et annonces communes à toutes les langues", ("const samples={\n", prises("sounds-data.js")))
+    for lang in (*LANGS, "cris"):
+        write(f"voix/{lang}-data.js", "répliques et cris", (f"voiceTakes.{lang}={{\n", prises(f"voix/{lang}-data.js")))
+    print(len(neufs), "prises encodées,", len(jobs), "dans le jeu")

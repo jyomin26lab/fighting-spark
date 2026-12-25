@@ -82,6 +82,7 @@ function moveSheet(id){
  zones=[];
  // Titre de la planche et cartouche de la discipline.
  label(tr(f.sport).toUpperCase(),76,52,24,paper,'left',283);
+ if(voiceCast[voiceNames[id]])label(tr(voiceCast[voiceNames[id]].hometown),423,52,20,paper,'left',349);
  const name=tr(f.name).toUpperCase(),width=Math.min(340,74*name.length);
  title(name,77,86,width,76,red);title(name,71,80,width,76);
  track(421,72,351,88,ink);techniqueEmblem(id,454,116,accent);

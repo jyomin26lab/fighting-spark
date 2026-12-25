@@ -21,9 +21,9 @@ function optionsRows(){
    ['options.juggle',tr(['juggle.short','juggle.streak_10','juggle.streak_20','juggle.until_start'][cfg.juggle]),ring('juggle',4)]],
   'options.video':()=>[['options.hud',tr(hudLevels[cfg.hud]),ring('hud',4)],...(cfg.hud===3?[['options.data',null,()=>{infosFrom='options';go('infos')}]]:[]),
    ['options.trails',yn(cfg.trails),flip('trails')],['options.graphics',null,()=>go('graphics')],['options.crt',null,()=>go('crt')]],
-  'options.audio':()=>[['options.music',percent(cfg.music*10),span('music',1,0,10)],['options.effects',percent(cfg.fx*10),span('fx',1,0,10)]],
+  'options.audio':()=>[['options.music',percent(cfg.music*10),span('music',1,0,10)],['options.effects',percent(cfg.fx*10),span('fx',1,0,10)],['options.voice_language',voiceChoiceName(voiceChoice()),s=>setVoiceLanguage(voiceChoices[wrap(voiceChoices.indexOf(voiceChoice())+s,voiceChoices.length)])]],
   'options.controls':()=>[['options.pad_guide',null,boot.open],['options.bindings',null,()=>go('bind')],['options.right_stick',tr(cfg.cstick?'options.tilts':'options.smashes'),ring('cstick',2)],['options.dead_zone',percent(cfg.dead),span('dead',5,5,60)]],
-  'options.language':()=>[['options.text_language',languages[language()].name,s=>setLanguage(after(language(),s))],['options.voice_language',languages[voiceLanguage()].name,s=>setVoiceLanguage(after(voiceLanguage(),s))],['options.subtitles',yn(cfg.subs),flip('subs')]],
+  'options.language':()=>[['options.text_language',languages[language()].name,s=>setLanguage(after(language(),s))],['options.subtitles',yn(cfg.subs),flip('subs')]],
   'options.accessibility':()=>[['options.reduced_flashes',yn(!cfg.flash),flip('flash')],['options.shake',yn(cfg.shake),flip('shake')],['options.rumble',yn(cfg.rumble),flip('rumble')]]
  }[optionPage](),['menu.back']];
 }
@@ -44,8 +44,10 @@ function pauseRows(){
 function go(s,i=0){
  if(s==='fight'){suppressConfirm=true;lockMenuButtons();storedInput=null}
  if(s==='results')resultStart=performance.now()/1000;
+ if(screenId==='results'||s==='home')doublage.hush();
  const from=screenId;cursor=i;screenId=s;screenAt=performance.now()/1000;if(s==='home'){homeAt=screenAt;homeFrom='';if(arcade.on)arcade.leave();if(story.on)story.leave()}info=false;capture=null;rules=false;sound('go');
- if(s==='select'&&(from==='home'||!arcade.on))sound('announce',0,.1,arcade.on?'arcade':'choix');else if(s==='arena'&&from==='select')sound('announce',0,.1,'terrain');
+ if(s==='select'&&(from==='home'||!arcade.on))sound('announce',0,.1,arcade.on?'arcade':'choix');else if(s==='arena'&&from==='select')sound('announce',0,.1+doublage.left(),'terrain');
+ if(s==='select')doublage.prepare(null);
 }
 function choose(){ids=ids.map((id,i)=>cast()[id]?id:i);if(arena>=stagesOpen())arena=0;turn=0;score=[0,0];drill=null;go('select')}
 function setupMatch(){
@@ -54,6 +56,7 @@ function setupMatch(){
  game=rules?new Duel(ids,arena,rules.mode??mode,rules.level,rules):new Duel(ids,arena,mode,cfg.level,{...sportRules(cfg,arena),...(ids.includes(9)?{mods:ids.map(id=>id===9?{size:.85}:{})}:{}),seed:32181+(score[0]+score[1])*127});
  resetCamera();ko.reset();film.stop();tape=new InstantReplay();// La revanche va droit au compte à rebours.
  intro=game.mode===2?0:countdown+(story.on?0:trial?trial.film&&film.length(9,film.entrances):rules?arcade.overture(game):score[0]+score[1]?0:film.opening(game));outro=0;slow=0;drill=null;
+ doublage.filmed=intro>countdown;doublage.prepare(ids);
 }
 // Préparation d'un match en petites étapes [nom, fonction, à attendre]. Une revanche n'a plus rien à préparer.
 const prepared=new Set();
@@ -66,7 +69,7 @@ function matchJobs(){
   ...ids.map((id,i)=>['RENAISSANCE',()=>{rebirthView.seat(i).root.visible=false;if(id===7)getShark(i)}]),
   ['LUMIÈRE',()=>{lighting.prepare('studio');lighting.prepare(lookOf(game.stage))}],
   ['ARÈNE',off(()=>{clearWorld();positionCamera(0,2.5,24);stageFor(game.stage,0,game);present(world,cam)})],
-  ['SONS ET MUSIQUE',()=>soundsReady,true],['IMAGES',()=>art.pret(),true],['EFFETS SPÉCIAUX',()=>Promise.all([compileShaders(),compileFilms()]),true],
+  ['SONS ET MUSIQUE',()=>Promise.all([soundsReady,doublage.prepare(ids)]),true],['IMAGES',()=>art.pret(),true],['EFFETS SPÉCIAUX',()=>Promise.all([compileShaders(),compileFilms()]),true],
   ...film.warm(game).map(fn=>['CINÉMATIQUES',off(fn)]),
   ['ENTRÉE EN SCÈNE',off(()=>{fightScene(game,0,1);resetCamera()})]
  ];
@@ -200,7 +203,7 @@ function nav(cmd,d=lastDevice){
   if(cmd==='info'){openTechniques(d);return}
   if(vertical||horizontal){ids[turn]=vertical?gridStep(ids[turn],step):wrap(ids[turn]+step,cast().length);sound('menu')}
   if(cmd==='reset'&&mode===1&&!arcade.on){cfg.level=wrap(cfg.level+1,3);save();sound('menu')}
-  if(ok){if(arcade.on)arcade.dial();else if(turn)go('arena',arena);else {turn=1;sound('go')}}
+  if(ok){doublage.alone(turn,ids[turn],'choix');if(arcade.on)arcade.dial();else if(turn)go('arena',arena);else {turn=1;sound('go')}}
   if(back){if(turn)turn=0;else go('home',arcade.on?1:mode+2)}
  }else if(screenId==='arena'){
   if(cmd==='info'&&(mode!==2||stageDefs[cursor].match)){arena=cursor;rules=true;cursor=0}
@@ -290,6 +293,7 @@ const visualEvents=new Set(['sudden','cast','rebirth','charge','full','release',
 function playCue(g,e){
  if(e.type==='cue'){sparkMods.cue(e.cue,e.i);return}
  const who=e.source??(['hit','finish','combo'].includes(e.type)?g.ids[1-e.i]:e.id);
+ doublage.event(g,e);
  sound(e.type,who,e.power,e.key,e.intensite==null&&e.type!=='touch'&&e.type!=='call'?null:e);
 }
 // Identité de chaque famille de coup : secousse, vibration [durée ms, force].
@@ -300,7 +304,7 @@ function fightStep(inputs){
  const veiled=loading.curtain();
  if(intro>0){
   if(intro>countdown){intro=film.enter(!veiled&&inputs.some(u=>u&&actions.some(k=>u.pressed?.[k])));return false}
-  const call=calls[--intro];if(call)sound(call[0],0,1,call[1]);
+  const call=calls[--intro];if(call)sound(call[0],0,1,call[1]);if(intro===30)doublage.open(game);
   if(intro>=30)return false;
  }
  // Cinématique d'ultime : la prise s'achève hors champ, puis le duel attend ; le coup final est joué à la dernière image.
@@ -379,7 +383,7 @@ function tick(){
  }else if(screenId==='boot')boot.step(typed);
  // Un stick tenu répète ses commandes de menu : seul un nouvel appui compte ici.
  else if(screenId==='intro'){if(typed.length||pads().some(p=>oldPads.get(p.index)?.buttons.some(Boolean)))opening.press();
- }else if(screenId==='end'){ko.step(game);if(!--outro){if(arcade.on)arcade.ended();else if(story.on)story.ended();else{go('results');sound('win');if(!game.boss?.fallen)sound('announce',game.ids[game.winner],.8,mode?'vainqueur':'joueur'+(game.winner+1))}}}
+ }else if(screenId==='end'){ko.step(game);if(!--outro){if(arcade.on)arcade.ended();else if(story.on)story.ended();else{go('results');sound('win');if(!game.boss?.fallen){const said=mode?'vainqueur':'joueur'+(game.winner+1),long=k=>soundBank.get(k)?.duration||0;sound('announce',game.ids[game.winner],.8,said);doublage.finish(game,1.15+long('annonce_'+said)+(mode?long(getLocalizedVoice(game.ids[game.winner],'name')):0))}}}}
  else {
   for(const [cmd,d] of commands){
    const before=screenId,first=turn,open=info;

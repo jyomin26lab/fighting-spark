@@ -8,7 +8,11 @@ const region=typeof navigator!=='undefined'&&navigator.language||'fr';
 // cfg.lang et cfg.voice valent '' tant que le joueur n'a rien choisi : la langue du navigateur décide, l'anglais pour qui n'a pas la sienne.
 const spoken=l=>languages[l]?l:'';
 const language=()=>typeof cfg!=='undefined'&&spoken(cfg.lang)||spoken(region.slice(0,2).toLowerCase())||'en';
+// Langue du doublage général : annonceur, narration, Dr Kanda… En ORIGINAL (cfg.voice==='vo'), elle suit la langue des textes.
 const voiceLanguage=()=>{const l=spoken(cfg.voice)||language();return voiceTakes[l]?l:'en'};
+// Langue des combattants : la leur en ORIGINAL, sinon celle du doublage. voiceChoices et setVoiceLanguage suffisent à un écran de réglage.
+const voiceChoices=['vo','fr','en'],castLanguage=()=>cfg.voice==='vo'?'vo':voiceLanguage(),voiceChoice=()=>voiceChoices.includes(cfg.voice)?cfg.voice:voiceLanguage();
+const voiceChoiceName=v=>v==='vo'?tr('options.voice_original'):languages[v].name;
 // Une variante régionale (locales/en-GB) ne contient que ses différences.
 const phrase=key=>{const l=language(),near=region.toLowerCase().startsWith(l)&&locales[region];return near&&near[key]||locales[l][key]};
 // tr('clé',{n:3}) : {n} est remplacé, les nombres prennent l'écriture de la langue, et n choisit entre clé.one et clé.other.
@@ -39,5 +43,5 @@ function dressPage(){
 // Prise d'un personnage pour un événement, ou null : 'name', son nom crié par l'annonceur ; 'intro', sa réplique d'entrée.
 const voiceNames=['nael','aya','teo','malo','yara','lin','arun','mako','ewan','chimere'];
 const getLocalizedVoice=(character,event)=>{const name=({name:'voix_',intro:'dit_'})[event]+voiceNames[character];return soundBank.has(name)?name:null};
-function setLanguage(l){cfg.lang=l;save();dressPage();loadVoices()}
-function setVoiceLanguage(l){cfg.voice=l;save();loadVoices()}
+function setLanguage(l){cfg.lang=l;save();dressPage();loadVoices();if(typeof doublage!=='undefined')doublage.prepare()}
+function setVoiceLanguage(l){cfg.voice=l;save();loadVoices();if(typeof doublage!=='undefined'){doublage.hush();doublage.prepare()}}
