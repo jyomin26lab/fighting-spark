@@ -6,7 +6,7 @@ const text=['langue.js','sounds-data.js','voix/fr-data.js','voix/en-data.js','mu
 globalThis.ko={S:{volume:1}};globalThis.arcade={on:false,final:false,heat:.3};
 globalThis.story={on:false,theme:null};globalThis.recit={L:null,hero:null,P:{heure:'matin'}};globalThis.monde={eye:{yaw:0}};
 const env=new Function('document','window','cfg','game',`
- const navigator={language:'fr-FR'},save=()=>{};let screenId='home',intro=0,tape={paused:false};
+ const BOSS=10,navigator={language:'fr-FR'},save=()=>{};let screenId='home',intro=0,tape={paused:false};
  ${text}
  return {audioOn,sound,music,duck,game,cfg,soundBank,songs,songBank,soundsReady,samples,openingSound,voiceTakes,setVoiceLanguage,get ctx(){return ac},
   scene(name,count=0,paused=false){screenId=name;intro=count;tape.paused=paused;music()}}

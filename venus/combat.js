@@ -42,7 +42,9 @@ const venus=(()=>{
   const {key:k,m,t}=a,on=t-m.prep,F=p.face,u=p.u,end=m.prep+m.active-1;
   if(k==='special'){
    if(t===3)g.emit('prisme',p,1,p.x+F*.8,p.y+1.35);
-   if(!p.ground&&t<=end){p.vy=max(p.vy,-.05);p.vx*=.94}
+   // Suspendue une seule fois par saut : la reprise en l'air ne la retient plus.
+   if(!p.ground&&!p.stalled){p.stalled=true;a.plane=1}
+   if(!p.ground&&a.plane&&t<=end){p.vy=max(p.vy,-.05);p.vx*=.94}
    if(t===end&&u.special&&(a.tenu=(a.tenu||0)+1)<46)a.t--;
    else if(t===end+1)rayon(g,p,a);
   }else if(k==='specialF'){
@@ -71,7 +73,7 @@ const venus=(()=>{
   const u=p.u,T=p.pigment===TURQUOISE;
   if(on<0){p.vx*=.7;p.vy=max(p.vy,0)*.6;a.fly=true;if(a.t===1)g.emit('brume',p,1,p.x,p.y+1.1);return}
   if(on===0){
-   const n=hypot(u.x,u.y),dx=n>.3?u.x/n:0,dy=n>.3?u.y/n:1,d=T?4.1:3.6;a.x=p.x;a.y=p.y;p.inv=max(p.inv,9);
+   const n=hypot(u.x,u.y),dx=n>.3?u.x/n:0,dy=n>.3?u.y/n:1,d=T?3.8:3.2;a.x=p.x;a.y=p.y;p.inv=max(p.inv,9);
    const [x,y]=trajet(g,p,dx,dy,d);g.warp(p,x,y);if(dx)p.face=sign(dx);
    p.vx=dx*.12;p.vy=max(.06,dy*.14);p.rx=p.ry=0;a.cap=[dx,dy];a.fly=true;return;
   }

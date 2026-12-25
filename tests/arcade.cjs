@@ -2,7 +2,7 @@
 const fs=require('fs'),assert=require('assert/strict'),read=f=>fs.readFileSync(__dirname+'/../'+f+'.js','utf8');
 const memory={};
 const L=new Function('localStorage',['moves','chimere/fiche','silhouettes-data','chimere/silhouette','collisions','chutes','renaissance','courts','sport','duel',...require('./ia-fichiers.cjs'),'chimere/combat','arcade/regles'].map(read).join('\n')+
- `;setFeel('ultimate');return {Duel,roster,bodies,books,cpu,sportCpu,openCpu,hurtVolumes,player,stageDefs,ArcadeRun,ArcadeDifficulty,ArcadeIntensity,ArcadeOpponentPool,ArcadeEncounter,ArcadeRewards,ArcadeModifiers,ArcadeMinigames,ArcadeScore,ArcadeSave,arcadeUpgrades,arcadeHomes,neutral}`)({getItem:k=>memory[k]??null,setItem:(k,v)=>{memory[k]=v}});
+ `;setFeel('ultimate');return {BOSS,Duel,roster,bodies,books,cpu,sportCpu,openCpu,hurtVolumes,player,stageDefs,ArcadeRun,ArcadeDifficulty,ArcadeIntensity,ArcadeOpponentPool,ArcadeEncounter,ArcadeRewards,ArcadeModifiers,ArcadeMinigames,ArcadeScore,ArcadeSave,arcadeUpgrades,arcadeHomes,neutral}`)({getItem:k=>memory[k]??null,setItem:(k,v)=>{memory[k]=v}});
 const {ArcadeRun:Run,ArcadeDifficulty:Dif,ArcadeOpponentPool:Pool,ArcadeEncounter:Enc,ArcadeRewards:Rew,ArcadeModifiers:Mods,ArcadeScore:Score,ArcadeSave:Save,arcadeUpgrades:ups,roster}=L;
 const sheets=JSON.stringify([L.bodies,L.books,roster]);
 const result=(won,o={})=>({won,lives:won?2:0,lost:1,damage:80,seconds:35,points:won?[3,1]:[1,3],...o});
@@ -17,7 +17,7 @@ let moved=0,frames=0;while(moved<100)moved+=Dif.pace(frames++);assert.ok(frames>
 for(const f of roster)for(let seed=1;seed<=40;seed++){
  const run=Run.create(f.id,seed%11,seed%3===0,seed),met=[];let guard=0;
  assert.deepEqual(run.plan.filter(k=>k==='volley'||k==='tennis'),['volley','tennis']);assert.deepEqual(run.plan.slice(-2),['final','boss0']);
- if(!run.plan.includes('miroir'))assert.deepEqual(run.plan,['combat','combat','volley','combat','combat','combat','tennis','combat','combat','final','boss0']);
+ if(!run.plan.includes('miroir'))assert.deepEqual(run.plan,['combat','combat','volley','combat','combat','combat','combat','tennis','combat','combat','final','boss0']);
  while(run.phase!=='fin'){
   assert.ok(++guard<60);
   Object.assign(run,JSON.parse(JSON.stringify(run)));assert.ok(Save.valid(run));
@@ -43,11 +43,14 @@ for(const f of roster)for(let seed=1;seed<=40;seed++){
 }
 // Le nombre d'adversaires suit le jeu : de 1 à 20, les épreuves restent intercalées et le dernier reste le dernier.
 for(let n=1;n<=20;n++)for(let seed=0;seed<5;seed++){const p=Enc.plan(n,seed);assert.equal(p.filter(k=>k==='combat'||k==='final').length,n);assert.deepEqual(p.slice(-2),['final','boss0'])}
-// Chimère-09 : une réserve de vie, une seule vie, pas de chronomètre ; vaincu, il termine le parcours sans compter parmi les neuf.
-{const r=Run.create(0,6,true,3);r.step=r.plan.length-1;Run.arrive(r);assert.deepEqual([r.phase,r.currentEncounter.type,r.currentEncounter.id],['combat','boss',9]);assert.ok(Save.valid(JSON.parse(JSON.stringify(r))));
- const g=new L.Duel([0,9],17,1,1,Enc.rules(r));assert.deepEqual([g.boss.I,g.ps[1].lives,g.limit],[6,1,0]);const beaten=r.defeatedOpponents.length;Run.finish(r,result(true));assert.ok(r.won&&r.defeatedOpponents.length===beaten);
+// Chimère-09 : une réserve de vie, une seule vie, pas de chronomètre ; vaincu, il termine le parcours sans compter parmi les athlètes.
+{const r=Run.create(0,6,true,3);r.step=r.plan.length-1;Run.arrive(r);assert.deepEqual([r.phase,r.currentEncounter.type,r.currentEncounter.id],['combat','boss',L.BOSS]);assert.ok(Save.valid(JSON.parse(JSON.stringify(r))));
+ const g=new L.Duel([0,L.BOSS],17,1,1,Enc.rules(r));assert.deepEqual([g.boss.I,g.ps[1].lives,g.limit],[6,1,0]);const beaten=r.defeatedOpponents.length;Run.finish(r,result(true));assert.ok(r.won&&r.defeatedOpponents.length===beaten);
  // Un parcours enregistré avant son arrivée le reçoit.
- const old=Run.create(1,3,false,8);old.plan.pop();memory[Save.key]=JSON.stringify({records:{},run:old});assert.equal(Save.read().run.plan.at(-1),'boss0');delete memory[Save.key]}
+ const old=Run.create(1,3,false,8);old.plan.pop();memory[Save.key]=JSON.stringify({records:{},run:old});assert.equal(Save.read().run.plan.at(-1),'boss0');
+ // Un parcours commencé quand le jeu comptait neuf athlètes se termine avec ses huit adversaires, et le boss y retrouve son numéro.
+ const neuf=Run.create(1,3,false,8);neuf.remainingOpponents=neuf.remainingOpponents.filter(id=>id!==9);neuf.plan=Enc.plan(8,8);memory[Save.key]=JSON.stringify({records:{},run:neuf});assert.equal(Save.read().run.remainingOpponents.length,8);
+ neuf.step=neuf.plan.length-1;Run.arrive(neuf);neuf.currentEncounter.id=9;memory[Save.key]=JSON.stringify({records:{},run:neuf});assert.equal(Save.read().run.currentEncounter.id,L.BOSS);delete memory[Save.key]}
 
 // Intensité : seul le meilleur exploit compte, jamais au-dessus de 10.
 const gain=o=>L.ArcadeIntensity.gain(result(true,o));

@@ -120,7 +120,7 @@ ok(9,'relevées : place, roulades, attaque des deux côtés, automatique');
 
 // 13. Croche-pied à 0 %, et une projection vers le haut permet de poursuivre.
 for(const id of [1,2,4,8]){const [g,p,q]=pair(id,0,1.1);g.start(p,'down');let fell=false;for(let t=0;t<50;t++){g.tick([u(),u()]);fell||=!!q.down}assert(fell,roster[id].name+' ne fait pas tomber')}
-for(const {id,name} of roster){const [g,p,q]=pair(id,4,.9,0,30);g.start(p,'up');play(g,26);assert(q.y>.8&&Math.abs(q.x-p.x)<2,`${name} montante : cible à ${(q.x-p.x).toFixed(1)}, ${q.y.toFixed(1)}`)}
+for(const {id,name} of roster){const [g,p,q]=pair(id,4,.9,0,30);g.start(p,'up');play(g,34);assert(q.y>.8&&Math.abs(q.x-p.x)<2,`${name} montante : cible à ${(q.x-p.x).toFixed(1)}, ${q.y.toFixed(1)}`)}
 ok(13,'croche-pied à 0 %, montante qui garde la cible au-dessus');
 
 // 14. Corps contre corps : pas de superposition durable, pas de tremblement, l'esquive traverse.

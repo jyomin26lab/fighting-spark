@@ -1,7 +1,7 @@
 'use strict';
 // Chimère-09 : chaque athlète peut le battre à toutes les intensités, chacun de ses coups touche et s'évite, ses phases s'enchaînent.
 const fs=require('node:fs'),assert=require('node:assert/strict');
-const L=new Function(['moves','chimere/fiche','silhouettes-data','chimere/silhouette','collisions','chutes','renaissance','courts','sport','duel',...require('./ia-fichiers.cjs'),'chimere/combat'].map(f=>fs.readFileSync(__dirname+'/../'+f+'.js','utf8')).join('\n')+`;setFeel('ultimate');return {Duel,chimera,cpu,neutral,books}`)();
+const L=new Function(['moves','chimere/fiche','silhouettes-data','chimere/silhouette','collisions','chutes','renaissance','courts','sport','duel',...require('./ia-fichiers.cjs'),'chimere/combat'].map(f=>fs.readFileSync(__dirname+'/../'+f+'.js','utf8')).join('\n')+`;setFeel('ultimate');return {Duel,chimera,cpu,neutral,books,BOSS}`)(),{BOSS}=L;
 const make=(id,boss,seed=7,o={})=>new L.Duel([id,BOSS],17,1,1.5,{size:2,minutes:0,stocks:3,clever:true,seed,mods:[{},L.chimera.mods],boss,...o});
 const step=(g,skill,seen)=>{
  const {level}=g;g.level=skill;const u=g.stop&&g.ps[0].u||L.cpu(g,g.ps[0],g.ps[1]);g.level=level;g.tick([u]);
@@ -14,7 +14,7 @@ const rate={};
 for(const [I,skill] of [[0,1.15],[5,2],[10,3]]){let won=0;const beaten=new Set();
  for(let id=0;id<BOSS;id++)for(let s=0;s<3;s++){const g=make(id,{intensity:I},100*s+id),seen={};let n=0;while(g.winner<0&&n++<36000)step(g,skill,seen);
   assert(g.winner>=0,'combat fini : '+id+' à '+I);if(g.winner===0){won++;beaten.add(id);assert(seen.overload===1&&seen.fall===1&&g.boss.fallen,'une surcharge, une fin')}}
- rate[I]=won/27;assert(beaten.size>=7,'battu par presque tous à '+I+' : '+[...beaten]);
+ rate[I]=won/(3*BOSS);assert(beaten.size>=8,'battu par presque tous à '+I+' : '+[...beaten]);
 }
 console.log('victoires des joueurs, intensités 0 · 5 · 10 :',Object.values(rate).map(x=>x.toFixed(2)).join(' · '));
 assert(rate[0]>.8&&rate[5]>.6&&rate[10]>.5);

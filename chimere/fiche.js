@@ -3,7 +3,7 @@
 // (les neuf athlètes : parade, parcours Arcade, éditeurs). Mêmes champs que les autres : le moteur, les collisions et le ressenti les lisent pareil.
 // ghost : le coup part des bras spectraux ou d'une énergie, sa zone n'est pas bornée par les membres.
 {
- const f={name:'fighter.chimera',sport:'sport.chimera',speed:.168,weight:1.34,reach:1,names:['move.spark_singularity','move.unstoppable_anomaly','move.abyssal_ascension','move.adaptive_counter','move.project_zero'],id:9};
+ const f={name:'fighter.chimera',sport:'sport.chimera',speed:.168,weight:1.34,reach:1,names:['move.spark_singularity','move.unstoppable_anomaly','move.abyssal_ascension','move.adaptive_counter','move.project_zero'],id:BOSS};
  fighters[BOSS]=f;
  specials[BOSS]=[move('',12,1,8,0,0,0,0,0,0,0,0,'pose'),move('',18,26,46,20,30,.33,.0032,1.4,1.4,2.4,2.2,'capture'),
   {...move('',8,26,24,12,80,.3,.0024,0,2,3.4,3.4),ghost:1,multi:{type:'Ascension',hits:[[0,2,{link:1}],[6,2,{link:1}],[12,2,{link:1}],[19,6]]}},move('',12,28,30,18,34,.3,.003,0,0,0,0,'counter'),

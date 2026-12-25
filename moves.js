@@ -78,9 +78,9 @@ const teo={
 const venusMoves={
  jab:move('move.beauty_routine',4,3,7,2,12,.062,.0004,.85,1.35,1.4,.8),
  jab2:move('move.beauty_routine',4,3,8,2,16,.07,.0005,.9,1.3,1.5,.9),
- jab3:{...move('move.beauty_routine',6,5,14,4,34,.19,.0021,1.15,1.35,1.8,1.3),ghost:1},
+ jab3:{...move('move.beauty_routine',6,4,14,4,34,.19,.0021,1.15,1.35,1.8,1.3),ghost:1},
  side:{...move('move.lipstick_slash',7,4,14,9,28,.18,.0022,1.4,1.2,2.3,.75),ghost:1},
- up:{...move('move.powder_bloom',8,13,15,8,88,.25,.0023,.55,1.75,1.5,3.3),ghost:1},
+ up:{...move('move.powder_bloom',5,8,17,8,88,.25,.0023,.55,1.75,1.5,3.3),ghost:1},
  down:move('move.silk_sweep',6,7,14,8,20,.17,.002,.55,.35,2.9,.7),
  dash:move('move.runway_rush',7,10,18,10,34,.21,.0022,.85,.85,1.8,1.5),
  heavy:{...move('move.kiss_of_destruction',16,4,29,15,32,.25,.003,1.15,1.6,1.7,1.4),ghost:1},
@@ -90,7 +90,7 @@ const venusMoves={
  airF:{...move('move.crimson_arc',10,7,17,11,38,.2,.0025,1.3,1.3,2.1,2.4),ghost:1},
  airB:move('move.backstage_kick',6,5,17,12,22,.22,.0027,-1.15,1.25,2.1,.95),
  airU:{...move('move.highlighter',7,9,15,9,88,.25,.0025,.12,3.1,.8,3),ghost:1},
- airD:{...move('move.beauty_drop',14,46,18,13,-76,.24,.0024,0,-.05,1.5,1.5),ghost:1,land:26},
+ airD:{...move('move.beauty_drop',11,22,18,13,-76,.24,.0024,0,-.05,1.5,1.5),ghost:1,land:26},
  grab:{...move('move.grab',7,5,25,0,0,0,0,1.15,1.2,1.8,1.3,'grab'),ghost:1}
 };
 // Attaques à plusieurs impacts, par athlète. Chaque impact : [pas depuis le début de la phase active, dégâts, réglages].
@@ -120,7 +120,7 @@ const multi=[
   airD:{type:'Vrille',active:12,carry:[.08,-.14],hits:[[0,2,{link:1}],[3,2,{link:1}],[6,2,{link:1}],[9,6,{angle:55,base:.15,growth:.0017}]]}},
  {heavyD:{type:'Aspirante',active:12,hits:[[0,2,{link:1}],[3,2,{link:1}],[6,2,{link:1}],[9,7]]}},
  // Venus, d'après sa fiche : colonne de poudre, couronne de cristal, pinceaux en orbite.
- {up:{type:'Colonne',hits:[[0,1,{link:1}],[4,1,{link:1}],[8,1,{link:1}],[11,5]]},
+ {up:{type:'Colonne',hits:[[0,1,{link:1}],[2,1,{link:1}],[4,1,{link:1}],[6,5]]},
   heavyU:{type:'Couronne',hits:[[0,2,{link:1}],[4,2,{link:1}],[8,10]]},
   air:{type:'Orbite',hits:[[0,1],[4,1],[8,1],[12,4]]}}
 ];
