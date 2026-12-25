@@ -47,13 +47,12 @@ const setup=(()=>{
  let on=false,first=true,page=0,at=0,now=0,last=0,since=0,swap=null,leave=-1,rush=false,grab=null,best=-1,bench=null,test=null,stored=true,finger=false,lit=[],split=1500,held=false;
 
  // ── Lignes. group : des choix côte à côte, gauche et droite passent de l'un à l'autre ; bar : une jauge ; turn : une valeur qui tourne ; run : une action.
- // p : la page des options où chercher la ligne, ou plusieurs.
- const option=(p,name)=>{const [,value,turn]=[p].flat().flatMap(q=>optionsRows('options.'+q)).find(r=>r[0]==='options.'+name);return {name:'options.'+name,value,turn}};
+ const option=(p,name)=>{const [,value,turn]=optionsRows('options.'+p).find(r=>r[0]==='options.'+name);return {name:'options.'+name,value,turn}};
  const bar=(name,get,set,lo=0,hi=10,run)=>({name,get,set,lo,hi,run});
  const volume=(name,key,run)=>bar(name,()=>cfg[key],v=>{cfg[key]=v},0,10,run),field=(name,key)=>bar(name,()=>retro.S[key],v=>retro.apply({[key]:v}));
  const next={name:'setup.next',run:()=>validate(),next:true};
  const rowsOf={
-  lang:()=>[{group:Object.keys(languages).map(l=>({word:languages[l].name,on:language()===l,pick:()=>setLanguage(l)}))},{...option(['language','audio'],'voice_language'),heard:true},option('language','subtitle_language'),next],
+  lang:()=>[{group:Object.keys(languages).map(l=>({word:languages[l].name,on:language()===l,pick:()=>setLanguage(l)}))},{...option('audio','voice_language'),heard:true,best:cfg.voice==='vo'},option('language','subtitle_language'),next],
   image:()=>[{group:IMAGES.map(([word,,set],i)=>({word,on:retro.S.quality===i,pick:()=>retro.apply(set)}))},{name:'setup.detect',run:()=>{bench=probe(3)}},next],
   look:()=>{
    const S=retro.S,res=retro.FIELDS[0][3];
@@ -169,8 +168,8 @@ const setup=(()=>{
 
  // ── Commandes
  function change(row,s){if(row.set){const v=clamp(row.get()+s,row.lo,row.hi);if(v===row.get())return;row.set(v);save();if(row.run)row.run();else sound('menu')}else if(row.turn){row.turn(s);save();sound('menu');spark.heat=max(spark.heat,.5);if(row.heard)hear()}}
- // Une voix change : elle se présente, une fois ses prises lues.
- const hear=()=>loadVoices().then(()=>{if(on&&PAGES[page]==='lang')sound('announce',0,0,'choix')});
+ // Une langue de voix choisie s'entend : à chaque essai, un autre combattant se présente.
+ let turnOf=0;const hear=()=>doublage.alone(0,turnOf++%9,'choix');
  const pick=(row,k)=>{const l=row.group,n=wrap(k,l.length);if(l[n].on)return;l[n].pick();sound('menu');spark.heat=max(spark.heat,.7)};
  function nav(cmd){
   if(!on||swap||leave>=0||test)return;
@@ -331,7 +330,7 @@ const setup=(()=>{
    list.forEach((row,i)=>{if(!i)return;const y=[0,556,626,728][i]??556+70*i,on_=at===i,q=lit[i]=(lit[i]||0)+(+on_-(lit[i]||0))*(1-exp(-dt_*20));
     if(q>.02){const G_=c.createLinearGradient(430,0,1170,0);G_.addColorStop(0,SPARK+'00');G_.addColorStop(.5,SPARK+'c0');G_.addColorStop(1,SPARK+'00');track(800-380*q,y-30,760*q,60,G_)}
     zones.push({x:430,y:y-35,w:740,h:70,i,less:row.turn&&[880,1045]});
-    if(row.turn){word(tr(row.name).toUpperCase(),460,y,34,q,'left',400);label('‹   '+row.value+'   ›',1140,y,30,q>.5?'#ffffff':'#d8cbe8','right',280)}else{const w=word(tr(row.name).toUpperCase(),790,y,50,q,'center');chevron(790+w/2+22,y,14,q)}
+    if(row.turn){word(tr(row.name).toUpperCase(),460,y,34,q,'left',400);label('‹   '+row.value+'   ›',1140,y,30,q>.5?'#ffffff':'#d8cbe8','right',280);if(row.best){c.save();c.translate(1166,y);c.scale(13,13);c.fillStyle=ICE;c.fill(starPath);c.restore()}}else{const w=word(tr(row.name).toUpperCase(),790,y,50,q,'center');chevron(790+w/2+22,y,14,q)}
     if(on_){spark.tx=row.turn?424:640;spark.ty=y}});
    progress(800-85,846,1);
   },

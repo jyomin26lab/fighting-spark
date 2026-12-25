@@ -47,9 +47,9 @@ try{
  const spot=async(i,k)=>run(`(()=>{const z=zones.find(z=>z.i===${i}&&(${k}===undefined||z.k===${k})&&z.cmd===undefined);return [z.x+z.w/2,z.y+z.h/2]})()`),last=()=>run('Math.max(...zones.map(z=>z.i??-1))')
  await before('window.fake=[];navigator.getGamepads=()=>window.fake')
  // 1. Stockage vide.
- await start();await on('lang');assert.deepEqual(await run('[cfg.setup,setup.state.first,setup.state.stored,languages[language()].name===(navigator.language.startsWith("fr")?"Français":"English")]'),[0,true,true,true]);say('premier lancement, stockage vide')
+ await start();await on('lang');assert.deepEqual(await run('[cfg.setup,setup.state.first,setup.state.stored,languages[language()].name===(navigator.language.startsWith("fr")?"Français":"English")]'),[0,true,true,true]);assert.equal(await run('voiceChoice()'),'vo');say('premier lancement, stockage vide, voix d’origine')
  // 4. Langue : tout de suite, puis gardée. Les voix et les sous-titres restent libres.
- await key(await run('language()')==='fr'?'ArrowRight':'ArrowLeft');const lang=await run('language()');await key('ArrowDown');await key('ArrowDown');await key('ArrowRight');
+ await key(await run('language()')==='fr'?'ArrowRight':'ArrowLeft');const lang=await run('language()');await key('ArrowDown');for(const v of ['fr','en','vo']){await key('ArrowRight');assert.equal((await store()).voice,v)}await key('ArrowDown');await key('ArrowRight');
  assert.notEqual(await run('subtitleLanguage()'),lang);assert.equal(await run("subtitle('line.nael_1')===locales[subtitleLanguage()]['line.nael_1']&&tr('setup.next')===locales[language()]['setup.next']"),true);
  await key('ArrowUp');await key('ArrowUp');await key('Enter');assert.deepEqual([(await store()).lang,(await store()).setup],[lang,1]);say('langue',lang)
  // 5. Niveau d'image : appliqué et enregistré, la vitesse du combat ne bouge pas. L'essai de l'appareil a choisi.
@@ -78,12 +78,12 @@ try{
  const geometries=await run('renderer.info.memory.geometries');await tap(800,690);assert.equal(await run('setup.leaving'),true);await until("screenId==='intro'",'film',6000);const t0=Date.now();await until('opening.t>.3','film lancé',4000);say('film après',Date.now()-t0,'ms');assert.equal(await run("setup.on||!!setup.state.G"),false);
  await key('Enter');await until("screenId==='home'")
  // 8. Redémarrage : plus de configuration, réglages intacts.
- await start();await until("screenId==='boot'&&boot.stage==='pad'");assert.deepEqual(await run('[cfg.setup,cfg.master,cfg.music,cfg.text,language(),retro.S.quality]'),[9,9,8,1,lang,chosen]);say('redémarrage, réglages gardés')
+ await start();await until("screenId==='boot'&&boot.stage==='pad'");assert.deepEqual(await run('[cfg.setup,cfg.master,cfg.music,cfg.text,language(),retro.S.quality,cfg.voice]'),[9,9,8,1,lang,chosen,'vo']);say('redémarrage, réglages gardés')
  // 10. Depuis les options : retour au même endroit, sans film ; quitter dès la première page aussi.
  await run("go('options');optionPage='options.game';cursor=0;1");const row=await run("optionsRows().findIndex(r=>r[0]==='options.setup')"),shapes=await run('renderer.info.memory.geometries');for(let i=0;i<row;i++)await key('ArrowDown');await key('Enter');await on('lang');await key('Escape');assert.deepEqual(await run('[screenId,optionPage,cursor]'),['options','options.game',row]);
  await key('Enter');await on('lang');await key('Tab');await on('ready');await key('Enter');await until("screenId==='options'",'retour aux options',6000);assert.deepEqual(await run('[optionPage,cursor,cfg.setup,cfg.master,retro.S.quality]'),['options.game',row,9,9,chosen]);say('depuis les options ; géométries',shapes,'→',await run('renderer.info.memory.geometries'))
  // 2. Joueurs d'avant cette version : rien ne leur est demandé, rien ne change.
- await wipe({'hc-game-v1':{fx:3,music:6,lang:'en',shake:false}});await until("screenId==='boot'&&boot.stage==='pad'");assert.deepEqual(await run('[cfg.setup,cfg.fx,cfg.speech,cfg.calls,cfg.music,cfg.shake,cfg.lang,cfg.calm]'),[9,3,3,3,6,false,'en',false]);
+ await wipe({'hc-game-v1':{fx:3,music:6,lang:'en',shake:false}});await until("screenId==='boot'&&boot.stage==='pad'");assert.deepEqual(await run('[cfg.setup,cfg.fx,cfg.speech,cfg.calls,cfg.music,cfg.shake,cfg.lang,cfg.calm,cfg.voice]'),[9,3,3,3,6,false,'en',false,'']);
  await wipe({'hors-cadre-gfx':{preset:2}});await until("screenId==='boot'&&boot.stage==='pad'");say('sauvegarde existante')
  // Les réglages conseillés, d'une touche.
  await wipe();await on('lang');await key('Tab');await on('ready');assert(await run('setup.state.best')>=0);await key('Enter');await until("screenId==='intro'");assert.equal((await store()).setup,9);say('réglages conseillés en deux touches')

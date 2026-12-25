@@ -12,12 +12,12 @@ const soundsReady=window.OfflineAudioContext?Promise.all([
  ...Object.entries(songs).map(([name,{data}])=>decode(songBank,name,data)),
  loadVoices()
 ]):Promise.resolve();
-// Répliques : seule la langue choisie est décodée, et elle remplace la précédente.
+// Annonceur et répliques des films : seule la langue choisie est décodée, et elle remplace la précédente. Les voix du combat se préparent à part (doublage.js).
 function loadVoices(){
- const l=voiceLanguage(),bank=new Map(),takes=Object.entries(voiceTakes[l]||{});
- return window.OfflineAudioContext?Promise.all(takes.map(([name,data])=>decode(bank,name,data))).then(()=>{if(voiceLanguage()===l)for(const [name,take] of bank)soundBank.set(name,take)}):Promise.resolve();
+ const l=voiceLanguage(),mine=castLanguage(),bank=new Map(),takes=Object.entries({...voiceTakes[l],...voiceTakes[mine]}).filter(([name])=>!/^(mot|cri|rec)_/.test(name));
+ return window.OfflineAudioContext?Promise.all(takes.map(([name,data])=>decode(bank,name,data))).then(()=>{if(voiceLanguage()===l&&castLanguage()===mine)for(const [name,take] of bank)soundBank.set(name,take)}):Promise.resolve();
 }
-const {audioOn,sound,music,duck,reelSound}=(()=>{
+const {audioOn,sound,music,duck,reelSound,vocal,fadeVocal}=(()=>{
  const voices=new Set();
  // ko : couches du zoom de KO, qui passent au-dessus du reste du mixage.
  // annonce, parole : la voix de l'annonceur et celles des combattants, quel que soit le moment du jeu qui les appelle.
@@ -239,9 +239,8 @@ const {audioOn,sound,music,duck,reelSound}=(()=>{
      rate:[['jongle_rate',.6]],vide:[['souffle',.25,1.3]],pret:[['valider',.5,1.2],['voix_pret',.9,1,.08]],depart:[['charge_lache',.8],['souffle_lourd',.6,.8,.12],['final',.5,1.1,.3]]}[key]||[];
    }
    case 'rebuild':return [['armure',.5,.8]];
-   // Mode Histoire. syllabe (n : hauteur) : le murmure du texte ; voix : une réplique enregistrée, le jour où il y en aura.
+   // Mode Histoire. syllabe (n : hauteur) : le murmure du texte, quand la réplique n'est pas enregistrée (doublage.js).
    case 'syllabe':return [['hist_syllabe',.16,n]];
-   case 'voix':return [[key,1]];
    // Un pas : key est la matière sous le pied (hikari.matiere).
    case 'foulee':{const [nom,k,v=1]={bois:['pas_parquet',1],carrelage:['pas_carrelage',.8],metal:['pas_metal',.7],sable:['pas_sable',.9],herbe:['pas_pelouse',.9],terre:['pas_pelouse',1,.86]}[key]||['pas_herbe',1];return [[nom,.3*n*k,v]]}
    case 'hist':return {passage:[['hist_passage',n],['souffle_lourd',.35*n,.7]],coeur:[['hist_battement',n]],spark:[['hist_spark',.7*n]],choc:[['hist_choc',n],['foudre_choc',.45*n,.8]],porte:[['hist_porte',n]]}[key]||[];
@@ -382,6 +381,20 @@ const {audioOn,sound,music,duck,reelSound}=(()=>{
   if(!ac)return;
   koUntil=ac.currentTime+seconds;koGain=10**(-db/20);ambGain=10**(-db*.75/20);syncMix();
  }
+ // Voix d'un combattant (doublage.js) : hauteur intacte, une à la fois par côté. La précédente s'efface en 50 ms au lieu d'être tranchée.
+ function fadeVocal(seat){for(const src of voices)if(src.seat===seat){src.env.gain.setTargetAtTime(0,ac.currentTime,.015);src.stop(ac.currentTime+.06);src.seat=null}}
+ // Toujours sur le volume des voix, où que le jeu l'appelle.
+ function vocal(buffer,{seat=0,volume=1,delay=0,pan=0,line=false}){
+  if(!ac||document.hidden||ac.state==='closed')return false;
+  fadeVocal(seat);
+  // Une réplique baisse la musique le temps d'être dite, pas les coups.
+  if(line&&cfg.speech)duckUntil=Math.max(duckUntil,ac.currentTime+delay+buffer.duration);
+  syncMix();const bus='parole';if(!level[bus])return false;
+  const src=ac.createBufferSource(),env=ac.createGain(),out=pan&&ac.createStereoPanner?ac.createStereoPanner():null;
+  src.buffer=buffer;env.gain.value=volume*.8;src.connect(env);if(out){out.pan.value=pan;env.connect(out);out.connect(channels[bus])}else env.connect(channels[bus]);
+  Object.assign(src,{channel:bus,seat,env});voices.add(src);src.onended=()=>{voices.delete(src);src.disconnect();env.disconnect();out?.disconnect()};
+  src.start(ac.currentTime+delay);src.stop(ac.currentTime+delay+buffer.duration+.01);return true;
+ }
  // Bande-son de l'ouverture : musique et bruitages suivent chacun leur réglage de volume. play rend l'horloge du son, que le film suit.
  const reelSound={until:0,parts:[],
   play(){
@@ -395,7 +408,7 @@ const {audioOn,sound,music,duck,reelSound}=(()=>{
   // Film passé : le son s'efface en un souffle. Film terminé : la dernière résonance s'éteint seule.
   stop(){if(!ac||ac.currentTime>this.until-1)return;for(const {src,env} of this.parts){env.gain.setTargetAtTime(0,ac.currentTime,.05);src.stop(ac.currentTime+.3)}this.parts=[];this.until=ac.currentTime+.25}
  };
- return {audioOn,sound,music,duck,reelSound};
+ return {audioOn,sound,music,duck,reelSound,vocal,fadeVocal};
 })();
 
 
