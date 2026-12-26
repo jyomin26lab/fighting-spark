@@ -34,7 +34,10 @@ await run(`PIL.vic=${vainqueur};PIL.fl=20;PIL.HIST=[];
   if(recit.P.etape==='reveil'){const g={10:'ok',12:'right',14:'ok',16:'down',18:'ok',40:'pause'}[k];if(g)recit.nav(g,-1);return}if(o.decor&&recit.P.etape==="choix"&&!o.vuPIL&&k>30){o.vuPIL=1;for(let i=0;i<${style};i++)recit.nav('right',-1);return}if(k%50===49){PIL.vus.push('[panneau]');recit.nav('ok',-1)}};
  const s0=story.step;story.step=u=>{const a=recit.ask;if(a&&a.age===9){const k=a.list.join('|'),n=nb[k]=(nb[k]||0)+1;let r=Math.min(window.REPS,a.list.length-1);if(n>1)r=(r+n-1)%a.list.length;PIL.reps=[r]}
   ${SAUTE?"if(recit.scene&&screenId==='aventure'&&!recit.ask&&!recit.over)u={x:0,y:0,rx:0,ry:0,pause:true};":''}
-  s0(u);const e=recit.P&&recit.P.etape;if(e!==der){der=e;PIL.HIST.push([e,PIL.n])}};}
+  s0(u);
+  // Personne dans l'anneau de la machine pendant le test.
+  const gene=recit.scene&&recit.L?.id==='labo'&&!recit.decor&&[recit.hero,...recit.gens].find(h=>h.visible&&Math.abs(h.x)<2.1&&Math.abs(h.z+1.4)<.65)?.id;if(gene&&!PIL.errs.includes(gene+' traverse la machine'))PIL.errs.push(gene+' traverse la machine');
+  const e=recit.P&&recit.P.etape;if(e!==der){der=e;PIL.HIST.push([e,PIL.n])}};}
 window.PORTE=async v=>{const s=recit.L.spots.find(s=>s.vers&&s.vers[0]===v);if(!s)return {fail:'pas de porte '+v+' dans '+recit.L.id};const r=await PIL.va(s.x,s.z,.5,{fin:[s.x,s.z]});await PIL.libre();return r};
 window.SORTIE=async v=>{const s=hikari.plans(recit.L.id).sorties.find(s=>s.vers===v||s.vers&&s.vers[0]===v);if(!s)return {fail:'pas de sortie '+v+' dans '+recit.L.id};const r=await PIL.va(s.x,s.z,2.5,{fin:[s.x+(s.nx||0)*7,s.z+(s.nz||0)*7]});await PIL.libre();return r};
 window.RUE=['residentiel','centre','route','parc','scolaire','academie'];
@@ -57,6 +60,8 @@ for(;;){
  const r=await R(`ALLER.e=recit.P.etape;return await JEU['${e}']()`);if(r?.fail){console.log(e,r.fail);assert(++meme<4,e+' : '+r.fail)}
  await R('return await PIL.jusque(()=>!recit.scene&&screenId==="aventure",6000)')
 }
+// Son tour de Spark fini, Ren ne garde pas le ballon.
+assert(await R("const h=recit.who('ren');h.extra=distribution.spark.levite;h.draw(0);const l=Object.values(h.jouets);h.extra=null;h.draw(0);return l.length===2&&l.every(o=>!o.parent)"),'Ren garde son ballon');
 const p=await R('return recit.P'),ordre=await R('return Partie.ETAPES')
 assert.deepEqual(vues,ordre.filter(e=>vues.includes(e)),'étapes dans le désordre');assert(ordre.length-1-vues.length<4,'étapes jamais vues : '+ordre.filter(e=>!vues.includes(e)))
 assert.equal(p.style,style);assert(p.nom&&p.drapeaux.demo_terminee&&p.drapeaux.sac_recu);assert(p.niveau>1&&p.points===0,'niveau gagné sans choix de statistique');assert.equal(p.drapeaux.duel_kai,vainqueur?2:1)

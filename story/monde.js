@@ -54,7 +54,7 @@ const monde=(()=>{
  const tone=new T.Color(),cache=new Map(),rgb=h=>{let q=cache.get(h);if(!q){tone.set(h);cache.set(h,q=[tone.r,tone.g,tone.b]);q.m=matieres.deduire((h>>16&255)/255,(h>>8&255)/255,(h&255)/255)}return q};
  const shade=(h,k)=>{const f=v=>max(0,min(255,round(k<=1?v*k:255-(255-v)/k)));return f(h>>16)<<16|f(h>>8&255)<<8|f(h&255)};
  class Moule{
-  constructor(){this.solid={p:[],c:[],g:[]};this.light={p:[],c:[]};this.img={p:[],c:[],n:[],u:[]};this.vue={p:[],c:[],n:[],u:[]};this.to=this.solid;this.f=[0,0,0,1,0,1];this.m=null;this.couche=0}
+  constructor(){this.solid={p:[],c:[],g:[]};this.light={p:[],c:[]};this.img={p:[],c:[],n:[],u:[]};this.vue={p:[],c:[],n:[],u:[]};this.to=this.solid;this.f=[0,0,0,1,0,1];this.m=null;this.couche=0;this.dessous=false}
   // Impose une matière à ce que fn construit ; sinon elle se déduit de la couleur.
   // Matière déduite d'une couleur. Entre quatre murs, un vert est une peinture, pas un feuillage.
   nat(col){const m=rgb(col).m;return this.interieur&&m===matieres.rang.feuille?0:m}
@@ -81,15 +81,16 @@ const monde=(()=>{
   }
   // bas, haut : clarté des deux bords, du premier côté (a,b) au second (d,c).
   quad(a,b,c,d,col,bas=1,haut=1){const m=this.m??this.nat(col),G=m&&this.to.g?this.repere(a,b,c,m):null;this.tri(a,b,c,col,bas,bas,haut,G);this.tri(a,c,d,col,bas,haut,haut,G)}
+  // dessous : un objet tenu en main se voit aussi par-dessous ; posé sur un support, cette face est inutile.
   // Boîte posée à y. o : tx,tz rétrécissement du haut, top couleur du dessus, front couleur de façade, under : dessous visible.
   box(x,y,z,w,h,d,col,o={}){
    const a=w/2,b=d/2,A=a*(o.tx??1),B=b*(o.tz??1),t=y+h,P=[[x-a,y,z+b],[x+a,y,z+b],[x+a,y,z-b],[x-a,y,z-b]],Q=[[x-A,t,z+B],[x+A,t,z+B],[x+A,t,z-B],[x-A,t,z-B]];
    const bas=h>.24?.76:.94,haut=h>.24?1.03:1;for(let i=0;i<4;i++){const j=(i+1)%4;this.quad(P[i],P[j],Q[j],Q[i],i===0?o.front??col:col,bas,haut)}
-   this.quad(Q[0],Q[1],Q[2],Q[3],o.top??col);if(o.under)this.quad(P[3],P[2],P[1],P[0],col,.62,.62);
+   this.quad(Q[0],Q[1],Q[2],Q[3],o.top??col);if(o.under||this.dessous)this.quad(P[3],P[2],P[1],P[0],col,.62,.62);
   }
   cyl(x,y,z,r0,r1,h,n,col,o={}){
    const a=i=>[cos(i/n*TAU+(o.turn||0)),sin(i/n*TAU+(o.turn||0))],sz=o.sz??1,P=i=>[x+r0*a(i)[0],y,z+r0*sz*a(i)[1]],Q=i=>[x+r1*a(i)[0],y+h,z+r1*sz*a(i)[1]];
-   for(let i=0;i<n;i++){const k=o.stripe&&i%2?o.stripe:col;if(r1)this.quad(P(i+1),P(i),Q(i),Q(i+1),k,h>.24?.76:.94,1.03);else this.tri(P(i+1),P(i),[x,y+h,z],k,.8,.8,1.06);if(r1&&!o.open)this.tri(Q(i+1),Q(i),[x,y+h,z],o.top??col);if(o.under)this.tri(P(i),P(i+1),[x,y,z],col)}
+   for(let i=0;i<n;i++){const k=o.stripe&&i%2?o.stripe:col;if(r1)this.quad(P(i+1),P(i),Q(i),Q(i+1),k,h>.24?.76:.94,1.03);else this.tri(P(i+1),P(i),[x,y+h,z],k,.8,.8,1.06);if(r1&&!o.open)this.tri(Q(i+1),Q(i),[x,y+h,z],o.top??col);if(o.under||this.dessous)this.tri(P(i),P(i+1),[x,y,z],col)}
   }
   // Barre entre deux points.
   bar(a,b,w,col,h=w){const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],n=hypot(...d)||1,u=d.map(v=>v/n),s=abs(u[1])>.95?[1,0,0]:[u[2]/hypot(u[0],u[2]),0,-u[0]/hypot(u[0],u[2])],t=[s[1]*u[2]-s[2]*u[1],s[2]*u[0]-s[0]*u[2],s[0]*u[1]-s[1]*u[0]],P=(q,i,j)=>[q[0]+s[0]*i*w/2+t[0]*j*h/2,q[1]+s[1]*i*w/2+t[1]*j*h/2,q[2]+s[2]*i*w/2+t[2]*j*h/2],k=[[-1,-1],[1,-1],[1,1],[-1,1]];
@@ -237,6 +238,9 @@ const monde=(()=>{
    this.v=null;this.turn=this.dir;this.blink=0;this.lx=this.lz=null;
   }
   get size(){return this.taille??(this.look?.adulte?1:.8+.024*((this.look?.age??12)-11))}
+  // Ce que son Spark fait bouger autour de lui : en changer, ou l'arrêter, retire les objets du précédent.
+  get extra(){return this._extra}
+  set extra(f){if(f===this._extra)return;this._extra=f;for(const o of Object.values(this.jouets||{}))o.removeFromParent();this.jouets=null}
   body(){if(!this.rig){this.rig=this.athlete!=null&&!this.look?makeAthlete(this.athlete):wardrobe.person(this.look);this.rig.root.visible=false;world.add(this.rig.root);this.K=this.size;this.long=(this.rig.morph.thigh+this.rig.morph.calf)/2*this.rig.morph.height*this.K;this.p={id:this.rig.id,i:0,anim:'idle',ground:true,face:1,play:{},ball:{},now:0};if(this.sac){dress.sac(this);if(this.partie)sac.accrocher(this)}if(this.outil)dress[this.outil]?.(this)}return this.rig}
   // Avance vers un point ; vrai quand il y est.
   toward(x,z,speed=WALK){const dx=x-this.x,dz=z-this.z,d=hypot(dx,dz);if(d<speed*1.2){this.x=x;this.z=z;this.speed=0;return true}this.dir=atan2(-dz,dx);this.x+=dx/d*speed;this.z+=dz/d*speed;this.speed=speed;return false}
@@ -313,11 +317,11 @@ const monde=(()=>{
   point(name){this.rig.root.updateMatrixWorld(true);return new T.Vector3().setFromMatrixPosition(this.rig.parts[name].matrixWorld)}
  }
  // Accessoires accrochés à une pièce du corps.
- const attach=(h,part,make,pos=[0,0,0],rot=[0,0,0])=>{const b=new Moule(),o=new T.Group();make(b);b.mesh(o);o.position.set(...pos);o.rotation.set(...rot);h.rig.parts[part].add(o);return o};
+ const attach=(h,part,make,pos=[0,0,0],rot=[0,0,0])=>{const b=new Moule(),o=new T.Group();b.dessous=true;make(b);b.mesh(o);o.position.set(...pos);o.rotation.set(...rot);h.rig.parts[part].add(o);return o};
  const dress={
   sac:(h,part='veste')=>h.rig.pack=attach(h,part,b=>{const c=h.sac===true?0x26346a:h.sac;b.box(0,-.02,-.3,.4,.5,.2,c,{tx:.86,tz:.8,top:shade(c,1.3)});b.box(0,.02,-.41,.28,.24,.05,shade(c,.8));b.at(0,.3,-.43,PI,()=>b.etoile(0,0,.02,.12,0xffffff,.03));for(const s of [-1,1]){b.bar([s*.17,.5,-.2],[s*.2,.62,.06],.07,shade(c,.7),.03);b.bar([s*.2,.62,.06],[s*.2,.2,.21],.07,shade(c,.7),.03)}}),
   // Tenue par le bord, dans la main gauche : inclinée vers le visage quand on la lit, le long de la jambe quand le bras retombe.
-  tablette:h=>{const b=new Moule(),o=new T.Group(),v=new T.Vector3();b.box(0,-.016,0,.3,.032,.44,0x2a3040);b.box(0,-.018,0,.33,.022,.47,0xe8843a);b.lum(()=>{b.box(0,.017,0,.25,.003,.37,0x1c6a78);for(let i=0;i<5;i++)b.box(-.08+i*.04,.0195,-.04+.03*(i%3),.014,.003,.16+.05*(i%2),i%2?0x7af0ff:0xb8fff4)});b.mesh(o);h.rig.root.add(o);
+  tablette:h=>{const b=new Moule(),o=new T.Group(),v=new T.Vector3();b.dessous=true;b.box(0,-.016,0,.3,.032,.44,0x2a3040);b.box(0,-.018,0,.33,.022,.47,0xe8843a);b.lum(()=>{b.box(0,.017,0,.25,.003,.37,0x1c6a78);for(let i=0;i<5;i++)b.box(-.08+i*.04,.0195,-.04+.03*(i%3),.014,.003,.16+.05*(i%2),i%2?0x7af0ff:0xb8fff4)});b.mesh(o);h.rig.root.add(o);
    (h.suivent??=[]).push((h)=>{const r=h.rig;r.root.updateMatrixWorld(true);r.root.worldToLocal(v.setFromMatrixPosition(r.parts['main-1'].matrixWorld));const k=max(0,min(1,(v.y-1.05)/.22));o.position.set(v.x+.03*k,v.y+.05*k-.2*(1-k),v.z+.2*k+.0);o.rotation.set(0,0,mix(1.45,.95,k),'YZX')})},
   arrosoir:h=>attach(h,'main1',b=>{b.cyl(.16,-.24,0,.11,.11,.2,8,0x3a9ad0);b.bar([.26,-.16,0],[.46,.0,0],.05,0x3a9ad0)}),
   pinceau:h=>attach(h,'main1',b=>{b.bar([.05,0,0],[.36,.12,0],.03,0x9a6a3a);b.lum(()=>b.bar([.34,.11,0],[.42,.14,0],.06,0xff6ab0))}),

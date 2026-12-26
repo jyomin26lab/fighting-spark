@@ -2,7 +2,7 @@
 // HISTOIRE, LA DISTRIBUTION. Qui est qui : l'apparence, la voix et la couleur de chacun, puis les objets que les habitants font vivre avec leur Spark.
 // Rien ici ne dit où ni quand on les rencontre : voir acte1.js.
 const distribution=(()=>{
- const {Moule,shade,noise}=monde,{sin,cos,PI,abs,floor,max,min}=Math,TAU=PI*2;
+ const {Moule,shade,noise,mix}=monde,{sin,cos,PI,abs,floor,max,min}=Math,TAU=PI*2;
  // Une personne : sa fiche d'apparence, la couleur de son nom, la hauteur de sa voix écrite.
  const A={adulte:true};
  const gens={
@@ -50,12 +50,12 @@ const distribution=(()=>{
  const un=(id,o={})=>{const g=gens[id];return {id,look:g.look,athlete:g.athlete,coul:g.coul,timbre:g.timbre,...(g.taille?{taille:g.taille}:{}),...o}};
 
  // ── Le Spark de tous les jours : un objet accroché au corps de celui qui le fait bouger. x devant, y en haut, z à sa droite.
- const jouet=(h,key,make,mat)=>{const o=h.jouets??={};if(!o[key]){const g=new THREE.Group(),b=new Moule();make(b);b.mesh(g,mat);h.rig.root.add(g);o[key]=g}return o[key]};
+ const jouet=(h,key,make,mat)=>{const o=h.jouets??={};if(!o[key]){const g=new THREE.Group(),b=new Moule();b.dessous=true;make(b);b.mesh(g,mat);h.rig.root.add(g);o[key]=g}return o[key]};
  const eclair=(b,seed,c=0xfff2a0,r=.4)=>b.lum(()=>{for(let k=0;k<3;k++){let p=[0,0,0];for(let i=1;i<5;i++){const q=[(noise(seed+i+k*7)-.5)*r*2,(noise(seed+i+k*7+3)-.5)*r*2,(noise(seed+i+k*7+5)-.5)*r*2];b.bar(p,q,.025,c);p=q}}});
  const balle=(b,c=0xf0802a,r=.2)=>{b.blob(0,0,0,r,r,r,c,3,.03);for(const [a,e] of [[[r,0,0],[0,r,0]],[[0,r,0],[-r,0,0]],[[-r,0,0],[0,-r,0]],[[0,-r,0],[r,0,0]]])b.bar(a,e,.03,0x3a2018)};
  const spark={
-  // Ballon qui flotte au-dessus de la main.
-  levite(h,t){const o=jouet(h,'balle',b=>balle(b)),e=jouet(h,'eclair',b=>eclair(b,3,0x9ad8ff,.34));o.position.set(.62,2.1+.14*sin(t*3.5),.12);o.rotation.set(t*2,t*3,0);e.position.copy(o.position);e.rotation.y=floor(t*9)*1.3;e.visible=noise(floor(t*9))>.3},
+  // Ballon qui flotte au-dessus de la main levée ; pour tout autre geste il attend à la hanche, jamais devant le visage.
+  levite(h,t){const o=jouet(h,'balle',b=>balle(b)),e=jouet(h,'eclair',b=>eclair(b,3,0x9ad8ff,.34)),but=h.geste==='levite'?1:0,k=h.leve=mix(h.leve??but,but,.12);o.position.set(mix(.1,.62,k),mix(1.1,2.1,k)+(.05+.09*k)*sin(t*3.5),mix(.8,.12,k));o.rotation.set(t*2,t*3,0);e.position.copy(o.position);e.rotation.y=floor(t*9)*1.3;e.visible=noise(floor(t*9))>.3},
   dribble(h,t){const o=jouet(h,'balle',b=>balle(b)),u=(t/.55)%1;o.position.set(.5,.22+.95*abs(cos(PI*u)),.36)},
   etincelles(h,t){for(let i=0;i<2;i++){const e=jouet(h,'e'+i,b=>eclair(b,i*9+1,[0xffe04a,0xff9ad8][i],.3));e.position.set(.5,1.35+.1*sin(t*3),i?.16:-.16);e.rotation.set(floor(t*11+i)*2.1,0,floor(t*7)*1.1);e.scale.setScalar(.6+.7*noise(floor(t*11)+i*4))}},
   // Le peintre : des oiseaux sortent de la toile.

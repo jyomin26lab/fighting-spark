@@ -85810,7 +85810,7 @@ const monde=(()=>{
  const tone=new T.Color(),cache=new Map(),rgb=h=>{let q=cache.get(h);if(!q){tone.set(h);cache.set(h,q=[tone.r,tone.g,tone.b]);q.m=matieres.deduire((h>>16&255)/255,(h>>8&255)/255,(h&255)/255)}return q};
  const shade=(h,k)=>{const f=v=>max(0,min(255,round(k<=1?v*k:255-(255-v)/k)));return f(h>>16)<<16|f(h>>8&255)<<8|f(h&255)};
  class Moule{
-  constructor(){this.solid={p:[],c:[],g:[]};this.light={p:[],c:[]};this.img={p:[],c:[],n:[],u:[]};this.vue={p:[],c:[],n:[],u:[]};this.to=this.solid;this.f=[0,0,0,1,0,1];this.m=null;this.couche=0}
+  constructor(){this.solid={p:[],c:[],g:[]};this.light={p:[],c:[]};this.img={p:[],c:[],n:[],u:[]};this.vue={p:[],c:[],n:[],u:[]};this.to=this.solid;this.f=[0,0,0,1,0,1];this.m=null;this.couche=0;this.dessous=false}
   // Impose une matière à ce que fn construit ; sinon elle se déduit de la couleur.
   // Matière déduite d'une couleur. Entre quatre murs, un vert est une peinture, pas un feuillage.
   nat(col){const m=rgb(col).m;return this.interieur&&m===matieres.rang.feuille?0:m}
@@ -85837,15 +85837,16 @@ const monde=(()=>{
   }
   // bas, haut : clarté des deux bords, du premier côté (a,b) au second (d,c).
   quad(a,b,c,d,col,bas=1,haut=1){const m=this.m??this.nat(col),G=m&&this.to.g?this.repere(a,b,c,m):null;this.tri(a,b,c,col,bas,bas,haut,G);this.tri(a,c,d,col,bas,haut,haut,G)}
+  // dessous : un objet tenu en main se voit aussi par-dessous ; posé sur un support, cette face est inutile.
   // Boîte posée à y. o : tx,tz rétrécissement du haut, top couleur du dessus, front couleur de façade, under : dessous visible.
   box(x,y,z,w,h,d,col,o={}){
    const a=w/2,b=d/2,A=a*(o.tx??1),B=b*(o.tz??1),t=y+h,P=[[x-a,y,z+b],[x+a,y,z+b],[x+a,y,z-b],[x-a,y,z-b]],Q=[[x-A,t,z+B],[x+A,t,z+B],[x+A,t,z-B],[x-A,t,z-B]];
    const bas=h>.24?.76:.94,haut=h>.24?1.03:1;for(let i=0;i<4;i++){const j=(i+1)%4;this.quad(P[i],P[j],Q[j],Q[i],i===0?o.front??col:col,bas,haut)}
-   this.quad(Q[0],Q[1],Q[2],Q[3],o.top??col);if(o.under)this.quad(P[3],P[2],P[1],P[0],col,.62,.62);
+   this.quad(Q[0],Q[1],Q[2],Q[3],o.top??col);if(o.under||this.dessous)this.quad(P[3],P[2],P[1],P[0],col,.62,.62);
   }
   cyl(x,y,z,r0,r1,h,n,col,o={}){
    const a=i=>[cos(i/n*TAU+(o.turn||0)),sin(i/n*TAU+(o.turn||0))],sz=o.sz??1,P=i=>[x+r0*a(i)[0],y,z+r0*sz*a(i)[1]],Q=i=>[x+r1*a(i)[0],y+h,z+r1*sz*a(i)[1]];
-   for(let i=0;i<n;i++){const k=o.stripe&&i%2?o.stripe:col;if(r1)this.quad(P(i+1),P(i),Q(i),Q(i+1),k,h>.24?.76:.94,1.03);else this.tri(P(i+1),P(i),[x,y+h,z],k,.8,.8,1.06);if(r1&&!o.open)this.tri(Q(i+1),Q(i),[x,y+h,z],o.top??col);if(o.under)this.tri(P(i),P(i+1),[x,y,z],col)}
+   for(let i=0;i<n;i++){const k=o.stripe&&i%2?o.stripe:col;if(r1)this.quad(P(i+1),P(i),Q(i),Q(i+1),k,h>.24?.76:.94,1.03);else this.tri(P(i+1),P(i),[x,y+h,z],k,.8,.8,1.06);if(r1&&!o.open)this.tri(Q(i+1),Q(i),[x,y+h,z],o.top??col);if(o.under||this.dessous)this.tri(P(i),P(i+1),[x,y,z],col)}
   }
   // Barre entre deux points.
   bar(a,b,w,col,h=w){const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],n=hypot(...d)||1,u=d.map(v=>v/n),s=abs(u[1])>.95?[1,0,0]:[u[2]/hypot(u[0],u[2]),0,-u[0]/hypot(u[0],u[2])],t=[s[1]*u[2]-s[2]*u[1],s[2]*u[0]-s[0]*u[2],s[0]*u[1]-s[1]*u[0]],P=(q,i,j)=>[q[0]+s[0]*i*w/2+t[0]*j*h/2,q[1]+s[1]*i*w/2+t[1]*j*h/2,q[2]+s[2]*i*w/2+t[2]*j*h/2],k=[[-1,-1],[1,-1],[1,1],[-1,1]];
@@ -85993,6 +85994,9 @@ const monde=(()=>{
    this.v=null;this.turn=this.dir;this.blink=0;this.lx=this.lz=null;
   }
   get size(){return this.taille??(this.look?.adulte?1:.8+.024*((this.look?.age??12)-11))}
+  // Ce que son Spark fait bouger autour de lui : en changer, ou l'arrêter, retire les objets du précédent.
+  get extra(){return this._extra}
+  set extra(f){if(f===this._extra)return;this._extra=f;for(const o of Object.values(this.jouets||{}))o.removeFromParent();this.jouets=null}
   body(){if(!this.rig){this.rig=this.athlete!=null&&!this.look?makeAthlete(this.athlete):wardrobe.person(this.look);this.rig.root.visible=false;world.add(this.rig.root);this.K=this.size;this.long=(this.rig.morph.thigh+this.rig.morph.calf)/2*this.rig.morph.height*this.K;this.p={id:this.rig.id,i:0,anim:'idle',ground:true,face:1,play:{},ball:{},now:0};if(this.sac){dress.sac(this);if(this.partie)sac.accrocher(this)}if(this.outil)dress[this.outil]?.(this)}return this.rig}
   // Avance vers un point ; vrai quand il y est.
   toward(x,z,speed=WALK){const dx=x-this.x,dz=z-this.z,d=hypot(dx,dz);if(d<speed*1.2){this.x=x;this.z=z;this.speed=0;return true}this.dir=atan2(-dz,dx);this.x+=dx/d*speed;this.z+=dz/d*speed;this.speed=speed;return false}
@@ -86069,11 +86073,11 @@ const monde=(()=>{
   point(name){this.rig.root.updateMatrixWorld(true);return new T.Vector3().setFromMatrixPosition(this.rig.parts[name].matrixWorld)}
  }
  // Accessoires accrochés à une pièce du corps.
- const attach=(h,part,make,pos=[0,0,0],rot=[0,0,0])=>{const b=new Moule(),o=new T.Group();make(b);b.mesh(o);o.position.set(...pos);o.rotation.set(...rot);h.rig.parts[part].add(o);return o};
+ const attach=(h,part,make,pos=[0,0,0],rot=[0,0,0])=>{const b=new Moule(),o=new T.Group();b.dessous=true;make(b);b.mesh(o);o.position.set(...pos);o.rotation.set(...rot);h.rig.parts[part].add(o);return o};
  const dress={
   sac:(h,part='veste')=>h.rig.pack=attach(h,part,b=>{const c=h.sac===true?0x26346a:h.sac;b.box(0,-.02,-.3,.4,.5,.2,c,{tx:.86,tz:.8,top:shade(c,1.3)});b.box(0,.02,-.41,.28,.24,.05,shade(c,.8));b.at(0,.3,-.43,PI,()=>b.etoile(0,0,.02,.12,0xffffff,.03));for(const s of [-1,1]){b.bar([s*.17,.5,-.2],[s*.2,.62,.06],.07,shade(c,.7),.03);b.bar([s*.2,.62,.06],[s*.2,.2,.21],.07,shade(c,.7),.03)}}),
   // Tenue par le bord, dans la main gauche : inclinée vers le visage quand on la lit, le long de la jambe quand le bras retombe.
-  tablette:h=>{const b=new Moule(),o=new T.Group(),v=new T.Vector3();b.box(0,-.016,0,.3,.032,.44,0x2a3040);b.box(0,-.018,0,.33,.022,.47,0xe8843a);b.lum(()=>{b.box(0,.017,0,.25,.003,.37,0x1c6a78);for(let i=0;i<5;i++)b.box(-.08+i*.04,.0195,-.04+.03*(i%3),.014,.003,.16+.05*(i%2),i%2?0x7af0ff:0xb8fff4)});b.mesh(o);h.rig.root.add(o);
+  tablette:h=>{const b=new Moule(),o=new T.Group(),v=new T.Vector3();b.dessous=true;b.box(0,-.016,0,.3,.032,.44,0x2a3040);b.box(0,-.018,0,.33,.022,.47,0xe8843a);b.lum(()=>{b.box(0,.017,0,.25,.003,.37,0x1c6a78);for(let i=0;i<5;i++)b.box(-.08+i*.04,.0195,-.04+.03*(i%3),.014,.003,.16+.05*(i%2),i%2?0x7af0ff:0xb8fff4)});b.mesh(o);h.rig.root.add(o);
    (h.suivent??=[]).push((h)=>{const r=h.rig;r.root.updateMatrixWorld(true);r.root.worldToLocal(v.setFromMatrixPosition(r.parts['main-1'].matrixWorld));const k=max(0,min(1,(v.y-1.05)/.22));o.position.set(v.x+.03*k,v.y+.05*k-.2*(1-k),v.z+.2*k+.0);o.rotation.set(0,0,mix(1.45,.95,k),'YZX')})},
   arrosoir:h=>attach(h,'main1',b=>{b.cyl(.16,-.24,0,.11,.11,.2,8,0x3a9ad0);b.bar([.26,-.16,0],[.46,.0,0],.05,0x3a9ad0)}),
   pinceau:h=>attach(h,'main1',b=>{b.bar([.05,0,0],[.36,.12,0],.03,0x9a6a3a);b.lum(()=>b.bar([.34,.11,0],[.42,.14,0],.06,0xff6ab0))}),
@@ -87991,8 +87995,11 @@ const laboratoire=(()=>{
  const PISTES=['photo-equipe','planche-cellules','planche-corps','ecran-signature','planche-noyau','recit-noyau','planche-formes'];
  const enquete=(b,w,h)=>{b.box(0,0,0,w+.14,h+.14,.05,0x7a4a2a);b.box(0,.07,.03,w,h,.04,0xc89a64);const pts=[[-.36,.74],[-.08,.82],[.26,.74],[.38,.4],[.16,.2],[-.2,.18],[-.4,.42]];pts.forEach(([u,v],i)=>b.at(u*w,.07+v*h,.08,0,()=>{const [,,W,H]=art.zone(PISTES[i])||[0,0,3,3],q=.36+.06*(i%2),r=q*H/W;b.box(0,-r/2,0,q+.03,r+.03,.012,PAP);b.art(PISTES[i],0,-r/2+.015,.012,q,r)}));for(const [u,v] of pts)b.bar([u*w,.07+v*h+.13,.11],[0,.07+h*.5,.11],.014,CO,.008);b.box(0,h*.5-.12,.085,.44,.4,.012,0xffffff);b.at(0,h*.5+.07,.105,0,()=>{for(let i=0;i<7;i++){const a=1.1+i*.55;b.box(.1*cos(a)-(0),.1*sin(a)+(i>5?-.1:0),0,.05,.05,.006,NO)}b.box(0,-.15,0,.05,.05,.006,NO)})};
 
+ // L'estrade de la machine : ses deux marches portent ceux qui y montent.
+ const estrade=(x,z)=>{const d=Math.hypot(x,z+1.4);return d<2.05?.24:d<2.4?.14:0};
+
  // ── LA GRANDE SALLE.
- lieu('labo',dedans('labo',{sol:()=>0,cam:{dist:11.4,pitch:.42,yaw:0,fov:42,haut:1.3,bx0:-5.4,bx1:5.4,bz0:-4,bz1:3.4},morceaux:[{x:0,z:0,r:20,make(k){const b=k.b;
+ lieu('labo',dedans('labo',{sol:estrade,cam:{dist:11.4,pitch:.42,yaw:0,fov:42,haut:1.3,bx0:-5.4,bx1:5.4,bz0:-4,bz1:3.4},morceaux:[{x:0,z:0,r:20,make(k){const b=k.b;
   salle(k,-11,-9,11,7.4,4.6,{...MUR,plinthe:1.1,trous:[[5.6,7.6]]});
   for(const s of [-1,1]){b.at(s*11,0,-9,0,()=>{for(const [y,h,q,w] of [[0,1.1,.56,1],[1.1,3.5,1,1],[4.6,3.4,.42,.04]]){const c=y?MUR.mur:MUR.bas;s<0?b.quad([4,y,.02],[0,y,4],[0,y+h,4],[4,y+h,.02],c,q,w):b.quad([0,y,4],[-4,y,.02],[-4,y+h,.02],[0,y+h,4],c,q,w)}});b.at(s*9,0,-7,-s*PI/4,()=>{k.solid(0,-.1,5.7,.3,4);b.box(0,4.48,.04,5.7,.2,.2,LA)});
    // Côtes d'émail : elles montent, se cintrent et disparaissent dans l'ombre du dôme.
@@ -88006,7 +88013,8 @@ const laboratoire=(()=>{
   // LA MACHINE. Trois plateaux, une couronne de bobines, deux mâchoires qui tiennent l'anneau.
   b.en('metal',()=>{b.cyl(0,0,-1.4,2.5,2.3,.14,24,AC);b.cyl(0,.14,-1.4,2.16,2.0,.1,24,CR)});b.cyl(0,.2,-1.4,1.72,1.72,.05,24,0x3a7a86);b.lum(()=>{b.ring(0,-1.4,1.78,1.92,.252,TQ,24);b.ring(0,-1.4,.5,.56,.256,TQ,18)});for(let i=0;i<6;i++){const a=i/6*TAU+.26;b.at(1.1*cos(a),.262,-1.4+1.1*sin(a),-a,()=>b.rect(-.4,-.02,.4,.02,0,0x8ac8cc))}
   for(const s of [-1,1]){b.at(s*2.62,0,-1.4,s>0?0:PI,()=>{b.en('metal',()=>{b.box(0,0,0,1.05,.5,1.7,AC,{tx:.92,tz:.94});b.box(.02,.5,0,.86,1.5,1.24,CR,{tx:.62,tz:.8})});b.box(-.16,2,0,.62,.5,.9,AM,{tx:.7,tz:.7});b.bar([-.3,1.5,0],[-.62,2.2,0],.5,LA,.8);for(let i=0;i<4;i++)b.box(.4,.66+i*.24,0,.18,.1,.9-.08*i,NO);for(const q of [-1,1]){b.cyl(.1,.5,q*.72,.13,.13,.9,8,LA);for(let i=0;i<5;i++)b.cyl(.1,.6+i*.16,q*.72,.17,.17,.07,8,0xb85a2a);b.lum(()=>b.blob(.1,1.5,q*.72,.12,.13,.12,TQ,1,.05))}});b.lum(()=>{b.box(s*2.62,1.02,-.86,.34,.44,.04,0x0c2c36);b.box(s*2.62,1.12,-.835,.22,.24,.02,s>0?0x7af08a:TQ)});b.cyl(s*2.62,.72,-.78,.09,.09,.02,8,LA);k.solid(s*2.62,-1.4,1.05,1.7,3)}
-  for(let i=0;i<8;i++){const a=PI+PI*(i+.5)/8,x=2.32*cos(a),z=-1.4+2.32*sin(a);if(abs(x)>1.9)continue;b.cyl(x,.1,z,.16,.13,.5,8,LA);b.lum(()=>b.blob(x,.72,z,.13,.15,.13,i%2?TQ:0xffd23a,i,.05))}
+  for(let i=0;i<8;i++){const a=PI+PI*(i+.5)/8,x=2.32*cos(a),z=-1.4+2.32*sin(a);if(abs(x)>1.9)continue;b.cyl(x,.1,z,.16,.13,.5,8,LA);b.lum(()=>b.blob(x,.72,z,.13,.15,.13,i%2?TQ:0xffd23a,i,.05));k.round(x,z,.16,.9,{clear:1})}
+  k.solid(0,-1.4,4.2,.68,3,0,{clear:1}); // l'anneau : il descend jusqu'au plateau, on ne le traverse pas
   k.lieu.anneau=k.live(0,2.35,-1.4,b=>{const n=24,P=(r,w,z)=>[r*cos(w),r*sin(w),z];b.en('metal',()=>{for(let i=0;i<n;i++){const a=i/n*TAU,c=(i+1)/n*TAU,m=i%6===0,R=m?2.52:2.38,col=m?AM:CR,z=m?.34:.24;for(const s of [1,-1]){const q=[P(1.95,a,s*z),P(R,a,s*z),P(R,c,s*z),P(1.95,c,s*z)];s>0?b.quad(...q,col,.8,1):b.quad(q[1],q[0],q[3],q[2],col)}b.quad(P(R,a,z),P(R,a,-z),P(R,c,-z),P(R,c,z),shade(col,.85));if(!m&&i%2)b.at(0,0,0,0,()=>b.bar(P(2.2,(a+c)/2,.25),P(2.2,(a+c)/2,.3),.09,LA))}});for(let i=0;i<n;i++){const a=i/n*TAU,c=(i+1)/n*TAU;b.lum(()=>{b.quad(P(1.95,a,-.24),P(1.95,a,.24),P(1.95,c,.24),P(1.95,c,-.24),i%2?TQ:0x2ab0c0);if(i%6)b.quad(P(2.04,a,.252),P(2.1,a,.252),P(2.1,c,.252),P(2.04,c,.252),i%2?0x9af4f4:TQ)})}},(o,t)=>{o.rotation.z=t*(k.lieu.tour??.12)},60);
   // Pupitre de l'anneau : manettes usées, un pense-bête collé de travers.
   b.at(-3.3,0,1.35,.72,()=>{b.en('metal',()=>{b.box(0,0,0,1.5,.72,.62,CR,{tx:.96,tz:.8});b.box(0,.1,.3,1.3,.46,.04,AC)});b.quad([-.8,.72,.34],[.8,.72,.34],[.8,1.06,-.28],[-.8,1.06,-.28],0x3a4a56);b.quad([.8,.72,-.28],[-.8,.72,-.28],[-.8,1.06,-.28],[.8,1.06,-.28],CR);for(const s of [-1,1])b.tri([s*.8,.72,s*.34],[s*.8,.72,-s*.28],[s*.8,1.06,-.28],CR);const Y=z=>.735+(.34-z)*.548;for(let i=0;i<4;i++){const x=-.55+i*.24;b.bar([x,Y(.05),.05],[x,Y(.05)+.17,.05+.1*(i%2?1:-1)],.03,LA);b.blob(x,Y(.05)+.2,.05+.12*(i%2?1:-1),.045,.045,.045,CO,1,0)}b.lum(()=>{for(let i=0;i<8;i++)b.box(-.6+i*.1,Y(-.16),-.16,.06,.03,.06,[0xff6a4a,0xffc832,0x5af0a0,TQ][i%4]);b.box(.48,Y(-.06),-.06,.4,.03,.22,0x0c3a44);b.box(.44,Y(-.06)+.03,-.06,.22,.01,.04,TQ)});b.box(.2,Y(.22),.22,.16,.025,.14,0xffe08a)});k.round(-3.3,1.35,.66,1.2,{clear:1});
@@ -88446,7 +88454,7 @@ for(const [x,z,n] of [[-15,-12,'avant-roseaux'],[16,-14,'avant-roseaux'],[-19,-1
 // HISTOIRE, LA DISTRIBUTION. Qui est qui : l'apparence, la voix et la couleur de chacun, puis les objets que les habitants font vivre avec leur Spark.
 // Rien ici ne dit où ni quand on les rencontre : voir acte1.js.
 const distribution=(()=>{
- const {Moule,shade,noise}=monde,{sin,cos,PI,abs,floor,max,min}=Math,TAU=PI*2;
+ const {Moule,shade,noise,mix}=monde,{sin,cos,PI,abs,floor,max,min}=Math,TAU=PI*2;
  // Une personne : sa fiche d'apparence, la couleur de son nom, la hauteur de sa voix écrite.
  const A={adulte:true};
  const gens={
@@ -88494,12 +88502,12 @@ const distribution=(()=>{
  const un=(id,o={})=>{const g=gens[id];return {id,look:g.look,athlete:g.athlete,coul:g.coul,timbre:g.timbre,...(g.taille?{taille:g.taille}:{}),...o}};
 
  // ── Le Spark de tous les jours : un objet accroché au corps de celui qui le fait bouger. x devant, y en haut, z à sa droite.
- const jouet=(h,key,make,mat)=>{const o=h.jouets??={};if(!o[key]){const g=new THREE.Group(),b=new Moule();make(b);b.mesh(g,mat);h.rig.root.add(g);o[key]=g}return o[key]};
+ const jouet=(h,key,make,mat)=>{const o=h.jouets??={};if(!o[key]){const g=new THREE.Group(),b=new Moule();b.dessous=true;make(b);b.mesh(g,mat);h.rig.root.add(g);o[key]=g}return o[key]};
  const eclair=(b,seed,c=0xfff2a0,r=.4)=>b.lum(()=>{for(let k=0;k<3;k++){let p=[0,0,0];for(let i=1;i<5;i++){const q=[(noise(seed+i+k*7)-.5)*r*2,(noise(seed+i+k*7+3)-.5)*r*2,(noise(seed+i+k*7+5)-.5)*r*2];b.bar(p,q,.025,c);p=q}}});
  const balle=(b,c=0xf0802a,r=.2)=>{b.blob(0,0,0,r,r,r,c,3,.03);for(const [a,e] of [[[r,0,0],[0,r,0]],[[0,r,0],[-r,0,0]],[[-r,0,0],[0,-r,0]],[[0,-r,0],[r,0,0]]])b.bar(a,e,.03,0x3a2018)};
  const spark={
-  // Ballon qui flotte au-dessus de la main.
-  levite(h,t){const o=jouet(h,'balle',b=>balle(b)),e=jouet(h,'eclair',b=>eclair(b,3,0x9ad8ff,.34));o.position.set(.62,2.1+.14*sin(t*3.5),.12);o.rotation.set(t*2,t*3,0);e.position.copy(o.position);e.rotation.y=floor(t*9)*1.3;e.visible=noise(floor(t*9))>.3},
+  // Ballon qui flotte au-dessus de la main levée ; pour tout autre geste il attend à la hanche, jamais devant le visage.
+  levite(h,t){const o=jouet(h,'balle',b=>balle(b)),e=jouet(h,'eclair',b=>eclair(b,3,0x9ad8ff,.34)),but=h.geste==='levite'?1:0,k=h.leve=mix(h.leve??but,but,.12);o.position.set(mix(.1,.62,k),mix(1.1,2.1,k)+(.05+.09*k)*sin(t*3.5),mix(.8,.12,k));o.rotation.set(t*2,t*3,0);e.position.copy(o.position);e.rotation.y=floor(t*9)*1.3;e.visible=noise(floor(t*9))>.3},
   dribble(h,t){const o=jouet(h,'balle',b=>balle(b)),u=(t/.55)%1;o.position.set(.5,.22+.95*abs(cos(PI*u)),.36)},
   etincelles(h,t){for(let i=0;i<2;i++){const e=jouet(h,'e'+i,b=>eclair(b,i*9+1,[0xffe04a,0xff9ad8][i],.3));e.position.set(.5,1.35+.1*sin(t*3),i?.16:-.16);e.rotation.set(floor(t*11+i)*2.1,0,floor(t*7)*1.1);e.scale.setScalar(.6+.7*noise(floor(t*11)+i*4))}},
   // Le peintre : des oiseaux sortent de la toile.
@@ -88687,7 +88695,7 @@ const recit=(()=>{
   const list=act.peuple(L.id,P),keep=new Set();foule.forEach(f=>{if(f.o)f.o.visible=false});const old=foule;foule=[];
   const next=list.filter(s=>!s.foule).map(s=>{
    let h=every.get(s.id);const stay=h&&gens.includes(h)&&h.lieu===L;if(!h){h=new Habitant({...s});every.set(s.id,h)}
-   if(!stay||s.force)Object.assign(h,{haut:0,couche:false,path:null,rest:0,leg:0,lx:null,suit:null,eclat:0,visible:true,geste:'attente',humeur:'calme',arret:null,furtif:false,pace:0,parler:null,libre:null},s,{turn:s.dir??h.turn,net:true});else Object.assign(h,{parler:s.parler,veut:s.veut});
+   if(!stay||s.force)Object.assign(h,{haut:0,couche:false,path:null,rest:0,leg:0,lx:null,suit:null,eclat:0,visible:true,geste:'attente',humeur:'calme',arret:null,furtif:false,pace:0,parler:null,libre:null,extra:s.extra},s,{turn:s.dir??h.turn,net:true});else Object.assign(h,{parler:s.parler,veut:s.veut});
    h.lieu=L;if(s.y==null)h.y=L.ground(h.x,h.z,s.sur??1.5);keep.add(h);return h});
   for(const h of gens){if(!keep.has(h)&&!suite.includes(h))h.hide();if(!scene)h.reprise=null}
   gens=[...next,...suite.filter(h=>!keep.has(h))];
@@ -88795,7 +88803,7 @@ const recit=(()=>{
   if(f&&r.n>-30){h.dir=f.dir;return}h.reprise=null;
   if(f){h.hide();gens.splice(gens.indexOf(h),1);f.corps=null;f.lache=true;return}
   // Ce qu'il fait maintenant peut avoir changé avec ce qui vient d'être dit.
-  const s=act.peuple(L.id,P).find(s=>s.id===h.id)||{},a=r.av;if(s.extra!==h.extra){for(const o of Object.values(h.jouets||{}))o.removeFromParent();h.jouets=null}
+  const s=act.peuple(L.id,P).find(s=>s.id===h.id)||{},a=r.av;
   Object.assign(h,{geste:s.geste||a.geste,humeur:s.humeur||'calme',dir:a.rest>0?a.dir:s.dir??a.dir,extra:s.extra,path:s.path||a.path,leg:a.leg,rest:a.rest,arret:a.arret});
  }
  const lancer=(fn,...a)=>{if(scene)return false;vie.lache();cible=null;hero.path=null;hero.moved=0;scene=fn(...a);press.ok=false;return true};
@@ -91420,11 +91428,11 @@ const repos=(()=>{
  function* cantine(q){
   if(plein()){yield* say(q.id,'cuisinier_1',{geste:'jongle',humeur:'rire'});return}
   // Les fruits qu'il jongle attendent la fin du service.
-  const jeu=q.extra;q.extra=null;for(const o of Object.values(q.jouets||{}))o.visible=false;
+  const jeu=q.extra;q.extra=null;
   yield* say(q.id,'cuisinier_sert',{geste:'enthousiaste',humeur:'joie'});joue(q.id,'donne','joie');const bol=sac.objet('repas',.8),h=H();
   try{pose(bol,h.x+(q.x-h.x)*.42,1.02,-9.42);yield* wait(30);joue('hero','mange','content');yield* wait(34);yield* remonter(null,50)}finally{ote(bol)}
   const n=(flag('plateaux')||0)+1;flag('plateaux',n);joue('hero','joie','joie');yield* wait(26);if(n>=3&&!P().pins.gourmand){yield* say(q.id,'cuisinier_pin',{geste:'rit',humeur:'rire'});yield* sac.recevoir('gourmand')}
-  joue(q.id,'jongle','rire');q.extra=jeu;for(const o of Object.values(q.jouets||{}))o.visible=true;
+  joue(q.id,'jongle','rire');q.extra=jeu;
  }
 
  // ── À bout de forces. Le Spark vacille, les genoux cèdent, puis un lit quelque part. On ne perd que le chemin.
@@ -91667,10 +91675,10 @@ const acte1=(()=>{
  }
  // Le test, à travers les yeux du protagoniste.
  function* test(){
-  const h=H(),K='kanda',E1=cine.E,face=-.24;cine.dalle.mode='veille';yield* va('hero',[-.3,-.9],{});yield* va(K,[2.2,.6],{wait:false});yield* wait(24);
+  const h=H(),K='kanda',E1=cine.E,face=-.24;cine.dalle.mode='veille';yield* va('hero',[-.3,-.35],{});yield* va(K,[1.55,-.4],{wait:false,dir:O+face});yield* wait(24); // tous deux devant l'anneau, jamais dedans
   // Les yeux du protagoniste : posés dans sa tête, tournés comme lui, un peu plus haut ou plus bas. Ses mains et ses manches restent dans le champ.
   const oeil=(d,y,o=0)=>{const a=face+o,x=h.x+.12*cos(face),z=h.z-.12*sin(face),Y=h.y+2.06*h.size;return [[x,Y,z],[x+d*cos(a),Y+y,z-d*sin(a)],62]};
-  cut([-3.4,2.1,4],[-.2,1.4,-1],40);h.turn=h.dir=face;joue('hero','attente','timide');yield* until(()=>!R.who(K).path,300);place(K,1.35,-1.55,O+face);regarde(K,'hero');h.lx=h.lz=null;
+  cut([-3.4,2.1,4],[-.2,1.4,-1],40);h.turn=h.dir=face;joue('hero','attente','timide');yield* until(()=>!R.who(K).path,300);regarde(K,'hero');h.lx=h.lz=null;
   glide([-2.4,1.9,.8],[.8,1.5,-1.4],46,70);yield* wait(66);glide(...oeil(2,-.2),50);yield* wait(48);h.sansTete=true;joue('hero','paumes','calme');yield* wait(8);glide(...oeil(1,-.62),44);yield* wait(80);
   // Le docteur approche son appareil du visage.
   glide(...oeil(2,.16),40);yield* wait(24);yield* va(K,[h.x+1.3*cos(face),h.z-1.3*sin(face)],{pace:.035});tourne(K,'hero');regarde(K,'hero');joue(K,'ajuste','calme');yield* wait(74);sound('menu');yield* wait(30);
@@ -91700,7 +91708,7 @@ const acte1=(()=>{
   yield* test();vu('test');musiqueDe=null;flag('indice_test',true);
   // Il choisit : les neuf passions reviennent autour de lui.
   yield* fade(1,20,'#fff');const pan=cine.choisir(P().fiche,P().style??0);R.decor=pan.decor;R.veil.to=0;R.veil.by=.05;const n=yield* R.ouvrir(pan);P().style=n;P().speciaux=[n,n,n,n];flag('discipline_choisie',true);
-  yield* fade(1,8,'#fff');R.decor=null;fx=t=>cine.ecran(t);cine.dalle.mode='veille';const h=H(),K='kanda',sport=tr(fighters[n].sport);h.sansTete=false;h.visible=true;place('hero',0,.9,S);place(K,1.5,2.6,O);tourne(K,'hero');tourne('hero',K);h.turn=h.dir;regarde('hero',K);joue('hero','poings','decide');h.teinte=cine.nues[n];h.eclat=.5;yield* fade(0,24,'#fff');
+  yield* fade(1,8,'#fff');R.decor=null;fx=t=>cine.ecran(t);cine.dalle.mode='veille';const h=H(),K='kanda',sport=tr(fighters[n].sport);h.sansTete=false;h.visible=true;place('hero',0,1.3,S);place(K,1.5,2.6,O);tourne(K,'hero');tourne('hero',K);h.turn=h.dir;regarde('hero',K);joue('hero','poings','decide');h.teinte=cine.nues[n];h.eclat=.5;R.shoot('hero',K,'gros');yield* fade(0,24,'#fff');
   for(let i=0;i<40&&!R.skip;i++){h.eclat=.5*(1-i/40);yield}h.eclat=0;joue('hero','attente','content');const D={mots:{sport}};
   yield* say(K,'choix_1',{...D,geste:'recule',humeur:'surprise'});yield* say(K,'choix_2',{geste:'pense',humeur:'joie'});yield* say(K,'choix_3',{geste:'tablette',humeur:'content'});yield* say(K,'choix_4',{geste:'joie',humeur:'joie'});yield* say(K,'choix_5',{geste:'enthousiaste',humeur:'joie'});
   yield* va(K,[h.x+1.25*cos(h.dir),h.z-1.25*sin(h.dir)],{pace:.05});tourne(K,'hero');joue(K,'donne','content');joue('hero','tend','content');yield* wait(30);P().objets.carte=1;sound('upgrade');yield* carteSpark();etape('tuto');
@@ -91731,7 +91739,7 @@ const acte1=(()=>{
  }
  // Resté seul, le docteur relit la machine.
  function* seul(){
-  const h=H();yield* fade(1,20);yield* R.aller('labo',7,6.8,S);h.visible=false;scene({...un('kanda',{x:0,z:-3.4,dir:N,geste:'tablette',outil:'tablette',humeur:'content'})});cine.dalle.mode='veille';fx=t=>cine.ecran(t);musiqueDe='';
+  const h=H();yield* fade(1,20);yield* R.aller('labo',7,6.8,S);h.visible=false;scene({...un('kanda',{x:0,z:-4.5,dir:N,geste:'tablette',outil:'tablette',humeur:'content'})});cine.dalle.mode='veille';fx=t=>cine.ecran(t);musiqueDe='';
   cut([2.6,1.9,1.4],[0,1.7,-6],40);yield* fade(0,30);yield* va('kanda',[0,-6.2],{pace:.04});joue('kanda','ecoute','content');yield* wait(40);cine.dalle.mode='signatures';sound('menu');yield* wait(40);
   cut([.3,2.2,-8.9],[0,2.02,-6.2],30);glide([.1,2.18,-8.3],[0,2.08,-6.2],26,170);joue('kanda','attente','surprise');yield* wait(56);joue('kanda',null,'inquiet');yield* wait(30);yield* say('kanda','seul',{cam:false,lent:true,humeur:'inquiet',regard:false,auto:true});yield* fade(1,9);h.visible=true;cine.dalle.mode='veille';finScene();musiqueDe=null;
  }
