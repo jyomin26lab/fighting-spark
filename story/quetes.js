@@ -36,6 +36,8 @@ const quetes=(()=>{
  const etat=(p,id)=>{const f=p.drapeaux,a=ANCIENNES[id];if(a)return f[a[0]]?(a[1](f[a[0]])?'faite':'cours'):null;if(id==='observer')return !Partie.apres(p,'coach')?null:[...Array(9)].every((_,i)=>i===p.style||f['observe_'+i])?'faite':'cours';const v=f['q_'+id]||0;return v===99?'faite':v>0?'cours':v<0?'connue':null};
  const pas=(p,id)=>{const q=QUETES[id],v=p.drapeaux['q_'+id];return !q?1:v<0?0:v===99?0:max(v,q.pas?.(p)||0)};
  const journal=p=>{const l=[...Object.keys(ANCIENNES),'observer',...Object.keys(QUETES)].map(id=>({id,etat:etat(p,id)})).filter(q=>q.etat);return ['cours','connue','faite'].flatMap(e=>l.filter(q=>q.etat===e))};
+ // Ce que quelqu'un a à proposer : une quête jamais acceptée, ou une rencontre que le journal ne connaît pas encore.
+ const offre=(p,qui)=>Object.keys(QUETES).find(id=>QUETES[id].qui===qui&&!((p.drapeaux['q_'+id]||0)>0))||Object.keys(ANCIENNES).find(id=>ANCIENNES[id][3]===qui&&!etat(p,id));
  const vivants=(zone,p)=>population.accueillir(zone,habitants.dans(zone,p),p);
  // Où aller maintenant : la personne elle-même, là où elle se trouve en plein jour si elle est rentrée chez elle.
  const cherche=(p,zone,x,z)=>{if(typeof x==='number')return {zone,x,z};for(const q of [p,{...p,etape:'libre',heure:'matin'}]){const h=vivants(zone,q).find(h=>h.id===x);if(h)return {zone,x:h.x,z:h.z,qui:h.nom||h.id}}return null};
@@ -103,6 +105,6 @@ const quetes=(()=>{
  const emiRentre=()=>function*(){
   yield* R.fade(1,30);flag('q_disparue',3);const m=vivants('scolaire',P()).find(h=>h.id==='satomi');R.peupler();if(m)R.place('hero',m.x,m.z+1.7,Math.PI/2);R.hero.trace=[[R.hero.x,R.hero.z]];for(const a of R.suite)Object.assign(a,{x:R.hero.x,z:R.hero.z,at:null});R.rendre();monde.shot=null;monde.suivre(R.L,R.hero,true);yield* R.wait(30);yield* R.fade(0,30)};
  const gagneChats=()=>function*(){yield* gagner({xp:30,jetons:9,sac:['bento']})};
- return {QUETES,ANCIENNES,DEVINETTES,resolues,croise,etat,pas,journal,lieu,cible,gain,
+ return {QUETES,ANCIENNES,DEVINETTES,resolues,croise,offre,etat,pas,journal,lieu,cible,gain,
   don,propose,avance,conclut,devine,sock,idee,temoin,indice,piste,pin,express,colis,expressReste,expressChrono,champion,tanakaFinale,goro,takumiMatch,takumiEncore,echange,zedVerite,inesArticle,polaMur,perduRoute,perduFin,emiRentre,gagneChats};
 })();

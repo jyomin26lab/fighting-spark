@@ -52,6 +52,8 @@ let der='',meme=0;const vues=[]
 for(;;){
  await R('return await PIL.libre()');const e=await run('recit.P.etape');if(e==='libre')break
  if(e===der)assert(++meme<10,'bloqué à l’étape '+e);else{meme=0;vues.push(der=e);if(e!=='reveil'){const [a,b,look]=await relire();assert.equal(b,a,'la sauvegarde change la partie à l’étape '+e);assert(look,'le personnage relu n’a plus la même apparence')}}
+ // La boussole montre un point où l'on peut marcher, et l'objectif a son texte.
+ if(e!=='reveil'){const [q,ok]=await R('const q=guidage.cap(acte1.but(recit.P));return [q,!!q&&!!PIL.chemin(q.x,q.z,3.5)]');assert(ok,`étape ${e} : la boussole mène à ${JSON.stringify(q)}, hors d'atteinte`)}
  const r=await R(`ALLER.e=recit.P.etape;return await JEU['${e}']()`);if(r?.fail){console.log(e,r.fail);assert(++meme<4,e+' : '+r.fail)}
  await R('return await PIL.jusque(()=>!recit.scene&&screenId==="aventure",6000)')
 }

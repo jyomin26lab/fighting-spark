@@ -297,7 +297,7 @@ front.onclick=e=>{
  const [x]=pointAt(e);
  nav(z.cmd||(z.adjustable&&x<z.mid?'left':'ok'),touch.device);
 };
-const visualEvents=new Set(['prisme','rayon','toupie','parfum','bris','brume','palette','touche','pigment','poudrier','lotus','eclos','fane','couronne','houppe','retouche','sudden','cast','rebirth','charge','full','release','fizzle','warp','reflect','quake','slam','seal','detonate','rhythm','hit','finish','combo','conjure','coreopen','corehit','rupture','breach','overload','assimilate','block','break','ko','catch','bounce','clash','turn','land','jump','dodge','grip','ult','volley','bolt','swap','surge','shatter','gain','barrage','splash','geyser','stroke','flag','pot','plunge','pass','bubble','trap','pop','touch','bank','ballbounce','dive','slide','arm','super','net','point','goal','dunk','ringout','spike','wallbreak','splat','wallhit','post','rim','board','rope','ropebreak']);
+const visualEvents=new Set(['ready','prisme','rayon','toupie','parfum','bris','brume','palette','touche','pigment','poudrier','lotus','eclos','fane','couronne','houppe','retouche','sudden','cast','rebirth','charge','full','release','fizzle','warp','reflect','quake','slam','seal','detonate','rhythm','hit','finish','combo','conjure','coreopen','corehit','rupture','breach','overload','assimilate','block','break','ko','catch','bounce','clash','turn','land','jump','dodge','grip','ult','volley','bolt','swap','surge','shatter','gain','barrage','splash','geyser','stroke','flag','pot','plunge','pass','bubble','trap','pop','touch','bank','ballbounce','dive','slide','arm','super','net','point','goal','dunk','ringout','spike','wallbreak','splat','wallhit','post','rim','board','rope','ropebreak']);
 function playCue(g,e){
  if(e.type==='cue'){sparkMods.cue(e.cue,e.i);return}
  const who=e.source??(['hit','finish','combo'].includes(e.type)?g.ids[1-e.i]:e.id);
@@ -345,7 +345,7 @@ function fightStep(inputs){
  const old=game.ps.map(p=>p.meter);
  if(story.on)story.avant(inputs);game.boxes=shown(3)||shown(4);game.tick(inputs);tallyCombo(game);if(story.on)story.apres();
  if(drill)judgeDrill();
- if(game.ps.some((p,i)=>old[i]<100&&p.meter>=100))sound('ready');
+ for(const p of game.ps)if(old[p.i]<100&&p.meter>=100)game.emit('ready',p);
  if(!film.take(game))showEvents(game.events);
  // La manette gronde avec la charge, puis bat doucement une fois pleine.
  for(const {i,act:a} of game.ps)if(a?.charging&&a.loadAt&&a.held%(a.charge<60?6:20)===0)vibrate(i,1+9*a.charge/60,100);

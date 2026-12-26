@@ -14,6 +14,8 @@ node tests/input.cjs
 node tests/commandes.cjs
 node tests/smashs.cjs
 node tests/poses.cjs
+node tests/lisibilite.cjs
+node tests/club.cjs
 node tests/replay.cjs
 node tests/balance.cjs --json
 node tests/guide.cjs
@@ -21,6 +23,7 @@ node tests/renaissance.cjs
 node tests/sound.cjs --browser
 node tests/lumiere.cjs
 node tests/interface.cjs
+node tests/ultime.cjs
 node tests/langues.cjs
 node tests/doublage.cjs
 node build.mjs
@@ -42,7 +45,7 @@ Règle permanente, valable pour toute fonctionnalité à venir :
 - **Dans l’ordre** : le corps de l’athlète, le terrain, le son, la caméra, une icône dans un élément déjà présent, et le mot en dernier recours. L’effet reste proportionné à l’importance de l’action.
 - **Avant d’écrire un mot**, se demander s’il est indispensable, si l’image, le son ou l’animation le disent déjà, si une icône suffit, si sa place est dans la fiche (`moveSheet`), le guide ou l’entraînement. L’espace vide est voulu.
 - **Mots gardés** : READY, SET, GO!, GAME!, TIME!, SUDDEN DEATH, VICTOIRE, PAUSE, les buts, et les fautes que l’image ne montre pas. Ils passent par `moment` (ui.js), courts, animés, avec leur son.
-- **Hiérarchie du HUD** : dégâts, portrait, vies, ressource et jauge Spark, nom, joueur. Texte cerné d’encre (`outlined`), pas de cadre ni de fond derrière.
+- **Hiérarchie du HUD** : dégâts, portrait, vies, ressource et jauge Spark, nom, joueur. Texte cerné d’encre (`outlined`), pas de cadre ni de fond derrière. Les têtes des vies sont découpées avec le portrait (`headIcons`, camera.js) : un nouvel athlète les a sans rien ajouter, si sa tête s’appelle `visage`. L’événement `ready` part quand une jauge se remplit (main.js) : son et éclat en découlent.
 - **Niveaux** (`cfg.hud`) : 0 MINIMAL, 1 STANDARD (défaut), 2 DÉTAILLÉ, 3 ENTRAÎNEMENT. Un texte de combat qui aide à comprendre passe par `rich()`. Une donnée technique s’ajoute à `infoNames` et passe par `shown(k)`.
 - **Accessibilité** : sous-titres, flashs réduits, secousses, vibrations et rappels de touches utiles restent.
 - **Contrôle** : `node tests/interface.cjs` joue trente duels et refuse tout texte hors liste en MINIMAL et en STANDARD. S’il échoue après un ajout, c’est l’ajout qu’il faut revoir, pas la liste.
@@ -187,10 +190,15 @@ Le décor peint et la lumière sont indépendants : la peinture reste devant la 
 - **lumiere.js** — Module `lighting`. `PROFILES` : un profil par terrain (`look` dans moves.js), écrit en écarts à `BASE`. `stage` prépare un terrain pendant l’écran de chargement et garde son environnement filtré ; aucun calcul d’environnement en combat. Le nombre de lumières est constant, sinon Three.js recompile les matières en plein match.
 - **Matières** — `surface(col)` dans athletes.js donne rugosité et métal à chaque pièce : peau, tissu, chaussure, ballon, métal. Sol, plateformes et décor passent par `dress`. Les effets gardent leurs shaders.
 - **Lisibilité** — `body` compense la moitié de la teinte des lumières sur les combattants : une peau reste une peau sous un néon rose. Les ombres au sol de camera.js restent visibles en l’air, elles montrent le point de chute.
+- **Club d’Ewan** — Le manche passe au creux du poing et la main arrière se pose dessus. Une pose donne une main et une direction (`club`) ; `contourner` (athletes.js) écarte ensuite le club du corps du plus petit angle, surtout en profondeur, pour que le dessin vu de côté reste celui de la pose. Une main écrite à l’intérieur du corps ne se rattrape pas : la déplacer. Contrôle : `node tests/club.cjs`.
 - **retro.js** — Occlusion, lueurs, exposition, tone mapping et étalonnage, une seule fois, avant la palette et le CRT. L’interface est dessinée après et n’est pas touchée. `quality` : 0 RETRO (image d’avant), 1 CLASSIC, 2 ENHANCED, 3 ULTRA.
 - **Éditeur** — Ajoute `#lighting` à l’adresse du jeu. Tous les réglages en direct, avant/après, HDRI coupé, préréglages nommés, export et import JSON, copie vers un autre terrain. Pour en faire le réglage du jeu, reporte le JSON exporté dans `PROFILES`.
 - **Nouveau terrain** — Une ligne dans `hdriSpecs`, une dans `PROFILES`, puis `node hdri/generer.mjs`. Sans ligne dans `PROFILES`, il prend `BASE`.
 - **Contrôle** — `node tests/lumiere.cjs` : profils, fidélité des `.hdr`, fichiers importés douteux, nombre de lumières, niveau RETRO à l’identique.
+
+## Départ et portée d’un ultime
+
+`feel.ultInv` (moves.js) donne le nombre de pas intouchables après l’annonce ; il vaut 0 dans ORIGINAL, qui reste le jeu de départ. `ultReach` (moves.js) donne les bornes dessinées au sol : distance entre l’athlète et le centre de l’adversaire, derrière puis devant. Après un changement de zone, d’élan ou d’attraction d’un ultime, lance `node tests/ultime.cjs`, qui compare ces bornes aux vrais contacts.
 
 ## Cinématiques d’ultime
 
@@ -208,6 +216,7 @@ Actifs avec `feel.flick`, `feel.chargeHold` et `feel.smashEdit` ; ORIGINAL les m
 - **duel.js** — Chaque action a sa mémoire et sa durée. `blocker(p)` dit pourquoi un athlète ne peut pas agir, `freeAt(a)` donne la première image libre d’un geste, `smashState(a)` l’état du smash. Un jab de moins de trois pas devient un smash si l’impulsion arrive juste après.
 - **Charge** — `a.charge` (0 à 60) règle tout : dégâts, effets, son, vibration, gel, secousse. `a.held` compte aussi le maintien. Événements : `charge`, `full`, `release`, et `fizzle` si elle est interrompue.
 - **Poses** — `chargePoses[id][coup]` dans athletes.js. `part` nomme la pièce qui porte l’étoile.
+- **Lisibilité** — Un coup lent (11 images de préparation ou plus) s’annonce par une pose d’armé reconnaissable en ombre chinoise : loin de la garde, loin des autres coups lents du même athlète. S’il ne l’a pas, lui donner une entrée dans `chargePoses` ; `club` y oriente le club. La pose est tenue puis lâchée d’un coup, sans changer la durée du geste. L’étoile du lâcher reste derrière le corps. Contrôle : `node tests/lisibilite.cjs [Nom]`, qui mesure la silhouette du vrai modèle, pas les effets. Exceptions connues listées dans le test : Téo et Venus, dont les poses suivent leurs fiches.
 - **Effets** — `choc.charge` : trois paliers, les grandes formes derrière le corps, le détail devant.
 - **Zones** — `smashEdits` (moves.js) règle chaque smash à part. `smashZone` (collisions.js) rend une seule zone par impact.
 - **Contrôle** — tests/commandes.cjs part d’une manette ou d’un clavier simulés, à 30, 60 et 144 images par seconde. tests/smashs.cjs essaie les 27 smashs contre des cibles collées, lointaines, en l’air, accroupies ou personnalisées.
@@ -322,13 +331,15 @@ L’ordinateur appuie sur les mêmes boutons que le joueur. Il ne lit jamais ses
 - `monde.js` : décor, collisions, caméra, habitants. `hikari.js` : les zones, leur terrain, leurs rues, leur chargement par morceaux. `matieres.js` : les textures. `architecture.js`, `batiments.js` (commerces par métier, immeubles, fresques), `nature.js`, `objets.js`, `lieux/` : les décors. Dans `lieux/`, `scenes.js` garde les petites scènes de vie du dehors et `salles.js` ce que les gens ont laissé dans chaque pièce ; les autres fichiers bâtissent les murs et placent le tout. `habitants.js` : qui est où, et ce qu’il fait.
 - `apparence.js`, `creation.js` : le personnage du joueur. Une seule fiche (`P.fiche`) l’habille partout : exploration, scènes, duels, sauvegardes.
 - `regles.js` (`Regles`) : santé, statistiques, objets, pin’s. Des nombres seuls, tous réglables en tête de fichier. Trois couches jamais mélangées : ce que le joueur a construit (`stats`), ce qu’il porte (`epingles`), ce qui passe (`effets`). Rien n’est stocké d’un bonus : `mods()` recalcule tout, dans des bornes, et seul un duel de l’histoire le reçoit.
+- `guide.js` (`guidage`) : la boussole, l’objectif rappelé, les leçons, les « ! ». Il ne décide de rien : le but vient de `acte1.but()`, les quêtes de `quetes.offre()`. `cap()` cherche la prochaine porte ou le prochain quartier entre deux lieux.
+- Ajouter une étape à l’histoire : son point dans `BUTS` (acte1.js) et son texte `obj_*`. Un nouvel intérieur : ce sur quoi il donne, dans `DONNE` (guide.js). Une leçon : une ligne dans `LECONS` (le moment, la touche, ce qui montre que c’est compris) et `lecon_*` ; elle ne se donne qu’une fois (drapeau `appris_*`).
 - `progres.js` : la jauge qui passe et s’efface, l’écran de niveau. `sac.js` : objets et pin’s en volume, trouvailles, écran du sac, étals. `repos.js` : maman, lit, infirmerie, cantine, épuisement.
 - Ajouter un objet : `OBJETS`, sa forme dans `FORMES` (sac.js), `item_*` et `item_effet_*`. Un pin’s : `PINS`, son image `pin-*` dans la planche, `pin_*` et `pin_effet_*`, puis une source, `sac.recevoir(id)`. Une trouvaille : une ligne dans `CACHES` ; elle ne revient jamais (`pris_*`). Vérifier qu’on peut marcher jusqu’à elle.
 - Un duel que le récit impose porte `recit:true` : il laisse au moins 1 PV et n’envoie jamais au lit.
 - Le pin’s « Fragment noir » vient de NULL ; l’Acte 1 n’en écrit pas le nom.
 - Textes : `story.*` dans les trois fichiers de langue. Une réplique enregistrée s’appelle `rec_<personnage>_<clé>` dans `sons/voix.json` ; le texte prend alors sa durée. Les neuf coachs sont enregistrés ; pour les autres, le texte murmure.
 - Le joueur est un Divergent. **Aucun texte de l’Acte 1 ne le dit**, ni ne l’explique : une machine qui s’affole, une remarque de Mei, un scanner. Les quatre spéciaux (`P.speciaux`) sont déjà indépendants pour la suite.
-- Le mode suit la règle d’interface : pas de repère permanent, pas de nom au-dessus des têtes, aucune annonce de quête. Le journal est dans le menu d’aventure (Objectifs) et ne montre que ce que le joueur a appris. Il choisit lui-même s’il veut une étoile sur la carte.
+- Exceptions à la règle d’interface, demandées par Alexandre le 26 décembre 2026 pour l’exploration de ce mode : la boussole reste affichée, une touche et un ou deux mots passent la première fois qu’elle sert, un « ! » marque ceux qui ont une quête, un duel ou un jeu à proposer. Une leçon n’explique jamais ce que l’image dit déjà (le « ! », l’étoile) : Alexandre a trouvé cela trop assisté. Rien de tout cela pendant une scène ou un panneau ; ni leçon ni « ! » pendant la fin de l’acte (`soir`, `alarme`). Toujours pas de nom au-dessus des têtes. Le journal (Objectifs) ne montre que ce que le joueur a appris, et il choisit lui-même la quête à suivre.
 
 ### Les habitants
 

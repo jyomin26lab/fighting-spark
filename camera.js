@@ -49,7 +49,26 @@ function getPortrait(id,i=0){
  renderer.render(world,cam);
  const c=document.createElement('canvas');c.width=c.height=256;
  c.getContext('2d').drawImage(surface,(surface.width-surface.height)/2,0,surface.height,surface.height,0,0,256,256);
+ c.tetes=headIcons(models.get(modelKey(p,false)).root);
  portraits[key]=c;return c;
+}
+// La tête seule, détourée, au cadrage du portrait : une vie de l'affichage de combat. [au joueur 1, au joueur 2, perdue], cernée de la couleur du joueur puis d'encre.
+function headIcons(root){
+ const head=new Set(),hidden=[];root.getObjectByName('visage').traverse(o=>head.add(o));
+ root.traverse(o=>{if(!head.has(o)&&o.layers.isEnabled(0)){o.layers.disable(0);hidden.push(o)}});
+ renderer.render(world,cam);for(const o of hidden)o.layers.enable(0);
+ const make=()=>{const v=document.createElement('canvas');v.width=v.height=96;return v},cut=document.createElement('canvas'),g=cut.getContext('2d',{willReadFrequently:true});cut.width=cut.height=256;
+ g.drawImage(surface,(surface.width-surface.height)/2,0,surface.height,surface.height,0,0,256,256);
+ const d=g.getImageData(0,0,256,256).data;let x0=255,x1=0,y0=255,y1=0;
+ for(let i=0;i<65536;i++)if(d[i*4+3]>60){const x=i&255,y=i>>8;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+ const w=x1-x0+1,h=y1-y0+1,k=72/Math.max(w,h),stamp=(v,dx=0,dy=0)=>v.drawImage(cut,x0,y0,w,h,48-w*k/2+dx,48-h*k/2+dy,w*k,h*k);
+ const flat=color=>{const v=make(),q=v.getContext('2d');stamp(q);q.globalCompositeOperation='source-atop';q.fillStyle=color;q.fillRect(0,0,96,96);return v};
+ const ring=(q,color,r)=>{const v=flat(color);for(let a=0;a<24;a++)q.drawImage(v,r*Math.cos(a*Math.PI/12),r*Math.sin(a*Math.PI/12))};
+ return [...colors,'#6b6878'].map((color,i)=>{
+  const v=make(),q=v.getContext('2d');ring(q,'#171821',11);ring(q,color,6);if(i>1){q.drawImage(flat('#34323f'),0,0);return v}
+  // Éclaircie : à cette taille, une peau ou des cheveux sombres se perdraient dans le contour.
+  stamp(q);q.globalCompositeOperation='lighter';q.globalAlpha=.35;stamp(q);return v;
+ });
 }
 // Plan serré du regard pour l'annonce d'ultime, rendu une fois au lancement du duel.
 const closeUps=[];
