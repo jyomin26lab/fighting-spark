@@ -379,7 +379,7 @@ const monde=(()=>{
  function suivre(L,h,snap){
   eye.sol=L.def.terrain||L.def.sol;
   const v=vueAt(L,h.x,h.z),k=snap?1:.07,hx=h.x+(v.dx||0),hy=h.y+(v.haut??1.15),hz=h.z+(v.dz||0);
-  const yaw=(v.yaw||0)+eye.orbit;let d=v.dist,p=v.pitch;
+  const yaw=(v.yaw||0)+eye.orbit;let d=v.dist*(1+.3*(eye.recul||0)),p=v.pitch; // recul : on prend du champ pour voir qui arrive
   if(blocked(L,h.x,h.y+1.1,h.z,d,p,yaw)){let ok=false;for(const q of [.18,.36,.54,.72])if(p+q<1.35&&!blocked(L,h.x,h.y+1.1,h.z,d*.95,p+q,yaw)){p+=q;d*=.95;ok=true;break}if(!ok){p=min(1.3,p+.3);d=max(3.6,(blocked(L,h.x,h.y+1.1,h.z,d,p,yaw)||d)-.8)}}
   if(v.x0f!=null){eye.x+=0}
   const lead=snap?0:1.1,X=v.fixe?v.fixe[0]:max(v.bx0??-1e9,min(v.bx1??1e9,hx+cos(h.turn)*lead*(h.moved>.05?1:0))),Z=v.fixe?v.fixe[1]:max(v.bz0??-1e9,min(v.bz1??1e9,hz-sin(h.turn)*lead*.6*(h.moved>.05?1:0)));

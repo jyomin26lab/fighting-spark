@@ -118,5 +118,8 @@ locales['en-GB']={
  'story.q_cadeau_1':'Bring the jar of plums home to Mum.',
  'story.teinte_champion':'Neighbourhood Champion',
  // Fin des habitants
+ 'story.b_rocco_perd':'And that\'s that! Snack time. Want a biscuit?',
+ 'story.b_hilda_gagne':'There\'s a badge for Honourable Defeat. I just made it up.',
+ 'story.b_tamara_revu':'Resit exam! Consider it an honour!',
  // Fin du mode Histoire
 };
