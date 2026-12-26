@@ -131,6 +131,7 @@ const combat=(()=>{
  const duel=function*(o){
   const hero=recit.hero,L=recit.L,h=o.qui?recit.who(o.qui):null,P=recit.P,retour=[hero.x,hero.z,hero.dir];
   if(h){
+   recit.ample=true;
    // 1–4. Face à face, garde, Sparks allumés, la caméra tourne.
    const d=hypot(hero.x-h.x,hero.z-h.z)||1,ux=(hero.x-h.x)/d,uz=(hero.z-h.z)/d,to={x:h.x+ux*3.1,z:h.z+uz*3.1,y:hero.y};L.slide(to,.34,hero.x,hero.z);if(abs(L.ground(to.x,to.z,hero.y+.5)-hero.y)<.8&&hypot(to.x-h.x,to.z-h.z)>1.6)yield* recit.va('hero',[to.x,to.z],{pace:.07});
    recit.tourne('hero',h.id);recit.tourne(h.id,'hero');recit.joue('hero','garde','decide');recit.joue(h.id,'garde','decide');hero.teinte=cine.nues[P.style];h.teinte=cine.nues[o.style];sound('hist',0,.7,'spark');
@@ -148,7 +149,7 @@ const combat=(()=>{
   if(!h&&B?.rig)world.remove(B.rig.root);recit.decor=null;
   if(i<jobs.length){loading.init(jobs.slice(i),()=>go('fight'),true);go('loading')}else go('fight');yield;
   // Ici, le combat a eu lieu.
-  const r=fini||{gagne:false,abandon:true};retenir(o,r);vider();
+  const r=fini||{gagne:false,abandon:true};retenir(o,r);vider();recit.ample=false;
   // L'entraînement, l'hologramme et les sports ne blessent pas ; un duel du récit laisse toujours debout. À zéro, repos.epuise prend la suite.
   if(!(o.tuto||o.mission!=null||o.sansGain||o.regles?.sport||o.qui==='holo'))r.sante=Regles.apresDuel(P,{...r,plancher:o.recit?1:0});recit.tenir(false);recit.decor=null;hero.net=true;[hero.x,hero.z,hero.dir]=retour;hero.turn=hero.dir;hero.y=L.ground(hero.x,hero.z,hero.y+1);if(h){h.net=true;recit.tourne('hero',h.id);hero.turn=hero.dir;recit.tourne(h.id,'hero')}
   recit.joue('hero',r.gagne?menus.POSES[P.pose]:'essouffle',r.gagne?'content':'decide');if(h){recit.joue(h.id,r.gagne?'essouffle':'joie','content');recit.shoot('hero'===o.camera?h:hero,h,'deux')}recit.veil.c='#fff';recit.veil.k=recit.veil.to=1;yield* recit.fade(0,18,'#fff');

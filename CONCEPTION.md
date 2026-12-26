@@ -6,6 +6,7 @@ Ouvre index.html pour essayer les modifications. Depuis ce dossier, avec Node 26
 node tests/duel.cjs
 node tests/histoire.cjs
 node tests/habitants.cjs
+node tests/bagarreurs.cjs
 node tests/histoire.mjs 2 0
 node tests/cinematiques.cjs
 node tests/collisions.cjs
@@ -360,6 +361,15 @@ Des données, pas du moteur. Ajouter quelqu’un ne touche aucun fichier de code
 - Une place se choisit hors des portes, des escaliers et des zones de scène, à portée de marche. Humour : la phrase doit rester drôle sans la référence.
 - Une fois l’acte fini, dormir alterne matin et soir. `nuit` : dehors même le soir de l’histoire ; `jour` : jamais le soir.
 - Contrôle : `node tests/habitants.cjs` (textes, gestes, conditions, quêtes, devinettes, récompenses uniques, sauvegardes).
+
+### Les bagarreurs
+
+`bagarreurs.js` : ceux qui poursuivent le joueur pour se battre, présents une fois la route ouverte, absents pendant la fin de l’acte. Ajouter quelqu’un : une ligne dans `GENS` et quatre répliques `b_<id>_*` ; une place à découvert, d’où il voit loin.
+
+- Rien ne s’écrit à l’écran. Le Spark qui s’allume, le doigt tendu et le son disent qu’il a vu ; les deux bandes noires se resserrent avec la distance ; `recit.ample` les élargit pour l’entrée en combat, dans tous les duels du récit.
+- Sa vitesse reste entre `RUN` et `SPRINT` (monde.js) : courir ne suffit pas, sprinter le sème. Un seul poursuivant à la fois, quatre secondes de calme après une scène, personne n’attaque un joueur en santé basse.
+- Battu ou vainqueur, il reprend son souffle cinq minutes de jeu (`REPOS`, compté sur `P.temps`). Drapeaux : `bagarre_<id>` (1 perdu, 2 gagné), `repos_<id>`.
+- Contrôle : `node tests/bagarreurs.cjs`.
 
 ### L’échelle du monde
 
