@@ -39,7 +39,7 @@ const chargePoses=[
   heavyD:{s:[-.05,.7,.3,1.2],h:[[.55,1.2,-.22],[-.5,1.2,.34]],f:[[-.8,.28,-.28],[.12,.119,.15]],leg:0,toe:.2,part:'pied-1'}},
  {heavy:{s:[-.16,1.06,-.2,.5],h:[[-.66,1.72,.05],[-.6,1.6,.15]],f:[[.5,.52,-.19],[-.32,.119,.19]],leg:0,toe:-.3,club:[-.35,.93,-.05],part:'club'}, // Ewan : le genou avant levé, le club haut derrière
   heavyU:{s:[-.12,.76,.3,.6],h:[[-.36,.95,.1],[-.24,1,.22]],f:[[.5,.119,-.19],[-.46,.119,.19]],club:[-.92,-.4,0],part:'club'},      // le club traîne derrière lui, au ras du sol
-  heavyD:{s:[-.04,.8,.1,.9],h:[[.62,2.1,-.05],[.6,1.94,.12]],f:[[.56,.119,-.19],[-.52,.119,.19]],club:[-.12,1,0],part:'club'},       // le club droit au-dessus de la tête
+  heavyD:{s:[-.04,.8,.1,.9],h:[[.62,2.1,-.05],[.62,1.94,.3]],f:[[.56,.119,-.19],[-.52,.119,.19]],club:[-.12,1,0],part:'club'},       // le club droit au-dessus de la tête
   specialF:{s:[-.1,1,.12,.5],h:[[-.62,1.38,0],[-.48,1.36,.12]],f:[[.42,.119,-.19],[-.38,.119,.19]],club:[-1,.12,0]},                // le drive : le club à l'horizontale, loin derrière
   ult:{s:[-.16,1.05,-.22,.4],h:[[-.5,1.72,-.1],[1,2.05,.2]],f:[[.34,.119,-.19],[-.4,.119,.19]],club:[-.8,.6,0]},                    // il montre du doigt où partira la balle
   side:{s:[-.18,1.04,-.1,.4],h:[[-.5,1.62,-.05],[-.4,1.5,.1]],f:[[.46,.119,-.19],[-.36,.119,.19]],club:[-.95,.3,0]},
@@ -72,7 +72,7 @@ const elan={
 // Anatomie en facettes. Une géométrie colorée par segment mobile.
 (() => {
   'use strict';
-  if(typeof require==='function'&&typeof module==='object')require('./locomotion.js');
+  if(typeof require==='function'&&typeof module==='object'){require('./locomotion.js');require('./attaques.js')}
   const T=THREE, V=(...xyz)=>new T.Vector3(...xyz);
   const {sin,cos,PI,max,min,abs,sqrt,round,sign}=Math, TAU=2*PI;
   const saturate=x=>max(0,min(1,x));
@@ -1199,7 +1199,19 @@ const elan={
       const stroke=m?smooth((striking+3)/(m.active+4)):smooth((f-.07)*1.69);
       // Une attaque tournante fait un tour par paire d'impacts : chaque contact correspond à un passage du membre.
       const turns=l&&/Tournoyante|Aspirante/.test(m.type)?Math.ceil(l.length/2):1;
-      if(poseAttack&&!G9&&(!golf||a==='grab')){
+      // Le coup dessiné pose par pose (attaques.js) ; les autres gestes restent calculés ici.
+      const geste=m&&p.act&&!p.hold?attaques.de(id,a):null;
+      if(geste){
+        // Un smash chargé garde son armé (plus bas) : la détente part de lui.
+        const charge=charging&&power,loadAt=power?p.act.loadAt||round(m.prep*.35):round(m.prep*.45);
+        const q=attaques.jouer(geste,attaques.pose(armPose),{x,y,lean,yaw,r:roll,t:toeLift,turn:turnHead,tilt:headTilt,h:hands.map(v=>v.toArray()),f:feet.map(v=>v.toArray()),club:golf?club.toArray():null,j:0},
+          {t:charge?min(frame,loadAt):frame,prep:m.prep,active:m.active,recovery:m.recovery,snap:max(2,min(sig.snap+1,m.prep*.5)),arme:loadAt,impacts:l,over:sig.over});
+        ({x,y,lean,yaw}=q);roll=q.r;toeLift=q.t;hands=q.h.map(v=>V(...v));feet=q.f.map(v=>V(...v));headTilt=q.tilt;joint=q.j;
+        if(q.club)club.set(...q.club).normalize();
+        // La tête garde l'adversaire en vue, dans la limite du cou.
+        turnHead=yaw+max(-1.25,min(1.25,Math.atan2(sin(q.turn-yaw),cos(q.turn-yaw))));
+      }
+      if(poseAttack&&!geste&&!G9&&(!golf||a==='grab')){
         // Armé des frappes chargées. Le poids passe du pied arrière au pied avant.
         const loaded=power||a==='special'&&(foot||muay||rugby&&p.act?.charging);
         if(loaded){
@@ -1572,7 +1584,7 @@ const elan={
           if(lin&&(power||dash)){stance(.45,.84,.42,2.2);arm(0,.62,1.28);arm(1,-.95,1.3);if(!air)plant(.9,-.72)}
         }
       }
-      if(timed&&poseAttack&&!golf&&!G9&&!isGrip){
+      if(timed&&poseAttack&&!geste&&!golf&&!G9&&!isGrip){
         // Impacts alternés : un impact sur deux part de l'autre membre (bras ou jambe, selon celui qui frappe).
         if(impact%2===1&&/Ruée|Triple/.test(m.type)){
           const legs=max(feet[0].y,feet[1].y)>.5,l2=legs?feet:hands;
@@ -1622,7 +1634,7 @@ const elan={
         const w=smooth((p.act.charge||0)/10);
         stance(-.18,.92,.05,1.35,w);plant(.6,-.62,w);arm(1,-.42,1.18,w);arm(0,1.08,1.62,w);
       }
-      if(muay&&timed&&poseAttack&&!isGrip){
+      if(muay&&timed&&poseAttack&&!geste&&!isGrip){
         // Arun suit sa fiche de coups : chaque attaque est une technique de muay-thaï nommée, avec sa pose d'armé
         // (k=predict) puis sa pose de contact. Les autres membres gardent la garde haute.
         const c=predict,guard=()=>{arm(0,.5,1.86);arm(1,.36,1.8)};
@@ -1679,7 +1691,7 @@ const elan={
         // 14 Curve Master, charge : debout, la semelle posée sur le ballon.
         stance(-.08,1.14,-.04,.95,w);kick(0,.48,.43,0,w);kick(1,-.2,.119,0,w);arm(0,.32,1.08,w);arm(1,-.34,1.1,w);headTilt-=.12*w;
       }
-      if(foot&&timed&&poseAttack&&!isGrip){
+      if(foot&&timed&&poseAttack&&!geste&&!isGrip){
         const c=predict,ix=impact>=0?impact:l&&striking>=0?l.length-1:-1,wide=(k=hit)=>{arm(0,.72,1.52,k);arm(1,-.68,1.5,k)};
         switch(a){
           // 01 Street Juggling : pied droit, pied gauche, puis volée courte buste en arrière.
@@ -1902,7 +1914,7 @@ const elan={
             swing(.62*smooth((n-30)/6),smooth((n-12)/9));
           }
         }else if(a==='ledge'||a==='throw'||a==='grab')sling=true;
-        else if(m&&poseAttack){
+        else if(m&&poseAttack&&!geste){
           if(a==='jab'){stance(.16,1.06,.2,1.5);arm(0,.66,1.43);arm(1,-.42,1.5);turnTo(1,.04,0,hit)}
           else if(a==='jab2'){stance(.17,1.04,.24,.9+.6*beatAt);arm(0,.72,mix(1.85,1.22,beatAt));arm(1,-.4,1.35);at(mix(2.1,-.5,smooth(beatAt)),k)}
           else if(dash){stance(.3,.9,.5,1.6);plant(.75,-.6);arm(0,.8,1.12);turnTo(1,-.22,.05,k);join(k)}
@@ -1931,7 +1943,7 @@ const elan={
         }
       }
       // Venus : tous ses gestes, coups compris, sont écrits dans venus/gestes.js avec les outils d'ici.
-      if(G9&&!p.play){
+      if(G9&&!p.play&&!geste){
         if(a!==repos.a||!same)repos.t=t;repos.a=a;
         venusGestes.pose(p,t,{a,f,m,hit,predict,impact,striking,stroke,run,air,idle,beat,stride,calme:t-repos.t,x,y,lean,yaw,hands,feet,toeLift},
           {stance,plant,arm,target,aim,kick,regle:o=>{if('roll' in o)roll=o.roll;if('head' in o)turnHead=o.head;if('tilt' in o)headTilt=o.tilt;if('x' in o)x+=o.x;if('y' in o)y+=o.y;if('lean' in o)lean+=o.lean;if('yaw' in o)yaw+=o.yaw;if('sink' in o)sink=o.sink}});
@@ -1941,7 +1953,7 @@ const elan={
       const armed=p.act?.loadAt||(charging&&power?1:armPose&&!a.startsWith('heavy')?round(m.prep*.35):0),load=armed&&striking<0?smooth((frame+1)/armed)*(1-min(1,hit)):0;
       if(load){
         const c=armPose,rel=p.act.held&&!charging?saturate((p.act.t-p.act.loadAt)/5):0;
-        if(c){
+        if(c&&!geste){
           const {s,h,f:F,toe}=c;stance(...s,load);
           for(let i=0;i<2;i++){target(i,...h[i],load);aim(i,...F[i],load);toeLift[i]=mix(toeLift[i],i===c.leg?toe??0:0,load)}roll=mix(roll,0,load);
           if(c.club)club.normalize().lerp(V(...c.club).normalize(),load).normalize();
@@ -1962,7 +1974,7 @@ const elan={
       const onVolley=foot&&a==='ult'&&m&&p.act.t-m.prep<8;
       // Le ballon posé au pied n'a plus de place quand le corps est couché ou culbute.
       const holds=!!ball&&!p.ball&&!p.court&&!onVolley&&!(foot&&(a==='lying'||a==='tumble'||a==='getup'||sink<-.1));
-      let tether=false;
+      let tether=false,porte=1; // porte : part du ballon tenue par la main, le reste par la hanche (Malo)
       if(ball){
         ball.visible=holds;
         if(holds){
@@ -1990,7 +2002,7 @@ const elan={
             ball.rotation.z=t*(run?7:4);
           }else if(foot){
             // Le ballon suit le pied qui frappe (le plus haut) ; au sol il reste devant le pied avant, ou sous la semelle.
-            const sole=feet[1].y>feet[0].y?feet[1]:feet[0],lift=charging&&power?0:p.ground?saturate((sole.y-.25)/.35):1;
+            const sole=feet[1].y>feet[0].y?feet[1]:feet[0],lift=charging&&power||p.ground&&sole.x<-.1?0:p.ground?saturate((sole.y-.25)/.35):1;
             const rest=V(run?.837+.192*cos(TAU*stride):a==='idle'||win||a==='special'&&p.act?.charging?feet[0].x+.05:.739,.211/height+(run?.078*abs(swing):0),.087);
             ball.position.copy(sole).add(V(.26,-.03,.096));
             if(p.ground&&!p.held)ball.position.lerpVectors(rest,ball.position,lift);
@@ -2004,7 +2016,11 @@ const elan={
           }else{
             ball.position.set(x+.173+sin(lean)*.316,y+.295,.541);
             ball.rotation.z=.47-lean*.644;
-            if(a==='specialU'){
+            if(geste){
+              // Le ballon quitte la hanche pour prolonger le poing pendant le coup, puis y revient.
+              tether=true;porte=smooth(min((frame+1)/3,(m.prep+m.active+m.recovery-frame)/6));
+              hands[1].lerp(ball.position.clone().add(V(.218,-.051,.045)),1-porte);
+            }else if(a==='specialU'){
               ball.position.lerp(V(.302,2.657,0),hit);
             }else if(!isGrip&&a!=='throw'&&a!=='specialF'&&a!=='ledge'&&!ult){
               hands[1].copy(ball.position).add(V(.218,-.051,.045));
@@ -2097,6 +2113,7 @@ const elan={
       // Deux mains passées chacune du côté de l'autre épaule (le buste a tourné sous des cibles fixes) : les bras se
       // croiseraient à travers la poitrine, chaque main reprend donc son côté. Pas pour un objet tenu, le club, ni une main posée au sol.
       const crossed=!(holds&&!foot)&&!golf&&min(hands[0].y,hands[1].y)>.6&&local(hands[0].clone().setY(hands[0].y-1.152)).x<-.1&&local(hands[1].clone().setY(hands[1].y-1.152)).x>.1;
+      const tendre=(w,from,L)=>{const d=w.clone().sub(from),n=d.length();if(n<L)w.addScaledVector(d,min(.28,L-n)/n);if(p.ground&&!roll)w.y=max(w.y,.165-1.152)};
       const grip=V();
       for(let i=0;i<2;i++){
         const s=i?1:-1, limb=sides[i], {L1,L2,K1,K2,armK,legK}=own[i];
@@ -2109,6 +2126,10 @@ const elan={
         // l'impact tombe toujours dans la zone de touche du moteur, quelle que soit la stature (strike = 0 hors des coups).
         const world=v=>V(v.x/height,(v.y+1.152)/height-1.152,v.z/height);
         const toeHit=world(toe),wristHit=world(wrist),kickAt=smooth((toe.distanceTo(hip0)/1.122-.7)/.2),punchAt=smooth((wrist.distanceTo(shoulder0)/.852-.7)/.2);
+        if(geste){
+          // Un coup dessiné tendu l'est chez tous : un bras plus long que le gabarit va plus loin au lieu de se plier.
+          tendre(wristHit,shoulder,.96*(L1+L2));if(toe.y>-.98)tendre(toeHit,hip,.985*(K1+K2));
+        }
         toe.sub(hip0).multiplyScalar(legK).add(hip).lerp(toeHit,strike*kickAt);
         // Une main posée (au sol, au rebord) reste où elle est ; les autres suivent l'épaule et l'allonge de l'athlète.
         if(!pin)wrist.lerp(wrist.clone().sub(shoulder0).applyQuaternion(posture).multiplyScalar(armK).add(shoulder),smooth((wrist.y+1.152-.2)/.4));
@@ -2202,7 +2223,8 @@ const elan={
         const free=handAngle===null||ballHand!==i?1-palm:0;
         limb.fingers.rotation.set(s*.18,-Math.atan2((wrist.z-knee.z)*free,Math.hypot(wrist.x-knee.x,wrist.y-knee.y)),palmAngle,'ZYX');
         if(tether&&i===ballHand){
-          ball.position.copy(wrist).add(V(.194*cos(angle),.194*sin(angle),.123));
+          const pris=wrist.clone().add(V(.194*cos(angle),.194*sin(angle),.123));
+          if(rugby)ball.position.lerp(pris,porte);else ball.position.copy(pris);
           if(p.ground)ball.position.y=max(ball.position.y,.215/height-1.152);
         }
         const tail=tails[i];tail.visible=!foot&&!rugby&&!lin&&!muay&&!nage&&!golf&&!V9&&M.belt>0;tail.scale.y=M.belt||1;
