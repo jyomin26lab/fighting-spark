@@ -50,7 +50,7 @@ for(const to of rigs){const a=M.bake(3,'idle',{rig:rigs[3]}),p=C.sample(a,0),q=C
  const c=M.cleanAnim(a);assert.equal(c.dur,28);M.use([c]);const m=L.books[0].side;assert(m.exact&&m.prep===9&&m.active===5&&m.damage===23&&m.zone.w>0);
  L.setFeel('ultimate');assert.equal(L.books[0].side.prep,9);L.fitBody(0);
  const fight=(gap,change)=>{const g=new L.Duel([0,1],0,2);const [p,q]=g.ps;Object.assign(p,{x:0,face:1});Object.assign(q,{x:gap,face:-1});change?.(g);g.start(p,'side');let at=-1;const cues=[];for(let i=0;i<40;i++){g.tick([]);cues.push(...g.events.filter(e=>e.type==='cue').map(e=>e.cue.name));if(q.hp&&at<0)at=i}return {hp:q.hp,at,cues}};
- const hit=fight(1.3);assert.equal(hit.hp,23);assert(hit.at>=9&&hit.at<=13,'touche à '+hit.at);assert.deepEqual(hit.cues,['lourd','leger']);assert.equal(fight(4).hp,0);assert.deepEqual(fight(4).cues,['lourd']);
+ const hit=fight(1.3);assert.equal(hit.hp,23);assert(hit.at>=9&&hit.at<=13,'touche à '+hit.at);assert.deepEqual(hit.cues,['lourd','leger']);assert.equal(fight(4.3).hp,0);assert.deepEqual(fight(4.3).cues,['lourd']);
  // Zone faible : sa force à elle. Corps intouchable : rien.
  M.use([M.cleanAnim({...c,boxes:[{...c.boxes[0],damage:5}]})]);L.fitBody(0);assert.equal(fight(1.3).hp,5);
  // Déplacement dessiné : la distance parcourue est celle de la piste.

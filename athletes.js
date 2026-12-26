@@ -308,7 +308,7 @@ const chargePoses=[
   // Chaque athlète : familles de départ, puis ce que son sport lui donne en propre.
   const MORPHS=[
     // Naël, basket : le plus grand du roster, envergure immense, grandes mains, buste fin, épaules hautes.
-    mix2('longLimbs',{height:1.12,torso:1.06,neck:1.45,neckW:.8,head:.86,shoulders:1.12,chest:.82,depth:.74,waist:.68,pelvis:.8,hand:1.3,foot:1.25,
+    mix2('longLimbs',{height:1.2,torso:1.06,neck:1.45,neckW:.8,head:.86,shoulders:1.12,chest:.82,depth:.74,waist:.68,pelvis:.8,hand:1.3,foot:1.25,
       upper:1.32,fore:1.36,thigh:1.24,calf:1.3,upperT:[.78,.72],foreT:[.8,.7],thighT:[.8,.72],calfT:[.8,.62]}),
     // Aya, judo : poire large et dense, dos épais, cou absent, grandes mains, bassin très large, jambes épaisses.
     mix2('heavyweight',{height:.98,head:1,neck:.3,shoulders:1.12,shoulderVolume:1,chest:1.2,depth:1.5,waist:1.4,pelvis:1.75,upperT:[1.3,1.25],foreT:[1.3,1.35],hand:1.6,
@@ -1631,7 +1631,7 @@ const chargePoses=[
       head.position.set(0,.62*M.torso+.207*M.neck+.223*M.head-.123,.027).applyQuaternion(trunk.quaternion).add(hips);
       head.rotation.set(.028,turnHead,headTilt-lean*.351,'ZXY');
       // Une main ne traverse pas le buste : une cible à l'intérieur ressort par la face la plus proche (devant, dos ou côté).
-      const unturn=trunk.quaternion.clone().invert(),box=trunk.geometry.boundingBox||(trunk.geometry.computeBoundingBox(),trunk.geometry.boundingBox);
+      const unturn=trunk.quaternion.clone().invert(),box=trunk.userData.corps||trunk.geometry.boundingBox||(trunk.geometry.computeBoundingBox(),trunk.geometry.boundingBox);
       const outside=w=>{
         const q=w.clone().sub(hips).applyQuaternion(unturn).divide(trunk.scale),m=.07;
         if(q.y<box.min.y||q.y>box.max.y||q.x<=box.min.x-m||q.x>=box.max.x+m||q.z<=box.min.z-m||q.z>=box.max.z+m)return;
