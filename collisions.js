@@ -164,7 +164,7 @@ function fitBody(id){
  const was=fitted.get(id)?.was||silhouettes[id];
  silhouettes[id]=m||own?bakeBody(id,makeAthlete(id,false)):was;fitted.set(id,{key,was});
 }
-const meshBox=o=>o.geometry.boundingBox||(o.geometry.computeBoundingBox(),o.geometry.boundingBox);
+const meshBox=o=>o.userData.corps||o.geometry.boundingBox||(o.geometry.computeBoundingBox(),o.geometry.boundingBox);
 // Articulations d'un modèle posé, dans le plan de jeu : les mêmes points pour le relevé des silhouettes et pour SPARK STUDIO.
 function jointsOf(rig){
  const P=rig.parts,v=new THREE.Vector3(),origin=o=>{v.setFromMatrixPosition(o.matrixWorld);return [v.x,v.y]},end=o=>{const b=meshBox(o);v.set(b.max.x*.85,(b.min.y+b.max.y)/2,(b.min.z+b.max.z)/2).applyMatrix4(o.matrixWorld);return [v.x,v.y]};

@@ -430,6 +430,13 @@ Images générées : elles entrent par `assets/atelier.py`, qui les range avec 1
 
 `#renderdebug` (développement seulement) montre fil de fer, normales, profondeur, repères, matières, couches, transparences, morceaux, silhouettes, instances et ombres, et coupe chaque effet séparément. Son relevé ne supprime rien : il donne des endroits à regarder.
 
+## Naël peint
+
+- `nael/modele.js` taille ses pièces par-dessus le corps d’`athletes.js` : squelette, gestes et longueurs sont communs, seules les formes et la matière changent. `TENUE1` et `TENUE2` donnent quatre tons par couleur : ombre, moyen, clair, éclat.
+- Yeux, étoile, numéro et bandes sont découpés dans les facettes (`decouper`), jamais posés dessus : rien ne peut clignoter.
+- Les zones de touche suivent le corps sous le vêtement (`userData.corps`), pas l’ampleur du pantalon.
+- Un autre athlète dans ce style : mêmes outils, ses propres pièces.
+
 ## Venus Perera
 
 - Combattante n° 9 de `roster`. CHIMÈRE-09 passe au n° 10 : écris `BOSS`, jamais un chiffre.

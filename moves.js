@@ -185,6 +185,7 @@ function movesFor(f){
  // Un nouvel athlète n'a besoin que de ces champs (sinon 0 et 2 par défaut), pas d'une ligne dans duel.js.
  out.specialF.dash=[.37,-.03,.2,.23,.23,.07,.24,.3,0][f.id]??0;
  out.ult.range=[4.5,3.2,6.5,2.4,1.9,1.4,2,6,2.4,2.6][f.id]??2;
+ if(f.id===0)out.airD.zone.h+=.12; // le ballon du dunk part de plus haut : Naël est le plus grand
  if(f.id===0||f.id===3)out.ult.dash=f.id===3?.31:.25;
  if(f.id===2){
   out.ball=move('move.curveball',0,1,0,12,36,.2,.0024,0,0,.44,.44,'ball');
