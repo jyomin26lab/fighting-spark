@@ -128,10 +128,10 @@ const acte1=(()=>{
  }
  // Le test, à travers les yeux du protagoniste.
  function* test(){
-  const h=H(),K='kanda',E1=cine.E,face=-.24;cine.dalle.mode='veille';yield* va('hero',[-.3,-.9],{});yield* va(K,[2.2,.6],{wait:false});yield* wait(24);
+  const h=H(),K='kanda',E1=cine.E,face=-.24;cine.dalle.mode='veille';yield* va('hero',[-.3,-.35],{});yield* va(K,[1.55,-.4],{wait:false,dir:O+face});yield* wait(24); // tous deux devant l'anneau, jamais dedans
   // Les yeux du protagoniste : posés dans sa tête, tournés comme lui, un peu plus haut ou plus bas. Ses mains et ses manches restent dans le champ.
   const oeil=(d,y,o=0)=>{const a=face+o,x=h.x+.12*cos(face),z=h.z-.12*sin(face),Y=h.y+2.06*h.size;return [[x,Y,z],[x+d*cos(a),Y+y,z-d*sin(a)],62]};
-  cut([-3.4,2.1,4],[-.2,1.4,-1],40);h.turn=h.dir=face;joue('hero','attente','timide');yield* until(()=>!R.who(K).path,300);place(K,1.35,-1.55,O+face);regarde(K,'hero');h.lx=h.lz=null;
+  cut([-3.4,2.1,4],[-.2,1.4,-1],40);h.turn=h.dir=face;joue('hero','attente','timide');yield* until(()=>!R.who(K).path,300);regarde(K,'hero');h.lx=h.lz=null;
   glide([-2.4,1.9,.8],[.8,1.5,-1.4],46,70);yield* wait(66);glide(...oeil(2,-.2),50);yield* wait(48);h.sansTete=true;joue('hero','paumes','calme');yield* wait(8);glide(...oeil(1,-.62),44);yield* wait(80);
   // Le docteur approche son appareil du visage.
   glide(...oeil(2,.16),40);yield* wait(24);yield* va(K,[h.x+1.3*cos(face),h.z-1.3*sin(face)],{pace:.035});tourne(K,'hero');regarde(K,'hero');joue(K,'ajuste','calme');yield* wait(74);sound('menu');yield* wait(30);
@@ -161,7 +161,7 @@ const acte1=(()=>{
   yield* test();vu('test');musiqueDe=null;flag('indice_test',true);
   // Il choisit : les neuf passions reviennent autour de lui.
   yield* fade(1,20,'#fff');const pan=cine.choisir(P().fiche,P().style??0);R.decor=pan.decor;R.veil.to=0;R.veil.by=.05;const n=yield* R.ouvrir(pan);P().style=n;P().speciaux=[n,n,n,n];flag('discipline_choisie',true);
-  yield* fade(1,8,'#fff');R.decor=null;fx=t=>cine.ecran(t);cine.dalle.mode='veille';const h=H(),K='kanda',sport=tr(fighters[n].sport);h.sansTete=false;h.visible=true;place('hero',0,.9,S);place(K,1.5,2.6,O);tourne(K,'hero');tourne('hero',K);h.turn=h.dir;regarde('hero',K);joue('hero','poings','decide');h.teinte=cine.nues[n];h.eclat=.5;yield* fade(0,24,'#fff');
+  yield* fade(1,8,'#fff');R.decor=null;fx=t=>cine.ecran(t);cine.dalle.mode='veille';const h=H(),K='kanda',sport=tr(fighters[n].sport);h.sansTete=false;h.visible=true;place('hero',0,1.3,S);place(K,1.5,2.6,O);tourne(K,'hero');tourne('hero',K);h.turn=h.dir;regarde('hero',K);joue('hero','poings','decide');h.teinte=cine.nues[n];h.eclat=.5;R.shoot('hero',K,'gros');yield* fade(0,24,'#fff');
   for(let i=0;i<40&&!R.skip;i++){h.eclat=.5*(1-i/40);yield}h.eclat=0;joue('hero','attente','content');const D={mots:{sport}};
   yield* say(K,'choix_1',{...D,geste:'recule',humeur:'surprise'});yield* say(K,'choix_2',{geste:'pense',humeur:'joie'});yield* say(K,'choix_3',{geste:'tablette',humeur:'content'});yield* say(K,'choix_4',{geste:'joie',humeur:'joie'});yield* say(K,'choix_5',{geste:'enthousiaste',humeur:'joie'});
   yield* va(K,[h.x+1.25*cos(h.dir),h.z-1.25*sin(h.dir)],{pace:.05});tourne(K,'hero');joue(K,'donne','content');joue('hero','tend','content');yield* wait(30);P().objets.carte=1;sound('upgrade');yield* carteSpark();etape('tuto');
@@ -192,7 +192,7 @@ const acte1=(()=>{
  }
  // Resté seul, le docteur relit la machine.
  function* seul(){
-  const h=H();yield* fade(1,20);yield* R.aller('labo',7,6.8,S);h.visible=false;scene({...un('kanda',{x:0,z:-3.4,dir:N,geste:'tablette',outil:'tablette',humeur:'content'})});cine.dalle.mode='veille';fx=t=>cine.ecran(t);musiqueDe='';
+  const h=H();yield* fade(1,20);yield* R.aller('labo',7,6.8,S);h.visible=false;scene({...un('kanda',{x:0,z:-4.5,dir:N,geste:'tablette',outil:'tablette',humeur:'content'})});cine.dalle.mode='veille';fx=t=>cine.ecran(t);musiqueDe='';
   cut([2.6,1.9,1.4],[0,1.7,-6],40);yield* fade(0,30);yield* va('kanda',[0,-6.2],{pace:.04});joue('kanda','ecoute','content');yield* wait(40);cine.dalle.mode='signatures';sound('menu');yield* wait(40);
   cut([.3,2.2,-8.9],[0,2.02,-6.2],30);glide([.1,2.18,-8.3],[0,2.08,-6.2],26,170);joue('kanda','attente','surprise');yield* wait(56);joue('kanda',null,'inquiet');yield* wait(30);yield* say('kanda','seul',{cam:false,lent:true,humeur:'inquiet',regard:false,auto:true});yield* fade(1,9);h.visible=true;cine.dalle.mode='veille';finScene();musiqueDe=null;
  }

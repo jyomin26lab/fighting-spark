@@ -50,11 +50,11 @@ const repos=(()=>{
  function* cantine(q){
   if(plein()){yield* say(q.id,'cuisinier_1',{geste:'jongle',humeur:'rire'});return}
   // Les fruits qu'il jongle attendent la fin du service.
-  const jeu=q.extra;q.extra=null;for(const o of Object.values(q.jouets||{}))o.visible=false;
+  const jeu=q.extra;q.extra=null;
   yield* say(q.id,'cuisinier_sert',{geste:'enthousiaste',humeur:'joie'});joue(q.id,'donne','joie');const bol=sac.objet('repas',.8),h=H();
   try{pose(bol,h.x+(q.x-h.x)*.42,1.02,-9.42);yield* wait(30);joue('hero','mange','content');yield* wait(34);yield* remonter(null,50)}finally{ote(bol)}
   const n=(flag('plateaux')||0)+1;flag('plateaux',n);joue('hero','joie','joie');yield* wait(26);if(n>=3&&!P().pins.gourmand){yield* say(q.id,'cuisinier_pin',{geste:'rit',humeur:'rire'});yield* sac.recevoir('gourmand')}
-  joue(q.id,'jongle','rire');q.extra=jeu;for(const o of Object.values(q.jouets||{}))o.visible=true;
+  joue(q.id,'jongle','rire');q.extra=jeu;
  }
 
  // ── À bout de forces. Le Spark vacille, les genoux cèdent, puis un lit quelque part. On ne perd que le chemin.

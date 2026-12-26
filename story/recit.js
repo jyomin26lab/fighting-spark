@@ -26,7 +26,7 @@ const recit=(()=>{
   const list=act.peuple(L.id,P),keep=new Set();foule.forEach(f=>{if(f.o)f.o.visible=false});const old=foule;foule=[];
   const next=list.filter(s=>!s.foule).map(s=>{
    let h=every.get(s.id);const stay=h&&gens.includes(h)&&h.lieu===L;if(!h){h=new Habitant({...s});every.set(s.id,h)}
-   if(!stay||s.force)Object.assign(h,{haut:0,couche:false,path:null,rest:0,leg:0,lx:null,suit:null,eclat:0,visible:true,geste:'attente',humeur:'calme',arret:null,furtif:false,pace:0,parler:null,libre:null},s,{turn:s.dir??h.turn,net:true});else Object.assign(h,{parler:s.parler,veut:s.veut});
+   if(!stay||s.force)Object.assign(h,{haut:0,couche:false,path:null,rest:0,leg:0,lx:null,suit:null,eclat:0,visible:true,geste:'attente',humeur:'calme',arret:null,furtif:false,pace:0,parler:null,libre:null,extra:s.extra},s,{turn:s.dir??h.turn,net:true});else Object.assign(h,{parler:s.parler,veut:s.veut});
    h.lieu=L;if(s.y==null)h.y=L.ground(h.x,h.z,s.sur??1.5);keep.add(h);return h});
   for(const h of gens){if(!keep.has(h)&&!suite.includes(h))h.hide();if(!scene)h.reprise=null}
   gens=[...next,...suite.filter(h=>!keep.has(h))];
@@ -134,7 +134,7 @@ const recit=(()=>{
   if(f&&r.n>-30){h.dir=f.dir;return}h.reprise=null;
   if(f){h.hide();gens.splice(gens.indexOf(h),1);f.corps=null;f.lache=true;return}
   // Ce qu'il fait maintenant peut avoir changé avec ce qui vient d'être dit.
-  const s=act.peuple(L.id,P).find(s=>s.id===h.id)||{},a=r.av;if(s.extra!==h.extra){for(const o of Object.values(h.jouets||{}))o.removeFromParent();h.jouets=null}
+  const s=act.peuple(L.id,P).find(s=>s.id===h.id)||{},a=r.av;
   Object.assign(h,{geste:s.geste||a.geste,humeur:s.humeur||'calme',dir:a.rest>0?a.dir:s.dir??a.dir,extra:s.extra,path:s.path||a.path,leg:a.leg,rest:a.rest,arret:a.arret});
  }
  const lancer=(fn,...a)=>{if(scene)return false;vie.lache();cible=null;hero.path=null;hero.moved=0;scene=fn(...a);press.ok=false;return true};
