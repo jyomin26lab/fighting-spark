@@ -297,7 +297,7 @@ const monde=(()=>{
      if(this.parle>0){v[5]+=.05*max(0,sin(t*6.3+this.seed))*(noise(floor(t*1.6)+this.seed)>.4);v[4]+=.05*sin(t*2.7+this.seed)}
      // Tourner sur place se fait avec les pieds.
      if(this.pivote>.05){const a=t*11;v[13]+=.08*this.pivote*max(0,sin(a));v[16]+=.08*this.pivote*max(0,-sin(a))}}
-    this.p.anim='idle';this.p.play={v,roule:seul||A?.k>0,bassin:A?.k?A.out.bassin*A.k:0,plancher:A?A.niveau/(this.rig.morph.height*K):0};
+    this.p.anim='idle';this.p.play={v,droit:true,roule:seul||A?.k>0,bassin:A?.k?A.out.bassin*A.k:0,plancher:A?A.niveau/(this.rig.morph.height*K):0};
    }
    if(near)r.pose(this.p,t);if(this.sansTete!=null)(r.tete??=r.root.getObjectByName('visage').parent).visible=!this.sansTete;
    const cote=A?-A.penche+(A.k?A.out.lateral*A.k:0):0;
@@ -352,8 +352,8 @@ const monde=(()=>{
   const p={id:rig.id,i:0,anim:'idle',ground:true,face:1,play:null,ball:look.athlete!=null?undefined:{},now:0},list=[];
   rig.root.traverse(o=>{if(o.isMesh&&!/ballon|esprit|ecusson/.test(o.name))list.push(o)});
   for(let f=0;f<n;f++){
-   const u=f/n;if(geste){p.play={v:fast?gestes.G[geste](u,foulee,vite):gestes.G[geste](u*loop),roule:!!fast}}else{p.phase=p.gesture=u;p.travelled=u*3}
-   rig.pose(p,f*5);rig.pose(p,f*5+2);rig.root.updateMatrixWorld(true);
+   const u=f/n;if(geste){p.play={v:fast?gestes.G[geste](u,foulee,vite):gestes.G[geste](u*loop),droit:true,roule:!!fast}}else{p.phase=p.gesture=u;p.travelled=u*3}
+   rig.pose(p,f*5);rig.pose(p,f*5+2);rig.root.updateMatrixWorld(true);rig.suivre(f*5+2);
    const pos=[],col=[],surf=[];for(const o of list){if(!visibleIn(o,rig.root))continue;const g=o.geometry,P=g.attributes.position,I=g.index,N=I?I.count:P.count;for(let i=0;i<N;i++){const k=I?I.getX(i):i;v.fromBufferAttribute(P,k).applyMatrix4(o.matrixWorld);pos.push(v.x,v.y,v.z);if(!f){const C=g.attributes.color,S=g.attributes.surf;col.push(C.getX(k),C.getY(k),C.getZ(k));surf.push(S?S.getX(k):.8,S?S.getY(k):0)}}}
    if(!f){base=new T.BufferGeometry();base.setAttribute('position',new T.Float32BufferAttribute(pos,3));base.setAttribute('color',new T.Float32BufferAttribute(col,3));base.setAttribute('surf',new T.Float32BufferAttribute(surf,2));base.computeVertexNormals();base.computeBoundingSphere();base.boundingSphere.radius+=.6}
    frames.push(new T.Float32BufferAttribute(pos,3));

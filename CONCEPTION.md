@@ -26,6 +26,8 @@ node tests/interface.cjs
 node tests/ultime.cjs
 node tests/langues.cjs
 node tests/doublage.cjs
+node tests/coiffures.cjs
+node tests/etoffes.cjs
 node build.mjs
 node tests/browser.mjs 720 dist
 node tests/browser.mjs 1080 dist
@@ -330,6 +332,10 @@ L’ordinateur appuie sur les mêmes boutons que le joueur. Il ne lit jamais ses
 - `recit.js` : ce que les scènes savent faire (dire, demander, marcher, cadrer, fondre, changer de lieu), le moteur de dialogue et l’exploration. `cine.js` : les images du test et du passage depuis le menu. `montage.js` : les souvenirs du prologue, de vrais petits lieux filmés.
 - `monde.js` : décor, collisions, caméra, habitants. `hikari.js` : les zones, leur terrain, leurs rues, leur chargement par morceaux. `matieres.js` : les textures. `architecture.js`, `batiments.js` (commerces par métier, immeubles, fresques), `nature.js`, `objets.js`, `lieux/` : les décors. Dans `lieux/`, `scenes.js` garde les petites scènes de vie du dehors et `salles.js` ce que les gens ont laissé dans chaque pièce ; les autres fichiers bâtissent les murs et placent le tout. `habitants.js` : qui est où, et ce qu’il fait.
 - `apparence.js`, `creation.js` : le personnage du joueur. Une seule fiche (`P.fiche`) l’habille partout : exploration, scènes, duels, sauvegardes.
+- `coiffures.js` : les 13 coiffures. Une calotte qui épouse le crâne, des mèches par-dessus, et pour les longueurs des brins qui pèsent (`Chevelure`, réglages en tête de la classe). Contrôle : `node tests/coiffures.cjs`.
+- `corps.js` : tout ce qui est sous la tête, corps et vêtements ordinaires. Une pièce est une suite d’anneaux ; un membre roule toujours son +x vers le pli (`tourner`, athletes.js), donc une couture reste à sa place. `droit`, dans une pose, tient les hanches de face au lieu de la garde de trois quarts.
+- `costumes.js` : les tenues d’un seul personnage (docteur Kanda, Ren, Mei, Kaï, les deux agents de NULL). Pour en ajouter une : une entrée ici, son nom dans `haut` de la fiche.
+- `etoffes.js` : le tissu qui pend (manteaux, jupes, tabliers, bouts de ceinture). Une grille de points cousue au buste par son premier rang ; les jambes sont des murs qui la poussent vers l’extérieur. Il n’a aucun effet sur les zones de touche. Contrôle : `node tests/etoffes.cjs`.
 - `regles.js` (`Regles`) : santé, statistiques, objets, pin’s. Des nombres seuls, tous réglables en tête de fichier. Trois couches jamais mélangées : ce que le joueur a construit (`stats`), ce qu’il porte (`epingles`), ce qui passe (`effets`). Rien n’est stocké d’un bonus : `mods()` recalcule tout, dans des bornes, et seul un duel de l’histoire le reçoit.
 - `guide.js` (`guidage`) : la boussole, l’objectif rappelé, les leçons, les « ! ». Il ne décide de rien : le but vient de `acte1.but()`, les quêtes de `quetes.offre()`. `cap()` cherche la prochaine porte ou le prochain quartier entre deux lieux.
 - Ajouter une étape à l’histoire : son point dans `BUTS` (acte1.js) et son texte `obj_*`. Un nouvel intérieur : ce sur quoi il donne, dans `DONNE` (guide.js). Une leçon : une ligne dans `LECONS` (le moment, la touche, ce qui montre que c’est compris) et `lecon_*` ; elle ne se donne qu’une fois (drapeau `appris_*`).
