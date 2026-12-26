@@ -146,6 +146,8 @@ const wakes=[
 ];
 // D'où vient l'élan d'un coup. STATIONARY reste sur ses appuis, SMALL_STEP avance d'un pas court, les autres gardent leur course.
 // slide : part de la vitesse perdue par pas au sol, step : petite poussée au contact.
+// Portée réelle de chaque ultime, de l'athlète au centre de l'adversaire : derrière, devant. Mako : autour de l'ombre. Vérifiée par tests/ultime.cjs.
+const ultReach=[[-5.4,6],[-3.5,6.3],[0,8.2],[0,7.3],[-3.4,4.4],[0,3.1],[0,3.7],[-1.3,1.3],[-2.1,4.2],[0,4.3],[0,7.9]];
 const movementModes={STATIONARY:{slide:.36,step:0},SMALL_STEP:{slide:.24,step:.03},CUSTOM:{slide:.2,step:.02},MOMENTUM_BASED:{},LUNGE:{},FORWARD_ADVANCE:{},AERIAL_DRIFT:{},DASH:{}};
 const movementOf=k=>k.startsWith('jab')?'STATIONARY':/^(side|up|down|getup)$/.test(k)?'SMALL_STEP':k==='dash'?'MOMENTUM_BASED':k.startsWith('heavy')?'CUSTOM':k.startsWith('air')?'AERIAL_DRIFT':k==='dodge'?'DASH':k==='specialF'||k==='ult'?'LUNGE':k==='special'||k==='follow'?'FORWARD_ADVANCE':'CUSTOM';
 // Propriétés d'impact. trip : fait tomber même à 0 % (1 sur le dos, -1 sur le ventre), tumble : culbute assurée, bounce : écrase au sol
@@ -307,7 +309,7 @@ const feelFields=[
  ['Élan',['runJump','Course → saut ×',1,.4,1.1,.01],['dashJump','Départ → saut ×',1,.4,1.1,.01],['doubleTurn','Double saut à contre-sens ×',.43,0,1,.01],
   ['landKeep','Atterrissage ×',1,.3,1,.01],['landSlide','Freinage de la réception',.042,.005,.1,.001],['dodgeKeep','Fin d’esquive, par pas ×',.74,.5,.98,.01],['specialKeep','Fin d’un spécial qui fonce ×',.29,.05,1,.01]],
  ['Coups aériens',['aerials','Réglages propres à chaque coup (0/1)',0,0,1,1],['aerialSpeed','Vitesse pendant un coup (0 = la sienne)',.143,0,.25,.001],['aerialControl','Contrôle pendant un coup ×',.5,.1,1.5,.01]],
- ['Rythme des coups',['attackSpeed','Vitesse des attaques ×',1,.5,1.6,.01],['startup','Démarrage ×',1,.5,2,.01],['activity','Phase active ×',1,.5,2,.01],['recovery','Récupération ×',1,.5,2,.01],['landLag','Réception d’un aérien ×',1,.2,2,.01]],
+ ['Rythme des coups',['attackSpeed','Vitesse des attaques ×',1,.5,1.6,.01],['startup','Démarrage ×',1,.5,2,.01],['activity','Phase active ×',1,.5,2,.01],['recovery','Récupération ×',1,.5,2,.01],['landLag','Réception d’un aérien ×',1,.2,2,.01],['ultInv','feel.ultimate_start_invincibility_frames',0,0,40,1]],
  ['Rythme par famille',...Object.entries(families).flatMap(([k,n])=>[[k+'P','feel.startup_of'+'|'+n,1,.5,2.5,.01],[k+'A','feel.active_of'+'|'+n,1,.5,2,.01],[k+'R','feel.recovery_of'+'|'+n,1,.5,2,.01]])],
  ['Impact et projection',['hitstop','Arrêt sur impact ×',1,0,2,.01],['multiStop','Arrêt maximal d’un impact intermédiaire',18,1,18,1],['hitstun','Étourdissement ×',1,.5,1.6,.01],['knockback','Éjection ×',1,.5,1.6,.01],
   ['decay','Perte de vitesse du recul ×',1,.3,2,.01],['launchStart','Allure au départ de la projection',1,.5,1,.01],['launchEnd','Allure en fin de projection',1,.4,1,.01]],
@@ -343,7 +345,7 @@ const reworked={runRamp:10,groundAccel:.72,groundDecel:.74,turn:1.08,attackSlide
  runJump:.95,dashJump:.95,doubleTurn:.25,landKeep:.92,landSlide:.028,dodgeKeep:.84,specialKeep:.42,aerials:1,aerialSpeed:0,aerialControl:.85,
  volumes:1,hitPad:.05,hitReach:.14,contactMargin:.03,jabZ:1.28,tiltZ:1.22,dashZ:1.2,smashZ:1.3,tipDamage:1.1,closeDamage:.85,smashEdit:1,airZ:1.28,specialZ:1.2,multiZ:1.25,grabZ:1.15,ballZ:1.1,
  push:.05,steady:1,pushback:.5,knockdown:1,groundBounce:.5,techWindow:14,techLockout:36,
- multiStop:3,remap:1,blend:1.7,landing:1,flick:1,bufJump:8,bufAttack:7,bufSmash:8,bufSpecial:7,bufGuard:6,bufGrab:7,faf:.12,chargeAt:.45,chargeHold:120,identity:1,rebirth:1,camPan:.9,camIn:.95,camOut:.84,camDead:1.3,camLead:14,camHead:4.1,camZoom:.9,camShake:.9};
+ multiStop:3,remap:1,blend:1.7,landing:1,flick:1,bufJump:8,bufAttack:7,bufSmash:8,bufSpecial:7,bufGuard:6,bufGrab:7,faf:.12,ultInv:12,chargeAt:.45,chargeHold:120,identity:1,rebirth:1,camPan:.9,camIn:.95,camOut:.84,camDead:1.3,camLead:14,camHead:4.1,camZoom:.9,camShake:.9};
 const feelPresets={
  original:{name:'feel.original',set:{}},
  fast:{name:'feel.fast_technical',set:{...reworked,run:1.02,groundAccel:.95,groundDecel:.95,turn:1.2,runRamp:6,hopHeight:.86,rise:.94,fall:.94,apexGravity:.9,apexHang:6,fallMax:.6,fastFall:.78,fastPull:.25,

@@ -55453,6 +55453,8 @@ const wakes=[
 ];
 // D'où vient l'élan d'un coup. STATIONARY reste sur ses appuis, SMALL_STEP avance d'un pas court, les autres gardent leur course.
 // slide : part de la vitesse perdue par pas au sol, step : petite poussée au contact.
+// Portée réelle de chaque ultime, de l'athlète au centre de l'adversaire : derrière, devant. Mako : autour de l'ombre. Vérifiée par tests/ultime.cjs.
+const ultReach=[[-5.4,6],[-3.5,6.3],[0,8.2],[0,7.3],[-3.4,4.4],[0,3.1],[0,3.7],[-1.3,1.3],[-2.1,4.2],[0,4.3],[0,7.9]];
 const movementModes={STATIONARY:{slide:.36,step:0},SMALL_STEP:{slide:.24,step:.03},CUSTOM:{slide:.2,step:.02},MOMENTUM_BASED:{},LUNGE:{},FORWARD_ADVANCE:{},AERIAL_DRIFT:{},DASH:{}};
 const movementOf=k=>k.startsWith('jab')?'STATIONARY':/^(side|up|down|getup)$/.test(k)?'SMALL_STEP':k==='dash'?'MOMENTUM_BASED':k.startsWith('heavy')?'CUSTOM':k.startsWith('air')?'AERIAL_DRIFT':k==='dodge'?'DASH':k==='specialF'||k==='ult'?'LUNGE':k==='special'||k==='follow'?'FORWARD_ADVANCE':'CUSTOM';
 // Propriétés d'impact. trip : fait tomber même à 0 % (1 sur le dos, -1 sur le ventre), tumble : culbute assurée, bounce : écrase au sol
@@ -55614,7 +55616,7 @@ const feelFields=[
  ['Élan',['runJump','Course → saut ×',1,.4,1.1,.01],['dashJump','Départ → saut ×',1,.4,1.1,.01],['doubleTurn','Double saut à contre-sens ×',.43,0,1,.01],
   ['landKeep','Atterrissage ×',1,.3,1,.01],['landSlide','Freinage de la réception',.042,.005,.1,.001],['dodgeKeep','Fin d’esquive, par pas ×',.74,.5,.98,.01],['specialKeep','Fin d’un spécial qui fonce ×',.29,.05,1,.01]],
  ['Coups aériens',['aerials','Réglages propres à chaque coup (0/1)',0,0,1,1],['aerialSpeed','Vitesse pendant un coup (0 = la sienne)',.143,0,.25,.001],['aerialControl','Contrôle pendant un coup ×',.5,.1,1.5,.01]],
- ['Rythme des coups',['attackSpeed','Vitesse des attaques ×',1,.5,1.6,.01],['startup','Démarrage ×',1,.5,2,.01],['activity','Phase active ×',1,.5,2,.01],['recovery','Récupération ×',1,.5,2,.01],['landLag','Réception d’un aérien ×',1,.2,2,.01]],
+ ['Rythme des coups',['attackSpeed','Vitesse des attaques ×',1,.5,1.6,.01],['startup','Démarrage ×',1,.5,2,.01],['activity','Phase active ×',1,.5,2,.01],['recovery','Récupération ×',1,.5,2,.01],['landLag','Réception d’un aérien ×',1,.2,2,.01],['ultInv','feel.ultimate_start_invincibility_frames',0,0,40,1]],
  ['Rythme par famille',...Object.entries(families).flatMap(([k,n])=>[[k+'P','feel.startup_of'+'|'+n,1,.5,2.5,.01],[k+'A','feel.active_of'+'|'+n,1,.5,2,.01],[k+'R','feel.recovery_of'+'|'+n,1,.5,2,.01]])],
  ['Impact et projection',['hitstop','Arrêt sur impact ×',1,0,2,.01],['multiStop','Arrêt maximal d’un impact intermédiaire',18,1,18,1],['hitstun','Étourdissement ×',1,.5,1.6,.01],['knockback','Éjection ×',1,.5,1.6,.01],
   ['decay','Perte de vitesse du recul ×',1,.3,2,.01],['launchStart','Allure au départ de la projection',1,.5,1,.01],['launchEnd','Allure en fin de projection',1,.4,1,.01]],
@@ -55650,7 +55652,7 @@ const reworked={runRamp:10,groundAccel:.72,groundDecel:.74,turn:1.08,attackSlide
  runJump:.95,dashJump:.95,doubleTurn:.25,landKeep:.92,landSlide:.028,dodgeKeep:.84,specialKeep:.42,aerials:1,aerialSpeed:0,aerialControl:.85,
  volumes:1,hitPad:.05,hitReach:.14,contactMargin:.03,jabZ:1.28,tiltZ:1.22,dashZ:1.2,smashZ:1.3,tipDamage:1.1,closeDamage:.85,smashEdit:1,airZ:1.28,specialZ:1.2,multiZ:1.25,grabZ:1.15,ballZ:1.1,
  push:.05,steady:1,pushback:.5,knockdown:1,groundBounce:.5,techWindow:14,techLockout:36,
- multiStop:3,remap:1,blend:1.7,landing:1,flick:1,bufJump:8,bufAttack:7,bufSmash:8,bufSpecial:7,bufGuard:6,bufGrab:7,faf:.12,chargeAt:.45,chargeHold:120,identity:1,rebirth:1,camPan:.9,camIn:.95,camOut:.84,camDead:1.3,camLead:14,camHead:4.1,camZoom:.9,camShake:.9};
+ multiStop:3,remap:1,blend:1.7,landing:1,flick:1,bufJump:8,bufAttack:7,bufSmash:8,bufSpecial:7,bufGuard:6,bufGrab:7,faf:.12,ultInv:12,chargeAt:.45,chargeHold:120,identity:1,rebirth:1,camPan:.9,camIn:.95,camOut:.84,camDead:1.3,camLead:14,camHead:4.1,camZoom:.9,camShake:.9};
 const feelPresets={
  original:{name:'feel.original',set:{}},
  fast:{name:'feel.fast_technical',set:{...reworked,run:1.02,groundAccel:.95,groundDecel:.95,turn:1.2,runRamp:6,hopHeight:.86,rise:.94,fall:.94,apexGravity:.9,apexHang:6,fallMax:.6,fastFall:.78,fastPull:.25,
@@ -57484,7 +57486,7 @@ class Duel{
   if(key.startsWith('special')||key==='follow'){p.callout={name:m.name,at:this.clock};this.emit('cast',p)}
   if(key==='ult'){
    if(p.id===2)p.ball=null;
-   p.meter=0;this.stop=superFreeze;this.cine={i:p.i,t:0};this.emit('ult',p);
+   p.meter=0;p.inv=Math.max(p.inv,feel.ultInv);this.stop=superFreeze;this.cine={i:p.i,t:0};this.emit('ult',p);
   }
   if(key==='specialU'){p.upUsed=true;p.vy=.15;p.ground=false;if(p.id===8)p.glide=60}
   if(key==='dodge'){p.roll=!p.ground&&(p.roll?p.roll+1:true);this.emit('dodge',p)}
@@ -59805,6 +59807,8 @@ function carryOn(g,p,q,s,M,S,P){
 }
 // Chance de toucher : certaine tant que la cible est prise, puis elle fond avec le temps qu'on lui laisse et selon ses habitudes.
 function chanceOf(k,T,p,s,M,S,P){
+ // Un coup qui arrive avant la fin de son intouchabilité le traverse.
+ if(T<=s.inv-s.dt)return .02;
  const slack=T-s.lock;if(s.lock>0&&slack<=0)return .96;
  const late=Math.max(0,slack);let c=.15+.47*Math.exp(-late/13);
  // Une longue phase active et un geste qui file droit pardonnent une estimation imparfaite ; un bond se voit venir.
@@ -66814,6 +66818,7 @@ locales.fr={
  'feel.get_up_invincibility':'Intouchable en se relevant ×',
  'feel.roll_distance':'Longueur des roulades ×',
  'feel.tech_window_frames':'Fenêtre de rattrapage (pas)',
+ 'feel.ultimate_start_invincibility_frames':'Intouchable au départ d’un ultime (pas)',
  'feel.lockout_after_an_attempt_frames':'Verrou après un essai (pas)',
  'feel.invincibility_after_a_tech_frames':'Intouchable après rattrapage (pas)',
  'feel.max_techable_impact_speed':'Impact maximal rattrapable (vitesse)',
@@ -71187,6 +71192,7 @@ locales.en={
  'feel.get_up_invincibility':'Get-up invincibility ×',
  'feel.roll_distance':'Roll distance ×',
  'feel.tech_window_frames':'Tech window (frames)',
+ 'feel.ultimate_start_invincibility_frames':'Invincible at ultimate start (frames)',
  'feel.lockout_after_an_attempt_frames':'Lockout after an attempt (frames)',
  'feel.invincibility_after_a_tech_frames':'Invincibility after a tech (frames)',
  'feel.max_techable_impact_speed':'Max techable impact (speed)',
@@ -77610,7 +77616,26 @@ function getPortrait(id,i=0){
  renderer.render(world,cam);
  const c=document.createElement('canvas');c.width=c.height=256;
  c.getContext('2d').drawImage(surface,(surface.width-surface.height)/2,0,surface.height,surface.height,0,0,256,256);
+ c.tetes=headIcons(models.get(modelKey(p,false)).root);
  portraits[key]=c;return c;
+}
+// La tête seule, détourée, au cadrage du portrait : une vie de l'affichage de combat. [au joueur 1, au joueur 2, perdue], cernée de la couleur du joueur puis d'encre.
+function headIcons(root){
+ const head=new Set(),hidden=[];root.getObjectByName('visage').traverse(o=>head.add(o));
+ root.traverse(o=>{if(!head.has(o)&&o.layers.isEnabled(0)){o.layers.disable(0);hidden.push(o)}});
+ renderer.render(world,cam);for(const o of hidden)o.layers.enable(0);
+ const make=()=>{const v=document.createElement('canvas');v.width=v.height=96;return v},cut=document.createElement('canvas'),g=cut.getContext('2d',{willReadFrequently:true});cut.width=cut.height=256;
+ g.drawImage(surface,(surface.width-surface.height)/2,0,surface.height,surface.height,0,0,256,256);
+ const d=g.getImageData(0,0,256,256).data;let x0=255,x1=0,y0=255,y1=0;
+ for(let i=0;i<65536;i++)if(d[i*4+3]>60){const x=i&255,y=i>>8;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+ const w=x1-x0+1,h=y1-y0+1,k=72/Math.max(w,h),stamp=(v,dx=0,dy=0)=>v.drawImage(cut,x0,y0,w,h,48-w*k/2+dx,48-h*k/2+dy,w*k,h*k);
+ const flat=color=>{const v=make(),q=v.getContext('2d');stamp(q);q.globalCompositeOperation='source-atop';q.fillStyle=color;q.fillRect(0,0,96,96);return v};
+ const ring=(q,color,r)=>{const v=flat(color);for(let a=0;a<24;a++)q.drawImage(v,r*Math.cos(a*Math.PI/12),r*Math.sin(a*Math.PI/12))};
+ return [...colors,'#6b6878'].map((color,i)=>{
+  const v=make(),q=v.getContext('2d');ring(q,'#171821',11);ring(q,color,6);if(i>1){q.drawImage(flat('#34323f'),0,0);return v}
+  // Éclaircie : à cette taille, une peau ou des cheveux sombres se perdraient dans le contour.
+  stamp(q);q.globalCompositeOperation='lighter';q.globalAlpha=.35;stamp(q);return v;
+ });
 }
 // Plan serré du regard pour l'annonce d'ultime, rendu une fois au lancement du duel.
 const closeUps=[];
@@ -79774,6 +79799,17 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
    if(heat>.9)quad(RING,x,ground(g,x,y)??y,.4,4.2,.85,pal,(t%26)/26,{seed:t/26|0,alpha:.8});
    if(load||power)for(let i=0;i<6;i++){const c=(t*.035+rand(i))%1;quad(STREAK,x+(rand(i+3)-.5)*2.4,y+.1+c*3.4,i%2?.9:-.8,.7*(1-c),.1,pal,0,{rot:PI/2,seed:i})}
   }
+  // Ultime prêt : quelques étincelles de Spark montent derrière le corps.
+  if(calm&&!p.held&&!p.deep)for(let i=0;i<4;i++){
+   const v=t*(.009+.005*rand(i))+rand(i+11),c=v%1,j=i+(v|0)*5,z=max(.6,viewSpan*.03)*(.6+.6*rand(j))*sin(PI*c);
+   quad(STAR,x+(i%2?1:-1)*(.45+.6*rand(j+23))*build(p)-p.vx*3*c,y+.2+c*2.5*build(p),-.8,z,z,hotOf(p),0,{rot:c*1.6+i,extra:1});
+  }
+  // Portée de l'ultime : pendant la préparation, un trait au sol s'étire jusqu'aux deux bornes entre lesquelles il touche.
+  if(key==='ult'&&!h&&a.t<a.m.prep&&(id!==7||a.x!==undefined)){
+   const [cx,cy]=id===7?[a.x,a.y]:[x,y],k=g.cine?1-(1-min(1,g.cine.t/24))**3:1,ends=ultReach[id].map(d=>cx+f*d*k),l=abs(ends[1]-ends[0]);
+   quad(SEG,(ends[0]+ends[1])/2,cy+.06,1.2,l,.1,pal,0,{extra:2});
+   ends.forEach((e,i)=>{if(ultReach[id][i])quad(SEG,e,cy+.8*k,1.2,1.6*k,.17,pal,0,{rot:PI/2,extra:2})});
+  }
   if(smash&&!p.held)charge(g,p);
   if(dessin){choc.trainee(g,p,limb,pal);const q=g.ps[1-p.i];choc.lance(p,flameOf(q))}else if(cfg.trails&&key.startsWith('heavy'))trail(g,p);
   if(p.bubbled){
@@ -79990,6 +80026,10 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
   if(e.type==='touch')return event(g,{...e,type:'hit',source:e.id,dir:Math.sign(e.vx)||e.dir,famille:e.perfect||e.smash?'critique':e.force>.55?'lourd':'leger',intensite:Math.max(.15,e.set?.25:e.force)});
   if(knocks.has(e.type))return event(g,{...e,type:'hit',famille:e.type==='wallbreak'||e.power>.6?'lourd':'special',intensite:Math.min(1,e.type==='wallbreak'?1:e.power)});
   if(e.type==='rebirth')return rebirthView.event(g,e,{quad,sparks,debris,pal:hotOf(g.ps[e.i]),floor:(x,y)=>ground(g,x,y)},{GLOW,STAR,RING});
+  // La jauge vient de se remplir : une seule étoile brille derrière le corps.
+  if(e.type==='ready'){
+   const p=g.ps[e.i],u=e.age/24;if(u<1)quad(STAR,p.x,p.y+1.2,-.7,3.4*(1-u)**2,3.4*(1-u)**2,hotOf(p),0,{rot:.785*u,extra:1,alpha:cfg.flash?.9:.5});return;
+  }
   const k=e.type,t=e.age/fxLife,x=e.x,y=e.y,s=e.age<0?0:t;
   const hurt=k==='hit'||k==='finish'||k==='ko'||k==='combo',src=e.source??(hurt?g.ps[1-e.i].id:e.id);
   const foe=g.ps.find(p=>p.id===src)||g.ps[e.i],pal=src===4&&foe?flameOf(foe):src===BOSS?chimeraView.hue(g,e):src,seed=(x*7.3+y*3.1+e.power*1.7)%13+13|0,dir=e.dir||1;
@@ -81404,32 +81444,52 @@ const seen=[{},{}];
 // Compteur d'enchaînement des affichages DÉTAILLÉ et ENTRAÎNEMENT : dégâts cumulés de la série en cours.
 const combo={at:-1,sum:0};
 function tallyCombo(g){const f=g.feedback;if(f?.at===g.clock&&combo.at!==f.at){combo.sum=f.count>1?combo.sum+f.damage:f.damage;combo.at=f.at}}
+// Étincelles de Spark sur la jauge pleine : elles filent vers l'étoile, puis en jaillissent. x0, x1 : départ et étoile.
+function sparkle(x0,x1,y,t,col){
+ const n=Math.round(8*(cfg.vfx??10)/10),hash=i=>Math.abs(Math.sin(i*71.7+3.1)*43758.5)%1;
+ for(let i=0;i<n;i++){
+  const u=t*(.8+.5*hash(i))+hash(i+20),k=u%1,j=i+Math.floor(u)*7,r=(6+6*hash(j+60))*Math.sin(Math.PI*k),a=6.28*hash(j+40),run=i%2;
+  const x=run?x0+(x1-x0)*(.8*hash(j+40)+.2*k):x1+Math.cos(a)*(14+40*k),py=run?y+(hash(j+80)-.5)*22*k:y+Math.sin(a)*(10+24*k);
+  if(r>1.5)star(x,py,r,i%3?col:'#ffffff',k*2+i);
+ }
+}
 function fighterPanel(g,p,t){
  const s=p.i?-1:1,X=p.i?1508:92,at=d=>X+s*d,side=p.i?'right':'left',col=colors[p.i],glow=vfx.palettes[p.id][2],full=p.meter>=100,camps=g.match?.camps,beat=.5+.5*Math.sin(t*5);
  const slab=(a,b,y,h,color)=>poly([at(a+h*.13),y,at(b+h*.13),y,at(b),y+h,at(a),y+h],color);
+ const old=seen[p.i];
+ // Touché ou sorti du cadre : le portrait encaisse, d'autant plus fort que le coup fait mal, et son fond rougit.
+ if(p.hp>old.hp||p.lives<old.lives){old.jolt=t;old.force=p.hp>old.hp?clamp(.4+(p.hp-old.hp)/16,.45,1.5):1.5}old.lives=p.lives;
+ const jolt=Math.max(0,1-(t-old.jolt)/(.22+.2*old.force))**2*old.force||0;
+ c.save();if(cfg.shake){c.translate(at(55)+Math.sin(t*83)*13*jolt,803+Math.cos(t*67)*9*jolt);c.rotate(Math.sin(t*59)*.09*jolt);c.translate(-at(55),-803)}
  // Portrait : la tête dépasse du cadre. Ultime prêt : le cadre s'illumine et l'athlète respire.
  if(full)slab(-9-3*beat,118+3*beat,742-3*beat,122+6*beat,cfg.flash?glow:paper);
- slab(-4,113,747,112,ink);slab(0,109,751,104,col);
+ slab(-4,113,747,112,ink);slab(0,109,751,104,col);if(jolt>.02){c.globalAlpha=Math.min(1,jolt)*(cfg.flash?1:.5);slab(0,109,751,104,red);c.globalAlpha=1}
  const w=full?128+4*beat:126;
  c.save();c.beginPath();for(const [d,y] of [[20,700],[129,700],[123,751],[109,855],[0,855],[14,751]])c.lineTo(at(d),y);c.clip();portrait(p.id,at(62)-w/2,855-w*.985,w,!!p.i);c.restore();
  outlined(who(p.i),at(3),844,24,paper,side,60);
  // Ressource propre à l'athlète, sur le bord du portrait.
  const stock=[p.ball?p.bonus?3:2:p.bonus?3:1,p.flow,p.ball?.level||0,p.rocks,p.rhythm?(p.beatLinks?.length||0)+1:p.act?.links?.length||0,g.ps[1-p.i].mark?g.ps[1-p.i].seals:0,p.arms,p.air,p.hole?.n||0][p.id];
  if(cfg.hud&&p.id<9&&!camps)for(let i=0;i<3;i++)gem(at(119-i*4),770+i*29,i<stock,glow);
+ c.restore();
  // Dégâts : l'information la plus grande. Le nombre sursaute quand il monte.
- const old=seen[p.i];if(p.hp!==old.hp){old.at=p.hp>old.hp?t:-9;old.hp=p.hp}
+ if(p.hp!==old.hp){old.at=p.hp>old.hp?t:-9;old.hp=p.hp}
  if(camps)outlined(nameOf(p).toUpperCase(),at(146),794,58,paper,side,250);
  else{
-  const k=Math.max(0,1-(t-old.at)*5),hot=heat(p.hp),size=94*(1+.15*k),y=787+(cfg.shake?Math.sin(t*90)*7*k:0);
+  const k=Math.max(0,1-(t-old.at)*5),hot=heat(p.hp),size=94*(1+.15*k),y=779+(cfg.shake?Math.sin(t*90)*7*k:0);
   c.font=size+'px '+typeface('Impact, Haettenschweiler, sans-serif');const nw=c.measureText(p.hp).width,pw=size*.42;
   outlined(p.hp,p.i?at(146)-pw:at(146),y,size,hot,side);outlined('%',p.i?at(146):at(150)+nw,y+size*.2,size*.5,hot,side);
  }
  // Vies. Au volley et au tennis, le ballon lui-même dit s'il reste une chance (match.js). Aux points, le score est en haut de l'écran.
  if(camps){if(rich())matchTouches(g,p,at,838)}
- else if(g.mode!==2&&g.rules?.win!==1)for(let i=0;i<(g.sudden?1:g.stocks+modOf(p,'lives',0));i++){disk(at(156+i*23),840,10,ink);disk(at(156+i*23),840,7,i<p.lives?col:'#5a5866')}
- if(cfg.hud&&!camps)outlined(nameOf(p).toUpperCase(),at(392),836,25,paper,p.i?'left':'right',130);
+ else if(g.mode!==2&&g.rules?.win!==1){
+  // Une tête par vie, grise une fois perdue. Au-delà de trois, elles rapetissent et le nom se resserre.
+  const n=g.sudden?1:g.stocks+modOf(p,'lives',0),[step,z]=n>3?[Math.min(27,108/(n-1)),38]:[37,50],tetes=getPortrait(p.id,p.i).tetes;
+  for(let i=n;i-->0;){c.save();c.translate(at((n>3?159:162)+i*step),834);c.scale(s,1);c.drawImage(tetes[i<p.lives?p.i:2],-z/2,-z/2,z,z);c.restore()}
+ }
+ if(cfg.hud&&!camps)outlined(nameOf(p).toUpperCase(),at(392),836,25,paper,p.i?'left':'right',g.stocks+modOf(p,'lives',0)>3?100:130);
  // Jauge Spark : l'étoile s'allume quand l'ultime est prêt.
  slab(141,406,856,13,ink);slab(144,403,859,7,'#5a5866');if(p.meter)slab(144,144+2.59*p.meter,859,7,full?glow:col);
+ if(full){const k=t*.9%1;slab(144+225*k,178+225*k,859,7,'#ffffff');sparkle(at(150),at(416),862,t,glow)}
  star(at(420),862,full?17+3*beat:10,full?'#ffffff':'#5a5866',full?t*.8:0);
  if(rich()){
   // Dernière technique lancée.
@@ -81447,7 +81507,9 @@ function fighterTag(g,p){
  const sx=clamp(x+offset,53,1547),sy=clamp(y,45,696);
  if(phase?.name==='DISINTEGRATION'||g.cine||typeof courtView!=='undefined'&&courtView.film.on||(g.exit&&g.winner!==p.i||drill?.result==='drill.success'&&p.i===1)&&screenId!=='replay')return;
  if(cfg.hud)outlined(who(p.i),sx,sy-3,24,col,'center');
- poly([sx-13,sy+11,sx+13,sy+11,clamp(x,sx-20,sx+20),sy+(y<35?-35:27)],ink);poly([sx-8,sy+13,sx+8,sy+13,clamp(x,sx-20,sx+20),sy+(y<35?-29:22)],col);
+ // Ultime prêt : la flèche devient une étoile de Spark.
+ if(p.meter>=100){const r=17+3*Math.sin(g.clock*.12);star(sx,sy+21,r,col,g.clock*.03);star(sx,sy+21,r*.55,'#ffffff',g.clock*.03)}
+ else{poly([sx-13,sy+11,sx+13,sy+11,clamp(x,sx-20,sx+20),sy+(y<35?-35:27)],ink);poly([sx-8,sy+13,sx+8,sy+13,clamp(x,sx-20,sx+20),sy+(y<35?-29:22)],col);}
  if(y>710||y<0||x<0||x>1600){
   const a=Math.atan2(y-sy,x-sx);
   c.save();c.translate(sx,sy);c.rotate(a);poly([32,-13,56,0,32,13],ink);poly([35,-8,50,0,35,8],col);c.restore();
@@ -92309,7 +92371,7 @@ front.onclick=e=>{
  const [x]=pointAt(e);
  nav(z.cmd||(z.adjustable&&x<z.mid?'left':'ok'),touch.device);
 };
-const visualEvents=new Set(['prisme','rayon','toupie','parfum','bris','brume','palette','touche','pigment','poudrier','lotus','eclos','fane','couronne','houppe','retouche','sudden','cast','rebirth','charge','full','release','fizzle','warp','reflect','quake','slam','seal','detonate','rhythm','hit','finish','combo','conjure','coreopen','corehit','rupture','breach','overload','assimilate','block','break','ko','catch','bounce','clash','turn','land','jump','dodge','grip','ult','volley','bolt','swap','surge','shatter','gain','barrage','splash','geyser','stroke','flag','pot','plunge','pass','bubble','trap','pop','touch','bank','ballbounce','dive','slide','arm','super','net','point','goal','dunk','ringout','spike','wallbreak','splat','wallhit','post','rim','board','rope','ropebreak']);
+const visualEvents=new Set(['ready','prisme','rayon','toupie','parfum','bris','brume','palette','touche','pigment','poudrier','lotus','eclos','fane','couronne','houppe','retouche','sudden','cast','rebirth','charge','full','release','fizzle','warp','reflect','quake','slam','seal','detonate','rhythm','hit','finish','combo','conjure','coreopen','corehit','rupture','breach','overload','assimilate','block','break','ko','catch','bounce','clash','turn','land','jump','dodge','grip','ult','volley','bolt','swap','surge','shatter','gain','barrage','splash','geyser','stroke','flag','pot','plunge','pass','bubble','trap','pop','touch','bank','ballbounce','dive','slide','arm','super','net','point','goal','dunk','ringout','spike','wallbreak','splat','wallhit','post','rim','board','rope','ropebreak']);
 function playCue(g,e){
  if(e.type==='cue'){sparkMods.cue(e.cue,e.i);return}
  const who=e.source??(['hit','finish','combo'].includes(e.type)?g.ids[1-e.i]:e.id);
@@ -92357,7 +92419,7 @@ function fightStep(inputs){
  const old=game.ps.map(p=>p.meter);
  if(story.on)story.avant(inputs);game.boxes=shown(3)||shown(4);game.tick(inputs);tallyCombo(game);if(story.on)story.apres();
  if(drill)judgeDrill();
- if(game.ps.some((p,i)=>old[i]<100&&p.meter>=100))sound('ready');
+ for(const p of game.ps)if(old[p.i]<100&&p.meter>=100)game.emit('ready',p);
  if(!film.take(game))showEvents(game.events);
  // La manette gronde avec la charge, puis bat doucement une fois pleine.
  for(const {i,act:a} of game.ps)if(a?.charging&&a.loadAt&&a.held%(a.charge<60?6:20)===0)vibrate(i,1+9*a.charge/60,100);

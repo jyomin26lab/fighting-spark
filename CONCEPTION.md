@@ -23,6 +23,7 @@ node tests/renaissance.cjs
 node tests/sound.cjs --browser
 node tests/lumiere.cjs
 node tests/interface.cjs
+node tests/ultime.cjs
 node tests/langues.cjs
 node tests/doublage.cjs
 node build.mjs
@@ -44,7 +45,7 @@ Règle permanente, valable pour toute fonctionnalité à venir :
 - **Dans l’ordre** : le corps de l’athlète, le terrain, le son, la caméra, une icône dans un élément déjà présent, et le mot en dernier recours. L’effet reste proportionné à l’importance de l’action.
 - **Avant d’écrire un mot**, se demander s’il est indispensable, si l’image, le son ou l’animation le disent déjà, si une icône suffit, si sa place est dans la fiche (`moveSheet`), le guide ou l’entraînement. L’espace vide est voulu.
 - **Mots gardés** : READY, SET, GO!, GAME!, TIME!, SUDDEN DEATH, VICTOIRE, PAUSE, les buts, et les fautes que l’image ne montre pas. Ils passent par `moment` (ui.js), courts, animés, avec leur son.
-- **Hiérarchie du HUD** : dégâts, portrait, vies, ressource et jauge Spark, nom, joueur. Texte cerné d’encre (`outlined`), pas de cadre ni de fond derrière.
+- **Hiérarchie du HUD** : dégâts, portrait, vies, ressource et jauge Spark, nom, joueur. Texte cerné d’encre (`outlined`), pas de cadre ni de fond derrière. Les têtes des vies sont découpées avec le portrait (`headIcons`, camera.js) : un nouvel athlète les a sans rien ajouter, si sa tête s’appelle `visage`. L’événement `ready` part quand une jauge se remplit (main.js) : son et éclat en découlent.
 - **Niveaux** (`cfg.hud`) : 0 MINIMAL, 1 STANDARD (défaut), 2 DÉTAILLÉ, 3 ENTRAÎNEMENT. Un texte de combat qui aide à comprendre passe par `rich()`. Une donnée technique s’ajoute à `infoNames` et passe par `shown(k)`.
 - **Accessibilité** : sous-titres, flashs réduits, secousses, vibrations et rappels de touches utiles restent.
 - **Contrôle** : `node tests/interface.cjs` joue trente duels et refuse tout texte hors liste en MINIMAL et en STANDARD. S’il échoue après un ajout, c’est l’ajout qu’il faut revoir, pas la liste.
@@ -194,6 +195,10 @@ Le décor peint et la lumière sont indépendants : la peinture reste devant la 
 - **Éditeur** — Ajoute `#lighting` à l’adresse du jeu. Tous les réglages en direct, avant/après, HDRI coupé, préréglages nommés, export et import JSON, copie vers un autre terrain. Pour en faire le réglage du jeu, reporte le JSON exporté dans `PROFILES`.
 - **Nouveau terrain** — Une ligne dans `hdriSpecs`, une dans `PROFILES`, puis `node hdri/generer.mjs`. Sans ligne dans `PROFILES`, il prend `BASE`.
 - **Contrôle** — `node tests/lumiere.cjs` : profils, fidélité des `.hdr`, fichiers importés douteux, nombre de lumières, niveau RETRO à l’identique.
+
+## Départ et portée d’un ultime
+
+`feel.ultInv` (moves.js) donne le nombre de pas intouchables après l’annonce ; il vaut 0 dans ORIGINAL, qui reste le jeu de départ. `ultReach` (moves.js) donne les bornes dessinées au sol : distance entre l’athlète et le centre de l’adversaire, derrière puis devant. Après un changement de zone, d’élan ou d’attraction d’un ultime, lance `node tests/ultime.cjs`, qui compare ces bornes aux vrais contacts.
 
 ## Cinématiques d’ultime
 

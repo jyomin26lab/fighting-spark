@@ -172,7 +172,7 @@ class Duel{
   if(key.startsWith('special')||key==='follow'){p.callout={name:m.name,at:this.clock};this.emit('cast',p)}
   if(key==='ult'){
    if(p.id===2)p.ball=null;
-   p.meter=0;this.stop=superFreeze;this.cine={i:p.i,t:0};this.emit('ult',p);
+   p.meter=0;p.inv=Math.max(p.inv,feel.ultInv);this.stop=superFreeze;this.cine={i:p.i,t:0};this.emit('ult',p);
   }
   if(key==='specialU'){p.upUsed=true;p.vy=.15;p.ground=false;if(p.id===8)p.glide=60}
   if(key==='dodge'){p.roll=!p.ground&&(p.roll?p.roll+1:true);this.emit('dodge',p)}

@@ -1200,6 +1200,7 @@ locales.fr={
  'feel.get_up_invincibility':'Intouchable en se relevant ×',
  'feel.roll_distance':'Longueur des roulades ×',
  'feel.tech_window_frames':'Fenêtre de rattrapage (pas)',
+ 'feel.ultimate_start_invincibility_frames':'Intouchable au départ d’un ultime (pas)',
  'feel.lockout_after_an_attempt_frames':'Verrou après un essai (pas)',
  'feel.invincibility_after_a_tech_frames':'Intouchable après rattrapage (pas)',
  'feel.max_techable_impact_speed':'Impact maximal rattrapable (vitesse)',

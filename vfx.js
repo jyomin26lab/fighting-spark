@@ -372,6 +372,17 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
    if(heat>.9)quad(RING,x,ground(g,x,y)??y,.4,4.2,.85,pal,(t%26)/26,{seed:t/26|0,alpha:.8});
    if(load||power)for(let i=0;i<6;i++){const c=(t*.035+rand(i))%1;quad(STREAK,x+(rand(i+3)-.5)*2.4,y+.1+c*3.4,i%2?.9:-.8,.7*(1-c),.1,pal,0,{rot:PI/2,seed:i})}
   }
+  // Ultime prêt : quelques étincelles de Spark montent derrière le corps.
+  if(calm&&!p.held&&!p.deep)for(let i=0;i<4;i++){
+   const v=t*(.009+.005*rand(i))+rand(i+11),c=v%1,j=i+(v|0)*5,z=max(.6,viewSpan*.03)*(.6+.6*rand(j))*sin(PI*c);
+   quad(STAR,x+(i%2?1:-1)*(.45+.6*rand(j+23))*build(p)-p.vx*3*c,y+.2+c*2.5*build(p),-.8,z,z,hotOf(p),0,{rot:c*1.6+i,extra:1});
+  }
+  // Portée de l'ultime : pendant la préparation, un trait au sol s'étire jusqu'aux deux bornes entre lesquelles il touche.
+  if(key==='ult'&&!h&&a.t<a.m.prep&&(id!==7||a.x!==undefined)){
+   const [cx,cy]=id===7?[a.x,a.y]:[x,y],k=g.cine?1-(1-min(1,g.cine.t/24))**3:1,ends=ultReach[id].map(d=>cx+f*d*k),l=abs(ends[1]-ends[0]);
+   quad(SEG,(ends[0]+ends[1])/2,cy+.06,1.2,l,.1,pal,0,{extra:2});
+   ends.forEach((e,i)=>{if(ultReach[id][i])quad(SEG,e,cy+.8*k,1.2,1.6*k,.17,pal,0,{rot:PI/2,extra:2})});
+  }
   if(smash&&!p.held)charge(g,p);
   if(dessin){choc.trainee(g,p,limb,pal);const q=g.ps[1-p.i];choc.lance(p,flameOf(q))}else if(cfg.trails&&key.startsWith('heavy'))trail(g,p);
   if(p.bubbled){
@@ -588,6 +599,10 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
   if(e.type==='touch')return event(g,{...e,type:'hit',source:e.id,dir:Math.sign(e.vx)||e.dir,famille:e.perfect||e.smash?'critique':e.force>.55?'lourd':'leger',intensite:Math.max(.15,e.set?.25:e.force)});
   if(knocks.has(e.type))return event(g,{...e,type:'hit',famille:e.type==='wallbreak'||e.power>.6?'lourd':'special',intensite:Math.min(1,e.type==='wallbreak'?1:e.power)});
   if(e.type==='rebirth')return rebirthView.event(g,e,{quad,sparks,debris,pal:hotOf(g.ps[e.i]),floor:(x,y)=>ground(g,x,y)},{GLOW,STAR,RING});
+  // La jauge vient de se remplir : une seule étoile brille derrière le corps.
+  if(e.type==='ready'){
+   const p=g.ps[e.i],u=e.age/24;if(u<1)quad(STAR,p.x,p.y+1.2,-.7,3.4*(1-u)**2,3.4*(1-u)**2,hotOf(p),0,{rot:.785*u,extra:1,alpha:cfg.flash?.9:.5});return;
+  }
   const k=e.type,t=e.age/fxLife,x=e.x,y=e.y,s=e.age<0?0:t;
   const hurt=k==='hit'||k==='finish'||k==='ko'||k==='combo',src=e.source??(hurt?g.ps[1-e.i].id:e.id);
   const foe=g.ps.find(p=>p.id===src)||g.ps[e.i],pal=src===4&&foe?flameOf(foe):src===BOSS?chimeraView.hue(g,e):src,seed=(x*7.3+y*3.1+e.power*1.7)%13+13|0,dir=e.dir||1;
