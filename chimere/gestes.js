@@ -179,6 +179,14 @@ const FIST=[1.45,1.5],PUNCH={plant:0,b:FIST},far=(s,y=.75,z=1.9,big=1.15)=>[s*.3
 const FENTE={F0:[1.45,0,-.32,0],F1:[-1.1,.12,.12,-.35]},GRANDE={F0:[1.6,0,-.35,0],F1:[-1.3,.2,.2,-.5]},LEVE={R:[-1.85,.85,.35],plant:.35,b:FIST};
 const guardS=[near(-1),near(1),[-1.2,1.3,0],[1.3,1.2,0],[-1.45,.7,0],[1.5,.6,0]];
 const chimeraKeys={
+ // Le double saut : la main colossale s'accroche au vide et hisse tout le corps, comme on monte un barreau. Aucun élan des jambes.
+ double:[[.1,{...PUNCH,h:[0,1.75,0],yaw:.1,lean:.05,roll:.05,nod:-.2,R:[.3,1.9,1.9],b:[.6,.8],L:[.4,2,-.3],palm:0,F0:[.45,.1,-.25,-.7],F1:[-.5,0,.1,-1]}],
+  [.26,{...PUNCH,h:[0,1.75,0],yaw:-.25,lean:-.05,roll:.2,nod:-.4,R:[.55,3.75,.55],b:[.35,.4],L:[-.9,1.5,-.6],palm:0,F0:[.35,.0,-.25,-.8],F1:[-.45,-.1,.1,-1]},'f'],
+  [.36,{...PUNCH,h:[0,1.75,0],yaw:-.25,lean:-.05,roll:.2,nod:-.4,R:[.55,3.7,.55],L:[-.9,1.5,-.6],palm:0,F0:[.35,.0,-.25,-.8],F1:[-.45,-.1,.1,-1]},'a'],
+  [.5,{...PUNCH,h:[.06,1.95,0],yaw:.15,lean:.12,roll:.04,nod:-.2,R:[1.1,2.4,1.7],L:[-.85,2,-.55],palm:0,F0:[.55,.4,-.28,-.5],F1:[-.5,.1,.12,-1]},'a'],
+  [.66,{...PUNCH,h:[.12,2.1,0],yaw:.55,lean:.3,roll:-.12,nod:.05,R:[.75,1.15,.8],L:[-.75,2.5,-.5],palm:0,F0:[.7,.75,-.3,-.3],F1:[-.55,.3,.15,-1]},'f'],
+  [.8,{...PUNCH,h:[.12,2.08,0],yaw:.6,lean:.32,roll:-.12,nod:.05,R:[.6,1.05,.85],L:[-.7,2.6,-.45],palm:0,F0:[.7,.7,-.3,-.3],F1:[-.55,.32,.15,-1]},'l'],
+  [1,{h:[0,1.85,0],yaw:.6,lean:.18,roll:-.08,nod:-.1,R:[-1.1,1.5,.7],plant:.3,b:[.7,1.4],L:[1.2,2.5,.3],palm:0,F0:[.55,.3,-.25,-.5],F1:[-.6,.25,.1,-.8]}]],
  jab:[[.62,{yaw:1.15,lean:.12,h:[-.2,1.6,0],L:[.15,1.95,-.85],palm:0,o:1.3,F0:[.7,.32,-.3,-.15]}],[1,{...LEVE,yaw:-.12,lean:.2,h:[.42,1.45,0],L:[2.35,1.75,.1],palm:0,o:1.35,...FENTE},'a'],[1.8,{...LEVE,yaw:-.2,lean:.24,h:[.48,1.43,0],L:[2.32,1.72,.12],palm:0,o:1.35,...FENTE},'f']],
  jab2:[[.7,{yaw:.45,h:[.1,1.6,0],lean:.1,L:[.9,1.9,.5],palm:0,o:1.2,S:[[-.7,1.0,-.5],[.8,1.0,-.4],...guardS.slice(2)]}],[1,{...LEVE,yaw:1.35,lean:.28,h:[.4,1.48,0],L:[-.95,2.0,-.95],palm:0,o:1.2,...FENTE,S:[far(-1),near(1),...guardS.slice(2)]},'a'],[1.45,{...LEVE,yaw:1.05,lean:.22,h:[.4,1.5,0],L:[-.8,2.0,-.95],palm:0,o:1.2,...FENTE,S:[near(-1),near(1),...guardS.slice(2)]}],[1.65,{...LEVE,yaw:1.55,lean:.32,h:[.5,1.45,0],L:[-1.0,2.1,-.9],palm:0,o:1.2,...FENTE,S:[near(-1),far(1,.95),...guardS.slice(2)]},'a'],[2,{...LEVE,yaw:1.6,lean:.34,h:[.52,1.44,0],L:[-1.0,2.15,-.9],palm:0,o:1.2,...FENTE,S:[near(-1),far(1,.95),...guardS.slice(2)]},'f']],
  jab3:[[.72,{...PUNCH,h:[-.45,1.42,0],yaw:-.75,lean:.2,roll:.24,R:[-2.35,1.8,-.75],L:[1.55,2.05,.55],palm:0}],[.92,{...PUNCH,h:[-.5,1.4,0],yaw:-.85,lean:.18,roll:.26,R:[-2.45,1.9,-.85],L:[1.6,2.1,.5],palm:0,F0:[.8,.3,-.3,.15]}],[1,{...PUNCH,h:[.65,1.32,0],yaw:2.3,lean:.34,roll:0,R:[2.95,1.75,.35],L:[-1.0,1.95,-1.1],palm:0,...GRANDE},'a'],[1.7,{...PUNCH,h:[.75,1.3,0],yaw:2.95,lean:.38,roll:-.08,R:[2.1,2.35,-1.35],L:[-1.05,1.6,-.6],palm:0,...GRANDE},'f'],[2.3,{h:[.5,1.36,0],yaw:2.1,lean:.5,roll:.1,R:[1.5,.47,.6],plant:1,...GRANDE}]],
@@ -223,6 +231,9 @@ chimeraKeys.nine=[[.85,{h:[-.3,1.6,0],yaw:.9,lean:.1,R:[-1.9,1.2,.2],plant:0,b:F
   const S=[0,1,2,3,4,5].map(n=>n===i?[(n%2?1:-1)*.22,.45+.32*(n>>1),2.05,1,1.35]:[(n%2?1:-1)*(1-.1*(n>>1)),1.3-.35*(n>>1),.1,0,1]),o={...FENTE,h:[.3+.03*i,1.46,0],yaw:1.2+.28*(i%2?1:-1),lean:.3,R:[-1.6,1.3,.8],plant:0,b:FIST,L:[.4,2.0,-.9],palm:0,o:1.3,S};
   if(i===6)Object.assign(o,{yaw:.05,L:[2.4,1.7,.1]});if(i===7)Object.assign(o,{yaw:-.8,R:[-2.2,1.6,-.9],L:[1.3,1.9,.4]});if(i===8)Object.assign(o,{...GRANDE,yaw:2.35,h:[.85,1.26,0],R:[3.5,1.65,.3],L:[-1.0,1.9,-1.2]});
   return [1+i*.115,o,'a']}),[2,{...GRANDE,h:[.92,1.22,0],yaw:2.7,lean:.45,R:[3.5,1.55,-.15],plant:0,b:FIST,L:[-1.1,1.8,-.9],palm:0},'f']];
+const chimeraGarde={ferme:{h:[-.1,1.48,0],yaw:1.7,lean:.3,roll:0,nod:.15,R:[1.05,1.9,.75],plant:0,b:FIST,L:[1.0,2.0,-.35],palm:0,o:1.3,S:[[-.6,.9,1.2],[.6,.9,1.2],[-.9,1.3,.9],[.9,1.3,.9],[-.9,.5,.9],[.9,.5,.9]]},
+ ouvre:{h:[-.08,1.52,0],yaw:1.6,lean:.26,roll:0,nod:.05,R:[1.05,1.98,.75],plant:0,b:FIST,L:[1.0,2.1,-.35],palm:0,o:1.3,S:[[-1.1,1.3,.8],[1.1,1.3,.8],[-1.5,1.5,.4],[1.5,1.5,.4],[-1.4,.2,.5],[1.4,.2,.5]]},
+ choc:{h:[-.3,1.34,0],yaw:1.85,lean:.42,roll:0,nod:.3,R:[.85,1.72,.75],plant:0,b:FIST,L:[.85,1.85,-.35],palm:0,o:1.3,S:[[-.25,.8,1.35],[.25,.8,1.35],[-.4,1.15,1.2],[.4,1.15,1.2],[-.4,.45,1.2],[.4,.45,1.2]]}};
 const {FOUET,SUITE,CORPS}=attaques,chimeraEase={a:FOUET,f:SUITE,l:x=>x,s:CORPS};
 const chimeraBlend=(a,b,k)=>Array.isArray(a)?a.map((v,i)=>chimeraBlend(v,b[i]??v,k)):typeof a==='number'?a+((b??a)-a)*k:k<.5?a:b;
 function chimeraMix(a,b,k){const o={};for(const n in chimeraRest)o[n]=chimeraBlend(a[n]??chimeraRest[n],b[n]??chimeraRest[n],k);o.grab=(k<.5?a:b).grab;return o}
@@ -261,7 +272,8 @@ function chimeraPose(p,t,k){
  }
  if(a==='jump')return make({h:[0,1.9,0],yaw:.6,lean:.05,roll:-.1,nod:-.25,R:[-.85,.75,.7],plant:.8,L:[1.15,2.5,.3],palm:0,F0:[.5,.2,-.25,-.7],F1:[-.55,.05,.1,-1]});
  if(a==='fall')return make({h:[0,1.75,0],yaw:.6,lean:.28,roll:-.05,R:[-1.55,2.5,.6],plant:0,b:[.9,1.2],L:[1.35,2.5,.3],palm:0,F0:[.65,.35,-.25,-.25],F1:[-.65,.45,.1,-.5]});
- if(a==='guard')return make({h:[-.1,1.48,0],yaw:1.7,lean:.3,roll:0,nod:.15,R:[1.05,1.9,.75],plant:0,b:FIST,L:[1.0,2.0,-.35],palm:0,o:1.3,S:[[-.6,.9,1.2],[.6,.9,1.2],[-.9,1.3,.9],[.9,1.3,.9],[-.9,.5,.9],[.9,.5,.9]]});
+ // La garde : l'avant-bras colossal fait un mur, et les six bras spectraux se referment dessus comme des paupières. Un coup encaissé les plaque d'un seul geste.
+ if(a==='guard')return chimeraMix(chimeraMix(chimeraGarde.ferme,chimeraGarde.ouvre,.5-.5*cos(2*PI*(p.garde||0)/gardes.DUREE[BOSS])),chimeraGarde.choc,gardes.encaisse(p.block));
  if(a==='crouch')return make({h:[-.05,1.2,0],lean:.5,nod:-.1,R:[-1.3,.47,.85],L:[1.0,1.0,.6]});
  if(a==='hurt'||a==='flinch')return make({h:[-.15,1.58,0],yaw:.4,lean:-.28,roll:-.12,tilt:-.25,nod:-.35,R:[-1.5,1.2,.3],plant:0,b:[.6,.8],L:[.9,1.6,.7],palm:0,o:.2,F0:a==='hurt'?[.75,.25,-.3,-.3]:R.F0,F1:a==='hurt'?[-.4,.3,.1,-.5]:R.F1,amp:1.8});
  if(a==='stagger')return make({h:[-.2,1.35,0],yaw:.8,lean:.4,roll:.34,tilt:.4,nod:.4,R:[-1.1,.47,1.0],L:[.6,1.2,.7],palm:0,amp:2});

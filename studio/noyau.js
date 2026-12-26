@@ -222,7 +222,7 @@ const Studio={};
  S.dense=d=>{const n=d.tracks.hips?.length||0;return n>6&&n>d.dur/8};
  S.load=doc=>{
   if(S.doc)S.flushSave();S.doc=doc;S.play.on=false;S.loose=false;S.tsel.clear();S.sel=null;S.frame=0;S.soft=S.dense(doc)?5:0;S.play.loop=true;S.range=null;
-  S.ground=!(doc.slot&&(M.airborne(doc.char,doc.slot)||['jump','fall','hurt','held','ledge','tumble'].includes(doc.slot)));
+  S.ground=!(doc.slot&&(M.airborne(doc.char,doc.slot)||['jump','double','fall','hurt','held','ledge','tumble'].includes(doc.slot)));
   S.useRig(doc.char);S.seek(0);S.reset();S.dirty();
  };
  // Animation neuve, à partir de la garde : une première pose, prête à être modifiée.

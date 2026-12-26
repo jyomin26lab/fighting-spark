@@ -31,7 +31,7 @@ const encre=(()=>{
  const deriver=(k,[o,c,l,p])=>{const m=(a,b,q)=>'#'+couleur.set(a).lerp(new T.Color(b),q).getHexString();teindre(k,[m(o,'#000000',.6),m(o,c,.6),c,l,p])};
 
  // ── Formes.
- const S={LUMIERE:0,ENCRE:1,ADD:2,MATIERE:3,VERRE:4,AIGUILLE:6,LUEUR:7,GOUTTE:8,NOYAU:9};
+ const S={LUMIERE:0,ENCRE:1,ADD:2,MATIERE:3,VERRE:4,AIGUILLE:6,LUEUR:7,GOUTTE:8,NOYAU:9,CERCLE:10};
  const bruit=`float H(vec2 v){v=fract(v*vec2(123.34,345.45));v+=dot(v,v+34.345);return fract(v.x*v.y);}
 float N(vec2 v){vec2 i=floor(v),f=fract(v);f=f*f*(3.-2.*f);return mix(mix(H(i),H(i+vec2(1,0)),f.x),mix(H(i+vec2(0,1)),H(i+vec2(1,1)),f.x),f.y);}`;
  const vertex=`attribute vec4 iA,iB,iC,iD,iE;varying vec2 p,W;varying vec4 C,D,E;varying float K;uniform float B;
@@ -44,7 +44,18 @@ vec3 P(int i){return texelFetch(Q,ivec2(i,int(K+.5)),0).rgb;}
 void main(){
 if(W.y<-.3&&abs(W.x)<G)discard; // le sol arrête l'effet : rien ne coule sur la façade de l'arène
 float st=C.w,g=E.y;vec4 o=vec4(0);
-if(st>8.5){ // noyau : disque noir au bord qui bave, mince couronne de lumière
+if(st>9.5){ // cercle de garde. D : part de garde restante, choc encaissé (0 à 1), direction du choc ; E.z : 0 derrière le corps, 1 devant
+ float f=floor(T*12.)*3.7,a=atan(p.y,p.x+1e-5),vers=.5+.5*cos(a-D.z),r=length(p)+.022*(N(p*4.+f)-.5)+.1*D.y*vers*vers*vers,w=max(fwidth(r),.004),R=.87,dans=smoothstep(R+w,R-w,r);
+ if(E.z>.5){ // le reflet d'une coque de verre
+  float bord=smoothstep(.66,R,r)*dans,reflet=smoothstep(w,-w,abs(r-.72)-.028*smoothstep(.55,0.,abs(a-2.25)))*step(abs(a-2.25),.55);
+  o=vec4(P(2),.55)*bord*bord*.2+vec4(P(4),1.)*reflet*.6;
+ }else{
+  float q=abs(r-R),tient=smoothstep(D.x+.012,D.x-.012,abs(atan(p.x,-p.y))/3.14159),fond=dans*(.4+.32*smoothstep(.2,R,r));
+  o=vec4(mix(P(1),P(2),smoothstep(.15,R,r))*fond,fond);
+  vec3 c=mix(P(1)*.55,P(2)*1.15,tient);c=mix(c,mix(P(1),P(4)*(1.1+g),tient),smoothstep(.026+w,.026-w,q));
+  float encre=smoothstep(.098+w,.098-w,q);o=mix(o,vec4(P(0),1.),encre);o=mix(o,vec4(c,1.),smoothstep(.068+w,.068-w,q));o.rgb+=P(2)*exp(-max(0.,r-R-.09)*26.)*.5*(1.-o.a)*step(r,1.);
+ }
+}else if(st>8.5){ // noyau : disque noir au bord qui bave, mince couronne de lumière
  float r=length(p),a=atan(p.y,p.x+1e-5),w=max(fwidth(r),.004),n=N(vec2(a*2.,T*5.+C.y))-.5,R=.66+.07*n-C.x*.6;
  float d=smoothstep(R+w,R-w,r),l=1.-smoothstep(.0,.1+.05*n,abs(r-R-.05));l*=.45+.55*step(.35,N(vec2(a*1.6+T*3.,C.y)));
  o=vec4(P(0)*.35,1.)*d;o+=vec4(mix(P(2),P(4),smoothstep(.5,1.,l))*l*(1.+g)*(1.-d),l*.6*(1.-d));o.rgb+=P(2)*exp(-max(0.,r-R)*7.)*.4*E.x*(1.-d)*smoothstep(1.,.8,r);
@@ -135,6 +146,8 @@ o*=b.x;if(max(o.a,o.b)<.004&&o.r<.004)discard;gl_FragColor=o;
  const goutte=(x,y,l,e,rot,pal,alpha=1,z=1.5)=>pose(0,S.GOUTTE,x,y,z,l,e,rot+PI,pal,0,0,alpha,2,-1,0,0,0,0,.6,0);
  const lueur=(x,y,d,pal,alpha=1,z=-.7)=>pose(0,S.LUEUR,x,y,z,d,d,0,pal,0,0,alpha,2,-1,0,0,0,0,.4,0);
  const noyau=(x,y,w,h,pal,t=0,seed=0,z=1.45,gain=.6,alpha=1)=>pose(0,S.NOYAU,x,y,z,w,h,0,pal,min(.99,t),seed%16,alpha,2,-1,0,0,0,1,gain,0);
+ // Cercle de garde, d de diamètre. devant : la couche posée par-dessus le corps.
+ const cercle=(x,y,d,pal,{reste=1,choc=0,angle=0,alpha=1,devant=false,gain=.5}={})=>pose(0,S.CERCLE,x,y,devant?1.35:-.62,d,d,0,pal,0,0,alpha,reste,choc,angle,0,0,0,gain,devant?1:0);
  // pts : [x, y, x, y…] de la queue à la tête. large : demi-largeur, nombre ou fonction de l'avancée.
  function ruban(pts,large,{pal=CRAIE,style=R.TRAIT,z=1.3,alpha=1,seed=0,gain=1,nb=pts.length/2}={}){
   if(nb<2||v+nb*2>PTS||k+nb*6>ri.length||alpha<=.003)return;
@@ -169,6 +182,6 @@ o*=b.x;if(max(o.a,o.b)<.004&&o.r<.004)discard;gl_FragColor=o;
   for(const a of rtab){a.clearUpdateRanges();a.addUpdateRange(0,v*a.itemSize);a.needsUpdate=v>0}
   index.clearUpdateRanges();index.addUpdateRange(0,k);index.needsUpdate=k>0;
  }
- return {S,R,DUST,BLUE,CRAIE,hot,acc,noms,teintes,teindre,deriver,forme,aiguille,goutte,lueur,noyau,ruban,eclair,debut,envoi,rand,
+ return {S,R,DUST,BLUE,CRAIE,hot,acc,noms,teintes,teindre,deriver,forme,aiguille,goutte,lueur,noyau,cercle,ruban,eclair,debut,envoi,rand,
   get force(){return force},set sous(b){sous=b},set recul(z){recul=z},get recul(){return recul},get charge(){return [n,v]},cache(){formes.visible=rubans.visible=false}};
 })();

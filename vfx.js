@@ -384,6 +384,7 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
    ends.forEach((e,i)=>{if(ultReach[id][i])quad(SEG,e,cy+.8*k,1.2,1.6*k,.17,pal,0,{rot:PI/2,extra:2})});
   }
   if(smash&&!p.held)charge(g,p);
+  if(p.guard)choc.garde(g,p,{pal:p.i>=0&&hotOf(p)===CUSTOM+p.i?CUSTOM+p.i:id,corps:(id===BOSS?1.5:build(p))*modOf(p,'size')});
   if(dessin){choc.trainee(g,p,limb,pal);const q=g.ps[1-p.i];choc.lance(p,flameOf(q))}else if(cfg.trails&&key.startsWith('heavy'))trail(g,p);
   if(p.bubbled){
    const z=2.95+.1*sin(t*.23),left=p.bubbled<18?1+.06*sin(t*2.1):1;

@@ -33,6 +33,7 @@ const attaques=(()=>{
  const depuis=(v,lean,yaw)=>{const a=cos(lean),b=sin(lean),x=v[0]*a-v[1]*b,y=v[0]*b+v[1]*a,c=cos(yaw),s=sin(yaw);return [x*c-v[2]*s,y,x*s+v[2]*c]};
  const epaule=(p,i)=>{const e=vers([i?-.314:.314,.564,.015],p.lean,p.yaw);return [e[0]+p.x,e[1]+p.y,e[2]]};
  const relatif=(p,i)=>{const e=epaule(p,i);return depuis(p.h[i].map((v,n)=>v-e[n]),p.lean,p.yaw)};
+ const placer=(o,i,v)=>{const e=epaule(o,i);return vers(v,o.lean,o.yaw).map((c,n)=>c+e[n])};
  // Ewan : le club tient l'horizon pendant que tout le corps tourne avec lui. g : angle déjà parcouru.
  const ronde=(o,g,h,v)=>{const w=1.45+g,x=sin(w),z=cos(w);o.yaw+=g;o.h[0]=[.06+.52*x,h,.05+.45*z];o.club=[x,v,z]};
  // Armés communs, avant de frapper derrière soi ou au-dessus.
@@ -404,7 +405,7 @@ const attaques=(()=>{
   for(const n of ['x','y','lean','yaw','r','turn','tilt'])o[n]=mix(A[n],B[n],kc);
   o.j=mix(A.j||0,B.j||0,kh);
   for(let i=0;i<2;i++){
-   const e=epaule(o,i),v=vers(arc(relatif(A,i),relatif(B,i),kh),o.lean,o.yaw);o.h[i]=v.map((c,n)=>c+e[n]);
+   o.h[i]=placer(o,i,arc(relatif(A,i),relatif(B,i),kh));
    const a=A.f[i],b=B.f[i],haut=sat((max(a[1],b[1])-.25)/.35),hip=p=>[p.x,p.y,i?.137:-.137];
    const ha=hip(A),hb=hip(B),ho=hip(o),k=temps(A,B,i,kf),tour=arc(a.map((c,n)=>c-ha[n]),b.map((c,n)=>c-hb[n]),k);
    // Au sol, le pied d'appui se pose : il se lève pour changer de place, il ne glisse pas.
@@ -450,6 +451,6 @@ const attaques=(()=>{
   const S=entre(fin,suite,mix(.22*q,1,k),mix(.16*q,1,k),mix(.1*q,1,k)),d=pose*.62,u=(m-d)/max(1,recovery-d);
   return u<=0?S:entre(S,pres(garde,S),RETOUR(u*1.12),RETOUR(u*1.02),RETOUR(u*1.18-.06));
  }
- return {P,R,pose,GESTES,entre,jouer,FOUET,SUITE,CORPS,de:(id,key)=>GESTES[id]?.[key]};
+ return {P,R,pose,relatif,placer,GESTES,entre,jouer,FOUET,SUITE,CORPS,de:(id,key)=>GESTES[id]?.[key]};
 })();
 if(typeof window!=='undefined')window.attaques=attaques;

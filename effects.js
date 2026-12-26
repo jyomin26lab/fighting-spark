@@ -56,10 +56,10 @@ const effects=(()=>{
    }
   }
   const smash=!!a?.charging&&key.startsWith('heavy');  // la charge d'un smash se lit sur le corps (vfx.js), sans jauge
-  if(p.guard||a?.charging&&!smash){
-   const k=p.guard?p.shield/100:a.charge/60;
-   c.save();c.lineCap='round';c.beginPath();c.arc(0,0,p.guard?106:99,-1.23,-1.23+2.46*k);
-   c.lineWidth=10;c.strokeStyle=ink;c.stroke();c.lineWidth=5;c.strokeStyle=p.guard&&k<.25?red:paper;c.stroke();c.restore();
+  if(a?.charging&&!smash){
+   const k=a.charge/60;
+   c.save();c.lineCap='round';c.beginPath();c.arc(0,0,99,-1.23,-1.23+2.46*k);
+   c.lineWidth=10;c.strokeStyle=ink;c.stroke();c.lineWidth=5;c.strokeStyle=paper;c.stroke();c.restore();
   }
   if(!choc.moderne&&cfg.trails&&(p.stun||key==='dodge')&&hypot(p.vx,p.vy)>.149){
    place(0,0,atan2(-p.vy,p.vx*p.face));c.globalAlpha*=.68;

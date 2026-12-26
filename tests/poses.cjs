@@ -64,7 +64,7 @@ function bend(a,b,c){ // direction du pli de b, perpendiculaire au premier segme
  const u=b.clone().sub(a).normalize(),l=c.clone().sub(b).normalize(),perp=l.addScaledVector(u,-l.dot(u));
  return perp.length()>.34?[u,perp.normalize()]:[u,null];
 }
-const rolls=['riseroll','techroll','tech','rise','getup','lying','tumble'];
+const rolls=['double','riseroll','techroll','tech','rise','getup','lying','tumble'];
 function anatomy(rig,p){
  const P=rig.parts,sh=[W(P['bras-1']),W(P['bras1'])],hp=[W(P['cuisse-1']),W(P['cuisse1'])];
  const ms=sh[0].clone().add(sh[1]).multiplyScalar(.5),up=ms.clone().sub(hp[0].clone().add(hp[1]).multiplyScalar(.5)).normalize();
@@ -138,10 +138,13 @@ for(const f of roster){
     if(!alt&&face===1&&p.ground&&n>=0&&!rolls.includes(key)&&!(id===6&&key==='specialF')&&!(id===7&&['special','specialF','follow','ult'].includes(key)))ground(rig,p,n);
    }
   }
-  for(const anim of ['idle','guard','run','jump','fall','ledge','hurt','poster','win']){
-   const p={...player(id,0),anim,face,vx:anim==='run'?face*f.speed:0};
+  for(const anim of ['idle','guard','run','jump','fall','double','ledge','hurt','poster','win']){
+   const p={...player(id,0),anim,face,ground:anim!=='double',vx:anim==='run'?face*f.speed:0};
    for(let n=0;n<48;n++){
-    p.x+=p.vx;p.travelled=n*Math.abs(p.vx);pose(rig,p,n/60);
+    p.x+=p.vx;p.travelled=n*Math.abs(p.vx);p.phase=n/47;
+    // Toute la boucle de garde, puis un coup encaissé sur les derniers pas.
+    if(anim==='guard'){p.garde=n*3;p.block=n>36?48-n:0}
+    pose(rig,p,n/60);
     if(['idle','guard','win'].includes(anim)&&!alt&&face===1)ground(rig,p,n);
    }
   }

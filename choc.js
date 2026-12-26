@@ -3,7 +3,7 @@
 // lesquelles jouent. Rythme commun, en images : 0 contact, 1-2 éclat, 2-5 expansion, 4-9 étincelles, 6-12 onde, 10-20 usure, 15-30 derniers traits.
 // Tout se déduit de l'âge de l'événement : ce fichier ne touche ni aux dégâts, ni aux zones, ni au rythme du combat.
 const choc=(()=>{
- const {sin,cos,PI,abs,min,max,atan2,floor,round,sqrt,hypot}=Math,TAU=PI*2,E=encre,{forme,aiguille,goutte,lueur,noyau,ruban,eclair,rand,S,acc:accent,DUST,CRAIE,BLUE}=E,{LUMIERE,ENCRE,ADD,MATIERE,VERRE}=S;
+ const {sin,cos,PI,abs,min,max,atan2,floor,round,sqrt,hypot}=Math,TAU=PI*2,E=encre,{forme,aiguille,goutte,lueur,noyau,cercle,ruban,eclair,rand,S,acc:accent,DUST,CRAIE,BLUE}=E,{LUMIERE,ENCRE,ADD,MATIERE,VERRE}=S;
  const pas=(t,a,b)=>clamp((t-a)/(b-a),0,1),expo=t=>t>=1?1:1-2**(-9*t),doux=t=>t*t*(3-2*t);
  // ── Réglages de VFX STUDIO : par athlète et par coup, « * » pour tous ses coups. Une recette sans réglage garde ces valeurs.
  const COUCHES=['coeur','etoile','encre','etincelles','onde','residu','element','trainee'],CLE='hors-cadre-vfx';
@@ -265,6 +265,30 @@ const choc=(()=>{
   if(!off('onde')&&plein){const u=pas(a.held,60,72);if(u<1)forme(id===0?'onde-foudre':id===4?'flamme-couronne':id===5?'sceau':id===9?'mandala':'onde-pinceau',cx,cy,(1.2+3.6*expo(u))*B,(1.2+3.6*expo(u))*B,{pal,z:-.5,t:-(u**2),gain:1.5*L,seed:3})}
  }
 
+ // ── Garde. Le même grand cercle pour tous, qu'on le voie du premier coup d'œil ; dedans, derrière le corps, l'élément de l'athlète. Le trait
+ // du cercle s'éteint par le haut à mesure que la garde s'use, puis tout bat en rouge avant qu'elle ne casse.
+ const ROUGE=39;
+ function garde(g,p,{pal,corps:B}){
+  const t=g.clock,n=p.garde,id=p.id,f=p.face,k=p.shield/100,x=p.x,y=p.y+1.2*B,u=pas(n,0,7),coup=gardes.encaisse(p.block);
+  const s=(.5+.5*expo(u)+.16*sin(PI*u)*(1-u)+.05*coup)*B,d=3.45*s,use=k<.3&&(cfg.flash?t%24<13:true),P=use?ROUGE:pal,A=use?ROUGE:accent(id),angle=g.ps[1-p.i].x<x?PI:0;
+  cercle(x,y,d,P,{reste:k,choc:coup,angle});
+  const v=t*.012*f,z=-.58,o={pal:P,z,alpha:.62+.38*coup,halo:.12,gain:.8+.8*coup,contour:.6,boil:.04},w=2.5*s*(1+.12*coup);
+  if(id===0)forme('onde-foudre',x,y,w,w,{...o,rot:floor(t/5)*1.3,seed:floor(t/5)});
+  else if(id===1)forme('tourbillon',x,y,w,w,{...o,tour:-t*.035});
+  else if(id===2)forme('tourne-ballon',x,y,w,w,{...o,tour:t*.05});
+  else if(id===3)for(let i=0;i<6;i++){const a=v+i*TAU/6,q=(.42+.2*rand(i+5))*s;forme('eclat-roche',x+cos(a)*1.12*s,y+sin(a)*1.12*s,q,q,{...o,pal:A,style:MATIERE,rot:a*2+i,seed:i,boil:0,alpha:1})}
+  else if(id===4)for(const c of [0,PI])forme('flamme-couronne',x,y,f*w,w,{...o,rot:-f*(t*.05+c),seed:c});
+  else if(id===5)forme('sceau',x,y,w*.92,w*.92,o);
+  else if(id===6)forme('flamme-doree',x,y+.1*s,f*w*.95,w*(.95+.05*sin(t*.3)),{...o,seed:t>>4});
+  else if(id===7){ // l'aileron fait des allers et retours derrière lui, dans l'eau du cercle
+   const a=t*.05;for(let i=0;i<3;i++){const c=(t*.011+i/3)%1;forme('bulles',x+[-.85,.8,-.2][i]*s,y+(c*1.8-.8)*s,.9*s,.9*s,{...o,t:max(0,c*2-1)})}
+   forme('aileron',x+sin(a)*.65*s,y-.35*s,(cos(a)>0?1:-1)*1.7*s,1.7*s,{...o,alpha:.9})}
+  else if(id===8)forme('orbites',x,y,w,w,{...o,tour:-t*.012});
+  else if(id===9)forme('mandala',x,y,w,w,{...o,rot:v});
+  else forme('eclats-inverses',x,y,w,w,{...o,style:VERRE,tour:-t*.02});
+  cercle(x,y,d,P,{choc:coup,angle,devant:true});
+ }
+
  // ── Événements. Renvoie vrai quand l'effet est entièrement dessiné ici.
  const oppose=a=>a>0?a-PI:a+PI;
  function event(g,e,o){
@@ -420,7 +444,7 @@ const choc=(()=>{
  }
  // Ancien ou nouveau dessin : l'ancien reste entier, pour comparer.
  let moderne=true;try{moderne=localStorage.getItem('hors-cadre-vfx-ancien')!=='1'}catch{}
- return {set memoire(_){for(const m of memoire){m.n=0;m.act=null;m.clock=-1;m.choix=''}},COUCHES,BORNES,RECETTES,neutre,propre,niveau,jouer,event,charge,trainee,comete,lance,retenir,sillage,traduire,image,dessinerImage,deformations,recette,
+ return {set memoire(_){for(const m of memoire){m.n=0;m.act=null;m.clock=-1;m.choix=''}},COUCHES,BORNES,RECETTES,neutre,propre,niveau,jouer,event,charge,garde,trainee,comete,lance,retenir,sillage,traduire,image,dessinerImage,deformations,recette,
   get essai(){return essai},set essai(v){essai=v},get reglages(){return reglages},regler(k,r){if(r)reglages[k]=r;else delete reglages[k];ranger()},restaurer(d){reglages=propre(d);ranger()},
   get moderne(){return moderne&&E.noms.length>0},set moderne(v){moderne=v}};
 })();

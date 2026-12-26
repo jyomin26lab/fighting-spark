@@ -206,7 +206,7 @@ const arcade=(()=>{
    c.lineJoin='miter';for(const [w,col] of [[34,ink],[24,hue[1]],[14,hue[2]],[6,'#ffffff']]){c.strokeStyle=col;c.lineWidth=w*(1+.8*Math.exp(-hit/8));c.beginPath();for(const [x,y] of pts)c.lineTo(x,y);c.stroke()}}
   clearWorld();const near=mix(7.4,5.4,zoom)-.12*max(0,min(1,hit/70));positionCamera(0,1.42,near,0,0,cfg.shake&&hit>0&&hit<14?.02*sin(hit*2)*(1-hit/14):0);
   for(const [i,p] of S.ps.entries()){
-   const dir=i?1:-1,z=arcadeSpecials[e.special]?.mods?.size||1,s=i?z>1?1.28:z<1?.7:1:1,lunge=hit>0?.16*Math.exp(-hit/9):0;p.anim=hit>=0?stance(p.id):'guard';p.guard=hit<0;p.face=-dir;
+   const dir=i?1:-1,z=arcadeSpecials[e.special]?.mods?.size||1,s=i?z>1?1.28:z<1?.7:1:1,lunge=hit>0?.16*Math.exp(-hit/9):0;p.anim=hit>=0?stance(p.id):'guard';p.guard=hit<0;p.garde=t*60;p.face=-dir;
    body(p,t,dir*(1.95-.5*lunge+4.4*max(0,slide)+(hit>0?.06*sin(hit*.5)*Math.exp(-hit/12):0)),.05,1.12*s,dir*.24,hit>0?.5*Math.exp(-hit/16):last&&i?.3:0);
   }
   vfx.film(t,(q,s,M)=>{

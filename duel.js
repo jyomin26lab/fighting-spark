@@ -325,7 +325,7 @@ class Duel{
  }
  jump(p){
   const air=!p.ground&&!p.coyote,B=bodyOf(p);
-  if(air)p.jumps--;
+  if(air){p.jumps--;p.double=1}
   if(!p.ground){if(p.vx*p.u.x<0)p.vx*=feel.doubleTurn}else p.vx*=p.run>6?feel.runJump:feel.dashJump;
   p.vy=air?B.double:B.jump;p.coyote=p.hang=0;p.ground=p.fast=false;p.jumping=true;this.emit('jump',p);
  }
@@ -1177,9 +1177,11 @@ class Duel{
   const a=p.act;
   const ran=p.anim==='run';
   p.anim=animOf(p);p.now=this.clock;
+  // Pas écoulés depuis le double saut ; tout autre état (coup, sol, rebord, choc) l'interrompt pour de bon.
+  p.double=p.anim==='double'?p.double+1:0;p.garde=p.anim==='guard'?p.garde+1:0;
   p.travelled=p.anim==='run'?(ran?p.travelled||0:0)+Math.abs(p.x-(p.lastX??p.x)):0;
   const n=a&&!p.hold&&!a.charging?this.shown(a):null;
-  p.phase=p.hold?p.hold.k??Math.min(1,p.hold.n/(p.hold.key==='ult'?p.id===8?36:30:15)):a?n===null?.16:n/(a.m.prep+a.m.active+a.m.recovery):0;
+  p.phase=p.hold?p.hold.k??Math.min(1,p.hold.n/(p.hold.key==='ult'?p.id===8?36:30:15)):a?n===null?.16:n/(a.m.prep+a.m.active+a.m.recovery):p.double/doubleJump[p.id];
   p.gesture=n===null?p.phase:this.gesture(p,n);
   if(p.id===BOSS&&this.things)chimera.look(this,p); // une cinématique donne elle-même son apparence
   p.contact=p.hold?Math.sin(p.phase*Math.PI):a&&!a.charging?clamp(Math.min((a.t-a.m.prep+5)/5,(a.m.prep+a.m.active+8-a.t)/8),0,1):0;

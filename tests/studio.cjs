@@ -1,7 +1,7 @@
 'use strict';
 // SPARK STUDIO, partie jeu : relevé et rejeu des poses, IK et FK, transfert, miroir, imports, attaques modifiées et retour à l'origine.
 const fs=require('node:fs'),assert=require('node:assert/strict');
-global.window=global;require('../vendor/three.js');require('../locomotion.js');require('../attaques.js');
+global.window=global;require('../vendor/three.js');require('../locomotion.js');require('../attaques.js');require('../sauts.js');require('../gardes.js');
 const read=f=>fs.readFileSync(__dirname+'/../'+f+'.js','utf8');
 (0,eval)(read('studio/squelette'));
 const L=new Function(['langue','locales/fr','locales/en','moves','silhouettes-data','collisions','chutes','renaissance','duel',...require('./ia-fichiers.cjs'),'studio/moteur'].map(read).join('\n')+';global.feel=feel;global.tr=tr;global.cfg={lang:"fr"};return {Duel,books,moveFrames,roster,feel,setFeel,fitBody,hitVolumes,hurtVolumes,silhouettes}')();
@@ -20,7 +20,7 @@ for(const rig of rigs)for(const slot of ['idle','run','heavy','heavyU','specialF
  }
 }
 // 2. Relevé réduit : l'animation modifiable reste fidèle au geste du jeu, avec bien moins de poses que d'images.
-for(const [id,slot] of [[0,'heavy'],[4,'specialF'],[6,'air'],[8,'heavyU'],[2,'run'],[3,'idle']]){
+for(const [id,slot] of [[0,'heavy'],[4,'specialF'],[6,'air'],[8,'heavyU'],[2,'run'],[3,'idle'],[1,'double'],[2,'double'],[7,'double']]){
  const a=M.bake(id,slot,{rig:rigs[id]}),keys=a.tracks.hips.length;let worst=0;
  for(let f=0;f<=a.dur;f++){const p=M.stateAt(id,slot,f,a.dur,{original:true});if(!f)rigs[id].pose(p,990);rigs[id].pose(p,1000+f/60);worst=Math.max(worst,far(C.read(rigs[id]),C.sample(a,f)))}
  assert(worst<.12&&keys<=a.dur*.8+2,[id,slot,'écart',worst.toFixed(3),'poses',keys,'/',a.dur].join(' '));
