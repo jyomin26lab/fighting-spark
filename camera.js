@@ -1,7 +1,7 @@
 'use strict';
 const back=document.querySelector('#back'),front=document.querySelector('#front'),surface=document.querySelector('#stage');
 const bg=back.getContext('2d'),ctx=front.getContext('2d');
-const renderer=new THREE.WebGLRenderer({canvas:surface,alpha:true,antialias:true,powerPreference:'high-performance'});
+const renderer=new THREE.WebGLRenderer({canvas:surface,alpha:true,antialias:true,stencil:true,powerPreference:'high-performance'});
 const world=new THREE.Scene(),cam=new THREE.OrthographicCamera(-12,12,6.75,-6.75,.1,150);
 const sun=new THREE.DirectionalLight(0xffe6c6,2.1),rim=new THREE.DirectionalLight(0xffaa64,1.9);
 sun.position.set(-5,8,6);rim.position.set(1,4,-6);
@@ -30,7 +30,7 @@ const nameOf=p=>casting?.[p.i]?.name??tr(fighters[p.id].name);
 function actor(p,t,x,y,scale=1,alt=false,rot=0,court=null){
  const k=modelKey(p,alt);
  if(!models.has(k)){const obj=makeAthlete(p.id,alt,castMorph(p.i));models.set(k,obj);world.add(obj.root)}
- const obj=models.get(k);rebirthView.whole(obj);obj.root.visible=true;obj.root.position.set(x,y,p.i?.05:0);
+ const obj=models.get(k);rebirthView.whole(obj);obj.frappe=!!p.hold||p.act?.t>=p.act?.m?.prep;obj.root.visible=true;obj.root.position.set(x,y,p.i?.05:0);
  obj.root.rotation.y=rot;obj.root.scale.setScalar(scale);
  const pose=()=>obj.pose(p,t);if(court)courtMoves.wear(court,p,t,obj.morph?.height||1,pose);else pose();venusFard.poser(obj,p);obj.suivre?.(t);return obj;
 }

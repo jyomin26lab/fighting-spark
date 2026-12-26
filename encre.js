@@ -86,7 +86,7 @@ o*=C.z;if(max(o.a,max(o.r,max(o.g,o.b)))<.004)discard;gl_FragColor=o;
 }`;
  const quad=new T.PlaneGeometry(1,1),geo=new T.InstancedBufferGeometry();geo.index=quad.index;geo.attributes.position=quad.attributes.position;geo.attributes.uv=quad.attributes.uv;
  const tab=['iA','iB','iC','iD','iE'].map(n=>{const a=new T.InstancedBufferAttribute(new Float32Array(MAX*4),4);a.setUsage(T.DynamicDrawUsage);geo.setAttribute(n,a);return a}),[A,B,C,D,E]=tab.map(a=>a.array);
- const commun={transparent:true,depthWrite:false,toneMapped:false,side:T.DoubleSide,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor};
+ const commun={transparent:true,depthWrite:false,toneMapped:false,side:T.DoubleSide,stencilWrite:true,stencilRef:1,stencilFunc:T.NotEqualStencilFunc,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor};
  const U={T:{value:0},B:{value:0},G:{value:0},M:{value:noms.length?art.tex('formes',{brut:true}):null},Q:{value:carte}};
  const formes=new T.Mesh(geo,new T.ShaderMaterial({...commun,vertexShader:vertex,fragmentShader:fragment,uniforms:U}));formes.frustumCulled=false;formes.renderOrder=5.1;world.add(formes);
 

@@ -79,9 +79,9 @@ const retro=(()=>{
 
  // La scène est rendue en lumière linéaire (demi-flottants, sans bandes dans les ombres) ; la passe 1 la convertit en sRGB
  // avant de réduire les couleurs, comme le faisaient les consoles sur le signal affiché.
- const lowTarget=new T.WebGLRenderTarget(16,16,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthBuffer:true,type:T.HalfFloatType});
+ const lowTarget=new T.WebGLRenderTarget(16,16,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthBuffer:true,stencilBuffer:true,type:T.HalfFloatType});
   // Profondeur lue par l'occlusion ambiante ; halo calculé au quart de la définition.
- lowTarget.depthTexture=new T.DepthTexture(16,16);
+ lowTarget.depthTexture=new T.DepthTexture(16,16);lowTarget.depthTexture.format=T.DepthStencilFormat;lowTarget.depthTexture.type=T.UnsignedInt248Type; // avec le pochoir des corps (athletes.js)
  const bloomTargets=[0,1].map(()=>new T.WebGLRenderTarget(16,16,{depthBuffer:false,type:T.HalfFloatType}));
  const quantTarget=new T.WebGLRenderTarget(16,16,{minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:false});
  const trail=[0,1].map(()=>new T.WebGLRenderTarget(16,16,{depthBuffer:false}));

@@ -4,7 +4,8 @@
 const chargePoses=[
  {heavy:{s:[-.18,.9,.08,.55],h:[[.66,1.5,-.25],[-.66,1.3,.35]],f:[[.55,.119,-.2],[-.52,.119,.22]],part:'ballon'},      // Naël : le ballon armé loin derrière l'épaule
   heavyU:{s:[-.02,.72,.5,1.2],h:[[.52,.78,-.12],[.42,.62,.24]],f:[[.42,.119,-.2],[-.42,.119,.22]],part:'ballon'},      // accroupi, le ballon entre les genoux
-  heavyD:{s:[-.05,1,-.16,1.1],h:[[.12,2.1,-.18],[-.12,2.34,.16]],f:[[.4,.119,-.2],[-.4,.119,.22]],part:'ballon'}},     // le ballon tenu au-dessus de la tête
+  heavyD:{s:[-.05,1,-.16,1.1],h:[[.12,2.1,-.18],[-.12,2.34,.16]],f:[[.4,.119,-.2],[-.4,.119,.22]],part:'ballon'},      // le ballon tenu au-dessus de la tête
+  special:{s:[-.24,1,-.24,.5],h:[[.7,1.7,-.25],[-.62,1.95,.36]],f:[[.55,.4,-.2],[-.42,.119,.22]]}},                   // le lancer : le pied avant levé, le ballon derrière l'oreille
  {heavy:{s:[-.2,.84,.12,.5],h:[[.12,1.2,-.14],[-.42,1.12,.36]],f:[[.55,.119,-.2],[-.55,.119,.24]],part:'main1'},       // Aya : la prise ramenée à la hanche arrière
   heavyU:{s:[0,.7,.45,1.3],h:[[.52,.62,-.2],[.44,.55,.26]],f:[[.4,.119,-.24],[-.42,.119,.24]],part:'main1'},           // les mains sous le centre de gravité adverse
   heavyD:{s:[-.08,.96,-.06,1.1],h:[[.6,1.5,-.2],[-.35,1.55,.36]],f:[[-.52,.6,-.24],[-.05,.119,.15]],leg:0,toe:.5,part:'pied-1'}, // la jambe de fauche levée derrière
@@ -13,7 +14,8 @@ const chargePoses=[
   ult:{s:[-.1,1.06,-.24,1],h:[[.66,2.3,-.3],[-.72,2.15,.4]],f:[[.42,.119,-.2],[-.42,.119,.22]]}},                      // les bras ouverts vers le ciel
  {heavy:{s:[-.05,1.05,.18,1.5],h:[[.7,1.85,-.217],[-.75,1.35,.297]],f:[[.25,.119,-.142],[-.95,1,.184]],leg:1,toe:1.1,part:'pied1'},    // Téo : la jambe tirée loin derrière
   heavyU:{s:[.02,.84,.34,1.15],h:[[.55,1.3,-.217],[-.62,1.45,.297]],f:[[.12,.119,-.142],[-.66,.36,.184]],leg:1,toe:.8,part:'pied1'},   // la jambe ramassée sous le corps
-  heavyD:{s:[0,.66,.4,1.2],h:[[-.4,.14,-.2],[.3,1.25,.3]],f:[[.9,.22,-.142],[-.05,.119,.184]],leg:0,toe:.2,part:'pied-1'}},            // une main au sol, la jambe tendue
+  heavyD:{s:[0,.66,.4,1.2],h:[[-.4,.14,-.2],[.3,1.25,.3]],f:[[.9,.22,-.142],[-.05,.119,.184]],leg:0,toe:.2,part:'pied-1'},             // une main au sol, la jambe tendue
+  ult:{s:[-.12,1.02,-.3,1.3],h:[[1.05,2.05,-.25],[-1.05,1.95,.38]],f:[[-.7,1.05,-.142],[.12,.119,.184]],leg:0,toe:1.2}},          // la volée : les bras en croix, le talon à la fesse
  {heavy:{s:[-.26,.78,.5,1.75],h:[[.05,1.05,-.4],[-.5,1.1,.4]],f:[[.58,.119,-.24],[-.72,.119,.26]],part:'bras1'},     // Malo : l'épaule en bélier, bas sur ses appuis
   heavyU:{s:[0,.7,.55,1.25],h:[[.62,.5,-.3],[.24,.46,.44]],f:[[.42,.119,-.28],[-.45,.119,.28]],part:'main1'},          // les deux bras sous la charge à soulever
   heavyD:{s:[-.05,1,-.2,1.2],h:[[.18,2.36,-.26],[-.16,2.4,.3]],f:[[.45,.119,-.24],[-.45,.119,.26]],part:'main1'},      // les deux poings levés
@@ -30,7 +32,8 @@ const chargePoses=[
   ult:{s:[-.22,1.08,-.2,.6],h:[[.98,1.62,-.2],[-.8,1.02,.36]],f:[[.16,.119,-.2],[-.24,.119,.22]]}},                    // le silence : debout, pieds joints, la paume tendue, le poing à la hanche
  {heavy:{s:[-.1,1,-.05,2.3],h:[[.5,1.82,-.217],[-.6,1.45,.297]],f:[[.12,.119,-.142],[-.62,.72,.24]],leg:1,toe:-.6,part:'pied1'},   // Arun : hanche ouverte, le tibia armé
   heavyU:{s:[-.02,.76,.25,1],h:[[.5,1.55,-.2],[.2,1.5,.3]],f:[[-.5,.3,-.18],[.08,.119,.15]],leg:0,toe:.5,part:'pied-1'},           // le genou ramené sous le bassin
-  heavyD:{s:[-.05,.66,.3,1.2],h:[[.5,1.2,-.22],[-.4,.18,.36]],f:[[-.8,.26,-.26],[.12,.119,.15]],leg:0,toe:.1,part:'pied-1'}},
+  heavyD:{s:[-.05,.66,.3,1.2],h:[[.5,1.2,-.22],[-.4,.18,.36]],f:[[-.8,.26,-.26],[.12,.119,.15]],leg:0,toe:.1,part:'pied-1'},
+  specialF:{s:[-.2,.74,.5,1.2],h:[[.62,1.7,-.25],[-.85,1.5,.38]],f:[[.45,.119,-.2],[-.7,.13,.22]]}},                     // le départ du genou : ramassé, un bras devant, l'autre tiré
  {heavy:{s:[-.24,.88,.1,1.25],h:[[.2,2.12,-.12],[-.12,.86,.32]],f:[[.55,.119,-.2],[-.55,.119,.24]],part:'main-1'},     // Mako : la mâchoire grande ouverte
   heavyU:{s:[0,.66,.5,1.25],h:[[.4,.5,-.06],[.36,.42,.1]],f:[[.36,.119,-.2],[-.36,.119,.22]],part:'main1'},            // plié comme avant un plongeon
   heavyD:{s:[-.05,.7,.3,1.2],h:[[.55,1.2,-.22],[-.5,1.2,.34]],f:[[-.8,.28,-.28],[.12,.119,.15]],leg:0,toe:.2,part:'pied-1'}},
@@ -38,12 +41,34 @@ const chargePoses=[
   heavyU:{s:[-.12,.76,.3,.6],h:[[-.36,.95,.1],[-.24,1,.22]],f:[[.5,.119,-.19],[-.46,.119,.19]],club:[-.92,-.4,0],part:'club'},      // le club traîne derrière lui, au ras du sol
   heavyD:{s:[-.04,.8,.1,.9],h:[[.62,2.1,-.05],[.6,1.94,.12]],f:[[.56,.119,-.19],[-.52,.119,.19]],club:[-.12,1,0],part:'club'},       // le club droit au-dessus de la tête
   specialF:{s:[-.1,1,.12,.5],h:[[-.62,1.38,0],[-.48,1.36,.12]],f:[[.42,.119,-.19],[-.38,.119,.19]],club:[-1,.12,0]},                // le drive : le club à l'horizontale, loin derrière
-  ult:{s:[-.16,1.05,-.22,.4],h:[[-.5,1.72,-.1],[1,2.05,.2]],f:[[.34,.119,-.19],[-.4,.119,.19]],club:[-.8,.6,0]}},                   // il montre du doigt où partira la balle
- {heavy:{s:[-.05,1.05,-.04,.42],h:[[.2,1.78,.2],[.5,1.62,.42]],f:[[.32,.119,-.18],[-.34,.119,.2]],part:'main-1'},     // Venus : le rouge aux lèvres, le miroir tenu devant elle
+  ult:{s:[-.16,1.05,-.22,.4],h:[[-.5,1.72,-.1],[1,2.05,.2]],f:[[.34,.119,-.19],[-.4,.119,.19]],club:[-.8,.6,0]},                    // il montre du doigt où partira la balle
+  side:{s:[-.18,1.04,-.1,.4],h:[[-.5,1.62,-.05],[-.4,1.5,.1]],f:[[.46,.119,-.19],[-.36,.119,.19]],club:[-.95,.3,0]},
+  up:{s:[-.08,.74,.42,.8],h:[[-.3,.92,.05],[-.2,.95,.2]],f:[[.46,.119,-.19],[-.44,.119,.19]],club:[-.95,-.3,0]},
+  down:{s:[-.04,1.1,-.1,.9],h:[[-.22,2.12,-.05],[-.15,1.98,.12]],f:[[.4,.4,-.19],[-.2,.119,.19]],club:[-.5,.86,0]},
+  dash:{s:[.05,.84,.62,1.2],h:[[-.5,1.12,.05],[-.4,1.1,.2]],f:[[.42,.119,-.19],[-.7,.14,.19]],club:[-1,.1,0]},
+  air:{s:[0,.96,.45,1],h:[[-.3,1.2,.05],[-.2,1.15,.2]],f:[[.36,.7,-.19],[.06,.6,.19]],club:[-.9,.45,0]},
+  airF:{s:[-.12,1.06,-.35,.6],h:[[.1,2.25,.05],[.1,2.1,.2]],f:[[0,.4,-.19],[-.66,.5,.19]],club:[-.6,.8,0]},
+  airB:{s:[.1,1.02,.5,.9],h:[[.7,1.3,0],[.6,1.2,.15]],f:[[.55,.8,-.19],[.25,.6,.19]],club:[.95,.3,0]},
+  airU:{s:[0,.88,.35,1],h:[[-.3,.85,.05],[-.2,.85,.2]],f:[[.4,.5,-.19],[-.36,.42,.19]],club:[-.85,-.5,0]}},
+ {heavy:{s:[-.14,1.05,-.3,.5],h:[[.98,2,-.2],[.2,1.74,.42]],f:[[.2,.119,-.18],[-.62,.72,.24]],leg:1,toe:.9,part:'main-1'},  // Venus : le rouge aux lèvres, le miroir tendu loin devant, un talon levé
   heavyU:{s:[0,.72,.3,1],h:[[.42,.92,-.06],[.18,.84,.32]],f:[[.5,.119,-.22],[-.5,.119,.24]],part:'main-1'},            // le poudrier fermé, tout près du sol
-  heavyD:{s:[-.04,.98,-.16,1.3],h:[[.22,2.3,-.22],[-.02,2.3,.26]],f:[[.58,.119,-.24],[-.56,.119,.28]],part:'main1'}},  // la houppette géante soulevée à deux mains
+  heavyD:{s:[-.04,.98,-.16,1.3],h:[[.22,2.3,-.22],[-.02,2.3,.26]],f:[[.58,.119,-.24],[-.56,.119,.28]],part:'main1'},   // la houppette géante soulevée à deux mains
+  side:{s:[-.3,.92,-.18,.45],h:[[.55,1.6,-.25],[-1,1.25,.42]],f:[[.72,.119,-.22],[-.5,.119,.24]]},                      // le trait de rouge : le pinceau tiré loin derrière la hanche
+  ult:{s:[-.05,1.1,-.22,1.1],h:[[.45,2.42,-.2],[-.95,1.72,.42]],f:[[.5,.119,-.22],[-.3,.119,.24]]}},                    // le relooking : un bras au ciel, l'autre grand ouvert
  {heavy:{part:'main1'},heavyU:{part:'main-1'},heavyD:{part:'main1'}} // Chimère-09 : ses poses sont dans chimere/gestes.js
 ];
+// Élan des coups plus vifs, le même langage pour tous : le corps part à l'opposé du coup. Bas, il va frapper en haut ; grand, en bas ;
+// tiré en arrière, devant lui ; penché, il fonce. Une entrée de chargePoses passe avant. Venus garde les siens (venus/gestes.js).
+const elan={
+  side:{s:[-.3,.96,-.26,.4],h:[[.12,1.5,-.25],[-.85,1.5,.4]],f:[[.62,.119,-.2],[-.42,.119,.22]]},
+  up:{s:[-.04,.7,.5,1.15],h:[[.5,.5,-.22],[-.3,.45,.34]],f:[[.42,.119,-.2],[-.44,.119,.22]]},
+  down:{s:[-.05,1.12,-.16,1.1],h:[[.5,2.1,-.24],[-.4,2.05,.34]],f:[[.36,.42,-.18],[-.16,.119,.18]]},
+  dash:{s:[.06,.8,.72,1.3],h:[[-.45,1.05,-.32],[-.95,1.3,.42]],f:[[.42,.119,-.2],[-.72,.14,.22]]},
+  air:{s:[0,.95,.55,1.2],h:[[.5,.95,-.2],[.42,.85,.28]],f:[[.36,.72,-.18],[.08,.62,.2]]},
+  airF:{s:[-.12,1.05,-.42,.6],h:[[.1,2.15,-.25],[-.7,1.85,.4]],f:[[-.05,.4,-.18],[-.72,.5,.22]]},
+  airB:{s:[.12,1.02,.62,.9],h:[[.85,1.2,-.22],[.7,1.05,.32]],f:[[.62,.85,-.2],[.3,.62,.2]]},
+  airU:{s:[0,.86,.4,1.1],h:[[.62,.62,-.24],[-.58,.6,.36]],f:[[.4,.5,-.2],[-.36,.42,.22]]}
+};
 // Anatomie en facettes. Une géométrie colorée par segment mobile.
 (() => {
   'use strict';
@@ -58,6 +83,9 @@ const chargePoses=[
   const mat=new T.MeshStandardMaterial({vertexColors:true,flatShading:true});
   // Les bras d'esprit d'Arun : lumineux, translucides, à facettes comme le corps.
   const spirit=new T.MeshStandardMaterial({color:0xff8ccb,emissive:0xd81f84,emissiveIntensity:.85,roughness:.5,flatShading:true,transparent:true,opacity:.8});
+  // Le corps marque au pochoir les points où il est visible : 1 pendant qu'il frappe, 0 sinon. Les effets (encre.js, vfx.js) sautent les points à 1 :
+  // celui qui frappe se découpe toujours sur son propre impact, l'adversaire reste sous l'éclat.
+  const pochoir={stencilWrite:true,stencilZPass:T.ReplaceStencilOp};mat.setValues(pochoir);spirit.setValues(pochoir);
   const cache=new Map();
   // Facettes : chaque section garde au plus `facets` de ses côtés (4 = boîte, 3 = prisme). Les rayons sont agrandis
   // à mi-chemin entre polygone inscrit et circonscrit, pour garder la largeur de la silhouette.
@@ -71,7 +99,7 @@ const chargePoses=[
       pos.push(x,y,t.point.z+d*.012);uv.push((Z[0]+Z[2]*i/N)/W,1-(Z[1]+Z[3]*(1-j/N))/H);if(i&&j){const a=o+j*(N+1)+i,b=a-1,c=a-N-1;index.push(c-1,c,a,c-1,a,b)}}};
     trunk.updateMatrixWorld();const k=M.width*M.chest;for(const x of [.13,.1,.07,.04]){pose(-x*k,.45*M.torso,.24*min(1.15,k),1);if(index.length)break}if(DOS.has(M.look?-1:SIGNES.indexOf(signe)))pose(0,.36*M.torso,.36*k,-1);if(!index.length)return;
     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(index);g.computeVertexNormals();
-    const m=new T.Mesh(g,brode??=new T.MeshStandardMaterial({map:art.tex('planche'),alphaTest:.5,roughness:.9,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.name='ecusson';m.receiveShadow=true;trunk.add(m);
+    const m=new T.Mesh(g,brode??=new T.MeshStandardMaterial({map:art.tex('planche'),alphaTest:.5,roughness:.9,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,...pochoir}));m.name='ecusson';m.receiveShadow=true;trunk.add(m);
   }
   function sculpt(key,build,{warp=null,facets=.5,sides=0,contrast=1,surface=()=>[.8,0],mou=null}={}){
     if (!cache.has(key)){
@@ -837,7 +865,7 @@ const chargePoses=[
         {coil:.5,snap:4,over:.05,inertia:16},  // Ewan : calme, le geste reste suspendu par sa gravité
         {coil:.8,snap:3,over:.12,inertia:11}   // Venus : un geste large qui s'arrondit, puis la pose tenue
       ][id];
-      const armPose=m&&chargePoses[id]?.[a];
+      const armPose=m&&(chargePoses[id]?.[a]??(G9?null:elan[a]));
       // Une pose d'armé se tient plus longtemps : la détente part plus tard et plus sec.
       if(armPose)sig.snap=min(sig.snap,3);
       // Courbe de frappe : nulle pendant l'armé, détente en accélération (sortie rapide, pas linéaire), dépassement au premier
@@ -1512,6 +1540,10 @@ const chargePoses=[
           if(!air)plant(.683,-.479);
           // Choc frontal en deux temps : le raffut écarte d'abord, l'épaule enfonce ensuite.
           if(power&&impact===0){stance(.2,1.02,.25,.8);arm(0,1.6,1.62);arm(1,.3,1.3)}
+          // Trois gestes, trois silhouettes : le second direct vient du bras arrière, le raffut repousse à bout de bras en longue fente, la percussion part à l'horizontale, tête la première.
+          if(jab2){stance(.28,1,.42,2.1);arm(1,1.45,1.12);arm(0,.32,1.42)}
+          else if(a==='side'){stance(.32,1.02,.2,.45);arm(0,1.68,1.5);arm(1,-.95,1.3);plant(.85,-.72)}
+          else if(dash){stance(.36,.74,1.12,1.9);arm(0,1.12,1.12);arm(1,-.72,1.15);if(!air)plant(.72,-1.02)}
         }else{
           const i=jab2||power||basket&&jab3?1:0;
           const elbow=muay&&jab3,reach=elbow?.673:quick&&!jab3?1.19:power?1.568:1.413;
@@ -1527,8 +1559,13 @@ const chargePoses=[
           if(nage){const open=predict*sig.coil;arm(0,.65,2.15,open);arm(1,.6,.95,open);arm(0,reach,h+.1);arm(1,reach-.06,h-.1);lean+=.25*hit;x+=.1*hit}
           // Naël passe : ballon contre la poitrine, puis les deux mains le poussent ensemble vers la cible.
           if(basket&&a==='side'){arm(0,.35,1.45,predict);arm(1,.35,1.4,predict);arm(0,reach,h);arm(1,reach-.04,h-.05)}
+          // Aya saisit d'une main, puis de l'autre, puis pousse des deux ; de côté, elle tire la manche en longue fente.
+          if(judo&&(a==='jab'||jab2))arm(1-i,-.12,1.12);
+          if(judo&&a==='side'){stance(.3,.82,.72,1.2);arm(0,1.42,1.2);arm(1,1.2,.92);if(!air)plant(.92,-.66)}
           // Lin frappe en cheval : le poing libre revient à la hanche, le bassin descend.
           if(lin&&!power&&!dash){arm(1-i,-.02,1.18);y-=.06*hit}
+          // Troisième coup : les deux paumes ensemble, tout le corps derrière.
+          if(lin&&jab3){stance(.32,.86,.5,1.2);arm(0,1.42,1.5);arm(1,1.36,1.12);if(!air)plant(.8,-.62)}
           // Morote-gari : Aya plonge sous la garde, les deux mains vont chercher les jambes.
           if(judo&&dash){stance(.4,.8,.75,1.5);arm(0,1.2,.9);arm(1,1.1,.8);if(!air)plant(.85,-.55)}
           // Kao : Lin entre épaule la première, en longue fente ; le bras arrière part loin derrière et dégage la ligne du corps.
@@ -1828,7 +1865,6 @@ const chargePoses=[
         const out=m?1-smooth((striking-m.active-m.recovery*.35)/(m.recovery*.65)):1,k=wind*out;
         // Au premier contact, la tête du club a déjà dépassé les pieds.
         const beatAt=striking<0?.62*smooth((striking+4)/4):.62+.38*smooth(striking/max(6,m?.active+1||0));
-        const cut=saturate((striking+3)/((m?.active||1)+5));
         if(a==='poster'){
           // Club dressé devant lui, regard au loin.
           hands[0].set(.64,1.22+idle,-.25);hands[1].set(-.06,1.13-idle,.37);turnTo(.2,.97,-.1);
@@ -1868,18 +1904,18 @@ const chargePoses=[
         }else if(a==='ledge'||a==='throw'||a==='grab')sling=true;
         else if(m&&poseAttack){
           if(a==='jab'){stance(.16,1.06,.2,1.5);arm(0,.66,1.43);arm(1,-.42,1.5);turnTo(1,.04,0,hit)}
-          else if(a==='jab2'){stance(.17,1.04,.24,.9+.6*cut);arm(0,.72,mix(1.85,1.22,cut));arm(1,-.4,1.35);at(mix(2.1,-.5,smooth(cut)),k)}
+          else if(a==='jab2'){stance(.17,1.04,.24,.9+.6*beatAt);arm(0,.72,mix(1.85,1.22,beatAt));arm(1,-.4,1.35);at(mix(2.1,-.5,smooth(beatAt)),k)}
           else if(dash){stance(.3,.9,.5,1.6);plant(.75,-.6);arm(0,.8,1.12);turnTo(1,-.22,.05,k);join(k)}
-          else if(a==='airD'){stance(-.1,1.12,.16,1.2);target(0,.52,mix(1.8,1.3,cut),.06,hit);turnTo(-.1,-1,0,k);join(k);kick(0,-.02,.52,-.8);kick(1,-.52,.68,-1)}
-          else if(a==='airF'){stance(.08,1.08,mix(-.15,.45,cut),1.1);arm(0,.6,mix(2.2,1.2,cut));at(mix(2,-.75,smooth(cut)),k);join(k);kick(0,.35,.5,-.5);kick(1,-.45,.44,-.8)}
-          else if(back){stance(-.12,1.08,-.3,mix(1.2,-.5,cut));target(0,mix(.2,-.62,cut),1.5,.2);at(mix(.9,3.4,smooth(cut)),k);kick(0,.3,.5,-.5);kick(1,-.4,.45,-.8);turnHead-=hit*2}
+          else if(a==='airD'){stance(-.1,1.12,.16,1.2);target(0,.52,mix(1.8,1.3,beatAt),.06,hit);turnTo(-.1,-1,0,k);join(k);kick(0,-.02,.52,-.8);kick(1,-.52,.68,-1)}
+          else if(a==='airF'){stance(.08,1.08,mix(-.15,.45,beatAt),1.1);arm(0,.6,mix(2.2,1.2,beatAt));at(mix(2,-.75,smooth(beatAt)),k);join(k);kick(0,.35,.5,-.5);kick(1,-.45,.44,-.8)}
+          else if(back){stance(-.12,1.08,-.3,mix(1.2,-.5,beatAt));target(0,mix(.2,-.62,beatAt),1.5,.2);at(mix(.9,3.4,smooth(beatAt)),k);kick(0,.3,.5,-.5);kick(1,-.4,.45,-.8);turnHead-=hit*2}
           else if(a==='air'){yaw+=TAU*stroke;const c=V(sin(yaw),0,cos(yaw));hands[0].lerp(V(.6*c.x,1.42,.6*c.z),hit);turnTo(c.x,-.06,c.z,k);join(hit);kick(0,.3,.52,-.6);kick(1,-.3,.44,-.8)}
           else if(a==='specialD'){
             // Le drapeau se plante d'un coup sec.
-            stance(mix(-.05,.12,cut),mix(1.09,.95,cut),mix(-.1,.42,cut),1.35,k);target(0,.74,mix(2.15,1.22,smooth(cut)),-.1,k);target(1,.6,mix(2,1.06,smooth(cut)),.16,k);turnTo(.04,-1,0,k);plant(.5,-.45,k);
+            stance(mix(-.05,.12,beatAt),mix(1.09,.95,beatAt),mix(-.1,.42,beatAt),1.35,k);target(0,.74,mix(2.15,1.22,smooth(beatAt)),-.1,k);target(1,.6,mix(2,1.06,smooth(beatAt)),.16,k);turnTo(.04,-1,0,k);plant(.5,-.45,k);
           }else if(high){
             // De bas en haut, jusqu'au-dessus de la tête.
-            const q=smooth(cut);
+            const q=smooth(beatAt);
             stance(.06,1.1,mix(.3,-.2,q),mix(.5,1.25,q),k);target(0,mix(.5,.42,q),mix(1.02,2.35,q),.2*(1-q),k);at(mix(-1.5,1.55,q),k);join(k);
             if(a==='specialU'||air){kick(0,.3,.5,-.6,k);kick(1,-.3,.28,-.8,k)}else plant(.45,-.42,k);headTilt+=.35*k*q;
           }else if(low){
@@ -1887,7 +1923,7 @@ const chargePoses=[
             if(power){
               // Le club rase le sol sur un tour complet.
               yaw+=TAU*turns*stroke;const c=V(sin(yaw-.6),0,cos(yaw-.6));target(0,.1+.5*c.x,.86,.5*c.z,k);turnTo(c.x,-.62,c.z,k);join(k);
-            }else{target(0,.3+.25*cut,.98,.2,k);at(mix(-2.5,-.5,smooth(cut)),k,.1);join(k)}
+            }else{target(0,.3+.25*beatAt,.98,.2,k);at(mix(-2.5,-.5,smooth(beatAt)),k,.1);join(k)}
           }else if(ult){
             stance(-.06,1.07,.04,.8,k);target(0,-.42,1.52,-.1,k);turnTo(-.72,.69,-.1,k);target(1,1.08,1.36+.1*sin(t*40)*hit,.18,k);plant(.4,-.42,k);
           // À la fin du geste, le club redescend par l'avant, comme il est monté.
@@ -2265,6 +2301,8 @@ const chargePoses=[
       hot.userData.power.value=k;if(k)hot.userData.tint.value.set(color);
       root.traverse(o=>{if(o.material===(k?mat:hot))o.material=k?hot:mat});
     };
-    return {...rig,pose,glow,skin:mat,morph:M,lengths:{bras:L1,'avant-bras':L2,cuisse:K1,jambe:K2}};
+    const objet={...rig,pose,glow,skin:mat,morph:M,lengths:{bras:L1,'avant-bras':L2,cuisse:K1,jambe:K2},frappe:false};
+    root.traverse(o=>{if(o.isMesh)o.onBeforeRender=(r,s,c,g,m)=>{m.stencilRef=objet.frappe?1:0}});
+    return objet;
   };
 })();
