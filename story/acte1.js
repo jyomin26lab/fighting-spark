@@ -341,8 +341,8 @@ const acte1=(()=>{
  // ── Qui est là. Les rôles d'une scène d'abord, puis les personnages de l'histoire, puis les habitants.
  function peuple(id,p){
   // Pendant une scène, la vie continue alentour : seuls les habitants trop proches s'effacent.
-  if(roles){const h=H(),pris=new Set(roles.map(q=>q.id));return [...roles,...causeries.animer(population.accueillir(id,habitants.dans(id,p),p)).filter(q=>!pris.has(q.id)&&hypot(q.x-h.x,q.z-h.z)>(q.foule?3.5:9))]}
-  const L=population.accueillir(id,habitants.dans(id,p),p),e=p.etape,add=(q,o)=>L.push(un(q,o));
+  if(roles){const h=H(),pris=new Set(roles.map(q=>q.id));return [...roles,...causeries.animer([...population.accueillir(id,habitants.dans(id,p),p),...bagarreurs.dans(id,p)]).filter(q=>!pris.has(q.id)&&hypot(q.x-h.x,q.z-h.z)>(q.foule?3.5:9))]}
+  const L=[...population.accueillir(id,habitants.dans(id,p),p),...bagarreurs.dans(id,p)],e=p.etape,add=(q,o)=>L.push(un(q,o));
   if(id==='foyer')add('maman',{x:2.6,z:-1.8,dir:S,geste:e==='maman'?'hanches':'arrose',parler:Partie.apres(p,'route')?repos.maman:function*(){yield* say('maman','maman_8',{geste:'enthousiaste',humeur:'content'})}});
   if(id==='labo')add('kanda',{x:2.6,z:Partie.apres(p,'tuto')?-4.6:.8,dir:S,geste:'tablette',outil:'tablette',...(e==='tuto'?{x:4.4,z:2.4,dir:O}:{}),parler:e==='tuto'?function*(){yield* say('kanda','tuto_1',{geste:'enthousiaste',humeur:'joie'});yield* entrainement()}:function*(){yield* say('kanda',e==='choix'?'labo_8':Partie.apres(p,'coach')?'kanda_apres2':'kanda_apres',{geste:'nuque',humeur:'content'})}});
   if(id==='parc'&&e==='ren')add('ren',{x:3,z:141,dir:N,geste:'essouffle',parler:function*(){yield* say('ren','ren_3',{geste:'essouffle',humeur:'rire'});if(balle)yield* voirBalle()}});
@@ -404,7 +404,7 @@ const acte1=(()=>{
  // ── À chaque pas du joueur : lieux découverts, éclats ramassés, balle touchée, silhouette qui s'éclipse. Rien ne s'affiche.
  let souffle=0;
  function pas(h){
-  causeries.pas(h);vie.regards(h);guidage.pas(h);const L=R.L,p=P(),id=L.id;if(p.pv<=0){R.lancer(repos.epuise);return}
+  causeries.pas(h);vie.regards(h);guidage.pas(h);bagarreurs.pas(h);if(R.scene)return;const L=R.L,p=P(),id=L.id;if(p.pv<=0){R.lancer(repos.epuise);return}
   let xp=0;const pris=p.drapeaux.sac_recu&&sac.ramasser(L,h);if(pris){h.elan=0;R.lancer(sac.prendre,L,pris);return}
   if(!p.pins.explorateur&&Object.keys(p.drapeaux).filter(k=>/^(eclat|pris)_/.test(k)).length>=10){R.lancer(sac.recevoir,'explorateur');return}
   if(!flag('vu_'+id)){flag('vu_'+id,true);xp+=8}

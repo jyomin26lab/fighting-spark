@@ -5,7 +5,7 @@ const recit=(()=>{
  const T=THREE,V=T.Vector3,{sin,cos,PI,max,min,abs,floor,hypot,atan2,round}=Math,{Habitant,Figurant,lens,eye,mix,ease,WALK,RUN,SPRINT}=monde;
  let L=null,hero=null,P=null,gens=[],foule=[],suite=[],scene=null,dial=null,ask=null,over=null,decor=null,rail=null,skip=false,hold=0,cible=null,seuil=null,titre=null,libreCam=true,histo=null,flou=0,serre=false;
  let act=null;                       // l'acte en cours : peuple(), portes, déclencheurs (acte1.js)
- const veil={k:1,to:1,by:.03,c:'#000'},press={ok:false,back:false},log=[],every=new Map(),bars={k:0};
+ const veil={k:1,to:1,by:.03,c:'#000'},press={ok:false,back:false},log=[],every=new Map(),bars={h:0,ample:false};
  const opts={auto:false};
  const who=id=>id==='hero'?hero:gens.find(h=>h.id===id)||every.get(id);
  const flag=(k,v)=>v===undefined?P.drapeaux[k]:(P.drapeaux[k]=v),txt=(k,o)=>tr('story.'+k,{nom:P?.nom||'',...o});
@@ -137,7 +137,7 @@ const recit=(()=>{
   const s=act.peuple(L.id,P).find(s=>s.id===h.id)||{},a=r.av;
   Object.assign(h,{geste:s.geste||a.geste,humeur:s.humeur||'calme',dir:a.rest>0?a.dir:s.dir??a.dir,extra:s.extra,path:s.path||a.path,leg:a.leg,rest:a.rest,arret:a.arret});
  }
- const lancer=(fn,...a)=>{if(scene)return false;vie.lache();cible=null;hero.path=null;hero.moved=0;scene=fn(...a);press.ok=false;return true};
+ const lancer=(fn,...a)=>{if(scene)return false;vie.lache();bagarreurs.lache();cible=null;hero.path=null;hero.moved=0;scene=fn(...a);press.ok=false;return true};
 
  // ── Un pas de 1/60 s.
  function step(u,taps){
@@ -161,7 +161,7 @@ const recit=(()=>{
   if(L.def.vaste){const v=monde.shot?.k>=1?monde.shot.l:hero;if(!hikari.suivre(L,v.x,v.z,1,!!scene||v!==hero))voisine()}else if(L.def.morceaux.length>1&&veil.k<1)L.load(hero.x,hero.z,70);
   monde.suivre(L,hero,false);if(!scene)declencher();
  }
- function finir(){scene=null;const s=skip;skip=serre=false;rendre();hold=0;for(const h of [hero,...gens]){h.lx=h.lz=null;h.parle=0}hero.geste='attente';hero.humeur='calme';if(s){monde.shot=null;veil.k=1;veil.to=0;veil.by=.05}else if(veil.to>0){veil.to=0;veil.by=.05}decor=null;garder()}
+ function finir(){scene=null;const s=skip;skip=serre=bars.ample=false;rendre();hold=0;for(const h of [hero,...gens]){h.lx=h.lz=null;h.parle=0}hero.geste='attente';hero.humeur='calme';if(s){monde.shot=null;veil.k=1;veil.to=0;veil.by=.05}else if(veil.to>0){veil.to=0;veil.by=.05}decor=null;garder()}
  const garder=()=>{P.lieu={id:L?.id||P.lieu.id,x:hero.x,z:hero.z,dir:hero.dir};act.garder?.()};
  function trace(){const l=hero.trace,q=l.at(-1);if(hypot(hero.x-q[0],hero.z-q[1])>=.25){l.push([hero.x,hero.z]);if(l.length>400){l.splice(0,160);for(const h of suite)if(h.at!=null)h.at=max(0,h.at-160)}}}
  // Le pied touche le sol : un bruit de la bonne matière. Un départ lancé, un arrêt net ou un demi-tour lèvent un peu de poussière.
@@ -251,7 +251,8 @@ const recit=(()=>{
  }
  function draw(t){
   if(decor)decor(t);else if(L)mondeVu(t);
-  c=ctx;bars.k+=((scene&&!over&&!decor?1:0)-bars.k)*.12;if(bars.k>.01){const h=54*bars.k;box(0,0,1600,h,ink);box(0,900-h,1600,h,ink)}
+  // Bandes noires : une scène ; plus larges et plus vives, un combat ; elles se resserrent à mesure qu'un bagarreur se rapproche.
+  c=ctx;bars.h+=((scene?over||decor?0:bars.ample?112:54:56*bagarreurs.tension)-bars.h)*(bars.ample?.24:.12);if(bars.h>.5){box(0,0,1600,bars.h,ink);box(0,900-bars.h,1600,bars.h,ink)}
   if(veil.k>0){c.globalAlpha=ease(veil.k);box(0,0,1600,900,veil.c);c.globalAlpha=1}
   if(!scene&&!over&&cible&&veil.k<.3)icone(cible,t);
   if(titre)titrer();guidage.draw(t);
@@ -290,12 +291,12 @@ const recit=(()=>{
  // Souris et doigt : une réponse survolée devient la réponse choisie.
  const hover=z=>{if(z?.reponse!=null&&ask)ask.i=z.reponse;else over?.hover?.(z)};
 
- const api={step,nav,draw,hover,wait,until,fade,cut,glide,rendre,joue:act2,regarde,tourne,va,place,say,choix,ouvrir,nommer,lancer,passer,aller,decouvrir,entrer,peupler,suivreMoi,who,flag,txt,head,shoot,garder,log,opts,police,lignes,outXY,icone,mondeVu,
-  get hero(){return hero},set hero(h){hero=h},get P(){return P},set P(p){P=p},get L(){return L},get gens(){return gens},get foule(){return foule},get suite(){return suite},get scene(){return scene},get bandes(){return bars.k},get over(){return over},set over(v){over=v},get skip(){return skip},get dial(){return dial},get ask(){return ask},
+ const api={step,nav,draw,hover,wait,until,fade,cut,glide,rendre,joue:act2,regarde,tourne,va,place,say,choix,ouvrir,nommer,lancer,passer,aller,decouvrir,entrer,peupler,suivreMoi,who,flag,txt,pas,head,shoot,garder,log,opts,police,lignes,outXY,icone,mondeVu,
+  get hero(){return hero},set hero(h){hero=h},get P(){return P},set P(p){P=p},get L(){return L},get gens(){return gens},get foule(){return foule},get suite(){return suite},get scene(){return scene},get bandes(){return bars.h/54},set ample(v){bars.ample=v},get over(){return over},set over(v){over=v},get skip(){return skip},get dial(){return dial},get ask(){return ask},
   get decor(){return decor},set decor(f){decor=f},get acte(){return act},set acte(a){act=a},veil,set flou(v){flou=v},get cible(){return cible},get titre(){return titre},neuf:false,
   // Vide la scène : retour au menu principal.
   // Fin du passage accéléré : ce qui suit se joue (combat, choix).
   tenir(v=true){skip=false;hold=0;serre=v},
-  quitter(){if(!hero)return;guidage.quitter();for(const h of every.values())h.hide();if(L)L.root.visible=false;foule.forEach(f=>{if(f.o)f.o.visible=false});for(const h of [hero,...every.values()])if(h?.rig)world.remove(h.rig.root);every.clear();heads.clear();gens=[];foule=[];suite=[];scene=dial=ask=over=decor=rail=titre=histo=null;skip=false;L=monde.here=null;monde.shot=null;log.length=0;veil.k=veil.to=1;libreCam=true;opts.auto=false}};
+  quitter(){if(!hero)return;guidage.quitter();bagarreurs.lache();for(const h of every.values())h.hide();if(L)L.root.visible=false;foule.forEach(f=>{if(f.o)f.o.visible=false});for(const h of [hero,...every.values()])if(h?.rig)world.remove(h.rig.root);every.clear();heads.clear();gens=[];foule=[];suite=[];scene=dial=ask=over=decor=rail=titre=histo=null;skip=false;L=monde.here=null;monde.shot=null;log.length=0;veil.k=veil.to=1;libreCam=true;opts.auto=false}};
  return api;
 })();
