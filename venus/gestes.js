@@ -67,7 +67,7 @@ window.venusGestes=(()=>{
   if(a==='jump'){const v=sat((p.vy||0)*3.2);stance(-.03,1.12,-.05+.1*v,.85,1);target(0,.6,mix(1.5,2.1,v),-.3,1);target(1,-.62,mix(1.8,1.35,v),.4,1);kick(0,.24,mix(.4,.72,v),-.7,1);kick(1,-.3,mix(.34,.12,v),-1,1);return}
   if(a==='fall'){const s=sin(t*5)*.03;stance(-.02,1.12,-.08,.8,1);target(0,.72,1.86+s,-.32,1);target(1,-.7,1.92-s,.4,1);kick(0,.2,.34,-.8,1);kick(1,-.26,.5,-.9,1);return}
   if(a==='crouch'){stance(.0,.66,.2,.75,1);pieds(.42,.119,-.2,-.38,.2,.24);target(0,.52,1.02,-.14,1);target(1,.12,.94,.4,1);regle({head:1,tilt:.12});return}
-  if(a==='guard'){stance(-.1,1,-.1,1.25,1);pieds(.34,.119,-.2,-.42,.119,.22);target(0,.5,1.78,-.08,1);target(1,.44,1.42,.2,1);regle({head:1.05,tilt:-.03});return}
+  if(a==='guard')return; // gardes.js
   if(a==='dodge'){
    // Pirouette : un tour complet sur la pointe, l'étoffe autour d'elle.
    const k=sin(PI*sat(f*1.05)),e=lisse(f);stance(-.08*k,1.12-.06*k,-.12*k,.62+TAU*e,1);regle({roll:0,head:.92+TAU*e});

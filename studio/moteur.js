@@ -10,7 +10,7 @@ window.sparkMods=(()=>{
  // ── Postures sans attaque : comment elles avancent dans le jeu, et comment les relever (state : ce que le moteur fournit à l'image f sur n).
  const once=o=>({...o,loop:false}),postures={
   idle:{name:'studio.idle',cat:'studio.idle',dur:id=>[80,80,80,108,65,80,80,80,80][id]??80,loop:true},
-  guard:{name:'studio.shield',cat:'studio.shield',dur:()=>60,loop:true,state:()=>({guard:true})},
+  guard:{name:'studio.shield',cat:'studio.shield',dur:id=>gardes.DUREE[id],loop:true,state:f=>({guard:true,garde:f})},
   crouch:{name:'studio.crouch',cat:'studio.guard',dur:()=>60,loop:true},
   run:{name:'studio.run',cat:'studio.run',dur:()=>30,loop:true,state:(f,n,id)=>({vx:.2,x:f/n*cycles[id],travelled:f/n*cycles[id]})},
   jump:once({name:'studio.jump_rising',cat:'studio.jump',dur:()=>18,state:(f,n)=>({ground:false,vy:.43*(1-f/n)})}),

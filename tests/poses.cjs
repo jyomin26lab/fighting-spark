@@ -141,7 +141,10 @@ for(const f of roster){
   for(const anim of ['idle','guard','run','jump','fall','double','ledge','hurt','poster','win']){
    const p={...player(id,0),anim,face,ground:anim!=='double',vx:anim==='run'?face*f.speed:0};
    for(let n=0;n<48;n++){
-    p.x+=p.vx;p.travelled=n*Math.abs(p.vx);p.phase=n/47;pose(rig,p,n/60);
+    p.x+=p.vx;p.travelled=n*Math.abs(p.vx);p.phase=n/47;
+    // Toute la boucle de garde, puis un coup encaissé sur les derniers pas.
+    if(anim==='guard'){p.garde=n*3;p.block=n>36?48-n:0}
+    pose(rig,p,n/60);
     if(['idle','guard','win'].includes(anim)&&!alt&&face===1)ground(rig,p,n);
    }
   }

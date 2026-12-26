@@ -231,6 +231,9 @@ chimeraKeys.nine=[[.85,{h:[-.3,1.6,0],yaw:.9,lean:.1,R:[-1.9,1.2,.2],plant:0,b:F
   const S=[0,1,2,3,4,5].map(n=>n===i?[(n%2?1:-1)*.22,.45+.32*(n>>1),2.05,1,1.35]:[(n%2?1:-1)*(1-.1*(n>>1)),1.3-.35*(n>>1),.1,0,1]),o={...FENTE,h:[.3+.03*i,1.46,0],yaw:1.2+.28*(i%2?1:-1),lean:.3,R:[-1.6,1.3,.8],plant:0,b:FIST,L:[.4,2.0,-.9],palm:0,o:1.3,S};
   if(i===6)Object.assign(o,{yaw:.05,L:[2.4,1.7,.1]});if(i===7)Object.assign(o,{yaw:-.8,R:[-2.2,1.6,-.9],L:[1.3,1.9,.4]});if(i===8)Object.assign(o,{...GRANDE,yaw:2.35,h:[.85,1.26,0],R:[3.5,1.65,.3],L:[-1.0,1.9,-1.2]});
   return [1+i*.115,o,'a']}),[2,{...GRANDE,h:[.92,1.22,0],yaw:2.7,lean:.45,R:[3.5,1.55,-.15],plant:0,b:FIST,L:[-1.1,1.8,-.9],palm:0},'f']];
+const chimeraGarde={ferme:{h:[-.1,1.48,0],yaw:1.7,lean:.3,roll:0,nod:.15,R:[1.05,1.9,.75],plant:0,b:FIST,L:[1.0,2.0,-.35],palm:0,o:1.3,S:[[-.6,.9,1.2],[.6,.9,1.2],[-.9,1.3,.9],[.9,1.3,.9],[-.9,.5,.9],[.9,.5,.9]]},
+ ouvre:{h:[-.08,1.52,0],yaw:1.6,lean:.26,roll:0,nod:.05,R:[1.05,1.98,.75],plant:0,b:FIST,L:[1.0,2.1,-.35],palm:0,o:1.3,S:[[-1.1,1.3,.8],[1.1,1.3,.8],[-1.5,1.5,.4],[1.5,1.5,.4],[-1.4,.2,.5],[1.4,.2,.5]]},
+ choc:{h:[-.3,1.34,0],yaw:1.85,lean:.42,roll:0,nod:.3,R:[.85,1.72,.75],plant:0,b:FIST,L:[.85,1.85,-.35],palm:0,o:1.3,S:[[-.25,.8,1.35],[.25,.8,1.35],[-.4,1.15,1.2],[.4,1.15,1.2],[-.4,.45,1.2],[.4,.45,1.2]]}};
 const {FOUET,SUITE,CORPS}=attaques,chimeraEase={a:FOUET,f:SUITE,l:x=>x,s:CORPS};
 const chimeraBlend=(a,b,k)=>Array.isArray(a)?a.map((v,i)=>chimeraBlend(v,b[i]??v,k)):typeof a==='number'?a+((b??a)-a)*k:k<.5?a:b;
 function chimeraMix(a,b,k){const o={};for(const n in chimeraRest)o[n]=chimeraBlend(a[n]??chimeraRest[n],b[n]??chimeraRest[n],k);o.grab=(k<.5?a:b).grab;return o}
@@ -269,7 +272,8 @@ function chimeraPose(p,t,k){
  }
  if(a==='jump')return make({h:[0,1.9,0],yaw:.6,lean:.05,roll:-.1,nod:-.25,R:[-.85,.75,.7],plant:.8,L:[1.15,2.5,.3],palm:0,F0:[.5,.2,-.25,-.7],F1:[-.55,.05,.1,-1]});
  if(a==='fall')return make({h:[0,1.75,0],yaw:.6,lean:.28,roll:-.05,R:[-1.55,2.5,.6],plant:0,b:[.9,1.2],L:[1.35,2.5,.3],palm:0,F0:[.65,.35,-.25,-.25],F1:[-.65,.45,.1,-.5]});
- if(a==='guard')return make({h:[-.1,1.48,0],yaw:1.7,lean:.3,roll:0,nod:.15,R:[1.05,1.9,.75],plant:0,b:FIST,L:[1.0,2.0,-.35],palm:0,o:1.3,S:[[-.6,.9,1.2],[.6,.9,1.2],[-.9,1.3,.9],[.9,1.3,.9],[-.9,.5,.9],[.9,.5,.9]]});
+ // La garde : l'avant-bras colossal fait un mur, et les six bras spectraux se referment dessus comme des paupières. Un coup encaissé les plaque d'un seul geste.
+ if(a==='guard')return chimeraMix(chimeraMix(chimeraGarde.ferme,chimeraGarde.ouvre,.5-.5*cos(2*PI*(p.garde||0)/gardes.DUREE[BOSS])),chimeraGarde.choc,gardes.encaisse(p.block));
  if(a==='crouch')return make({h:[-.05,1.2,0],lean:.5,nod:-.1,R:[-1.3,.47,.85],L:[1.0,1.0,.6]});
  if(a==='hurt'||a==='flinch')return make({h:[-.15,1.58,0],yaw:.4,lean:-.28,roll:-.12,tilt:-.25,nod:-.35,R:[-1.5,1.2,.3],plant:0,b:[.6,.8],L:[.9,1.6,.7],palm:0,o:.2,F0:a==='hurt'?[.75,.25,-.3,-.3]:R.F0,F1:a==='hurt'?[-.4,.3,.1,-.5]:R.F1,amp:1.8});
  if(a==='stagger')return make({h:[-.2,1.35,0],yaw:.8,lean:.4,roll:.34,tilt:.4,nod:.4,R:[-1.1,.47,1.0],L:[.6,1.2,.7],palm:0,amp:2});

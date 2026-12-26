@@ -2,6 +2,7 @@
 // LES DOUBLES SAUTS. Un par athlète, écrit comme une attaque (attaques.js) : des poses clés dans le même repère, [instant, pose], instant de 0 à 1.
 // La durée de chacun est dans moves.js (doubleJump). Le saut garde sa hauteur : seul le corps change, donc aussi la zone touchable (silhouettes.cjs).
 // Les poses sont traversées sans s'y arrêter, par une courbe qui n'invente aucun aller-retour : deux clés voisines presque égales tiennent la pose.
+// Le moteur de courbe (piste, lire) sert aussi aux gardes (gardes.js).
 // En plus d'une attaque : v, un tour complet du corps sur son axe ; b, la main qui tient le ballon (0 ou 1) ; ball, la place du ballon de Téo.
 // CHIMÈRE-09 a le sien dans chimere/gestes.js.
 const sauts=(()=>{
@@ -91,25 +92,30 @@ const sauts=(()=>{
  // Une pose en liste de nombres. Une main se compte depuis l'épaule et le buste : elle accompagne une rotation au lieu de la traverser.
  const NOMS=['x','y','lean','yaw','r','turn','tilt','j','v'];
  const plat=p=>[...NOMS.map(n=>p[n]),p.b??1,...p.t,...relatif(p,0),...relatif(p,1),...p.f[0],...p.f[1],...(p.club||[0,-1,0]),...(p.ball||[0,0,0])];
- const pistes=CLES.map(l=>{
+ // boucle : la dernière clé redonne la première, et le mouvement passe de l'une à l'autre sans s'arrêter.
+ const piste=(l,boucle)=>{
   const t=l.map(c=>c[0]),v=l.map(c=>plat(c[1])),n=t.length;
   // Pentes d'une cubique monotone (Fritsch et Carlson) : nulles à un sommet, bornées ailleurs, donc jamais de dépassement.
   const pente=v.map((_,i)=>v[0].map((_,c)=>{
-   if(!i||i===n-1)return 0;
-   const a=(v[i][c]-v[i-1][c])/(t[i]-t[i-1]),b=(v[i+1][c]-v[i][c])/(t[i+1]-t[i]);
-   return a*b<=0?0:sign(a)*min(3*abs(a),3*abs(b),abs((v[i+1][c]-v[i-1][c])/(t[i+1]-t[i-1])));
+   const bout=!i||i===n-1;if(bout&&!boucle)return 0;
+   const j=bout?n-2:i-1,k=bout?1:i+1,avant=bout?1-t[j]:t[i]-t[j],apres=bout?t[k]:t[k]-t[i];
+   const a=(v[i][c]-v[j][c])/avant,b=(v[k][c]-v[i][c])/apres;
+   return a*b<=0?0:sign(a)*min(3*abs(a),3*abs(b),abs((v[k][c]-v[j][c])/(avant+apres)));
   }));
   return {t,v,pente};
- });
- function poser(id,f){
-  const {t,v,pente}=pistes[id];f=max(0,min(1,f));let i=0;while(i<t.length-2&&t[i+1]<=f)i++;
+ };
+ const pistes=CLES.map(l=>piste(l)),poser=(id,f)=>lire(pistes[id],f);
+ // La pose à l'instant f. vers, part : une autre pose à plat (plat), et ce qu'elle prend sur la courbe.
+ function lire({t,v,pente},f,vers,part=0){
+  f=max(0,min(1,f));let i=0;while(i<t.length-2&&t[i+1]<=f)i++;
   const h=t[i+1]-t[i],u=(f-t[i])/h,w=u*u,z=w*u;
   const l=v[i].map((a,c)=>(2*z-3*w+1)*a+(z-2*w+u)*h*pente[i][c]+(3*w-2*z)*v[i+1][c]+(z-w)*h*pente[i+1][c]);
+  if(part)l.forEach((a,c)=>{l[c]=a+(vers[c]-a)*part});
   const o={};NOMS.forEach((n,k)=>{o[n]=l[k]});
   o.b=l[9];o.t=[l[10],l[11]];o.h=[placer(o,0,l.slice(12,15)),placer(o,1,l.slice(15,18))];o.f=[l.slice(18,21),l.slice(21,24)];
   const m=hypot(l[24],l[25],l[26]);o.club=[l[24]/m,l[25]/m,l[26]/m];o.ball=l.slice(27,30);
   return o;
  }
- return {CLES,poser};
+ return {CLES,poser,piste,lire,plat};
 })();
 if(typeof window!=='undefined')window.sauts=sauts;

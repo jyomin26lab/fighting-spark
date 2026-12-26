@@ -58,7 +58,7 @@ const chargePoses=[
 // Anatomie en facettes. Une géométrie colorée par segment mobile.
 (() => {
   'use strict';
-  if(typeof require==='function'&&typeof module==='object'){require('./locomotion.js');require('./attaques.js');require('./sauts.js')}
+  if(typeof require==='function'&&typeof module==='object'){require('./locomotion.js');require('./attaques.js');require('./sauts.js');require('./gardes.js')}
   const T=THREE, V=(...xyz)=>new T.Vector3(...xyz);
   const {sin,cos,PI,max,min,abs,sqrt,round,sign}=Math, TAU=2*PI;
   const saturate=x=>max(0,min(1,x));
@@ -879,7 +879,7 @@ const chargePoses=[
       const run=a==='run', air=a==='jump'||a==='fall'||a==='double'||a.startsWith('air'), win=a==='win', poster=a==='poster';
       const high=a.endsWith('U')||a==='up',low=a.endsWith('D')||a==='down';
       const side=a==='side'||a==='dash'||a==='heavy', quick=a.startsWith('jab');
-      const special=a.startsWith('special'), ult=a==='ult',guard=a==='guard';
+      const special=a.startsWith('special'), ult=a==='ult',double=a==='double';
       const beat=sin(t*(roda?5.83:rugby?3.5:4.7)+id*2);
       const turn=same&&last.face!==p.face;
       // Le ralenti relit un objet indépendant par pas. La distance simulée reste
@@ -897,7 +897,7 @@ const chargePoses=[
       const rest=(a==='idle'||poster||win), weight=power?.28:.137;
       let y=(judo||lin?1.039:rugby?1.074:1.101)+idle,x=shift,lean=(lin?.078:rugby?.288:.188), yaw=.94;
       let turnHead=1.026, headTilt=.023,roll=0;
-      let tour=0,saut=null,hipTurn=p.play?.bassin||0,rolling=run||!!p.play?.roule,handAngle=null,toeLift=[0,0],ballHand=1,club=V(.1,-1,.06),joint=0,sling=false,pin=false,sink=0;
+      let tour=0,libre=null,hipTurn=p.play?.bassin||0,rolling=run||!!p.play?.roule,handAngle=null,toeLift=[0,0],ballHand=1,club=V(.1,-1,.06),joint=0,sling=false,pin=false,sink=0;
       let feet=[
         V(judo?.471:.391,.119,-.211),
         V(judo?-.457:-.394,.119,.211)
@@ -1121,14 +1121,13 @@ const chargePoses=[
           feet[0].y=.143+strength*.375;
           feet[1].y=.119+strength*.151;
         }
-      } else if(guard||a==='dodge'){
-        const dodge=a==='dodge';
-        const evasion=dodge?max(.25,hit):0;
+      } else if(a==='dodge'){
+        const evasion=max(.25,hit);
         y-=.187+.275*evasion; lean=.359+.541*evasion;
         hands=[V(.57,y+.85,-.13),V(.62,y+.788,.173)];
-        if(dodge&&!p.ground){
+        if(!p.ground){
           roll=-TAU*smooth(f);feet[0].y=.62;feet[1].y=.51;
-        }else if(dodge){
+        }else{
           feet[0].set(.709,.119,-.151);feet[1].set(-.681,.217,.22);
           hands[1].set(.574,.268,.354);
         }
@@ -1189,8 +1188,9 @@ const chargePoses=[
       const stroke=m?smooth((striking+3)/(m.active+4)):smooth((f-.07)*1.69);
       // Le coup dessiné pose par pose (attaques.js) ; les autres gestes restent calculés ici.
       const geste=m&&p.act&&!p.hold?attaques.de(id,a):null;
-      if(a==='double'){
-        saut=sauts.poser(id,f);tour=saut.v;prendre(saut);
+      // Le double saut (sauts.js) et la garde (gardes.js) donnent tout le corps, ballon compris.
+      if(double||a==='guard'){
+        libre=double?sauts.poser(id,f):gardes.poser(id,p.garde||0,p.block);tour=libre.v;prendre(libre);
       }
       function prendre(q){
         ({x,y,lean,yaw}=q);roll=q.r;toeLift=q.t;hands=q.h.map(v=>V(...v));feet=q.f.map(v=>V(...v));headTilt=q.tilt;joint=q.j;
@@ -1458,7 +1458,6 @@ const chargePoses=[
           const up=saturate(.5+(p.vy??.26)*1.5);
           hands[0].set(-.4,mix(1.62,1.34,up),-.42);turnTo(-.9,mix(.75,-.3,up),-.2);hands[1].set(.62,mix(1.7,1.45,up),.3);
         }
-        else if(guard){hands[0].set(.6,1.08,.1);turnTo(.1,1,0);hands[1].set(.63,1.62,.16)}
         else if(a==='dodge'){hands[0].set(-.18,1.2,-.25);turnTo(-.95,-.1,-.1)}
         else if(a==='hurt'||a==='flinch'||a==='stagger'||a==='tumble')turnTo(.75,.66,-.1);
         else if(a==='crouch')turnTo(.9,.4,-.1);
@@ -1485,7 +1484,7 @@ const chargePoses=[
         }
       }
       // Venus : tous ses gestes, coups compris, sont écrits dans venus/gestes.js avec les outils d'ici.
-      if(G9&&!p.play&&!geste&&!saut){
+      if(G9&&!p.play&&!geste&&!double){
         if(a!==repos.a||!same)repos.t=t;repos.a=a;
         venusGestes.pose(p,t,{a,f,m,hit,predict,impact,striking,stroke,run,air,idle,beat,stride,calme:t-repos.t,x,y,lean,yaw,hands,feet,toeLift},
           {stance,plant,arm,target,aim,kick,regle:o=>{if('roll' in o)roll=o.roll;if('head' in o)turnHead=o.head;if('tilt' in o)headTilt=o.tilt;if('x' in o)x+=o.x;if('y' in o)y+=o.y;if('lean' in o)lean+=o.lean;if('yaw' in o)yaw+=o.yaw;if('sink' in o)sink=o.sink}});
@@ -1533,7 +1532,7 @@ const chargePoses=[
             }else{
               // Fixation au poignet après résolution cinématique pour éviter un ballon flottant.
               tether=true;
-              handAngle=saut?null:high||ult?1.196:a==='special'?-.637:quick||side?-.131:-.479;
+              handAngle=libre?null:high||ult?1.196:a==='special'?-.637:quick||side?-.131:-.479;
               if(a==='jab')ballHand=0;
             }
             ball.rotation.z=t*(run?7:4);
@@ -1543,7 +1542,7 @@ const chargePoses=[
             const rest=V(run?.837+.192*cos(TAU*stride):a==='idle'||win||a==='special'&&p.act?.charging?feet[0].x+.05:.739,.211/height+(run?.078*abs(swing):0),.087);
             ball.position.copy(sole).add(V(.26,-.03,.096));
             if(p.ground&&!p.held)ball.position.lerpVectors(rest,ball.position,lift);
-            if(saut)ball.position.set(...saut.ball);
+            if(libre)ball.position.set(...libre.ball);
             if(a==='specialU'&&m&&striking>=0){
               // Arc-en-ciel : le talon lève le ballon par-dessus la tête, puis Téo prend appui dessus.
               ball.position.lerpVectors(V(feet[1].x+.1,feet[1].y+.1,.1),V(.3,2.55,.05),saturate(striking/8));
@@ -1584,11 +1583,11 @@ const chargePoses=[
       // et les prises restent immédiats même si le nombre d'images affichées baisse.
       if(!same||turn||a==='hurt'||a==='tumble'||a==='lying'||a==='flinch'||a==='stagger'||a==='held'||a==='throw'||a==='ledge'||hit===1){
         source=null;
-      }else if(last.a!==a||saut&&f<last.f){
+      }else if(last.a!==a||double&&f<last.f){
         source=last;transitionAt=last.t;
       }
       if(source){
-        const duration=(poseAttack||a==='dodge'?2:saut?6:run||air?3:4)*feel.blend;
+        const duration=(poseAttack||a==='dodge'?2:double?6:run||air?3:4)*feel.blend;
         const k=max(hit,smooth((t-transitionAt)*60/duration));
         if(k>=1)source=null;
         else{
@@ -1672,6 +1671,8 @@ const chargePoses=[
           tendre(wristHit,shoulder,.96*(L1+L2));if(toe.y>-.98)tendre(toeHit,hip,.985*(K1+K2));
         }
         toe.sub(hip0).multiplyScalar(legK).add(hip).lerp(toeHit,strike*kickAt);
+        // En garde, le bassin se balance sur des pieds posés : une jambe plus longue que le gabarit ne les fait pas glisser.
+        if(a==='guard')toe.x+=x*(legK-1);
         // Une main posée (au sol, au rebord) reste où elle est ; les autres suivent l'épaule et l'allonge de l'athlète.
         if(!pin)wrist.lerp(wrist.clone().sub(shoulder0).applyQuaternion(posture).multiplyScalar(armK).add(shoulder),smooth((wrist.y+1.152-.2)/.4));
         wrist.lerp(wristHit,strike*punchAt);
@@ -1709,7 +1710,7 @@ const chargePoses=[
         for(const turn of [0,.5,-.5,1,-1,1.6,-1.6]){
           const t=kneeTo.clone().applyAxisAngle(legAxis,turn),y=bendAt(hip,toe,t,K1,K2).y;
           // Couché ou en culbute, ce repère tourne avec le corps : le sol n'y est plus en bas, et c'est le corps qui se pose.
-          if(y>-1.152+.24||sink||a==='tumble'||saut){best=t;break}
+          if(y>-1.152+.24||sink||a==='tumble'||double){best=t;break}
           if(y>high){high=y;best=t}
         }
         kneeTo.copy(best);
@@ -1763,10 +1764,10 @@ const chargePoses=[
         // La main prolonge l'avant-bras en 3D : sans la profondeur, un avant-bras tourné vers l'arrière tordait le poignet.
         const free=handAngle===null||ballHand!==i?1-palm:0;
         limb.fingers.rotation.set(s*.18,-Math.atan2((wrist.z-knee.z)*free,Math.hypot(wrist.x-knee.x,wrist.y-knee.y)),palmAngle,'ZYX');
-        if(tether&&(saut||i===ballHand)){
+        if(tether&&(libre||i===ballHand)){
           const pris=wrist.clone().add(V(.194*cos(angle),.194*sin(angle),.123));
-          // Pendant le double saut, le ballon passe d'une main à l'autre.
-          if(saut&&i)ball.position.lerp(pris,saut.b);
+          // Pendant le double saut et la garde, la pose dit quelle main tient le ballon.
+          if(libre&&i)ball.position.lerp(pris,libre.b);
           else if(rugby)ball.position.lerp(pris,porte);else ball.position.copy(pris);
           if(p.ground)ball.position.y=max(ball.position.y,.215/height-1.152);
         }

@@ -17,6 +17,7 @@ node tests/smashs.cjs
 node tests/poses.cjs
 node tests/attaques.cjs
 node tests/sauts.cjs
+node tests/gardes.cjs
 node tests/lisibilite.cjs
 node tests/club.cjs
 node tests/replay.cjs
@@ -224,6 +225,7 @@ Actifs avec `feel.flick`, `feel.chargeHold` et `feel.smashEdit` ; ORIGINAL les m
 - **Ce qui fait une bonne pose** — Une ligne claire du pied arrière au poing : fente profonde, jambe arrière tendue, bras libre loin derrière, buste vrillé. Regarde-la de côté, en ombre. Un coup garde la portée qu’il avait : une fente plus longue déplace aussi la zone touchée, donc l’équilibre.
 - **Hors d’attaques.js** — Les techniques qui dépendent de l’état du duel (roue de Yara, plongées de Mako, contres, prisme de Venus) restent calculées dans athletes.js et venus/gestes.js. CHIMÈRE-09 a ses propres poses dans chimere/gestes.js, avec les mêmes courbes ; ses pieds changent d’appui un par un (`chimeraSteps`).
 - **Doubles sauts** — sauts.js, dans le repère de pose des attaques : un geste par athlète, des poses clés `[instant, pose]` de 0 à 1. En plus, `v` fait tourner tout le corps sur son axe, `b` dit quelle main tient le ballon de Naël, `ball` place celui de Téo. La durée est dans `doubleJump` (moves.js), en pas ; `p.double` les compte (duel.js), et un coup, une chute rapide, un choc ou le sol interrompt le geste pour de bon. Hauteur, vitesse et commandes ne changent pas, mais le corps touchable suit la pose. Une main qui passe de derrière à devant le buste fait claquer le bras : garde-la d’un côté. CHIMÈRE-09 : `chimeraKeys.double`. Un nouvel athlète a besoin du sien. Contrôle : `node tests/sauts.cjs`.
+- **Gardes** — gardes.js, mêmes poses et mêmes courbes que les doubles sauts : `tenue` est une boucle jouée tant que la garde est levée, `choc` la pose prise d’un coup quand elle encaisse. `DUREE` donne la boucle en pas, `p.garde` les compte (duel.js), `p.block` dit s’il reste du choc. Les pieds restent posés, sauf si lever le pied est le geste. Le corps touchable est celui de la première pose, fixe : la boucle ne doit pas s’en éloigner. Une main ne croise pas le buste. CHIMÈRE-09 : `chimeraGarde`. Le grand cercle (`choc.garde`, forme `CERCLE` d’encre.js) est le même pour tous, pour qu’une garde se reconnaisse au premier coup d’œil ; seul l’élément dessiné derrière le corps change. Son trait s’éteint par le haut quand la garde s’use, et tout bat en rouge sous 30 % (rouge fixe si les flashs sont réduits). Un nouvel athlète a besoin de sa garde et de son élément. Contrôle : `node tests/gardes.cjs`.
 - **Armés chargés** — `chargePoses[id][coup]` dans athletes.js : la pose tenue des smashs, et l’armé de tout coup sans `a`. `part` nomme la pièce qui porte l’étoile.
 - **Lisibilité** — Un coup s’annonce par une pose d’armé reconnaissable en ombre chinoise : loin de la garde, loin des autres coups du même athlète. La pose est tenue puis lâchée d’un coup, sans changer la durée du geste.
 - **Effets** — `choc.charge` : trois paliers, les grandes formes derrière le corps, le détail devant.

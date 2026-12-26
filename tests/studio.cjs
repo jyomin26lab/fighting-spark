@@ -1,7 +1,7 @@
 'use strict';
 // SPARK STUDIO, partie jeu : relevé et rejeu des poses, IK et FK, transfert, miroir, imports, attaques modifiées et retour à l'origine.
 const fs=require('node:fs'),assert=require('node:assert/strict');
-global.window=global;require('../vendor/three.js');require('../locomotion.js');require('../attaques.js');require('../sauts.js');
+global.window=global;require('../vendor/three.js');require('../locomotion.js');require('../attaques.js');require('../sauts.js');require('../gardes.js');
 const read=f=>fs.readFileSync(__dirname+'/../'+f+'.js','utf8');
 (0,eval)(read('studio/squelette'));
 const L=new Function(['langue','locales/fr','locales/en','moves','silhouettes-data','collisions','chutes','renaissance','duel',...require('./ia-fichiers.cjs'),'studio/moteur'].map(read).join('\n')+';global.feel=feel;global.tr=tr;global.cfg={lang:"fr"};return {Duel,books,moveFrames,roster,feel,setFeel,fitBody,hitVolumes,hurtVolumes,silhouettes}')();

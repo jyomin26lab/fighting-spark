@@ -1178,7 +1178,7 @@ class Duel{
   const ran=p.anim==='run';
   p.anim=animOf(p);p.now=this.clock;
   // Pas écoulés depuis le double saut ; tout autre état (coup, sol, rebord, choc) l'interrompt pour de bon.
-  p.double=p.anim==='double'?p.double+1:0;
+  p.double=p.anim==='double'?p.double+1:0;p.garde=p.anim==='guard'?p.garde+1:0;
   p.travelled=p.anim==='run'?(ran?p.travelled||0:0)+Math.abs(p.x-(p.lastX??p.x)):0;
   const n=a&&!p.hold&&!a.charging?this.shown(a):null;
   p.phase=p.hold?p.hold.k??Math.min(1,p.hold.n/(p.hold.key==='ult'?p.id===8?36:30:15)):a?n===null?.16:n/(a.m.prep+a.m.active+a.m.recovery):p.double/doubleJump[p.id];
