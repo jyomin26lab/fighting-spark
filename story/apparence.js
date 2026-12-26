@@ -140,55 +140,25 @@ const wardrobe=(()=>{
   };
  }
 
- // ── Coiffures. line(a) : naissance des cheveux selon l'angle (0 devant, PI derrière).
- function hair(d,S,C,{L,O,R,F}){
-  const hat=['casquette','bonnet','nageur'].includes(typeof d.accessoire==='number'?EXTRAS[d.accessoire]:d.accessoire),wanted=typeof d.coiffure==='number'?STYLES[d.coiffure]:d.coiffure;
-  // Sous une casquette, le volume du dessus disparaît : la coiffure garde ses côtés, sa longueur et ses mèches.
-  const style=hat?({epis:'court',ebouriffe:'court',meche:'court',afro:'boucle',chignon:'queue'})[wanted]||wanted:wanted,col=C.hair,shade=dark(col,.82),N=16;
-  const cap=(line,grow=.026,top=.03,c=col)=>{
-   if(hat){grow=min(grow,.02);top=0}
-   const rings=[0,.34,.68,1].map((q,j)=>Array.from({length:N},(_,i)=>{const a=(i+.5)*TAU/N,y0=line(a>PI?TAU-a:a),y=mix(y0,.25,q);const p=around(S,y,a,j===0?grow*.5:grow+top*.3*q);return [p[0],y+(q===1?top:top*q*.4),p[2]]}));
-   for(let j=1;j<4;j++)for(let i=0;i<N;i++){const l=(i+1)%N,k=(i+j)%3?c:shade;F(rings[j-1][i],rings[j-1][l],rings[j][i],k);F(rings[j][i],rings[j-1][l],rings[j][l],k)}
-   const m=[0,.29+top,-.01];for(let i=0;i<N;i++)F(rings[3][i],rings[3][(i+1)%N],m,c);
-  };
-  const lock=(a,b,r=.04,s=.004,c=col)=>R(c,a,b,r,s,5),bend=(a,b,e,r=.05,s=.03,c=col)=>{R(c,a,b,r,mix(r,s,.4),5);R(c,b,e,mix(r,s,.4),s*.3,5)};
-  const line=(front,side,back,ear=.95)=>a=>a<ear?front:a<1.9?mix(front,side,min(1,(a-ear)/.35)):mix(side,back,(a-1.9)/1.24);
-  const at=(a,y,g=.02)=>around(S,y,a,g);
-  // Mèches du front : [départ, pointe] en x, hauteurs et largeur.
-  const bangs=list=>{for(const [x0,x1,y1,w=.038] of list){const z0=frontZ(S,x0,.17)+.012,z1=frontZ(S,clamp(x1,-.19,.19),y1)+.026;lock([x0,hat?.12:.225,z0*(hat?.96:.86)],[mix(x0,x1,.5),mix(.2,y1,.45),max(z0,z1)+.012],w*1.1,w);lock([mix(x0,x1,.5),mix(.2,y1,.45),max(z0,z1)+.012],[x1,y1,z1],w,.004)}};
-  if(style==='rase'){cap(line(.15,.03,-.1),.008,.004);return}
-  if(style==='court'){cap(line(.13,.0,-.12),.03,.035);bangs([[-.12,-.15,.07],[-.05,-.075,.055],[.03,.0,.07],[.1,.09,.055],[.15,.17,.075]]);for(const s of [-1,1])lock(at(s*1.45,.1,.02),[s*.232,-.06,.05],.034)}
-  else if(style==='epis'){cap(line(.12,0,-.13),.026,.03);for(let i=0;i<17;i++){const a=i*2.4,r=.2*Math.sqrt(i/17),p=[r*sin(a),.27-r*.5,r*cos(a)-.02],k=1+.5*sin(i*3.1);lock(p,[p[0]*2.1,p[1]+.17-r*.32*k,p[2]*1.75-.05],.07,.004,i%3?col:shade)}for(const s of [-1,1])for(let i=0;i<3;i++)lock(at(s*(1.6+i*.5),.06-.04*i,.0),at(s*(1.75+i*.5),-.05-.05*i,.1),.055);bangs([[-.1,-.16,.075,.045],[-.02,-.05,.05,.045],[.06,.07,.075,.045],[.13,.175,.06,.04]])}
-  else if(style==='ebouriffe'){cap(line(.12,-.03,-.16),.034,.04);for(let i=0;i<13;i++){const a=i*2.4+.4,r=.21*Math.sqrt((i+1)/13),p=[r*sin(a),.28-r*.55,r*cos(a)-.02];bend(p,[p[0]*1.35,p[1]+.045,p[2]*1.3],[p[0]*1.75+.03*sin(i*5),p[1]-.02+.04*cos(i*3),p[2]*1.6],.066,.034,i%4?col:shade)}for(const s of [-1,1])for(let i=0;i<3;i++)lock(at(s*(1.35+i*.6),.02,.02),at(s*(1.45+i*.6),-.13-.02*i,.055),.052);bangs([[-.13,-.185,.03,.046],[-.07,-.1,.045,.044],[0,-.02,.028,.046],[.07,.06,.05,.044],[.13,.18,.02,.046]])}
-  else if(style==='carre'||style==='long'){
-   cap(line(.12,-.05,-.2,1.2),.042,.034);
-   for(let i=0;i<9;i++){const a=1.28+i*(TAU-2.56)/8,p=at(a>PI?a-TAU:a,.02,.03),e=at(a>PI?a-TAU:a,-.2,.05);if(style==='carre')bend(p,[e[0],-.12,e[2]],[e[0]*.94,-.27,e[2]*.94],.062,.06,i%3?col:shade);else{const b=abs(i-4)<3;bend(p,[e[0],-.2,e[2]],[e[0]*(b?.85:1.02),b?-.66+.05*sin(i*3):-.36,e[2]*(b?1.05:1)-(b?.03:0)],.066,.05,i%3?col:shade)}}
-   bangs([[-.13,-.165,.015,.046],[-.075,-.09,.02,.044],[-.02,-.025,.026,.044],[.035,.035,.02,.044],[.09,.1,.026,.044],[.14,.17,.012,.046]]);
-  }else if(style==='queue'||style==='couettes'||style==='tresses'||style==='chignon'){
-   cap(line(.125,-.02,-.13),.026,.028);bangs(style==='chignon'?[[-.02,-.12,.05,.04],[.02,.14,.035,.05],[.08,.18,.02,.04]]:[[-.12,-.17,.02,.042],[-.05,-.08,.05,.042],[.03,.01,.04,.042],[.1,.09,.055,.042],[.14,.18,.01,.042]]);
-   for(const s of [-1,1])lock(at(s*1.3,.06,.02),[s*.222,-.15,.075],.032);
-   if(style==='queue'){R(C.edge,[0,.16,-.2],[0,.18,-.26],.062,.062,6);bend([0,.18,-.25],[.03,.13,-.42],[.05,-.24,-.4],.085,.07);lock([.0,.1,-.4],[-.04,-.32,-.33],.07,.006,shade)}
-   if(style==='chignon'){O(col,0,.3,-.12,.115,.1,.11);R(C.edge,[0,.215,-.1],[0,.24,-.11],.085,.085,8)}
-   if(style==='couettes')for(const s of [-1,1]){R(C.edge,[s*.19,.12,-.1],[s*.235,.13,-.115],.052,.052,6);bend([s*.23,.13,-.11],[s*.36,.06,-.12],[s*.35,-.28,-.07],.072,.066);lock([s*.33,.03,-.13],[s*.4,-.2,-.16],.05,.004,shade)}
-   if(style==='tresses')for(const s of [-1,1])for(let i=0;i<6;i++)O(i%2?col:shade,s*(.2+.012*i),-.1-i*.085,-.06+.035*i,.05-.003*i,.056,.05);
-  }else if(style==='afro'){O(col,0,.15,-.03,.33,.3,.31);cap(line(.13,-.02,-.12),.05,.05);for(let i=0;i<16;i++){const a=i*2.4,r=.3*Math.sqrt((i+2)/18);O(i%3?col:shade,r*sin(a)*1.05,.33-r*.75,r*cos(a)-.03,.115)}}
-  else if(style==='boucle'){cap(line(.13,-.05,-.17),.03,.03);for(let i=hat?14:0;i<30;i++){const a=i*2.4,q=i/30,y=mix(.3,-.14,q),p=around(S,min(.24,y),((a+PI)%TAU)-PI,.05);if(p[2]>.09&&y<.07)continue;O(i%3?col:shade,p[0]*(y>.24?.6:1.03),y,p[2]*(y>.24?.6:1.03),.082)}}
-  else if(style==='meche'){cap(line(.13,.03,-.09),.012,.01,shade);cap(a=>a<1.2?.13:.12,.032,.06);bangs([[-.06,-.1,.075,.05],[-.02,-.17,.02,.055],[.03,-.12,-.0,.055],[.09,.04,.06,.05],[.14,.16,.08,.04]]);for(let i=0;i<5;i++)lock([-.1+i*.05,.29,.05],[-.2+i*.055,.31+.03*sin(i*2),-.14],.06)}
- }
+ // ── Coiffures : voir story/coiffures.js.
+ const nomDe=(l,v)=>typeof v==='number'?l[v]:v;
+ const hair=(d,S,C,{F})=>coiffures.tailler(nomDe(STYLES,d.coiffure),nomDe(EXTRAS,d.accessoire),{S,around,F,col:C.hair,ombre:dark(C.hair,.72),clair:light(C.hair,.035),lien:C.edge});
  function headwear(d,S,C,{L,O,R,F}){
   const kind=typeof d.accessoire==='number'?EXTRAS[d.accessoire]:d.accessoire,N=14,ring=(y0,y1,g,c,from=0,to=TAU)=>{for(let i=0;i<N;i++){const a=(i+.5)*TAU/N,b=(i+1.5)*TAU/N,m=(a+b)/2%TAU,n=m>PI?TAU-m:m;if(n<from||n>to)continue;const w=x=>x>PI?x-TAU:x,p=around(S,y0,w(a),g),q=around(S,y0,w(b),g),r=around(S,y1,w(a),g),s=around(S,y1,w(b),g);F(p,q,r,c);F(r,q,s,c);F(q,p,r,c);F(q,r,s,c)}};
+  // Sous un afro, des boucles ou des cheveux lâchés, un bandeau ne se voit que sur le front.
+  const dessus=coiffures.DESSUS.has(nomDe(STYLES,d.coiffure)),face=dessus?1.35:TAU;
   if(kind==='lunettes'||kind==='rondes'){
    const c=d.monture??(kind==='rondes'?0x8a4a26:0x20222e);for(const s of [-1,1]){const n=kind==='rondes'?9:6,p=ovalPts(s*.09,-.03,kind==='rondes'?.072:.076,kind==='rondes'?.072:.056,n,kind==='rondes'?0:.52);
     p.forEach((a,i)=>{const b=p[(i+1)%n],z=q=>frontZ(S,clamp(q[0],-.19,.19),q[1])*.5+.128;R(c,[...a,z(a)],[...b,z(b)],.0095,.0095,4)});R(c,[s*.165,-.02,.2],[s*.225,-.005,.0],.009,.009,4)}R(c,[-.02,-.02,.226],[.02,-.02,.226],.009,.009,4);
   }
   // La visière d'Ewan laisse les cheveux dehors ; le bonnet de bain de Mako porte ses lunettes au front.
-  if(kind==='visiere')ring(.085,.15,.05,C.edge);
+  if(kind==='visiere')ring(.085,.15,.05,C.edge,0,face);
   if(kind==='nageur'){L(C.edge,[[.07,.258,.246,0,-.004],[.17,.254,.244,0,-.006],[.27,.19,.188,0,-.01],[.32,.07,.07,0,-.01]],12);L(WHITE,[[.115,.262,.25,0,-.004],[.14,.262,.25,0,-.004]],12);for(const s of [-1,1]){O(INK,s*.085,.16,.225,.066,.044,.036);O(0x4ad8f0,s*.085,.16,.242,.05,.032,.03)}}
   if(kind==='casquette'||kind==='visiere'){if(kind==='casquette'){const k=C.edge;L(k,[[.095,.262,.25,0,.004],[.19,.256,.244],[.28,.19,.185],[.325,.06,.06]],12);O(C.top,0,.328,0,.025)}for(let i=0;i<6;i++){const at=(q,r,y)=>{const a=-.95+q*.316;return [r*sin(a),y,r*cos(a)]},a=at(i,.25,.112),b=at(i+1,.25,.112),e=at(i,.43,.08),f=at(i+1,.43,.08);F(a,e,b,C.top);F(b,e,f,C.top);F(a,b,e,INK);F(b,f,e,INK)}}
-  if(kind==='bandeau'){ring(.085,.145,.045,C.edge);R(C.edge,[0,.11,-.22],[.06,.02,-.33],.026,.02,4);R(C.edge,[0,.11,-.22],[-.03,-.02,-.32],.026,.02,4)}
+  if(kind==='bandeau'){ring(.085,.145,dessus||nomDe(STYLES,d.coiffure)==='rase'?.024:.05,C.edge,0,face);if(!dessus){R(C.edge,[0,.11,-.22],[.06,.02,-.33],.026,.02,4);R(C.edge,[0,.11,-.22],[-.03,-.02,-.32],.026,.02,4)}}
   if(kind==='bonnet'){L(C.edge,[[.09,.262,.252,0,-.002],[.16,.262,.254,0,-.005],[.27,.21,.21,0,-.01],[.34,.09,.09,0,-.01]],12);L(light(C.edge,.35),[[.075,.268,.258,0,-.002],[.135,.272,.262,0,-.002]],12);O(WHITE,0,.37,-.01,.055)}
-  if(kind==='casque'){for(const s of [-1,1]){O(INK,s*.235,-.02,-.02,.04,.075,.075);O(C.edge,s*.262,-.02,-.02,.024,.052,.052)}const p=[[-.235,.04],[-.2,.24],[-.08,.335],[.08,.335],[.2,.24],[.235,.04]];p.slice(1).forEach((b,i)=>R(INK,[...p[i],-.02],[...b,-.02],.024,.024,4))}
-  if(kind==='barrettes')for(const [s,y] of [[1,.12],[1,.075]])R(C.edge,[s*.15,y+.01,.185],[s*.215,y-.015,.1],.016,.016,4);
+  if(kind==='casque'){for(const s of [-1,1]){O(INK,s*.235,-.02,-.02,.04,.075,.075);O(C.edge,s*.262,-.02,-.02,.024,.052,.052)}const p=[[-.245,.04],[-.265,.2],[-.2,.32],[-.08,.392],[.08,.392],[.2,.32],[.265,.2],[.245,.04]];p.slice(1).forEach((b,i)=>R(INK,[...p[i],-.02],[...b,-.02],.024,.024,4))}
+  if(kind==='barrettes')for(const y of [.1,.045])R(C.edge,around(S,y+.02,.82,.072),around(S,y-.012,1.2,.078),.017,.017,4);
   if(kind==='masque'){
    // NULL : un masque à grandes facettes, fendu d'une lueur violette.
    const g=.03,rows=[-.2,-.11,-.02,.08,.17],pt=(y,a)=>around(S,y,a,g),tone=[0x23232e,0x2d2d3a,0x1a1a24,0x343444];
@@ -199,8 +169,8 @@ const wardrobe=(()=>{
  }
  // Ce qui balance : les mèches et les nœuds, la capuche tombée dans le dos, les pans de la ceinture. Poids de 0 à 1.
  function mou(base,d){
-  const C=tones(d),extra=typeof d.accessoire==='number'?EXTRAS[d.accessoire]:d.accessoire,top=typeof d.haut==='number'?TOPS[d.haut]:d.haut,doux=new Set([C.hair,dark(C.hair,.82),...extra==='bandeau'?[C.edge]:[]]),pli=k=>{k=clamp(k,0,1);return k*k*(3-2*k)};
-  if(base==='visage')return (c,[x,y,z])=>doux.has(c)?pli((Math.hypot(x/.24,(y-.02)/.28,z/.25)-1.04)/.85):0;
+  const C=tones(d),extra=typeof d.accessoire==='number'?EXTRAS[d.accessoire]:d.accessoire,top=typeof d.haut==='number'?TOPS[d.haut]:d.haut,pli=k=>{k=clamp(k,0,1);return k*k*(3-2*k)};
+  if(base==='visage')return (c,p)=>p.brin?1:p.libre??(extra==='bandeau'&&c===C.edge?pli((Math.hypot(p[0]/.24,(p[1]-.02)/.28,p[2]/.25)-1.04)/.85):0);
   if(base==='veste'&&top==='capuche')return (c,[x,y,z])=>y>.45&&z<-.14?pli((-z-.14)/.22):0;
   if(base==='veste'&&top==='kimono')return (c,[x,y,z])=>c===INK&&z>.19&&y<.06?pli((.06-y)/.2):0;
   return null;
@@ -311,6 +281,8 @@ const wardrobe=(()=>{
  }
  const ids=new WeakMap();let next=0;const faceId=M=>{if(!ids.has(M))ids.set(M,++next);return ids.get(M)};
  function addFace(rig,M){
+  // La zone de touche (collisions.js) est celle du crâne, la même pour tous : une coiffure plus grande n'est pas plus facile à frapper.
+  const k=M.head;rig.parts.visage.geometry.boundingBox=new T.Box3(new T.Vector3(-.25*k,-.235*k,-.22*k),new T.Vector3(.25*k,.3*k,.22*k));
   if(M.look.accessoire==='masque'){rig.mood=()=>{};return rig}
   const d=M.look,look=new T.Mesh(faceGeo(M,'calme',eyes(d,'calme')),rig.skin),lips=new T.Mesh(faceGeo(M,'b-neutre',mouth(d,'neutre')),rig.skin);look.name='regard';lips.name='bouche';rig.parts.visage.add(look,lips);
   // mood(humeur, parle, cligne) : parler ouvre la bouche sans changer le regard.
