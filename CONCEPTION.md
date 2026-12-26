@@ -14,6 +14,7 @@ node tests/input.cjs
 node tests/commandes.cjs
 node tests/smashs.cjs
 node tests/poses.cjs
+node tests/attaques.cjs
 node tests/lisibilite.cjs
 node tests/club.cjs
 node tests/replay.cjs
@@ -215,8 +216,11 @@ Actifs avec `feel.flick`, `feel.chargeHold` et `feel.smashEdit` ; ORIGINAL les m
 - **Saut au stick** — `stickJump` (input.js, `cfg.stickJump`) change une poussée vive du stick en saut, avant le duel, qui n’en sait rien. Il attend `stickJumpWait` pas : un bouton pressé avec la poussée l’annule.
 - **duel.js** — Chaque action a sa mémoire et sa durée. `blocker(p)` dit pourquoi un athlète ne peut pas agir, `freeAt(a)` donne la première image libre d’un geste, `smashState(a)` l’état du smash. Un jab de moins de trois pas devient un smash si l’impulsion arrive juste après.
 - **Charge** — `a.charge` (0 à 60) règle tout : dégâts, effets, son, vibration, gel, secousse. `a.held` compte aussi le maintien. Événements : `charge`, `full`, `release`, et `fizzle` si elle est interrompue.
-- **Poses** — `chargePoses[id][coup]` dans athletes.js. `part` nomme la pièce qui porte l’étoile.
-- **Lisibilité** — Un coup s’annonce par une pose d’armé reconnaissable en ombre chinoise : loin de la garde, loin des autres coups du même athlète. `chargePoses` donne la sienne, `elan` l’élan commun des coups vifs (le corps part à l’opposé du coup), venus/gestes.js ceux de Venus ; `club` oriente le club. La pose est tenue puis lâchée d’un coup, sans changer la durée du geste. Au premier contact, le membre ou le club est déjà dans la zone touchée : l’arrêt sur image montre ce qui frappe. Celui qui frappe marque ses points au pochoir (`frappe`, athletes.js) et les effets (encre.js, vfx.js) les sautent : il se découpe devant son impact. Contrôle : `node tests/lisibilite.cjs [Nom]`, qui mesure la silhouette du vrai modèle.
+- **Attaques** — attaques.js. Un coup est une suite de poses clés écrites à la main : l’armé `a`, le contact `c` (une liste si le coup touche plusieurs fois), la suite `s`. `P` décrit une pose, en tête du fichier. Le moteur, commun à tous, relie les poses par des courbes de Bézier : l’armé s’enfonce encore pendant qu’il est tenu, le bassin part avant la main, la main et le pied tournent en arc autour de l’épaule et de la hanche, l’impact se prolonge, puis les pieds se reposent l’un après l’autre. C’est là qu’on règle le style de tout le jeu ; la discipline se règle dans les poses.
+- **Ce qui fait une bonne pose** — Une ligne claire du pied arrière au poing : fente profonde, jambe arrière tendue, bras libre loin derrière, buste vrillé. Regarde-la de côté, en ombre. Un coup garde la portée qu’il avait : une fente plus longue déplace aussi la zone touchée, donc l’équilibre.
+- **Hors d’attaques.js** — Les techniques qui dépendent de l’état du duel (roue de Yara, plongées de Mako, contres, prisme de Venus) restent calculées dans athletes.js et venus/gestes.js. CHIMÈRE-09 a ses propres poses dans chimere/gestes.js, avec les mêmes courbes ; ses pieds changent d’appui un par un (`chimeraSteps`).
+- **Armés chargés** — `chargePoses[id][coup]` dans athletes.js : la pose tenue des smashs, et l’armé de tout coup sans `a`. `part` nomme la pièce qui porte l’étoile.
+- **Lisibilité** — Un coup s’annonce par une pose d’armé reconnaissable en ombre chinoise : loin de la garde, loin des autres coups du même athlète. La pose est tenue puis lâchée d’un coup, sans changer la durée du geste.
 - **Effets** — `choc.charge` : trois paliers, les grandes formes derrière le corps, le détail devant.
 - **Zones** — `smashEdits` (moves.js) règle chaque smash à part. `smashZone` (collisions.js) rend une seule zone par impact.
 - **Contrôle** — tests/commandes.cjs part d’une manette ou d’un clavier simulés, à 30, 60 et 144 images par seconde. tests/smashs.cjs essaie les 27 smashs contre des cibles collées, lointaines, en l’air, accroupies ou personnalisées.
