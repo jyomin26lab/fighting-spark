@@ -15,6 +15,7 @@ node tests/commandes.cjs
 node tests/smashs.cjs
 node tests/poses.cjs
 node tests/lisibilite.cjs
+node tests/club.cjs
 node tests/replay.cjs
 node tests/balance.cjs --json
 node tests/guide.cjs
@@ -188,6 +189,7 @@ Le décor peint et la lumière sont indépendants : la peinture reste devant la 
 - **lumiere.js** — Module `lighting`. `PROFILES` : un profil par terrain (`look` dans moves.js), écrit en écarts à `BASE`. `stage` prépare un terrain pendant l’écran de chargement et garde son environnement filtré ; aucun calcul d’environnement en combat. Le nombre de lumières est constant, sinon Three.js recompile les matières en plein match.
 - **Matières** — `surface(col)` dans athletes.js donne rugosité et métal à chaque pièce : peau, tissu, chaussure, ballon, métal. Sol, plateformes et décor passent par `dress`. Les effets gardent leurs shaders.
 - **Lisibilité** — `body` compense la moitié de la teinte des lumières sur les combattants : une peau reste une peau sous un néon rose. Les ombres au sol de camera.js restent visibles en l’air, elles montrent le point de chute.
+- **Club d’Ewan** — Le manche passe au creux du poing et la main arrière se pose dessus. Une pose donne une main et une direction (`club`) ; `contourner` (athletes.js) écarte ensuite le club du corps du plus petit angle, surtout en profondeur, pour que le dessin vu de côté reste celui de la pose. Une main écrite à l’intérieur du corps ne se rattrape pas : la déplacer. Contrôle : `node tests/club.cjs`.
 - **retro.js** — Occlusion, lueurs, exposition, tone mapping et étalonnage, une seule fois, avant la palette et le CRT. L’interface est dessinée après et n’est pas touchée. `quality` : 0 RETRO (image d’avant), 1 CLASSIC, 2 ENHANCED, 3 ULTRA.
 - **Éditeur** — Ajoute `#lighting` à l’adresse du jeu. Tous les réglages en direct, avant/après, HDRI coupé, préréglages nommés, export et import JSON, copie vers un autre terrain. Pour en faire le réglage du jeu, reporte le JSON exporté dans `PROFILES`.
 - **Nouveau terrain** — Une ligne dans `hdriSpecs`, une dans `PROFILES`, puis `node hdri/generer.mjs`. Sans ligne dans `PROFILES`, il prend `BASE`.
