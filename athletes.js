@@ -1044,7 +1044,7 @@ const chargePoses=[
           else if(judo){hands[0].lerp(V(.72,1.34,-.2),c);feet[0].lerp(V(.62,.119,-.24),c)}            // relevée technique, main de saisie devant
           else if(foot){feet[0].lerp(V(.96,.62,-.25),sin(PI*saturate(f/.5)));yaw+=.7*c}               // la jambe balance et tire le corps
           else if(rugby){hands[0].lerp(V(.5,.5,-.4),c);lean+=.3*c}                                    // pousse sur les deux bras
-          else if(roda){yaw+=TAU*smooth(f/.8);feet[0].lerp(V(.98,.3,-.32),c);hands[1].lerp(V(-.4,.3,.5),c)} // negativa puis rotation au sol
+          else if(roda){tour=TAU*smooth(f/.8);feet[0].lerp(V(.98,.3,-.32),c);hands[1].lerp(V(-.4,.3,.5),c)} // negativa puis rotation au sol
           else if(lin){feet[0].lerp(V(.6,.119+.4*sin(PI*saturate((f-.3)/.35)),-.2),c);y-=.14*low}     // frappe du pied, appui ferme
           else if(muay){hands[0].lerp(V(.5,1.72,-.18),.9*c);hands[1].lerp(V(.42,1.66,.22),.9*c);feet[0].lerp(V(.4,.52,-.17),.6*c)} // compact, garde immédiate
           else if(nage)lean+=.55*sin(TAU*f)*(1-f);                                                    // ondulation
@@ -1061,7 +1061,7 @@ const chargePoses=[
           if(basket){sink+=.2*k*sin(PI*saturate((n-P+3)/(A+5)));stance(0,1.02,-.2,1.2,k);feet[0].lerp(V(1.24,.6,-.16),k);feet[1].lerp(V(-1.05,.46,.18),k);target(0,.5,1.8,-.4,k);target(1,-.55,1.7,.42,k)}
           else if(rugby){stance(.3,.92,.72,1.5,k);target(0,1.24,1.06,-.24,k);target(1,1.2,.86,.26,k);feet[0].lerp(V(.62,.119,-.24),k);feet[1].lerp(V(-1.02,.3,.24),k)}
           else if(lin){stance(.34,.9,.5,2.1,k);target(0,.98,1.42,-.05,k);target(1,-.86,.92,.2,k);feet[0].lerp(V(.72,.119,-.2),k);feet[1].lerp(V(-.6,.119,.22),k)}
-          else if(golf){low(.86,1,.5);target(0,.2+.4*c.x,.84,.4*c.z,k);club.lerp(V(c.x,-.5,c.z).normalize(),k).normalize()}
+          else if(golf){tour=-turnBy;stance(0,.86,.5,1.2,k);target(0,.6,.84,-.1,k);club.lerp(V(.97,-.5,-.25).normalize(),k).normalize();feet[0].lerp(V(.04,.119,-.03),k);feet[1].lerp(V(-.62,.3,.1),k)} // pivot sur un pied
           else if(judo){low(.62,1,.3);leg(0,1.16,.46);leg(1,.9,.3)}
           else if(muay){low(.82,1,.35);leg(0,1.2,.62)}
           else if(nage){low(.7,1,.75);leg(0,1.18,.55);leg(1,1.06,.38)}
@@ -1190,10 +1190,10 @@ const chargePoses=[
       const geste=m&&p.act&&!p.hold?attaques.de(id,a):null;
       // Le double saut (sauts.js) et la garde (gardes.js) donnent tout le corps, ballon compris.
       if(double||a==='guard'){
-        libre=double?sauts.poser(id,f):gardes.poser(id,p.garde||0,p.block);tour=libre.v;prendre(libre);
+        libre=double?sauts.poser(id,f):gardes.poser(id,p.garde||0,p.block);prendre(libre);
       }
       function prendre(q){
-        ({x,y,lean,yaw}=q);roll=q.r;toeLift=q.t;hands=q.h.map(v=>V(...v));feet=q.f.map(v=>V(...v));headTilt=q.tilt;joint=q.j;
+        ({x,y,lean,yaw}=q);roll=q.r;tour=q.v;toeLift=q.t;hands=q.h.map(v=>V(...v));feet=q.f.map(v=>V(...v));headTilt=q.tilt;joint=q.j;
         if(q.club)club.set(...q.club).normalize();
         // La tête garde l'adversaire en vue, dans la limite du cou.
         turnHead=yaw+max(-1.25,min(1.25,Math.atan2(sin(q.turn-yaw),cos(q.turn-yaw))));
@@ -1201,7 +1201,7 @@ const chargePoses=[
       if(geste){
         // Un smash chargé garde son armé (plus bas) : la détente part de lui.
         const charge=charging&&power,loadAt=power?p.act.loadAt||round(m.prep*.35):round(m.prep*.45);
-        const q=attaques.jouer(geste,attaques.pose(armPose),{x,y,lean,yaw,r:roll,t:toeLift,turn:turnHead,tilt:headTilt,h:hands.map(v=>v.toArray()),f:feet.map(v=>v.toArray()),club:golf?club.toArray():null,j:0},
+        const q=attaques.jouer(geste,attaques.pose(armPose),{x,y,lean,yaw,r:roll,v:0,t:toeLift,turn:turnHead,tilt:headTilt,h:hands.map(v=>v.toArray()),f:feet.map(v=>v.toArray()),club:golf?club.toArray():null,j:0},
           {t:charge?min(frame,loadAt):frame,prep:m.prep,active:m.active,recovery:m.recovery,snap:max(2,min(sig.snap,3,m.prep*.5-1)+1),arme:loadAt,impacts:l,over:sig.over});prendre(q);
       }
       // Les techniques qui suivent l'état du duel (roue, plongées, contres) se calculent ici, en deux temps.
@@ -1255,7 +1255,7 @@ const chargePoses=[
           }else if(a==='follow'){
             // Surgie du geyser : corps vrillé, bras en flèche.
             const spin=1-smooth((n-2)/22);
-            stance(.02,1.16,-.05,1.2+TAU*2*spin,spin);roll=-.08*spin;
+            stance(.02,1.16,-.05,1.2,spin);tour=TAU*2*spin;roll=-.08*spin;
             target(0,.1,2.76,-.05,spin);target(1,.08,2.74,.07,spin);
             kick(0,.08,.1,-1.2,spin);kick(1,-.1,.14,-1.2,spin);
           }else if(ult&&n>=(m?.prep||22)){
@@ -1487,7 +1487,7 @@ const chargePoses=[
       if(G9&&!p.play&&!geste&&!double){
         if(a!==repos.a||!same)repos.t=t;repos.a=a;
         venusGestes.pose(p,t,{a,f,m,hit,predict,impact,striking,stroke,run,air,idle,beat,stride,calme:t-repos.t,x,y,lean,yaw,hands,feet,toeLift},
-          {stance,plant,arm,target,aim,kick,regle:o=>{if('roll' in o)roll=o.roll;if('head' in o)turnHead=o.head;if('tilt' in o)headTilt=o.tilt;if('x' in o)x+=o.x;if('y' in o)y+=o.y;if('lean' in o)lean+=o.lean;if('yaw' in o)yaw+=o.yaw;if('sink' in o)sink=o.sink}});
+          {stance,plant,arm,target,aim,kick,regle:o=>{if('roll' in o)roll=o.roll;if('head' in o)turnHead=o.head;if('tilt' in o)headTilt=o.tilt;if('x' in o)x+=o.x;if('y' in o)y+=o.y;if('lean' in o)lean+=o.lean;if('yaw' in o)yaw+=o.yaw;if('tour' in o)tour=o.tour;if('sink' in o)sink=o.sink}});
       }
       // POSE DE CHARGE d'un smash : bassin bas, appuis ancrés, membre qui frappera armé loin derrière. Elle se prend pendant la
       // préparation, se tient tant que la commande est tenue, puis cède d'un coup à la détente. Seul le haut du corps vibre : les pieds restent.

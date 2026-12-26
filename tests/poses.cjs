@@ -53,7 +53,7 @@ function pose(rig,p,t){
  anatomy(rig,p);
  frames++;
 }
-// Sens des articulations, mesuré dans le repère du buste (bras) et du combat (jambes). Seuils calibrés sur l'ancienne
+// Sens des articulations, mesuré dans le repère du buste (bras) et du bassin (jambes). Seuils calibrés sur l'ancienne
 // version, où ces trois défauts valaient 1 : coude à l'envers (Lin), genou retourné (coups hauts de Téo), bras dans le buste.
 const W=o=>V().setFromMatrixPosition(o.matrixWorld),tip=o=>V().set(0,1,0).applyMatrix4(o.matrixWorld),swing=new THREE.Quaternion();
 function front(u,forward,down,across){ // l'avant du segment après la rotation la plus courte depuis la position pendante
@@ -64,7 +64,6 @@ function bend(a,b,c){ // direction du pli de b, perpendiculaire au premier segme
  const u=b.clone().sub(a).normalize(),l=c.clone().sub(b).normalize(),perp=l.addScaledVector(u,-l.dot(u));
  return perp.length()>.34?[u,perp.normalize()]:[u,null];
 }
-const rolls=['double','riseroll','techroll','tech','rise','getup','lying','tumble'];
 function anatomy(rig,p){
  const P=rig.parts,sh=[W(P['bras-1']),W(P['bras1'])],hp=[W(P['cuisse-1']),W(P['cuisse1'])];
  const ms=sh[0].clone().add(sh[1]).multiplyScalar(.5),up=ms.clone().sub(hp[0].clone().add(hp[1]).multiplyScalar(.5)).normalize();
@@ -85,11 +84,10 @@ function anatomy(rig,p){
    if(q.y>bb.min.y+.06&&q.y<bb.max.y-.12&&r<1)depth=Math.max(depth,1-r);
   }
   assert(depth<.7,'Bras dans le buste '+tag+' '+depth.toFixed(2));
-  // Le genou plie toujours vers l'arrière de la jambe : l'avant est le sens du combat.
+  // Le genou plie toujours vers l'arrière de la jambe : l'avant est celui du bassin, qui suit le corps quand il tourne ou se couche.
   const [v,k]=bend(W(P['cuisse'+s]),tip(P['cuisse'+s]),tip(P['jambe'+s]));
-  // Au sol ou en roulade, l'avant du genou est celui du bassin, pas celui du combat.
   const hipsAt=(x,y)=>V().set(x,y,0).transformDirection(P.cuisse1.parent.matrixWorld);
-  if(k)assert(k.dot(front(v,...(rolls.includes(p.act?.key||p.anim)?[hipsAt(1,0),hipsAt(0,-1)]:[V().set(p.face,0,0),V().set(0,-1,0)]),across))<.9,'Genou à l\'envers '+tag);
+  if(k)assert(k.dot(front(v,hipsAt(1,0),hipsAt(0,-1),across))<.9,'Genou à l\'envers '+tag);
  }
 }
 function checkContact(rig,p,m){
@@ -134,8 +132,8 @@ for(const f of roster){
      assert.equal(p.contact,1);
      checkContact(rig,p,m);
     }
-    // Le genou volant d'Arun quitte le sol dès son départ. Mako vole, plonge ou chevauche son requin.
-    if(!alt&&face===1&&p.ground&&n>=0&&!rolls.includes(key)&&!(id===6&&key==='specialF')&&!(id===7&&['special','specialF','follow','ult'].includes(key)))ground(rig,p,n);
+    // Une relevée part du sol, couché. Le genou volant d'Arun quitte le sol dès son départ. Mako vole, plonge ou chevauche son requin.
+    if(!alt&&face===1&&p.ground&&n>=0&&!['riseroll','techroll','tech','rise','getup'].includes(key)&&!(id===6&&key==='specialF')&&!(id===7&&['special','specialF','follow','ult'].includes(key)))ground(rig,p,n);
    }
   }
   for(const anim of ['idle','guard','run','jump','fall','double','ledge','hurt','poster','win']){
