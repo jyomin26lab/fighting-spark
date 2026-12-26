@@ -26,7 +26,7 @@ window.venusGestes=(()=>{
   }else{
    // Les pinceaux tournent avec elle, puis rentrent un à un dans la ceinture.
    const v=de(d,.1,1.5),f=de(d,2.1,2.8);
-   stance(-.03,1.13,-.04,.4,1);regle({yaw:TAU*v,head:.55,tilt:.12*f});target(0,mix(.3,.46,f),mix(2.45,1.98+.02*s,f),mix(-.2,.12,f),1);target(1,mix(-.22,-.08,f),mix(2.4,1.2,f),mix(.25,.44,f),1);p.mine=d<1.4?'ferme':d<2.9?'':'rire';
+   stance(-.03,1.13,-.04,.4,1);regle({tour:TAU*v,head:.55,tilt:.12*f});target(0,mix(.3,.46,f),mix(2.45,1.98+.02*s,f),mix(-.2,.12,f),1);target(1,mix(-.22,-.08,f),mix(2.4,1.2,f),mix(.25,.44,f),1);p.mine=d<1.4?'ferme':d<2.9?'':'rire';
   }
  }
  // Le poudrier est fêlé. L'horreur, puis un long soupir.
@@ -70,7 +70,7 @@ window.venusGestes=(()=>{
   if(a==='guard')return; // gardes.js
   if(a==='dodge'){
    // Pirouette : un tour complet sur la pointe, l'étoffe autour d'elle.
-   const k=sin(PI*sat(f*1.05)),e=lisse(f);stance(-.08*k,1.12-.06*k,-.12*k,.62+TAU*e,1);regle({roll:0,head:.92+TAU*e});
+   const k=sin(PI*sat(f*1.05)),e=lisse(f);stance(-.08*k,1.12-.06*k,-.12*k,.62,1);regle({roll:0,head:.92,tour:TAU*e});
    target(0,.3,1.6,-.16,k);target(1,.26,1.36,.24,k);if(p.ground)pieds(.12,.119,-.12,-.1,.119+.22*k,.12,k);else pieds(.18,.5,-.12,-.12,.36,.14,k);return;
   }
   if(a==='throw'){

@@ -13,6 +13,10 @@ GESTES.forEach((coups,id)=>{
   let avant=at(prep+active);
   for(let t=prep+active+1;t<=prep+active+recovery;t++){const q=at(t);membres(q).forEach((v,i)=>{assert(v.every(Number.isFinite),nom);assert(Math.hypot(...v.map((x,j)=>x-membres(avant)[i][j]))<1,nom+' : saut au retour, membre '+i+', image '+t)});avant=q}
   membres(avant).forEach((v,i)=>assert(Math.hypot(...v.map((x,j)=>x-membres(garde)[i][j]))<.05,nom+' : garde non retrouvée, membre '+i));
+  // Un corps qui fait un tour emmène ses jambes : si le buste tourne seul (yaw), les pieds tournent aussi. Sinon, le tour s'écrit avec v.
+  let yaw=0,pied=0,q0=at(prep);const cap=q=>Math.atan2(q.f[0][2],q.f[0][0]-q.x);
+  for(let t=prep+1;t<prep+active;t++){const q=at(t),d=cap(q)-cap(q0);yaw+=q.yaw-q0.yaw;pied+=Math.atan2(Math.sin(d),Math.cos(d));q0=q}
+  assert(Math.abs(yaw)<2.6||Math.abs(pied)>2.6,nom+' : le buste tourne sans les jambes');
  }
 });
 console.log('Attaques OK • '+n+' coups dessinés, contacts à l’heure, retours continus');
