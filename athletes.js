@@ -1,31 +1,44 @@
-// Pose de charge de chaque smash. s : bassin (avant, hauteur), inclinaison du buste, orientation ; h : mains ; f : pieds (0 le plus loin, 1 le plus
-// proche de la caméra) ; leg : pied qui frappera, pointé de toe ; part : pièce où l'énergie se concentre (vfx.js).
+// Pose d'armé, prise vite puis tenue jusqu'à la détente : celle de chaque smash, et celle des coups lents dont l'ombre ne disait rien
+// (tests/lisibilite.cjs). Elle s'oppose au coup, écarte un membre du corps et ne ressemble à aucune autre du même athlète. s : bassin (avant, hauteur), inclinaison du buste, orientation ; h : mains ; f : pieds (0 le plus loin, 1 le plus
+// proche de la caméra) ; leg : pied qui frappera, pointé de toe ; club : direction du club ; part : pièce où l'énergie se concentre (vfx.js).
 const chargePoses=[
  {heavy:{s:[-.18,.9,.08,.55],h:[[.66,1.5,-.25],[-.66,1.3,.35]],f:[[.55,.119,-.2],[-.52,.119,.22]],part:'ballon'},      // Naël : le ballon armé loin derrière l'épaule
   heavyU:{s:[-.02,.72,.5,1.2],h:[[.52,.78,-.12],[.42,.62,.24]],f:[[.42,.119,-.2],[-.42,.119,.22]],part:'ballon'},      // accroupi, le ballon entre les genoux
   heavyD:{s:[-.05,1,-.16,1.1],h:[[.12,2.1,-.18],[-.12,2.34,.16]],f:[[.4,.119,-.2],[-.4,.119,.22]],part:'ballon'}},     // le ballon tenu au-dessus de la tête
  {heavy:{s:[-.2,.84,.12,.5],h:[[.12,1.2,-.14],[-.42,1.12,.36]],f:[[.55,.119,-.2],[-.55,.119,.24]],part:'main1'},       // Aya : la prise ramenée à la hanche arrière
   heavyU:{s:[0,.7,.45,1.3],h:[[.52,.62,-.2],[.44,.55,.26]],f:[[.4,.119,-.24],[-.42,.119,.24]],part:'main1'},           // les mains sous le centre de gravité adverse
-  heavyD:{s:[-.08,.96,-.06,1.1],h:[[.6,1.5,-.2],[-.35,1.55,.36]],f:[[-.52,.6,-.24],[-.05,.119,.15]],leg:0,toe:.5,part:'pied-1'}}, // la jambe de fauche levée derrière
+  heavyD:{s:[-.08,.96,-.06,1.1],h:[[.6,1.5,-.2],[-.35,1.55,.36]],f:[[-.52,.6,-.24],[-.05,.119,.15]],leg:0,toe:.5,part:'pied-1'}, // la jambe de fauche levée derrière
+  side:{s:[-.2,.98,-.18,.5],h:[[-.12,1.2,-.3],[-.72,1.15,.4]],f:[[.5,.119,-.2],[-.5,.119,.22]]},                       // les deux mains tirées à la hanche arrière
+  specialF:{s:[-.34,.74,.1,.35],h:[[-.45,.72,-.3],[-1.05,.8,.4]],f:[[.78,.119,-.2],[-.5,.119,.24]]},                   // la vague : les mains traînent loin derrière, au ras du sol
+  ult:{s:[-.1,1.06,-.24,1],h:[[.66,2.3,-.3],[-.72,2.15,.4]],f:[[.42,.119,-.2],[-.42,.119,.22]]}},                      // les bras ouverts vers le ciel
  {heavy:{s:[-.05,1.05,.18,1.5],h:[[.7,1.85,-.217],[-.75,1.35,.297]],f:[[.25,.119,-.142],[-.95,1,.184]],leg:1,toe:1.1,part:'pied1'},    // Téo : la jambe tirée loin derrière
   heavyU:{s:[.02,.84,.34,1.15],h:[[.55,1.3,-.217],[-.62,1.45,.297]],f:[[.12,.119,-.142],[-.66,.36,.184]],leg:1,toe:.8,part:'pied1'},   // la jambe ramassée sous le corps
   heavyD:{s:[0,.66,.4,1.2],h:[[-.4,.14,-.2],[.3,1.25,.3]],f:[[.9,.22,-.142],[-.05,.119,.184]],leg:0,toe:.2,part:'pied-1'}},            // une main au sol, la jambe tendue
  {heavy:{s:[-.26,.78,.5,1.75],h:[[.05,1.05,-.4],[-.5,1.1,.4]],f:[[.58,.119,-.24],[-.72,.119,.26]],part:'bras1'},     // Malo : l'épaule en bélier, bas sur ses appuis
   heavyU:{s:[0,.7,.55,1.25],h:[[.62,.5,-.3],[.24,.46,.44]],f:[[.42,.119,-.28],[-.45,.119,.28]],part:'main1'},          // les deux bras sous la charge à soulever
-  heavyD:{s:[-.05,1,-.2,1.2],h:[[.18,2.36,-.26],[-.16,2.4,.3]],f:[[.45,.119,-.24],[-.45,.119,.26]],part:'main1'}},     // les deux poings levés
+  heavyD:{s:[-.05,1,-.2,1.2],h:[[.18,2.36,-.26],[-.16,2.4,.3]],f:[[.45,.119,-.24],[-.45,.119,.26]],part:'main1'},      // les deux poings levés
+  special:{s:[-.16,.78,-.1,.8],h:[[.72,1.72,-.3],[.75,1.05,.42]],f:[[.8,.119,-.26],[-.8,.119,.28]]},                      // le roc : campé très bas, les avant-bras en bouclier
+  specialF:{s:[-.28,.92,-.12,.9],h:[[1.15,1.5,-.35],[-1.3,1.62,.4]],f:[[.5,.119,-.24],[-.62,.119,.26]]},               // le plaquage : les bras grands ouverts
+  ult:{s:[-.12,.82,.98,1.4],h:[[.85,.2,-.25],[-1.05,1.45,.4]],f:[[.28,.119,-.24],[-.95,.2,.26]]}},                     // l'avalanche : un poing au sol, prêt à démarrer
  {heavy:{s:[-.05,.82,-.1,1.75],h:[[.62,1.35,-.3],[-.72,1,.4]],f:[[.28,.119,-.12],[-.85,.62,.3]],leg:1,toe:.9,part:'pied1'},   // Yara : fente basse, la jambe enroulée derrière
   heavyU:{s:[-.04,.76,.35,.9],h:[[.52,1.3,-.25],[-.62,.5,.38]],f:[[-.68,.32,-.22],[.1,.119,.15]],leg:0,toe:.7,part:'pied-1'},
   heavyD:{s:[-.1,.64,.2,1.3],h:[[.5,1.25,-.2],[-.35,.16,.42]],f:[[-.85,.24,-.3],[.16,.119,.16]],leg:0,toe:.2,part:'pied-1'}},  // une main au sol, la jambe derrière
- {heavy:{s:[-.22,.72,.28,1.05],h:[[.02,1.05,-.16],[-.32,1,.36]],f:[[.62,.119,-.22],[-.58,.119,.24]],part:'bras-1'},  // Lin : cavalier très bas, l'épaule comprimée
-  heavyU:{s:[-.05,.68,.35,1.4],h:[[.06,.92,-.2],[-.15,1,.32]],f:[[.45,.119,-.22],[-.48,.119,.22]],part:'main-1'},      // le coude chargé contre la hanche
-  heavyD:{s:[-.05,.95,.02,1.2],h:[[.42,1.45,-.2],[-.3,1.38,.32]],f:[[.3,.72,-.16],[-.12,.119,.1]],leg:0,toe:-.4,part:'pied-1'}},  // le genou levé avant la frappe du pied
+ {heavy:{s:[-.5,.7,-.32,.7],h:[[.85,1.3,-.2],[-.95,1.85,.36]],f:[[.95,.119,-.22],[-.62,.119,.24]],part:'bras-1'},      // Lin : assis sur la jambe arrière, l'autre tendue devant, les bras en archer
+  heavyU:{s:[-.05,.6,.6,1.4],h:[[.7,.35,-.2],[-.75,1.5,.4]],f:[[.45,.119,-.22],[-.55,.119,.22]],part:'main-1'},        // accroupi, le poing au sol
+  heavyD:{s:[-.02,1.08,-.1,1.2],h:[[.95,1.95,-.25],[-.95,1.95,.35]],f:[[.42,.95,-.16],[-.12,.119,.1]],leg:0,toe:-.4,part:'pied-1'}, // la grue : le genou haut, les bras écartés
+  specialF:{s:[-.2,.74,.72,1.2],h:[[-.62,1.05,-.3],[-1,1.35,.4]],f:[[.4,.119,-.22],[-.9,.16,.24]]},                    // le départ : penché en avant, les bras rejetés derrière
+  ult:{s:[-.22,1.08,-.2,.6],h:[[.98,1.62,-.2],[-.8,1.02,.36]],f:[[.16,.119,-.2],[-.24,.119,.22]]}},                    // le silence : debout, pieds joints, la paume tendue, le poing à la hanche
  {heavy:{s:[-.1,1,-.05,2.3],h:[[.5,1.82,-.217],[-.6,1.45,.297]],f:[[.12,.119,-.142],[-.62,.72,.24]],leg:1,toe:-.6,part:'pied1'},   // Arun : hanche ouverte, le tibia armé
   heavyU:{s:[-.02,.76,.25,1],h:[[.5,1.55,-.2],[.2,1.5,.3]],f:[[-.5,.3,-.18],[.08,.119,.15]],leg:0,toe:.5,part:'pied-1'},           // le genou ramené sous le bassin
   heavyD:{s:[-.05,.66,.3,1.2],h:[[.5,1.2,-.22],[-.4,.18,.36]],f:[[-.8,.26,-.26],[.12,.119,.15]],leg:0,toe:.1,part:'pied-1'}},
  {heavy:{s:[-.24,.88,.1,1.25],h:[[.2,2.12,-.12],[-.12,.86,.32]],f:[[.55,.119,-.2],[-.55,.119,.24]],part:'main-1'},     // Mako : la mâchoire grande ouverte
   heavyU:{s:[0,.66,.5,1.25],h:[[.4,.5,-.06],[.36,.42,.1]],f:[[.36,.119,-.2],[-.36,.119,.22]],part:'main1'},            // plié comme avant un plongeon
   heavyD:{s:[-.05,.7,.3,1.2],h:[[.55,1.2,-.22],[-.5,1.2,.34]],f:[[-.8,.28,-.28],[.12,.119,.15]],leg:0,toe:.2,part:'pied-1'}},
- {heavy:{s:[-.08,1,.05,.6],part:'club'},heavyU:{s:[-.06,.8,.3,.7],part:'club'},heavyD:{s:[-.05,.86,.2,.8],part:'club'}}, // Ewan : le club est armé par son propre geste
+ {heavy:{s:[-.16,1.06,-.2,.5],h:[[-.42,1.95,-.05],[-.36,1.8,.1]],f:[[.5,.52,-.19],[-.32,.119,.19]],leg:0,toe:-.3,club:[-.5,.86,0],part:'club'}, // Ewan : le genou avant levé, le club haut derrière
+  heavyU:{s:[-.12,.76,.3,.6],h:[[-.36,.95,.1],[-.24,1,.22]],f:[[.5,.119,-.19],[-.46,.119,.19]],club:[-.92,-.4,0],part:'club'},      // le club traîne derrière lui, au ras du sol
+  heavyD:{s:[-.04,.8,.1,.9],h:[[.12,2.1,-.05],[.1,1.94,.12]],f:[[.56,.119,-.19],[-.52,.119,.19]],club:[-.1,1,0],part:'club'},       // le club droit au-dessus de la tête
+  specialF:{s:[-.1,1,.12,.5],h:[[-.62,1.38,0],[-.48,1.36,.12]],f:[[.42,.119,-.19],[-.38,.119,.19]],club:[-1,.12,0]},                // le drive : le club à l'horizontale, loin derrière
+  ult:{s:[-.16,1.05,-.22,.4],h:[[-.5,1.72,-.1],[1,2.05,.2]],f:[[.34,.119,-.19],[-.4,.119,.19]],club:[-.8,.6,0]}},                   // il montre du doigt où partira la balle
  {heavy:{s:[-.05,1.05,-.04,.42],h:[[.2,1.78,.2],[.5,1.62,.42]],f:[[.32,.119,-.18],[-.34,.119,.2]],part:'main-1'},     // Venus : le rouge aux lèvres, le miroir tenu devant elle
   heavyU:{s:[0,.72,.3,1],h:[[.42,.92,-.06],[.18,.84,.32]],f:[[.5,.119,-.22],[-.5,.119,.24]],part:'main-1'},            // le poudrier fermé, tout près du sol
   heavyD:{s:[-.04,.98,-.16,1.3],h:[[.22,2.3,-.22],[-.02,2.3,.26]],f:[[.58,.119,-.24],[-.56,.119,.28]],part:'main1'}},  // la houppette géante soulevée à deux mains
@@ -802,6 +815,9 @@ const chargePoses=[
         {coil:.5,snap:4,over:.05,inertia:16},  // Ewan : calme, le geste reste suspendu par sa gravité
         {coil:.8,snap:3,over:.12,inertia:11}   // Venus : un geste large qui s'arrondit, puis la pose tenue
       ][id];
+      const armPose=m&&chargePoses[id]?.[a];
+      // Une pose d'armé se tient plus longtemps : la détente part plus tard et plus sec.
+      if(armPose)sig.snap=min(sig.snap,3);
       // Courbe de frappe : nulle pendant l'armé, détente en accélération (sortie rapide, pas linéaire), dépassement au premier
       // contact, tenue au-delà de la phase active (prolongement), puis retour amorti. Les prises gardent le contact du moteur.
       const l=m?.impacts,timed=m&&p.act&&!p.act.charging&&!p.hold;
@@ -1493,8 +1509,8 @@ const chargePoses=[
           if(lin&&!power&&!dash){arm(1-i,-.02,1.18);y-=.06*hit}
           // Morote-gari : Aya plonge sous la garde, les deux mains vont chercher les jambes.
           if(judo&&dash){stance(.4,.8,.75,1.5);arm(0,1.2,.9);arm(1,1.1,.8);if(!air)plant(.85,-.55)}
-          // Kao : Lin entre épaule la première, les mains restent collées au corps.
-          if(lin&&(power||dash)){stance(.45,.9,.22,2.4);arm(0,.62,1.32);arm(1,.18,1.5);if(!air)plant(.82,-.42)}
+          // Kao : Lin entre épaule la première, en longue fente ; le bras arrière part loin derrière et dégage la ligne du corps.
+          if(lin&&(power||dash)){stance(.45,.84,.42,2.2);arm(0,.62,1.28);arm(1,-.95,1.3);if(!air)plant(.9,-.72)}
         }
       }
       if(timed&&poseAttack&&!golf&&!G9&&!isGrip){
@@ -1854,12 +1870,13 @@ const chargePoses=[
       }
       // POSE DE CHARGE d'un smash : bassin bas, appuis ancrés, membre qui frappera armé loin derrière. Elle se prend pendant la
       // préparation, se tient tant que la commande est tenue, puis cède d'un coup à la détente. Seul le haut du corps vibre : les pieds restent.
-      const armed=p.act?.loadAt||(charging&&power?1:0),load=armed&&striking<0?smooth((frame+1)/armed)*(1-min(1,hit)):0;
+      const armed=p.act?.loadAt||(charging&&power?1:armPose&&!a.startsWith('heavy')?round(m.prep*.35):0),load=armed&&striking<0?smooth((frame+1)/armed)*(1-min(1,hit)):0;
       if(load){
-        const c=chargePoses[id]?.[a],rel=p.act.held&&!charging?saturate((p.act.t-p.act.loadAt)/5):0;
+        const c=armPose,rel=p.act.held&&!charging?saturate((p.act.t-p.act.loadAt)/5):0;
         if(c){
           const {s,h,f:F,toe}=c;stance(...s,load);
-          if(h){for(let i=0;i<2;i++){target(i,...h[i],load);aim(i,...F[i],load);toeLift[i]=mix(toeLift[i],i===c.leg?toe??0:0,load)}roll=mix(roll,0,load)}
+          for(let i=0;i<2;i++){target(i,...h[i],load);aim(i,...F[i],load);toeLift[i]=mix(toeLift[i],i===c.leg?toe??0:0,load)}roll=mix(roll,0,load);
+          if(c.club)club.normalize().lerp(V(...c.club).normalize(),load).normalize();
         }
         // La puissance se lit dans le corps : il s'écrase, se vrille, respire, puis tremble. À la libération il se tasse encore, puis explose.
         const breath=sin(t*(4+5*tension)),shake=load*tension*.02;

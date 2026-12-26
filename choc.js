@@ -323,8 +323,9 @@ const choc=(()=>{
    const u=age/14;if(u>=1)return true;const [cx,cy]=o.foyer||[x,y],f=sol??y-1;
    if(k==='charge')forme('eclats-aspires',cx,cy,2.2*(1-.7*u),2.2*(1-.7*u),{pal,t:-u*.7,z:1.4});
    else if(k==='release'){
-    const w=.35+.65*e.power,s=(1.4+1.9*w)*(age<2?.55+.4*age:1);
-    if(age<8)forme(e.power>=.9?'etoile-lourde':'etoile-coup',cx,cy,d*s,s,{pal,z:1.45,t:-pas(age,2,8),gain:1.8,rot:.2*d});
+    const w=.35+.65*e.power,s=(.5+2.8*w)*(age<2?.55+.4*age:1);
+    // Derrière le corps : l'étoile découpe la pose qui se détend au lieu de la cacher.
+    if(age<8)forme(e.power>=.9?'etoile-lourde':'etoile-coup',cx,cy,d*s,s,{pal,z:-.5,t:-pas(age,2,8),gain:1.8,rot:.2*d});
     if(e.power>=.25)forme('onde-sol',x,f+.1,(3+6*w)*(.4+.6*expo(u*1.5)),(1.1+1.7*w)*(.4+.6*expo(u*1.5)),{pal,z:.6,t:-pas(age,5,14)});
     for(let i=0;i<round((4+9*w)*mix.budget);i++){const v=TAU*rand(i*7+seed),q=.4+(1.4+2.6*w)*expo(u)*(.4+.6*rand(i+2));aiguille(cx+cos(v)*q,cy+sin(v)*q,.9*w*(1-u),.08*(1-u*.5),v,i%3?pal:accent(src))}
     if(e.power>=.4)for(const c of [1,-1])forme('poussiere-sol',x+c*(.9+2.4*expo(u)*w),f+.35+.2*w,c*(1.4+w),1.1+.6*w,{pal:DUST,style:MATIERE,z:.9,t:pas(age,5,14),halo:0});

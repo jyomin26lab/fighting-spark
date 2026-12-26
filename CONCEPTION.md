@@ -14,6 +14,7 @@ node tests/input.cjs
 node tests/commandes.cjs
 node tests/smashs.cjs
 node tests/poses.cjs
+node tests/lisibilite.cjs
 node tests/replay.cjs
 node tests/balance.cjs --json
 node tests/guide.cjs
@@ -208,6 +209,7 @@ Actifs avec `feel.flick`, `feel.chargeHold` et `feel.smashEdit` ; ORIGINAL les m
 - **duel.js** — Chaque action a sa mémoire et sa durée. `blocker(p)` dit pourquoi un athlète ne peut pas agir, `freeAt(a)` donne la première image libre d’un geste, `smashState(a)` l’état du smash. Un jab de moins de trois pas devient un smash si l’impulsion arrive juste après.
 - **Charge** — `a.charge` (0 à 60) règle tout : dégâts, effets, son, vibration, gel, secousse. `a.held` compte aussi le maintien. Événements : `charge`, `full`, `release`, et `fizzle` si elle est interrompue.
 - **Poses** — `chargePoses[id][coup]` dans athletes.js. `part` nomme la pièce qui porte l’étoile.
+- **Lisibilité** — Un coup lent (11 images de préparation ou plus) s’annonce par une pose d’armé reconnaissable en ombre chinoise : loin de la garde, loin des autres coups lents du même athlète. S’il ne l’a pas, lui donner une entrée dans `chargePoses` ; `club` y oriente le club. La pose est tenue puis lâchée d’un coup, sans changer la durée du geste. L’étoile du lâcher reste derrière le corps. Contrôle : `node tests/lisibilite.cjs [Nom]`, qui mesure la silhouette du vrai modèle, pas les effets. Exceptions connues listées dans le test : Téo et Venus, dont les poses suivent leurs fiches.
 - **Effets** — `choc.charge` : trois paliers, les grandes formes derrière le corps, le détail devant.
 - **Zones** — `smashEdits` (moves.js) règle chaque smash à part. `smashZone` (collisions.js) rend une seule zone par impact.
 - **Contrôle** — tests/commandes.cjs part d’une manette ou d’un clavier simulés, à 30, 60 et 144 images par seconde. tests/smashs.cjs essaie les 27 smashs contre des cibles collées, lointaines, en l’air, accroupies ou personnalisées.
