@@ -37,10 +37,11 @@ function badge(x,y,size,col){
  for(let j=0;j<3;j++)poly([x+j*size*.4,y,x+j*size*.4+size*.26,y,x+j*size*.4-size*.05,y+size*.53,x+j*size*.4-size*.31,y+size*.53],col)
 }
 // Rappels de touches [touche, bouton, clé du texte] : seulement ce qu'on ne devine pas. Choisir et valider se passent d'explication.
+// Une touche dessinée ; rend sa largeur.
+function keycap(k,x,y){const w=Math.max(34,k.length*12+19);if(iconSplit.test(k))label(k,x+w/2,y,28,paper,'center');else{box(x,y-17,w,33,paper,8);label(k,x+w/2,y+1,19,ink,'center',w-6)}return w}
 function directions(list,x=74){
  for(const [kb,pad,name] of list){
-  const what=tr(name),k=lastDevice>=0?touch.menu(pad):keyName(kb),w=Math.max(34,k.length*12+19);
-  if(iconSplit.test(k))label(k,x+w/2,855,28,paper,'center');else{box(x,838,w,33,paper,8);label(k,x+w/2,856,19,ink,'center',w-6)}
+  const what=tr(name),w=keycap(lastDevice>=0?touch.menu(pad):keyName(kb),x,855);
   label(what,x+w+12,856,21,paper);
   const size=w+12+c.measureText(what).width;
   const cmd={Enter:'ok',Escape:'back',J:'info',R:'reset','← →':'right','↑ ↓':'down'}[kb];

@@ -59,7 +59,7 @@ const touch=(()=>{
   box.addEventListener('pointerup',audioOn);box.addEventListener('contextmenu',e=>e.preventDefault());
  }
  addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;if(!box){build();extraPads.push(pad)}lastDevice=INDEX},true);
- return {layout,get device(){return lastDevice===INDEX?INDEX:-1},
+ return {INDEX,layout,get device(){return lastDevice===INDEX?INDEX:-1},
   // Boutons d'une manette → icône à écrire dans un texte ; sans doigt sur l'écran, rien ne change.
   glyph(k){const f=lastDevice===INDEX&&fields.find((f,i)=>iconNames.includes(f)&&cfg.binds[2][i]===k);return f?iconChar(f):null},
   menu(k){const name=lastDevice===INDEX&&{A:'ok',B:'back',X:'info',Y:'reset'}[k];return name?iconChar(name):k},

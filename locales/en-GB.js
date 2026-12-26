@@ -25,7 +25,7 @@ locales['en-GB']={
  'story.item_repas':'Mum\'s meal',
  'story.gain_couleurs':'New colours',
  'story.item_chaussures':'Light trainers',
- 'story.pin_effet_foyer':'A little star Mum pinned to your bag. It reminds you that you can always come home.',
+ 'story.pin_effet_foyer':'Extra HP. Mum pinned it to your bag: it reminds you that you can always come home.',
  'story.objet_dossier':'Enrolment file',
  'story.champ_cheveux':'Hair colour',
  'story.champ_iris':'Eye colour',
