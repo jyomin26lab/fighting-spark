@@ -29,6 +29,12 @@ for(const [id,q] of Object.entries(quetes.QUETES)){texte('quete_'+id);for(let i=
  // Un bloc « conclut » n'est plus proposé une fois la quête finie.
  const n=recus.length;for(let k=0;k<6;k++){reponses=[4,4,4,4];tours(causeries.parler(q.qui,paroles.voix[q.qui]||[])({id:q.qui}))}assert.equal(recus.filter(r=>r===q.gain.pin).length,q.gain.pin?1:0,id+' : pin deux fois');assert(recus.length>=n)}
 
+// Le « ! » : il est au-dessus de qui propose, tant qu'on n'a pas dit oui, et lui parler mène bien à la quête.
+{const cause=(q,r)=>{for(let k=0;k<12&&quetes.etat(P,q.id)!=='cours';k++){reponses=[r,r,r,r];tours(causeries.parler(q.qui,paroles.voix[q.qui])({id:q.qui}));if(r&&quetes.etat(P,q.id))return}};
+ for(const [id,{qui}] of Object.entries(quetes.QUETES)){const q={id,qui};neuve();assert.equal(quetes.offre(P,qui),id);cause(q,2);assert.equal(quetes.etat(P,id),'connue',id+' : jamais proposée');assert.equal(quetes.offre(P,qui),id,id+' : refusée, le « ! » reste');
+  cause(q,0);assert.equal(quetes.etat(P,id),'cours',id+' : on ne peut plus dire oui');assert.notEqual(quetes.offre(P,qui),id,id+' : le « ! » reste après le oui')}
+ neuve();assert.equal(quetes.offre(P,'nana'),'barrette');P.drapeaux.barrette=1;assert(!quetes.offre(P,'nana'));assert(!quetes.offre(P,'maman'))}
+
 // 3. Devinettes : passer, se tromper, puis un indice, puis juste ; la récompense une seule fois.
 for(const [id,D] of Object.entries(quetes.DEVINETTES)){for(const s of ['','_a','_b','_c','_d','_oui','_non','_indice','_passe'])texte('dv_'+id+s);assert(D.bonne>=0&&D.bonne<4);
  neuve();recus.length=0;const h={id:'x'},rep=i=>{reponses=[i];return tours(causeries.devine(id)(h))},faux=(D.bonne+1)%4;

@@ -156,7 +156,7 @@ const sac=(()=>{
     if(was!==i){annule();sound('menu')}
    },
    step(){
-    age++;page++;if(rafale&&!--rafale){h.geste='attente';h.humeur='calme'}const dos=id()==='pins'&&P().drapeaux.sac_recu;
+    age++;page++;if(id()==='pins'||id()==='soins')guidage.apprendre(id()==='pins'?'pins':'soin');if(rafale&&!--rafale){h.geste='attente';h.humeur='calme'}const dos=id()==='pins'&&P().drapeaux.sac_recu;
     if(mange){const m=mange;m.n++;h.geste=m.mains?'montre_objet':m.boit?'boit':'mange';h.humeur=m.n>58?'joie':'content';if(!m.mains&&!m.boit&&m.n%18===9){sound('hist',0,.25,'passage')}
      if(m.n===44){const pv=P().pv,r=R.utiliser(P(),m.q);sound(r?.soin?'ready':'upgrade');h.teinte=r?.soin?'#8affb0':'#ffd23a';m.pv=P().pv-pv}if(m.n>44)h.eclat=.45*max(0,1-(m.n-44)/26);if(m.n===50)m.o.removeFromParent();if(m.n>78){h.eclat=0;h.geste='attente';h.humeur='calme';mange=null;i=min(i,max(0,liste().length-1));if(!liste().length)dans=false}}
     // Présenter le sac, ou se retourner.
@@ -184,6 +184,7 @@ const sac=(()=>{
     // Ce qu'on tient : son nom, une phrase, ce que cela change.
     const Y=772;if(dans&&q&&id()!=='tenues'){const pose=q.startsWith('pose:'),pin=!pose&&!!R.PINS[q]&&id()!=='cles',connu=pose?q==='pose:0'||p.garde['pose_'+q.slice(5)]:!pin||p.pins[q];
      if(connu){outlined(txt(pose?'pose_'+q.slice(5):pin?'pin_'+q:id()==='cles'?(q==='jetons'?'jetons':'objet_'+q):'item_'+q,{n:p.objets.jetons||0}),x,Y-60,42,paper,'left',540);if(pin){mot(txt(rarete[R.pin(p,q).r]),x+W-24,Y-60,24,METAL[R.pin(p,q).r],'right')}if(!pose&&id()!=='cles')menus.texte(txt((pin?'pin_effet_':'item_effet_')+q),x,Y-18,W-40,25,'#cfc4e8')}}
+    else if(id()==='pins')menus.texte(txt(l.length?'pins_geste':'pins_aide'),x,Y-18,W-40,25,'#fdf6e6');
     if(id()==='soins')sante(p,x,846,W-40,mange?null:dans&&q?R.utile(p,q)?R.gainDe(p,q):0:0);
     if(id()==='pins'&&dans&&q&&page>4){const a=mesure(p),b=avec(q,place>=0?place:null);R.STATS.forEach((s,j)=>{const X=x+6+j*126,d=b[j]-a[j];progres.icone(s,X+14,846,15);mot(String(d?b[j]:a[j]),X+38,847,26,d>0?'#8ae08a':d<0?'#ff7a6a':'#cfc4e8');if(d){const u=d>0?-1:1;poly([X+92,847+u*8,X+100,847-u*6,X+84,847-u*6],d>0?'#8ae08a':'#ff7a6a')}})}
     c.restore();
@@ -210,5 +211,5 @@ const sac=(()=>{
     mot(txt('jetons',{n:p.objets.jetons||0}),x+W-30,y+34,27,'#ffd23a','right');const q=rayon[i],Y=y+H-104;outlined(txt('item_'+q),x+32,Y,38,paper,'left',W-70);menus.texte(txt('item_effet_'+q),x+32,Y+42,W-60,23,'#cfc4e8');c.restore();directions([backHelp],84)}};
   return pan;
  }
- return {objet,epingle,accrocher,decouvrir,trouvailles,ramasser,prendre,lever,recevoir,menu,etal,photo,dessine,CACHES,CATS,FORMES,METAL,PLACES,image,reste,cle};
+ return {objet,epingle,accrocher,decouvrir,trouvailles,ramasser,prendre,lever,recevoir,menu,etal,photo,dessine,CACHES,CATS,GLYPHES,FORMES,METAL,PLACES,image,reste,cle};
 })();

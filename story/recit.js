@@ -186,7 +186,7 @@ const recit=(()=>{
   hero.moved=hypot(hero.x-px,hero.z-pz);hero.step(L);pas(hero);trace();
   if(seuil&&hypot(hero.x-seuil.x,hero.z-seuil.z)>seuil.r+.5)seuil=null;
   viser();if(frontiere())return;
-  if(press.ok&&cible){const c=cible;press.ok=false;hero.elan=0;hero.face(c.x,c.z);if(c.h)lancer(causer,c.h);else act.spot(c.s)}
+  if(press.ok&&cible){const c=cible;press.ok=false;hero.elan=0;hero.face(c.x,c.z);guidage.apprendre('agir');if(c.h)lancer(causer,c.h);else act.spot(c.s)}
   P.temps+=1;act.pas?.(hero);
  }
  // Ce avec quoi on peut agir : le plus proche, devant soi.
@@ -254,7 +254,7 @@ const recit=(()=>{
   c=ctx;bars.k+=((scene&&!over&&!decor?1:0)-bars.k)*.12;if(bars.k>.01){const h=54*bars.k;box(0,0,1600,h,ink);box(0,900-h,1600,h,ink)}
   if(veil.k>0){c.globalAlpha=ease(veil.k);box(0,0,1600,900,veil.c);c.globalAlpha=1}
   if(!scene&&!over&&cible&&veil.k<.3)icone(cible,t);
-  if(titre)titrer();
+  if(titre)titrer();guidage.draw(t);
   progres.sante(t);if(over)over.draw(t);
   if(dial&&!over)parole(t);if(ask&&!over){if(ask.mot){dial=ask.mot;parole(t);dial=null}reponses(t)}
   if(hold>3&&scene){const k=min(1,hold/42);c.strokeStyle=ink;c.lineWidth=15;c.beginPath();c.arc(1510,90,26,0,7);c.stroke();c.strokeStyle=paper;c.lineWidth=7;c.beginPath();c.arc(1510,90,26,-PI/2,-PI/2+k*2*PI);c.stroke();for(const x of [-10,2])poly([1510+x,80,1510+x+11,90,1510+x,100],paper)}
@@ -292,10 +292,10 @@ const recit=(()=>{
 
  const api={step,nav,draw,hover,wait,until,fade,cut,glide,rendre,joue:act2,regarde,tourne,va,place,say,choix,ouvrir,nommer,lancer,passer,aller,decouvrir,entrer,peupler,suivreMoi,who,flag,txt,head,shoot,garder,log,opts,police,lignes,outXY,icone,mondeVu,
   get hero(){return hero},set hero(h){hero=h},get P(){return P},set P(p){P=p},get L(){return L},get gens(){return gens},get foule(){return foule},get suite(){return suite},get scene(){return scene},get bandes(){return bars.k},get over(){return over},set over(v){over=v},get skip(){return skip},get dial(){return dial},get ask(){return ask},
-  get decor(){return decor},set decor(f){decor=f},get acte(){return act},set acte(a){act=a},veil,set flou(v){flou=v},get cible(){return cible},neuf:false,
+  get decor(){return decor},set decor(f){decor=f},get acte(){return act},set acte(a){act=a},veil,set flou(v){flou=v},get cible(){return cible},get titre(){return titre},neuf:false,
   // Vide la scène : retour au menu principal.
   // Fin du passage accéléré : ce qui suit se joue (combat, choix).
   tenir(v=true){skip=false;hold=0;serre=v},
-  quitter(){if(!hero)return;for(const h of every.values())h.hide();if(L)L.root.visible=false;foule.forEach(f=>{if(f.o)f.o.visible=false});for(const h of [hero,...every.values()])if(h?.rig)world.remove(h.rig.root);every.clear();heads.clear();gens=[];foule=[];suite=[];scene=dial=ask=over=decor=rail=titre=histo=null;skip=false;L=monde.here=null;monde.shot=null;log.length=0;veil.k=veil.to=1;libreCam=true;opts.auto=false}};
+  quitter(){if(!hero)return;guidage.quitter();for(const h of every.values())h.hide();if(L)L.root.visible=false;foule.forEach(f=>{if(f.o)f.o.visible=false});for(const h of [hero,...every.values()])if(h?.rig)world.remove(h.rig.root);every.clear();heads.clear();gens=[];foule=[];suite=[];scene=dial=ask=over=decor=rail=titre=histo=null;skip=false;L=monde.here=null;monde.shot=null;log.length=0;veil.k=veil.to=1;libreCam=true;opts.auto=false}};
  return api;
 })();
