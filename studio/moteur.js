@@ -14,6 +14,7 @@ window.sparkMods=(()=>{
   crouch:{name:'studio.crouch',cat:'studio.guard',dur:()=>60,loop:true},
   run:{name:'studio.run',cat:'studio.run',dur:()=>30,loop:true,state:(f,n,id)=>({vx:.2,x:f/n*cycles[id],travelled:f/n*cycles[id]})},
   jump:once({name:'studio.jump_rising',cat:'studio.jump',dur:()=>18,state:(f,n)=>({ground:false,vy:.43*(1-f/n)})}),
+  double:once({name:'studio.double_jump',cat:'studio.jump',dur:id=>doubleJump[id],state:()=>({ground:false})}),
   fall:once({name:'studio.fall',cat:'studio.fall',dur:()=>18,state:(f,n)=>({ground:false,vy:-.5*f/n})}),
   land:once({name:'studio.landing',cat:'studio.landing',dur:()=>12,state:(f,n)=>({anim:'idle',land:n-f,landMax:n,fell:.4})}),
   hurt:once({name:'studio.hit_launched',cat:'studio.hit_reactions',dur:()=>20,state:(f,n)=>({ground:false,stun:n-f+1,vx:-.2,vy:.1})}),
@@ -62,6 +63,7 @@ window.sparkMods=(()=>{
   if(slot==='throw')return {anim,f:clamp(p.phase||0,0,1)*n/2+(p.hold?0:n/2)};
   if(slot==='run')return {anim,f:looped(p.x==null?t*60:(p.travelled||0)/cycles[id]*n,n)};
   if(slot==='jump')return {anim,f:clamp(1-(p.vy||0)/.43,0,1)*n};
+  if(slot==='double')return {anim,f:clamp(p.phase||0,0,1)*n};
   if(slot==='fall')return {anim,f:clamp(-(p.vy||0)/.5,0,1)*n};
   if(slot==='land')return {anim,f:clamp(1-p.land/(p.landMax||7),0,1)*n};
   if(slot==='tumble')return {anim,f:looped((p.spin||0)/(2*PI)*n,n)};

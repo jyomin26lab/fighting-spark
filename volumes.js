@@ -33,7 +33,7 @@ function drawVolumes(g,p){
  paintVolumes(now.filter(v=>Math.max((v.x1-p.x)*p.face,(v.x2-p.x)*p.face)>=far||Math.max(v.y1,v.y2)>=roof),tints.sweet,.45);
 }
 const reactions=['—','state.flinch','state.stagger','state.heavy','state.tumble','state.floored'];
-const poses={idle:'state.idle',run:'state.run',jump:'state.jump',fall:'state.fall',crouch:'state.crouch',guard:'state.shield',ledge:'state.ledge',held:'state.grabbed',throw:'state.grabbing'};
+const poses={idle:'state.idle',run:'state.run',jump:'state.jump',double:'state.double',fall:'state.fall',crouch:'state.crouch',guard:'state.shield',ledge:'state.ledge',held:'state.grabbed',throw:'state.grabbing'};
 const wakeNames={rise:'state.rise',riseroll:'state.riseroll',getup:'state.getup',tech:'state.tech',techroll:'state.techroll'};
 function stateName(p){
  if(p.down)return p.down.side==='supine'?p.down.missed?'state.supine_missed':'state.supine':p.down.missed?'state.prone_missed':'state.prone';

@@ -30,13 +30,14 @@ function skeletonAt(id,key,f){
 }
 // Posture en cours, d'après l'état du moteur au moment du test. Le rendu lit la même (Duel.pose).
 const animOf=p=>p.reborn?'rebirth':p.held?'held':p.hold?'throw':p.down?'lying':p.tumble&&!p.act?'tumble':p.stun?p.reaction&&p.ground?p.reaction:'hurt':p.deep?'deep':p.ledge?'ledge':p.act?p.act.key:p.guard?'guard':
- !p.ground?p.vy>0?'jump':'fall':Math.abs(p.vx)>.035&&!p.lag?'run':p.crouch?'crouch':'idle';
+ !p.ground?p.double&&p.double<doubleJump[p.id]&&!p.fast?'double':p.vy>0?'jump':'fall':Math.abs(p.vx)>.035&&!p.lag?'run':p.crouch?'crouch':'idle';
 const gestureOf=(p,t=p.act.t)=>{const a=p.act;return a.charging?.16:Duel.prototype.gesture(p,Duel.prototype.shown({t,m:a.m,key:a.key}))};
 function bodyAt(p,f){
  const anim=p.reborn?'fall':animOf(p);
  if(anim==='lying')return skeletonAt(p.body??p.id,p.down.side,0);
  if(anim==='tumble')return spun(skeletonAt(p.body??p.id,'tumble',0),p.spin||0,1.152*shapeOf(p.body??p.id).h);
  if(p.act&&anim===p.act.key)return skeletonAt(p.body??p.id,anim==='dodge'&&!p.ground?'dodgeAir':anim+(p.act.back&&anim.endsWith('roll')?'B':'')+(p.act.side==='prone'&&['rise','riseroll','getup'].includes(anim)?'P':''),f??gestureOf(p));
+ if(anim==='double')return skeletonAt(p.body??p.id,anim,p.double/doubleJump[p.id]);
  return skeletonAt(p.body??p.id,anim,anim==='idle'&&p.id===4?((p.now||0)/60*5.83+8)/(2*Math.PI)%1:0);
 }
 // La culbute tourne autour du bassin, comme à l'image.
@@ -212,6 +213,8 @@ function bakeBody(id,rig){
    if(['strike','grab','capture'].includes(m.kind)&&m.zone.w)Object.assign(s,strikers(id,key,m,all.filter((_,i)=>times[i]>=o.prep&&times[i]<after),rest,r));
   }
  }
+ // En dernier : l'horloge du relevé avance à chaque pose, un ajout au milieu décalerait la respiration de toutes les suivantes.
+ still('double',{anim:'double',ground:false},[...Array(17)].map((_,i)=>i/16));
  return {h:height,r,poses};
 }
 // Membres qui frappent : ceux qui, pendant la phase active, sont tendus, ont quitté leur garde et passent près de la zone écrite pour le coup.

@@ -197,6 +197,7 @@ Le stick et le bouton d’attaque suffisent pour smasher. La charge se voit, s�
 - **Trois zones** — Collé à toi, l’adversaire prend ×0,85. À bonne distance, ×1. Du bout du geste, ×1,1, avec un son et un éclat à part.
 - **Commandes mémorisées** — Saut, attaque, smash, garde, saisie ou esquive pressés juste avant la fin d’un geste partent dès que possible, une seule fois. Depuis la garde : saut, saisie, smash haut et spécial haut.
 - **Stick droit** — Options › Commandes › Stick droit au sol : smashs (défaut) ou coups directionnels.
+- **Un double saut par athlète** — Naël passe le ballon sous sa jambe, Aya roule, Téo tourne comme après un but, Malo défonce l’air des deux pieds, Yara fait la roue sans les mains, Lin monte deux marches invisibles, Arun donne deux coups de genou, Mako file en vrille, Ewan salue appuyé sur son club, Venus tient son grand jeté, CHIMÈRE-09 se hisse en s’accrochant au vide. La hauteur du saut ne change pas ; une attaque coupe le geste aussitôt.
 - **Saut au stick** — Options › Commandes › Saut au stick (Non par défaut) : pousse vite le stick gauche vers le haut pour sauter, garde-le en haut pour un grand saut. Le bouton de saut marche toujours. Incliné doucement, le stick ne saute pas ; poussé avec une attaque ou un spécial, il donne le smash haut ou le spécial haut.
 - **Voir ses commandes** — En entraînement, choisis « Historique des commandes » dans Données affichées : stick, seuils, impulsion, mémoire, raison d’un refus et chiffres du smash. Les seuils se règlent en direct dans « Commandes et smashs ».
 

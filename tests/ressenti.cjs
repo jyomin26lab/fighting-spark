@@ -14,9 +14,10 @@ const near=(a,b,k,what)=>assert(Math.abs(a/b-1)<=k,what+' : '+a+' au lieu de '+b
  const add=s=>{for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619)>>>0},n=v=>typeof v==='number'?v.toFixed(6).replace(/^-(0\.0+)$/,'$1'):String(v);
  for(let s=0;s<17;s++)for(let k=0;k<9;k++){
   const g=new Duel([k,(k+s+1)%9],s,0,k%3,{seed:s*99+k,minutes:1});
+  // Le double saut a depuis sa propre animation : l'empreinte y lit l'ancienne, tout le reste doit être identique.
   for(let t=0;t<900&&g.winner<0;t++){
    g.tick([cpu(g,g.ps[0],g.ps[1]),cpu(g,g.ps[1],g.ps[0])]);steps++;
-   for(const p of g.ps)add([p.x,p.y,p.vx,p.vy,p.hp,p.stun,p.lag,p.land,p.meter,p.anim,p.phase,p.contact,p.act?.t].map(n).join());
+   for(const p of g.ps)add([p.x,p.y,p.vx,p.vy,p.hp,p.stun,p.lag,p.land,p.meter,...p.anim==='double'?[p.vy>0?'jump':'fall',0]:[p.anim,p.phase],p.contact,p.act?.t].map(n).join());
   }
  }
  // Empreinte relevée après la correction du ballon de Téo : il retombe après un tir touché au lieu de monter sans fin.
