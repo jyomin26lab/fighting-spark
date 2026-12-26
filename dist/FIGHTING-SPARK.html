@@ -93064,6 +93064,8 @@ const acte1=(()=>{
  // Distribution d'une scène : remplace un moment les habitants du lieu. fx : ce que la scène ajoute à l'image.
  let roles=null,fx=null,musiqueDe=null,ambiance=null,balle=null;
  const scene=(...l)=>{roles=l.map(q=>({...q,force:true}));R.peupler();roles=roles.map(({force,...q})=>q)},finScene=()=>{roles=null;fx=null;ambiance=null;R.peupler()};
+ // Fin en fondu, quand la caméra de l'exploration est de l'autre côté : sans lui, elle traverserait les personnages.
+ const finFondu=function*(apres){yield* fade(1,16);finScene();apres?.();R.rendre();monde.shot=null;yield* fade(0,18)};
  const film=(make)=>{let t0=null;R.decor=t=>{t0??=t;make(t-t0)}};
  const vu=k=>{if(!P().vus.includes(k))P().vus.push(k)};
  const eclair=(c='#fff')=>{R.veil.c=c;R.veil.k=1;R.veil.to=0;R.veil.by=.07};
@@ -93193,7 +93195,7 @@ const acte1=(()=>{
   yield* say('voix','aube_3',{cam:false,coul:distribution.gens.ren.coul,...INCONNU});yield* dit(4,'levite','calme',{cam:false,regard:false});
   tourne(K,{x:-58,z:88});joue(K,'poings','decide');yield* wait(16);R.who(K).extra=null;sound('hist',0,.7,'spark');yield* lancerBallon(main(),()=>[-52,4,96],26);yield* until(()=>!h.path,200);
   tourne(K,'hero');tourne('hero',K);yield* dit(5,'bras_croises','calme');const i=yield* choix('aube_a','aube_b');yield* dit(i?'6b':'6a','parle','plisse');yield* dit(7,'attente','plisse');
-  regarde(K,null);tourne(K,{x:-60,z:76});R.shoot(K,null,'gros');yield* wait(20);yield* dit(8,'katas','decide',{cam:false,regard:false,garde:true});finScene();
+  regarde(K,null);tourne(K,{x:-60,z:76});R.shoot(K,null,'gros');yield* wait(20);yield* dit(8,'katas','decide',{cam:false,regard:false,garde:true});yield* finFondu();
  }
  // En sortant du laboratoire : quelqu'un regarde les mains du protagoniste, et note.
  function* meiCarnet(){
@@ -93432,7 +93434,7 @@ const acte1=(()=>{
   cut([16,8,156],[0,7,92],46);glide([4,2.6,149],[0,2,132],40,210);yield* fade(0,50);yield* wait(170);
   suit([.7,1.6,5],[0,1.25,0],38);
   yield* say('ren','soir_1',{cam:false,geste:'joie',humeur:'joie'});suit([-3.7,1.55,3],[-.7,1.3,0],35);yield* say('mei','soir_2',{cam:false,geste:'ecoute',humeur:'content',a:'ren'});suit([-3.4,1.5,3.2],[.9,1.4,0],33);joue('ren','pense','surprise');yield* wait(50);yield* say('ren','soir_3',{cam:false,geste:'hausse',humeur:'rire',a:'mei'});joue('hero','rit','rire');joue('mei','rit','rire');yield* wait(40);
-  for(const [q] of r)R.who(q).path=null;yield* kaiPortail();finScene();escorte();
+  for(const [q] of r)R.who(q).path=null;yield* kaiPortail();yield* finFondu(escorte);
  }
  // Adossé au portail, il attendait. Première fois qu'il prononce ce nom.
  function* kaiPortail(){
