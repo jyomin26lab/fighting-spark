@@ -594,7 +594,14 @@ const paroles=(()=>{
   cuisinier:[['n:3','v_cuisinier_1 nuque content']],
   chimiste:[['n:2','v_chimiste_1 rit content']],
   gardienne:[['n:2','v_gardienne_1 bras_croises malin']],
-  teo:[['n:2','v_teo_1 rit rire']]
+  teo:[['n:2','v_teo_1 rit rire']],
+  // Kaï, une fois l'acte fini ; ensuite il propose la revanche (compagnons.js).
+  kai:[['etape:libre toit_ensemble','v_kai_11 parle calme','v_kai_12 attente plisse'],
+   ['etape:libre kai_confie','v_kai_13 bras_croises calme','v_kai_14 attente plisse'],
+   ['etape:libre duel_kai=2','v_kai_3 bras_croises calme','v_kai_4 parle ferme'],
+   ['etape:libre duel_kai=1','v_kai_5 montre calme','v_kai_6 attente plisse'],
+   ['etape:libre n:3','ren>v_kai_7 enthousiaste joie','v_kai_8 bras_croises ferme','mei>v_kai_9 parle content','v_kai_10 attente plisse'],
+   ['etape:libre n:5','v_kai_1 parle calme','v_kai_2 bras_croises calme']]
  };
  // Ceux qui ont un prénom à eux ; ceux dont la voix remplace tout ce qu'ils disaient avant.
  const noms=new Set(['porteur','banc_1','jeu_1','jeu_2','balai','odette','fumi','soren','parent','petite','impatient1','impatient2','decu','ancien','premier','labo_porteur','tomi','theo','leon','wifi','haru','sana','kimi','armand','lucette','prosper','joggeur','livreuse','boulanger','rosa','bo','otis','milan','tao','momoe','nuage','gontran','ottoline','yann','brune','couple_a','couple_b','c1','c2','c3','c4','c5','c6','c7','boris','agathe','cf1','cf2','cf3','lb1','sp1','pecheur','noa','baigneur','dormeur','p1','p2','p3','p4','p5','marin','perdu2','pagayeur','fo1','fo2','ba1','tr1','tr2','perdu','lise','omar','cartographe','routier','philippa','retard','champion_route','a1','a2','a3','a4','a5','k1','k2','k3','pq1','pq2','pq3','mirabelle','gribouille','achiko','momo','tanaka','bram','sol','iris','zed','pia','nour','titouan','temoin_van','finaliste','s1','s2','s3','s4','six','sept','tibo','nox','satomi','emi','ines','chats_dame','papetier','marches','hina','goro','takumi','lila','secheur','fan','club','prof_sport','jardinier','y0','y1','y2','y3','y4','y5','y6','y7','y8','z0','z1','z2','z3','fa0','fa1','fa2','dk0','dk1','dk2','dk3','dk4','am0','am1','am2','cl0','cl1','cl2','cl3','cn0','cn1','cn2','cn3','hl1','gy1','gy2','dj1','dj2','ft1','ft2','g4','pis0','pis1','pis2']),seul=new Set(['gaspard','etincelle','joueur_rue','grandpere','peintre','libraire','glacier','surfeur','pecheur','ermite','randonneur','pagayeur','danseuse','peintre2','delegue','gardien','boxeur','reveur']);

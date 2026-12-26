@@ -6,6 +6,7 @@ Ouvre index.html pour essayer les modifications. Depuis ce dossier, avec Node 26
 node tests/duel.cjs
 node tests/histoire.cjs
 node tests/habitants.cjs
+node tests/bagarreurs.cjs
 node tests/histoire.mjs 2 0
 node tests/cinematiques.cjs
 node tests/collisions.cjs
@@ -14,6 +15,7 @@ node tests/input.cjs
 node tests/commandes.cjs
 node tests/smashs.cjs
 node tests/poses.cjs
+node tests/attaques.cjs
 node tests/lisibilite.cjs
 node tests/club.cjs
 node tests/replay.cjs
@@ -26,6 +28,8 @@ node tests/interface.cjs
 node tests/ultime.cjs
 node tests/langues.cjs
 node tests/doublage.cjs
+node tests/coiffures.cjs
+node tests/etoffes.cjs
 node build.mjs
 node tests/browser.mjs 720 dist
 node tests/browser.mjs 1080 dist
@@ -215,8 +219,11 @@ Actifs avec `feel.flick`, `feel.chargeHold` et `feel.smashEdit` ; ORIGINAL les m
 - **Saut au stick** — `stickJump` (input.js, `cfg.stickJump`) change une poussée vive du stick en saut, avant le duel, qui n’en sait rien. Il attend `stickJumpWait` pas : un bouton pressé avec la poussée l’annule.
 - **duel.js** — Chaque action a sa mémoire et sa durée. `blocker(p)` dit pourquoi un athlète ne peut pas agir, `freeAt(a)` donne la première image libre d’un geste, `smashState(a)` l’état du smash. Un jab de moins de trois pas devient un smash si l’impulsion arrive juste après.
 - **Charge** — `a.charge` (0 à 60) règle tout : dégâts, effets, son, vibration, gel, secousse. `a.held` compte aussi le maintien. Événements : `charge`, `full`, `release`, et `fizzle` si elle est interrompue.
-- **Poses** — `chargePoses[id][coup]` dans athletes.js. `part` nomme la pièce qui porte l’étoile.
-- **Lisibilité** — Un coup s’annonce par une pose d’armé reconnaissable en ombre chinoise : loin de la garde, loin des autres coups du même athlète. `chargePoses` donne la sienne, `elan` l’élan commun des coups vifs (le corps part à l’opposé du coup), venus/gestes.js ceux de Venus ; `club` oriente le club. La pose est tenue puis lâchée d’un coup, sans changer la durée du geste. Au premier contact, le membre ou le club est déjà dans la zone touchée : l’arrêt sur image montre ce qui frappe. Celui qui frappe marque ses points au pochoir (`frappe`, athletes.js) et les effets (encre.js, vfx.js) les sautent : il se découpe devant son impact. Contrôle : `node tests/lisibilite.cjs [Nom]`, qui mesure la silhouette du vrai modèle.
+- **Attaques** — attaques.js. Un coup est une suite de poses clés écrites à la main : l’armé `a`, le contact `c` (une liste si le coup touche plusieurs fois), la suite `s`. `P` décrit une pose, en tête du fichier. Le moteur, commun à tous, relie les poses par des courbes de Bézier : l’armé s’enfonce encore pendant qu’il est tenu, le bassin part avant la main, la main et le pied tournent en arc autour de l’épaule et de la hanche, l’impact se prolonge, puis les pieds se reposent l’un après l’autre. C’est là qu’on règle le style de tout le jeu ; la discipline se règle dans les poses.
+- **Ce qui fait une bonne pose** — Une ligne claire du pied arrière au poing : fente profonde, jambe arrière tendue, bras libre loin derrière, buste vrillé. Regarde-la de côté, en ombre. Un coup garde la portée qu’il avait : une fente plus longue déplace aussi la zone touchée, donc l’équilibre.
+- **Hors d’attaques.js** — Les techniques qui dépendent de l’état du duel (roue de Yara, plongées de Mako, contres, prisme de Venus) restent calculées dans athletes.js et venus/gestes.js. CHIMÈRE-09 a ses propres poses dans chimere/gestes.js, avec les mêmes courbes ; ses pieds changent d’appui un par un (`chimeraSteps`).
+- **Armés chargés** — `chargePoses[id][coup]` dans athletes.js : la pose tenue des smashs, et l’armé de tout coup sans `a`. `part` nomme la pièce qui porte l’étoile.
+- **Lisibilité** — Un coup s’annonce par une pose d’armé reconnaissable en ombre chinoise : loin de la garde, loin des autres coups du même athlète. La pose est tenue puis lâchée d’un coup, sans changer la durée du geste.
 - **Effets** — `choc.charge` : trois paliers, les grandes formes derrière le corps, le détail devant.
 - **Zones** — `smashEdits` (moves.js) règle chaque smash à part. `smashZone` (collisions.js) rend une seule zone par impact.
 - **Contrôle** — tests/commandes.cjs part d’une manette ou d’un clavier simulés, à 30, 60 et 144 images par seconde. tests/smashs.cjs essaie les 27 smashs contre des cibles collées, lointaines, en l’air, accroupies ou personnalisées.
@@ -330,6 +337,10 @@ L’ordinateur appuie sur les mêmes boutons que le joueur. Il ne lit jamais ses
 - `recit.js` : ce que les scènes savent faire (dire, demander, marcher, cadrer, fondre, changer de lieu), le moteur de dialogue et l’exploration. `cine.js` : les images du test et du passage depuis le menu. `montage.js` : les souvenirs du prologue, de vrais petits lieux filmés.
 - `monde.js` : décor, collisions, caméra, habitants. `hikari.js` : les zones, leur terrain, leurs rues, leur chargement par morceaux. `matieres.js` : les textures. `architecture.js`, `batiments.js` (commerces par métier, immeubles, fresques), `nature.js`, `objets.js`, `lieux/` : les décors. Dans `lieux/`, `scenes.js` garde les petites scènes de vie du dehors et `salles.js` ce que les gens ont laissé dans chaque pièce ; les autres fichiers bâtissent les murs et placent le tout. `habitants.js` : qui est où, et ce qu’il fait.
 - `apparence.js`, `creation.js` : le personnage du joueur. Une seule fiche (`P.fiche`) l’habille partout : exploration, scènes, duels, sauvegardes.
+- `coiffures.js` : les 13 coiffures. Une calotte qui épouse le crâne, des mèches par-dessus, et pour les longueurs des brins qui pèsent (`Chevelure`, réglages en tête de la classe). Contrôle : `node tests/coiffures.cjs`.
+- `corps.js` : tout ce qui est sous la tête, corps et vêtements ordinaires. Une pièce est une suite d’anneaux ; un membre roule toujours son +x vers le pli (`tourner`, athletes.js), donc une couture reste à sa place. `droit`, dans une pose, tient les hanches de face au lieu de la garde de trois quarts.
+- `costumes.js` : les tenues d’un seul personnage (docteur Kanda, Ren, Mei, Kaï, les deux agents de NULL). Pour en ajouter une : une entrée ici, son nom dans `haut` de la fiche.
+- `etoffes.js` : le tissu qui pend (manteaux, jupes, tabliers, bouts de ceinture). Une grille de points cousue au buste par son premier rang ; les jambes sont des murs qui la poussent vers l’extérieur. Il n’a aucun effet sur les zones de touche. Contrôle : `node tests/etoffes.cjs`.
 - `regles.js` (`Regles`) : santé, statistiques, objets, pin’s. Des nombres seuls, tous réglables en tête de fichier. Trois couches jamais mélangées : ce que le joueur a construit (`stats`), ce qu’il porte (`epingles`), ce qui passe (`effets`). Rien n’est stocké d’un bonus : `mods()` recalcule tout, dans des bornes, et seul un duel de l’histoire le reçoit.
 - `guide.js` (`guidage`) : la boussole, l’objectif rappelé, les leçons, les « ! ». Il ne décide de rien : le but vient de `acte1.but()`, les quêtes de `quetes.offre()`. `cap()` cherche la prochaine porte ou le prochain quartier entre deux lieux.
 - Ajouter une étape à l’histoire : son point dans `BUTS` (acte1.js) et son texte `obj_*`. Un nouvel intérieur : ce sur quoi il donne, dans `DONNE` (guide.js). Une leçon : une ligne dans `LECONS` (le moment, la touche, ce qui montre que c’est compris) et `lecon_*` ; elle ne se donne qu’une fois (drapeau `appris_*`).
@@ -360,6 +371,17 @@ Des données, pas du moteur. Ajouter quelqu’un ne touche aucun fichier de code
 - Une place se choisit hors des portes, des escaliers et des zones de scène, à portée de marche. Humour : la phrase doit rester drôle sans la référence.
 - Une fois l’acte fini, dormir alterne matin et soir. `nuit` : dehors même le soir de l’histoire ; `jour` : jamais le soir.
 - Contrôle : `node tests/habitants.cjs` (textes, gestes, conditions, quêtes, devinettes, récompenses uniques, sauvegardes).
+
+### Les bagarreurs
+
+`compagnons.js` : ce que Ren et Mei se disent pendant que le joueur marche (`BAVARDAGES`, une seule fois chacun, suspendus par une scène ou une poursuite et repris à la même réplique), ce qu’ils répondent quand on leur parle (`PROPOS`), où se trouve Kaï selon l’étape et l’heure (`ou`), et sa revanche. Ajouter un bavardage : une ligne et ses textes. Leurs scènes sont dans `acte1.js`. Qui ils sont : `sons/VOIX.md`. Fil à tenir : Kaï n’appelle le protagoniste par son prénom qu’au portail, le soir ; Mei ne dit jamais ce qu’elle voit chez lui. Contrôle : `node tests/compagnons.cjs`.
+
+`bagarreurs.js` : ceux qui poursuivent le joueur pour se battre, présents une fois la route ouverte, absents pendant la fin de l’acte. Ajouter quelqu’un : une ligne dans `GENS` et quatre répliques `b_<id>_*` ; une place à découvert, d’où il voit loin.
+
+- Rien ne s’écrit à l’écran. Le Spark qui s’allume, le doigt tendu et le son disent qu’il a vu ; les deux bandes noires se resserrent avec la distance ; `recit.ample` les élargit pour l’entrée en combat, dans tous les duels du récit.
+- Sa vitesse reste entre `RUN` et `SPRINT` (monde.js) : courir ne suffit pas, sprinter le sème. Un seul poursuivant à la fois, quatre secondes de calme après une scène, personne n’attaque un joueur en santé basse.
+- Battu ou vainqueur, il reprend son souffle cinq minutes de jeu (`REPOS`, compté sur `P.temps`). Drapeaux : `bagarre_<id>` (1 perdu, 2 gagné), `repos_<id>`.
+- Contrôle : `node tests/bagarreurs.cjs`.
 
 ### L’échelle du monde
 

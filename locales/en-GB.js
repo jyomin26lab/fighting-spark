@@ -38,6 +38,25 @@ locales['en-GB']={
  'story.labo_5':'This machine will analyse your energy signature.',
  'story.mei_5':'Your Spark wasn\'t that colour a moment ago.',
  'story.mei_6':'Huh? What colour? Did I blink?',
+ // Kaï, Ren et Mei : rencontres et bavardages
+ 'story.aube_1':'Nine hundred and ninety-seven...',
+ 'story.aube_2':'Nine hundred and ninety-eight...',
+ 'story.aube_encore':'Two hundred and twelve. Two hundred and thirteen. Two hundred... Are you doing this on purpose?',
+ 'story.mei_carnet':'Huh. That colour, I don\'t have.',
+ 'story.cour_mei':'I knew it was you. Your colour always gets here a little before you do.',
+ 'story.cafe_r3':'What mark did you get?',
+ 'story.cafe_m1':'I used to tell people what colour I saw.',
+ 'story.toit_11':'Right. You\'re having my omelette. That wasn\'t a question.',
+ 'story.confie_c':'Are you cross with me?',
+ 'story.bav_petitdej_2':'That\'s my mum. She says courage needs digesting.',
+ 'story.bav_carnet_2':'Colours.',
+ 'story.bav_carnet_3':'The colours of what?',
+ 'story.bav_page_1':'What about {nom}? What colour is that?',
+ 'story.bav_maison_1':'This is your neighbourhood? It\'s quiet. You could hear my stomach.',
+ 'story.bav_omelette_1':'He ate my omelette. You saw him eat it, right?',
+ 'story.avec_mei_libre_3':'I looked for your colour in all my notebooks.',
+ 'story.v_kai_11':'Ren left an omelette on my bench.',
+ // Fin de Kaï, Ren et Mei
  'story.soir_1':'Honestly, I think I\'ve found my favourite place in the world!',
  'story.peintre_1':'Don\'t make a sound. This one has only just learnt to fly.',
  'story.vera_1':'Oh, you need some colour! Try things on, go ahead!',
@@ -118,5 +137,8 @@ locales['en-GB']={
  'story.q_cadeau_1':'Bring the jar of plums home to Mum.',
  'story.teinte_champion':'Neighbourhood Champion',
  // Fin des habitants
+ 'story.b_rocco_perd':'And that\'s that! Snack time. Want a biscuit?',
+ 'story.b_hilda_gagne':'There\'s a badge for Honourable Defeat. I just made it up.',
+ 'story.b_tamara_revu':'Resit exam! Consider it an honour!',
  // Fin du mode Histoire
 };

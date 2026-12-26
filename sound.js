@@ -305,7 +305,7 @@ function mixFor(type,id,n,key,feel){
    case 'syllabe':return [['hist_syllabe',.16,n]];
    // Un pas : key est la matière sous le pied (hikari.matiere).
    case 'foulee':{const [nom,k,v=1]={bois:['pas_parquet',1],carrelage:['pas_carrelage',.8],metal:['pas_metal',.7],sable:['pas_sable',.9],herbe:['pas_pelouse',.9],terre:['pas_pelouse',1,.86]}[key]||['pas_herbe',1];return [[nom,.3*n*k,v]]}
-   case 'hist':return {passage:[['hist_passage',n],['souffle_lourd',.35*n,.7]],coeur:[['hist_battement',n]],spark:[['hist_spark',.7*n]],choc:[['hist_choc',n],['foudre_choc',.45*n,.8]],porte:[['hist_porte',n]]}[key]||[];
+   case 'hist':return {passage:[['hist_passage',n],['souffle_lourd',.35*n,.7]],coeur:[['hist_battement',n]],spark:[['hist_spark',.7*n]],choc:[['hist_choc',n],['foudre_choc',.45*n,.8]],porte:[['hist_porte',n]],repere:[['charge_lache',.55*n,1.2],['ko_crac',.35*n,.8]],barres:[['lourd',.8*n,.7],['souffle_lourd',.6*n,.7]]}[key]||[];
   }
   return [];
  }

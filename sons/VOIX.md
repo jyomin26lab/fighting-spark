@@ -51,9 +51,9 @@ Aucune de ces voix n’est enregistrée, sauf celles des coachs. Ces fiches serv
 |---|---|---|---|
 | Dr Sora Kanda, 45 ans | Bienveillant, passionné, un peu maladroit | S’emballe, se reprend, rit de lui-même | Phrases qui bifurquent, « well », « right, right » |
 | Maman | Enjouée, plus impatiente que son enfant | Rapide, tendre dessous | Chaleureuse, taquine, contractions |
-| Ren, 13 ans | Enthousiaste, bavard, maladroit | Vif, s’essouffle, finit trop haut | Familier, exclamations, jamais d’argot daté |
-| Mei, 12 ans | Calme, observatrice, déterminée | Posé, une pause avant ce qui compte | Phrases complètes, peu de contractions |
-| Kaï, 14 ans | Fier, discipliné, un peu arrogant | Sec, bref, ne hausse jamais le ton | Constats courts ; le respect s’entend, il ne se dit pas |
+| Ren, 13 ans | Enthousiaste, bavard, maladroit. Parle davantage quand il a peur ; recalé l’an dernier, revenu quand même ; son ballon a ses humeurs | Vif, s’essouffle, finit trop haut ; l’aveu passe en vitesse, comme une blague | Familier, exclamations, jamais d’argot daté |
+| Mei, 12 ans | Calme, observatrice, déterminée. Voit la couleur des gens et l’écrit au lieu de la dire ; drôle sans le chercher | Posé, une pause avant ce qui compte ; jamais ironique, elle constate | Phrases complètes, peu de contractions |
+| Kaï, 14 ans | Fier, discipliné, un peu arrogant. Compte tout ; a attendu quatre ans son étincelle ; dit « toi » jusqu’au soir où il prononce le prénom | Sec, bref, ne hausse jamais le ton ; sur le toit, plus bas encore, presque pour lui | Constats courts ; le respect s’entend, il ne se dit pas |
 | Mme Hoshi (accueil) | Efficace, souriante | Net, enchaîne les renseignements | Formules d’accueil simples |
 | Agents masqués | Professionnels, sans colère | Bas, plat, légèrement filtré par le masque | Vocabulaire technique, aucune menace criée |
 | Léo, l’élève de la ruelle | Effrayé | Court, voix qui casse | « Help! », rien de plus long |

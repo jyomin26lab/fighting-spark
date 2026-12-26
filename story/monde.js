@@ -297,7 +297,7 @@ const monde=(()=>{
      if(this.parle>0){v[5]+=.05*max(0,sin(t*6.3+this.seed))*(noise(floor(t*1.6)+this.seed)>.4);v[4]+=.05*sin(t*2.7+this.seed)}
      // Tourner sur place se fait avec les pieds.
      if(this.pivote>.05){const a=t*11;v[13]+=.08*this.pivote*max(0,sin(a));v[16]+=.08*this.pivote*max(0,-sin(a))}}
-    this.p.anim='idle';this.p.play={v,roule:seul||A?.k>0,bassin:A?.k?A.out.bassin*A.k:0,plancher:A?A.niveau/(this.rig.morph.height*K):0};
+    this.p.anim='idle';this.p.play={v,droit:true,roule:seul||A?.k>0,bassin:A?.k?A.out.bassin*A.k:0,plancher:A?A.niveau/(this.rig.morph.height*K):0};
    }
    if(near)r.pose(this.p,t);if(this.sansTete!=null)(r.tete??=r.root.getObjectByName('visage').parent).visible=!this.sansTete;
    const cote=A?-A.penche+(A.k?A.out.lateral*A.k:0):0;
@@ -314,7 +314,7 @@ const monde=(()=>{
   }
   // Hors de vue, le corps quitte la scène : cent habitants endormis ne coûtent rien.
   hide(){if(this.rig){this.rig.root.visible=false;this.rig.root.removeFromParent()}}
-  point(name){this.rig.root.updateMatrixWorld(true);return new T.Vector3().setFromMatrixPosition(this.rig.parts[name].matrixWorld)}
+  point(name){this.body().root.updateMatrixWorld(true);return new T.Vector3().setFromMatrixPosition(this.rig.parts[name].matrixWorld)}
  }
  // Accessoires accrochés à une pièce du corps.
  const attach=(h,part,make,pos=[0,0,0],rot=[0,0,0])=>{const b=new Moule(),o=new T.Group();b.dessous=true;make(b);b.mesh(o);o.position.set(...pos);o.rotation.set(...rot);h.rig.parts[part].add(o);return o};
@@ -352,8 +352,8 @@ const monde=(()=>{
   const p={id:rig.id,i:0,anim:'idle',ground:true,face:1,play:null,ball:look.athlete!=null?undefined:{},now:0},list=[];
   rig.root.traverse(o=>{if(o.isMesh&&!/ballon|esprit|ecusson/.test(o.name))list.push(o)});
   for(let f=0;f<n;f++){
-   const u=f/n;if(geste){p.play={v:fast?gestes.G[geste](u,foulee,vite):gestes.G[geste](u*loop),roule:!!fast}}else{p.phase=p.gesture=u;p.travelled=u*3}
-   rig.pose(p,f*5);rig.pose(p,f*5+2);rig.root.updateMatrixWorld(true);
+   const u=f/n;if(geste){p.play={v:fast?gestes.G[geste](u,foulee,vite):gestes.G[geste](u*loop),droit:true,roule:!!fast}}else{p.phase=p.gesture=u;p.travelled=u*3}
+   rig.pose(p,f*5);rig.pose(p,f*5+2);rig.root.updateMatrixWorld(true);rig.suivre(f*5+2);
    const pos=[],col=[],surf=[];for(const o of list){if(!visibleIn(o,rig.root))continue;const g=o.geometry,P=g.attributes.position,I=g.index,N=I?I.count:P.count;for(let i=0;i<N;i++){const k=I?I.getX(i):i;v.fromBufferAttribute(P,k).applyMatrix4(o.matrixWorld);pos.push(v.x,v.y,v.z);if(!f){const C=g.attributes.color,S=g.attributes.surf;col.push(C.getX(k),C.getY(k),C.getZ(k));surf.push(S?S.getX(k):.8,S?S.getY(k):0)}}}
    if(!f){base=new T.BufferGeometry();base.setAttribute('position',new T.Float32BufferAttribute(pos,3));base.setAttribute('color',new T.Float32BufferAttribute(col,3));base.setAttribute('surf',new T.Float32BufferAttribute(surf,2));base.computeVertexNormals();base.computeBoundingSphere();base.boundingSphere.radius+=.6}
    frames.push(new T.Float32BufferAttribute(pos,3));
@@ -379,7 +379,7 @@ const monde=(()=>{
  function suivre(L,h,snap){
   eye.sol=L.def.terrain||L.def.sol;
   const v=vueAt(L,h.x,h.z),k=snap?1:.07,hx=h.x+(v.dx||0),hy=h.y+(v.haut??1.15),hz=h.z+(v.dz||0);
-  const yaw=(v.yaw||0)+eye.orbit;let d=v.dist,p=v.pitch;
+  const yaw=(v.yaw||0)+eye.orbit;let d=v.dist*(1+.3*(eye.recul||0)),p=v.pitch; // recul : on prend du champ pour voir qui arrive
   if(blocked(L,h.x,h.y+1.1,h.z,d,p,yaw)){let ok=false;for(const q of [.18,.36,.54,.72])if(p+q<1.35&&!blocked(L,h.x,h.y+1.1,h.z,d*.95,p+q,yaw)){p+=q;d*=.95;ok=true;break}if(!ok){p=min(1.3,p+.3);d=max(3.6,(blocked(L,h.x,h.y+1.1,h.z,d,p,yaw)||d)-.8)}}
   if(v.x0f!=null){eye.x+=0}
   const lead=snap?0:1.1,X=v.fixe?v.fixe[0]:max(v.bx0??-1e9,min(v.bx1??1e9,hx+cos(h.turn)*lead*(h.moved>.05?1:0))),Z=v.fixe?v.fixe[1]:max(v.bz0??-1e9,min(v.bz1??1e9,hz-sin(h.turn)*lead*.6*(h.moved>.05?1:0)));

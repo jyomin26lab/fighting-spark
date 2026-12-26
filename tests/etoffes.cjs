@@ -1,0 +1,38 @@
+'use strict';
+// node tests/etoffes.cjs — corps et tenues du mode Histoire : aucune pièce trouée, et les manteaux, jupes et ceintures pèsent, traînent, se calment, ne s'étirent pas et laissent passer les jambes.
+const fs=require('node:fs'),assert=require('node:assert/strict'),read=f=>fs.readFileSync(__dirname+'/../'+f,'utf8').replace("'use strict';",'');
+global.window=global;require('../vendor/three.js');global.clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+require('../athletes.js');
+const lire=(...l)=>new Function(l.map(read).join('\n')+'\nObject.assign(globalThis,{coiffures,corps,etoffes,wardrobe,gestes});')();
+lire('story/coiffures.js','story/corps.js','story/etoffes.js','story/costumes.js','story/apparence.js','story/gestes.js');
+const source=read('story/distribution.js'),gens=new Function("const A={adulte:true};return {"+source.slice(source.indexOf('const gens={')+12,source.indexOf(' // Les dix coachs')).replace(/\};\s*$/,'')+'}')();
+const W=wardrobe,V=THREE.Vector3,pas=1/60;
+const pose=(rig,t,geste='attente',marche=null)=>{const v=marche==null?gestes.G[geste](t):gestes.G.course(marche);rig.pose({id:rig.id,i:0,anim:'idle',ground:true,face:1,play:{v,droit:true,roule:marche!=null},ball:{},now:0},t);rig.root.updateMatrixWorld(true);rig.suivre(t)};
+const nappes=rig=>rig.parts.veste.children.filter(o=>o.name==='accessoire-etoffe'),monde=(rig,o)=>{o.updateWorldMatrix(true,false);const p=o.geometry.attributes.position,l=[];for(let i=0;i<p.count;i++)l.push(new V().fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld));return l};
+
+// 1. Chaque vêtement sur chaque carrure, et chaque personnage : des nombres partout, une taille humaine.
+const entier=(rig,nom)=>rig.root.traverse(o=>{if(!o.isMesh||!o.geometry.attributes.surf)return;const a=o.geometry.attributes.position.array;for(const v of a)assert(Number.isFinite(v)&&Math.abs(v)<4,nom+' : '+o.name+' a un point perdu')});
+for(let c=0;c<5;c++){for(let i=0;i<W.TOPS.length;i++)entier(W.person({...W.fresh(),corps:c,haut:i}),'haut '+W.TOPS[i]);for(let i=0;i<W.LOWS.length;i++)entier(W.person({...W.fresh(),corps:c,bas:i,chaussures:i}),'bas '+W.LOWS[i])}
+for(const [k,g] of Object.entries(gens)){const r=W.person(g.look);pose(r,0);entier(r,k)}
+
+// 2. Le tissu : il se calme debout, traîne à la course, revient, ne s'allonge pas, ne passe pas sous le sol.
+const bas=(rig,o)=>{const l=monde(rig,o),y=Math.min(...l.map(p=>p.y)),b=l.filter(p=>p.y<y+.25);return b.reduce((s,p)=>s.add(p),new V()).divideScalar(b.length)};
+for(const k of ['kanda','mei','kai','ren','null1','null2','maman','vera']){
+ const rig=W.person(gens[k].look),o=nappes(rig)[0];assert(o,k+' : pas d’étoffe');let t=0;const va=(n,f)=>{for(let i=0;i<n;i++){t+=pas;f(i)}};
+ va(150,()=>pose(rig,t));const repos=bas(rig,o).x-rig.root.position.x;let agite=0,avant=monde(rig,o);va(60,()=>{pose(rig,t);const l=monde(rig,o);l.forEach((p,i)=>agite=Math.max(agite,p.distanceTo(avant[i])));avant=l});
+ assert(agite<.012,k+' : le tissu ne se calme pas ('+agite.toFixed(3)+' par image)');
+ const hauteur=l=>Math.max(...l.map(p=>p.y))-Math.min(...l.map(p=>p.y)),H=hauteur(avant);let long=0,sol=9,retard=0;
+ // Un tablier, retenu par les cuisses, traîne moins qu'un manteau.
+ va(120,i=>{rig.root.position.x+=.11;pose(rig,t,'',i*pas*1.9);const l=monde(rig,o);sol=Math.min(sol,...l.map(p=>p.y));long=Math.max(long,...l.map(p=>p.distanceTo(new V(rig.root.position.x,1.2,0))));if(i>60)retard+=(bas(rig,o).x-rig.root.position.x-repos)/59});
+ assert(retard<(k==='maman'?-.02:-.05),k+' : ne traîne pas en courant ('+retard.toFixed(2)+')');assert(sol>-.03,k+' : passe sous le sol ('+sol.toFixed(2)+')');assert(long<1.9,k+' : s’étire ('+long.toFixed(2)+')');
+ va(150,()=>pose(rig,t));assert(Math.abs(bas(rig,o).x-rig.root.position.x-repos)<.12&&Math.abs(hauteur(monde(rig,o))-H)<.15,k+' : ne retombe pas en place');
+ // Emporté d'un coup à l'autre bout du monde, il suit.
+ rig.root.position.x+=60;t+=pas;pose(rig,t);assert(Math.abs(bas(rig,o).x-rig.root.position.x-repos)<.2,k+' : le tissu reste derrière');
+}
+// 3. Les jambes ne sortent pas du manteau par l'arrière : aucun genou, aucun mollet au-delà du tissu du dos.
+{const rig=W.person(gens.kanda.look),o=nappes(rig)[0],ray=new THREE.Raycaster(),rouge=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));let t=0,vu=0,dehors=0;
+ for(let i=0;i<180;i++){t+=pas;rig.root.position.x+=.07;pose(rig,t,'',i*pas*1.6);if(i<60||i%6)continue;
+  rouge.geometry.setAttribute('position',o.geometry.attributes.position);rouge.geometry.computeBoundingSphere();rouge.matrixWorld.copy(o.matrixWorld);
+  for(const s of [-1,1])for(const q of ['cuisse','jambe'])for(const k of [.3,.6]){const p=new V(0,k,0).applyMatrix4(rig.parts[q+s].matrixWorld);ray.set(p,new V(-1,0,0));const h=ray.intersectObject(rouge);if(!h.length)continue;vu++;if(h[0].distance<.05)dehors++}}
+ assert(vu>40,'le manteau ne couvre pas les jambes ('+vu+')');assert(dehors/vu<.04,'une jambe traverse le manteau ('+dehors+' sur '+vu+')')}
+console.log(W.TOPS.length+' hauts, '+W.LOWS.length+' bas, 5 carrures, '+Object.keys(gens).length+' personnages ; tissus au repos, en course et emportés : ok');
