@@ -436,7 +436,7 @@ const acte1=(()=>{
  const cible=p=>{const b=but(p);return b&&(DEHORS[b.lieu]||{zone:b.lieu,x:b.x,z:b.z})};
  const liens=p=>Object.keys(p.relations).filter(k=>distribution.gens[k]).sort((a,b)=>p.relations[b]-p.relations[a]),objets=p=>Object.keys(p.objets).filter(k=>k!=='jetons'&&!Regles.OBJETS[k]);
  const voyage=p=>apres('route')&&!['soir','alarme','fin'].includes(p.etape)&&!(p.etape==='ren');
- const prendreBus=z=>R.lancer(function*(){guidage.apprendre('bus');const [x,y,d]=BUS[z];sound('hist',0,.6,'passage');yield* fade(1,20);yield* R.aller(z,x,y,d);yield* fade(0,20)});
+ const prendreBus=z=>R.lancer(function*(){const [x,y,d]=BUS[z];sound('hist',0,.6,'passage');yield* fade(1,20);yield* R.aller(z,x,y,d);yield* fade(0,20)});
  // Affichage propre à l'acte, au-dessus du monde.
  function effets(t){habitants.eclats(R.L,t);sac.trouvailles(R.L,t);guidage.signaler(t);cacherBalle();dessinerBalle(t);if(R.L.id==='labo'&&!fx)cine.ecran(t);fx?.(t)}
  const musique=()=>musiqueDe!=null?musiqueDe:est('alarme')?'mystere':!R.L?'':R.L.id==='academie'||['ecole','etage','toit','gymnase','dojo','scolaire'].includes(R.L.id)?'academie':'ville';

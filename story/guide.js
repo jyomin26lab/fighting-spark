@@ -21,57 +21,49 @@ const guidage=(()=>{
  // ── La boussole : elle tourne avec la caméra. Étoile orange, l'histoire ; étoile bleue, la quête suivie. Hors du champ, l'étoile attend au bord, avec une flèche.
  const DEMI=244,CHAMP=PI*.45,ecart=a=>atan2(sin(a),cos(a));
  function boussole(t){
-  const h=recit.hero,vers=-monde.eye.yaw,Y=62,X=a=>800+DEMI*ecart(a-vers)/CHAMP,lecon=cours?.id==='boussole';
+  const h=recit.hero,vers=-monde.eye.yaw,Y=62,X=a=>800+DEMI*ecart(a-vers)/CHAMP;
   poly([540,38,1076,38,1060,86,524,86],NUIT);poly([524,38,540,38,524,86,508,86],FEU);poly([1076,38,1092,38,1076,86,1060,86],FEU);
   for(let i=0;i<24;i++){const a=i*PI/12,x=X(a),d=abs(x-800);if(d>DEMI||abs(ecart(a-vers))>CHAMP)continue;c.globalAlpha=min(1,(DEMI-d)/50);if(i%6)box(x-1.5,i%3?70:64,3,i%3?9:15,'#8f84ac');else menus.mot(txt('cap_'+'neso'[i/6]),x,Y+2,27,i?'#e0d6f0':OR,'center')}c.globalAlpha=1;
-  for(const [but,col] of buts()){const q=cap(but);if(!q)continue;const dx=q.x-h.x,dz=q.z-h.z,e=ecart(atan2(dx,-dz)-vers),x=800+max(-DEMI,min(DEMI,DEMI*e/CHAMP)),r=(col===FEU?17:14)+(lecon&&col===FEU?5*abs(sin(t*4)):sin(t*3));
+  for(const [but,col] of buts()){const q=cap(but);if(!q)continue;const dx=q.x-h.x,dz=q.z-h.z,e=ecart(atan2(dx,-dz)-vers),x=800+max(-DEMI,min(DEMI,DEMI*e/CHAMP)),r=(col===FEU?17:14)+sin(t*3);
    if(abs(e)>CHAMP){const s=Math.sign(e);poly([x+s*20,Y-9,x+s*34,Y,x+s*20,Y+9],col)}star(x,Y,r,col,0);
    if(recit.L.def.vaste){const m=q.zone?txt('zone_'+q.zone):txt('metres',{n:max(1,Math.round(hypot(dx,dz)))});if(col===FEU||abs(x-dernier)>150)outlined(m,max(620,min(980,x)),106,22,col===FEU?'#ffd8c0':'#c8f0ff','center')}if(col===SUIVI)dernier=x}
  }
  let dernier=-999;
 
  // ── L'objectif, rappelé quelques secondes quand il change ou quand on reprend sa partie.
- let annonce=null,vu='',suivie='';
+ const DUREE=240;let annonce=null,vu='',suivie='';
  function rappel(){
   const p=P(),e=recit.hero.id+p.nom+p.etape,s=p.suivie||'';if(e!==vu){vu=e;suivie=s;if(p.etape!=='libre'||!flag('appris_libre')){annonce={mot:txt(acte1.objectif(p)),col:FEU,n:0};if(p.etape==='libre')flag('appris_libre',true)}}
   else if(s!==suivie){suivie=s;if(s)annonce={mot:txt('quete_'+s),col:SUIVI,n:0}}
-  if(annonce&&++annonce.n>360)annonce=null;
+  if(annonce&&++annonce.n>DUREE)annonce=null;
  }
- function objectif(t){const {mot,col,n}=annonce,k=settle(n/16)*min(1,(360-n)/24);c.save();c.globalAlpha=k;recit.police(29);const w=min(900,c.measureText(mot).width),x=800-w/2,y=134-24*(1-settle(n/16));poly([x-52,y,x+w+34,y,x+w+18,y+52,x-68,y+52],NUIT);poly([x-68,y+52,x-52,y,x-44,y,x-60,y+52],col);star(x-24,y+26,13,col,t*.6);menus.mot(mot,x,y+27,29,'#fdf6e6','left',900);c.restore()}
+ // Discret : petit, sur un voile léger, et vite parti.
+ function voile(x,y,w){poly([x-20,y-20,x+w+20,y-20,x+w+10,y+20,x-30,y+20],'rgba(16,11,30,.5)')}
+ function objectif(t){const {mot,col,n}=annonce;c.save();c.globalAlpha=settle(n/16)*min(1,(DUREE-n)/24);recit.police(23);const w=min(800,c.measureText(mot).width),x=814-w/2;voile(x-24,140,w+24);star(x-16,140,8,col,0);menus.mot(mot,x,141,23,'#fdf6e6','left',800);c.restore()}
 
- // ── Les leçons. Une à la fois, au moment où elle sert ; le geste fait, elle s'en va et ne revient plus. Le même geste fait avant elle la rend inutile.
- // touche : ce qui se dessine devant la phrase. si : le bon moment. fait : ce qui montre que c'est compris ; sinon apprendre(id) le dit. n : durée de lecture.
- const doigt=()=>lastDevice===touch.INDEX,pad=()=>lastDevice>=0,TOUCHES={
-  bouger:()=>doigt()?iconChar('tap'):pad()?txt('stick'):'← ↑ ↓ →',agir:()=>pad()?touch.menu('A'):keyName('Enter'),carte:()=>pad()?touch.menu('Y'):keyName('KeyR'),menu:()=>keyName(pad()?9:'Escape'),sprint:()=>keyName(cfg.binds[bindingBank(lastDevice)][fields.indexOf('special')])};
+ // ── Les leçons : une touche et un ou deux mots, au moment où ils servent. Seulement ce que le jeu ne montre pas déjà. Le geste fait, elle s'en va et ne revient plus ; fait avant elle, il la rend inutile.
+ // si : le bon moment. fait : ce qui montre que c'est compris ; sinon apprendre(id) le dit. n : durée de lecture.
+ const doigt=()=>lastDevice===touch.INDEX,pad=()=>lastDevice>=0,menu=()=>keyName(pad()?9:'Escape');
  let marche=0,sprint=0,signes=[];
  const dehors=()=>recit.L.def.vaste,LECONS=[
-  {id:'bouger',touche:'bouger',n:1e9,si:()=>true,fait:()=>marche>4},
-  {id:'agir',touche:'agir',n:1e9,si:()=>!!recit.cible},
-  {id:'boussole',etoile:FEU,n:480,si:p=>marche>4&&!!acte1.but(p)},
-  {id:'courir',touche:'sprint',n:900,si:dehors,fait:()=>sprint>40},
-  {id:'carte',touche:'carte',n:900,si:p=>dehors()&&Partie.apres(p,'labo')},
-  {id:'ballon',etoile:FEU,n:480,si:p=>p.etape==='ren'&&recit.L.id==='parc',fait:p=>Partie.apres(p,'mei')},
-  {id:'pins',touche:'menu',n:900,si:p=>dehors()&&Partie.apres(p,'route')&&Object.keys(p.pins).length>1},
-  {id:'quete',signe:true,n:480,si:()=>signes.some(s=>s.d<20)},
-  {id:'suivre',touche:'menu',n:900,si:p=>dehors()&&Object.keys(quetes.QUETES).some(k=>quetes.etat(p,k)==='cours'),fait:p=>!!p.suivie},
-  {id:'soin',touche:'menu',n:900,si:p=>Regles.part(p)<.6&&Regles.soins.some(k=>p.objets[k])},
-  {id:'bus',touche:'carte',n:900,si:p=>p.etape==='journee'&&dehors()},
-  {id:'coachs',etoile:OR,n:480,si:p=>p.etape==='journee'&&recit.L.id==='academie'},
-  {id:'dormir',etoile:OR,n:480,si:p=>p.etape==='libre'}];
+  {id:'bouger',touche:()=>doigt()?iconChar('tap'):pad()?txt('stick'):'← ↑ ↓ →',n:1e9,si:()=>true,fait:()=>marche>4},
+  {id:'agir',touche:()=>pad()?touch.menu('A'):keyName('Enter'),n:1e9,si:()=>!!recit.cible},
+  {id:'courir',touche:()=>keyName(cfg.binds[bindingBank(lastDevice)][fields.indexOf('special')]),n:480,si:dehors,fait:()=>sprint>40},
+  {id:'carte',touche:()=>pad()?touch.menu('Y'):keyName('KeyR'),n:480,si:p=>dehors()&&Partie.apres(p,'labo')},
+  {id:'pins',touche:menu,n:480,si:p=>dehors()&&Partie.apres(p,'route')&&Object.keys(p.pins).length>1},
+  {id:'soin',touche:menu,n:480,si:p=>Regles.part(p)<.6&&Regles.soins.some(k=>p.objets[k])}];
  let cours=null,repos=0;
  const apprendre=id=>{if(P()&&!flag('appris_'+id)){flag('appris_'+id,true);if(cours?.id===id&&!cours.fin)cours.fin=1}};
  function lecons(){
   const p=P();for(const l of LECONS)if(l.fait?.(p))apprendre(l.id);
-  if(cours){cours.age++;if(cours.fin){if(++cours.fin>34){cours=null;repos=100}}else if(cours.age>cours.l.n)apprendre(cours.id);else if(cours.l.si(p))cours.perdu=0;else if(++cours.perdu>40){cours=null;repos=60}return}
+  if(cours){cours.age++;if(cours.fin){if(++cours.fin>16){cours=null;repos=100}}else if(cours.age>cours.l.n)apprendre(cours.id);else if(cours.l.si(p))cours.perdu=0;else if(++cours.perdu>40){cours=null;repos=60}return}
   // Les moments graves de l'histoire se vivent sans mode d'emploi.
-  if(repos>0){repos--;return}if(grave(p)||recit.titre)return;const l=LECONS.find(l=>!flag('appris_'+l.id)&&l.si(p));if(l){cours={id:l.id,l,age:0,fin:0,perdu:0};sound('menu')}
+  if(repos>0){repos--;return}if(grave(p)||recit.titre)return;const l=LECONS.find(l=>!flag('appris_'+l.id)&&l.si(p));if(l)cours={id:l.id,l,age:0,fin:0,perdu:0}
  }
  const grave=p=>['soir','alarme','fin'].includes(p.etape);
- function lecon(t){
-  const {l,age,fin}=cours,k=settle(age/16)*(fin?max(0,1-(fin-18)/16):1),L=recit.lignes([...txt('lecon_'+l.id)],690,30),touche=l.touche&&TOUCHES[l.touche](),g=touche?iconSplit.test(touche)?34:max(34,touche.length*12+19):40,w=max(...L.map(s=>c.measureText(s).width)),W=g+24+w,x=800-W/2,H=44+L.length*38,y=798-H+24*(1-settle(age/16));
-  c.save();c.globalAlpha=min(1,k);poly([x-22,y,x+W+42,y,x+W+22,y+H,x-42,y+H],NUIT);poly([x-42,y+H,x-22,y,x-12,y,x-32,y+H],fin?'#8ae08a':OR);
-  const Y=y+H/2;if(fin)star(x+g/2,Y,17+8*sin(min(1,fin/18)*PI),'#8ae08a',0);else if(touche)keycap(touche,x,Y);else if(l.signe)poly([x+13,Y-22,x+27,Y-22,x+24,Y+6,x+16,Y+6],OR),disk(x+20,Y+16,5,OR);else star(x+20,Y,18+2*sin(t*4),l.etoile,0);
-  L.forEach((s,i)=>menus.mot(s,x+g+24,Y+(i-(L.length-1)/2)*38+1,30));c.restore();
+ function lecon(){
+  const {l,age,fin}=cours,mot=txt('lecon_'+l.id),touche=l.touche(),k=.72,g=(iconSplit.test(touche)?34:max(34,touche.length*12+19))*k+12;recit.police(23);const w=g+c.measureText(mot).width,x=800-w/2;
+  c.save();c.globalAlpha=settle(age/16)*(1-fin/17);voile(x,830,w);c.save();c.translate(x,830);c.scale(k,k);keycap(touche,0,0);c.restore();menus.mot(mot,x+g,831,23);c.restore();
  }
 
  // ── « ! » : un vrai volume au-dessus de la tête, que les murs cachent comme le reste. Plus on est loin, plus il est grand.
@@ -87,7 +79,7 @@ const guidage=(()=>{
 
  // ── À chaque pas du joueur, puis à l'image.
  function pas(h){marche+=h.moved;sprint=h.moved>.05&&story.entree?.sprint?sprint+1:sprint;if(compte--<=0){compte=20;chercher()}rappel();lecons()}
- function draw(t){if(recit.scene||recit.over||recit.decor||recit.veil.k>.3||!recit.L||!P()?.drapeaux.prologue)return;boussole(t);if(annonce)objectif(t);if(cours)lecon(t)}
+ function draw(t){if(recit.scene||recit.over||recit.decor||recit.veil.k>.3||!recit.L||!P()?.drapeaux.prologue)return;boussole(t);if(annonce)objectif(t);if(cours)lecon()}
  const quitter=()=>{for(const m of marques)m.visible=false;cours=annonce=null;vu='';marche=sprint=repos=compte=0;signes=[]};
  return {cap,pas1,pas,draw,signaler,apprendre,quitter,LECONS,FEU,SUIVI,get cours(){return cours},get annonce(){return annonce},get signes(){return signes},DONNE};
 })();
