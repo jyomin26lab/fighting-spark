@@ -196,7 +196,7 @@ o*=E.x;if(o.a<.004&&max(o.r,max(o.g,o.b))<.004)discard;gl_FragColor=o;}`
   const attr=new THREE.InstancedBufferAttribute(new Float32Array(MAX*4),4);
   attr.setUsage(THREE.DynamicDrawUsage);geo.setAttribute(name,attr);return attr;
  });
- const material=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,transparent:true,depthWrite:false,toneMapped:false,side:THREE.DoubleSide,
+ const material=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,transparent:true,depthWrite:false,toneMapped:false,side:THREE.DoubleSide,stencilWrite:true,stencilRef:1,stencilFunc:THREE.NotEqualStencilFunc,
   blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,
   uniforms:{T:{value:0},B:{value:0},P:{value:planche.length?art.tex('effets',{brut:true}):null},C:{value:palettes.flat().map(c=>{const n=parseInt(c.slice(1),16);return new THREE.Vector3((n>>16)/255,(n>>8&255)/255,(n&255)/255)})}}});
  const mesh=new THREE.Mesh(geo,material);mesh.frustumCulled=false;mesh.renderOrder=5;world.add(mesh);

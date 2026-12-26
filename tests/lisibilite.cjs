@@ -4,7 +4,7 @@
 //  armé      : écart entre la garde et la pose tenue aux trois cinquièmes de la préparation
 //  contraste : écart entre cette pose et celle du contact, donc l'ampleur du geste
 //  contact   : écart entre la garde et le contact
-//  jumeau    : l'autre coup lent du même athlète dont l'armé ressemble le plus au sien, et leur écart
+//  jumeau    : l'autre coup du même athlète, au sol ou en l'air comme lui, dont l'armé ressemble le plus au sien, et leur écart
 // node tests/lisibilite.cjs : contrôle. Avec un nom d'athlète : son tableau. Les effets et les couleurs ne sont pas jugés ici.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 require('../silhouettes.cjs');
@@ -42,13 +42,15 @@ function play(id,key){
  return {m,rest,frames};
 }
 const KEYS=['jab','jab2','jab3','side','up','down','dash','heavy','heavyU','heavyD','air','airF','airB','airU','airD','grab','special','specialF','specialU','specialD','ult'];
-// Un coup lent laisse le temps de réagir (près d'un cinquième de seconde) : son armé doit se voir et se reconnaître.
-const LENT=11,ARME=.4,JUMEAU=.38;
+// Dès six images de préparation, un coup s'annonce : son armé quitte la garde et ne se confond avec aucun autre. À partir de onze, on a
+// le temps de réagir (près d'un cinquième de seconde) : l'écart exigé grandit. Un coup et sa version chargée partent du même côté, c'est voulu. Le deuxième et le troisième coup
+// d'un enchaînement ne partent jamais seuls : rien à confondre.
+const VIF=6,LENT=11,ARME=.4,JUMEAU=.38,DISTINCT=.2,meme=(a,b)=>'heavy'+{side:'',up:'U',down:'D'}[a.key]===b.key;
 function report(id){
  const l=KEYS.map(key=>{const {m,rest,frames}=play(id,key),A=area(rest),at=t=>frames.findLast(f=>f.t<=t).s,wind=at(Math.floor(m.prep*.6)),hit=at(m.prep+Math.min(1,m.active-1));
   return {key,prep:m.prep,A,wind,arme:xor(wind,rest)/A,contraste:xor(wind,hit)/A,contact:xor(hit,rest)/A}});
- const slow=l.filter(a=>a.prep>=LENT&&!a.key.startsWith('air'));
- for(const a of slow)for(const b of slow)if(a!==b){const e=xor(a.wind,b.wind)/a.A;if(!(e>=a.ecart))Object.assign(a,{ecart:e,jumeau:b.key})}
+ const air=a=>a.key.startsWith('air'),vus=l.filter(a=>a.prep>=VIF&&!/^jab[23]$/.test(a.key));
+ for(const a of vus)for(const b of vus)if(a!==b&&air(a)===air(b)&&!meme(a,b)&&!meme(b,a)&&(a.prep<LENT||b.prep>=LENT)){const e=xor(a.wind,b.wind)/a.A;if(!(e>=a.ecart))Object.assign(a,{ecart:e,jumeau:b.key})}
  return l;
 }
 if(process.argv[2]){
@@ -56,9 +58,9 @@ if(process.argv[2]){
  console.log(r.name.padEnd(9),'prép.      armé contraste   contact  jumeau');
  for(const a of report(r.id))console.log(a.key.padEnd(9),String(a.prep).padStart(5),f(a.arme),f(a.contraste),f(a.contact),a.jumeau?' '+a.jumeau+' '+a.ecart.toFixed(2):'');
 }else{
- // Coups encore trop discrets, connus. La liste ne peut que raccourcir : un coup repris en sort, aucun n'y entre.
- const connus=['Téo dash','Téo ult','Venus side','Venus heavy','Venus ult'];
- const faibles=roster.flatMap(r=>report(r.id).filter(a=>a.jumeau&&(a.arme<ARME||a.ecart<JUMEAU)).map(a=>r.name+' '+a.key));
- assert.deepEqual(faibles,connus);
- console.log('Lisibilité OK • '+connus.length+' coups lents encore à reprendre');
+ const faibles=roster.flatMap(r=>report(r.id).filter(a=>a.jumeau&&(a.prep>=LENT&&!a.key.startsWith('air')?a.arme<ARME||a.ecart<JUMEAU:a.ecart<DISTINCT)).map(a=>r.name+' '+a.key+' '+a.arme.toFixed(2)+' '+a.jumeau+' '+a.ecart.toFixed(2)));
+ assert.deepEqual(faibles,[]);
+ // Pochoir : celui qui frappe se découpe sur ses propres effets (athletes.js, encre.js, vfx.js).
+ for(const r of roster){const rig=rigOf(r.id);for(const frappe of [true,false]){rig.frappe=frappe;rig.root.traverse(o=>{if(o.isMesh&&o.material===rig.skin){o.onBeforeRender(null,null,null,null,o.material);assert(o.material.stencilWrite&&o.material.stencilRef===Number(frappe),r.name+' '+o.name)}})}}
+ console.log('Lisibilité OK • chaque préparation se reconnaît, chaque attaquant reste devant ses effets');
 }

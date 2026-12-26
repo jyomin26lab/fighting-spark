@@ -74,7 +74,7 @@ window.venusGestes=(()=>{
    target(0,.3,1.6,-.16,k);target(1,.26,1.36,.24,k);if(p.ground)pieds(.12,.119,-.12,-.1,.119+.22*k,.12,k);else pieds(.18,.5,-.12,-.12,.36,.14,k);return;
   }
   if(a==='grab'){
-   stance(-.12,1.02,-.12,.6,c);arm(0,-.2,1.5,c);arm(1,-.35,1.3,c);
+   stance(-.12,1.02,-.12,.6,c);arm(0,-.42,1.24,c);arm(1,-.56,1.02,c);
    stance(.2,.98,.24,1.3);plant(.6,-.5);arm(0,1.16,1.62);arm(1,1.05,1.28);return;
   }
   if(a==='throw'){
@@ -95,7 +95,7 @@ window.venusGestes=(()=>{
    // 01 Beauty Routine : le pinceau, l'autre main, puis la paume chargée de poudre. Les pieds ne bougent qu'au troisième.
    case 'jab':stance(-.05,1.09,-.04,.5,c);target(0,.18,1.78,.0,c);stance(.08,1.07,.08,1.2);plant(.36,-.36);arm(0,1.16,1.62);target(1,-.12,1.24,.4);break;
    case 'jab2':target(1,.1,1.72,.42,c);stance(.12,1.05,.12,1.95);plant(.4,-.38);arm(1,1.18,1.45);target(0,.2,1.3,-.3);break;
-   case 'jab3':stance(-.12,1.02,-.1,.4,c);target(0,.1,1.5,.05,c);stance(.24,.88,.06,.82);plant(.86,-.72);arm(0,1.46,1.62);target(1,-.72,1.72,.36);regle({head:1.2});break;
+   case 'jab3':stance(-.12,1.02,-.1,.4,c);target(0,-.22,2.02,-.05,c);stance(.24,.88,.06,.82);plant(.86,-.72);arm(0,1.46,1.62);target(1,-.72,1.72,.36);regle({head:1.2});break;
    case 'side':{ // 02 Lipstick Slash : le bras part de l'épaule opposée et ouvre une ligne à l'horizontale.
     stance(-.1,1,-.02,-.05,c);target(0,-.34,1.62,.34,c);stance(.2,.95,.06,1.25);plant(.72,-.6);
     const q=sat((on+2)/(m.active+3)),v=mix(1.25,-.35,lisse(q));target(0,.1+1.36*cos(v),1.56,1.05*sin(v)-.1);target(1,-.7,1.42,.3);break;}
@@ -104,20 +104,20 @@ window.venusGestes=(()=>{
    case 'down':{ // 04 Silk Sweep : une main au sol, la jambe dessine le cercle et arrive tendue au contact, l'étoffe suit.
     const v=mix(2.5,-.5,lisse(sat((on+8)/(m.active+6))));stance(-.16,.56,-.42,1.1);target(1,-.62,.17,.32);aim(1,-.06,.119,.2);aim(0,1.42*cos(v)*(v>1.4?.7:1),.2,.95*sin(v)-.05);regle({head:1.15});target(0,-.3,1.72,-.3);break;}
    case 'dash': // 05 Runway Rush : une fente filante, bras derrière, menton haut.
-    stance(-.1,1,-.12,.8,c);stance(.32,.8,.42,1.35);kick(0,1.02,.119,0);kick(1,-1.05,.3,-.75);target(0,-.32,1.36,-.42);target(1,-.62,1.5,.42);regle({tilt:.16*hit});break;
+    stance(.04,.82,.42,.8,c);target(0,.5,1.02,-.2,c);target(1,-.72,1.5,.36,c);stance(.32,.8,.42,1.35);kick(0,1.02,.119,0);kick(1,-1.05,.3,-.75);target(0,-.32,1.36,-.42);target(1,-.62,1.5,.42);regle({tilt:.16*hit});break;
    case 'heavy':{ // 06 Kiss of Destruction : le baiser quitte la paume ; tout le buste le pousse.
     const q=lisse((on+1)/6);stance(.1,1.09,.1+.12*q,1.2);pieds(.34,.119,-.17,-.4,.18,.2,hit);target(0,mix(.42,1.02,q),mix(1.74,1.72,q),-.02);target(1,-.36,1.28,.4);regle({tilt:.1*hit});break;}
    case 'heavyU': // 07 Diamond Crown : grande fente, le poudrier au bout du bras.
     stance(-.02,.84,-.06,.7);pieds(.74,.119,-.22,-.72,.119,.24,hit);target(0,.14,2.6,-.04);target(1,-.86,1.2,.36);regle({head:.8,tilt:.38*hit});break;
    case 'heavyD':{ // 08 Blush Explosion : jambes écartées, la houppette géante écrasée sous les deux paumes.
     const r=on<0?0:sin(PI*sat(on/9))*.16;stance(.02,.7+r,.62,1.35);pieds(.68,.119,-.26,-.62,.119,.3,hit);target(0,.22,.8+r,-.12);target(1,.1,.8+r,.2);regle({head:1.2,tilt:-.1});break;}
-   case 'air': // 09 Glamour Spin : une pirouette, une jambe tendue, l'autre pliée.
-    stance(0,1.14,-.04,.6+TAU*2*stroke);regle({head:.9+TAU*2*stroke});target(0,.98,1.78,-.2);target(1,-.95,1.6,.25);kick(0,.06,.12,-1.1);kick(1,-.26,.72,-.8);break;
+   case 'air': // 09 Glamour Spin : bras croisés contre elle, puis une pirouette, une jambe tendue, l'autre pliée.
+    stance(.02,1.1,.04,.1,c);target(0,-.16,1.66,.3,c);target(1,.2,1.5,.42,c);stance(0,1.14,-.04,.6+TAU*2*stroke);regle({head:.9+TAU*2*stroke});target(0,.98,1.78,-.2);target(1,-.95,1.6,.25);kick(0,.06,.12,-1.1);kick(1,-.26,.72,-.8);break;
    case 'airF':{ // 10 Crimson Arc : le rouge à deux mains, du ciel au sol.
     const v=mix(2.35,-.75,lisse(sat((on+3)/(m.active+4))));target(0,-.24,2.36,-.1,c);target(1,-.3,2.28,.14,c);stance(-.06,1.1,-.25,.8,c);
     stance(.06,1.1,mix(-.2,.55,lisse(sat((on+2)/7))),1.35);target(0,.12+1.0*cos(v),1.62+.95*sin(v),-.1);target(1,.05+.86*cos(v),1.6+.84*sin(v),.14);kick(0,.24,.62,-.8);kick(1,-.62,.62,-1);break;}
    case 'airB': // 11 Backstage Kick : le talon part derrière, le regard aussi.
-    kick(1,.1,.8,-.9,c);stance(.12,1.1,.72,1.1);kick(1,-1.42,1.3,1.3);kick(0,.3,.6,-.9);target(0,.86,1.3,-.25);target(1,.3,1.62,.36);regle({head:.92-1.9*min(1,hit)});break;
+    stance(.06,1.08,.5,1.1,c);target(0,.78,1.66,-.2,c);target(1,.66,1.4,.3,c);kick(1,.34,.86,-.9,c);stance(.12,1.1,.72,1.1);kick(1,-1.42,1.3,1.3);kick(0,.3,.6,-.9);target(0,.86,1.3,-.25);target(1,.3,1.62,.36);regle({head:.92-1.9*min(1,hit)});break;
    case 'airU': // 12 Highlighter : le miroir cherche la lumière.
     stance(0,1.02,.12,.8,c);target(0,.4,1.35,-.1,c);stance(.03,1.16,-.16,.75);target(0,.3,2.6,-.04);target(1,-.5,1.5,.36);kick(0,.28,.66,-.9);kick(1,-.28,.34,-1);regle({tilt:.42*hit});break;
    case 'airD':{ // 13 Beauty Drop : elle monte sur sa houppette comme sur un piédestal, puis tout tombe.
