@@ -114,7 +114,9 @@ Pour les régler sans coder, ajoute `#vfxstudio` à la fin de l’adresse du jeu
 
 L’écran montre les combattants. Le reste se lit d’un coup d’œil : dégâts en grand, portrait, vies, jauge Spark.
 
-- **Ultime prêt** — L’étoile au bout de la jauge s’allume et tourne, le portrait s’illumine.
+- **Vies** — Une petite tête du personnage par vie, cernée de la couleur du joueur. Une vie perdue devient une silhouette grise.
+- **Coup reçu** — Le portrait tremble et son fond rougit, plus fort quand le coup fait mal ou quand une vie est perdue. Il ne bouge pas si **Secousses** est coupé.
+- **Ultime prêt** — Une étoile éclate sur l’athlète quand la jauge se remplit. Ensuite, son aura grandit, des étincelles de Spark montent autour de lui, une onde part de ses pieds et la flèche au-dessus de sa tête devient une étoile. Des étincelles courent aussi sur la jauge, et le portrait s’illumine.
 - **Ressource de l’athlète** — Trois losanges au bord du portrait : rochers, gouttes, sceaux, bulles d’air…
 - **Intouchable** — Le corps pâlit et bat doucement.
 - **Pris dans une bulle** — Un bouton qui bat et une barre qui fond : martèle.

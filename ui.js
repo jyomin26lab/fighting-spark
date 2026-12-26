@@ -239,32 +239,52 @@ const seen=[{},{}];
 // Compteur d'enchaînement des affichages DÉTAILLÉ et ENTRAÎNEMENT : dégâts cumulés de la série en cours.
 const combo={at:-1,sum:0};
 function tallyCombo(g){const f=g.feedback;if(f?.at===g.clock&&combo.at!==f.at){combo.sum=f.count>1?combo.sum+f.damage:f.damage;combo.at=f.at}}
+// Étincelles de Spark sur la jauge pleine : elles filent vers l'étoile, puis en jaillissent. x0, x1 : départ et étoile.
+function sparkle(x0,x1,y,t,col){
+ const n=Math.round(18*(cfg.vfx??10)/10),hash=i=>Math.abs(Math.sin(i*71.7+3.1)*43758.5)%1;
+ for(let i=0;i<n;i++){
+  const u=t*(.8+.5*hash(i))+hash(i+20),k=u%1,j=i+Math.floor(u)*7,r=(6+6*hash(j+60))*Math.sin(Math.PI*k),a=6.28*hash(j+40),run=i%2;
+  const x=run?x0+(x1-x0)*(.8*hash(j+40)+.2*k):x1+Math.cos(a)*(14+40*k),py=run?y+(hash(j+80)-.5)*22*k:y+Math.sin(a)*(10+24*k);
+  if(r>1.5)star(x,py,r,i%3?col:'#ffffff',k*2+i);
+ }
+}
 function fighterPanel(g,p,t){
  const s=p.i?-1:1,X=p.i?1508:92,at=d=>X+s*d,side=p.i?'right':'left',col=colors[p.i],glow=vfx.palettes[p.id][2],full=p.meter>=100,camps=g.match?.camps,beat=.5+.5*Math.sin(t*5);
  const slab=(a,b,y,h,color)=>poly([at(a+h*.13),y,at(b+h*.13),y,at(b),y+h,at(a),y+h],color);
+ const old=seen[p.i];
+ // Touché ou sorti du cadre : le portrait encaisse, d'autant plus fort que le coup fait mal, et son fond rougit.
+ if(p.hp>old.hp||p.lives<old.lives){old.jolt=t;old.force=p.hp>old.hp?clamp(.4+(p.hp-old.hp)/16,.45,1.5):1.5}old.lives=p.lives;
+ const jolt=Math.max(0,1-(t-old.jolt)/(.22+.2*old.force))**2*old.force||0;
+ c.save();if(cfg.shake){c.translate(at(55)+Math.sin(t*83)*13*jolt,803+Math.cos(t*67)*9*jolt);c.rotate(Math.sin(t*59)*.09*jolt);c.translate(-at(55),-803)}
  // Portrait : la tête dépasse du cadre. Ultime prêt : le cadre s'illumine et l'athlète respire.
  if(full)slab(-9-3*beat,118+3*beat,742-3*beat,122+6*beat,cfg.flash?glow:paper);
- slab(-4,113,747,112,ink);slab(0,109,751,104,col);
+ slab(-4,113,747,112,ink);slab(0,109,751,104,col);if(jolt>.02){c.globalAlpha=Math.min(1,jolt)*(cfg.flash?1:.5);slab(0,109,751,104,red);c.globalAlpha=1}
  const w=full?128+4*beat:126;
  c.save();c.beginPath();for(const [d,y] of [[20,700],[129,700],[123,751],[109,855],[0,855],[14,751]])c.lineTo(at(d),y);c.clip();portrait(p.id,at(62)-w/2,855-w*.985,w,!!p.i);c.restore();
  outlined(who(p.i),at(3),844,24,paper,side,60);
  // Ressource propre à l'athlète, sur le bord du portrait.
  const stock=[p.ball?p.bonus?3:2:p.bonus?3:1,p.flow,p.ball?.level||0,p.rocks,p.rhythm?(p.beatLinks?.length||0)+1:p.act?.links?.length||0,g.ps[1-p.i].mark?g.ps[1-p.i].seals:0,p.arms,p.air,p.hole?.n||0][p.id];
  if(cfg.hud&&p.id<9&&!camps)for(let i=0;i<3;i++)gem(at(119-i*4),770+i*29,i<stock,glow);
+ c.restore();
  // Dégâts : l'information la plus grande. Le nombre sursaute quand il monte.
- const old=seen[p.i];if(p.hp!==old.hp){old.at=p.hp>old.hp?t:-9;old.hp=p.hp}
+ if(p.hp!==old.hp){old.at=p.hp>old.hp?t:-9;old.hp=p.hp}
  if(camps)outlined(nameOf(p).toUpperCase(),at(146),794,58,paper,side,250);
  else{
-  const k=Math.max(0,1-(t-old.at)*5),hot=heat(p.hp),size=94*(1+.15*k),y=787+(cfg.shake?Math.sin(t*90)*7*k:0);
+  const k=Math.max(0,1-(t-old.at)*5),hot=heat(p.hp),size=94*(1+.15*k),y=779+(cfg.shake?Math.sin(t*90)*7*k:0);
   c.font=size+'px '+typeface('Impact, Haettenschweiler, sans-serif');const nw=c.measureText(p.hp).width,pw=size*.42;
   outlined(p.hp,p.i?at(146)-pw:at(146),y,size,hot,side);outlined('%',p.i?at(146):at(150)+nw,y+size*.2,size*.5,hot,side);
  }
  // Vies. Au volley et au tennis, le ballon lui-même dit s'il reste une chance (match.js). Aux points, le score est en haut de l'écran.
  if(camps){if(rich())matchTouches(g,p,at,838)}
- else if(g.mode!==2&&g.rules?.win!==1)for(let i=0;i<(g.sudden?1:g.stocks+modOf(p,'lives',0));i++){disk(at(156+i*23),840,10,ink);disk(at(156+i*23),840,7,i<p.lives?col:'#5a5866')}
- if(cfg.hud&&!camps)outlined(nameOf(p).toUpperCase(),at(392),836,25,paper,p.i?'left':'right',130);
+ else if(g.mode!==2&&g.rules?.win!==1){
+  // Une tête par vie, grise une fois perdue. Au-delà de trois, elles rapetissent et le nom se resserre.
+  const n=g.sudden?1:g.stocks+modOf(p,'lives',0),[step,z]=n>3?[Math.min(27,108/(n-1)),38]:[37,50],tetes=getPortrait(p.id,p.i).tetes;
+  for(let i=n;i-->0;){c.save();c.translate(at((n>3?159:162)+i*step),834);c.scale(s,1);c.drawImage(tetes[i<p.lives?p.i:2],-z/2,-z/2,z,z);c.restore()}
+ }
+ if(cfg.hud&&!camps)outlined(nameOf(p).toUpperCase(),at(392),836,25,paper,p.i?'left':'right',g.stocks+modOf(p,'lives',0)>3?100:130);
  // Jauge Spark : l'étoile s'allume quand l'ultime est prêt.
  slab(141,406,856,13,ink);slab(144,403,859,7,'#5a5866');if(p.meter)slab(144,144+2.59*p.meter,859,7,full?glow:col);
+ if(full){const k=t*.9%1;slab(144+225*k,178+225*k,859,7,'#ffffff');sparkle(at(150),at(416),862,t,glow)}
  star(at(420),862,full?17+3*beat:10,full?'#ffffff':'#5a5866',full?t*.8:0);
  if(rich()){
   // Dernière technique lancée.
@@ -282,7 +302,9 @@ function fighterTag(g,p){
  const sx=clamp(x+offset,53,1547),sy=clamp(y,45,696);
  if(phase?.name==='DISINTEGRATION'||g.cine||typeof courtView!=='undefined'&&courtView.film.on||(g.exit&&g.winner!==p.i||drill?.result==='drill.success'&&p.i===1)&&screenId!=='replay')return;
  if(cfg.hud)outlined(who(p.i),sx,sy-3,24,col,'center');
- poly([sx-13,sy+11,sx+13,sy+11,clamp(x,sx-20,sx+20),sy+(y<35?-35:27)],ink);poly([sx-8,sy+13,sx+8,sy+13,clamp(x,sx-20,sx+20),sy+(y<35?-29:22)],col);
+ // Ultime prêt : la flèche devient une étoile de Spark.
+ if(p.meter>=100){const r=17+3*Math.sin(g.clock*.12);star(sx,sy+21,r,col,g.clock*.03);star(sx,sy+21,r*.55,'#ffffff',g.clock*.03)}
+ else{poly([sx-13,sy+11,sx+13,sy+11,clamp(x,sx-20,sx+20),sy+(y<35?-35:27)],ink);poly([sx-8,sy+13,sx+8,sy+13,clamp(x,sx-20,sx+20),sy+(y<35?-29:22)],col);}
  if(y>710||y<0||x<0||x>1600){
   const a=Math.atan2(y-sy,x-sx);
   c.save();c.translate(sx,sy);c.rotate(a);poly([32,-13,56,0,32,13],ink);poly([35,-8,50,0,35,8],col);c.restore();

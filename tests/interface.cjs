@@ -3,11 +3,11 @@
 // Une mécanique n'ajoute pas de texte : si ce test échoue après un ajout, montrer la mécanique sur le corps, le terrain ou par le son.
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const read=f=>fs.readFileSync(__dirname+'/../'+f+'.js','utf8').replace(/^'use strict';/,'');
-const texts=[],any=new Proxy(function(){},{get:(_,k)=>k===Symbol.toPrimitive?()=>0:k==='measureText'?s=>({width:20*String(s).length,actualBoundingBoxAscent:150}):k==='fillText'?s=>texts.push(String(s)):any,set:()=>true,apply:()=>any,construct:()=>any});
+const texts=[],heads=[],any=new Proxy(function(){},{get:(_,k)=>k===Symbol.toPrimitive?()=>0:k==='measureText'?s=>({width:20*String(s).length,actualBoundingBoxAscent:150}):k==='fillText'?s=>texts.push(String(s)):k==='drawImage'?o=>typeof o==='string'&&heads.push(o):any,set:()=>true,apply:()=>any,construct:()=>any});
 const U=new Function('ctx','bg','Image','Path2D','document','addEventListener','localStorage','navigator',`
  let mode=1,screenId='fight',intro=0,outro=0,fx=[],drill=null,slow=0,game=null,viewSpan=20;const fxLife=34,percent=n=>tr('unit.percent',{n});
  const project=(x,y)=>[800+x*40,500-y*40],pass=new Proxy(function(){},{get:(_,k)=>k===Symbol.toPrimitive?()=>0:pass,apply:()=>pass,construct:()=>pass});
- const cosmosImage='',vfx={palettes:Array(9).fill(['#000','#111','#222','#333'])},getPortrait=()=>pass,arenaThumbs=[],THREE=pass,world=pass,nameOf=p=>tr(fighters[p.id].name),sound=()=>{},audioOn=()=>{},pauseGame=()=>{},film={on:false};
+ const cosmosImage='',vfx={palettes:Array(9).fill(['#000','#111','#222','#333'])},getPortrait=()=>Object.assign(()=>{},{tetes:['J1','J2','perdue']}),arenaThumbs=[],THREE=pass,world=pass,nameOf=p=>tr(fighters[p.id].name),sound=()=>{},audioOn=()=>{},pauseGame=()=>{},film={on:false};
  ${['langue','locales/fr','locales/en','moves','techniques','silhouettes-data','collisions','chutes','renaissance','courts','sport','duel',...require('./ia-fichiers.cjs'),'input','ui','match','screens','volumes'].map(read).join('\n')}
  return {tr,Duel,cpu,cfg,roster,books,hudLevels,infoNames,toggleInfo,shown,stageDefs,sportRules,
   draw(g,m){game=g;mode=m;tallyCombo(g);hud(g,g.clock/60)},level(h,infos=7){cfg.hud=h;cfg.infos=infos}}
@@ -37,4 +37,7 @@ assert(seen(32).some(s=>s==='État'));for(const s of seen(0))assert(basic.test(s
 // L'entraînement garde ses données au niveau STANDARD ; le banc d'essai allume les zones qu'il règle.
 assert([...play(1,[0,1],0,600,{mode:2})].some(s=>/^Prépa/.test(s)));
 U.level(1,0);U.toggleInfo(7);assert.equal(U.cfg.infos,128|24);U.toggleInfo(7);assert.equal(U.cfg.infos,24);
+// Une tête par vie : à la couleur du joueur tant qu'elle est là, grise une fois perdue. Aucune à l'entraînement.
+{const g=new U.Duel([0,1],0,1,2,{seed:9,stocks:5});g.ps[0].lives=2;const drawn=m=>{heads.length=0;g.mode=m;U.draw(g,m);return ['J1','J2','perdue'].map(k=>heads.filter(h=>h===k).length)};
+ assert.deepEqual(drawn(1),[2,5,3]);assert.deepEqual(drawn(2),[0,0,0])}
 console.log('Interface OK • '+pairs.length*6+' duels, '+U.hudLevels.length+' niveaux, '+U.infoNames.length+' données');
