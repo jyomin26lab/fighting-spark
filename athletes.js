@@ -41,34 +41,20 @@ const chargePoses=[
   heavyU:{s:[-.12,.76,.3,.6],h:[[-.36,.95,.1],[-.24,1,.22]],f:[[.5,.119,-.19],[-.46,.119,.19]],club:[-.92,-.4,0],part:'club'},      // le club traîne derrière lui, au ras du sol
   heavyD:{s:[-.04,.8,.1,.9],h:[[.62,2.1,-.05],[.62,1.94,.3]],f:[[.56,.119,-.19],[-.52,.119,.19]],club:[-.12,1,0],part:'club'},       // le club droit au-dessus de la tête
   specialF:{s:[-.1,1,.12,.5],h:[[-.62,1.38,0],[-.48,1.36,.12]],f:[[.42,.119,-.19],[-.38,.119,.19]],club:[-1,.12,0]},                // le drive : le club à l'horizontale, loin derrière
-  ult:{s:[-.16,1.05,-.22,.4],h:[[-.5,1.72,-.1],[1,2.05,.2]],f:[[.34,.119,-.19],[-.4,.119,.19]],club:[-.8,.6,0]},                    // il montre du doigt où partira la balle
+  ult:{s:[-.16,1.05,-.22,.4],h:[[-.5,1.72,-.2],[.95,2.05,.5]],f:[[.34,.119,-.19],[-.4,.119,.19]],club:[-.8,.6,0]},                    // il montre du doigt où partira la balle
   side:{s:[-.18,1.04,-.1,.4],h:[[-.5,1.62,-.05],[-.4,1.5,.1]],f:[[.46,.119,-.19],[-.36,.119,.19]],club:[-.95,.3,0]},
   up:{s:[-.08,.74,.42,.8],h:[[-.3,.92,.05],[-.2,.95,.2]],f:[[.46,.119,-.19],[-.44,.119,.19]],club:[-.95,-.3,0]},
   down:{s:[-.04,1.1,-.1,.9],h:[[-.22,2.12,-.05],[-.15,1.98,.12]],f:[[.4,.4,-.19],[-.2,.119,.19]],club:[-.5,.86,0]},
   dash:{s:[.05,.84,.62,1.2],h:[[-.5,1.12,.05],[-.4,1.1,.2]],f:[[.42,.119,-.19],[-.7,.14,.19]],club:[-1,.1,0]},
-  air:{s:[0,.96,.45,1],h:[[-.3,1.2,.05],[-.2,1.15,.2]],f:[[.36,.7,-.19],[.06,.6,.19]],club:[-.9,.45,0]},
   airF:{s:[-.12,1.06,-.35,.6],h:[[.1,2.25,.05],[.1,2.1,.2]],f:[[0,.4,-.19],[-.66,.5,.19]],club:[-.6,.8,0]},
   airB:{s:[.1,1.02,.5,.9],h:[[.7,1.3,0],[.6,1.2,.15]],f:[[.55,.8,-.19],[.25,.6,.19]],club:[.95,.3,0]},
   airU:{s:[0,.88,.35,1],h:[[-.3,.85,.05],[-.2,.85,.2]],f:[[.4,.5,-.19],[-.36,.42,.19]],club:[-.85,-.5,0]}},
  {heavy:{s:[-.14,1.05,-.3,.5],h:[[.98,2,-.2],[.2,1.74,.42]],f:[[.2,.119,-.18],[-.62,.72,.24]],leg:1,toe:.9,part:'main-1'},  // Venus : le rouge aux lèvres, le miroir tendu loin devant, un talon levé
   heavyU:{s:[0,.72,.3,1],h:[[.42,.92,-.06],[.18,.84,.32]],f:[[.5,.119,-.22],[-.5,.119,.24]],part:'main-1'},            // le poudrier fermé, tout près du sol
   heavyD:{s:[-.04,.98,-.16,1.3],h:[[.22,2.3,-.22],[-.02,2.3,.26]],f:[[.58,.119,-.24],[-.56,.119,.28]],part:'main1'},   // la houppette géante soulevée à deux mains
-  side:{s:[-.3,.92,-.18,.45],h:[[.55,1.6,-.25],[-1,1.25,.42]],f:[[.72,.119,-.22],[-.5,.119,.24]]},                      // le trait de rouge : le pinceau tiré loin derrière la hanche
   ult:{s:[-.05,1.1,-.22,1.1],h:[[.45,2.42,-.2],[-.95,1.72,.42]],f:[[.5,.119,-.22],[-.3,.119,.24]]}},                    // le relooking : un bras au ciel, l'autre grand ouvert
  {heavy:{part:'main1'},heavyU:{part:'main-1'},heavyD:{part:'main1'}} // Chimère-09 : ses poses sont dans chimere/gestes.js
 ];
-// Élan des coups plus vifs, le même langage pour tous : le corps part à l'opposé du coup. Bas, il va frapper en haut ; grand, en bas ;
-// tiré en arrière, devant lui ; penché, il fonce. Une entrée de chargePoses passe avant. Venus garde les siens (venus/gestes.js).
-const elan={
-  side:{s:[-.3,.96,-.26,.4],h:[[.12,1.5,-.25],[-.85,1.5,.4]],f:[[.62,.119,-.2],[-.42,.119,.22]]},
-  up:{s:[-.04,.7,.5,1.15],h:[[.5,.5,-.22],[-.3,.45,.34]],f:[[.42,.119,-.2],[-.44,.119,.22]]},
-  down:{s:[-.05,1.12,-.16,1.1],h:[[.5,2.1,-.24],[-.4,2.05,.34]],f:[[.36,.42,-.18],[-.16,.119,.18]]},
-  dash:{s:[.06,.8,.72,1.3],h:[[-.45,1.05,-.32],[-.95,1.3,.42]],f:[[.42,.119,-.2],[-.72,.14,.22]]},
-  air:{s:[0,.95,.55,1.2],h:[[.5,.95,-.2],[.42,.85,.28]],f:[[.36,.72,-.18],[.08,.62,.2]]},
-  airF:{s:[-.12,1.05,-.42,.6],h:[[.1,2.15,-.25],[-.7,1.85,.4]],f:[[-.05,.4,-.18],[-.72,.5,.22]]},
-  airB:{s:[.12,1.02,.62,.9],h:[[.85,1.2,-.22],[.7,1.05,.32]],f:[[.62,.85,-.2],[.3,.62,.2]]},
-  airU:{s:[0,.86,.4,1.1],h:[[.62,.62,-.24],[-.58,.6,.36]],f:[[.4,.5,-.2],[-.36,.42,.22]]}
-};
 // Anatomie en facettes. Une géométrie colorée par segment mobile.
 (() => {
   'use strict';
@@ -865,7 +851,7 @@ const elan={
         {coil:.5,snap:4,over:.05,inertia:16},  // Ewan : calme, le geste reste suspendu par sa gravité
         {coil:.8,snap:3,over:.12,inertia:11}   // Venus : un geste large qui s'arrondit, puis la pose tenue
       ][id];
-      const armPose=m&&(chargePoses[id]?.[a]??(G9?null:elan[a]));
+      const armPose=m&&(chargePoses[id]?.[a]);
       // Une pose d'armé se tient plus longtemps : la détente part plus tard et plus sec.
       if(armPose)sig.snap=min(sig.snap,3);
       // Courbe de frappe : nulle pendant l'armé, détente en accélération (sortie rapide, pas linéaire), dépassement au premier
@@ -1179,7 +1165,6 @@ const elan={
       }
 
       const poseAttack=quick||side||high||low||special||a.startsWith('air')||a==='grab'||a==='follow'||ult;
-      const isGrip=a==='grab'||(judo&&(special||ult)&&!low);
       const target=(i,X,Y,Z,k=hit)=>hands[i].lerp(V(X,Y,Z),k);
       const aim=(i,X,Y,Z,k=hit)=>feet[i].lerp(V(X,Y,Z),k);
       // Chaque position est une cible des chaînes articulées, pas une rotation de sprite.
@@ -1195,557 +1180,126 @@ const elan={
       const kick=(i,X,Y,angle,k=hit)=>{
         aim(i,X,Y,i?.184:-.142,k);toeLift[i]=mix(toeLift[i],angle,k);
       };
-      const jab2=a==='jab2', jab3=a==='jab3', dash=a==='dash', back=a==='airB';
       const stroke=m?smooth((striking+3)/(m.active+4)):smooth((f-.07)*1.69);
-      // Une attaque tournante fait un tour par paire d'impacts : chaque contact correspond à un passage du membre.
-      const turns=l&&/Tournoyante|Aspirante/.test(m.type)?Math.ceil(l.length/2):1;
       // Le coup dessiné pose par pose (attaques.js) ; les autres gestes restent calculés ici.
       const geste=m&&p.act&&!p.hold?attaques.de(id,a):null;
       if(geste){
         // Un smash chargé garde son armé (plus bas) : la détente part de lui.
         const charge=charging&&power,loadAt=power?p.act.loadAt||round(m.prep*.35):round(m.prep*.45);
         const q=attaques.jouer(geste,attaques.pose(armPose),{x,y,lean,yaw,r:roll,t:toeLift,turn:turnHead,tilt:headTilt,h:hands.map(v=>v.toArray()),f:feet.map(v=>v.toArray()),club:golf?club.toArray():null,j:0},
-          {t:charge?min(frame,loadAt):frame,prep:m.prep,active:m.active,recovery:m.recovery,snap:max(2,min(sig.snap+1,m.prep*.5)),arme:loadAt,impacts:l,over:sig.over});
+          {t:charge?min(frame,loadAt):frame,prep:m.prep,active:m.active,recovery:m.recovery,snap:max(2,min(sig.snap,3,m.prep*.5-1)+1),arme:loadAt,impacts:l,over:sig.over});
         ({x,y,lean,yaw}=q);roll=q.r;toeLift=q.t;hands=q.h.map(v=>V(...v));feet=q.f.map(v=>V(...v));headTilt=q.tilt;joint=q.j;
         if(q.club)club.set(...q.club).normalize();
         // La tête garde l'adversaire en vue, dans la limite du cou.
         turnHead=yaw+max(-1.25,min(1.25,Math.atan2(sin(q.turn-yaw),cos(q.turn-yaw))));
       }
-      if(poseAttack&&!geste&&!G9&&(!golf||a==='grab')){
-        // Armé des frappes chargées. Le poids passe du pied arrière au pied avant.
-        const loaded=power||a==='special'&&(foot||muay||rugby&&p.act?.charging);
-        if(loaded){
-          const depth=high?.367:low?.287:.201;
-          stance(-.227,1.083-depth,high?.488:.071,foot||roda?.568:.219,predict);
-          plant(.489,-.521,predict);
-          arm(1,-.419,high?.746:1.393,predict);
-          arm(0,.622,1.579,predict);
-          if(roda)arm(1,-.681,.39,predict);
-          if(basket&&ult)arm(1,-.326,1.893,predict);
-        }else if(!air){
-          // Contre-mouvement : le bassin recule et tourne à l'opposé du coup, les poings reviennent vers la poitrine.
-          const c=predict*sig.coil*1.4;
-          x-=c*.081;y-=c*.093;lean-=c*.07;
-          yaw+=c*(jab2?-.374:.256);
-          for(let i=0;i<2;i++)hands[i].lerp(V(.3,1.42,i?.25:-.2),c*.35);
-        }
-        if(a==='airD'){
-          // Avant de piquer, il se ramasse : genoux à la poitrine, bras levés. Toute la détente part ensuite vers le bas.
-          const c=predict*max(.6,sig.coil);
-          feet[0].lerp(V(.32,.88,-.15),c);feet[1].lerp(V(-.18,.82,.18),c);
-          hands[0].lerp(V(.45,2.15,-.2),c);hands[1].lerp(V(-.3,2.05,.3),c);lean-=.15*c;
-        }
-
-        if(isGrip){
-          if(high){
-            stance(.079,1.145,.074,.967);
-            arm(0,.589,2.54); arm(1,.373,2.457);
-            kick(0,.412,.704,-.586); kick(1,-.218,.183,-.518);
-          }else if(a==='specialF'){
-            // Entrée de hanche, bascule de l'épaule et pied glissé entre les appuis.
-            stance(.241,.816,.391,2.084);plant(.773,-.423);
-            target(0,1.113,1.476,-.039);target(1,1.148,.971,.154);
+      // Les techniques qui suivent l'état du duel (roue, plongées, contres) se calculent ici, en deux temps.
+      if(poseAttack&&!geste&&!G9&&!golf){
+        // Contre-mouvement : le bassin recule et tourne à l'opposé du coup, les poings reviennent vers la poitrine.
+        const c=predict*sig.coil*1.4;
+        x-=c*.081;y-=c*.093;lean-=c*.07;yaw+=c*.256;
+        for(let i=0;i<2;i++)hands[i].lerp(V(.3,1.42,i?.25:-.2),c*.35);
+        if(roda){
+          if(low){
+            stance(-.073,.654,-.982,1.062);
+            kick(0,.776,.189,.113);kick(1,-.492,.119,0);
+            target(0,.337,1.352,-.15);target(1,-.749,.171,.328);
+            handAngle=PI;
           }else{
-            stance(.241,judo?.934:1.012,judo?.498:.345,1.223);
-            plant(.687,-.418);
-            arm(0,1.181,1.539);arm(1,1.246,1.147);
-            if(ult)yaw+=hit*stroke*1.193;
+            // Aú et macaco. L'épaule passe au-dessus du poignet porteur à mi-course.
+            roll=-TAU*smooth(f*1.176);
+            stance(.038,1.114,-.052,1.083);
+            kick(0,high?.174:1.106,high?-.058:.527,-.496);
+            kick(1,high?-.803:-1.009,high?.343:.615,-.58);
+            target(0,.298,2.108,-.175);target(1,high?-.704:-.346,high?1.151:2.156,.31);
           }
-        }else if(special||ult||a==='follow'){
-          if(basket){
-            if(high||ult){
-              stance(.153,1.148,-.078,1.469);
-              kick(0,.381,.781,-.721);kick(1,-.374,.223,-.542);
-              arm(0,.791,ult?1.193:1.897);arm(1,.389,2.575);
-              headTilt+=hit*.378;
-            }else if(a==='special'){
-              stance(.161,.986,.429,1.682);
-              arm(1,.658,1.371-.379*stroke);arm(0,.768,1.604);
-              plant(.64,-.495);
-            }else if(a==='specialF'){
-              stance(.201,.718,.67,.462+stroke*1.452);
-              arm(1,.662,.771);arm(0,.843,1.423);
-              kick(1,-.741,.146,-.026);kick(0,.711,.155,-.024);
+        }else if(lin){
+          stance(-.298,.944,-.163,.706);plant(.314,-.581);
+          arm(0,.717,1.581);arm(1,-.156,1.237);
+        }else if(nage){
+          const act=p.act,n=act?.t??0;
+          if(a==='specialF'){
+            if(act?.turned){
+              // Culbute : les pieds poussent la cible, le corps se roule et repart.
+              const q=saturate((n-m.prep-m.active-5)/15);
+              roll=-1.28+TAU*smooth(q*1.12)*1.2;if(q>.9)roll=0;
+              const ball=sin(PI*saturate(q*1.1));
+              stance(0,1.152-.1*ball,.75*ball,1.2,1);
+              kick(0,.3+.1*ball,.42+.2*ball,-.5,1);kick(1,.12,.36+.2*ball,-.6,1);
+              target(0,.46,1.18,-.2,ball);target(1,.46,1.12,.22,ball);
             }else{
-              stance(-.267,.816,-.372,1.372);plant(.682,-.579);
-              arm(0,.743,1.247);arm(1,-.315,1.082);
+              // Torpille : corps tendu à l'horizontale, mains jointes, jambes battantes.
+              const k=max(hit,smooth(n/(m?.prep||7)));
+              roll=-1.36*k;stance(0,1.152,-.04,1.25,k);
+              target(0,.1,2.75,-.05,k);target(1,.1,2.73,.07,k);
+              kick(0,.07+.16*sin(n*1.9),.1,-1.2,k);kick(1,.02-.16*sin(n*1.9),.1,-1.2,k);
             }
-          }else if(judo){
-            stance(-.151,.948,-.127,.762);plant(.487,-.597);
-            target(0,.486,1.794,.167);target(1,.512,1.534,.029);
-          }else if(foot){
-            if(a==='specialF'){
-              // Passement extérieur puis reprise d'appui, la semelle contourne le cuir.
-              stance(.231,.951,.483,1.151+.592*sin(TAU*stroke));
-              const q=sin(PI*stroke);
-              aim(0,.913-.698*stroke,.123+.594*q,-.113+.381*q);
-              kick(1,-.579,.119,0);
-              arm(0,-.292,1.336);arm(1,.773,1.579);
-            }else if(low){
-              stance(-.089,1.114,-.102,.863);
-              kick(0,.589,.548,-.028);kick(1,-.262,.12,0);
-              arm(0,.603,1.388);arm(1,-.591,1.172);
-            }else if(high){
-              roll=TAU*smooth(f*1.196);
-              stance(.103,1.108,.039,.713);
-              kick(0,-1.035,.614,-.679);kick(1,1.157,.316,-.282);
-              arm(0,.568,2.019);arm(1,-.657,1.422);
-            }else{
-              // L'intérieur du pied passe à hauteur du ballon sur l'image de départ.
-              const follow=m?smooth(striking/3):.354;
-              stance(.051,1.077,-.192-.32*follow,1.128+.72*follow);
-              kick(1,-.174,.119,0);
-              kick(0,.45+.813*follow,(ult?.864:.451)+.813*follow,-.191+.641*follow);
-              arm(0,.279,1.932);arm(1,-.834,1.212);
-              headTilt+=ult?.478*predict:-.143*hit;
-            }
-          }else if(rugby){
-            if(high){
-              stance(.072,1.146,-.064,1.007);
-              target(0,.372,2.538,-.139);target(1,.321,2.527,.221);
-              kick(0,.35,.498,-.529);kick(1,-.358,.199,-.573);
-            }else if(low){
-              stance(-.064,.707,.411,.491);plant(.694,-.76);
-              arm(0,.756,1.338);
-            }else{
-              const tackle=a==='specialF'||ult;
-              stance(.287,tackle?.777:.859,tackle?.901:.678,1.945);
-              plant(.62,-.561);
-              arm(0,tackle?1.414:.974,tackle?.942:1.288);
-              arm(1,1.073,.73);
-              kick(1,-.709,.319,-.762);
-            }
-          }else if(roda){
-            if(a==='specialF'||high){
-              // Aú et macaco. L'épaule passe au-dessus du poignet porteur à mi-course.
-              roll=-TAU*smooth(f*1.176);
-              stance(.038,1.114,-.052,1.083);
-              kick(0,high?.174:1.106,high?-.058:.527,-.496);
-              kick(1,high?-.803:-1.009,high?.343:.615,-.58);
-              target(0,.298,2.108,-.175);target(1,high?-.704:-.346,high?1.151:2.156,.31);
-            }else if(a==='special'){
-              stance(.107,.973,-.621,.813);
-              const arc=cos(PI*stroke);
-              kick(0,1.291*arc,1.267+.371*sin(PI*stroke),.415);
-              feet[0].z+=hit*.981*sin(PI*stroke);
-              kick(1,-.083,.119,0);
-              arm(0,.281,1.651);arm(1,-.909,.843);
-              yaw+=TAU*stroke;
-            }else{
-              const sweep=a==='follow'||ult;
-              stance(-.073,.654,sweep?-.592:-.982,1.062);
-              if(sweep)yaw+=TAU*stroke;
-              kick(0,sweep?1.099:.776,ult?1.379:.189,.113);
-              kick(1,-.492,.119,0);
-              target(0,.337,1.352,-.15);target(1,-.749,.171,.328);
-              handAngle=PI;
-            }
-          }else if(lin){
-            if(high){
-              stance(.194,1.151,.059,.61);arm(0,.547,2.656);arm(1,.161,1.486);
-              kick(0,.244,.693,-.741);
-            }else if(low){
-              stance(-.298,.944,-.163,.706);plant(.314,-.581);
-              arm(0,.717,1.581);arm(1,-.156,1.237);
-            }else if(a==='special'){
-              stance(.214,.943,.397,1.975);
-              arm(1,.636,1.747);arm(0,.578,1.162);
-            }else if(a==='specialF'){
-              stance(.354,.833,.751,2.227);plant(.807,-.501);
-              arm(0,.725,1.158);arm(1,.389,.854);
-            }else{
-              stance(.295,.922,.385,ult?.771:1.979);plant(.739,-.497);
-              arm(0,ult?1.324:.282,1.332);arm(1,ult?.384:1.441,1.152);
-            }
-          }else if(nage){
-            const act=p.act,n=act?.t??0;
-            if(a==='specialF'){
-              if(act?.turned){
-                // Culbute : les pieds poussent la cible, le corps se roule et repart.
-                const q=saturate((n-m.prep-m.active-5)/15);
-                roll=-1.28+TAU*smooth(q*1.12)*1.2;if(q>.9)roll=0;
-                const ball=sin(PI*saturate(q*1.1));
-                stance(0,1.152-.1*ball,.75*ball,1.2,1);
-                kick(0,.3+.1*ball,.42+.2*ball,-.5,1);kick(1,.12,.36+.2*ball,-.6,1);
-                target(0,.46,1.18,-.2,ball);target(1,.46,1.12,.22,ball);
-              }else{
-                // Torpille : corps tendu à l'horizontale, mains jointes, jambes battantes.
-                const k=max(hit,smooth(n/(m?.prep||7)));
-                roll=-1.36*k;stance(0,1.152,-.04,1.25,k);
-                target(0,.1,2.75,-.05,k);target(1,.1,2.73,.07,k);
-                kick(0,.07+.16*sin(n*1.9),.1,-1.2,k);kick(1,.02-.16*sin(n*1.9),.1,-1.2,k);
-              }
-            }else if(high){
-              // Papillon : les deux bras tracent le même cercle, les jambes ondulent ensemble.
-              const q=saturate((n-(m?.prep||4)+2)/13),turnArm=PI*.5-TAU*.62*smooth(q);
-              stance(.06,1.152,.2-.5*sin(PI*q),1.25);roll=-.22*hit;
-              for(let i=0;i<2;i++){const s=i?1:-1;target(i,.06+.86*cos(turnArm),1.62+.95*sin(turnArm),s*(.3+.42*sin(PI*q)))}
-              const wave=.34*sin(PI*q*1.6);
-              kick(0,-.12-wave,.22+.2*abs(wave),-1.1);kick(1,-.16-wave,.2+.2*abs(wave),-1.1);headTilt+=hit*.3;
-            }else if(low){
-              // Elle souffle la bulle entre ses paumes, puis la pousse.
-              const blow=smooth(n/(m?.prep||9)),push=smooth((n-(m?.prep||9)+1)/4),back=1-smooth((n-16)/9),k=blow*back;
-              stance(-.13+.36*push,1.02,-.13+.5*push,1.31,k);plant(.56,-.5,k);
-              target(0,mix(.46,1.12,push),1.83-.27*push,-.14-.1*push,k);target(1,mix(.45,1.1,push),1.5-.27*push,.17+.1*push,k);
-            }else if(a==='follow'){
-              // Surgie du geyser : corps vrillé, bras en flèche.
-              const spin=1-smooth((n-2)/22);
-              stance(.02,1.16,-.05,1.2+TAU*2*spin,spin);roll=-.08*spin;
-              target(0,.1,2.76,-.05,spin);target(1,.08,2.74,.07,spin);
-              kick(0,.08,.1,-1.2,spin);kick(1,-.1,.14,-1.2,spin);
-            }else if(ult&&n>=(m?.prep||22)){
-              // Debout sur le requin, une main sur l'aileron.
-              stance(-.05,1.06,.12,.9,1);plant(.36,-.36,1);arm(0,.52,2.5,1);target(1,.47,1.06,.2,1);
-            }else{
-              // Départ plongé : flexion, détente, entrée tête la première.
-              const p0=ult?9:m?.prep||7,crouch=smooth(n/(p0*.4)),fly=smooth((n-p0*.35)/(p0*.62)),dry=!act?0:1;
-              stance(-.05,1.152-.3*crouch*(1-fly),.6*crouch*(1-fly),1.25,dry);
-              roll=-2.5*fly*dry;
-              target(0,mix(-.3,.1,fly),mix(1.1,2.74,fly),-.06,crouch*dry);target(1,mix(-.3,.08,fly),mix(1.06,2.72,fly),.08,crouch*dry);
-              if(fly>.02){kick(0,.04,.1,-1.2,fly);kick(1,-.08,.12,-1.2,fly)}
-            }
-          }else if(muay){
-            if(a==='specialF'){
-              // Le genou mène, la jambe d'appel reste tendue derrière.
-              stance(.168,1.203,-.094,1.117);
-              kick(0,.381,.903,-1.021);kick(1,-.689,.287,-.948);
-              arm(0,.604,1.876);arm(1,-.563,1.284);
-            }else if(high){
-              stance(.117,1.163,-.139,.774);
-              kick(0,.476,.834,-.731);kick(1,-.214,.196,-.628);
-              arm(1,.431,2.431);arm(0,.297,1.574);headTilt+=hit*.31;
-            }else if(low){
-              // Teep : hanche poussée vers l'avant, plante du pied face à la cible.
-              stance(-.073,1.104,-.463,.871);
-              kick(0,1.281,1.237,1.337);kick(1,-.197,.119,0);
-              arm(0,.327,1.771);arm(1,-.394,1.417);
-            }else{
-              stance(.231,ult?.943:1.021,ult?.464:.291,1.341);plant(.634,-.463);
-              target(0,1.127,ult?1.469:1.741,-.131);target(1,1.104,ult?1.214:1.672,.168);
-            }
-          }
-        }else if(low){
-          if(a==='airD'){
-            // Piqué en suspension : talon, double semelle ou dunk dirigé vers le bas.
-            if(basket||rugby){
-              stance(-.012,1.052,1.164,1.42);
-              arm(0,.746,.343);arm(1,.751,.235);
-              kick(0,.181,.724,-.566);kick(1,-.761,.673,-.797);
-            }else if(nage){
-              // Vrille : plongeon tête la première, bras en flèche, le corps tourne sur lui-même à chaque impact.
-              roll=-PI*min(hit,1);yaw+=TAU*2*stroke*min(hit,1);stance(0,1.152,0,1.25);
-              target(0,.1,2.75,-.05);target(1,.08,2.73,.07);kick(0,.06,.1,-1.2);kick(1,-.06,.12,-1.2);
-            }else if(lin){
-              // Les deux paumes écrasent vers le bas, buste penché, jambes rejetées : tout le poids tombe sur la cible.
-              stance(0,1.05,.75,1.4);arm(0,.4,.25);arm(1,.15,.3);kick(0,-.2,.9,-.4);kick(1,-.5,.8,-.5);
-            }else if(judo){
-              // Double semelle : les deux pieds écrasent ensemble, buste en arrière, les mains tirent le col vers le bas.
-              stance(0,1.08,-.4,1);kick(0,.25,-.09,-1.2);kick(1,0,-.05,-1.2);arm(0,.8,1.2);arm(1,.7,1);
-            }else{
-              stance(-.032,1.079,-.149,.981);
-              kick(0,.218,-.093,-1.247);kick(1,-.352,foot?.129:.711,-.693);
-              arm(0,.581,1.99);arm(1,-.498,1.745);
-            }
-          }else if(basket){
-            stance(.153,.656,.625,1.872);
-            plant(.583,-.589);arm(0,.642,1.312);
-            arm(1,power?1.184+.161*cos(stroke*PI):1.178,.439);
-            if(power)kick(1,-.889,.127,.106);
-          }else if(rugby){
-            stance(.214,.714,1.015,1.029);
-            plant(.656,-.467);arm(0,1.446,.388);
-            if(power)kick(1,-.847,.191,-.213);
+          }else if(high){
+            // Papillon : les deux bras tracent le même cercle, les jambes ondulent ensemble.
+            const q=saturate((n-(m?.prep||4)+2)/13),turnArm=PI*.5-TAU*.62*smooth(q);
+            stance(.06,1.152,.2-.5*sin(PI*q),1.25);roll=-.22*hit;
+            for(let i=0;i<2;i++){const s=i?1:-1;target(i,.06+.86*cos(turnArm),1.62+.95*sin(turnArm),s*(.3+.42*sin(PI*q)))}
+            const wave=.34*sin(PI*q*1.6);
+            kick(0,-.12-wave,.22+.2*abs(wave),-1.1);kick(1,-.16-wave,.2+.2*abs(wave),-1.1);headTilt+=hit*.3;
+          }else if(a==='follow'){
+            // Surgie du geyser : corps vrillé, bras en flèche.
+            const spin=1-smooth((n-2)/22);
+            stance(.02,1.16,-.05,1.2+TAU*2*spin,spin);roll=-.08*spin;
+            target(0,.1,2.76,-.05,spin);target(1,.08,2.74,.07,spin);
+            kick(0,.08,.1,-1.2,spin);kick(1,-.1,.14,-1.2,spin);
+          }else if(ult&&n>=(m?.prep||22)){
+            // Debout sur le requin, une main sur l'aileron.
+            stance(-.05,1.06,.12,.9,1);plant(.36,-.36,1);arm(0,.52,2.5,1);target(1,.47,1.06,.2,1);
           }else{
-            stance(.05,power?.678:.821,roda?-.731:judo?.413:-.243,1.573);
-            kick(0,1.219,foot?.241:muay&&!power?.447:.189,.087);kick(1,-.38,.118,0);
-            arm(0,judo?.941:.624,judo?.813:1.426);
-            arm(1,roda?-.815:lin?.138:-.551,roda?.165:1.109);
-            if(roda)handAngle=PI;
-            if(a==='down'){
-              // Trois balayages bas, trois silhouettes : Aya fauche debout en tirant la manche, Lin s'écrase
-              // en fente au ras du sol, Mako brasse au ras du sol. Celui d'Arun suit sa fiche, plus bas.
-              if(judo){stance(.1,1.05,.12,1.2);kick(0,.95,.2,.3);kick(1,-.12,.119,0);arm(0,.85,1.35);arm(1,.72,1.18)}
-              else if(lin){stance(-.1,.62,.15,1.6);arm(0,1.05,.55);arm(1,-.1,1.1)}
-              else if(nage){stance(.15,.8,.6,1.3);arm(0,1.15,.55);arm(1,.95,.5);kick(0,.7,.13,0)}
-            }
-            if(power){
-              // Fauchage sur les deux côtés, un appui plié tient le bassin.
-              const arc=cos(stroke*PI);
-              aim(0,1.176*arc,.234,.968*sin(PI*stroke)-.059);
-              yaw+=TAU*turns*stroke;
-            }
+            // Départ plongé : flexion, détente, entrée tête la première.
+            const p0=ult?9:m?.prep||7,crouch=smooth(n/(p0*.4)),fly=smooth((n-p0*.35)/(p0*.62)),dry=!act?0:1;
+            stance(-.05,1.152-.3*crouch*(1-fly),.6*crouch*(1-fly),1.25,dry);
+            roll=-2.5*fly*dry;
+            target(0,mix(-.3,.1,fly),mix(1.1,2.74,fly),-.06,crouch*dry);target(1,mix(-.3,.08,fly),mix(1.06,2.72,fly),.08,crouch*dry);
+            if(fly>.02){kick(0,.04,.1,-1.2,fly);kick(1,-.08,.12,-1.2,fly)}
           }
-        }else if(back){
-          stance(-.179,1.076,.742,1.623);
-          kick(1,-1.297,1.368,-.612);kick(0,.418,.619,-.809);
-          arm(0,.91,1.511);arm(1,.44,1.374);
-          turnHead-=hit*2.087;
-        }else if(a==='air'&&judo){
-          // Tomoe : roulade avant groupée, les mains gardent la manche.
-          roll=-TAU*stroke*min(hit,1);stance(0,1.1,.3,1.1);
-          kick(0,.55,.85,-.5);kick(1,.2,.8,-.6);arm(0,.7,1.45);arm(1,.5,1.35);
-        }else if(a==='air'&&rugby){
-          // Boulet : groupé, coudes et genoux sortis, tout le poids du pilier roule dans l'air.
-          roll=-.5*sin(PI*stroke)*hit;stance(0,1.05,.35,1.2);
-          kick(0,.62,.7,-.7);kick(1,-.55,.66,-.7);arm(0,1.05,1.55);arm(1,-1,1.5);
-        }else if(a==='air'&&lin){
-          // Porte ouverte : les deux paumes frappent de chaque côté, les genoux remontés.
-          stance(0,1.1,.05,1.5);arm(0,1.2,1.62);arm(1,-1.15,1.6);
-          kick(0,.32,.7,-.7);kick(1,-.25,.62,-.8);yaw+=.4*sin(PI*stroke)*hit;
-        }else if(a==='air'&&nage){
-          // Rafale : corps à l'horizontale, un battement de jambes par impact.
-          const s=impact<0?0:impact%2?1:-1;
-          roll=-1.2*min(hit,1);stance(0,1.152,-.04,1.25);
-          target(0,.12,2.7,-.05);target(1,.1,2.68,.07);
-          kick(0,.05+.22*s,.12,-1.2);kick(1,-.22*s,.14,-1.2);
-        }else if(a==='air'&&foot){
-          // Ciseau : une jambe, puis l'autre au second impact, le buste bascule en arrière.
-          const s=impact===1?1:0;
-          roll=-(.55+.4*s)*min(hit,1);stance(0,1.1,-.35,1);
-          kick(s,1.15,1.05+.4*s,-.2);kick(1-s,-.6,.55,-.6);arm(0,-.5,1.7);arm(1,-.8,1.4);
-        }else if(a==='air'){
-          stance(.004,1.096,-.194,.723);
-          kick(0,1.108,.75,-.088);kick(1,-.926,.649,-.542);
-          arm(0,1.073,1.609);arm(1,-.914,1.421);
-          // Naël lève le ballon au-dessus de la tête.
-          if(basket)arm(1,.25,2.35);
-          yaw+=TAU*turns*stroke;
-        }else if(high){
-          if(foot||roda){
-            stance(.051,1.104,roda?-1.276:-.821,.612);
-            kick(0,.31,2.274,1.19);kick(1,-.084,air?.602:.119,0);
-            arm(0,.324,1.662);arm(1,-.953,roda?.527:.973);
-          }else if(nage){
-            // Brèche : le corps jaillit en flèche, mains jointes vers le ciel.
-            stance(.05,1.16,-.08,1.25);target(0,.18,2.78,-.04);target(1,.16,2.76,.06);
-            if(air){kick(0,0,.2,-1.1);kick(1,-.05,.22,-1.1)}
-          }else if(rugby){
-            // Touche : bras ouverts en V, il soulève un sauteur imaginaire depuis l'appui tassé.
-            stance(.1,1.15,-.12,1.15);target(0,.72,2.5,-.1);target(1,-.22,2.45,.2);
-            if(power)plant(.42,-.3);
-          }else if(lin){
-            // Coude montant : court, le bras plié passe devant le visage, l'épaule entre.
-            stance(.25,1,.25,2);arm(0,.48,2.08);arm(1,.25,1.3);
-            if(!air)plant(.55,-.45);
-          }else{
-            stance(.092,1.158,judo?.187:-.061,lin?.766:1.429);
-            arm(0,.418,2.589);arm(1,.37,power||basket||judo?2.54:1.427);
-            if(power)plant(.442,-.171);
-            // Aya monte le genou comme pour une projection de hanche.
-            if(judo&&!air)kick(0,.42,.62,-.6);
-          }
-          headTilt+=hit*.398;
-        }else if(foot||roda||muay&&!quick&&!dash){
-          // Contrôle du cou-de-pied, reprise de volée, puis fouetté du talon.
-          const h=quick?(jab3?1.559:jab2?1.181:.687):dash?.846:power?1.397:1.157;
-          const i=jab2||(roda||muay)&&power?1:0;
-          stance(power?.226:.131,dash?.884:1.079,roda?-.963:dash?-.18:-.496,i?.438:1.519);
-          kick(i,quick&&!jab3?1.151:1.399,h,foot?.254:.076);
-          kick(1-i,dash?-.489:-.132,air?.506:.119,air?-.751:0);
-          arm(0,.362,roda?1.586:1.907);arm(1,roda?-.981:-.832,roda?.61:1.158);
-          if(roda)yaw+=TAU*stroke;
-        }else if(rugby){
-          // Raffut, percussion puis charge épaule basse.
-          const shoulder=dash||power||jab3;
-          stance(.293,shoulder?.834:1.026,shoulder?.929:.382,shoulder?2.157:.671);
-          arm(0,shoulder?1.193:1.503,jab2?1.026:1.389);
-          if(!air)plant(.683,-.479);
-          // Choc frontal en deux temps : le raffut écarte d'abord, l'épaule enfonce ensuite.
-          if(power&&impact===0){stance(.2,1.02,.25,.8);arm(0,1.6,1.62);arm(1,.3,1.3)}
-          // Trois gestes, trois silhouettes : le second direct vient du bras arrière, le raffut repousse à bout de bras en longue fente, la percussion part à l'horizontale, tête la première.
-          if(jab2){stance(.28,1,.42,2.1);arm(1,1.45,1.12);arm(0,.32,1.42)}
-          else if(a==='side'){stance(.32,1.02,.2,.45);arm(0,1.68,1.5);arm(1,-.95,1.3);plant(.85,-.72)}
-          else if(dash){stance(.36,.74,1.12,1.9);arm(0,1.12,1.12);arm(1,-.72,1.15);if(!air)plant(.72,-1.02)}
-        }else{
-          const i=jab2||power||basket&&jab3?1:0;
-          const elbow=muay&&jab3,reach=elbow?.673:quick&&!jab3?1.19:power?1.568:1.413;
-          const h=jab2?1.089:jab3?1.521:dash?1.113:1.356;
-          stance(power||dash?.392:.22,lin?.957:judo?.922:1.083,judo?.587:dash?.559:.357,i?2.288:.706);
-          arm(i,reach,h);
-          arm(1-i,judo||basket&&power?reach-.147:lin?.116:.306,judo?h+.287:1.543);
-          if(!air)plant(power||dash?.791:.612,-.389);
-          if(dash)kick(1,-.587,.267,-.661);
-          if(muay&&dash){kick(0,.584,.712,-.934);kick(1,-.561,.119,-.2)}
-          if(basket&&i===0)arm(1,.037,1.164);
-          // Mako mord : la gueule s'ouvre en grand pendant l'armé, puis les deux mains se referment sur la cible.
-          if(nage){const open=predict*sig.coil;arm(0,.65,2.15,open);arm(1,.6,.95,open);arm(0,reach,h+.1);arm(1,reach-.06,h-.1);lean+=.25*hit;x+=.1*hit}
-          // Naël passe : ballon contre la poitrine, puis les deux mains le poussent ensemble vers la cible.
-          if(basket&&a==='side'){arm(0,.35,1.45,predict);arm(1,.35,1.4,predict);arm(0,reach,h);arm(1,reach-.04,h-.05)}
-          // Aya saisit d'une main, puis de l'autre, puis pousse des deux ; de côté, elle tire la manche en longue fente.
-          if(judo&&(a==='jab'||jab2))arm(1-i,-.12,1.12);
-          if(judo&&a==='side'){stance(.3,.82,.72,1.2);arm(0,1.42,1.2);arm(1,1.2,.92);if(!air)plant(.92,-.66)}
-          // Lin frappe en cheval : le poing libre revient à la hanche, le bassin descend.
-          if(lin&&!power&&!dash){arm(1-i,-.02,1.18);y-=.06*hit}
-          // Troisième coup : les deux paumes ensemble, tout le corps derrière.
-          if(lin&&jab3){stance(.32,.86,.5,1.2);arm(0,1.42,1.5);arm(1,1.36,1.12);if(!air)plant(.8,-.62)}
-          // Morote-gari : Aya plonge sous la garde, les deux mains vont chercher les jambes.
-          if(judo&&dash){stance(.4,.8,.75,1.5);arm(0,1.2,.9);arm(1,1.1,.8);if(!air)plant(.85,-.55)}
-          // Kao : Lin entre épaule la première, en longue fente ; le bras arrière part loin derrière et dégage la ligne du corps.
-          if(lin&&(power||dash)){stance(.45,.84,.42,2.2);arm(0,.62,1.28);arm(1,-.95,1.3);if(!air)plant(.9,-.72)}
         }
       }
-      if(timed&&poseAttack&&!geste&&!golf&&!G9&&!isGrip){
-        // Impacts alternés : un impact sur deux part de l'autre membre (bras ou jambe, selon celui qui frappe).
-        if(impact%2===1&&/Ruée|Triple/.test(m.type)){
-          const legs=max(feet[0].y,feet[1].y)>.5,l2=legs?feet:hands;
-          const [u,v]=[l2[0].clone(),l2[1].clone()];l2[0].set(v.x,v.y,u.z);l2[1].set(u.x,u.y,v.z);
-          if(legs)toeLift.reverse();
-        }
-        // Triple : chaque impact va un peu plus loin et plus haut que le précédent.
-        if(m.type==='Triple'&&impact>0){
-          const legs=max(feet[0].y,feet[1].y)>.5,l2=legs?feet:hands,top=l2[0].x>l2[1].x?l2[0]:l2[1];
-          top.x+=.08*impact;top.y+=.08*impact;
-        }
-        // Attaque ascendante : chaque impact frappe plus haut que le précédent.
-        if(m.type==='Ascendante'&&impact>0){
-          for(const h of hands)h.y+=.12*impact;
-          const top=feet[0].y>feet[1].y?feet[0]:feet[1];if(top.y>.3)top.y+=.1*impact;
-        }
-        // Le style de chaque athlète passe aussi par ce qui entoure la frappe : l'armé, l'appui et le retour.
+      if(timed&&poseAttack&&!geste&&!golf&&!G9){
+        // Le style de chaque athlète passe aussi par ce qui entoure la technique.
         const after=striking>=m.active?sin(PI*saturate(1-hit)):0,hold=min(hit,1);
-        if(basket){
-          // Éclair : le corps se contracte et vibre pendant l'armé, comme une décharge qui attend.
-          const buzz=predict*sig.coil*.035*sin(frame*13);x+=buzz;hands[0].x+=buzz;hands[1].y+=buzz;
-        }else if(judo){
-          // Eau : après le contact, les mains ramènent la prise vers la hanche, comme une vague qui se retire.
-          for(let i=0;i<2;i++)hands[i].lerp(V(.32,1.16,hands[i].z),.4*after);
-        }else if(foot){
-          // Vent : la rotation continue après l'impact et ne s'éteint qu'au retour.
-          yaw+=.65*after;
-        }else if(rugby&&p.ground){
-          // Roche : il se tasse avant de partir et l'inertie l'enfonce encore après le choc.
-          y-=.12*predict*sig.coil+.07*after;lean+=.12*after;
-        }else if(roda&&p.ground){
-          // Feu : la ginga continue pendant la frappe, le bassin ne s'arrête jamais.
-          y-=.06*abs(beat)*(1-.5*hold);yaw+=.16*beat*(1-.6*hold);
-        }else if(lin&&p.ground){
-          // Zhen jiao : le pied avant se lève pendant l'armé et frappe le sol au contact, le bassin s'enfonce.
-          feet[0].y=max(feet[0].y,.119+.34*predict);y-=.07*hold;
-        }else if(muay){
-          // Les hanches poussent dans la frappe, puis la garde haute revient tout de suite.
-          x+=.08*hold;
-        }else if(nage){
-          // Abysse : l'ondulation traverse la colonne pendant tout le geste.
-          lean+=.1*sin(TAU*stroke)*hold;
-        }
+        if(foot)yaw+=.65*after; // Vent : la rotation continue après l'impact et ne s'éteint qu'au retour.
+        else if(roda&&p.ground){y-=.06*abs(beat)*(1-.5*hold);yaw+=.16*beat*(1-.6*hold)} // Feu : la ginga continue, le bassin ne s'arrête jamais.
+        else if(lin&&p.ground){feet[0].y=max(feet[0].y,.119+.34*predict);y-=.07*hold} // Zhen jiao : le pied avant frappe le sol, le bassin s'enfonce.
+        else if(nage)lean+=.1*sin(TAU*stroke)*hold; // Abysse : l'ondulation traverse la colonne pendant tout le geste.
       }
       if(muay&&a==='special'&&p.act?.charging){
         // 14 Tiger's Breath, charge : grande garde basse, poing arrière tiré à la hanche (en feu), main avant ouverte tendue.
         const w=smooth((p.act.charge||0)/10);
         stance(-.18,.92,.05,1.35,w);plant(.6,-.62,w);arm(1,-.42,1.18,w);arm(0,1.08,1.62,w);
       }
-      if(muay&&timed&&poseAttack&&!geste&&!isGrip){
-        // Arun suit sa fiche de coups : chaque attaque est une technique de muay-thaï nommée, avec sa pose d'armé
-        // (k=predict) puis sa pose de contact. Les autres membres gardent la garde haute.
-        const c=predict,guard=()=>{arm(0,.5,1.86);arm(1,.36,1.8)};
-        switch(a){
-          // 01 Flash Combination : direct du bras avant, croisé du bras arrière hanche tournée, coude horizontal à hauteur de tête.
-          case 'jab':stance(.04,1.12,.08,1);plant(.42,-.38);arm(0,1.22,1.7);arm(1,.36,1.8);break;
-          case 'jab2':stance(.14,1.1,.18,1.8);plant(.5,-.42);arm(1,1.28,1.68);arm(0,.38,1.82);break;
-          case 'jab3':stance(.16,1.12,.15,2.05);plant(.46,-.36);arm(0,.62,1.84);arm(1,.34,1.76);break;
-          case 'side': // 02 Pushing Teep : genou armé, puis plante du pied à hauteur de poitrine, buste en arrière, garde serrée.
-            kick(0,.4,.9,-1.2,c);stance(-.1,1.1,-.45,.85);kick(0,1.45,1.52,1.4);kick(1,-.12,.119,0);guard();break;
-          case 'up': // 03 Rising Elbow : le coude arrière monte à la verticale, poing au-dessus de la tête.
-            stance(.15,1.16,-.05,1.9);arm(1,.05,2.1);arm(0,.55,1.75);plant(.45,-.3);break;
-          case 'down': // 04 Low Kick : buste en arrière, le tibia fauche au ras du sol, le bras arrière part en balancier.
-            stance(-.02,.95,-.25,1.7);kick(0,1.3,.25,-.1);kick(1,-.42,.119,0);arm(0,.45,1.88);arm(1,-.85,1.25);break;
-          case 'dash': // 05 Charging Knee : corps presque à l'horizontale derrière le genou, jambe arrière tendue, mains en clinch.
-            stance(.25,.98,.55,1.3);kick(0,.6,.78,-1.2);kick(1,-.5,.12,-.3);arm(0,.85,2);arm(1,.7,1.95);break;
-          case 'heavy': // 06 Tiger Roundhouse : genou armé hanche ouverte, puis le tibia fouette au-dessus de la tête, buste en arrière.
-            stance(-.05,1.12,-.1,2.6,c);kick(1,.4,1,-.9,c);stance(.1,1.12,-.6,2.1);kick(1,1.25,1.95,-.1);kick(0,-.1,.119,0);arm(0,.45,1.88);arm(1,-.7,1);break;
-          case 'heavyU': // 07 Ascending Tiger Knee : accroupi, puis le genou monte à la poitrine, les deux poings levés.
-            stance(0,.86,.12,1,c);stance(.05,1.18,-.08,1.1);kick(0,.4,.98,-1.1);kick(1,-.12,.119,0);arm(0,.45,2.3);arm(1,-.15,2.35);break;
-          case 'heavyD':{ // 08 Sweeping Storm : accroupi sur une jambe, main au sol ; la jambe tendue balaie devant, puis derrière.
-            const d=impact===1||impact<0&&striking>0?-1:1;
-            stance(0,.62,.42,1.2);kick(1,-.05*d,.119,0);kick(0,1.5*d,.2,0);target(0,.4*d,.3,-.2);target(1,-.2*d,.95,.3);break;}
-          case 'air': // 09 Rotating Elbows : poings devant la poitrine, coudes sortis de chaque côté, genoux groupés.
-            arm(0,.3,1.62);arm(1,-.25,1.62);kick(0,.3,.62,-.7);kick(1,-.2,.56,-.8);break;
-          case 'airF': // 10 Flying Knee : le genou mène à hauteur de poitrine, mains levées au-dessus de la tête.
-            stance(.1,1.1,.25,1.2);kick(0,.45,.88,-1.2);kick(1,-.4,.3,-.4);arm(0,.5,1.95);arm(1,.3,1.92);break;
-          case 'airB': // 11 Reverse Heel : buste penché vers l'avant, talon tendu derrière à hauteur de hanche, bras ouverts.
-            stance(0,1.1,.55,1);kick(1,-1.4,1.15,1.4);kick(0,.25,.55,-.8);arm(0,.7,1.55);arm(1,-.2,1.95);break;
-          case 'airU': // 12 Sky Kick : jambe tendue à la verticale, buste en arrière, bras ouverts.
-            stance(0,1.1,-.45,1);kick(0,.22,2.45,1.2);kick(1,-.3,.5,-.6);arm(0,-.6,1.45);arm(1,.55,1.3);break;
-          case 'airD': // 13 Meteor Elbow : plongeon tête la première, coude pointé vers le bas, jambes rejetées derrière.
-            stance(0,1.05,.95,1.3);arm(0,.42,.55);arm(1,-.35,1.85);kick(0,-.35,1.05,-.4);kick(1,-.7,.9,-.5);break;
-          case 'special': // 14 Tiger's Breath : fente profonde, le poing arrière part droit à hauteur de poitrine.
-            stance(.18,.98,.18,1.7);plant(.62,-.6);arm(1,1.3,1.45);arm(0,-.25,1.3);break;
-          case 'specialF': // 15 Blazing Rush : direct en fente, coude retourné en pivotant, puis genou volant.
-            if(impact===0||striking<0){const w=striking<0?c:hit;stance(.3,1,.35,1.2,w);arm(0,1.25,1.62,w);arm(1,.35,1.78,w);kick(0,.6,.35,-.3,w);kick(1,-.75,.3,-.2,w)}
-            else if(impact===1){stance(.15,1.08,.1,3.6);arm(1,.75,1.78);arm(0,-.5,1.7);kick(0,.3,.3,-.4);kick(1,-.4,.35,-.3)}
-            else{stance(.1,1.1,.2,1.2);kick(0,.45,.9,-1.2);kick(1,-.7,.5,-.4);arm(0,.6,2.2);arm(1,.4,2.15)}
-            break;
-          case 'specialU': // 16 Heaven's Knee : genou à la poitrine, poing levé au-dessus de la tête, l'autre bras en arrière.
-            stance(.05,1.1,-.1,1);kick(0,.4,.9,-1.1);kick(1,-.05,.2,.2);arm(1,.25,2.6);arm(0,-.4,1.3);break;
-          case 'specialD': // 17 Iron Guard : tibia levé en blocage, garde haute ; si un coup est bloqué, le teep riposte.
-            if(p.act.hit){stance(-.05,1.1,-.4,.85);kick(0,1.4,1.35,1.4);kick(1,-.12,.119,0);guard()}
-            else{stance(0,1.12,-.05,1);kick(0,.35,.95,-1.3);kick(1,-.05,.119,0);arm(0,.55,1.98);arm(1,.4,1.92)}
-            break;
-        }
+      if(muay&&timed&&a==='specialD'){
+        // 17 Iron Guard : tibia levé en blocage, garde haute ; si un coup est bloqué, le teep riposte.
+        if(p.act.hit){stance(-.16,1.06,-.66,.85);kick(0,1.46,1.42,1.4);kick(1,-.14,.119,0);arm(0,.35,1.78);arm(1,-.85,1.35)}
+        else{stance(0,1.12,-.05,1);kick(0,.35,.95,-1.3);kick(1,-.05,.119,0);arm(0,.55,1.98);arm(1,.4,1.92)}
       }
       // Téo suit sa fiche (references/teo.jpg) : chaque coup a sa pose d'armé (k=predict) et sa pose clé.
-      // W(x,y) : une position vue sur la fiche (repère du sol, bassin à 1,152) ramenée dans le corps tourné de roll.
-      const W=(X,Y)=>{const cr=cos(roll),sr=sin(roll),y0=Y-1.152;return [X*cr+y0*sr,-X*sr+y0*cr+1.152]};
       if(foot&&p.act?.charging&&a==='special'){
         const w=smooth((p.act.charge||0)/8);
         // 14 Curve Master, charge : debout, la semelle posée sur le ballon.
         stance(-.08,1.14,-.04,.95,w);kick(0,.48,.43,0,w);kick(1,-.2,.119,0,w);arm(0,.32,1.08,w);arm(1,-.34,1.1,w);headTilt-=.12*w;
       }
-      if(foot&&timed&&poseAttack&&!geste&&!isGrip){
+      if(foot&&timed&&poseAttack&&!geste){
         const c=predict,ix=impact>=0?impact:l&&striking>=0?l.length-1:-1,wide=(k=hit)=>{arm(0,.72,1.52,k);arm(1,-.68,1.5,k)};
         switch(a){
-          // 01 Street Juggling : pied droit, pied gauche, puis volée courte buste en arrière.
-          case 'jab':stance(.02,1.12,-.08,1);kick(0,.62,.58,.5);kick(1,-.12,.119,0);arm(0,.55,1.42);arm(1,-.5,1.5);break;
-          case 'jab2':stance(.05,1.12,-.05,1.25);kick(1,.55,.72,.35);kick(0,.12,.119,0);arm(1,.5,1.45);arm(0,-.52,1.48);break;
-          case 'jab3':stance(-.12,1.08,-.42,.85);kick(0,1.3,1.25,1.3);kick(1,-.2,.119,0);arm(0,-.1,1.85);arm(1,-.72,1.5);break;
-          case 'side': // 02 Outside Touch : accroupi, le bord externe du pied frappe bas, bras ouverts.
-            stance(.1,.92,.35,1.45);kick(0,1.02,.25,-.1);kick(1,-.48,.119,0);arm(0,.78,1.5);arm(1,-.66,1.42);break;
-          case 'up': // 03 Sombrero Flick : le ballon est levé, puis la pointe monte sous le menton, buste renversé.
-            if(ix<1){stance(0,1.1,-.2,1);kick(0,.62,.95,.9);kick(1,-.15,.119,0);wide()}
-            else{stance(-.15,1.08,-.58,.9);kick(0,.48,2.02,1.25);kick(1,-.15,.119,0);arm(0,-.62,1.5);arm(1,.58,1.62)}
-            break;
-          case 'down': // 04 Sliding Tackle : la jambe avant glisse au ras du sol, l'autre repliée dessous, un bras en arrière.
-            stance(-.12,.56,-.18,1);kick(0,1.32,.15,.3);kick(1,-.32,.16,-.7);arm(0,.48,.82);arm(1,-.82,1.22);break;
-          case 'dash': // 05 Body Feint Rush : feinte du buste vers l'arrière, puis charge de l'épaule, jambe arrière en poussée.
-            stance(-.18,1.02,-.15,.55,c);arm(0,.2,1.55,c);arm(1,-.7,1.6,c);
-            stance(.25,.95,.65,1.3);kick(0,.72,.25,-.2);kick(1,-.88,.3,-.6);arm(0,.42,1.3);arm(1,-.62,1.55);break;
-          case 'heavy': // 06 Thunder Shot : appui à côté du ballon, le cou-de-pied traverse, un bras haut, l'autre en arrière.
-            kick(1,-.95,.95,1.1,c);kick(0,.25,.119,0,1);stance(-.05,1.05,.18,1.5,c);
-            stance(.15,1.,.36,1.65);kick(0,.12,.119,0);kick(1,1.28,.55,.95);arm(1,.6,1.88);arm(0,-.68,1.48);break;
-          case 'heavyU': // 07 Sky Rocket Volley : la pointe lève le ballon, puis la jambe monte à la verticale.
-            if(ix<1){stance(.1,.95,.22,1.2);kick(1,.92,.3,.4);kick(0,.05,.119,0,1);arm(0,.5,1.4);arm(1,-.6,1.5)}
-            else{stance(-.1,1.12,-.62,1);kick(1,.25,2.45,1.3);kick(0,-.1,.119,0,1);arm(0,-.66,1.2);arm(1,.52,1.3)}
-            break;
-          case 'heavyD':{ // 08 Double Spin Tackle : accroupi sur une main, la jambe tendue balaie devant, puis derrière.
-            const d=ix===1?-1:1;
-            stance(0,.6,.42,1.2);kick(1,-.05*d,.119,0);kick(0,1.48*d,.32,.2);target(0,-.42*d,.12,-.2);target(1,.25*d,1.3,.3);break;}
-          case 'air':{ // 09 Around the World : le pied tourne quatre fois autour du ballon, puis frappe.
-            const g=TAU*4*saturate(striking/12);
-            stance(0,1.1,-.12,1);arm(0,.62,1.92);arm(1,-.6,1.95);kick(1,-.22,.42,-.6);
-            if(ix<4)kick(0,.58+.26*cos(g),.82+.26*sin(g),.4);else kick(0,1.2,1,1.1);break;}
-          case 'airF': // 10 Flying Volley : volée diagonale, jambe tendue, l'autre repliée, buste en arrière.
-            stance(0,1.1,-.38,1.1);kick(0,1.35,1.58,1.2);kick(1,-.45,.62,-.6);arm(0,-.42,1.85);arm(1,.62,1.6);break;
-          case 'airB': // 11 Scorpion Kick : plongée face au sol, les talons passent par-dessus le dos.
-            roll=-1.25*hit;stance(0,1.15,.15,1);kick(0,...W(-.55,2.05),1.4);kick(1,...W(-.35,1.85),1.4);
-            target(0,...W(.95,.45),-.2);target(1,...W(.8,.35),.3);headTilt+=.35;break;
-          case 'airU': // 12 Power Header : coup de tête vers le haut, bras en arrière, un genou levé.
-            stance(0,1.15,-.28,1);headTilt+=.55;arm(0,-.38,1.25);arm(1,.32,1.15);kick(0,.38,.72,-.7);kick(1,-.25,.35,-.5);break;
-          case 'airD': // 13 Meteor Bicycle Kick : corps renversé, tête en bas, le talon descend en ciseau.
-            roll=2.3*hit;stance(0,1.1,-.1,1);kick(0,...W(.85,.4),.6);kick(1,...W(.3,2.15),1);
-            target(0,...W(-.7,.8),-.2);target(1,...W(-.95,1.35),.3);break;
           case 'special':{ // 14 Curve Master : la frappe change avec l'effet choisi.
             const e=p.ball?.effect||(p.u?.y>.5?'curve':p.u?.y<-.5?'trivela':(p.u?.x||0)*p.face<-.5?'knuckle':'normal');
             kick(1,-.7,.7,1,c);kick(0,.05,.119,0,1);stance(-.05,1.05,.15,1.2,c);
-            if(e==='normal'){stance(.12,1.02,.3,1.35);kick(0,.05,.119,0);kick(1,1.,.35,.8);arm(0,-.7,1.42);arm(1,.55,1.6)}
-            else if(e==='curve'){stance(.05,1.02,.2,1.9);kick(0,.02,.119,0);kick(1,.85,.32,.5);arm(0,-.75,1.75);arm(1,.62,1.5)}
-            else if(e==='trivela'){stance(.08,1.06,.18,.55);kick(0,.0,.119,0);kick(1,.82,.28,.2);arm(0,.55,1.7);arm(1,-.62,1.45)}
-            else{stance(.05,1.12,.05,1.1);kick(0,-.05,.119,0);kick(1,.95,.55,1.2);arm(0,-.55,1.48);arm(1,.5,1.5)}
+            if(e==='normal'){stance(.04,1,.02,2.2);kick(0,.08,.119,0);kick(1,1.24,.5,.9);arm(0,-.92,1.4);arm(1,.62,1.88)}
+            else if(e==='curve'){stance(-.02,.98,-.2,2.5);kick(0,.02,.119,0);kick(1,1.18,.44,.5);arm(0,-.95,1.72);arm(1,.72,1.6)}
+            else if(e==='trivela'){stance(.06,1,.26,.35);kick(0,.0,.119,0);kick(1,1.16,.36,.2);arm(0,.85,1.72);arm(1,-.92,1.5)}
+            else{stance(-.04,1.1,-.24,1.2);kick(0,-.05,.119,0);kick(1,1.16,.78,1.2);arm(0,-.75,1.5);arm(1,-.55,1.8)}
             break;}
           case 'specialF': // 15 Elastico Rush : double passement, elastico, double contact, rabona.
             if(ix<1){const g=TAU*saturate(striking/4);stance(.1,.92,.3,1.3);kick(0,.72+.2*cos(g),.25+.2*max(0,sin(g)),.2);kick(1,-.45,.119,0);wide()}
             else if(ix===1){stance(.15,.9,.35,.75);kick(0,.98,.2,.2);kick(1,-.4,.119,0);wide()}
             else if(ix===2){stance(.2,.95,.3,1.25);kick(1,.88,.25,.2);kick(0,-.1,.119,0);wide()}
-            else{stance(.1,1.02,.22,2.05);kick(0,.32,.119,0);kick(1,.78,.32,.6);arm(0,.75,1.62);arm(1,-.7,1.6)}
+            else{stance(.1,.98,.12,2.4);kick(0,.3,.119,0);kick(1,1.12,.42,.7);arm(0,-.9,1.5);arm(1,.62,1.8)}
             break;
           case 'specialU': // 16 Rainbow Ascension : ballon pincé, talon qui le lève par-dessus la tête, appui dessus, salto.
             stance(0,.85,.2,1,c);kick(0,.12,.25,-.5,c);kick(1,-.12,.25,-.5,c);
@@ -1760,7 +1314,7 @@ const elan={
               else if(z===1){stance(-.05,1.1,-.05,1);kick(0,.35,.95,-.8);kick(1,-.1,.119,0);wide()}
               else if(z===2){stance(-.1,1.08,-.42,1);plant(.35,-.4);arm(0,.75,1.55);arm(1,-.75,1.6);headTilt-=.2}
               else{stance(-.05,1.12,-.25,1);plant(.3,-.3);arm(0,.82,1.72);arm(1,-.82,1.75);headTilt+=.45}
-            }else{stance(-.1,1.05,-.4,.9);kick(0,1.4,1.25,1.3);kick(1,-.2,.119,0);arm(0,-.2,1.9);arm(1,-.8,1.5)}
+            }else{stance(-.18,1.04,-.62,.8);kick(0,1.44,1.32,1.3);kick(1,-.22,.119,0);arm(0,.1,1.95);arm(1,-1,1.25)}
             break;}
         }
       }
@@ -1914,32 +1468,9 @@ const elan={
             swing(.62*smooth((n-30)/6),smooth((n-12)/9));
           }
         }else if(a==='ledge'||a==='throw'||a==='grab')sling=true;
-        else if(m&&poseAttack&&!geste){
-          if(a==='jab'){stance(.16,1.06,.2,1.5);arm(0,.66,1.43);arm(1,-.42,1.5);turnTo(1,.04,0,hit)}
-          else if(a==='jab2'){stance(.17,1.04,.24,.9+.6*beatAt);arm(0,.72,mix(1.85,1.22,beatAt));arm(1,-.4,1.35);at(mix(2.1,-.5,smooth(beatAt)),k)}
-          else if(dash){stance(.3,.9,.5,1.6);plant(.75,-.6);arm(0,.8,1.12);turnTo(1,-.22,.05,k);join(k)}
-          else if(a==='airD'){stance(-.1,1.12,.16,1.2);target(0,.52,mix(1.8,1.3,beatAt),.06,hit);turnTo(-.1,-1,0,k);join(k);kick(0,-.02,.52,-.8);kick(1,-.52,.68,-1)}
-          else if(a==='airF'){stance(.08,1.08,mix(-.15,.45,beatAt),1.1);arm(0,.6,mix(2.2,1.2,beatAt));at(mix(2,-.75,smooth(beatAt)),k);join(k);kick(0,.35,.5,-.5);kick(1,-.45,.44,-.8)}
-          else if(back){stance(-.12,1.08,-.3,mix(1.2,-.5,beatAt));target(0,mix(.2,-.62,beatAt),1.5,.2);at(mix(.9,3.4,smooth(beatAt)),k);kick(0,.3,.5,-.5);kick(1,-.4,.45,-.8);turnHead-=hit*2}
-          else if(a==='air'){yaw+=TAU*stroke;const c=V(sin(yaw),0,cos(yaw));hands[0].lerp(V(.6*c.x,1.42,.6*c.z),hit);turnTo(c.x,-.06,c.z,k);join(hit);kick(0,.3,.52,-.6);kick(1,-.3,.44,-.8)}
-          else if(a==='specialD'){
-            // Le drapeau se plante d'un coup sec.
-            stance(mix(-.05,.12,beatAt),mix(1.09,.95,beatAt),mix(-.1,.42,beatAt),1.35,k);target(0,.74,mix(2.15,1.22,smooth(beatAt)),-.1,k);target(1,.6,mix(2,1.06,smooth(beatAt)),.16,k);turnTo(.04,-1,0,k);plant(.5,-.45,k);
-          }else if(high){
-            // De bas en haut, jusqu'au-dessus de la tête.
-            const q=smooth(beatAt);
-            stance(.06,1.1,mix(.3,-.2,q),mix(.5,1.25,q),k);target(0,mix(.5,.42,q),mix(1.02,2.35,q),.2*(1-q),k);at(mix(-1.5,1.55,q),k);join(k);
-            if(a==='specialU'||air){kick(0,.3,.5,-.6,k);kick(1,-.3,.28,-.8,k)}else plant(.45,-.42,k);headTilt+=.35*k*q;
-          }else if(low){
-            stance(.02,power?.72:.8,.42,power?.7:.45,k);plant(.62,-.55,k);
-            if(power){
-              // Le club rase le sol sur un tour complet.
-              yaw+=TAU*turns*stroke;const c=V(sin(yaw-.6),0,cos(yaw-.6));target(0,.1+.5*c.x,.86,.5*c.z,k);turnTo(c.x,-.62,c.z,k);join(k);
-            }else{target(0,.3+.25*beatAt,.98,.2,k);at(mix(-2.5,-.5,smooth(beatAt)),k,.1);join(k)}
-          }else if(ult){
-            stance(-.06,1.07,.04,.8,k);target(0,-.42,1.52,-.1,k);turnTo(-.72,.69,-.1,k);target(1,1.08,1.36+.1*sin(t*40)*hit,.18,k);plant(.4,-.42,k);
-          // À la fin du geste, le club redescend par l'avant, comme il est monté.
-          }else swing(beatAt-.45*smooth(1-out),k,a==='special'?.66:side&&!power?.8:1,a==='specialF'||power?.06:0);
+        else if(m&&a==='specialD'){
+          // Le drapeau se plante d'un coup sec.
+          stance(mix(-.05,.16,beatAt),mix(1.12,.86,beatAt),mix(-.2,.52,beatAt),1.35,k);target(0,mix(.5,.8,beatAt),mix(2.3,1.2,smooth(beatAt)),-.1,k);target(1,.6,mix(2.1,1.04,smooth(beatAt)),.16,k);turnTo(.04,-1,0,k);plant(.62,-.58,k);
         }
       }
       // Venus : tous ses gestes, coups compris, sont écrits dans venus/gestes.js avec les outils d'ici.
@@ -1953,11 +1484,6 @@ const elan={
       const armed=p.act?.loadAt||(charging&&power?1:armPose&&!a.startsWith('heavy')?round(m.prep*.35):0),load=armed&&striking<0?smooth((frame+1)/armed)*(1-min(1,hit)):0;
       if(load){
         const c=armPose,rel=p.act.held&&!charging?saturate((p.act.t-p.act.loadAt)/5):0;
-        if(c&&!geste){
-          const {s,h,f:F,toe}=c;stance(...s,load);
-          for(let i=0;i<2;i++){target(i,...h[i],load);aim(i,...F[i],load);toeLift[i]=mix(toeLift[i],i===c.leg?toe??0:0,load)}roll=mix(roll,0,load);
-          if(c.club)club.normalize().lerp(V(...c.club).normalize(),load).normalize();
-        }
         // La puissance se lit dans le corps : il s'écrase, se vrille, respire, puis tremble. À la libération il se tasse encore, puis explose.
         const breath=sin(t*(4+5*tension)),shake=load*tension*.02;
         y-=load*(.075*tension+.055*sin(PI*rel)+.012*breath);lean+=load*(.07*tension+.012*breath);if(!golf)yaw-=load*.2*tension;
@@ -2022,7 +1548,7 @@ const elan={
               hands[1].lerp(ball.position.clone().add(V(.218,-.051,.045)),1-porte);
             }else if(a==='specialU'){
               ball.position.lerp(V(.302,2.657,0),hit);
-            }else if(!isGrip&&a!=='throw'&&a!=='specialF'&&a!=='ledge'&&!ult){
+            }else if(a!=='throw'&&a!=='specialF'&&a!=='ledge'&&!ult){
               hands[1].copy(ball.position).add(V(.218,-.051,.045));
             }else{
               ball.position.x-=.208;ball.position.z-=.239;
