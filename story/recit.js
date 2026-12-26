@@ -137,7 +137,7 @@ const recit=(()=>{
   const s=act.peuple(L.id,P).find(s=>s.id===h.id)||{},a=r.av;
   Object.assign(h,{geste:s.geste||a.geste,humeur:s.humeur||'calme',dir:a.rest>0?a.dir:s.dir??a.dir,extra:s.extra,path:s.path||a.path,leg:a.leg,rest:a.rest,arret:a.arret});
  }
- const lancer=(fn,...a)=>{if(scene)return false;vie.lache();bagarreurs.lache();cible=null;hero.path=null;hero.moved=0;scene=fn(...a);press.ok=false;return true};
+ const lancer=(fn,...a)=>{if(scene)return false;vie.lache();bagarreurs.lache();compagnons.lache();cible=null;hero.path=null;hero.moved=0;scene=fn(...a);press.ok=false;return true};
 
  // ── Un pas de 1/60 s.
  function step(u,taps){
@@ -255,7 +255,7 @@ const recit=(()=>{
   c=ctx;bars.h+=((scene?over||decor?0:bars.ample?112:54:56*bagarreurs.tension)-bars.h)*(bars.ample?.24:.12);if(bars.h>.5){box(0,0,1600,bars.h,ink);box(0,900-bars.h,1600,bars.h,ink)}
   if(veil.k>0){c.globalAlpha=ease(veil.k);box(0,0,1600,900,veil.c);c.globalAlpha=1}
   if(!scene&&!over&&cible&&veil.k<.3)icone(cible,t);
-  if(titre)titrer();guidage.draw(t);
+  if(titre)titrer();guidage.draw(t);compagnons.draw();
   progres.sante(t);if(over)over.draw(t);
   if(dial&&!over)parole(t);if(ask&&!over){if(ask.mot){dial=ask.mot;parole(t);dial=null}reponses(t)}
   if(hold>3&&scene){const k=min(1,hold/42);c.strokeStyle=ink;c.lineWidth=15;c.beginPath();c.arc(1510,90,26,0,7);c.stroke();c.strokeStyle=paper;c.lineWidth=7;c.beginPath();c.arc(1510,90,26,-PI/2,-PI/2+k*2*PI);c.stroke();for(const x of [-10,2])poly([1510+x,80,1510+x+11,90,1510+x,100],paper)}
@@ -297,6 +297,6 @@ const recit=(()=>{
   // Vide la scène : retour au menu principal.
   // Fin du passage accéléré : ce qui suit se joue (combat, choix).
   tenir(v=true){skip=false;hold=0;serre=v},
-  quitter(){if(!hero)return;guidage.quitter();bagarreurs.lache();for(const h of every.values())h.hide();if(L)L.root.visible=false;foule.forEach(f=>{if(f.o)f.o.visible=false});for(const h of [hero,...every.values()])if(h?.rig)world.remove(h.rig.root);every.clear();heads.clear();gens=[];foule=[];suite=[];scene=dial=ask=over=decor=rail=titre=histo=null;skip=false;L=monde.here=null;monde.shot=null;log.length=0;veil.k=veil.to=1;libreCam=true;opts.auto=false}};
+  quitter(){if(!hero)return;guidage.quitter();bagarreurs.lache();compagnons.quitter();for(const h of every.values())h.hide();if(L)L.root.visible=false;foule.forEach(f=>{if(f.o)f.o.visible=false});for(const h of [hero,...every.values()])if(h?.rig)world.remove(h.rig.root);every.clear();heads.clear();gens=[];foule=[];suite=[];scene=dial=ask=over=decor=rail=titre=histo=null;skip=false;L=monde.here=null;monde.shot=null;log.length=0;veil.k=veil.to=1;libreCam=true;opts.auto=false}};
  return api;
 })();

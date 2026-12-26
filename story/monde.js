@@ -314,7 +314,7 @@ const monde=(()=>{
   }
   // Hors de vue, le corps quitte la scène : cent habitants endormis ne coûtent rien.
   hide(){if(this.rig){this.rig.root.visible=false;this.rig.root.removeFromParent()}}
-  point(name){this.rig.root.updateMatrixWorld(true);return new T.Vector3().setFromMatrixPosition(this.rig.parts[name].matrixWorld)}
+  point(name){this.body().root.updateMatrixWorld(true);return new T.Vector3().setFromMatrixPosition(this.rig.parts[name].matrixWorld)}
  }
  // Accessoires accrochés à une pièce du corps.
  const attach=(h,part,make,pos=[0,0,0],rot=[0,0,0])=>{const b=new Moule(),o=new T.Group();b.dessous=true;make(b);b.mesh(o);o.position.set(...pos);o.rotation.set(...rot);h.rig.parts[part].add(o);return o};

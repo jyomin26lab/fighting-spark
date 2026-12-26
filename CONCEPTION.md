@@ -370,6 +370,8 @@ Des données, pas du moteur. Ajouter quelqu’un ne touche aucun fichier de code
 
 ### Les bagarreurs
 
+`compagnons.js` : ce que Ren et Mei se disent pendant que le joueur marche (`BAVARDAGES`, une seule fois chacun, suspendus par une scène ou une poursuite et repris à la même réplique), ce qu’ils répondent quand on leur parle (`PROPOS`), où se trouve Kaï selon l’étape et l’heure (`ou`), et sa revanche. Ajouter un bavardage : une ligne et ses textes. Leurs scènes sont dans `acte1.js`. Qui ils sont : `sons/VOIX.md`. Fil à tenir : Kaï n’appelle le protagoniste par son prénom qu’au portail, le soir ; Mei ne dit jamais ce qu’elle voit chez lui. Contrôle : `node tests/compagnons.cjs`.
+
 `bagarreurs.js` : ceux qui poursuivent le joueur pour se battre, présents une fois la route ouverte, absents pendant la fin de l’acte. Ajouter quelqu’un : une ligne dans `GENS` et quatre répliques `b_<id>_*` ; une place à découvert, d’où il voit loin.
 
 - Rien ne s’écrit à l’écran. Le Spark qui s’allume, le doigt tendu et le son disent qu’il a vu ; les deux bandes noires se resserrent avec la distance ; `recit.ample` les élargit pour l’entrée en combat, dans tous les duels du récit.
