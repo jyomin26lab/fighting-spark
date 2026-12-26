@@ -3,7 +3,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),read=f=>fs.readFileSync(__dirname+'/../'+f,'utf8');
 global.window=global;require('../vendor/three.js');global.clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 require('../athletes.js');
-const {coiffures,wardrobe}=new Function(read('story/coiffures.js')+'\n'+read('story/apparence.js').replace("'use strict';",'')+'\nglobalThis.coiffures=coiffures;globalThis.wardrobe=wardrobe;return {coiffures,wardrobe}')();
+const {coiffures,wardrobe}=new Function(['coiffures','corps','etoffes','costumes'].map(f=>read('story/'+f+'.js').replace("'use strict';",'')).join('\n')+'\n'+read('story/apparence.js').replace("'use strict';",'')+'\nObject.assign(globalThis,{coiffures,etoffes,wardrobe});return {coiffures,wardrobe}')();
 const W=wardrobe,V=THREE.Vector3,fiche=(s,o={})=>({...W.fresh(),coiffure:W.STYLES.indexOf(s),cheveux:11,...o}),LONGS=['long','queue','couettes','tresses'];
 const pose=(rig,t,o={})=>{rig.root.updateMatrixWorld(true);rig.pose({id:rig.id,i:0,anim:'idle',ground:true,face:1,ball:{},now:0,...o},t);rig.suivre(t)};
 const points=rig=>rig.parts.visage.geometry.attributes.position.array;

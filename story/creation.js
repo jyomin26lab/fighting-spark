@@ -28,7 +28,7 @@ const creation=(()=>{
  // Pièce du corps visée, hauteur en plus, recul, angle.
  const CADRES={corps:['cuisse1',.08,6.6,.1],tete:['visage',.1,2.2,.25],sourcils:['visage',.06,1.4,.12],yeux:['visage',.0,1.35,.12],coiffure:['visage',.13,2.8,.45],haut:['veste',.32,2.5,.25],bas:['jambe1',.02,3,.25],chaussures:['pied1',.02,1.5,.75],accessoire:['visage',.12,2.7,.35]},TAILLE=112;
  const photos=new Map();let studio=null;
- const modele=(look,geste,t,dir,{x=0,K=1,humeur='calme'}={})=>{const r=W.person(look);r.pose({id:r.id,i:0,anim:'idle',ground:true,face:1,play:{v:gestes.G[geste](t)},ball:{},now:0},t);r.mood?.(humeur,false,false);r.root.traverse(o=>{if(/ballon|esprit/.test(o.name))o.visible=false});r.root.rotation.y=dir;r.root.position.x=x;r.root.scale.setScalar(K);r.root.updateMatrixWorld(true);return r};
+ const modele=(look,geste,t,dir,{x=0,K=1,humeur='calme'}={})=>{const r=W.person(look);r.pose({id:r.id,i:0,anim:'idle',ground:true,face:1,play:{v:gestes.G[geste](t),droit:true},ball:{},now:0},t);r.mood?.(humeur,false,false);r.root.traverse(o=>{if(/ballon|esprit/.test(o.name))o.visible=false});r.root.rotation.y=dir;r.root.position.x=x;r.root.scale.setScalar(K);r.root.updateMatrixWorld(true);r.suivre(t);return r};
  // Un tirage : de vrais modèles, un fond transparent, rendus hors de l'écran.
  function tirer(corps,l,h,oeil,vers){
   studio??=(()=>{const T=THREE,scene=new T.Scene(),cam=new T.PerspectiveCamera(24,1,.1,30),a=new T.DirectionalLight(0xfff2e0,2.9),b=new T.DirectionalLight(0x5ad8e8,1.5);a.position.set(-2,3,4);b.position.set(3,2,-2);scene.add(new T.HemisphereLight(0xe8f4ff,0x6a7a90,1.7),a,b);return {scene,cam,rt:new T.WebGLRenderTarget(l,h)}})();

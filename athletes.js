@@ -419,7 +419,7 @@ const elan={
         base==='bras'?radial(M.upperT,M.shoulderVolume):base==='avant-bras'?radial(M.foreT):
         base==='cuisse'?radial(M.thighT):base==='jambe'?radial(M.calfT,1,1):null;
       // Peau satinée, tissu mat, chaussures plus lisses, club en métal et bois verni.
-      const surface=V9?V9.surface(skin):base==='club'?col=>col===0xd9d3e6||col===0xffc46b?[.28,.85]:col===ink?[.8,0]:[.36,0]:col=>[max(.12,(col===skin?.7:base==='pied'?.48:col===hair?.62:.86)-(col===skin?0:M.gloss)),0];
+      const surface=V9?V9.surface(skin):base==='club'?col=>col===0xd9d3e6||col===0xffc46b?[.28,.85]:col===ink?[.8,0]:[.36,0]:col=>M.look&&wardrobe.surface(col)||[max(.12,(col===skin?.7:base==='pied'?.48:col===hair?.62:.86)-(col===skin?0:M.gloss)),0];
       // Ce qui dépasse du crâne flotte, d'autant plus que c'est loin ; la capuche et les pans de ceinture aussi. Un casque ou un bonnet, non.
       const mou=M.look?wardrobe.mou(base,M.look):base==='visage'?(c,[x,y,z])=>c===hair||c===edge&&!rugby&&!nage&&!golf?smooth((Math.hypot(x/.24,(y-.02)/.28,z/.25)-1.02)/.9):0:null;
       return {warp,surface,mou,facets:M.facets,contrast:M.contrast,sides:M.parts[base]?.sides||0};
@@ -833,7 +833,11 @@ const elan={
       knee.copy(start).addScaledVector(diff,x).addScaledVector(bend,sqrt(max(.002,l1*l1-x*x)));
       link(a,start,knee);
       link(b,knee,end);
+      if(M.look){tourner(a);tourner(b)}
     }
+    // Un habitant porte des vêtements qui ont un devant et un côté : le segment ne roule jamais sur lui-même, son +x suit le pli (devant du genou, pointe du coude).
+    const axe=new T.Matrix4(),long=V(),plan=V(),bord=V();
+    function tourner(o){long.copy(Y).applyQuaternion(o.quaternion);plan.copy(bend).addScaledVector(long,-long.dot(bend)).normalize();o.quaternion.setFromRotationMatrix(axe.makeBasis(plan,long,bord.crossVectors(plan,long)))}
     const height=M.height,gait=height*legK;
     // L'historique du rendu reste local au rig. Au changement de vie, le jeu fournit
     // un nouvel objet joueur et ne récupère donc ni appui ni transition d'avant le KO.
@@ -2104,7 +2108,9 @@ const elan={
         const s=i?1:-1, limb=sides[i], {L1,L2,K1,K2,armK,legK}=own[i];
         const shoulder=V(-s*.314*width*M.shoulders,.564*M.torso,.015).applyQuaternion(trunk.quaternion).add(hips);
         const shoulder0=V(-s*.314,.564,.015).applyQuaternion(lean0).add(hips0);
-        const hip=hips.clone().add(V(-s*.094*M.pelvis,.002,s*.137*width*M.pelvis)),hip0=hips0.clone().add(V(-s*.094,.002,s*.137));
+        // En garde, le bassin est de trois quarts ; un habitant de l'histoire se tient droit et ses hanches suivent la moitié de la torsion du buste.
+        const face=p.play?.droit?Math.PI/2+(yaw-Math.PI/2)*.5:0,hx=face?.166*cos(face):.094,hz=face?.166*sin(face)*.92:.137;
+        const hip=hips.clone().add(V(-s*hx*M.pelvis,.002,s*hz*width*M.pelvis)),hip0=hips0.clone().add(V(-s*hx,.002,s*hz));
         const toe=feet[i].clone(), wrist=hands[crossed?1-i:i].clone();
         toe.y-=1.152;wrist.y-=1.152;
         // Points de frappe : un membre tendu pendant un coup vise le même point du monde que l'ancien gabarit, pour que
@@ -2270,11 +2276,14 @@ const elan={
     if(mains9){Object.assign(mains9,{pivot,mains:[parts['main-1'],parts.main1],pieds:[parts['pied-1'],parts.pied1],buste:parts.veste});const corps=pose;pose=(p,t)=>{corps(p,t);if(body.visible)G9.tenir(mains9,p,t)}}
     if(V9){V9.monter(rig,c9,M,mat);const corps=pose;pose=(p,t)=>{corps(p,t);if(body.visible)V9.poser(rig,p,t)}}
     pose({face:1,ground:true},0);
+    // Manteaux, jupes, ceintures : le tissu qui pend (story/etoffes.js).
+    rig.morph=M;const flotte=M.look?etoffes.monter(rig,shape('veste').warp,mat):null;
     // Mouvement secondaire : mèches, capuche et sac ont du retard sur le corps (locomotion.Ressort). À appeler une fois le corps placé dans le monde.
     const traine=[head,trunk].map((o,i)=>({o,geo:o.geometry,mou:o.geometry.userData.souples,at:i?V(0,.6,-.25):V(0,.1,-.2),r:new locomotion.Ressort(i?{raideur:260,amorti:13,air:.004,borne:.07}:{raideur:230,amorti:11,air:.0065,borne:.13})})).filter(q=>q.mou),
       sac={r:new locomotion.Ressort({raideur:340,amorti:12,air:.0008,borne:.055})},point=V(),inverse=new T.Matrix4();
     rig.suivre=function(t){
       if(V9)V9.suivre(rig,t);
+      flotte?.(t);
       const retard=(o,at,r)=>{point.copy(at).applyMatrix4(o.matrixWorld);const d=r.suivre(point.x,point.y,point.z,t);point.x+=d[0];point.y+=d[1];point.z+=d[2];return point.applyMatrix4(inverse.copy(o.matrixWorld).invert()).sub(at)};
       for(const q of traine){
         q.o.updateWorldMatrix(true,false);const d=retard(q.o,q.at,q.r);

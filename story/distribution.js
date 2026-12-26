@@ -6,11 +6,11 @@ const distribution=(()=>{
  // Une personne : sa fiche d'apparence, la couleur de son nom, la hauteur de sa voix écrite.
  const A={adulte:true};
  const gens={
-  kanda:{coul:'#5ae0d0',timbre:.86,look:{...A,corps:'moyen',tete:1,peau:1,coiffure:'ebouriffe',cheveux:1,yeux:1,iris:0,sourcils:1,haut:'blouse',bas:'pantalon',chaussures:'basses',accessoire:'rondes',teintes:{haut:'#fbfaf4',accent:'#1fa89a',bas:'#26304a',chaussures:'#8a4a2a',cheveux:'#4a3226'}}},
+  kanda:{coul:'#5ae0d0',timbre:.86,look:{...A,corps:'moyen',tete:1,peau:1,coiffure:'ebouriffe',cheveux:1,yeux:1,iris:0,sourcils:1,haut:'kanda',bas:'pantalon',chaussures:'bottines',accessoire:'rondes',teintes:{haut:'#fbfaf4',accent:'#1fa89a',bas:'#26304a',chaussures:'#8a4a2a',cheveux:'#4a3226'}}},
   maman:{coul:'#ff9a7a',timbre:1.1,look:{...A,corps:'fin',tete:0,peau:1,coiffure:'chignon',cheveux:2,yeux:0,iris:2,cils:1,haut:'tablier',bas:'pantalon',chaussures:'sandales',teintes:{haut:'#f0b03a',accent:'#fff4e0',bas:'#5a6a9c',chaussures:'#c87a4a'}}},
-  ren:{coul:'#ffb02a',timbre:1.28,athleteId:0,look:{age:13,corps:'elance',tete:1,peau:4,coiffure:'afro',cheveux:0,yeux:4,iris:0,sourcils:2,taille:3,haut:'debardeur',bas:'short',chaussures:'montantes',accessoire:'bandeau',teintes:{haut:'#ff9a1f',accent:'#26346a',bas:'#26346a',chaussures:'#ffffff'}}},
-  mei:{coul:'#b8a0ff',timbre:1.36,athleteId:1,look:{age:12,corps:'fin',tete:3,peau:0,coiffure:'carre',cheveux:0,yeux:2,iris:6,cils:1,sourcils:0,taille:1,haut:'kimono',bas:'pantalon',chaussures:'sandales',accessoire:'barrettes',teintes:{haut:'#eef0ff',accent:'#6a4ac8',bas:'#eef0ff',chaussures:'#6a4ac8'}}},
-  kai:{coul:'#8ab4ff',timbre:1.02,athleteId:5,look:{age:14,corps:'moyen',tete:3,peau:1,coiffure:'meche',cheveux:8,yeux:2,iris:4,sourcils:1,taille:4,haut:'technique',bas:'jogging',chaussures:'course',teintes:{haut:'#1c2438',accent:'#c8d8ff',bas:'#141a2a',chaussures:'#e8eeff'}}},
+  ren:{coul:'#ffb02a',timbre:1.28,athleteId:0,look:{age:13,corps:'elance',tete:1,peau:4,coiffure:'afro',cheveux:0,yeux:4,iris:0,sourcils:2,taille:3,haut:'ren',bas:'short',chaussures:'montantes',accessoire:'bandeau',teintes:{haut:'#ff9a1f',accent:'#26346a',bas:'#26346a',chaussures:'#ffffff'}}},
+  mei:{coul:'#b8a0ff',timbre:1.36,athleteId:1,look:{age:12,corps:'fin',tete:3,peau:0,coiffure:'carre',cheveux:0,yeux:2,iris:6,cils:1,sourcils:0,taille:1,haut:'mei',bas:'pantalon',chaussures:'sandales',accessoire:'barrettes',teintes:{haut:'#eef0ff',accent:'#6a4ac8',bas:'#eef0ff',chaussures:'#6a4ac8'}}},
+  kai:{coul:'#8ab4ff',timbre:1.02,athleteId:5,look:{age:14,corps:'moyen',tete:3,peau:1,coiffure:'meche',cheveux:8,yeux:2,iris:4,sourcils:1,taille:4,haut:'kai',bas:'jogging',chaussures:'course',teintes:{haut:'#1c2438',accent:'#c8d8ff',bas:'#141a2a',chaussures:'#e8eeff'}}},
   // Rencontres de la route.
   nino:{coul:'#8ee04a',timbre:1.3,athleteId:2,look:{age:12,corps:'fin',tete:0,peau:3,coiffure:'boucle',cheveux:2,yeux:4,iris:3,haut:'sport',bas:'short',chaussures:'course',teintes:{haut:'#e8f0ff',accent:'#2a9a4a',bas:'#2a9a4a',chaussures:'#ffe03a'}}},
   saki:{coul:'#ff8ab8',timbre:1.24,athleteId:1,look:{age:13,corps:'costaud',tete:2,peau:2,coiffure:'queue',cheveux:1,yeux:1,iris:1,cils:1,haut:'kimono',bas:'pantalon',chaussures:'sandales',teintes:{haut:'#ffd0dc',accent:'#c8283a',bas:'#ffd0dc',chaussures:'#c8283a'}}},
@@ -33,8 +33,8 @@ const distribution=(()=>{
   voisine:{coul:'#e8b8a8',timbre:1.04,look:{...A,corps:'moyen',tete:0,peau:1,coiffure:'chignon',cheveux:7,cils:1,haut:'tee',bas:'jupe',chaussures:'sandales',accessoire:'echarpe',teintes:{haut:'#8a5a7a',accent:'#f0d8c0',bas:'#4a4a6a',chaussures:'#6a4a3a'}}},
   leo:{coul:'#ffd8b0',timbre:1.4,look:{age:11,corps:'fin',tete:0,peau:2,coiffure:'court',cheveux:3,yeux:4,iris:3,taille:1,haut:'uniforme',bas:'short',chaussures:'basses',teintes:{haut:'#f0f2ff',accent:'#ff9a2a',bas:'#26346a',chaussures:'#ffffff'}}},
   // NULL : la sprinteuse et le gardien de l'unité quatre.
-  null1:{coul:'#b86aff',timbre:.9,look:{...A,corps:'fin',tete:1,peau:6,taille:1,coiffure:'queue',cheveux:0,iris:6,cils:1,haut:'technique',bas:'jogging',chaussures:'course',accessoire:'masque',teintes:{haut:'#141c3a',accent:'#a85aff',bas:'#b8a0e0',chaussures:'#ece6d8',cheveux:'#7a34c8'}}},
-  null2:{coul:'#8a5aff',timbre:.62,taille:1.16,look:{...A,corps:'costaud',tete:2,peau:2,taille:4,coiffure:'rase',cheveux:0,haut:'technique',bas:'pantalon',chaussures:'montantes',accessoire:'masque',teintes:{haut:'#1a1626',accent:'#b89aff',bas:'#141220',chaussures:'#26203a'}}}
+  null1:{coul:'#b86aff',timbre:.9,look:{...A,corps:'fin',tete:1,peau:6,taille:1,coiffure:'queue',cheveux:0,iris:6,cils:1,haut:'null1',bas:'jogging',chaussures:'course',accessoire:'masque',teintes:{haut:'#141c3a',accent:'#a85aff',bas:'#b8a0e0',chaussures:'#ece6d8',cheveux:'#7a34c8'}}},
+  null2:{coul:'#8a5aff',timbre:.62,taille:1.16,look:{...A,corps:'costaud',tete:2,peau:2,taille:4,coiffure:'rase',cheveux:0,haut:'null2',bas:'pantalon',chaussures:'montantes',accessoire:'masque',teintes:{haut:'#1a1626',accent:'#b89aff',bas:'#141220',chaussures:'#26203a'}}}
  };
  // Les dix coachs gardent leur corps d'athlète.
  const COACHS=['nael','aya','teo','malo','yara','lin','arun','mako','ewan','venus'],teintes=['#4aa8ff','#a8d8ff','#5ae07a','#ffb06a','#ff9a3a','#d07aff','#ff6ab0','#ff9a8a','#ffc86a','#ff5fb0'];
