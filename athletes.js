@@ -106,8 +106,8 @@ const elan={
       const pos=[],rgb=[],surf=[],souples=[],tint=new T.Color();
       const count=(n,low=4)=>sides||max(low,2*round(n*facets/2));
       function tri(a,b,c,col){
-        // Sommets souples (mèches, capuche) : leur poids est retenu, rig.suivre les fera balancer.
-        if(mou)[a,b,c].forEach((p,i)=>{const w=mou(col,p);if(w>.02)souples.push([pos.length+i*3,w])});
+        // Sommets souples (mèches, capuche) : leur poids est retenu, rig.suivre les fera balancer. brin : la chaîne qui porte une longueur de cheveux (story/coiffures.js).
+        if(mou)[a,b,c].forEach((p,i)=>{const w=mou(col,p);if(w>.02)souples.push([pos.length+i*3,w,p.brin])});
         if(warp){a=warp(a);b=warp(b);c=warp(c)}
         pos.push(...a,...b,...c);
         tint.set(col);
@@ -375,7 +375,9 @@ const elan={
   function supportOf(g){
     if(!supports.has(g)){
       const v=g.attributes.position,seen=new Map();
-      for(let i=0;i<v.count;i++){const p=V().fromBufferAttribute(v,i);seen.set(p.toArray().map(q=>q.toFixed(3)).join(),p)}
+      // Une longueur de cheveux se pose par terre, elle ne soulève pas la tête.
+      const pend=new Set((g.userData.souples||[]).filter(s=>s[2]).map(s=>s[0]/3));
+      for(let i=0;i<v.count;i++){if(pend.has(i))continue;const p=V().fromBufferAttribute(v,i);seen.set(p.toArray().map(q=>q.toFixed(3)).join(),p)}
       supports.set(g,[...seen.values()]);
     }
     return supports.get(g);
@@ -2269,16 +2271,22 @@ const elan={
     if(V9){V9.monter(rig,c9,M,mat);const corps=pose;pose=(p,t)=>{corps(p,t);if(body.visible)V9.poser(rig,p,t)}}
     pose({face:1,ground:true},0);
     // Mouvement secondaire : mèches, capuche et sac ont du retard sur le corps (locomotion.Ressort). À appeler une fois le corps placé dans le monde.
-    const traine=[head,trunk].map((o,i)=>({o,geo:o.geometry,at:i?V(0,.6,-.25):V(0,.1,-.2),r:new locomotion.Ressort(i?{raideur:260,amorti:13,air:.004,borne:.07}:{raideur:230,amorti:11,air:.0065,borne:.13})})).filter(q=>q.geo.userData.souples),
+    const traine=[head,trunk].map((o,i)=>({o,geo:o.geometry,mou:o.geometry.userData.souples,at:i?V(0,.6,-.25):V(0,.1,-.2),r:new locomotion.Ressort(i?{raideur:260,amorti:13,air:.004,borne:.07}:{raideur:230,amorti:11,air:.0065,borne:.13})})).filter(q=>q.mou),
       sac={r:new locomotion.Ressort({raideur:340,amorti:12,air:.0008,borne:.055})},point=V(),inverse=new T.Matrix4();
     rig.suivre=function(t){
       if(V9)V9.suivre(rig,t);
       const retard=(o,at,r)=>{point.copy(at).applyMatrix4(o.matrixWorld);const d=r.suivre(point.x,point.y,point.z,t);point.x+=d[0];point.y+=d[1];point.z+=d[2];return point.applyMatrix4(inverse.copy(o.matrixWorld).invert()).sub(at)};
       for(const q of traine){
         q.o.updateWorldMatrix(true,false);const d=retard(q.o,q.at,q.r);
-        if(!q.a){if(d.length()<.004)continue;q.o.geometry=q.geo.clone();q.a=q.o.geometry.attributes.position;q.b=q.geo.attributes.position.array}
+        if(q.longs===undefined){q.longs=q.mou.some(m=>m[2])?new coiffures.Chevelure(this,q.o,q.mou):null;if(q.longs)q.mou=q.longs.souples}
+        if(q.longs){trunk.updateWorldMatrix(true,false);if(q.longs.pas(t))q.calme=false}
+        if(!q.a){if(d.length()<.004&&!q.longs)continue;q.o.geometry=q.geo.clone();q.a=q.o.geometry.attributes.position;q.b=q.geo.attributes.position.array}
         else if(d.length()<.0008&&q.calme)continue;
-        q.calme=d.length()<.0008;for(const [i,w] of q.geo.userData.souples){q.a.array[i]=q.b[i]+d.x*w;q.a.array[i+1]=q.b[i+1]+d.y*w;q.a.array[i+2]=q.b[i+2]+d.z*w}
+        q.calme=d.length()<.0008;for(const [i,w,brin] of q.mou){
+          if(brin){q.longs.place(brin,q.b[i],q.b[i+1],q.b[i+2],point).toArray(q.a.array,i);continue}
+          // Une mèche couchée sur la tête s'en écarte ou glisse dessus ; elle n'y entre pas.
+          let {x,y,z}=d;if(q.o===head){const X=q.b[i],Y=q.b[i+1]-.05,Z=q.b[i+2],l=X*X+Y*Y+Z*Z,k=X*x+Y*y+Z*z;if(k<0){x-=X*k/l;y-=Y*k/l;z-=Z*k/l}}
+          q.a.array[i]=q.b[i]+x*w;q.a.array[i+1]=q.b[i+1]+y*w;q.a.array[i+2]=q.b[i+2]+z*w}
         q.a.needsUpdate=true;
       }
       const o=this.pack;if(!o)return;
