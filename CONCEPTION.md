@@ -21,6 +21,7 @@ node tests/renaissance.cjs
 node tests/sound.cjs --browser
 node tests/lumiere.cjs
 node tests/interface.cjs
+node tests/ultime.cjs
 node tests/langues.cjs
 node tests/doublage.cjs
 node build.mjs
@@ -191,6 +192,10 @@ Le décor peint et la lumière sont indépendants : la peinture reste devant la 
 - **Éditeur** — Ajoute `#lighting` à l’adresse du jeu. Tous les réglages en direct, avant/après, HDRI coupé, préréglages nommés, export et import JSON, copie vers un autre terrain. Pour en faire le réglage du jeu, reporte le JSON exporté dans `PROFILES`.
 - **Nouveau terrain** — Une ligne dans `hdriSpecs`, une dans `PROFILES`, puis `node hdri/generer.mjs`. Sans ligne dans `PROFILES`, il prend `BASE`.
 - **Contrôle** — `node tests/lumiere.cjs` : profils, fidélité des `.hdr`, fichiers importés douteux, nombre de lumières, niveau RETRO à l’identique.
+
+## Départ et portée d’un ultime
+
+`feel.ultInv` (moves.js) donne le nombre de pas intouchables après l’annonce ; il vaut 0 dans ORIGINAL, qui reste le jeu de départ. `ultReach` (moves.js) donne les bornes dessinées au sol : distance entre l’athlète et le centre de l’adversaire, derrière puis devant. Après un changement de zone, d’élan ou d’attraction d’un ultime, lance `node tests/ultime.cjs`, qui compare ces bornes aux vrais contacts.
 
 ## Cinématiques d’ultime
 

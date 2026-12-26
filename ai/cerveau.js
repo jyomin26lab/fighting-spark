@@ -264,6 +264,8 @@ function carryOn(g,p,q,s,M,S,P){
 }
 // Chance de toucher : certaine tant que la cible est prise, puis elle fond avec le temps qu'on lui laisse et selon ses habitudes.
 function chanceOf(k,T,p,s,M,S,P){
+ // Un coup qui arrive avant la fin de son intouchabilité le traverse.
+ if(T<=s.inv-s.dt)return .02;
  const slack=T-s.lock;if(s.lock>0&&slack<=0)return .96;
  const late=Math.max(0,slack);let c=.15+.47*Math.exp(-late/13);
  // Une longue phase active et un geste qui file droit pardonnent une estimation imparfaite ; un bond se voit venir.

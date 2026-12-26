@@ -365,21 +365,23 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
   const way=atan2(p.vy,p.vx),climb=key==='specialU'&&a&&a.x!==undefined&&a.t>=a.m.prep,fade=climb?(a.t-a.m.prep)/(a.m.active+a.m.recovery):0;
   const trace=(mode,x0,y0,x1,y1,w,pal,t,seed=0)=>{const d=hypot(x1-x0,y1-y0),r=atan2(y1-y0,x1-x0);if(d>.3)quad(mode,(x0+x1)/2,(y0+y1)/2+1.1,.6,mode===BOLT?w:d+1,mode===BOLT?d+.8:w,pal,t,{rot:mode===BOLT?r-PI/2:r,seed})};
   // Aura : pleine jauge, charge, ultime. Elle passe derrière le corps.
-  const calm=p.meter>=100&&!ult?.58:0,smash=a?.charging&&key.startsWith('heavy'),load=a?.charging&&!smash?.45+a.charge/60*.75:0,power=ult?1.35:0;
+  const calm=p.meter>=100&&!ult?.42:0,smash=a?.charging&&key.startsWith('heavy'),load=a?.charging&&!smash?.45+a.charge/60*.75:0,power=ult?1.35:0;
   const heat=max(calm,load,power);
   if(heat&&!p.held&&!p.deep){
    quad(AURA,x-p.vx*2,y+1.45*(.75+heat*.45),-.75,2.5*(.7+.55*heat),3.5*(.75+.62*heat),pal,0,{seed:p.i+1,alpha:min(1,.75+heat*.4),rot:clamp(p.vx*1.7,-.5,.5)});
    if(heat>.9)quad(RING,x,ground(g,x,y)??y,.4,4.2,.85,pal,(t%26)/26,{seed:t/26|0,alpha:.8});
    if(load||power)for(let i=0;i<6;i++){const c=(t*.035+rand(i))%1;quad(STREAK,x+(rand(i+3)-.5)*2.4,y+.1+c*3.4,i%2?.9:-.8,.7*(1-c),.1,pal,0,{rot:PI/2,seed:i})}
   }
-  // Ultime prêt : des étincelles de Spark montent autour du corps, devant et derrière, et une onde part des pieds. Vues de loin, elles gardent une taille lisible.
-  if(calm&&!p.held&&!p.deep){
-   const pal=hotOf(p),big=max(1.05,viewSpan*.046),c0=t%50/50;
-   if(p.ground)quad(RING,x,y+.06,.5,1.4+3.2*c0,.3+.6*c0,pal,c0,{seed:t/50|0,alpha:.9});
-   for(let i=0;i<10;i++){
-    const v=t*(.011+.007*rand(i))+rand(i+11),c=v%1,j=i+(v|0)*5,z=big*(.6+.6*rand(j))*sin(PI*c),side=i%2?1:-1;
-    quad(STAR,x+side*(.45+.85*rand(j+23))*build(p)-p.vx*3*c,y+.1+c*2.9*build(p),i%5<2?1.4:-.8,z,z,pal,0,{rot:c*1.6+i,extra:1});
-   }
+  // Ultime prêt : quelques étincelles de Spark montent derrière le corps.
+  if(calm&&!p.held&&!p.deep)for(let i=0;i<4;i++){
+   const v=t*(.009+.005*rand(i))+rand(i+11),c=v%1,j=i+(v|0)*5,z=max(.6,viewSpan*.03)*(.6+.6*rand(j))*sin(PI*c);
+   quad(STAR,x+(i%2?1:-1)*(.45+.6*rand(j+23))*build(p)-p.vx*3*c,y+.2+c*2.5*build(p),-.8,z,z,hotOf(p),0,{rot:c*1.6+i,extra:1});
+  }
+  // Portée de l'ultime : pendant la préparation, un trait au sol s'étire jusqu'aux deux bornes entre lesquelles il touche.
+  if(key==='ult'&&!h&&a.t<a.m.prep&&(id!==7||a.x!==undefined)){
+   const [cx,cy]=id===7?[a.x,a.y]:[x,y],k=g.cine?1-(1-min(1,g.cine.t/24))**3:1,ends=ultReach[id].map(d=>cx+f*d*k),l=abs(ends[1]-ends[0]);
+   quad(SEG,(ends[0]+ends[1])/2,cy+.06,1.2,l,.1,pal,0,{extra:2});
+   ends.forEach((e,i)=>{if(ultReach[id][i])quad(SEG,e,cy+.8*k,1.2,1.6*k,.17,pal,0,{rot:PI/2,extra:2})});
   }
   if(smash&&!p.held)charge(g,p);
   if(dessin){choc.trainee(g,p,limb,pal);const q=g.ps[1-p.i];choc.lance(p,flameOf(q))}else if(cfg.trails&&key.startsWith('heavy'))trail(g,p);
@@ -597,11 +599,9 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
   if(e.type==='touch')return event(g,{...e,type:'hit',source:e.id,dir:Math.sign(e.vx)||e.dir,famille:e.perfect||e.smash?'critique':e.force>.55?'lourd':'leger',intensite:Math.max(.15,e.set?.25:e.force)});
   if(knocks.has(e.type))return event(g,{...e,type:'hit',famille:e.type==='wallbreak'||e.power>.6?'lourd':'special',intensite:Math.min(1,e.type==='wallbreak'?1:e.power)});
   if(e.type==='rebirth')return rebirthView.event(g,e,{quad,sparks,debris,pal:hotOf(g.ps[e.i]),floor:(x,y)=>ground(g,x,y)},{GLOW,STAR,RING});
-  // La jauge vient de se remplir : une étoile éclate derrière le corps et les étincelles partent en couronne.
+  // La jauge vient de se remplir : une seule étoile brille derrière le corps.
   if(e.type==='ready'){
-   const p=g.ps[e.i],u=e.age/24;if(u>=1)return;const pal=hotOf(p),z=5*(1-u)**2,force=cfg.flash?1:.5;
-   quad(STAR,p.x,p.y+1.2,-.7,z,z,pal,0,{rot:.785*u,extra:1,alpha:force});quad(RING,p.x,p.y+1.2,1.2,1.5+5*u,1.5+5*u,pal,u,{alpha:force});
-   for(let i=0;i<10;i++){const a=TAU*i/10+.3,d=.6+2.6*(1-(1-u)**3),w=.6*(1-u);quad(STAR,p.x+cos(a)*d,p.y+1.2+sin(a)*d,1.5,w,w,pal,0,{rot:a,extra:1})}return;
+   const p=g.ps[e.i],u=e.age/24;if(u<1)quad(STAR,p.x,p.y+1.2,-.7,3.4*(1-u)**2,3.4*(1-u)**2,hotOf(p),0,{rot:.785*u,extra:1,alpha:cfg.flash?.9:.5});return;
   }
   const k=e.type,t=e.age/fxLife,x=e.x,y=e.y,s=e.age<0?0:t;
   const hurt=k==='hit'||k==='finish'||k==='ko'||k==='combo',src=e.source??(hurt?g.ps[1-e.i].id:e.id);

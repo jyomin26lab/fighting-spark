@@ -1199,6 +1199,7 @@ locales.en={
  'feel.get_up_invincibility':'Get-up invincibility ×',
  'feel.roll_distance':'Roll distance ×',
  'feel.tech_window_frames':'Tech window (frames)',
+ 'feel.ultimate_start_invincibility_frames':'Invincible at ultimate start (frames)',
  'feel.lockout_after_an_attempt_frames':'Lockout after an attempt (frames)',
  'feel.invincibility_after_a_tech_frames':'Invincibility after a tech (frames)',
  'feel.max_techable_impact_speed':'Max techable impact (speed)',

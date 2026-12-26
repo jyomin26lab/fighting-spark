@@ -241,7 +241,7 @@ const combo={at:-1,sum:0};
 function tallyCombo(g){const f=g.feedback;if(f?.at===g.clock&&combo.at!==f.at){combo.sum=f.count>1?combo.sum+f.damage:f.damage;combo.at=f.at}}
 // Étincelles de Spark sur la jauge pleine : elles filent vers l'étoile, puis en jaillissent. x0, x1 : départ et étoile.
 function sparkle(x0,x1,y,t,col){
- const n=Math.round(18*(cfg.vfx??10)/10),hash=i=>Math.abs(Math.sin(i*71.7+3.1)*43758.5)%1;
+ const n=Math.round(8*(cfg.vfx??10)/10),hash=i=>Math.abs(Math.sin(i*71.7+3.1)*43758.5)%1;
  for(let i=0;i<n;i++){
   const u=t*(.8+.5*hash(i))+hash(i+20),k=u%1,j=i+Math.floor(u)*7,r=(6+6*hash(j+60))*Math.sin(Math.PI*k),a=6.28*hash(j+40),run=i%2;
   const x=run?x0+(x1-x0)*(.8*hash(j+40)+.2*k):x1+Math.cos(a)*(14+40*k),py=run?y+(hash(j+80)-.5)*22*k:y+Math.sin(a)*(10+24*k);
