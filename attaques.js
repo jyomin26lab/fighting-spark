@@ -450,6 +450,6 @@ const attaques=(()=>{
   const S=entre(fin,suite,mix(.22*q,1,k),mix(.16*q,1,k),mix(.1*q,1,k)),d=pose*.62,u=(m-d)/max(1,recovery-d);
   return u<=0?S:entre(S,pres(garde,S),RETOUR(u*1.12),RETOUR(u*1.02),RETOUR(u*1.18-.06));
  }
- return {P,R,pose,GESTES,entre,jouer,bezier,de:(id,key)=>GESTES[id]?.[key]};
+ return {P,R,pose,GESTES,entre,jouer,FOUET,SUITE,CORPS,de:(id,key)=>GESTES[id]?.[key]};
 })();
 if(typeof window!=='undefined')window.attaques=attaques;
