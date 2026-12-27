@@ -115,7 +115,8 @@ const locomotion=(()=>{
   const tour=-G.torsion*P.epaule*D2R*cos(TAU*(u-.45)),bassin=G.hanche*P.hanche*D2R*cos(TAU*(u-.44));
   const mains=[];for(let i=0;i<2;i++){
    const w=frac(u+i*.5),amp=P.bras*(1+.18*max(0,pousse)),av=G.bras[0]*amp,ar=G.bras[1]*amp,s=i?1:-1;
-   const a=boucle([.2,.45,.7,.95],[mix(ar,av,.56),av,mix(ar,av,.42),ar],w)*D2R,c=(boucle([.24,.5,.76,.99],[G.coude[1],G.coude[0],G.coude[1],G.coude[2]],w)+P.coude*min(1,v/5))*D2R;
+   let a=boucle([.2,.45,.7,.95],[mix(ar,av,.56),av,mix(ar,av,.42),ar],w)*D2R,c=(boucle([.24,.5,.76,.99],[G.coude[1],G.coude[0],G.coude[1],G.coude[2]],w)+P.coude*min(1,v/5))*D2R;
+   if(M.part){const levier=j=>boucle(M.leviers.map(l=>l[0]),M.leviers.map(l=>l[j]*D2R),w);a=mix(a,levier(1),M.part);c=mix(c,levier(2),M.part)}
    // Dans le repère du buste : l'épaule balance, l'avant-bras suit avec un léger retard, la main avant rentre vers le sternum.
    const dedans=clamp(sin(a)*.55+.12)*.17,X=BRAS*(sin(a)+sin(a+c)),Y=.564-BRAS*(cos(a)+cos(a+c)),Z=s*(.314+.11-dedans*(.4+.6*min(1,c)));
    mains.push(P.garde?[mix(X,.52,P.garde),mix(Y,.5,P.garde),mix(Z,s*.2,P.garde)]:[X,Y,Z]);
@@ -192,8 +193,19 @@ const locomotion=(()=>{
  }
 
  // Cycle de course des combattants, en unités du monde : fixe, car leur phase se lit dans la distance courue (p.travelled), qu'un ralenti ou une reprise doit pouvoir relire.
- const COMBAT=[5.6,4.1,5.1,4.3,5.3,2.9,4.4,5.1,4.4,4.7];
- const course=(id,vitesse,long)=>{const P=profil(id),M=mesures(vitesse,P);M.C=COMBAT[id]/long;M.D=min(.42,M.appui/M.C);return M};
+ const COMBAT=[5.6,5.2,5.1,4.3,5.3,2.9,4.4,5.1,4.4,4.7];
+ // ── Les courses dessinées : une allure propre à un combattant, relevée sur sa planche. Elle remplace la foulée commune dès qu'il court vraiment ; plus lent, il trotte comme les autres.
+ // Mêmes champs qu'une allure, plus leviers : la même main sur un cycle, [moment, bras depuis l'épaule, pli du coude] ; 0, le pied du même côté touche le sol.
+ const DESSINEES={
+  // Aya : contact talon loin devant, grand amorti, longue poussée sur la pointe, vol en grand écart. Retour : vol, contact, amorti, poussée, vol opposé.
+  1:{C:[2.35,.23,4.9],appui:1.42,duree:0,devant:.42,bassin:1.05,houle:.14,bas:.2,haut:.83,pointe:65,talon:33,
+   retour:[[.13,-13,96,-24],[.26,-3,127,-14],[.41,42,132,-12],[.74,88,120,-30],[.87,85,68,1]],
+   buste:17,torsion:10,hanche:10,bras:[50,-62],coude:[122,79,55],ecart:.055,tete:.05,
+   leviers:[[0,-62,62],[.1,-34,79],[.32,48,116],[.41,42,112],[.5,38,116],[.6,22,116],[.82,-42,50],[.91,-52,50]]}
+ };
+ const course=(id,vitesse,long)=>{
+  const propre=DESSINEES[id],part=propre?ease(clamp((vitesse-5.6)/1.4)):0,P=melange(profil(id),BASE,part),M=mesures(vitesse,P,{G:melange(allure(vitesse),propre,part)});
+  M.C=COMBAT[id]/long;M.D=min(.42,M.appui/M.C);return Object.assign(M,{P,part,leviers:propre?.leviers})};
 
  // ── Mouvement secondaire : une masse amortie accrochée à un point du corps. Ce qu'elle a de retard sur lui, dans le monde, est le déplacement du sac ou des mèches.
  // raideur en 1/s², amorti en 1/s, air : ce que la vitesse couche en arrière, borne : retard maximal.

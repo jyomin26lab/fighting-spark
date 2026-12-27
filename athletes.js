@@ -962,8 +962,8 @@ const chargePoses=[
       }
       if(run){
         // La foulée commune (locomotion.js), au profil et aux jambes de l'athlète ; la distance courue donne la phase, le pied d'appui ne glisse donc pas.
-        const speed=abs(p.vx??.2),braking=p.vx*p.face<0,v=speed*60/gait,P=locomotion.profil(id);
-        const q=locomotion.poser(stride,v,P,{M:locomotion.course(id,v,gait),pousse:p.x==null?0:saturate(1-travelled/(gait*2.5))});
+        const speed=abs(p.vx??.2),braking=p.vx*p.face<0,v=speed*60/gait,M=locomotion.course(id,v,gait);
+        const q=locomotion.poser(stride,v,M.P,{M,pousse:p.x==null?0:saturate(1-travelled/(gait*2.5))});
         ({x,y,lean,yaw,turnHead,headTilt}=q);hipTurn=q.bassin;
         for(let i=0;i<2;i++){hands[i].set(...q.hands[i]);feet[i].set(...q.feet[i]);toeLift[i]=q.toe[i]}
         // Il glisse encore dans l'autre sens : le corps se retient, le pied avant freine.

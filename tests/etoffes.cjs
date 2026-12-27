@@ -43,7 +43,12 @@ require('../venus/gestes.js');require('../venus/modele.js');require('../nael/mod
  court.va(150);const debout=court.points();let avant=debout;court.va(60,()=>{const l=court.points();l.forEach((l,i)=>l.forEach((q,k)=>assert(q.distanceTo(avant[i][k])<.03,'Aya : tissu '+i+' tremble')));avant=l});
  // Même foulée, l'une avance, l'autre court sur place : l'écart est ce que le tissu traîne.
  place.va(210);for(const r of [court,place])Object.assign(r.p,{anim:'run',vx:6});const retard=debout.map(()=>0);
- for(let i=0;i<120;i++){court.x.x+=.1;court.va(1);place.va(1);if(i<60)continue;const fixe=place.points();court.points().forEach((l,k)=>{retard[k]+=(centre(l,court)-centre(fixe[k],place))/60;assert(l.every(q=>Number.isFinite(q.x)&&q.y>-.03),'Aya : tissu '+k+' perdu ou sous le sol');assert(taille(l)<taille(debout[k])*1.5,'Aya : tissu '+k+' s’étire')})}
- retard.forEach((r,k)=>assert(r<(k<5?-.015:-.006),'Aya : tissu '+k+' ne traîne pas ('+r.toFixed(3)+')'));
- Object.assign(court.p,{anim:'idle',vx:0});court.va(150);court.points().forEach((l,k)=>assert(Math.abs(centre(l,court)-centre(debout[k],{x:{x:0}}))<.08,'Aya : tissu '+k+' ne retombe pas en place'));}
+ for(let i=0;i<120;i++){court.x.x+=.1;for(const r of [court,place])r.p.travelled=i*.1;court.va(1);place.va(1);if(i<60)continue;const fixe=place.points();court.points().forEach((l,k)=>{retard[k]+=(centre(l,court)-centre(fixe[k],place))/60;assert(l.every(q=>Number.isFinite(q.x)&&q.y>-.03),'Aya : tissu '+k+' perdu ou sous le sol');assert(taille(l)<taille(debout[k])*1.5,'Aya : tissu '+k+' s’étire')})}
+ retard.forEach((r,k)=>assert(r<(k<3?-.015:-.003),'Aya : tissu '+k+' ne traîne pas ('+r.toFixed(3)+')'));
+ // Les rubans et la ceinture filent derrière elle, bien plus loin que debout.
+ for(const k of [0,1,3,4]){const recul=centre(court.points()[k],court)-centre(debout[k],{x:{x:0}});assert(recul<-.08,'Aya : ruban '+k+' ne file pas derrière ('+recul.toFixed(3)+')')}
+ // Demi-tour d'une image à l'autre : manches et jambes de pantalon partent avec leur membre, sans se retrousser.
+ for(const r of [court,place])r.p.travelled=4;court.va(60);Object.assign(place.p,{face:-1});place.va(60);court.p.face=-1;court.va(8);
+ {const but=place.points();court.points().forEach((l,k)=>{if(k<5)return;const e=l.reduce((m,q,i)=>m+q.clone().sub(court.x).distanceTo(but[k][i].clone().sub(place.x)),0)/l.length;assert(e<.1,'Aya : tissu '+k+' se retrousse au demi-tour ('+e.toFixed(3)+')')})}
+ Object.assign(court.p,{anim:'idle',vx:0,face:1});court.va(150);court.points().forEach((l,k)=>assert(Math.abs(centre(l,court)-centre(debout[k],{x:{x:0}}))<.08,'Aya : tissu '+k+' ne retombe pas en place'));}
 console.log(W.TOPS.length+' hauts, '+W.LOWS.length+' bas, 5 carrures, '+Object.keys(gens).length+' personnages ; tissus au repos, en course et emportés : ok');

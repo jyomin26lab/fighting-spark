@@ -88,12 +88,14 @@
  const basques=()=>({grille:Array.from({length:BR},(_,j)=>{const k=j/(BR-1);return Array.from({length:BC},(_,i)=>{const a=mix(-.5,TAU-.25,i/(BC-1)),c=cos(a),w=sin(a),r=i<2?1.05:i>BC-3?.95:1;
   return u([mix(47,87,k**.85)*w*r,mix(46,-25-14*c*c,k),mix(c>0?43:36,c>0?70:66,k**.85)*c*r])})}),tenue:.03,air:1.7,ep:.014});
  const peauBasques=()=>patron(BC,BR,false,P.kimono,{doublure:P.kimono,ourlet:P.rouge,ao:(i,j)=>j===1?.2:i%2*.08},A=>A.decouper('endroit',[rect(-1,BC,BR-1.55,BR),rect(-1,.55,-1,BR)],P.rouge));
- // Un ruban : les bouts de la ceinture et du lien des cheveux. pts : son chemin au repos, larg : sa demi-largeur, cote : la direction de sa largeur.
- const ruban=(pts,larg,cote,o)=>({grille:pts.map((p,j)=>[-1,0,1].map(q=>u(p.map((v,c)=>v+cote[c]*q*larg[j])))),tenue:.025,air:1.7,ep:.016,...o});
+ // Un ruban : les bouts de la ceinture et du lien des cheveux. pts : son chemin au repos, larg : sa demi-largeur, cote(j) : la direction de sa largeur au rang j.
+ const ruban=(pts,larg,cote,o)=>({grille:pts.map((p,j)=>[-1,0,1].map(q=>u(p.map((v,c)=>v+cote(j)[c]*q*larg[j])))),tenue:.025,air:1.7,ep:.016,...o});
  const NOEUD=[0,53,-50],LIEN=[25,46,2];
- const ceinture=s=>ruban(Array.from({length:7},(_,j)=>{const q=j/6;return [s*(6+40*q),NOEUD[1]-6-132*q,NOEUD[2]-30*q**.7]}),[7,9.5,11,12,13,14,15],[-1,-.12*s,0],{sorti:[0,-1],tenue:.012});
+ const ceinture=s=>ruban(Array.from({length:7},(_,j)=>{const q=j/6;return [s*(6+40*q),NOEUD[1]-6-132*q,NOEUD[2]-30*q**.7]}),[7,9.5,11,12,13,14,15],()=>[-1,-.12*s,0],{sorti:[0,-1],tenue:.012});
+ // Le même bout quand elle court : il file derrière, sur la tranche, une ondulation dedans ; l'un plus haut que l'autre. Le premier rang ne quitte pas le nœud.
+ const ceintureEnVol=s=>ruban(Array.from({length:7},(_,j)=>{const q=j/6;return [s*(6+14*q),NOEUD[1]-6-(s>0?84:34)*q+7*sin(q*5),NOEUD[2]-128*q]}),[7,9.5,11,12,13,14,15],j=>{const a=min(1,j/2)*1.25;return [-cos(a),-.12*s-s*sin(a),0]},{}).grille.flat(2);
  const peauCeinture=()=>patron(3,7,false,P.noir,{ao:(i,j)=>j%2*.14});
- const lien=k=>ruban([[0,0],[14,k?5:-3],[28,k?8:-11],[42,k?6:-22],[58,k?-1:-32]].map(([x,y])=>[LIEN[0]+x,LIEN[1]+y,LIEN[2]-x*(k?.35:.1)]),[2.5,5,7,8,9],k?[-.1,-1,0]:[.4,-.9,0],{sorti:[1,0],tenue:.045,air:1.9,ep:.011});
+ const lien=k=>ruban([[0,0],[20,k?7:-4],[40,k?11:-16],[60,k?8:-31],[82,k?-2:-46]].map(([x,y])=>[LIEN[0]+x,LIEN[1]+y,LIEN[2]-x*(k?.35:.1)]),[2.5,6,8.5,10,11],()=>k?[-.1,-1,0]:[.4,-.9,0],{sorti:[1,0],tenue:.045,air:1.9,ep:.011});
  const peauLien=()=>patron(3,5,false,P.rouge,{ao:(i,j)=>j%2*.16});
 
  // Le buste habillé : hauteur, demi-largeur, avant, arrière.
@@ -155,6 +157,13 @@
    A.tube([[8,14,4],[24,30,8],[37,38,14],[45,38,24]].map(p=>u(p)),u([9,8.6,7.6,5]),5,P.peau,{ao:.05});
    return A.geometrie();
   },
+  poing(){ // main fermée de la course : doigts repliés, bande sur les phalanges
+   const A=atelier(),o=(x,hy,hz,cz=0)=>[[1,.5],[.6,1],[-.6,1],[-1,.5],[-1,-.5],[-.6,-1],[.6,-1],[1,-.5]].map(([a,b])=>u([x,a*hy,cz+b*hz]));
+   A.hull([o(-8,13,11),o(6,16,13),o(20,21,15,3),o(33,22,15,4),o(37,18,11,4)],P.peau,{ao:(i,j)=>j===1?.12:0});
+   for(let i=0;i<4;i++){const y=16-i*11,l=[2,4,3,0][i];A.tube([[28,y,-9],[36+l,y,-5],[39+l,y,8]].map(p=>u(p)),u([6.4,7.4,7.2]),5,(k,j)=>j>0?P.bande:P.peau,{ao:i%2?.12:0});A.tube([[39+l,y,7],[32,y,20],[20,y,19]].map(p=>u(p)),u([7.1,7,5.6]),5,(k,j)=>j<2?P.bande:P.peau,{ao:i%2?.16:.04})}
+   A.tube([[2,15,8],[14,20,20],[26,14,27],[33,4,26]].map(p=>u(p)),u([9,8.6,7.4,5.6]),5,P.peau,{ao:.05});
+   return A.geometrie();
+  },
   // +x : le devant du genou. Le pantalon est ample de la hanche au genou, la cloche prend la suite.
   cuisse(){
    const A=atelier();
@@ -201,10 +210,11 @@
    // Une manche garde la forme de son bras, même levé ; seule la gravité la fait pendre.
    repere(E,K){return this.membre?[0,4,8].map(c=>[E[c]/K,E[c+1]/K,E[c+2]/K]):super.repere(E,K)}
    // Un coup part en trois images : la manche et la jambe de pantalon suivent alors leur membre pour l'essentiel (part), sinon le mollet sortirait du tissu. Le reste du temps, elles flottent.
+   // Un demi-tour retourne le membre d'une image à l'autre : le tissu part avec lui en entier, sinon il se retrousserait.
    suivre(t,...o){
-    if(this.membre){
+    if(this.part){
      const B=this.rig.parts.veste.matrixWorld;
-     if(this.avant&&t!==this.t){pas.copy(B).multiply(this.avant.invert());const {p,a,C,N}=this;for(const [l,n] of [[p,N],[C,this.n]])for(let q=0;q<n*3;q+=3){pt.set(l[q],l[q+1],l[q+2]).applyMatrix4(pas);for(let c=0;c<3;c++){const d=this.part*(pt.getComponent(c)-l[q+c]);l[q+c]+=d;if(l===p)a[q+c]+=d}}}
+     if(this.avant&&t!==this.t){const e=B.elements,v=this.avant.elements,part=[0,4,8].some(i=>e[i]*v[i]+e[i+1]*v[i+1]+e[i+2]*v[i+2]<0)?[1,1,1]:this.part;pas.copy(B).multiply(this.avant.invert());const {p,a,C,N}=this;for(const [l,n] of [[p,N],[C,this.n]])for(let q=0;q<n*3;q+=3){pt.set(l[q],l[q+1],l[q+2]).applyMatrix4(pas);for(let c=0;c<3;c++){const d=part[c]*(pt.getComponent(c)-l[q+c]);l[q+c]+=d;if(l===p)a[q+c]+=d}}}
      (this.avant??=new T.Matrix4()).copy(B);
     }
     return super.suivre(t,...o);
@@ -247,7 +257,9 @@
    for(const o of [a,b]){axe.copy(Y).applyQuaternion(o.quaternion);const x=pli.clone().addScaledVector(axe,-pli.dot(axe)).normalize();o.quaternion.setFromRotationMatrix(mat.makeBasis(x,axe,bord.crossVectors(x,axe)))}};
   // Un segment est étiré à la longueur de son os : le tissu se coud sur un repère jumeau, à l'échelle du corps.
   const jumeaux=['avant-bras-1','avant-bras1','jambe-1','jambe1'].map(nom=>{const g=new T.Group();g.name='couture-'+nom;g.de=parts[nom];o.pivot.add(g);return g});
-  let part;const pose=o.pose;o.pose=(p,t)=>{pose(p,t);for(const s of ['1','-1']){tourner(parts['cuisse'+s],parts['jambe'+s]);tourner(parts['bras'+s],parts['avant-bras'+s])}for(const g of jumeaux){g.position.copy(g.de.position);g.quaternion.copy(g.de.quaternion)}part=p.act?.85:.65;const h=humeur(p);for(const k in faces)faces[k].visible=k===h};
+  const ouverte=parts.main1.geometry,poing=geo('poing'+cle,PIECES.poing);
+  // Un demi-tour en pleine course passe deux images à l'arrêt : les poings restent fermés.
+  let part,court=false,foulee=-9;const pose=o.pose;o.pose=(p,t)=>{pose(p,t);for(const s of ['1','-1']){tourner(parts['cuisse'+s],parts['jambe'+s]);tourner(parts['bras'+s],parts['avant-bras'+s])}for(const g of jumeaux){g.position.copy(g.de.position);g.quaternion.copy(g.de.quaternion)}if(p.anim==='run')foulee=t;court=p.anim==='run'||p.anim==='idle'&&Math.abs(t-foulee)<.12;part=p.act?.85:.65;const main=court?poing:ouverte;for(const s of ['1','-1'])parts['main'+s].geometry=main;const h=humeur(p);for(const k in faces)faces[k].visible=k===h};
   o.pose({face:1,ground:true},0);
   // Hors du navigateur (relevé des silhouettes, essais), le tissu n'est pas chargé : le corps suffit.
   const nappes=typeof etoffes==='undefined'?null:{
@@ -256,6 +268,7 @@
    basques:coudre(parts.veste,basques(),geo('basques'+cle,peauBasques),m,tete),
    ceinture:[-1,1].map(s=>coudre(parts.veste,ceinture(s),geo('bout'+cle,peauCeinture),m,tete)),
    lien:[0,1].map(k=>coudre(tete,lien(k),geo('lien'+cle,peauLien),m,tete))};
+  if(nappes)nappes.ceinture.forEach((n,i)=>{n.repos=n.R;n.vol=Float64Array.from(ceintureEnVol(i?1:-1))});
   const inv=new T.Matrix4(),q0=V();
   // Une capsule du corps, vue par le tissu : du point a au point b du segment, rayon r en pixels.
   const capsule=(o3,a,b,r)=>{const e=o3.matrixWorld.elements,l=Math.hypot(e[4],e[5],e[6]),K=Math.hypot(e[0],e[1],e[2]);return {x:e[12]+e[4]*a,y:e[13]+e[5]*a,z:e[14]+e[6]*a,dx:e[4]/l,dy:e[5]/l,dz:e[6]/l,l:l*(b-a),r:r*U*K}};
@@ -263,7 +276,10 @@
    o.root.updateMatrixWorld(true);const sol=o.root.getWorldPosition(q0).y+.02,buste=capsule(parts.veste,-.1,.68,46);
    pt.copy(meches.at).applyMatrix4(tete.matrixWorld);const d=meches.r.suivre(pt.x,pt.y,pt.z,t);pt.x+=d[0];pt.y+=d[1];pt.z+=d[2];pt.applyMatrix4(inv.copy(tete.matrixWorld).invert()).sub(meches.at);
    if(!meches.vu||meches.vu.distanceToSquared(pt)>1e-8){(meches.vu??=V()).copy(pt);const a=tete.geometry.attributes.position;for(const [i,w] of base.userData.mou)for(let c=0;c<3;c++)a.array[i+c]=meches.b[i+c]+pt.getComponent(c)*w;a.needsUpdate=true}
-   for(const n of [...nappes.manches,...nappes.cloches])n.part=part;
+   for(const n of nappes.cloches)n.part=[part,part,part];for(const n of nappes.manches)n.part=court?[.92,.92,.92]:[part,part,part];nappes.basques.tenue=court?.075:.03;
+   // À la course, l'air porte les rubans : le lien et la ceinture filent derrière elle au lieu de ballotter à chaque foulée.
+   for(const n of nappes.lien){n.tenue=court?.004:.045;n.air=court?6:1.9}for(const n of nappes.ceinture){n.R=court?n.vol:n.repos;n.tenue=court?.028:.012}
+   for(const n of [...nappes.lien,...nappes.ceinture])n.part=[0,court?.8:0,0];
    nappes.manches.forEach((n,i)=>n.suivre(t,[capsule(parts['avant-bras'+(i?'1':'-1')],.1,1.1,20)],sol));
    nappes.cloches.forEach((n,i)=>n.suivre(t,[capsule(parts['jambe'+(i?'1':'-1')],.1,.9,30)],sol));
    const cuisses=r=>['-1','1'].flatMap(s=>[capsule(parts['cuisse'+s],0,.2,24+r),capsule(parts['cuisse'+s],.2,.4,37+r),capsule(parts['cuisse'+s],.4,.72,46+r),capsule(parts['cuisse'+s],.72,1,38+r),capsule(parts['jambe'+s],0,.7,50+r)]);
