@@ -445,6 +445,12 @@ Images générées : elles entrent par `assets/atelier.py`, qui les range avec 1
 - Course : `DESSINEES[1]` dans `locomotion.js`, relevée sur sa planche de quatre poses (contact, amorti, poussée, vol). Elle prend le relais de la foulée commune quand Aya court vraiment ; plus lente, elle trotte comme les autres. Une autre planche de course s’ajoute de la même façon. Pendant la course, poings fermés, et la ceinture suit sa forme en vol (`ceintureEnVol`).
 - Sans navigateur, le corps suffit : silhouettes et zones de touche suivent `CORPS`, le corps nu de la planche.
 
+## Téo peint
+
+- `teo/modele.js` : mêmes outils que Naël (`window.peinture`). Ici le squelette change aussi (`MORPHS[2]`) : articulations et largeurs viennent des planches, un pixel de planche valant `U`.
+- Tissus : culotte large, basques de la veste, bouts de ceinture et pans du bandeau sont des nappes de `story/etoffes.js` (`Toile`), habillées d’un patron peint dont chaque sommet désigne une place dans la nappe. Les manches et les mèches suivent un ressort. Sans navigateur, le corps suffit : silhouettes et zones de touche n’en dépendent pas.
+- Deux filets sur les manches, jamais trois : trois bandes parallèles évoquent une marque.
+
 ## Venus Perera
 
 - Combattante n° 9 de `roster`. CHIMÈRE-09 passe au n° 10 : écris `BOSS`, jamais un chiffre.

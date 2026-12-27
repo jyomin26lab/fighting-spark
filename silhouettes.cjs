@@ -2,7 +2,7 @@
 // Relève les squelettes des athlètes dans silhouettes-data.js : node silhouettes.cjs, après tout changement de pose ou de morphologie.
 // tests/collisions.cjs refait le relevé et échoue si le fichier n'est plus à jour.
 const fs=require('node:fs'),path=require('node:path');
-global.window=global;global.BOSS=new Function(fs.readFileSync(path.join(__dirname,'moves.js'),'utf8')+'\nreturn BOSS')();require('./vendor/three.js');require('./athletes.js');new Function(['chimere/gestes','chimere/modele','venus/gestes','venus/modele','nael/modele','aya/modele'].map(n=>fs.readFileSync(path.join(__dirname,n+'.js'),'utf8')).join('\n'))();
+global.window=global;global.BOSS=new Function(fs.readFileSync(path.join(__dirname,'moves.js'),'utf8')+'\nreturn BOSS')();require('./vendor/three.js');require('./athletes.js');new Function(['chimere/gestes','chimere/modele','venus/gestes','venus/modele','nael/modele','aya/modele','teo/modele'].map(n=>fs.readFileSync(path.join(__dirname,n+'.js'),'utf8')).join('\n'))();
 // boss : seulement le relevé de CHIMÈRE-09 (chimere/silhouette.js), avec sa fiche et ses règles.
 function bakeAll(boss){
  const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8');
