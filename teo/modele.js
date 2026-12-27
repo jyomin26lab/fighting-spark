@@ -55,7 +55,7 @@
  }
  // La culotte : une jambe de hakama court, large et plissée. s : côté. Rangs du haut de la hanche à l'ourlet, au-dessus du genou.
  const COL=16,RANG=6,HANCHE=[-10,150];
- const culotte=s=>({grille:Array.from({length:RANG},(_,j)=>{const k=j/(RANG-1),rx=mix(27,55,k**.85),rz=mix(32,66,k**.8);
+ const culotte=s=>({grille:Array.from({length:RANG},(_,j)=>{const k=j/(RANG-1),rx=mix(27,61,k**.85),rz=mix(32,66,k**.8);
   return Array.from({length:COL},(_,i)=>{const a=(i+.5)*TAU/COL,pli=1+(i%2?.035:-.035)*k;return u([s*(7+20*(1-k)**3)+rx*pli*sin(a),-mix(...HANCHE,k),-5*k+rz*pli*cos(a)])})}),ferme:true,tenue:.024,air:1.6,ep:.012});
  const peauCulotte=s=>patron(COL,RANG,true,P.noir,{ao:(i,j)=>i%2?.0:.2},A=>{
   // L'arc jaune : large sur le côté, il file en pointe vers l'entrejambe, devant comme derrière. L'extérieur est en -x à droite (s 1), en +x à gauche.
