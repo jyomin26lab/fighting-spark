@@ -437,6 +437,15 @@ Images générées : elles entrent par `assets/atelier.py`, qui les range avec 1
 - Les zones de touche suivent le corps sous le vêtement (`userData.corps`), pas l’ampleur du pantalon.
 - Un autre athlète dans ce style : mêmes outils, ses propres pièces.
 
+## Ewan peint
+
+- `ewan/modele.js` suit la même recette, avec les outils de Naël (`window.peinture`). La planche habillée d’Alexandre donne la construction ; ses longueurs d’os, relevées sur les pivots, sont dans `MORPHS[8]`. 1 pixel de la planche vaut .004023 dans le jeu.
+- Les zones de touche suivent le corps gris de la planche (`CORPS`, posé dans `userData.corps`), pas l’ampleur du pantalon ni la cape.
+- **Cape** : une nappe d’`etoffes.Etoffe`, cousue sous le col. Elle retombe sur les épaules et les bras, s’ouvre en l’air, traîne en course et se replace au demi-tour. Pantalon, béret et sacoche pèsent sur des ressorts. Rien de tout cela ne touche aux règles du duel.
+- **Club** : la main gauche, gantée, le tient par le bout. `serrer` aligne le poing sur le manche. Dans une pose, `j:1` fait rejoindre le manche par la main droite.
+- **Attitude** : épée longue et sang-froid. Attente en garde basse à deux mains, puis club posé et main au menton (de 3,4 à 7,2 secondes d’un cycle de 9). Coups légers en taille et en estoc, course club traînant derrière, garde en parade. Les coups puissants restent des swings : la balle en a besoin.
+- Limite : comme pour Naël, `#morpho` ne règle que les longueurs et la taille de ses pièces.
+
 ## Venus Perera
 
 - Combattante n° 9 de `roster`. CHIMÈRE-09 passe au n° 10 : écris `BOSS`, jamais un chiffre.
