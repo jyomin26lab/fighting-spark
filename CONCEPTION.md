@@ -437,11 +437,35 @@ Images générées : elles entrent par `assets/atelier.py`, qui les range avec 1
 - Les zones de touche suivent le corps sous le vêtement (`userData.corps`), pas l’ampleur du pantalon.
 - Un autre athlète dans ce style : mêmes outils, ses propres pièces.
 
+## Aya peinte
+
+- `aya/modele.js` : mêmes outils que Naël (`window.peinture`). Le squelette change aussi (`MORPHS[1]`) : articulations et largeurs viennent des planches, un pixel de planche valant `U`. Ses vagues sont relevées point par point sur la planche.
+- Tissus : manches, bas de pantalon, basques, bouts de ceinture et rubans sont des nappes de `story/etoffes.js` (`Toile`), habillées d’un patron peint. Celles d’un membre le suivent de près pendant un coup, trop rapide pour elles, et flottent le reste du temps.
+- Le tibia est affiné sous le pantalon : à la course, il ne traverse pas le tissu.
+- Course : `DESSINEES[1]` dans `locomotion.js`, relevée sur sa planche de quatre poses (contact, amorti, poussée, vol). Elle prend le relais de la foulée commune quand Aya court vraiment ; plus lente, elle trotte comme les autres. Une autre planche de course s’ajoute de la même façon. Pendant la course, poings fermés, et la ceinture suit sa forme en vol (`ceintureEnVol`).
+- Sans navigateur, le corps suffit : silhouettes et zones de touche suivent `CORPS`, le corps nu de la planche.
+
 ## Téo peint
 
 - `teo/modele.js` : mêmes outils que Naël (`window.peinture`). Ici le squelette change aussi (`MORPHS[2]`) : articulations et largeurs viennent des planches, un pixel de planche valant `U`.
 - Tissus : culotte large, basques de la veste, bouts de ceinture et pans du bandeau sont des nappes de `story/etoffes.js` (`Toile`), habillées d’un patron peint dont chaque sommet désigne une place dans la nappe. Les manches et les mèches suivent un ressort. Sans navigateur, le corps suffit : silhouettes et zones de touche n’en dépendent pas.
 - Deux filets sur les manches, jamais trois : trois bandes parallèles évoquent une marque.
+
+## Ewan peint
+
+- `ewan/modele.js` suit la même recette, avec les outils de Naël (`window.peinture`). La planche habillée d’Alexandre donne la construction ; ses longueurs d’os, relevées sur les pivots, sont dans `MORPHS[8]`. 1 pixel de la planche vaut .004023 dans le jeu.
+- Les zones de touche suivent le corps gris de la planche (`CORPS`, posé dans `userData.corps`), pas l’ampleur du pantalon ni la cape.
+- **Cape** : une nappe d’`etoffes.Etoffe`, cousue sous le col. Elle retombe sur les épaules et les bras, s’ouvre en l’air, traîne en course et se replace au demi-tour. Pantalon, béret et sacoche pèsent sur des ressorts. Rien de tout cela ne touche aux règles du duel.
+- **Club** : la main gauche, gantée, le tient par le bout. `serrer` aligne le poing sur le manche. Dans une pose, `j:1` fait rejoindre le manche par la main droite.
+- **Attitude** : épée longue et sang-froid. Au repos, la pose de l’illustration d’Alexandre : cambré, le club couché en travers des épaules, un doigt au bord du béret, qui penche alors de l’autre côté (`incline`). Il s’y installe en .38 seconde depuis sa garde basse, qui reste le départ de ses autres poses ; toutes les 5,6 secondes, le doigt tapote le béret. À cet instant, le club passe derrière la nuque : `contourner` ignore le buste et la tête, `node tests/club.cjs` vérifie qu’il ne les touche pas. Coups légers en taille et en estoc, course club traînant derrière, garde en parade. Les coups puissants restent des swings : la balle en a besoin.
+- Limite : comme pour Naël, `#morpho` ne règle que les longueurs et la taille de ses pièces.
+
+## Malo peint
+
+- `malo/modele.js` : mêmes outils que Naël (`window.peinture`). Le squelette change aussi (`MORPHS[3]`) : articulations et largeurs viennent des planches, un pixel de planche valant `U`.
+- Tissus : basque du gilet, bouts de ceinture, corde et mousqueton sont des toiles (`story/toile.js`) : une nappe de `story/etoffes.js` habillée d’un patron peint, dont chaque sommet désigne une place dans la nappe. La capuche suit un ressort et s’écarte des bras. Sans navigateur, le corps suffit : silhouettes et zones de touche n’en dépendent pas.
+- Au repos, le ballon tient dans la main basse, comme sur l’illustration. Les rugbymen du mode Histoire partagent cette pose.
+- `tests/ultime.cjs` mesure les bornes au sol sur Aya et Malo : l’un ou l’autre est le corps le plus facile à atteindre, selon le geste.
 
 ## Venus Perera
 
