@@ -1,12 +1,14 @@
 // Ultimes : le début est intouchable, la fin de la préparation ne l'est plus, et la portée dessinée au sol est la vraie. node tests/ultime.cjs
 const fs=require('fs'),assert=require('assert');
 const {Duel,neutral,feel,ultReach}=new Function(['moves','chimere/fiche','techniques','silhouettes-data','chimere/silhouette','collisions','chutes','renaissance','courts','sport','duel','venus/combat','chimere/combat'].map(f=>fs.readFileSync(__dirname+'/../'+f+'.js','utf8').replace(/^'use strict';/,'')).join('\n')+';return {Duel,neutral,feel,ultReach}')();
-function launch(id,dx){
- const g=new Duel([id,id===3?0:3],0,0),[p,q]=g.ps;g.map={...g.map,edge:40,shelves:[],ground:[]};
+// La borne dessinée vaut pour le corps le plus facile à atteindre : Aya ou Malo selon le geste. Le ballon de Téo passe plus ou moins loin selon la taille adverse : Arun, taille moyenne, sert de mesure.
+const cibles=id=>id===2?[6]:[1,3].filter(a=>a!==id);
+function launch(id,dx,rival=cibles(id)[0]){
+ const g=new Duel([id,rival],0,0),[p,q]=g.ps;g.map={...g.map,edge:40,shelves:[],ground:[]};
  p.x=p.y=q.y=0;q.x=dx;p.face=1;p.meter=100;g.start(p,'ult');return {g,p,q};
 }
 const step=g=>g.tick([neutral(),neutral()]);
-const touches=(id,dx)=>{const {g,q}=launch(id,dx);for(let i=0;i<140;i++){step(g);if(q.held||q.hp)return true}return false};
+const touches=(id,dx)=>cibles(id).some(a=>{const {g,q}=launch(id,dx,a);for(let i=0;i<140;i++){step(g);if(q.held||q.hp)return true}return false});
 for(let id=0;id<11;id++){
  const {g,p}=launch(id,20);let safe=0;
  assert(p.act.m.prep>feel.ultInv+2,id+' : aucun moment pour le contrer');

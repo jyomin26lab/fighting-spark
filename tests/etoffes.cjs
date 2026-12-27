@@ -35,16 +35,16 @@ for(const k of ['kanda','mei','kai','ren','null1','null2','maman','vera']){
   rouge.geometry.setAttribute('position',o.geometry.attributes.position);rouge.geometry.computeBoundingSphere();rouge.matrixWorld.copy(o.matrixWorld);
   for(const s of [-1,1])for(const q of ['cuisse','jambe'])for(const k of [.3,.6]){const p=new V(0,k,0).applyMatrix4(rig.parts[q+s].matrixWorld);ray.set(p,new V(-1,0,0));const h=ray.intersectObject(rouge);if(!h.length)continue;vu++;if(h[0].distance<.05)dehors++}}
  assert(vu>40,'le manteau ne couvre pas les jambes ('+vu+')');assert(dehors/vu<.04,'une jambe traverse le manteau ('+dehors+' sur '+vu+')')}
-// 4. Téo, en duel : culotte, basques, ceinture et bandeau traînent à la course, retombent, ne s'étirent pas, et la culotte couvre toujours le haut des cuisses.
-require('../venus/gestes.js');require('../venus/modele.js');require('../nael/modele.js');require('../teo/modele.js');global.feel=new Function(read('moves.js')+';return feel')();
-{const cree=()=>{const rig=makeAthlete(2,false),p={id:2,i:0,anim:'idle',ground:true,face:1,ball:{},x:0,vx:0,now:0,stateT:0,meter:0,hp:0,stun:0},toiles=[];rig.root.traverse(o=>{if(o.name==='accessoire-toile')toiles.push(o)});assert.equal(toiles.length,8);
+// 4. En duel, les tissus de Téo (culotte, basques, ceinture, bandeau) et de Malo (basque, ceinture, corde) traînent à la course, retombent et ne s'étirent pas.
+require('../story/toile.js');require('../venus/gestes.js');require('../venus/modele.js');require('../nael/modele.js');require('../teo/modele.js');require('../malo/modele.js');global.feel=new Function(read('moves.js')+';return feel')();
+for(const [id,nom,combien] of [[2,'Téo',8],[3,'Malo',4]]){const cree=()=>{const rig=makeAthlete(id,false),p={id,i:0,anim:'idle',ground:true,face:1,ball:{},x:0,vx:0,now:0,stateT:0,meter:0,hp:0,stun:0},toiles=[];rig.root.traverse(o=>{if(o.name==='accessoire-toile')toiles.push(o)});assert.equal(toiles.length,combien);
   let t=0;return {p,x:rig.root.position,va:(n,f=()=>{})=>{for(let i=0;i<n;i++){t+=pas;p.stateT++;rig.pose(p,t);rig.root.updateMatrixWorld(true);rig.suivre(t);f(i)}},points:()=>toiles.map(o=>monde(rig,o))}};
  const taille=l=>new THREE.Box3().setFromPoints(l).getSize(new V()).length(),centre=(l,r)=>l.reduce((s,q)=>s+q.x,0)/l.length-r.x.x,court=cree(),place=cree();
  court.va(150);const debout=court.points();// Dans un pli serré, la doublure peut passer d'un côté à l'autre : deux épaisseurs, pas plus.
- let avant=debout;court.va(60,()=>{const l=court.points();l.forEach((l,i)=>l.forEach((q,k)=>assert(q.distanceTo(avant[i][k])<.03,'Téo : tissu '+i+' tremble')));avant=l});
+ let avant=debout;court.va(60,()=>{const l=court.points();l.forEach((l,i)=>l.forEach((q,k)=>assert(q.distanceTo(avant[i][k])<.03,nom+' : tissu '+i+' tremble')));avant=l});
  // Même foulée, l'un avance, l'autre court sur place : l'écart est ce que le tissu traîne.
  place.va(210);for(const r of [court,place])Object.assign(r.p,{anim:'run',vx:6});const retard=debout.map(()=>0);
- for(let i=0;i<120;i++){court.x.x+=.1;court.va(1);place.va(1);if(i<60)continue;const fixe=place.points();court.points().forEach((l,k)=>{retard[k]+=(centre(l,court)-centre(fixe[k],place))/60;assert(l.every(q=>Number.isFinite(q.x)&&q.y>-.03),'Téo : tissu '+k+' perdu ou sous le sol');assert(taille(l)<taille(debout[k])*1.5,'Téo : tissu '+k+' s’étire')})}
- retard.forEach((r,k)=>assert(r<-.01,'Téo : tissu '+k+' ne traîne pas ('+r.toFixed(3)+')'));
- Object.assign(court.p,{anim:'idle',vx:0});court.va(150);court.points().forEach((l,k)=>assert(Math.abs(centre(l,court)-centre(debout[k],{x:{x:0}}))<.08,'Téo : tissu '+k+' ne retombe pas en place'));}
+ for(let i=0;i<120;i++){court.x.x+=.1;court.va(1);place.va(1);if(i<60)continue;const fixe=place.points();court.points().forEach((l,k)=>{retard[k]+=(centre(l,court)-centre(fixe[k],place))/60;assert(l.every(q=>Number.isFinite(q.x)&&q.y>-.03),nom+' : tissu '+k+' perdu ou sous le sol');assert(taille(l)<taille(debout[k])*1.5,nom+' : tissu '+k+' s’étire')})}
+ retard.forEach((r,k)=>assert(r<-.01,nom+' : tissu '+k+' ne traîne pas ('+r.toFixed(3)+')'));
+ Object.assign(court.p,{anim:'idle',vx:0});court.va(150);court.points().forEach((l,k)=>assert(Math.abs(centre(l,court)-centre(debout[k],{x:{x:0}}))<.08,nom+' : tissu '+k+' ne retombe pas en place'));}
 console.log(W.TOPS.length+' hauts, '+W.LOWS.length+' bas, 5 carrures, '+Object.keys(gens).length+' personnages ; tissus au repos, en course et emportés : ok');
