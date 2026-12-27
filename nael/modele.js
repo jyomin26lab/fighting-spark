@@ -104,6 +104,9 @@
   m.customProgramCacheKey=()=>'peint2';m.toneMapped=false;m.U=U;return m;
  }
 
+ // Les mêmes outils servent au héros de l'Histoire (story/heros.js).
+ window.peinture={atelier,matiere,uni,rect,bande,trait,ETOILE};
+
  // ── Tête : demi-profils [x,z] du devant vers l'arrière. Mâchoire nette, joues plates, crâne court.
  const K=.98,DY=-.035,tete=([x,y,z])=>[x*K,y*K+DY,z*K];
  const PROFIL=[[-.25,[[0,.174],[.036,.164],[.054,.12],[.05,.07],[.03,.05],[0,.045]]],[-.195,[[0,.188],[.052,.176],[.094,.112],[.108,.035],[.076,0],[0,-.01]]],
@@ -235,6 +238,11 @@
    return A.geometrie();
   }
  };
+ // Chaque segment garde son avant du côté du pli : la bande du pantalon et les muscles restent à leur place.
+ const Y=V(0,1,0),axe=V(),pli=V(),bord=V(),mat=new T.Matrix4(),A=V(),E=V();
+ const tourner=(a,b)=>{E.copy(Y).multiplyScalar(b.scale.y).applyQuaternion(b.quaternion).add(b.position);A.subVectors(E,a.position).normalize();pli.subVectors(b.position,a.position);pli.addScaledVector(A,-pli.dot(A));if(pli.lengthSq()<1e-7)return;pli.normalize();
+  for(const o of [a,b]){axe.copy(Y).applyQuaternion(o.quaternion);const x=pli.clone().addScaledVector(axe,-pli.dot(axe)).normalize();o.quaternion.setFromRotationMatrix(mat.makeBasis(x,axe,bord.crossVectors(x,axe)))}};
+ peinture.tourner=tourner;
  const cache={},geo=(nom,fn)=>cache[nom]??=fn(),vide=()=>geo('vide',()=>{const g=new T.BufferGeometry();for(const [n,s] of [['position',3],['normal',3],['color',3],['surf',2]])g.setAttribute(n,new T.BufferAttribute(new Float32Array(3*s),s));return g});
  const humeur=p=>/^(hurt|held|lying|tumble|ko)/.test(p.anim)||p.stun>0?'mal':p.anim==='win'?'joie':p.act?.m||['heavy','heavyU','heavyD','ult'].includes(p.anim)?'hargne':'calme';
  const origine=window.makeAthlete;
@@ -252,10 +260,6 @@
   const accroche=(hote,nom,g)=>{const f=new T.Mesh(g,m);f.name=nom;f.castShadow=true;f.onBeforeRender=hote.onBeforeRender;hote.add(f);return f};
   const faces=Object.fromEntries(Object.entries(HUMEURS).map(([k,h])=>[k,accroche(tete,'humeur-'+k,geo('humeur-'+k+cle,()=>visage(h)))]));
   tissu(accroche(tete,'pans',vide()),geo('pans'+cle,PIECES.pans),LIBRE,V(0,.1,-.7),.035);tissu(accroche(parts.veste,'noeud',vide()),geo('noeud'+cle,PIECES.noeud),{...LIBRE,raideur:80,borne:.26},V(-.3,-.2,.2),.012);
-  // Chaque segment garde son avant du côté du pli : la bande du pantalon et les muscles restent à leur place.
-  const Y=V(0,1,0),axe=V(),pli=V(),bord=V(),mat=new T.Matrix4(),A=V(),E=V();
-  const tourner=(a,b)=>{E.copy(Y).multiplyScalar(b.scale.y).applyQuaternion(b.quaternion).add(b.position);A.subVectors(E,a.position).normalize();pli.subVectors(b.position,a.position);pli.addScaledVector(A,-pli.dot(A));if(pli.lengthSq()<1e-7)return;pli.normalize();
-   for(const o of [a,b]){axe.copy(Y).applyQuaternion(o.quaternion);const x=pli.clone().addScaledVector(axe,-pli.dot(axe)).normalize();o.quaternion.setFromRotationMatrix(mat.makeBasis(x,axe,bord.crossVectors(x,axe)))}};
   const pose=o.pose;o.pose=(p,t)=>{pose(p,t);for(const s of ['1','-1']){tourner(parts['cuisse'+s],parts['jambe'+s]);tourner(parts['bras'+s],parts['avant-bras'+s])}const h=humeur(p);for(const k in faces)faces[k].visible=k===h};
   const pt=V(),inv=new T.Matrix4();
   o.suivre=t=>{for(const q of souples){q.o.updateWorldMatrix(true,false);pt.copy(q.at).applyMatrix4(q.o.matrixWorld);const d=q.r.suivre(pt.x,pt.y,pt.z,t);pt.x+=d[0];pt.y+=d[1];pt.z+=d[2];pt.applyMatrix4(inv.copy(q.o.matrixWorld).invert()).sub(q.at);

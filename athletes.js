@@ -316,9 +316,9 @@ const chargePoses=[
     // Téo, foot : buste léger et étroit, cuisses et mollets énormes, longues jambes, pieds trop grands.
     mix2('powerLegs','speedster',{height:1,torso:.9,chest:.74,shoulders:.84,depth:.78,waist:.66,pelvis:1.1,upperT:[.75,.7],foreT:[.75,.68],
       thigh:1.18,calf:1.2,thighT:[2,1.45],calfT:[2.1,.85],foot:1.8,head:1.08,lean:.12}),
-    // Malo, rugby : bloc géant, tête petite enfoncée dans les épaules, avant-bras de pilier.
-    mix2('heavyweight','giant',{height:1.2,head:.74,neck:.2,neckW:1.9,torso:1.08,shoulders:1.8,shoulderVolume:1.45,chest:1.75,depth:1.6,waist:1.55,pelvis:1.35,
-      upperT:[1.8,1.7],foreT:[1.85,2],hand:1.8,thighT:[1.7,1.55],calfT:[1.6,1.35],thigh:1,calf:.98,foot:1.3,facets:.34,parts:{visage:{sides:4}}}),
+    // Malo, rugby : mesures relevées sur sa planche (malo/modele.js) : buste immense et long, jambes courtes, chevilles hautes, tête basse entre les épaules.
+    mix2('heavyweight','giant',{height:1.2,torso:1.311,shoulders:1.607,chest:1.75,depth:1.6,waist:1.55,pelvis:1.782,neck:.615,neckW:1.9,head:.9,upper:.919,fore:.888,upperT:[1.8,1.7],foreT:[1.85,2],hand:1,
+      thigh:.775,calf:.814,thighT:[1.7,1.55],calfT:[1.6,1.35],foot:1,cog:.209,facets:.34}),
     // Yara, capoeira : liane. Taille de guêpe, jambes et bras très longs et effilés, posture asymétrique.
     mix2('acrobatic',{height:1.06,neck:1.2,neckW:.75,head:.88,shoulders:.86,chest:.72,depth:.68,waist:.48,pelvis:1.02,thigh:1.28,calf:1.32,upper:1.18,fore:1.22,
       upperT:[.68,.6],foreT:[.7,.58],thighT:[.8,.62],calfT:[.75,.55],hand:1.05,foot:.95,asymmetry:.15,facets:.5}),
@@ -923,6 +923,8 @@ const chargePoses=[
       }else if(rugby){
         hands[0].set(.846,1.431+idle,-.262);
         hands[1].set(.404,1.314+idle,.491);
+        // En attente, comme sur l'illustration : jambes écartées, bassin bas, une main ouverte levée devant, l'autre qui pend avec le ballon.
+        if(a==='idle'){y-=.06;lean+=.06;feet[0].x=.5;feet[1].x=-.5;hands[0].set(.74,1.56+idle*1.6,-.34);hands[1].set(.3,.84+idle,.62)}
       }else if(roda){
         hands[0].set(.611+shift,1.663+beat*.191,-.242);
         hands[1].set(.089-shift,1.231-beat*.191,.406);
@@ -1557,7 +1559,8 @@ const chargePoses=[
               // Le ballon quitte la hanche pour prolonger le poing pendant le coup, puis y revient.
               tether=true;porte=smooth(min((frame+1)/3,(m.prep+m.active+m.recovery-frame)/6));
               hands[1].lerp(ball.position.clone().add(V(.218,-.051,.045)),1-porte);
-            }else if(a==='specialU'){
+            }else if(a==='idle')tether=true;
+            else if(a==='specialU'){
               ball.position.lerp(V(.302,2.657,0),hit);
             }else if(a!=='throw'&&a!=='specialF'&&a!=='ledge'&&!ult){
               hands[1].copy(ball.position).add(V(.218,-.051,.045));

@@ -437,6 +437,13 @@ Images générées : elles entrent par `assets/atelier.py`, qui les range avec 1
 - Les zones de touche suivent le corps sous le vêtement (`userData.corps`), pas l’ampleur du pantalon.
 - Un autre athlète dans ce style : mêmes outils, ses propres pièces.
 
+## Malo peint
+
+- `malo/modele.js` : mêmes outils que Naël (`window.peinture`). Le squelette change aussi (`MORPHS[3]`) : articulations et largeurs viennent des planches, un pixel de planche valant `U`.
+- Tissus : basque du gilet, bouts de ceinture, corde et mousqueton sont des toiles (`story/toile.js`) : une nappe de `story/etoffes.js` habillée d’un patron peint, dont chaque sommet désigne une place dans la nappe. La capuche suit un ressort et s’écarte des bras. Sans navigateur, le corps suffit : silhouettes et zones de touche n’en dépendent pas.
+- Au repos, le ballon tient dans la main basse, comme sur l’illustration. Les rugbymen du mode Histoire partagent cette pose.
+- `tests/ultime.cjs` mesure les bornes au sol sur Aya et Malo : l’un ou l’autre est le corps le plus facile à atteindre, selon le geste.
+
 ## Venus Perera
 
 - Combattante n° 9 de `roster`. CHIMÈRE-09 passe au n° 10 : écris `BOSS`, jamais un chiffre.
