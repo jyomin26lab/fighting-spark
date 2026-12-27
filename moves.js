@@ -5,7 +5,7 @@ const roster = [
  ['Téo','sport.football',.234,.96,1.07,'move.curve_master','move.elastico_rush','move.rainbow_flick','move.perfect_touch','move.cyclone_strike'],
  ['Malo','sport.rugby',.158,1.22,1.03,'move.living_boulder','move.big_tackle','move.meteor','move.fault_line','move.avalanche'],
  ['Yara','sport.capoeira',.202,.94,1.12,'move.blazing_heel','move.firewheel','move.blazing_corkscrew','move.negativa','move.roda_inferno'],
- ['Lin','sport.bajiquan',.189,1.02,.92,'move.elbow_seal','move.shadow_rush','move.spectral_ascent','move.substitution','move.silent_fist'],
+ ['Lin','sport.bajiquan',.189,1.02,1,'move.elbow_seal','move.shadow_rush','move.spectral_ascent','move.substitution','move.silent_fist'],
  ['Arun','sport.muay_thai',.19,1.09,1.04,'move.tiger_breath','move.blazing_rush','move.heavens_knee','move.iron_guard','move.asura_barrage'],
  ['Mako','sport.swimming',.204,1,1.05,'move.submerge','move.flip_turn','move.butterfly','move.bubble_prison','move.megalodon'],
  ['Ewan','sport.golf',.18,1.03,1.14,'move.lob_shot','move.drive','move.bunker_blast','move.black_hole','move.hole_in_one'],
