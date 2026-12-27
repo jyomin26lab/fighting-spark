@@ -8,9 +8,10 @@ const W=wardrobe,V=THREE.Vector3,tir=new THREE.Raycaster();
 const entier=(rig,nom)=>rig.root.traverse(o=>{const p=o.isMesh&&o.geometry.attributes.position;if(p)for(const v of p.array)assert(Number.isFinite(v)&&Math.abs(v)<4,nom+' : '+o.name+' a un point perdu')});
 let n=0;
 for(const s of W.STYLES)for(const e of W.EXTRAS){
- const rig=W.person({...W.fresh(),coiffure:W.STYLES.indexOf(s),accessoire:W.EXTRAS.indexOf(e),cheveux:11}),g=rig.parts.visage.geometry,k=rig.morph.head,m=new THREE.Mesh(g,new THREE.MeshBasicMaterial()),peau=new THREE.Color(W.hex(W.SKINS[W.fresh().peau]));let nu=0;entier(rig,s+' '+e);n++;
- for(let i=0;i<24;i++)for(const y of [.17,.23]){const a=i*Math.PI/12,o=new V(Math.sin(a)*2,y*k+.5,Math.cos(a)*2);tir.set(o,new V(0,y*k,0).sub(o).normalize());const h=tir.intersectObject(m)[0];
-  if(h){const c=g.attributes.cL,q=h.face.a;if(Math.hypot(c.getX(q)-peau.r,c.getY(q)-peau.g,c.getZ(q)-peau.b)<.06)nu++}}
+ const rig=W.person({...W.fresh(),coiffure:W.STYLES.indexOf(s),accessoire:W.EXTRAS.indexOf(e),cheveux:11}),tete=rig.parts.visage,k=rig.morph.head,m=[tete,...tete.children.filter(o=>/regard|bouche/.test(o.name))].map(o=>new THREE.Mesh(o.geometry,new THREE.MeshBasicMaterial())),peau=new THREE.Color(W.hex(W.SKINS[W.fresh().peau]));let nu=0;entier(rig,s+' '+e);n++;
+ // Vu de tout autour au-dessus du front, et de près derrière la tête.
+ for(let i=0;i<72;i++)for(const y of Math.cos(i*Math.PI/36)<-.3?[.05,.09,.13,.17,.2,.23]:[.17,.2,.23]){const a=i*Math.PI/36,o=new V(Math.sin(a)*2,y*k+.5,Math.cos(a)*2);tir.set(o,new V(0,y*k,0).sub(o).normalize());const h=tir.intersectObjects(m)[0];
+  if(h){const c=h.object.geometry.attributes.cL,q=h.face.a;if(Math.hypot(c.getX(q)-peau.r,c.getY(q)-peau.g,c.getZ(q)-peau.b)<.06)nu++}}
  assert.equal(nu,0,s+' '+e+' : la peau du crâne se voit');
 }
 for(let c=0;c<5;c++)for(const taille of [0,4]){

@@ -33,8 +33,8 @@ const heros=(()=>{
  const MACHOIRE=[1,.94,1.1,.87];
  const crane=d=>PROFIL.map(([y,h],j)=>[y,h.map(([x,z])=>[x*(j<4?mix(MACHOIRE[d.tete||0],1,max(0,j-2)/2):1)*(j<4&&d.corps===3?1.05:1),z])]);
  const boucle=([y,h])=>[...h.map(([x,z])=>[x,y,z]),...h.slice(1,-1).reverse().map(([x,z])=>[-x,y,z])];
- // Le même crâne dans la forme attendue par coiffures.js et les accessoires : [hauteur, demi-largeur, avant, arrière].
- const anneaux=d=>crane(d).map(([y,h])=>[y,h[3][0],h[0][1],h[6][1]]);
+ // Le même crâne dans la forme attendue par coiffures.js et les accessoires : [hauteur, demi-largeur, avant, arrière]. Un rien plus large : son tour est moins rond que celui des habitants, il percerait les coupes rases.
+ const anneaux=d=>crane(d).map(([y,h])=>[y,h[3][0]+.012,h[0][1],h[6][1]-.014]);
  const xy=p=>[p[0],p[1]],face=(i,j)=>i<3||i>8?'face':'';
  const deuxCotes=(A,pal)=>(l,p,o)=>{for(const s of [-1,1])A.decouper('face',l.map(f=>f.map(([x,y])=>[s*x,y])),pal[p],o)};
 
@@ -88,32 +88,35 @@ const heros=(()=>{
   return [g*X,y,g*Z];
  }
  // Une mèche : section en losange, large dans le plan de la tête, mince vers l'extérieur.
- function morceau(A,pts,larg,ep,pal,{forme=[.75,1,.9,.6,.04],libre=.35,ao=0,plat=null}={}){
+ function morceau(A,pts,larg,ep,pal,{forme=[.75,1,.9,.6,.04],libre=.35,ao=0,volute=null}={}){
   const l=pts.map(p=>V(...p)),n=l.length-1,at=k=>{const x=k*(forme.length-1),i=min(forme.length-2,x|0);return mix(forme[i],forme[i+1],x-i)};
-  // plat : la direction de sa largeur, la même du début à la fin ; une mèche qui rebique ne se vrille donc pas. Par défaut, elle suit le tour de tête.
-  const o=l[0].clone().setY(l[0].y-.03),c=l[n>>1],W=plat?V(...plat):V(c.z,0,-c.x).normalize();
-  A.gaine(l.map((p,i)=>{const t=l[min(n,i+1)].clone().sub(l[max(0,i-1)]).normalize(),w=W.clone().addScaledVector(t,-W.dot(t)).normalize(),h=w.clone().cross(t),f=at(i/n);return [[1,0],[.15,1],[-1,0],[-.1,-.7]].map(([a,b])=>p.clone().addScaledVector(w,a*larg*f).addScaledVector(h,b*ep*f))}),pal,{ao:(k,j)=>ao+(k>1?.45:0)+(j%2?.08:0),mou:p=>libre*sat(o.distanceTo(V(...p))/.36)**2});
+  // Elle est couchée sur la tête et sa largeur garde la même direction : une pointe qui rebique ne se vrille pas. volute : la mèche s'enroule dans un plan, dont voici la normale.
+  const o=l[0].clone().setY(l[0].y-.03),c=l[n>>1],W=V(c.x,0,c.z).cross(l[n].clone().sub(l[0])).normalize();
+  A.gaine(l.map((p,i)=>{const t=l[min(n,i+1)].clone().sub(l[max(0,i-1)]).normalize(),w=volute?V(...volute).cross(t).normalize():W.clone().addScaledVector(t,-W.dot(t)).normalize(),h=w.clone().cross(t),f=at(i/n);return [[1,0],[.15,1],[-1,0],[-.1,-.7]].map(([a,b])=>p.clone().addScaledVector(w,a*larg*f).addScaledVector(h,b*ep*f))}),pal,{ao:(k,j)=>ao+(k>1?.45:0)+(j%2?.08:0),mou:p=>libre*sat(o.distanceTo(V(...p))/.36)**2});
  }
  function coupe(A,d,P){
   const S=crane(d),pal=P.cheveu,at=(a,y,g)=>autour(S,y,a,g);
-  const N=12,bord=a=>{a=abs(a>PI?a-TAU:a);return a<.8?.13:a<1.5?mix(.13,.035,(a-.8)/.7):mix(.035,-.17,sat((a-1.5)/.9))},R=[[0,-.004],[.02,.03],[.35,.055],[.75,.062]].map(([k,g])=>Array.from({length:N},(_,i)=>{const a=(i-.5)*TAU/N;return at(a,mix(bord(a),.2,k),g)})),dome=(y,r)=>Array.from({length:N},(_,i)=>{const a=(i-.5)*TAU/N;return [r*sin(a),y,r*1.08*cos(a)-.016]});
+  // Le bord de la calotte passe au-dessus de l'oreille, puis descend derrière elle jusqu'à la nuque.
+  const N=16,bord=a=>{a=abs(a>PI?a-TAU:a);return a<.8?.13:a<1.3?mix(.13,.05,(a-.8)/.5):mix(.05,-.17,sat((a-1.95)/.6))},R=[[0,-.004],[.02,.03],[.35,.055],[.75,.062]].map(([k,g])=>Array.from({length:N},(_,i)=>{const a=(i-.5)*TAU/N;return at(a,mix(bord(a),.2,k),g)})),dome=(y,r)=>Array.from({length:N},(_,i)=>{const a=(i-.5)*TAU/N;return [r*sin(a),y,r*1.08*cos(a)-.016]});
   A.hull([...R,dome(.262,.205),dome(.312,.13),dome(.335,.05)],pal,{bas:false,ao:(i,j)=>j<3?.4:j>4?0:.1});
-  // Trois étages de grands morceaux qui descendent sur la calotte puis rebiquent. [angle, hauteur de départ, rayon et hauteur de la pointe, demi-largeur, creux avant la pointe]
-  for(const [a,y0,r,y1,w,c] of [[2.05,.06,.235,-.215,.075,.02],[2.75,.04,.225,-.245,.08,.02],[1.98,.16,.4,-.045,.12,.05],[2.62,.14,.4,-.08,.125,.05],[1.45,.27,.425,.07,.125,.05],[2.12,.27,.43,.05,.135,.05],[2.8,.27,.42,.04,.13,.045],[1.12,.3,.37,.185,.11,.035]])for(const s of [-1,1]){
-   const A1=at(s*a,mix(y0,y1,.4),.062),b=at(s*(a+.03),y1-c*.2,.07),m=mix(r,hypot(b[0],b[2]),.42),q=s*(a+.06);morceau(A,[at(s*(a-.12),y0,.045),A1,b,[m*sin(q),y1-c*.45,m*cos(q)],[r*sin(q),y1,r*cos(q)]],w,.05,pal,{forme:[.7,1,1,.68,.03],libre:.28,ao:a>1.9&&y0<.1?.3:0})}
+  // De grands morceaux couchés vers l'arrière, du front à la nuque, qui laissent l'oreille libre ; seule leur pointe quitte la tête. [trois points sur la tête (angle, hauteur), pointe (angle, hauteur, rayon), demi-largeur]
+  for(const [l,[a,y,r],w] of [[[[2.0,.0],[2.32,-.07],[2.5,-.13]],[2.55,-.205,.27],.07],[[[2.5,.0],[2.8,-.08],[2.95,-.14]],[2.98,-.215,.27],.08],[[[1.75,.13],[2.2,.04],[2.55,-.03]],[2.72,-.1,.4],.1],[[[1.05,.17],[1.5,.12],[1.95,.075]],[2.2,-.01,.41],.075],
+   [[[1.5,.26],[2.2,.17],[2.7,.09]],[2.92,.03,.43],.115],[[[.6,.27],[1.15,.215],[1.6,.165]],[1.88,.085,.41],.09],[[[1.2,.3],[1.85,.25],[2.35,.19]],[2.6,.16,.41],.1]])for(const s of [-1,1]){
+   const p=l.map(([a,y],i)=>at(s*a,y,[.03,.066,.07][i])),q=[r*sin(s*a),y,r*cos(a)],u=p[2],m=[mix(u[0],q[0],.45),mix(u[1],q[1],.62),mix(u[2],q[2],.45)];
+   morceau(A,[...p,m,q],w,.05,pal,{forme:[.35,1,1,.7,.03],libre:.28,ao:y<-.15?.3:0})}
   // La frange part d'une raie un peu à droite du milieu, tombe des deux côtés et laisse le front ouvert.
   const f=(l,w,o)=>morceau(A,l,w,.034,pal,{forme:[.8,1,.95,.62,.04],libre:.3,...o}),x0=-.03;
   f([[x0,.29,.1],[x0+.035,.235,.215],[.05,.13,.262],[.055,.02,.25]],.056,{ao:-.08});
   f([[x0+.03,.292,.08],[.09,.232,.2],[.15,.13,.215],[.19,.0,.165]],.07);f([[x0+.05,.285,.04],[.15,.225,.13],[.215,.12,.12],[.243,-.03,.07]],.07,{ao:.1});
   f([[x0-.01,.292,.09],[-.085,.235,.205],[-.14,.14,.215],[-.175,.03,.18]],.062,{ao:.04});f([[x0-.03,.285,.05],[-.145,.225,.14],[-.212,.12,.125],[-.243,-.03,.07]],.072);
   // L'épi rebelle.
-  morceau(A,[[0,.27,.02],[-.03,.335,.015],[-.03,.4,.01],[.015,.455,.005],[.08,.475,0],[.16,.445,-.005]],.052,.03,pal,{forme:[.42,.75,1,.95,.6,.02],libre:1,ao:-.05,plat:[1,.3,0]});
+  morceau(A,[[0,.27,.02],[-.024,.335,.04],[-.024,.4,.04],[.011,.455,.008],[.06,.475,-.035],[.12,.445,-.088]],.052,.045,pal,{forme:[.42,.75,1,.95,.6,.02],libre:1,ao:-.05,volute:[.66,0,.75]});
  }
  // Les autres coiffures gardent leur coupe (coiffures.js), peinte et posée sur ce crâne.
  const coiffe=(A,d,P)=>{
   const nom=wardrobe.STYLES[d.coiffure],extra=wardrobe.EXTRAS[d.accessoire||0],couvre=['casquette','bonnet','nageur','bandeau','visiere'].includes(extra);
   if(nom==='ebouriffe'&&!couvre)return coupe(A,d,P);
-  const c={col:P.cheveu,ombre:poil(vers(wardrobe.tones(d).hair,0x000000,.12)),clair:poil(vers(wardrobe.tones(d).hair,0xffffff,.05)),lien:P.lien};
+  const c={col:P.cheveu,ombre:poil(vers(wardrobe.tones(d).hair,0x000000,.12)),clair:poil(vers(wardrobe.tones(d).hair,0xff9a5a,.07)),lien:P.lien};
   coiffures.tailler(nom,extra,{S:anneaux(d),around:wardrobe.around,F:(a,b,e,pal)=>A.tri(a,b,e,pal,{mou:p=>p.brin?1:p.libre??0}),...c});
  };
 
@@ -127,7 +130,7 @@ const heros=(()=>{
    coiffe(A,d,P);
   },
   veste(A,P){
-   A.hull([[.47,.11,.09],[.56,.076,.076],[.64,.066,.068],[.74,.07,.072]].map(([y,x,z],j)=>A.ring(y,x,z,0,-.006+j*.006,9)),P.peau,{ao:(i,j)=>j>=2?.4:.1});
+   A.hull([[.47,.11,.09],[.56,.076,.076],[.64,.066,.068],[.74,.07,.072],[.82,.06,.062]].map(([y,x,z],j)=>A.ring(y,x,z,0,-.006+min(j,3)*.006,9)),P.peau,{ao:(i,j)=>j>=2?.4:.1});
    A.hull([[-.23,.09,.1],[-.15,.185,.148],[-.05,.212,.165],[.03,.2,.155]].map(([y,x,z],j)=>A.ring(y,x,z,0,0,10,.02,j)),P.jean,{ao:(i,j)=>j===3?.4:0});
    A.hull([[-.03,.2,.16],[-.066,.222,.18],[-.074,.234,.192],[.05,.226,.184]].map(([y,x,z],j)=>A.ring(y,x,z,0,0,10,j>1?.02:0,3)),P.tee,{bas:false,haut:false,ao:(i,j)=>j===1?.5:j===3?.12:0});
    // Le sweat : large, il blouse sur les hanches et tombe droit des épaules.
