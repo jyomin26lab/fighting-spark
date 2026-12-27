@@ -437,6 +437,13 @@ Images générées : elles entrent par `assets/atelier.py`, qui les range avec 1
 - Les zones de touche suivent le corps sous le vêtement (`userData.corps`), pas l’ampleur du pantalon.
 - Un autre athlète dans ce style : mêmes outils, ses propres pièces.
 
+## Le héros peint de l'Histoire (essai)
+
+- `story/heros.js`, d'après les planches d'Alexandre. Outils de peinture de Naël (`window.peinture`), squelette et gestes des habitants. La fiche du joueur porte `heros:1` (`wardrobe.fresh`) ; les habitants, eux, n'ont pas changé.
+- Les couleurs, la peau, le visage, la coiffure et la carrure suivent la fiche. La coiffure « ébouriffée » est celle de la planche ; les autres viennent de `coiffures.js`, peintes.
+- Limite : quel que soit le vêtement choisi, il porte la tenue de la planche, dans les couleurs du joueur.
+- Ses zones de touche (`userData.corps`) suivent le corps, pas l'ampleur du tissu. Contrôle : `node tests/heros.cjs`.
+
 ## Venus Perera
 
 - Combattante n° 9 de `roster`. CHIMÈRE-09 passe au n° 10 : écris `BOSS`, jamais un chiffre.
