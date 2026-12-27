@@ -474,6 +474,14 @@ Images générées : elles entrent par `assets/atelier.py`, qui les range avec 1
 - Au repos et à l’affiche (`ouvert` dans `athletes.js`), il tient le cavalier de l’illustration, les deux pieds vers l’extérieur. Le héros de l’Histoire qui apprend le bajiquan prend la même garde.
 - La main s’ouvre pour les gestes de paume (`PAUME`), sinon c’est un poing.
 
+## Mako peinte
+
+- `mako/modele.js` : mêmes outils que Naël (`window.peinture`). Le squelette change aussi (`MORPHS[7]`) : un pixel de planche vaut `U`. Plus grande, épaules moins larges, bras plus courts, jambes longues.
+- Sa planche est asymétrique : bras nu, nœud et bouts de ceinture côté caméra, manche côté adversaire. Tournée vers la droite, elle est l’illustration.
+- La queue de cheval et les deux bouts de ceinture sont des toiles (`story/toile.js`). Deux formes rappelées : `REPOS`, celle de la planche, et `ELAN`, étirée derrière la course ; une onde les parcourt. `porte` déplace 80 % du tissu avec le corps : sans elle, un coup de deux images le fait fouetter devant le visage.
+- La main est une griffe ouverte, ou une étrave aux doigts serrés quand elle nage, saute ou court (`NAGE`).
+- Au repos et à l’affiche, elle tient la fente de l’illustration. Son portrait prend la même pose.
+
 ## Venus Perera
 
 - Combattante n° 9 de `roster`. CHIMÈRE-09 passe au n° 10 : écris `BOSS`, jamais un chiffre.

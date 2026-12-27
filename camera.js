@@ -34,8 +34,8 @@ function actor(p,t,x,y,scale=1,alt=false,rot=0,court=null){
  obj.root.rotation.y=rot;obj.root.scale.setScalar(scale);
  const pose=()=>obj.pose(p,t);if(court)courtMoves.wear(court,p,t,obj.morph?.height||1,pose);else pose();venusFard.poser(obj,p);obj.suivre?.(t);return obj;
 }
-// La pose d'affiche cache le regard d'Aya, de Lin et de Mako derrière les mains : celles-ci le dégagent.
-const facePose=id=>({1:'crouch',5:'crouch',7:'run'})[id]||'poster',stance=id=>facePose(id)==='poster'?'poster':'idle';
+// La pose d'affiche cache le regard d'Aya et de Lin derrière les mains : celle-ci le dégage.
+const facePose=id=>({1:'crouch',5:'crouch'})[id]||'poster',stance=id=>facePose(id)==='poster'?'poster':'idle';
 // i : place dans le duel, qui compte seulement quand une distribution remplace l'athlète.
 const faceKey=(id,i)=>casting?.[i]?id+'/'+casting[i].key:id;
 function getPortrait(id,i=0){

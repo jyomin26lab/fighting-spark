@@ -214,14 +214,14 @@
   // Une capsule du corps, vue par le tissu : du point a au point b du segment, rayon r en pixels.
   const capsule=(o3,a,b,r)=>{const e=o3.matrixWorld.elements,l=hypot(e[4],e[5],e[6]),K=hypot(e[0],e[1],e[2]);return {x:e[12]+e[4]*a,y:e[13]+e[5]*a,z:e[14]+e[6]*a,dx:e[4]/l,dy:e[5]/l,dz:e[6]/l,l:l*(b-a),r:r*U*K}};
   // Ses coups déplacent la tête d'un mètre en deux images : sans être porté en partie par le corps, le tissu resterait en l'air puis fouetterait le visage.
-  const porte=(n,hote)=>{const e=hote.matrixWorld.elements,V=n.M?.elements;if(V)for(let q=n.n*3;q<n.N*3;q++){const d=.8*(e[12+q%3]-V[12+q%3]);n.p[q]+=d;n.a[q]+=d}};
+  const porte=(n,hote,k)=>{const e=hote.matrixWorld.elements,V=n.M?.elements;if(V)for(let q=n.n*3;q<n.N*3;q++){const d=k*(e[12+q%3]-V[12+q%3]);n.p[q]+=d;n.a[q]+=d}};
   let elan=0,avant=null;
   o.suivre=t=>{
    o.root.updateMatrixWorld(true);const sol=o.root.matrixWorld.elements[13]+.02,{queue,bouts}=toiles;
    // Du repos à la course, la forme rappelée glisse de l'une à l'autre ; une onde la parcourt, comme une nage.
    elan+=(Number(court)-elan)*(avant===null?1:1-Math.exp(-7*borne(t-avant,0,.1)));avant=t;
    for(const n of [queue,...bouts]){const R=n.libre,c=n.n;for(let i=0;i<R.length;i++)R[i]=mix(n.repos[i],n.vol[i],elan);const L=n.m-1;for(let q=c;q<n.N;q++){const k=(q/c|0)/L;R[q*3+1]+=(n===queue?.05:.028)*k*sin(t*(2.1+3.5*elan)-k*4.2+(n===bouts[1]?1.6:0))}n.R=R}
-   porte(queue,tete);for(const n of bouts)porte(n,buste);
+   porte(queue,tete,.8);for(const n of bouts)porte(n,buste,.6);
    queue.suivre(t,[capsule(buste,.1,.62,32)],sol);
    const cuisses=['-1','1'].flatMap(s=>[capsule(parts['cuisse'+s],0,.5,40),capsule(parts['cuisse'+s],.5,1,34),capsule(parts['jambe'+s],0,.7,36)]);for(const n of bouts)n.suivre(t,cuisses,sol);
   };
