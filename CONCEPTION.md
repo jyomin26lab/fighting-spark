@@ -204,7 +204,7 @@ Le décor peint et la lumière sont indépendants : la peinture reste devant la 
 
 ## Départ et portée d’un ultime
 
-`feel.ultInv` (moves.js) donne le nombre de pas intouchables après l’annonce ; il vaut 0 dans ORIGINAL, qui reste le jeu de départ. `ultReach` (moves.js) donne les bornes dessinées au sol : distance entre l’athlète et le centre de l’adversaire, derrière puis devant. Après un changement de zone, d’élan ou d’attraction d’un ultime, lance `node tests/ultime.cjs`, qui compare ces bornes aux vrais contacts.
+`feel.ultInv` (moves.js) donne le nombre de pas intouchables après l’annonce ; il vaut 0 dans ORIGINAL, qui reste le jeu de départ. `ultReach` (moves.js) donne les bornes dessinées au sol : distance entre l’athlète et le centre de l’adversaire, derrière puis devant. Après un changement de zone, d’élan ou d’attraction d’un ultime, ou de corps d’un athlète, lance `node tests/ultime.cjs`, qui compare ces bornes aux vrais contacts.
 
 ## Cinématiques d’ultime
 
