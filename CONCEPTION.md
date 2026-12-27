@@ -437,6 +437,12 @@ Images générées : elles entrent par `assets/atelier.py`, qui les range avec 1
 - Les zones de touche suivent le corps sous le vêtement (`userData.corps`), pas l’ampleur du pantalon.
 - Un autre athlète dans ce style : mêmes outils, ses propres pièces.
 
+## Téo peint
+
+- `teo/modele.js` : mêmes outils que Naël (`window.peinture`). Ici le squelette change aussi (`MORPHS[2]`) : articulations et largeurs viennent des planches, un pixel de planche valant `U`.
+- Tissus : culotte large, basques de la veste, bouts de ceinture et pans du bandeau sont des nappes de `story/etoffes.js` (`Toile`), habillées d’un patron peint dont chaque sommet désigne une place dans la nappe. Les manches et les mèches suivent un ressort. Sans navigateur, le corps suffit : silhouettes et zones de touche n’en dépendent pas.
+- Deux filets sur les manches, jamais trois : trois bandes parallèles évoquent une marque.
+
 ## Venus Perera
 
 - Combattante n° 9 de `roster`. CHIMÈRE-09 passe au n° 10 : écris `BOSS`, jamais un chiffre.

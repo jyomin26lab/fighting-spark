@@ -6,7 +6,7 @@ const path=require('node:path');
 const assert=require('node:assert/strict');
 global.window=global;
 require('../vendor/three.js');
-require('../athletes.js');require('../venus/gestes.js');require('../venus/modele.js');require('../nael/modele.js');
+require('../athletes.js');require('../venus/gestes.js');require('../venus/modele.js');require('../nael/modele.js');require('../teo/modele.js');
 const source=['moves','silhouettes-data','collisions','chutes','renaissance','duel',...require('./ia-fichiers.cjs')].map(name=>fs.readFileSync(path.join(__dirname,'..',name+'.js'),'utf8')).join('\n');
 const {Duel,books,player,roster,feel}=new Function(source+'\nreturn {Duel,books,player,roster,feel}')();
 global.feel=feel;
@@ -69,7 +69,7 @@ function anatomy(rig,p){
  const ms=sh[0].clone().add(sh[1]).multiplyScalar(.5),up=ms.clone().sub(hp[0].clone().add(hp[1]).multiplyScalar(.5)).normalize();
  const across=sh[1].clone().sub(sh[0]);across.addScaledVector(up,-across.dot(up)).normalize();
  const chest=V().crossVectors(up,across).normalize().multiplyScalar(p.face),down=up.clone().negate();
- const vest=P.veste,inv=vest.matrixWorld.clone().invert(),bb=vest.geometry.boundingBox||(vest.geometry.computeBoundingBox(),vest.geometry.boundingBox);
+ const vest=P.veste,inv=vest.matrixWorld.clone().invert(),bb=vest.userData.corps||vest.geometry.boundingBox||(vest.geometry.computeBoundingBox(),vest.geometry.boundingBox);
  const ax=(bb.max.x-bb.min.x)*.38,cz=(bb.max.z+bb.min.z)/2,az=(bb.max.z-bb.min.z)*.38;
  const tag=p.id+' '+(p.act?.key||p.anim)+' '+(p.act?p.act.t:'');
  for(const s of [-1,1]){

@@ -104,6 +104,9 @@
   m.customProgramCacheKey=()=>'peint2';m.toneMapped=false;m.U=U;return m;
  }
 
+ // Les mêmes outils servent au héros de l'Histoire (story/heros.js).
+ window.peinture={atelier,matiere,uni,rect,bande,trait,ETOILE};
+
  // ── Tête : demi-profils [x,z] du devant vers l'arrière. Mâchoire nette, joues plates, crâne court.
  const K=.98,DY=-.035,tete=([x,y,z])=>[x*K,y*K+DY,z*K];
  const PROFIL=[[-.25,[[0,.174],[.036,.164],[.054,.12],[.05,.07],[.03,.05],[0,.045]]],[-.195,[[0,.188],[.052,.176],[.094,.112],[.108,.035],[.076,0],[0,-.01]]],

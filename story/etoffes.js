@@ -132,5 +132,5 @@ const etoffes=(()=>{
    for(const f of nappes)f.suivre(t,jambes,sol,assis?{x:E[12],y:min(A.y,B.y)-.15*K,z:E[14],r:.36*K}:null);
   };
  }
- return {manteau,jupe,pan,noeud,monter};
+ return {manteau,jupe,pan,noeud,monter,Etoffe};
 })();
