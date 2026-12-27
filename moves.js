@@ -386,7 +386,7 @@ const feelProfiles=[
  {height:1.08,rise:1.04,fall:1.05,hang:1.5,airSpeed:1.04,airAccel:1.12,power:1.03},                                // Basket : détente, suspension
  {rise:.98,fall:.96,hang:.8,airSpeed:.98,airAccel:.88,run:1,accel:.85,decel:1.15,recovery:1.03,power:1.06},            // Judo : stable, inertie
  {rise:.98,fall:.97,airSpeed:1.05,airAccel:1.08,airKeep:1.3,accel:1.05,decel:1.1,turn:1.8,power:0.92},                 // Football : vitesse gardée, volte-face vive
- {height:1.16,rise:1.06,fall:1.04,hang:.8,fallMax:1.08,airSpeed:1.04,airAccel:.9,accel:.88,decel:.85,prep:1.05,power:1}, // Rugby : lourd à éjecter, mais bonne détente
+ {height:1.16,rise:1.06,fall:1.04,hang:.8,fallMax:1.08,airSpeed:1.04,airAccel:.9,accel:.88,decel:.85,prep:1.05,power:.94}, // Rugby : lourd à éjecter, mais bonne détente
  {rise:1.02,fall:1.05,hang:1.3,fallMax:.92,airSpeed:1.03,airAccel:1.18,airKeep:1.6,decel:.88,power:0.89},           // Capoeira : légère, rotations longues
  {height:.96,rise:.95,fall:.92,hang:.6,fallMax:1.08,airSpeed:.95,airAccel:.85,accel:1.45,decel:1.2,turn:1.1,prep:.95,power:0.97}, // Bajiquan : bas, explosif au sol, frappe courte et sèche
  {height:1.04,rise:1.03,fall:1.03,prep:.92,recovery:.96,power:1.1},                                                  // Muay-thaï : équilibré, frappes vives

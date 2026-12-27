@@ -62,7 +62,7 @@ ok(22,'mêmes effets vers la droite et vers la gauche');
  ok(23,'athlètes personnalisés, du nain au géant')}
 
 // Trois zones, un seul verdict : collé ×0,85, principale ×1, pointe ×1,1.
-{const m=books[1].heavy,seen=new Set();for(let dx=.6;dx<3.2;dx+=.1){const r=blow(1,0,'heavy',{dx});if(r.hp){assert.equal(r.hits.length,1);seen.add(r.hp)}}
+{const m=books[1].heavy,seen=new Set();for(let dx=.4;dx<3.2;dx+=.1){const r=blow(1,0,'heavy',{dx});if(r.hp){assert.equal(r.hits.length,1);seen.add(r.hp)}}
  assert.deepEqual([...seen].sort((a,b)=>a-b),[feel.closeDamage,1,feel.tipDamage].map(k=>Math.round(m.damage*k)))}
 // Une seule touche par impact, quelle que soit la distance.
 for(const id of ids)for(const key of keys)for(let dx=.6;dx<3.4;dx+=.4)assert(blow(id,4,key,{dx}).log.filter(e=>e.type==='dégâts').length<=(books[id][key].impacts?.length||1),name(id)+' '+key+' double touche');
