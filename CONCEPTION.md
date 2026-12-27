@@ -437,6 +437,13 @@ Images générées : elles entrent par `assets/atelier.py`, qui les range avec 1
 - Les zones de touche suivent le corps sous le vêtement (`userData.corps`), pas l’ampleur du pantalon.
 - Un autre athlète dans ce style : mêmes outils, ses propres pièces.
 
+## Aya peinte
+
+- `aya/modele.js` : mêmes outils que Naël (`window.peinture`). Le squelette change aussi (`MORPHS[1]`) : articulations et largeurs viennent des planches, un pixel de planche valant `U`. Ses vagues sont relevées point par point sur la planche.
+- Tissus : manches, bas de pantalon, basques, bouts de ceinture et rubans sont des nappes de `story/etoffes.js` (`Toile`), habillées d’un patron peint. Celles d’un membre le suivent de près pendant un coup, trop rapide pour elles, et flottent le reste du temps.
+- Le tibia est affiné sous le pantalon : à la course, il ne traverse pas le tissu.
+- Sans navigateur, le corps suffit : silhouettes et zones de touche suivent `CORPS`, le corps nu de la planche.
+
 ## Venus Perera
 
 - Combattante n° 9 de `roster`. CHIMÈRE-09 passe au n° 10 : écris `BOSS`, jamais un chiffre.

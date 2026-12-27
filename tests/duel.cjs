@@ -2,12 +2,12 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
 const {Duel,books,active,player,roster,cpu,superFreeze,feel}=new Function(['moves','silhouettes-data','collisions','chutes','renaissance','duel',...require('./ia-fichiers.cjs')].map(x=>fs.readFileSync(__dirname+'/../'+x+'.js','utf8')).join('\n')+';return {Duel,books,active,player,roster,cpu,superFreeze,feel}')()
 const u=(x=0,y=0,key)=>({x,y,[key]:true});
 function opening(hp,miss=false,debug=false,dodge=true){
- // Scénario mesuré sur l'ancienne arène : taille SMALL (limites ±15).
+ // Scénario mesuré sur l'ancienne arène : taille SMALL (limites ±15). L'esquive part avant que le ballon n'atteigne la main avant d'Aya.
  const g=new Duel([0,1],0,0,1,{size:0}),[a,b]=g.ps;
  Object.assign(a,{face:-1,x:1.75,hp,lives:1});Object.assign(b,{face:1,x:-2.04});
  let bounce=false,grip=false,min=0;
  for(let i=0;i<130&&g.winner<0;i++){
-  g.tick([!i?u(0,0,'special'):i>books[0].special.prep+5&&a.x>(miss?1.5:-1.1)?u(-1):u(),i===books[0].special.prep+18&&dodge?u(0,-1,'guard'):i===54?u(0,0,'special'):u()]);
+  g.tick([!i?u(0,0,'special'):i>books[0].special.prep+5&&a.x>(miss?1.5:-1.1)?u(-1):u(),i===books[0].special.prep+8&&dodge?u(0,-1,'guard'):i===54?u(0,0,'special'):u()]);
   if(debug&&!(i%4))console.log(i,a.x.toFixed(2),a.y.toFixed(2),a.anim,b.anim,a.ball?.x,a.hp,b.hp);
   min=Math.min(min,a.x);bounce ||= g.events.some(e=>e.type==='bounce');grip ||= !!b.hold;
   if(g.winner!==-1)assert(a.x<g.map.blast.left);
