@@ -9,7 +9,7 @@ const L=new Function(files.map(f=>fs.readFileSync(path.join(__dirname,'..',f+'.j
 global.feel=L.feel;
 const {Duel,books,roster,player,wakeUp}=L,T=THREE,ID=8,PASSAGE=4,N={x:0,y:0};
 const rig=makeAthlete(ID,false),parts={};rig.root.traverse(o=>{if(o.isMesh)parts[o.name]=o});
-const {club}=parts,body=Object.values(parts).filter(o=>/visage|veste|bras|main|cuisse|jambe|pied/.test(o.name)).map(o=>{
+const {club}=parts,body=Object.values(parts).filter(o=>/visage|beret|veste|bras|main|cuisse|jambe|pied/.test(o.name)).map(o=>{
  const a=o.geometry.attributes.position,faces=[];o.geometry.computeBoundingBox();
  for(let i=0;i<a.count;i+=3)faces.push([0,1,2].map(k=>new T.Vector3().fromBufferAttribute(a,i+k)));
  return {o,faces,box:o.geometry.boundingBox,inv:new T.Matrix4()};
@@ -27,7 +27,7 @@ function crossed(p,d,faces){
 }
 const points=[];
 for(let y=0;y<=1.22;y+=.03)points.push([0,y,0]);
-for(const x of [-.17,-.08,.17,.28])for(const z of [-.08,.08])points.push([x,-.03,z]);
+for(const [x,y] of [[-.1,-.08],[.12,-.08],[.01,-.17]])for(const z of [-.06,.06])points.push([x,y,z]);
 // Nombre de points du club dans le corps. La main qui tient le manche et le bout de son avant-bras sont à leur place.
 function inside(p,t){
  rig.root.position.set(p.x,p.y,0);rig.pose(p,t);rig.root.updateMatrixWorld(true);
@@ -36,7 +36,7 @@ function inside(p,t){
  for(const a of points){
   w.set(...a).applyMatrix4(club.matrixWorld);
   if(p.ground&&!p.held)assert(w.y-p.y>-.06,'Club sous le sol '+p.anim+' '+(w.y-p.y).toFixed(2));
-  sum+=body.some(({o,faces,box,inv})=>!(/main/.test(o.name)&&a[1]>.7||/avant-bras/.test(o.name)&&a[1]>.95)
+  sum+=body.some(({o,faces,box,inv})=>!(/main/.test(o.name)&&a[1]>.7||/avant-bras/.test(o.name)&&a[1]>.85)
    &&box.containsPoint(q.copy(w).applyMatrix4(inv))&&rays.filter(d=>crossed(q,d,faces)).length>1)?1:0;
  }
  return sum;

@@ -53,7 +53,7 @@ const locomotion=(()=>{
   5:{foulee:.86,bas:.05,rebond:.5,bras:.75,garde:.45,buste:5,genou:1.02,epaule:.6,lateral:.3},
   6:{foulee:.95,rebond:1.2,garde:.55,buste:-3,bras:.8,epaule:.7},
   7:{foulee:1.05,epaule:1.55,buste:8,bras:1.05,rebond:.85,lateral:1.2},
-  8:{foulee:1.04,buste:-7,bras:.72,rebond:.65,genou:.9,talon:.88,epaule:.7,lateral:.4},
+  8:{foulee:1.04,buste:4,bras:.72,rebond:.65,genou:.9,talon:.88,epaule:.7,lateral:.4},
   // Venus : un défilé qui court. Buste droit, un pied presque devant l'autre, hanches franches, mains légères.
   9:{foulee:1.02,buste:-3,bras:.82,rebond:1.15,genou:1,hanche:1.6,epaule:.9,lateral:.8,ecart:.55,coude:-8,talon:1.04}
  };

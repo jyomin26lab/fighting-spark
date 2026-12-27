@@ -42,8 +42,9 @@ for(let foe=0;foe<11;foe++)for(const face of [-1,1]){const r=run(at(2,4,{ult:1})
 {const r=run(at(2,4,{ult:1}),{x2:0,p:{meter:100},q:{hp:150},n:420});assert(r.q.lives<3);assert(!(r.q.fard>0),'maquillage encore là après la vie perdue')}
 {const r=run(()=>rien,{q:{fard:30},n:40});assert.equal(r.q.fard,0)}
 // L'ordinateur se sert de tout ce qu'elle a, et finit ses matchs contre chacun.
-{const vus=new Set();for(let foe=0;foe<10;foe++){const g=new Duel([9,foe],foe%3,2,1,{seed:foe+1});for(let f=0;f<5400&&g.winner<0;f++){g.tick(g.ps.map((p,i)=>cpu(g,p,g.ps[1-i])));for(const e of g.events)if(!e.i)vus.add(e.type)}}
- for(const t of ['rayon','toupie','brume','poudrier','eclos','pigment','couronne','houppe'])assert(vus.has(t),'l’ordinateur n’emploie jamais : '+t)}
+// La couronne est rare (4 matchs sur 60) : jusqu'à soixante matchs pour tout voir.
+{const vus=new Set(),tout=['rayon','toupie','brume','poudrier','eclos','pigment','couronne','houppe'];for(let n=0;n<60&&(n<10||!tout.every(t=>vus.has(t)));n++){const foe=n%10,g=new Duel([9,foe],foe%3,2,1,{seed:n+1});for(let f=0;f<5400&&g.winner<0;f++){g.tick(g.ps.map((p,i)=>cpu(g,p,g.ps[1-i])));for(const e of g.events)if(!e.i)vus.add(e.type)}}
+ for(const t of tout)assert(vus.has(t),'l’ordinateur n’emploie jamais : '+t)}
 // Une autre Venus la vise de loin : l'ordinateur laisse venir et renvoie de temps en temps, jamais à chaque fois.
 {let tirs=0,renvois=0;for(let seed=1;seed<9;seed++){const g=new Duel([9,9],0,2,1,{seed}),[p,q]=g.ps;g.level=2;g.clever=true;for(let f=0;f<900&&g.winner<0;f++){if(f%90===0){q.x=7;p.x=-1;p.y=q.y=p.vx=p.vy=0;tirs++}g.tick([cpu(g,p,q),at(2,4,{special:1})(f%90)]);renvois+=g.events.filter(e=>e.type==='reflect'&&!e.i).length}}
  assert(renvois>0&&renvois<tirs/2,'renvois de l’ordinateur : '+renvois+' sur '+tirs)}

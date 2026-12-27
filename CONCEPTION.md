@@ -443,6 +443,15 @@ Images générées : elles entrent par `assets/atelier.py`, qui les range avec 1
 - Tissus : culotte large, basques de la veste, bouts de ceinture et pans du bandeau sont des nappes de `story/etoffes.js` (`Toile`), habillées d’un patron peint dont chaque sommet désigne une place dans la nappe. Les manches et les mèches suivent un ressort. Sans navigateur, le corps suffit : silhouettes et zones de touche n’en dépendent pas.
 - Deux filets sur les manches, jamais trois : trois bandes parallèles évoquent une marque.
 
+## Ewan peint
+
+- `ewan/modele.js` suit la même recette, avec les outils de Naël (`window.peinture`). La planche habillée d’Alexandre donne la construction ; ses longueurs d’os, relevées sur les pivots, sont dans `MORPHS[8]`. 1 pixel de la planche vaut .004023 dans le jeu.
+- Les zones de touche suivent le corps gris de la planche (`CORPS`, posé dans `userData.corps`), pas l’ampleur du pantalon ni la cape.
+- **Cape** : une nappe d’`etoffes.Etoffe`, cousue sous le col. Elle retombe sur les épaules et les bras, s’ouvre en l’air, traîne en course et se replace au demi-tour. Pantalon, béret et sacoche pèsent sur des ressorts. Rien de tout cela ne touche aux règles du duel.
+- **Club** : la main gauche, gantée, le tient par le bout. `serrer` aligne le poing sur le manche. Dans une pose, `j:1` fait rejoindre le manche par la main droite.
+- **Attitude** : épée longue et sang-froid. Au repos, la pose de l’illustration d’Alexandre : cambré, le club couché en travers des épaules, un doigt au bord du béret, qui penche alors de l’autre côté (`incline`). Il s’y installe en .38 seconde depuis sa garde basse, qui reste le départ de ses autres poses ; toutes les 5,6 secondes, le doigt tapote le béret. À cet instant, le club passe derrière la nuque : `contourner` ignore le buste et la tête, `node tests/club.cjs` vérifie qu’il ne les touche pas. Coups légers en taille et en estoc, course club traînant derrière, garde en parade. Les coups puissants restent des swings : la balle en a besoin.
+- Limite : comme pour Naël, `#morpho` ne règle que les longueurs et la taille de ses pièces.
+
 ## Venus Perera
 
 - Combattante n° 9 de `roster`. CHIMÈRE-09 passe au n° 10 : écris `BOSS`, jamais un chiffre.
