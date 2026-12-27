@@ -838,6 +838,7 @@ const chargePoses=[
           last=null;return;
         }
       }
+      const flegme=golf&&!M.look&&a==='idle';
       const same=last?.player===p&&t>=last.t&&t-last.t<=.16;
       const m=p.act?.m;
       const frame=m?(p.phase||0)*(m.prep+m.active+m.recovery):0;
@@ -951,13 +952,23 @@ const chargePoses=[
         feet[0].x=.437;feet[1].x=-.472;y-=.052;lean=.266;
       }
       else if(golf){
-        // L'épéiste : une fente basse, le club à deux mains pointé vers l'adversaire. Quand le calme dure, le stratège : le club se pose, la main libre vient au menton, il étudie la partie.
-        if(a!==repos.a||!same)repos.t=t;repos.a=a;
-        const c=(t-repos.t)%9,k=a==='idle'?smooth((c-3.4)/.5)*(1-smooth((c-7.2)/.35)):0,souffle=sin(t*2.1);
-        y+=-.13+.075*k+.012*souffle-idle;x=mix(-.17,-.08,k)+.012*souffle;lean=-.03*k-.012*souffle;yaw=mix(.62,.42,k);turnHead=mix(1.12,.98,k);headTilt=mix(.02,.1,k);
-        hands[0].set(.4,mix(1.22,1.16,k)+.012*souffle,mix(.02,-.08,k));club.set(mix(.95,.34,k),mix(-.16,-.94,k)+.02*sin(t*2.1-.9),.1).normalize();
-        joint=a==='idle'?1-k:0;hands[1].copy(hands[0]).addScaledVector(club,.17).lerp(V(.03,1.69+.012*souffle,.26),k);
+        // L'épéiste : une fente basse, le club à deux mains pointé vers l'adversaire. Toutes ses poses partent de là.
+        if(a!==repos.a||!same)repos.t=a==='idle'&&!same?t-1:t;repos.a=a; // rien ne précède l'image : il est déjà installé
+        const souffle=sin(t*2.1);
+        y+=-.13+.012*souffle-idle;x=-.17+.012*souffle;lean=-.012*souffle;yaw=.62;turnHead=1.12;headTilt=.02;
+        hands[0].set(.4,1.22+.012*souffle,.02);club.set(.95,-.16+.02*sin(t*2.1-.9),.1).normalize();
+        hands[1].copy(hands[0]).addScaledVector(club,.17);
         feet[0].set(.56,.119,-.19);feet[1].set(-.5,.119,.22);
+        joint=Number(a==='idle');
+        if(flegme){
+          // Le stratège au repos, d'après l'illustration d'Alexandre (les autres golfeurs gardent la garde basse) : cambré, le club couché en travers des épaules, l'index au bord du béret.
+          // Le club monte par-dessus la tête, du côté opposé à la caméra. De temps en temps, le doigt tapote le béret et le club rebondit sur la nuque.
+          const c=t-repos.t,k=smooth(c/.38),q=c%5.6,tape=k*(q>3.6&&q<4.4?sin((q-3.6)/.8*TAU)**2:0),balance=sin(t*.9),A=mix(-.17,2.74+.022*souffle+.05*tape,k);
+          x=mix(x,.1+.034*balance,k);y=mix(y,1.17+.018*souffle,k);lean=mix(lean,-.27-.024*souffle,k);yaw=mix(yaw,.5,k);turnHead=mix(turnHead,.8+.1*balance,k);headTilt=mix(headTilt,.03+.05*tape,k);
+          hands[0].lerp(V(.5+.034*balance,1.73+.024*souffle,-.08),k);club.set(cos(A),sin(A),-.46*k-.35*sin(PI*k)).normalize();joint=1-smooth(c/.12);
+          hands[1].lerp(V(-.52+.034*balance-.07*tape,1.9+.028*souffle+.03*tape,.32),k);hands[1].z+=.22*sin(PI*k);
+          feet[0].lerp(V(.28,.119,-.14),k);feet[1].lerp(V(-.45,.119,.14),k);
+        }
       }
       if(run){
         // La foulée commune (locomotion.js), au profil et aux jambes de l'athlète ; la distance courue donne la phase, le pied d'appui ne glisse donc pas.
@@ -1729,7 +1740,7 @@ const chargePoses=[
           // Le club se place une fois les jambes, le buste et le bras qui le tient connus.
           if(sling)grip.set(.25,.79*M.torso,-.25).applyQuaternion(trunk.quaternion).add(hips);else poing(grip,sides[0].fingers);
           if(sling)club.set(-.62,-.78,-.02).applyQuaternion(trunk.quaternion);
-          contourner(grip,club,joint>.5?[sides[0].lower,limb.upper,limb.lower]:[sides[0].lower]);
+          contourner(grip,club,joint>.5?[sides[0].lower,limb.upper,limb.lower]:flegme?[sides[0].lower,trunk,head]:[sides[0].lower]); // au repos, il est posé sur les épaules
           if(p.ground&&!sling){
             // La tête ne traverse jamais le sol, que le corps soit debout, incliné ou couché (up : la verticale vue du bassin).
             // Plus le club s'incline, plus sa pointe ou son talon descend. Un corps couché est remonté ensuite de son épaisseur.
@@ -1748,6 +1759,8 @@ const chargePoses=[
           muay&&(a==='jab3'&&!i||a==='up'&&i)?V(-.697+hit*2.1,-.913+hit*1.37,s*.31):
           // Coudes tournants : les deux coudes écartés sur les côtés du buste, à hauteur d'épaule (fiche d'Arun).
           muay&&a==='air'?V(-s,.15,0).applyQuaternion(trunk.quaternion):
+          // Ewan au repos : le coude haut, écarté vers l'arrière.
+          i&&flegme?V(-.9,-.4,.2):
           // Le coude pointe à l'opposé de l'avant du bras (repère du buste) : jamais plié à l'envers. S'il devait entrer
           // dans le buste, il prend parmi bas, devant et devant-haut la direction naturelle qui y entre le moins.
           (()=>{

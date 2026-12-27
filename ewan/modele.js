@@ -125,6 +125,15 @@
    if(s<0)A.tube([[-.035,0,0],[-.03,0,0],[.018,0,0],[.022,0,0]],[.034,.043,.046,.036],8,pal);
    return A.geometrie();
   },
+  // L'index tendu vers le béret, les autres doigts repliés sans serrer.
+  salut(s){
+   const A=atelier(),pal=P.peau,o=(x,hy,hz)=>[[1,.55],[.55,1],[-.55,1],[-1,.55],[-1,-.55],[-.55,-1],[.55,-1],[1,-.55]].map(([a,b])=>[x,a*hy,b*hz]);
+   A.hull([o(-.02,.03,.027),o(.04,.052,.034),o(.12,.072,.034),o(.155,.068,.026)],pal);
+   A.tube([[.14,.053,0],[.21,.066,s*-.004],[.275,.078,s*-.016],[.33,.084,s*-.034]],[.021,.02,.018,.011],5,pal);
+   for(let i=1;i<4;i++){const y=.05-i*.035,l=[0,.05,.034,.016][i];A.tube([[.14,y,s*.006],[.175+l,y,0],[.19+l,y,s*-.036],[.15+l,y,s*-.066],[.105+l,y,s*-.06]],[.021,.021,.02,.018,.012],5,pal,{ao:i%2?.14:0})}
+   A.tube([[.02,.035,0],[.066,.07,s*-.03],[.11,.07,s*-.062],[.15,.05,s*-.078]],[.026,.024,.02,.013],5,pal);
+   return A.geometrie();
+  },
   main(s){ // ouverte, souple
    const A=atelier(),pal=s<0?P.gant:P.peau,o=(x,hy,hz,cy=0)=>[[1,.55],[.55,1],[-.55,1],[-1,.55],[-1,-.55],[-.55,-1],[.55,-1],[1,-.55]].map(([a,b])=>[x,cy+a*hy,b*hz]);
    A.hull([o(-.02,.03,.027),o(.04,.052,.034),o(.12,.072,.032),o(.16,.07,.024)],pal);
@@ -185,10 +194,11 @@
   }
   const DOUX={raideur:210,amorti:10,air:.006,borne:.06};
   for(const s of ['1','-1']){tissu(parts['cuisse'+s],DOUX,V(0,.6,0),.05);tissu(parts['jambe'+s],DOUX,V(0,.05,0),.035)}
-  tissu(accroche(parts.visage,'beret',piece('beret')),{raideur:150,amorti:8,air:.012,borne:.075},V(-.2,.02,-.1));
+  const beret=accroche(parts.visage,'beret',piece('beret')),leve=new T.Quaternion().setFromUnitVectors(V(-.33,1,-.27).normalize(),V(.42,1,.3).normalize()),pose0=V(.05,.13,-.025).sub(BERET.o.clone().applyQuaternion(leve));let incline=0,avantT=0;
+  tissu(beret,{raideur:150,amorti:8,air:.012,borne:.075},V(-.2,.02,-.1));
   tissu(accroche(parts.veste,'sacoche',piece('sacoche')),{raideur:90,amorti:6,air:.01,borne:.09},V(.13,0,.2));
   const faces=Object.fromEntries(Object.entries(HUMEURS).map(([k,h])=>[k,accroche(parts.visage,'humeur-'+k,geo('humeur-'+k+cle,()=>visage(h)))]));
-  const main=parts.main1.geometry,poings={'-1':piece('poing',-1),1:piece('poing',1)},ouverte=piece('main',-1);
+  const main=parts.main1.geometry,poings={'-1':piece('poing',-1),1:piece('poing',1)},ouverte=piece('main',-1),salut=piece('salut',1);
   const g=geo('cape'+cle,cape).clone();g.userData=cache['cape'+cle].userData;draper(g,CAPE.flat(2));accroche(parts.veste,'cape',g).frustumCulled=false;
 
   // Les mains prennent le manche pour de bon : le poing s'aligne sur le club sans casser le poignet, puis le club revient dans la paume.
@@ -203,8 +213,10 @@
   const pose=o.pose;o.pose=(p,t)=>{
    pose(p,t);if(p.face!==face){face=p.face;if(nappe)nappe.M=null} // demi-tour : la cape part avec lui
    for(const s of ['1','-1']){peinture.tourner(parts['cuisse'+s],parts['jambe'+s]);peinture.tourner(parts['bras'+s],parts['avant-bras'+s])}
+   // Au repos, son index a relevé le béret : il penche de l'autre côté, comme sur l'illustration. L'index ne se tend qu'en approchant.
+   const dt=t-avantT,vers=p.anim==='idle'?1:0;avantT=t;incline=dt<0||dt>.16?vers:max(0,min(1,incline+(vers*2-1)*dt/.3));beret.quaternion.identity().slerp(leve,incline);beret.position.copy(pose0).multiplyScalar(incline);parts.main1.rotateZ(-.3*incline);
    const f=humeur(p);for(const k in faces)faces[k].visible=k===f;
-   parts['main-1'].geometry=ouverte;parts.main1.geometry=p.anim==='run'||p.anim==='idle'?poings[1]:main;if(!club.visible)return;
+   parts['main-1'].geometry=ouverte;parts.main1.geometry=p.anim==='run'?poings[1]:incline>.5?salut:main;if(!club.visible)return;
    const h=parts['main-1'];avant.copy(creux).applyQuaternion(h.quaternion);serrer('-1');d.copy(creux).applyQuaternion(h.quaternion).sub(avant);club.position.add(d);
    // L'autre main tient aussi le manche quand elle l'a rejoint.
    w.copy(parts.main1.position).sub(club.position);y.set(0,1,0).applyQuaternion(club.quaternion);const l=w.dot(y);if(l>.6&&l<1.2&&w.addScaledVector(y,-l).length()<.17)serrer('1');
@@ -212,7 +224,7 @@
 
   const pt=V(),bas=V(),inv=new T.Matrix4(),e0=V();
   // Ce que la cape ne traverse pas : le buste et les bras. r : rayon avant mise à l'échelle.
-  const os=[['bras1',.08],['bras-1',.08],['avant-bras1',.07],['avant-bras-1',.07]];
+  const os=[['bras1',.09],['bras-1',.09],['avant-bras1',.07],['avant-bras-1',.07]];
   // La cape passe toujours par-dessus le haut du bras : un bras qui se lève l'emporte, même d'un coup. n : le côté du bras où elle repose, vers le haut et vers l'extérieur.
   // bras : jusqu'où elle est ramenée de l'autre côté ; plus rien quand le bras pointe vers le ciel, elle glisse alors sur l'épaule. Le buste et l'avant-bras la repoussent simplement devant eux.
   function porter(murs,sol,_,K){
@@ -236,7 +248,7 @@
     return {...J,nx:w.x,ny:w.y,nz:w.z,bras:n.startsWith('avant')?0:mix(.2,.0,min(1,max(0,(J.dy-.2)/.5)))}});
    murs.push({x:E[12],y:E[13],z:E[14],dx:E[4]/K,dy:E[5]/K,dz:E[6]/K,l:.56*K,r:.2*K,bras:0});
    // Le vent de la course : l'air pousse la nappe à l'opposé du déplacement.
-   const X=o.root.matrixWorld.elements[12],v=max(-.2,min(.2,X-(nappe.X??X)));nappe.vent=v*.033;nappe.X=X;
+   const X=o.root.matrixWorld.elements[12],v=max(-.2,min(.2,X-(nappe.X??X)));nappe.vent=v*.033-.006*incline*face*(1+.6*sin(t*1.7)+.3*sin(t*3.9));nappe.X=X;
    nappe.suivre(t,murs,(o.root.matrixWorld.elements[13]||0)+.02);
   };
   o.suivre=t=>{
