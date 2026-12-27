@@ -322,9 +322,9 @@ const chargePoses=[
     // Yara, capoeira : liane. Taille de guêpe, jambes et bras très longs et effilés, posture asymétrique.
     mix2('acrobatic',{height:1.06,neck:1.2,neckW:.75,head:.88,shoulders:.86,chest:.72,depth:.68,waist:.48,pelvis:1.02,thigh:1.28,calf:1.32,upper:1.18,fore:1.22,
       upperT:[.68,.6],foreT:[.7,.58],thighT:[.8,.62],calfT:[.75,.55],hand:1.05,foot:.95,asymmetry:.15,facets:.5}),
-    // Lin, Baji quan : la montagne. Petit, torse massif, épaules énormes, avant-bras épais, jambes courtes, centre très bas.
-    mix2('compact','powerArms',{height:.8,head:.95,neck:.25,neckW:1.7,torso:1.06,shoulders:2,shoulderVolume:1.7,chest:1.85,depth:1.45,waist:1.4,pelvis:1.3,
-      upper:.92,fore:.96,upperT:[1.75,1.6],foreT:[2.1,2.3],hand:1.75,thigh:.72,calf:.7,thighT:[1.7,1.5],calfT:[1.55,1.35],foot:1.4,cog:-.14,facets:.3}),
+    // Lin, Baji quan : mesures relevées sur sa planche (lin/modele.js) : large d'épaules, taille prise, bras épais, jambes solides, chevilles hautes.
+    mix2('compact','powerArms',{height:.92,head:.9,neck:1.127,neckW:1.7,torso:1.418,shoulders:1.433,shoulderVolume:1.4,chest:1.5,depth:1.45,waist:1.2,pelvis:1.522,
+      upper:1.127,fore:.951,upperT:[1.3,1.2],foreT:[1.3,1.3],hand:1,thigh:1.016,calf:.9,thighT:[1.5,1.4],calfT:[1.5,1.2],foot:1,cog:.147,facets:.3}),
     // Arun, muay-thaï : sec et anguleux, épaules développées, coudes en pointe, tibias-lames, posture haute.
     mix2('balanced','abstract',{height:1.02,shoulders:1.3,shoulderVolume:1.6,chest:1.05,depth:.8,waist:.64,pelvis:.82,upperT:[1.15,.9],foreT:[1.3,.85],
       thighT:[1.1,.9],calfT:[1.75,1.05],thigh:1.04,calf:1.1,foot:1.05,head:.92,lean:-.06,facets:.26,parts:{jambe:{sides:3},'avant-bras':{sides:3}}}),
@@ -897,7 +897,7 @@ const chargePoses=[
       const rest=(a==='idle'||poster||win), weight=power?.28:.137;
       let y=(judo||lin?1.039:rugby?1.074:1.101)+idle,x=shift,lean=(lin?.078:rugby?.288:.188), yaw=.94;
       let turnHead=1.026, headTilt=.023,roll=0;
-      let tour=0,libre=null,hipTurn=p.play?.bassin||0,rolling=run||!!p.play?.roule,handAngle=null,toeLift=[0,0],ballHand=1,club=V(.1,-1,.06),joint=0,sling=false,pin=false,sink=0;
+      let tour=0,libre=null,hipTurn=p.play?.bassin||0,rolling=run||!!p.play?.roule,handAngle=null,toeLift=[0,0],ouvert=false,ballHand=1,club=V(.1,-1,.06),joint=0,sling=false,pin=false,sink=0;
       let feet=[
         V(judo?.471:.391,.119,-.211),
         V(judo?-.457:-.394,.119,.211)
@@ -936,6 +936,12 @@ const chargePoses=[
         hands[1].set(.214,1.302+idle,.312);
         feet[0].x=.492;feet[1].x=-.502;
         lean-=.071;
+        // La garde de l'illustration : cavalier très bas, poitrine ouverte, un poing devant le cœur, l'autre à la hanche.
+        if(a==='idle'||poster||attaques.de(id,a)){
+          const large=poster?.68:.76; // un peu moins large à l'affiche, pour tenir dans le cadre
+          y=1.41-large*.71+idle;yaw=.3;turnHead=.85;lean=.02;feet[0].set(large,.119,-.1);feet[1].set(-large,.119,.1);
+          hands[0].set(.14,1.3+idle,.5);hands[1].set(-.52,1.04+idle,.32);ouvert=!p.play&&!attaques.de(id,a);
+        }
       }else if(muay){
         // Garde haute, poids en arrière. La jambe avant bat la mesure.
         hands[0].set(.671,1.812+idle,-.196);
@@ -1146,7 +1152,7 @@ const chargePoses=[
           lean=-.339;hands[0].set(.612,2.169,-.26);
           hands[1].set(-.825,1.916,.129);feet[0].set(.79,.61+idle,-.23);
         }else if(lin){
-          hands[0].set(.578,1.702,-.082);hands[1].set(.515,1.711,.093);
+          hands[0].set(.578,1.49,-.082);hands[1].set(.515,1.5,.093);
           lean=.16;headTilt=-.107;feet[0].x=.224;feet[1].x=-.169;
         }else if(muay){
           // Le wai : mains jointes devant le visage.
@@ -1158,12 +1164,12 @@ const chargePoses=[
           hands[0].set(.79,1.99+.24*snap,-.06);hands[1].set(.74,1.47-.2*snap,.14);
           lean=.12;headTilt=-.05;feet[0].set(.53,.119,-.2);feet[1].x=-.45;y-=.11;
         }
-      } else if(poster){
+      } else if(poster&&!lin){
         lean=rugby?.47:.348; yaw=.491;turnHead=.604;headTilt=-.052;
         y-=.059;x=.031;
         feet=[V(.547,.122,-.166),V(-.574,.12,.225)];
         hands=[V(.926,1.748+idle,.371),V(-.387,1.002+idle,.482)];
-        if(judo||lin)hands=[V(.947,1.645+idle,-.033),V(.721,1.441+idle,.448)];
+        if(judo)hands=[V(.947,1.645+idle,-.033),V(.721,1.441+idle,.448)];
         if(rugby)hands[0].set(1.079,1.569+idle,-.101);
         if(muay)hands=[V(.874,1.741+idle,-.104),V(.517,1.331-idle,.442)];
         if(nage)hands=[V(.928,1.69+idle,-.13),V(.872,1.137-idle,.401)];
@@ -1705,7 +1711,7 @@ const chargePoses=[
         reach(toe,hip,fold(K1,K2),(wheel?1.247/1.122:1.03)*(K1+K2));
         // Le genou suit l'avant de la jambe ; s'il passait sous le sol (fente basse, jambe arrière), la hanche
         // tourne la jambe du plus petit angle qui le garde au-dessus (.24 : épaisseur d'une cuisse en pantalon large).
-        const kneeTo=front(toe,hip).add(V(0,.131,s*.346)),legAxis=toe.clone().sub(hip).normalize();
+        const kneeTo=(ouvert&&i?toe.clone().add(V(-.4,.5,0)):front(toe,hip)).add(V(0,.131,s*.346)),legAxis=toe.clone().sub(hip).normalize();
         let best=kneeTo.clone(),high=-Infinity;
         for(const turn of [0,.5,-.5,1,-1,1.6,-1.6]){
           const t=kneeTo.clone().applyAxisAngle(legAxis,turn),y=bendAt(hip,toe,t,K1,K2).y;
@@ -1734,7 +1740,7 @@ const chargePoses=[
             wrist.lerp(hold.addScaledVector(hold.clone().sub(shoulder).normalize(),-.07),joint);reach(wrist,shoulder,fold(L1,L2),1.03*(L1+L2));devant();
           }
         }
-        const elbow=lin&&i&&a==='special'?V(-.697+hit*2.088,-.983,.45):
+        const elbow=lin&&i&&a==='special'?V(-.697+hit*2.088,-.983,mix(-1.5,.45,hit)):
           muay&&(a==='jab3'&&!i||a==='up'&&i)?V(-.697+hit*2.1,-.913+hit*1.37,s*.31):
           // Coudes tournants : les deux coudes écartés sur les côtés du buste, à hauteur d'épaule (fiche d'Arun).
           muay&&a==='air'?V(-s,.15,0).applyQuaternion(trunk.quaternion):
@@ -1756,7 +1762,7 @@ const chargePoses=[
         chain(limb.upper,limb.lower,shoulder,wrist,elbow,L1,L2);
         limb.shoe.position.copy(toe);
         const toeAngle=mix(rolling||toe.y>-.975?toeLift[i]:0,i?rotation-TAU:rotation,support);
-        limb.shoe.rotation.set(0,i?-.34:.169,toeAngle,'ZXY');
+        limb.shoe.rotation.set(0,i?ouvert?-2.75:-.34:.169,toeAngle,'ZXY');
         limb.fingers.position.copy(wrist);
         const angle=handAngle!==null&&ballHand===i?handAngle:Math.atan2(wrist.y-knee.y,wrist.x-knee.x);
         const flat=rotation+(i?0:PI);

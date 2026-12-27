@@ -437,6 +437,14 @@ Images générées : elles entrent par `assets/atelier.py`, qui les range avec 1
 - Les zones de touche suivent le corps sous le vêtement (`userData.corps`), pas l’ampleur du pantalon.
 - Un autre athlète dans ce style : mêmes outils, ses propres pièces.
 
+## Lin peint
+
+- `lin/modele.js` : mêmes outils que Naël (`window.peinture`). Le squelette change aussi (`MORPHS[5]`) : un pixel de planche vaut `U`. Plus grand, il a aussi les bras plus longs : son allonge (`roster`) passe de .92 à 1, sans quoi ses coups s’arrêteraient avant ses poings.
+- La planche est écrite telle quelle, vue de face, puis retournée par `COTE` : l’épaulière est du côté de l’adversaire, la cape courte et les pans plissés du côté de la caméra. Tourné vers la gauche, il est l’illustration ; vers la droite, son miroir.
+- Cape et pans plissés sont des toiles (`story/toile.js`). Chaque étage de pans est cousu sur une charnière à la hanche qui suit la cuisse : empilés debout, ouverts en éventail dès que la jambe se lève.
+- Au repos et à l’affiche (`ouvert` dans `athletes.js`), il tient le cavalier de l’illustration, les deux pieds vers l’extérieur. Le héros de l’Histoire qui apprend le bajiquan prend la même garde.
+- La main s’ouvre pour les gestes de paume (`PAUME`), sinon c’est un poing.
+
 ## Venus Perera
 
 - Combattante n° 9 de `roster`. CHIMÈRE-09 passe au n° 10 : écris `BOSS`, jamais un chiffre.
