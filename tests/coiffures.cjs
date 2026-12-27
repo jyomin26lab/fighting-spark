@@ -26,8 +26,8 @@ for(const s of LONGS){
  assert(agite<.012,s+' : ne se calme jamais ('+agite.toFixed(3)+' par image)');
  pas(90,()=>rig.root.position.x+=.17);const course=moy(bouts());assert(course.z<repos.z-.04,s+' : ne traîne pas en courant ('+repos.z.toFixed(2)+' → '+course.z.toFixed(2)+')');
  pas(120);assert(moy(bouts()).distanceTo(repos)<.08,s+' : ne revient pas en place');
- // La tête penche en avant : les pointes quittent la nuque (les cheveux longs, eux, restent posés sur le dos).
- rig.root.rotation.z=-1.2;pas(120);if(s==='queue'||s==='couettes')assert(moy(bouts()).z>repos.z+.05,s+' : ne pend pas');rig.root.rotation.z=0;
+ // La tête penche en avant : les pointes quittent la nuque (en garde, car au repos certains regardent de côté ; les cheveux longs, eux, restent posés sur le dos).
+ rig.root.rotation.z=-1.2;pas(120,()=>{},{anim:'guard'});if(s==='queue'||s==='couettes')assert(moy(bouts()).z>repos.z+.05,s+' : ne pend pas');rig.root.rotation.z=0;
  assert(points(rig).every(v=>Math.abs(v)<3),s+' : une mèche s’étire');
 }
 // 3. Les cheveux ne changent pas la zone où l'on se fait toucher.
