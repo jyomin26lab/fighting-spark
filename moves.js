@@ -147,7 +147,7 @@ const wakes=[
 // D'où vient l'élan d'un coup. STATIONARY reste sur ses appuis, SMALL_STEP avance d'un pas court, les autres gardent leur course.
 // slide : part de la vitesse perdue par pas au sol, step : petite poussée au contact.
 // Portée réelle de chaque ultime, de l'athlète au centre de l'adversaire : derrière, devant. Mako : autour de l'ombre. Vérifiée par tests/ultime.cjs.
-const ultReach=[[-5.4,6],[-3.5,6.3],[0,8.2],[0,7.3],[-3.4,4.4],[0,3.1],[0,3.7],[-1.3,1.3],[-2.1,4.2],[0,4.3],[0,7.9]];
+const ultReach=[[-5.4,6],[-3.5,5.9],[0,8.2],[0,8],[-3.4,4.1],[0,2.9],[0,3.3],[-1.3,1.3],[-2.1,3.7],[0,3.9],[0,7.6]];
 const movementModes={STATIONARY:{slide:.36,step:0},SMALL_STEP:{slide:.24,step:.03},CUSTOM:{slide:.2,step:.02},MOMENTUM_BASED:{},LUNGE:{},FORWARD_ADVANCE:{},AERIAL_DRIFT:{},DASH:{}};
 const movementOf=k=>k.startsWith('jab')?'STATIONARY':/^(side|up|down|getup)$/.test(k)?'SMALL_STEP':k==='dash'?'MOMENTUM_BASED':k.startsWith('heavy')?'CUSTOM':k.startsWith('air')?'AERIAL_DRIFT':k==='dodge'?'DASH':k==='specialF'||k==='ult'?'LUNGE':k==='special'||k==='follow'?'FORWARD_ADVANCE':'CUSTOM';
 // Propriétés d'impact. trip : fait tomber même à 0 % (1 sur le dos, -1 sur le ventre), tumble : culbute assurée, bounce : écrase au sol
