@@ -25,6 +25,13 @@ for(const {id} of roster)for(const side of [-1,1]){
  assert(!p.upUsed&&p.ground&&p.lives===3)
 }
 console.log('Retours OK')
+// Défi du pivot : du début à la fin du repère jaune (12 à 26, screens.js), l'esquive passe et le pivot sort Naël. À revoir si Aya, Naël ou le ballon changent.
+{const depart=+/ps\[0\],\{x:(-[\d.]+),face:1/.exec(fs.readFileSync(__dirname+'/../main.js','utf8'))[1];
+ for(let esquive=12;esquive<=26;esquive++){
+  const g=new Duel([1,0],0,2),[aya,nael]=g.ps;Object.assign(aya,{x:depart,face:1});Object.assign(nael,{x:1.75,hp:126,face:-1});let gagne=false;
+  for(let i=0;i<152&&!gagne;i++){g.tick([i===esquive?u(0,-1,'guard'):i===esquive+28?u(0,0,'special'):u(),{...u(i>books[0].special.prep+5&&nael.x>-1.1?-1:0),special:i===0}]);gagne=g.events.some(e=>e.type==='ko'&&e.i===1)}
+  assert(gagne&&aya.hp===0,'défi du pivot, esquive au pas '+esquive)}
+ console.log('Défi du pivot OK')}
 function pair(id,distance=1.15){
  const g=new Duel([id,id],0,0),[a,b]=g.ps;
  a.x=-.5;b.x=a.x+distance;return [g,a,b]
