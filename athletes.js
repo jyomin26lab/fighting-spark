@@ -313,9 +313,9 @@ const chargePoses=[
     // Aya, judo : poire large et dense, dos épais, cou absent, grandes mains, bassin très large, jambes épaisses.
     mix2('heavyweight',{height:.98,head:1,neck:.3,shoulders:1.12,shoulderVolume:1,chest:1.2,depth:1.5,waist:1.4,pelvis:1.75,upperT:[1.3,1.25],foreT:[1.3,1.35],hand:1.6,
       thighT:[1.95,1.55],calfT:[1.55,1.3],thigh:.94,calf:.9,foot:1.3,cog:-.08}),
-    // Téo, foot : buste léger et étroit, cuisses et mollets énormes, longues jambes, pieds trop grands.
-    mix2('powerLegs','speedster',{height:1,torso:.9,chest:.74,shoulders:.84,depth:.78,waist:.66,pelvis:1.1,upperT:[.75,.7],foreT:[.75,.68],
-      thigh:1.18,calf:1.2,thighT:[2,1.45],calfT:[2.1,.85],foot:1.8,head:1.08,lean:.12}),
+    // Téo, foot : mesures relevées sur sa planche (teo/modele.js) : bras courts, cuisses et mollets larges, chevilles hautes, bassin large sous une taille prise.
+    mix2('powerLegs','speedster',{height:1,torso:1.159,chest:.86,shoulders:.835,depth:.85,waist:.72,pelvis:1.373,neck:1.011,head:.9,upper:.881,fore:.893,upperT:[.75,.7],foreT:[.75,.68],
+      thigh:1.249,calf:.958,thighT:[1.5,1.2],calfT:[1.5,.85],hand:1,foot:1,cog:.142,lean:.12}),
     // Malo, rugby : mesures relevées sur sa planche (malo/modele.js) : buste immense et long, jambes courtes, chevilles hautes, tête basse entre les épaules.
     mix2('heavyweight','giant',{height:1.2,torso:1.311,shoulders:1.607,chest:1.75,depth:1.6,waist:1.55,pelvis:1.782,neck:.615,neckW:1.9,head:.9,upper:.919,fore:.888,upperT:[1.8,1.7],foreT:[1.85,2],hand:1,
       thigh:.775,calf:.814,thighT:[1.7,1.55],calfT:[1.6,1.35],foot:1,cog:.209,facets:.34}),
@@ -918,7 +918,7 @@ const chargePoses=[
         hands[0].set(.564,1.243+idle,-.278);
         hands[1].set(-.321,1.139+idle,.393);
         // Fiche, idle : la semelle posée sur le ballon. Accroupi (stick bas) : la pose du portrait, mains sur les genoux.
-        if(a==='idle'){feet[0].set(.6,.42,-.14);toeLift[0]=-.12;feet[1].x=-.42}
+        if(a==='idle'){feet[0].set(.6,.48,-.14);toeLift[0]=-.12;feet[1].x=-.42}
         if(a==='idle'&&p.ground&&(p.u?.y||0)<-.5){y-=.36;lean=.42;feet[1].set(-.5,.119,.24);hands[0].set(.55,.8,-.25);hands[1].set(.05,.72,.33)}
       }else if(rugby){
         hands[0].set(.846,1.431+idle,-.262);
