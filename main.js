@@ -139,7 +139,7 @@ function practice(){
  if(!drill)drill={saved:game,slow,tries:0,wins:0};
  slow=0;drill.tick=-74;drill.dodge=undefined;drill.result='';drill.tries++;
  game=new Duel([1,0],0,2);
- Object.assign(game.ps[0],{x:-2.04,face:1});
+ Object.assign(game.ps[0],{x:-2.65,face:1});
  Object.assign(game.ps[1],{x:1.75,hp:126,face:-1});
  resetCamera();go('fight');
 }

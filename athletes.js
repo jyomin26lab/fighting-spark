@@ -310,9 +310,9 @@ const chargePoses=[
     // Naël, basket : le plus grand du roster, envergure immense, grandes mains, buste fin, épaules hautes.
     mix2('longLimbs',{height:1.2,torso:1.06,neck:1.45,neckW:.8,head:.86,shoulders:1.12,chest:.82,depth:.74,waist:.68,pelvis:.8,hand:1.3,foot:1.25,
       upper:1.32,fore:1.36,thigh:1.24,calf:1.3,upperT:[.78,.72],foreT:[.8,.7],thighT:[.8,.72],calfT:[.8,.62]}),
-    // Aya, judo : poire large et dense, dos épais, cou absent, grandes mains, bassin très large, jambes épaisses.
-    mix2('heavyweight',{height:.98,head:1,neck:.3,shoulders:1.12,shoulderVolume:1,chest:1.2,depth:1.5,waist:1.4,pelvis:1.75,upperT:[1.3,1.25],foreT:[1.3,1.35],hand:1.6,
-      thighT:[1.95,1.55],calfT:[1.55,1.3],thigh:.94,calf:.9,foot:1.3,cog:-.08}),
+    // Aya, judo : mesures relevées sur sa planche (aya/modele.js) : épaules carrées, taille prise, bassin et mollets larges, longues jambes, chevilles hautes.
+    mix2('heavyweight',{height:1.1,torso:1.258,chest:.95,shoulders:1.006,shoulderVolume:1,depth:1.1,waist:.85,pelvis:1.425,neck:1.008,neckW:1,head:.9,upper:.975,fore:.876,upperT:[1.2,1.2],foreT:[1.2,1.1],
+      thigh:1.065,calf:1.062,thighT:[1.6,1.3],calfT:[1.5,1],hand:1.14,foot:1,cog:.091}),
     // Téo, foot : mesures relevées sur sa planche (teo/modele.js) : bras courts, cuisses et mollets larges, chevilles hautes, bassin large sous une taille prise.
     mix2('powerLegs','speedster',{height:1,torso:1.159,chest:.86,shoulders:.835,depth:.85,waist:.72,pelvis:1.373,neck:1.011,head:.9,upper:.881,fore:.893,upperT:[.75,.7],foreT:[.75,.68],
       thigh:1.249,calf:.958,thighT:[1.5,1.2],calfT:[1.5,.85],hand:1,foot:1,cog:.142,lean:.12}),
@@ -915,6 +915,11 @@ const chargePoses=[
       }else if(judo){
         hands[0].set(.816,1.437+idle,-.114);
         hands[1].set(.649,1.332+idle,.287);
+        // La garde de l'illustration : assise basse et large, poitrine ouverte, une main devant, l'autre levée en arrière, prêtes à saisir.
+        if(a==='idle'||poster||attaques.de(id,a)){
+          y=.86+idle;yaw=.6;turnHead=poster?.7:.95;lean=.12;feet[0].set(.7,.119,-.2);feet[1].set(-.66,.119,.24);
+          hands[0].set(.9,1.58+idle,.14);hands[1].set(-.4,1.72-idle,.86);
+        }
       }else if(foot){
         hands[0].set(.564,1.243+idle,-.278);
         hands[1].set(-.321,1.139+idle,.393);
@@ -974,8 +979,8 @@ const chargePoses=[
       }
       if(run){
         // La foulée commune (locomotion.js), au profil et aux jambes de l'athlète ; la distance courue donne la phase, le pied d'appui ne glisse donc pas.
-        const speed=abs(p.vx??.2),braking=p.vx*p.face<0,v=speed*60/gait,P=locomotion.profil(id);
-        const q=locomotion.poser(stride,v,P,{M:locomotion.course(id,v,gait),pousse:p.x==null?0:saturate(1-travelled/(gait*2.5))});
+        const speed=abs(p.vx??.2),braking=p.vx*p.face<0,v=speed*60/gait,M=locomotion.course(id,v,gait);
+        const q=locomotion.poser(stride,v,M.P,{M,pousse:p.x==null?0:saturate(1-travelled/(gait*2.5))});
         ({x,y,lean,yaw,turnHead,headTilt}=q);hipTurn=q.bassin;
         for(let i=0;i<2;i++){hands[i].set(...q.hands[i]);feet[i].set(...q.feet[i]);toeLift[i]=q.toe[i]}
         // Il glisse encore dans l'autre sens : le corps se retient, le pied avant freine.
@@ -1175,12 +1180,12 @@ const chargePoses=[
           hands[0].set(.79,1.99+.24*snap,-.06);hands[1].set(.74,1.47-.2*snap,.14);
           lean=.12;headTilt=-.05;feet[0].set(.53,.119,-.2);feet[1].x=-.45;y-=.11;
         }
-      } else if(poster){
+      } else if(poster&&!judo){
         lean=rugby?.47:.348; yaw=.491;turnHead=.604;headTilt=-.052;
         y-=.059;x=.031;
         feet=[V(.547,.122,-.166),V(-.574,.12,.225)];
         hands=[V(.926,1.748+idle,.371),V(-.387,1.002+idle,.482)];
-        if(judo||lin)hands=[V(.947,1.645+idle,-.033),V(.721,1.441+idle,.448)];
+        if(lin)hands=[V(.947,1.645+idle,-.033),V(.721,1.441+idle,.448)];
         if(rugby)hands[0].set(1.079,1.569+idle,-.101);
         if(muay)hands=[V(.874,1.741+idle,-.104),V(.517,1.331-idle,.442)];
         if(nage)hands=[V(.928,1.69+idle,-.13),V(.872,1.137-idle,.401)];

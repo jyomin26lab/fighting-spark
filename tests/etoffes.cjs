@@ -35,7 +35,23 @@ for(const k of ['kanda','mei','kai','ren','null1','null2','maman','vera']){
   rouge.geometry.setAttribute('position',o.geometry.attributes.position);rouge.geometry.computeBoundingSphere();rouge.matrixWorld.copy(o.matrixWorld);
   for(const s of [-1,1])for(const q of ['cuisse','jambe'])for(const k of [.3,.6]){const p=new V(0,k,0).applyMatrix4(rig.parts[q+s].matrixWorld);ray.set(p,new V(-1,0,0));const h=ray.intersectObject(rouge);if(!h.length)continue;vu++;if(h[0].distance<.05)dehors++}}
  assert(vu>40,'le manteau ne couvre pas les jambes ('+vu+')');assert(dehors/vu<.04,'une jambe traverse le manteau ('+dehors+' sur '+vu+')')}
-// 4. En duel, les tissus de Téo (culotte, basques, ceinture, bandeau) et de Malo (basque, ceinture, corde) traînent à la course, retombent et ne s'étirent pas.
+// 4. Aya, en duel : manches, jambes, basques, ceinture et rubans se calment debout, traînent à la course, ne s'étirent pas et retombent.
+require('../venus/gestes.js');require('../venus/modele.js');require('../nael/modele.js');require('../aya/modele.js');global.feel=new Function(read('moves.js')+';return feel')();
+{const cree=()=>{const rig=makeAthlete(1,false),p={id:1,i:0,anim:'idle',ground:true,face:1,ball:{},x:0,vx:0,now:0,stateT:0,meter:0,hp:0,stun:0},toiles=[];rig.root.traverse(o=>{if(o.name==='accessoire-toile')toiles.push(o)});assert.equal(toiles.length,9);
+  let t=0;return {p,x:rig.root.position,va:(n,f=()=>{})=>{for(let i=0;i<n;i++){t+=pas;p.stateT++;rig.pose(p,t);rig.root.updateMatrixWorld(true);rig.suivre(t);f(i)}},points:()=>toiles.map(o=>monde(rig,o))}};
+ const taille=l=>new THREE.Box3().setFromPoints(l).getSize(new V()).length(),centre=(l,r)=>l.reduce((s,q)=>s+q.x,0)/l.length-r.x.x,court=cree(),place=cree();
+ court.va(150);const debout=court.points();let avant=debout;court.va(60,()=>{const l=court.points();l.forEach((l,i)=>l.forEach((q,k)=>assert(q.distanceTo(avant[i][k])<.03,'Aya : tissu '+i+' tremble')));avant=l});
+ // Même foulée, l'une avance, l'autre court sur place : l'écart est ce que le tissu traîne.
+ place.va(210);for(const r of [court,place])Object.assign(r.p,{anim:'run',vx:6});const retard=debout.map(()=>0);
+ for(let i=0;i<120;i++){court.x.x+=.1;for(const r of [court,place])r.p.travelled=i*.1;court.va(1);place.va(1);if(i<60)continue;const fixe=place.points();court.points().forEach((l,k)=>{retard[k]+=(centre(l,court)-centre(fixe[k],place))/60;assert(l.every(q=>Number.isFinite(q.x)&&q.y>-.03),'Aya : tissu '+k+' perdu ou sous le sol');assert(taille(l)<taille(debout[k])*1.5,'Aya : tissu '+k+' s’étire')})}
+ retard.forEach((r,k)=>assert(r<(k<3?-.015:-.003),'Aya : tissu '+k+' ne traîne pas ('+r.toFixed(3)+')'));
+ // Les rubans et la ceinture filent derrière elle, bien plus loin que debout.
+ for(const k of [0,1,3,4]){const recul=centre(court.points()[k],court)-centre(debout[k],{x:{x:0}});assert(recul<-.08,'Aya : ruban '+k+' ne file pas derrière ('+recul.toFixed(3)+')')}
+ // Demi-tour d'une image à l'autre : manches et jambes de pantalon partent avec leur membre, sans se retrousser.
+ for(const r of [court,place])r.p.travelled=4;court.va(60);Object.assign(place.p,{face:-1});place.va(60);court.p.face=-1;court.va(8);
+ {const but=place.points();court.points().forEach((l,k)=>{if(k<5)return;const e=l.reduce((m,q,i)=>m+q.clone().sub(court.x).distanceTo(but[k][i].clone().sub(place.x)),0)/l.length;assert(e<.1,'Aya : tissu '+k+' se retrousse au demi-tour ('+e.toFixed(3)+')')})}
+ Object.assign(court.p,{anim:'idle',vx:0,face:1});court.va(150);court.points().forEach((l,k)=>assert(Math.abs(centre(l,court)-centre(debout[k],{x:{x:0}}))<.08,'Aya : tissu '+k+' ne retombe pas en place'));}
+// 5. En duel, les tissus de Téo (culotte, basques, ceinture, bandeau) et de Malo (basque, ceinture, corde) traînent à la course, retombent et ne s'étirent pas.
 require('../story/toile.js');require('../venus/gestes.js');require('../venus/modele.js');require('../nael/modele.js');require('../teo/modele.js');require('../malo/modele.js');global.feel=new Function(read('moves.js')+';return feel')();
 for(const [id,nom,combien] of [[2,'Téo',8],[3,'Malo',4]]){const cree=()=>{const rig=makeAthlete(id,false),p={id,i:0,anim:'idle',ground:true,face:1,ball:{},x:0,vx:0,now:0,stateT:0,meter:0,hp:0,stun:0},toiles=[];rig.root.traverse(o=>{if(o.name==='accessoire-toile')toiles.push(o)});assert.equal(toiles.length,combien);
   let t=0;return {p,x:rig.root.position,va:(n,f=()=>{})=>{for(let i=0;i<n;i++){t+=pas;p.stateT++;rig.pose(p,t);rig.root.updateMatrixWorld(true);rig.suivre(t);f(i)}},points:()=>toiles.map(o=>monde(rig,o))}};
