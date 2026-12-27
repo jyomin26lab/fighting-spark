@@ -65703,7 +65703,7 @@ const heros=(()=>{
  const AMPLE=[.94,1,1.1,1.16,.92];
  function forme(d){
   const grand=(d.age-11)/3,jambes=((d.jambes??2)-2)*.03+(d.corps===4?.05:0);
-  return {...morphology.BASE,look:d,belt:0,facets:.76,contrast:.7,parts:{},height:mix(.97,1.03,grand)*(1+((d.taille??2)-2)*.022),head:mix(1.1,1.03,grand),neck:1.08,neckW:.7,torso:.94,
+  return {...morphology.BASE,look:d,belt:0,facets:.76,contrast:.7,parts:{},height:mix(.97,1.03,grand)*(1+((d.taille??2)-2)*.022),head:mix(1.1,1.03,grand),neck:.97,neckW:.7,torso:.94,
    shoulders:.6*(1+((d.epaules??2)-2)*.055),chest:.6,waist:.6,pelvis:.84,depth:.8,upper:.8,fore:.8,thigh:.95+jambes,calf:1.02+jambes,colors:{}};
  }
 
@@ -65806,7 +65806,7 @@ const heros=(()=>{
  const PIECES={
   visage(A,P,s,d){
    for(const c of [-1,1]){ // oreilles grandes et décollées, un creux plus rouge
-    const or=(k,e)=>[[.05,.03],[.072,-.005],[.062,-.05],[.01,-.066],[-.055,-.045],[-.072,-.008],[-.04,.028]].map(([y,z])=>V(c*(.196+e*(1+z*-5)*.5),-.04+y*k,-.03+z*k*.95));
+    const or=(k,e)=>[[.05,.03],[.072,-.005],[.062,-.05],[.01,-.066],[-.055,-.045],[-.072,-.008],[-.04,.028]].map(([y,z])=>V(c*(.196+e*(1+z*-5)*.5),-.035+y*k*1.22,-.035+z*k*1.2));
     A.gaine([or(.7,-.02),or(1.06,.07),or(.92,.1)],P.oreille);A.gaine([or(.66,.098),or(.5,.104)],P.oreille,{ao:.55})}
    const n=(a,b,c,ao=0)=>A.tri(a,b,c,P.rose,{ao}),h=[0,-.028,.207],b=[0,-.079,.249],u=[0,-.1,.208];for(const c of [-1,1]){const w=[c*.025,-.09,.203],o=[c*.014,-.045,.206];c>0?(n(h,o,b,.12),n(o,w,b,.12),n(b,w,u,.55)):(n(h,b,o),n(o,b,w),n(b,u,w,.55))}
    coiffe(A,d,P);
