@@ -9,7 +9,8 @@ const roster = [
  ['Arun','sport.muay_thai',.19,1.09,1.04,'move.tiger_breath','move.blazing_rush','move.heavens_knee','move.iron_guard','move.asura_barrage'],
  ['Mako','sport.swimming',.204,1,1.05,'move.submerge','move.flip_turn','move.butterfly','move.bubble_prison','move.megalodon'],
  ['Ewan','sport.golf',.18,1.03,1.14,'move.lob_shot','move.drive','move.bunker_blast','move.black_hole','move.hole_in_one'],
- ['Venus','sport.cosmetic_magic',.188,.95,1.02,'move.royal_prism','move.rose_spinner','move.mist_leap','move.sentinel_lotus','move.divine_makeover']
+ ['Venus','sport.cosmetic_magic',.188,.95,1.02,'move.royal_prism','move.rose_spinner','move.mist_leap','move.sentinel_lotus','move.divine_makeover'],
+ ['Alessia','sport.fresco',.176,1,1.1,'move.color_ball','move.anchored_lance','move.ribbon_flight','move.living_fresco','move.masterpiece']
 ].map(([name,sport,speed,weight,reach,...names],id)=>({name,sport,speed,weight,reach,names,id}));
 // Tous les combattants jouables : les athlètes, puis CHIMÈRE-09 (chimere/fiche.js). « roster » reste la liste des athlètes.
 const fighters=roster.slice();
@@ -53,7 +54,9 @@ const specials=[
  [move('move.submerge',7,1,6,0,0,0,0,0,0,0,0,'pose'),move('Virage',7,11,20,10,30,.21,.0026,.7,1.1,1.7,1.2),move('move.butterfly',4,11,17,7,74,.21,.0021,.3,1.8,2.3,2.1),move('Bulle',9,1,12,4,30,.1,.0005,0,0,0,0,'bubble'),move('move.megalodon',22,8,16,28,62,.32,.0033,0,1.9,2.5,4,'capture')],
  [move('Lob',6,1,12,0,0,0,0,0,0,0,0,'shot'),move('move.drive',10,4,19,11,33,.21,.0026,1.1,.95,2,1.6),move('Bunker',5,12,15,9,74,.23,.0022,.2,.9,2.5,2.4),move('move.black_hole',9,3,12,0,0,0,0,0,0,0,0,'pose'),move('move.hole_in_one',20,6,16,28,38,.35,.0035,1.2,1.2,2.7,2.6,'capture')],
  // Venus : tout ce qu'elle pose ou envoie vit dans venus/combat.js ; ici, seulement la durée de ses gestes.
- [move('move.royal_prism',6,12,16,0,0,0,0,0,0,0,0,'pose'),move('move.rose_spinner',9,2,16,0,0,0,0,0,0,0,0,'pose'),move('move.mist_leap',7,3,16,0,0,0,0,0,0,0,0,'pose'),move('move.sentinel_lotus',9,2,15,0,0,0,0,0,0,0,0,'pose'),move('move.divine_makeover',20,9,20,28,40,.36,.0035,1.35,1.25,2.7,1.8,'capture')]
+ [move('move.royal_prism',6,12,16,0,0,0,0,0,0,0,0,'pose'),move('move.rose_spinner',9,2,16,0,0,0,0,0,0,0,0,'pose'),move('move.mist_leap',7,3,16,0,0,0,0,0,0,0,0,'pose'),move('move.sentinel_lotus',9,2,15,0,0,0,0,0,0,0,0,'pose'),move('move.divine_makeover',20,9,20,28,40,.36,.0035,1.35,1.25,2.7,1.8,'capture')],
+ // Alessia : la bille, le ruban et le pan de mur vivent dans alessia/combat.js. La pique ancrée est une prise : elle cloue, puis les deux pieds partent.
+ [move('move.color_ball',15,2,17,0,0,0,0,0,0,0,0,'pose'),move('move.anchored_lance',12,4,24,11,34,.24,.0027,1.65,.45,1.5,.9,'grab'),move('move.ribbon_flight',8,19,18,6,80,.2,.002,.35,2.2,1.3,1.5),move('move.living_fresco',11,3,42,0,0,0,0,0,0,0,0,'pose'),move('move.masterpiece',21,9,20,28,40,.36,.0035,2,1.25,3.6,2.2,'capture')]
 ];
 const slots=['special','specialF','specialU','specialD','ult'];
 // Coups normaux de Téo, d'après sa fiche. Valeurs finales (déjà à sa portée et à son échelle de dégâts).
@@ -93,6 +96,25 @@ const venusMoves={
  airD:{...move('move.beauty_drop',11,22,18,13,-76,.24,.0024,0,-.05,1.5,1.5),ghost:1,land:26},
  grab:{...move('move.grab',7,5,25,0,0,0,0,1.15,1.2,1.8,1.3,'grab'),ghost:1}
 };
+// Coups normaux d'Alessia, d'après son guide. Le pinceau garde l'autre à distance : lance devant, ruban au-dessus, marteau dessous. ghost : la zone est celle de la peinture.
+// Tout part tard et se paie s'il manque ; le marteau pèse sur la garde (shield).
+const alessiaMoves={
+ jab:{...move('move.quick_strokes',5,3,9,3,12,.065,.0004,1.35,1.38,1.9,.6),ghost:1},
+ jab2:{...move('move.quick_strokes',5,3,10,3,16,.075,.0005,1.15,1.35,1.6,.75),ghost:1},
+ jab3:{...move('move.quick_strokes',8,5,17,5,36,.19,.0021,1.4,1,1.8,1.3),ghost:1},
+ side:{...move('move.lance_lunge',10,3,18,10,30,.2,.0024,1.95,.95,2.9,.6),ghost:1},
+ up:{...move('move.spiral_ribbon',6,10,16,9,86,.24,.0023,.4,2.5,2,2.2),ghost:1},
+ down:{...move('move.hammer_blow',13,4,20,11,68,.23,.0024,1.45,.8,1.5,1.6),ghost:1,shield:1.5},
+ dash:{...move('move.underpainting',8,9,19,9,38,.21,.0022,1.35,.6,2.1,1.1),ghost:1},
+ heavy:{...move('move.perspective',18,4,31,16,30,.255,.003,2.2,.9,3.4,.75),ghost:1},
+ heavyU:{...move('move.dome',14,12,28,14,88,.31,.003,0,1.75,3.7,3.5),ghost:1},
+ heavyD:{...move('move.first_coat',17,6,30,15,40,.25,.0028,.45,.65,4.3,1.3),ghost:1,shield:1.4},
+ air:{...move('move.whirl',6,15,14,8,44,.18,.0021,0,1.25,3.3,3),ghost:1},
+ airF:{...move('move.level_lance',10,4,18,11,34,.21,.0026,1.9,1.3,2.8,.6),ghost:1},
+ airB:{...move('move.back_lance',9,4,18,12,28,.22,.0026,-1.75,1.45,2.6,.6),ghost:1},
+ airU:{...move('move.rising_whip',7,9,16,9,86,.25,.0025,.35,2.75,2.2,2.1),ghost:1},
+ airD:{...move('move.hammer_drop',13,24,20,13,-74,.24,.0024,.1,-.1,1.5,1.4),ghost:1,land:28,shield:1.4}
+};
 // Attaques à plusieurs impacts, par athlète. Chaque impact : [pas depuis le début de la phase active, dégâts, réglages].
 // Le dernier impact est le finisher : il garde l'angle et la puissance du coup, sauf angle/base/growth donnés.
 // Réglages d'un impact : link (0 à 1, force de la liaison vers le prochain impact, 0,8 par défaut), y (zone surélevée),
@@ -122,7 +144,12 @@ const multi=[
  // Venus, d'après sa fiche : colonne de poudre, couronne de cristal, pinceaux en orbite.
  {up:{type:'Colonne',hits:[[0,1,{link:1}],[2,1,{link:1}],[4,1,{link:1}],[6,5]]},
   heavyU:{type:'Couronne',hits:[[0,2,{link:1}],[4,2,{link:1}],[8,10]]},
-  air:{type:'Orbite',hits:[[0,1],[4,1],[8,1],[12,4]]}}
+  air:{type:'Orbite',hits:[[0,1],[4,1],[8,1],[12,4]]}},
+ // Alessia, d'après son guide : le ruban s'enroule puis claque, l'arc de la coupole se ferme, le pinceau fait un tour entier.
+ {up:{type:'Spirale',hits:[[0,2,{link:1}],[3,2,{link:1}],[6,5]]},
+  heavyU:{type:'Coupole',hits:[[0,3,{link:1}],[6,11]]},
+  air:{type:'Tourbillon',hits:[[0,1],[4,1],[8,1],[12,5]]},
+  airU:{type:'Fouet',hits:[[0,3,{link:1}],[5,6]]}}
 ];
 function impacts(m,spec,scale){
  const active=spec.active||m.active;
@@ -142,12 +169,13 @@ const wakes=[
  [25,2.5,move('move.shin_circle',14,6,23,7,36,.2,.0015,0,.5,3.2,.9)],        // Muay-thaï : relevée la plus vive
  [29,2.9,move('move.fin_kick',16,7,21,7,44,.19,.0014,0,.55,3.3,1)],        // Natation : ondulation
  [30,2.4,move('move.iron_sweep',17,6,23,7,30,.2,.0014,0,.4,3.7,.8)],         // Golf : allonge du club
- [27,2.7,move('move.petal_sweep',16,6,23,6,38,.18,.0013,0,.45,3.3,.9)]         // Venus : l'étoffe balaie en se relevant
+ [27,2.7,move('move.petal_sweep',16,6,23,6,38,.18,.0013,0,.45,3.3,.9)],        // Venus : l'étoffe balaie en se relevant
+ [29,2.4,move('move.ground_stroke',17,6,23,7,36,.19,.0014,0,.4,3.6,.8)]        // Fresque : un trait de pinceau tout autour d'elle
 ];
 // D'où vient l'élan d'un coup. STATIONARY reste sur ses appuis, SMALL_STEP avance d'un pas court, les autres gardent leur course.
 // slide : part de la vitesse perdue par pas au sol, step : petite poussée au contact.
 // Portée réelle de chaque ultime, de l'athlète au centre de l'adversaire : derrière, devant. Mako : autour de l'ombre. Vérifiée par tests/ultime.cjs.
-const ultReach=[[-5.4,6],[-3.8,5.9],[0,8.2],[0,8],[-3.7,4.1],[0,2.9],[0,3.3],[-1.3,1.3],[-2.4,3.7],[0,3.9],[0,7.6]];
+const ultReach=[[-5.4,6],[-3.8,5.9],[0,8.2],[0,8],[-3.7,4.1],[0,2.9],[0,3.3],[-1.3,1.3],[-2.4,3.7],[0,3.9],[0,4.6],[0,7.6]];
 const movementModes={STATIONARY:{slide:.36,step:0},SMALL_STEP:{slide:.24,step:.03},CUSTOM:{slide:.2,step:.02},MOMENTUM_BASED:{},LUNGE:{},FORWARD_ADVANCE:{},AERIAL_DRIFT:{},DASH:{}};
 const movementOf=k=>k.startsWith('jab')?'STATIONARY':/^(side|up|down|getup)$/.test(k)?'SMALL_STEP':k==='dash'?'MOMENTUM_BASED':k.startsWith('heavy')?'CUSTOM':k.startsWith('air')?'AERIAL_DRIFT':k==='dodge'?'DASH':k==='specialF'||k==='ult'?'LUNGE':k==='special'||k==='follow'?'FORWARD_ADVANCE':'CUSTOM';
 // Propriétés d'impact. trip : fait tomber même à 0 % (1 sur le dos, -1 sur le ventre), tumble : culbute assurée, bounce : écrase au sol
@@ -162,7 +190,8 @@ const traits=[
  {specialU:{tumble:true}},
  {heavyD:{tumble:true}},
  {down:{trip:1}},
- {dash:{tumble:true}}
+ {dash:{tumble:true}},
+ {specialF:{tumble:true}}
 ];
 const traitsOf=(id,key,m)=>({bounce:m.angle<0,downed:m.kind==='strike'||m.kind==='ball'||key==='ult',...traits[id]?.[key]});
 function movesFor(f){
@@ -172,7 +201,7 @@ function movesFor(f){
   out[key]={...m,damage:Math.round(m.damage*scale),zone:{...m.zone,x:m.zone.x*f.reach,w:m.zone.w*f.reach}};
  }
  slots.forEach((key,i)=>{const m={...specials[f.id][i],name:f.names[i],key};out[key]=m.multi?impacts(m,m.multi,1):m});
- if(f.id===2)Object.assign(out,teo);if(f.id===9)Object.assign(out,venusMoves);
+ if(f.id===2)Object.assign(out,teo);if(f.id===9)Object.assign(out,venusMoves);if(f.id===10)Object.assign(out,alessiaMoves);
  const scale=[1,.98,1.04,1.17,.95,1.08,1.04,1.07,1.04][f.id]??1;
  for(const [key,spec] of Object.entries(multi[f.id]||{}))out[key]=impacts(out[key],spec,scale);
  // Le dernier coup de la série prend la forme d'un geste propre au sport.
@@ -184,7 +213,7 @@ function movesFor(f){
  // Réglages lus par le moteur : élan du spécial avant, portée utile de l'ultime pour l'ordinateur, élan des coups qui foncent.
  // Un nouvel athlète n'a besoin que de ces champs (sinon 0 et 2 par défaut), pas d'une ligne dans duel.js.
  out.specialF.dash=[.37,-.03,.2,.23,.23,.07,.24,.3,0][f.id]??0;
- out.ult.range=[4.5,3.2,6.5,2.4,1.9,1.4,2,6,2.4,2.6][f.id]??2;
+ out.ult.range=[4.5,3.2,6.5,2.4,1.9,1.4,2,6,2.4,2.6,3.6][f.id]??2;
  if(f.id===0)out.airD.zone.h+=.12; // le ballon du dunk part de plus haut : Naël est le plus grand
  if(f.id===0||f.id===3)out.ult.dash=f.id===3?.31:.25;
  if(f.id===2){
@@ -196,6 +225,9 @@ function movesFor(f){
  // Projections à l'étoffe : elle tire et vaporise, pivote, ouvre le poudrier dessous, plaque sur la houppette.
  if(f.id===9)out.throws={fwd:{name:'move.perfume_burst',damage:10,angle:32,base:.23,growth:.0026},back:{name:'move.ribbon_pivot',damage:10,angle:36,base:.23,growth:.0027},
   up:{name:'move.compact_launch',damage:8,angle:88,base:.22,growth:.0019},down:{name:'move.puff_slam',damage:8,angle:-78,base:.21,growth:.0012,bounce:true}};
+ // Projections au pinceau : poussée du manche, passée par-dessus l'épaule, soulevée par le ruban, puis le lion saute dessus.
+ if(f.id===10)out.throws={fwd:{name:'move.shaft_push',damage:9,angle:30,base:.23,growth:.0026},back:{name:'move.over_the_shoulder',damage:10,angle:38,base:.23,growth:.0027},
+  up:{name:'move.ribbon_toss',damage:8,angle:88,base:.22,growth:.0019},down:{name:'move.lion_pounce',damage:9,angle:-78,base:.21,growth:.0012,bounce:true}};
  // La foudre du relais et la retombée du colosse ont leurs propres valeurs.
  if(f.id===0)out.bolt=move('move.relay_lightning',0,6,0,8,80,.22,.0021,0,1.5,2.3,3.4,'ball');
  if(f.id===3)out.follow=move('move.crash_landing',3,44,17,13,-58,.22,.0026,.15,.85,1.95,1.8);
@@ -285,7 +317,7 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 const toward=(a,b,d)=>a+clamp(b-a,-d,d);
 const neutral=()=>({x:0,y:0});
 // Durée de l'animation du double saut, en pas, par athlète : du plus lourd au plus suspendu (poses : sauts.js, chimere/gestes.js).
-const doubleJump=[40,32,36,28,36,36,32,38,42,40,34];
+const doubleJump=[40,32,36,28,36,36,32,38,42,40,40,34];
 function player(id,i,lives=3){
  return {id,i,x:i?4:-4,y:0,vx:0,vy:0,rx:0,ry:0,face:i?-1:1,ground:true,double:0,garde:0,coyote:0,groundTime:0,jumps:1,upUsed:false,roll:false,ledge:0,ledgeLock:0,protectedEdge:false,inv:0,stun:0,shield:100,guard:false,block:0,lag:0,flung:0,act:null,hold:null,held:false,mark:0,seals:0,flow:0,rocks:0,arms:0,armed:0,air:3,breath:0,pigment:0,fard:0,deep:null,bubble:null,bubbled:0,dry:0,hole:null,glide:0,gliding:false,links:null,callout:null,rhythm:0,wave:null,quake:null,bolt:null,hp:0,meter:0,lives,ball:null,bonus:false,cross:0,combo:0,chain:0,reborn:null,protect:0,protectMax:0,buf:{},prev:{},last:'',lastFrame:-999,impact:0,landedHit:0,brain:0,ai:neutral(),anim:'idle',phase:0,contact:0,land:0,run:0,drop:0,jumping:false,
   // Réactions et chutes (chutes.js). Tout champ écrit par un coup doit exister dès le départ : both() compare avant et après.
@@ -380,7 +412,8 @@ const smashEdits=[
  {heavy:{up:.3},heavyU:{l:.1}},                                           // Arun : le tibia passe au-dessus de la tête
  {heavy:{up:.3},heavyU:{active:1}},                                      // Mako
  {},                                                                    // Ewan : le club couvre déjà tout
- {heavyU:{up:.2}}                                                        // Venus : la couronne s'ouvre au-dessus du poudrier
+ {heavyU:{up:.2}},                                                       // Venus : la couronne s'ouvre au-dessus du poudrier
+ {}                                                                     // Alessia : la peinture couvre déjà tout
 ];
 const feelProfiles=[
  {height:1.08,rise:1.04,fall:1.05,hang:1.5,airSpeed:1.04,airAccel:1.12,power:1.03},                                // Basket : détente, suspension
@@ -392,7 +425,8 @@ const feelProfiles=[
  {height:1.04,rise:1.03,fall:1.03,prep:.92,recovery:.96,power:1.1},                                                  // Muay-thaï : équilibré, frappes vives
  {rise:1.02,fall:1.04,hang:1.1,fallMax:.96,airAccel:1.05,airKeep:1.35,decel:.9,power:1.09},                            // Natation : ondulation
  {rise:1.03,fall:1.07,hang:1.2,fallMax:.88,airAccel:.94,recovery:1.03,power:0.95},                                      // Golf : sa propre gravité
- {height:1.1,rise:1.03,fall:1.06,hang:1.3,fallMax:.92,airSpeed:1.12,airAccel:1.14,airKeep:1.3,run:1,accel:.92,decel:.95,prep:1.03,recovery:1.05,power:0.94} // Magie cosmétique : légère, longue en l'air, pas pressée au sol
+ {height:1.1,rise:1.03,fall:1.06,hang:1.3,fallMax:.92,airSpeed:1.12,airAccel:1.14,airKeep:1.3,run:1,accel:.92,decel:.95,prep:1.03,recovery:1.05,power:0.94}, // Magie cosmétique : légère, longue en l'air, pas pressée au sol
+ {height:1.02,rise:1.02,fall:1.02,airSpeed:.95,airAccel:.92,accel:.9,decel:1.1,recovery:1.04,power:1} // Fresque : posée, elle tient sa place et attend
 ];
 // Coups aériens : gravité, part de l'élan gardée au départ (x, y), contrôle, plafond de chute, poussée en avant au contact,
 // réception, suspension (pas, une seule fois par envol : aucun vol possible). Les écarts par athlète suivent l'idée du coup.
@@ -411,7 +445,8 @@ const feelAerials=[
  {airF:{stall:6,push:.04},airU:{g:.88}},                // le genou volant
  {air:{g:.85},airD:{ctl:.5}},
  {air:{g:.8},airD:{stall:4}},
- {air:{g:.82,ctl:1.1,stall:3},airF:{stall:4},airU:{stall:5,g:.8},airD:{stall:6,g:1.4,fall:1.5,ctl:.2,lag:1.2}} // Venus : la chute sur la houppette l'engage
+ {air:{g:.82,ctl:1.1,stall:3},airF:{stall:4},airU:{stall:5,g:.8},airD:{stall:6,g:1.4,fall:1.5,ctl:.2,lag:1.2}}, // Venus : la chute sur la houppette l'engage
+ {air:{g:.85,stall:3},airF:{stall:5,push:.01},airB:{stall:5},airD:{stall:7,g:1.5,fall:1.5,ctl:.15,lag:1.25}} // Alessia : la pique se tient à hauteur, le marteau l'engage
 ];
 const feel={...feelOriginal},bodies=[],moveFrames=books.map(b=>Object.fromEntries(Object.entries(b).filter(([,m])=>m?.prep!=null).map(([k,m])=>[k,{prep:m.prep,active:m.active,recovery:m.recovery,at:m.impacts?.map(h=>h.at)}])));
 // Réglages de l'éditeur : valeurs du préréglage CUSTOM et retouches par athlète. Les autres préréglages restent intacts.

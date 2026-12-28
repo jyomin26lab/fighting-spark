@@ -1,6 +1,6 @@
 // Ultimes : le début est intouchable, la fin de la préparation ne l'est plus, et la portée dessinée au sol est la vraie. node tests/ultime.cjs
 const fs=require('fs'),assert=require('assert');
-const {Duel,neutral,feel,ultReach}=new Function(['moves','chimere/fiche','techniques','silhouettes-data','chimere/silhouette','collisions','chutes','renaissance','courts','sport','duel','venus/combat','chimere/combat'].map(f=>fs.readFileSync(__dirname+'/../'+f+'.js','utf8').replace(/^'use strict';/,'')).join('\n')+';return {Duel,neutral,feel,ultReach}')();
+const {Duel,neutral,feel,ultReach}=new Function(['moves','chimere/fiche','techniques','silhouettes-data','chimere/silhouette','collisions','chutes','renaissance','courts','sport','duel','venus/combat','alessia/combat','chimere/combat'].map(f=>fs.readFileSync(__dirname+'/../'+f+'.js','utf8').replace(/^'use strict';/,'')).join('\n')+';return {Duel,neutral,feel,ultReach}')();
 // La borne dessinée est celle de l'adversaire touché de plus loin : tous sont essayés, un corps refait ne peut plus la fausser. Le ballon de Téo passe plus ou moins loin selon la taille adverse : Venus, taille moyenne, sert de mesure.
 const cibles=id=>id===2?[8]:[0,1,2,3,4,5,6,7,8,9].filter(a=>a!==id);
 function launch(id,dx,rival=cibles(id)[0]){

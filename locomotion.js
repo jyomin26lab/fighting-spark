@@ -55,7 +55,9 @@ const locomotion=(()=>{
   7:{foulee:1.05,epaule:1.55,buste:8,bras:1.05,rebond:.85,lateral:1.2},
   8:{foulee:1.04,buste:4,bras:.72,rebond:.65,genou:.9,talon:.88,epaule:.7,lateral:.4},
   // Venus : un défilé qui court. Buste droit, un pied presque devant l'autre, hanches franches, mains légères.
-  9:{foulee:1.02,buste:-3,bras:.82,rebond:1.15,genou:1,hanche:1.6,epaule:.9,lateral:.8,ecart:.55,coude:-8,talon:1.04}
+  9:{foulee:1.02,buste:-3,bras:.82,rebond:1.15,genou:1,hanche:1.6,epaule:.9,lateral:.8,ecart:.55,coude:-8,talon:1.04},
+  // Alessia : une lancière. Longue foulée rasante, le buste engagé, la hanche qui porte le pinceau ne bouge presque pas.
+  10:{foulee:1.05,buste:5,bras:.8,rebond:.8,genou:.96,hanche:1.2,epaule:.7,lateral:.7,talon:1.02}
  };
  const CLES=Object.keys(BASE),connus=new Map();
  const profil=p=>{if(p&&typeof p==='object')return {...BASE,...p};if(!connus.has(p))connus.set(p,{...BASE,...PROFILS[p]});return connus.get(p)};
@@ -193,7 +195,7 @@ const locomotion=(()=>{
  }
 
  // Cycle de course des combattants, en unités du monde : fixe, car leur phase se lit dans la distance courue (p.travelled), qu'un ralenti ou une reprise doit pouvoir relire.
- const COMBAT=[5.6,5.2,5.1,4.3,5.3,2.9,4.4,5.1,4.4,4.7];
+ const COMBAT=[5.6,5.2,5.1,4.3,5.3,2.9,4.4,5.1,4.4,4.7,4.8];
  // ── Les courses dessinées : une allure propre à un combattant, relevée sur sa planche. Elle remplace la foulée commune dès qu'il court vraiment ; plus lent, il trotte comme les autres.
  // Mêmes champs qu'une allure, plus leviers : la même main sur un cycle, [moment, bras depuis l'épaule, pli du coude] ; 0, le pied du même côté touche le sol.
  const DESSINEES={
