@@ -20,6 +20,7 @@ const touch=(()=>{
  const nameOf=(mode,field,menu)=>mode==='fight'?field:mode==='menu'?menu:PLACES[mode]?.[field]||'';
  const context=()=>{
   if(lastDevice!==INDEX||['boot','intro'].includes(screenId))return '';if(screenId==='fight'||screenId==='setup'&&setup.trying)return 'fight';
+  if(screenId==='aventure'&&recit.over?.combat)return 'fight';
   if(screenId==='aventure'&&!recit.over)return recit.scene?'scene':'route';
   return innerHeight>innerWidth?'menu':story.handles(screenId)?'retour':''};
  // Une action suit son bouton, même réattribué dans Options › Touches.

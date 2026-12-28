@@ -38,7 +38,7 @@ float N(vec2 v){vec2 i=floor(v),f=fract(v);f=f*f*(3.-2.*f);return mix(mix(H(i),H
 void main(){p=uv*2.-1.;C=iC;D=iD;K=iB.w;E=vec4(iE.yzw,mod(iB.z,128.));float c=cos(iE.x),s=sin(iE.x);p=mat2(c,-s,s,c)*p;
 c=cos(iA.w);s=sin(iA.w);vec2 q=position.xy*iB.xy;vec2 o=vec2(c*q.x-s*q.y,s*q.x+c*q.y);W=iB.z>127.5||B>.5?vec2(0.,9.):iA.xy+o;
 if(B>.5){vec4 v=viewMatrix*vec4(iA.xyz+(iB.y<0.?vec3(o.x,0.,o.y):vec3(0)),1.);if(iB.y>0.)v.xy+=o;gl_Position=projectionMatrix*v;}
-else gl_Position=projectionMatrix*viewMatrix*vec4(iA.xyz+vec3(o,0.),1.);}`;
+else gl_Position=projectionMatrix*modelViewMatrix*vec4(iA.xyz+vec3(o,0.),1.);}`;
  const fragment=`precision highp float;uniform sampler2D M,Q;uniform float T,G;varying vec2 p,W;varying vec4 C,D,E;varying float K;${bruit}
 vec3 P(int i){return texelFetch(Q,ivec2(i,int(K+.5)),0).rgb;}
 void main(){
@@ -106,7 +106,7 @@ o*=C.z;if(max(o.a,max(o.r,max(o.g,o.b)))<.004)discard;gl_FragColor=o;
  const rgeo=new T.BufferGeometry(),rtab=[['position',3],['rA',4],['rB',4]].map(([n,k])=>{const a=new T.BufferAttribute(new Float32Array(PTS*k),k);a.setUsage(T.DynamicDrawUsage);rgeo.setAttribute(n,a);return a}),index=new T.BufferAttribute(new Uint16Array(PTS*3),1);
  index.setUsage(T.DynamicDrawUsage);rgeo.setIndex(index);
  const rubans=new T.Mesh(rgeo,new T.ShaderMaterial({...commun,uniforms:U,
-  vertexShader:'attribute vec4 rA,rB;varying vec4 a,b;varying vec2 W;void main(){a=rA;b=abs(rB);W=rB.x<0.?vec2(0.,9.):position.xy;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',
+  vertexShader:'attribute vec4 rA,rB;varying vec4 a,b;varying vec2 W;void main(){a=rA;b=abs(rB);W=rB.x<0.?vec2(0.,9.):position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   // a : avancée (0 queue, 1 tête), travers (-1 à 1), palette, style ; b : opacité, graine, longueur, force.
   fragmentShader:`precision highp float;uniform sampler2D Q;uniform float T,G;varying vec4 a,b;varying vec2 W;${bruit}
 vec3 P(int i){return texelFetch(Q,ivec2(i,int(a.z+.5)),0).rgb;}
@@ -182,6 +182,6 @@ o*=b.x;if(max(o.a,o.b)<.004&&o.r<.004)discard;gl_FragColor=o;
   for(const a of rtab){a.clearUpdateRanges();a.addUpdateRange(0,v*a.itemSize);a.needsUpdate=v>0}
   index.clearUpdateRanges();index.addUpdateRange(0,k);index.needsUpdate=k>0;
  }
- return {S,R,DUST,BLUE,CRAIE,hot,acc,noms,teintes,teindre,deriver,forme,aiguille,goutte,lueur,noyau,cercle,ruban,eclair,debut,envoi,rand,
+ return {maillages:[formes,rubans],S,R,DUST,BLUE,CRAIE,hot,acc,noms,teintes,teindre,deriver,forme,aiguille,goutte,lueur,noyau,cercle,ruban,eclair,debut,envoi,rand,
   get force(){return force},set sous(b){sous=b},set recul(z){recul=z},get recul(){return recul},get charge(){return [n,v]},cache(){formes.visible=rubans.visible=false}};
 })();

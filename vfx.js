@@ -41,7 +41,7 @@ float c=cos(iA.w),s=sin(iA.w);vec2 q=position.xy*iB.xy;
 vec2 o=vec2(c*q.x-s*q.y,s*q.x+c*q.y);
 if(B>.5){ // caméra libre des cinématiques : l'effet fait face à l'objectif, une hauteur négative le couche au sol
  vec4 v=viewMatrix*vec4(iA.xyz+(iB.y<0.?vec3(o.x,0.,o.y):vec3(0)),1.);if(iB.y>0.)v.xy+=o;gl_Position=projectionMatrix*v;
-}else gl_Position=projectionMatrix*viewMatrix*vec4(iA.xyz+vec3(o,0.),1.);}`;
+}else gl_Position=projectionMatrix*modelViewMatrix*vec4(iA.xyz+vec3(o,0.),1.);}`;
  const tools=`uniform vec3 C[${palettes.length*4}];uniform float T;
 float H(vec2 v){v=fract(v*vec2(123.34,345.45));v+=dot(v,v+34.345);return fract(v.x*v.y);}
 float N(vec2 v){vec2 i=floor(v),f=fract(v);f=f*f*(3.-2.*f);
@@ -215,6 +215,9 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
  const rnd=Float32Array.from({length:256},(_,i)=>abs(sin(i*71.7+3.1)*43758.5)%1),rand=i=>rnd[i&255];
  let dessin=false,n=0,rocks=0,slope=0,skew=0,clock=0,sink=0;
  const force=()=>(cfg.vfx??10)/10;
+ // Plan du combat posé ailleurs qu'à l'origine (Spark Roll, dans une rue de l'Histoire) : les effets du duel le suivent. null : à sa place.
+ let plan=null;const inverse=new THREE.Matrix4();
+ function poserPlan(m){if(!m&&!plan)return;plan=m;if(m)inverse.copy(m).invert();for(const o of [mesh,stones,...encre.maillages]){o.matrixAutoUpdate=!m;m?o.matrix.copy(m):o.updateMatrix();o.matrixWorldNeedsUpdate=true}}
  function quad(mode,x,y,z,w,h,pal,t=0,{rot=0,seed=0,alpha=1,extra=1}={}){
   // Nouveau dessin : la primitive cède la place à une forme peinte (choc.js). Restent ici les bulles et les fonds plein cadre.
   if(dessin&&choc.traduire(mode,kinds,x,y,z,w,h,pal,t,rot,seed,alpha,extra,planche,material.uniforms.T.value))return;
@@ -268,7 +271,7 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
  function limb(g,p,name){
   const rig=models.get(modelKey(p,p.i===1&&p.id===g.ps[0].id)),o=rig?.root.visible&&rig.root.getObjectByName(name);
   if(!o?.visible)return null;
-  o.updateWorldMatrix(true,false);joint.setFromMatrixPosition(o.matrixWorld);return [joint.x,joint.y-joint.z*slope];
+  o.updateWorldMatrix(true,false);joint.setFromMatrixPosition(o.matrixWorld);if(plan)joint.applyMatrix4(inverse);return [joint.x,joint.y-joint.z*slope];
  }
  const focusOf=(g,p,key)=>limb(g,p,chargePoses[p.id][key]?.part)||[p.x+p.face*.4,p.y+1.2];
  // Arc électrique court et anguleux, en trois couches franches.
@@ -813,7 +816,9 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
   return best;
  }
  // yaw : orbite horizontale de la caméra du zoom de KO, compensée comme la plongée.
- function draw(g,list,tilt=0,preview=false,yaw=0){
+ // ailleurs : {plan, peindre(quad,kinds,sparks)} hors d'un match, voir poserPlan.
+ function draw(g,list,tilt=0,preview=false,yaw=0,ailleurs=null){
+  poserPlan(ailleurs?.plan||null);
   dessin=choc.moderne;
   // Pendant le gel du zoom de KO, l'horloge des effets continue au ralenti (ko.drift) alors que le duel est arrêté.
   n=rocks=0;slope=Math.tan(tilt);skew=Math.tan(yaw);clock=g.clock;material.uniforms.B.value=0;material.uniforms.T.value=((g.frame+(preview?0:ko.drift))%36000)/60;
@@ -832,6 +837,7 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
   const veiled=preview?0:ko.veil();
   for(const e of list)if(!(veiled>0&&(e.type==='hit'||e.type==='finish')))event(g,e);
   if(!preview)ko.draw(quad,{KOBURST,SEG,SLASH,RING,BURST,GLOW,STREAK,BEAM,AURA,SPIRAL,TORNADO,CRACK},sparks);
+  ailleurs?.peindre?.(quad,kinds,sparks);
   flush();return hit;
  }
  const kinds={AURA,BURST,RING,STREAK,BOLT,SLASH,TORNADO,SPIRAL,SMOKE,BEAM,CIRCLE,GLOW,ORB,CRACK,BUBBLE,JAW,HOLE,TIGER,SEG,STAR,SHARD,PEINT};
@@ -841,6 +847,7 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
  const dye=(slot,list)=>{encre.deriver(slot,list);teinter(slot,list)},teinter=(slot,list)=>list.forEach((h,j)=>{const v=parseInt(h.slice(1),16);palettes[slot][j]=h;material.uniforms.C.value[slot*4+j].set((v>>16)/255,(v>>8&255)/255,(v&255)/255)});
  // Cinématiques d'ultime (cinematiques.js) : même maillage, caméra libre, rien ne vient de l'état du duel.
  function film(seconds,paint,id=-1){
+  poserPlan(null);
   dessin=choc.moderne;n=rocks=slope=skew=0;material.uniforms.B.value=1;material.uniforms.T.value=seconds;encre.debut(seconds,0,0,1);mesh.visible=stones.visible=true;
   const mood=paint(quad,stone,kinds);flush();
   if(id>=0){world.add(sky);sky.visible=true;scenery.uniforms.D.value.set(0,id,seconds,mood)}

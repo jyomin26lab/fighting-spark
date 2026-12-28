@@ -238,7 +238,7 @@ const acte1=(()=>{
  }
 
  // ── 6. ROUTE 01, puis le parc : le ballon de Ren.
- const BONDS=[[-3,134],[-60,112],[44,130],[40,34],[-13,16]];
+ const BONDS=[[-3,134],[-60,112],[44,130],[40,34],[-13,16]],EP=epreuves({scene,finScene,finFondu,flag,H,P,balle:()=>balle,fx:f=>{fx=f},musique:m=>{musiqueDe=m}});
  function* renArrive(){
   const h=H();P().objets.dossier=1;scene(un('ren',{x:6,z:128,dir:S,geste:'essouffle'}));balle={i:0,t:0};cut([-3,2.2,152],[2,1.2,130],40);
   yield* va('ren',[[0,133]],{run:true});bond(1);yield* say('ren','ren_0',{cam:false,geste:'enthousiaste',humeur:'surprise',regard:false});yield* va('ren',[[-3,130],[3,141]],{run:true});tourne('ren','hero');joue('ren','essouffle','surprise');yield* wait(30);
@@ -248,8 +248,8 @@ const acte1=(()=>{
  const voirBalle=function*(){const {x,y,z}=balle,h=H(),d=hypot(x-h.x,z-h.z)||1,a=(x-h.x)/d,b=(z-h.z)/d;glide([x-a*7,y+3.4,z-b*7+2],[x,y,z],40,44);yield* wait(74);R.rendre()};
  function* renBalle(){
   const i=balle.i;if(i<BONDS.length-1){bond(i+1);joue('hero','recule','surprise');yield* wait(18);if(i===2)yield* say('ren','ren_3',{cam:false,geste:'essouffle',humeur:'rire'});yield* voirBalle();return}
-  // Attrapé.
-  const h=H();balle.pris=true;joue('hero','porte','joie');sound('upgrade');h.teinte=cine.nues[P().style];h.eclat=.4;yield* wait(30);h.eclat=0;scene(un('ren',{x:h.x+7,z:h.z+3,dir:O,geste:'essouffle'}));yield* va('ren',[h.x+1.5,h.z+.5],{run:true});tourne('ren','hero');tourne('hero','ren');
+  // Un dernier bond, par-dessus la clôture du stade ; puis, attrapé.
+  yield* EP.raccourci();const h=H();balle.pris=true;joue('hero','porte','joie');sound('upgrade');h.teinte=cine.nues[P().style];h.eclat=.4;yield* wait(30);h.eclat=0;scene(un('ren',{x:h.x+7,z:h.z+3,dir:O,geste:'essouffle'}));yield* va('ren',[h.x+1.5,h.z+.5],{run:true});tourne('ren','hero');tourne('hero','ren');
   yield* say('ren','ren_4',{geste:'essouffle',humeur:'joie'});joue('hero','donne','content');balle=null;R.who('ren').extra=distribution.spark.levite;yield* say('ren','ren_5',{geste:'levite',humeur:'timide'});yield* say('ren','ren_6',{geste:'essouffle',humeur:'rire'});
   yield* say('ren','ren_7',{geste:'montre',humeur:'surprise'});const r=yield* choix('ren_a','ren_b');joue('hero',r?'timide':'salut','joie');yield* say('ren',r?'ren_8b':'ren_8a',{geste:'enthousiaste',humeur:'joie'});yield* say('ren','ren_9',{geste:'joie',humeur:'rire'});
   R.who('ren').extra=null;Partie.lier(P(),'ren',18);flag('ren_rencontre',true);etape('mei');finScene();yield* combat.gains({xp:40,jetons:2},true);yield* sac.recevoir('ren');escorte();
@@ -541,5 +541,5 @@ const acte1=(()=>{
  const musique=()=>musiqueDe!=null?musiqueDe:est('alarme')?'mystere':!R.L?'':R.L.id==='academie'||['ecole','etage','toit','gymnase','dojo','scolaire'].includes(R.L.id)?'academie':'ville';
  return {ouvrir,peuple,declencheurs,porte,spot,spotVisible,bloque,pas,effets,musique,garder:()=>story.garder(),menu:()=>menus.aventure(),carte:()=>menus.aventure('carte',true),
   reveler:v=>v==='academie'&&est('pont')?arriver():null,rentree,lecon,aligner,but,cible,liens,objets,reperes:habitants.reperes,voyage,prendreBus,BUS,DEHORS,films:p=>Object.keys(FILMS).filter(k=>p.vus.includes(k)),revoir,
-  nomLieu:id=>hikari.all[id]?'zone_'+id:'lieu_'+({chambre:'foyer',palier:'foyer',labo_accueil:'labo',labo_bureau:'labo',labo_recherche:'labo',essai:'labo',etage:'ecole',toit:'ecole'}[id]||id),objectif:p=>'obj_'+p.etape,get ambiance(){return ambiance},BONDS,escorte};
+  nomLieu:id=>hikari.all[id]?'zone_'+id:'lieu_'+({chambre:'foyer',palier:'foyer',labo_accueil:'labo',labo_bureau:'labo',labo_recherche:'labo',essai:'labo',etage:'ecole',toit:'ecole'}[id]||id),objectif:p=>'obj_'+p.etape,get ambiance(){return ambiance},BONDS,escorte,EP,essaiBalle:i=>{balle={i,t:0};bond(i)}};
 })();
