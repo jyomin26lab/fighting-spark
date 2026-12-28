@@ -319,9 +319,9 @@ const chargePoses=[
     // Malo, rugby : mesures relevées sur sa planche (malo/modele.js) : buste immense et long, jambes courtes, chevilles hautes, tête basse entre les épaules.
     mix2('heavyweight','giant',{height:1.2,torso:1.311,shoulders:1.607,chest:1.75,depth:1.6,waist:1.55,pelvis:1.782,neck:.615,neckW:1.9,head:.9,upper:.919,fore:.888,upperT:[1.8,1.7],foreT:[1.85,2],hand:1,
       thigh:.775,calf:.814,thighT:[1.7,1.55],calfT:[1.6,1.35],foot:1,cog:.209,facets:.34}),
-    // Yara, capoeira : liane. Taille de guêpe, jambes et bras très longs et effilés, posture asymétrique.
-    mix2('acrobatic',{height:1.06,neck:1.2,neckW:.75,head:.88,shoulders:.86,chest:.72,depth:.68,waist:.48,pelvis:1.02,thigh:1.28,calf:1.32,upper:1.18,fore:1.22,
-      upperT:[.68,.6],foreT:[.7,.58],thighT:[.8,.62],calfT:[.75,.55],hand:1.05,foot:.95,asymmetry:.15,facets:.5}),
+    // Yara, capoeira : mesures relevées sur sa planche (yara/modele.js) : buste court et cambré, taille prise, longues jambes, mollets forts, chevilles fines.
+    mix2({height:1.06,torso:1.085,chest:.8,shoulders:.688,shoulderVolume:.8,depth:.95,waist:.65,pelvis:.976,neck:.853,neckW:.75,head:.9,upper:.919,fore:.866,upperT:[.8,.7],foreT:[.8,.7],
+      thigh:1.191,calf:1.267,thighT:[1,.8],calfT:[1.1,.65],hand:1,foot:1,cog:.064,belt:0}),
     // Lin, Baji quan : mesures relevées sur sa planche (lin/modele.js) : large d'épaules, taille prise, bras épais, jambes solides, chevilles hautes.
     mix2('compact','powerArms',{height:.92,head:.9,neck:1.127,neckW:1.7,torso:1.418,shoulders:1.433,shoulderVolume:1.4,chest:1.5,depth:1.45,waist:1.2,pelvis:1.522,
       upper:1.127,fore:.951,upperT:[1.3,1.2],foreT:[1.3,1.3],hand:1,thigh:1.016,calf:.9,thighT:[1.5,1.4],calfT:[1.5,1.2],foot:1,cog:.147,facets:.3}),
@@ -939,6 +939,13 @@ const chargePoses=[
         const ginga=cos(t*5.83+id*2);
         feet[0].x+=.14*max(0,ginga);
         feet[1].x-=.24*max(0,-ginga);
+        // La garde de l'illustration : fente très large, poitrine ouverte, une main au large devant, l'autre près de la joue. La ginga la balance d'un pied sur l'autre.
+        if(a==='idle'||poster||attaques.de(id,a)){
+          const g=poster?0:beat;
+          x=-.02+.13*g;y=.92-.06*abs(g);yaw=.42+.2*g;turnHead=.72+.08*g;lean=-.17+.1*g;headTilt=-.06;
+          feet[0].set(.76,.119,-.14);feet[1].set(-.76-.1*max(0,-ginga)*Number(!poster),.119+.05*max(0,-ginga)*Number(!poster),.16);
+          hands[0].set(.98+.1*g,1.12+.1*g,.02);hands[1].set(-.5+.1*g,1.5-.05*g,.34);ouvert=!p.play&&!attaques.de(id,a);
+        }
       }else if(lin){
         hands[0].set(.677,1.633+idle,-.138);
         hands[1].set(.214,1.302+idle,.312);
@@ -1186,7 +1193,7 @@ const chargePoses=[
           hands[0].set(.79,1.99+.24*snap,-.06);hands[1].set(.74,1.47-.2*snap,.14);
           lean=.12;headTilt=-.05;feet[0].set(.53,.119,-.2);feet[1].x=-.45;y-=.11;
         }
-      } else if(poster&&!judo&&!lin){
+      } else if(poster&&!judo&&!lin&&!roda){
         lean=rugby?.47:.348; yaw=.491;turnHead=.604;headTilt=-.052;
         y-=.059;x=.031;
         feet=[V(.547,.122,-.166),V(-.574,.12,.225)];

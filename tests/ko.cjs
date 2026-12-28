@@ -9,7 +9,7 @@ const {Duel,predictKO,maps}=new Function(['moves','silhouettes-data','collisions
 // 1. Matchs CPU sur toutes les arènes : aucune fuite d'état, et chaque « inévitable » est confirmé par la vraie physique.
 const snap=g=>JSON.stringify([g.frame,g.clock,g.stop,g.winner,g.ps.map(p=>[p.x,p.y,p.vx,p.vy,p.hp,p.stun,p.hitlag,p.lives,p.flung])]);
 let hits=0,sure=0,confirmed=0,finals=0,finalsRight=0,missed=0,kos=0;
-for(let s=0;s<maps.length;s++)for(const level of [0,2]){
+for(let s=0;s<maps.length;s++)for(const level of [0,1,2]){
  const g=new Duel([s%10,(s+4)%10],s,1,level),watch=[];
  for(let f=0;f<7000&&g.winner<0;f++){
   g.tick([]);

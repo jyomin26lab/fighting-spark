@@ -474,6 +474,14 @@ Images générées : elles entrent par `assets/atelier.py`, qui les range avec 1
 - Au repos et à l’affiche (`ouvert` dans `athletes.js`), il tient le cavalier de l’illustration, les deux pieds vers l’extérieur. Le héros de l’Histoire qui apprend le bajiquan prend la même garde.
 - La main s’ouvre pour les gestes de paume (`PAUME`), sinon c’est un poing.
 
+## Yara peinte
+
+- `yara/modele.js` : mêmes outils que Naël (`window.peinture`). Le squelette change aussi (`MORPHS[4]`) : un pixel de planche vaut `U`, bras courts et longues jambes compris.
+- La tenue n’est pas symétrique : jambe nue, protège-bras vert, nœud et créole du côté 1 ; épaule découverte et jambe jaune à lacets du côté −1. Tournée vers la droite, elle est l’illustration.
+- La coiffure est faite de mottes à facettes posées une par une (`MOTTES`), avec un ressort commun. Les plus proches du sol s’écrasent quand elle passe sur les mains.
+- Le pan vert et les deux bouts de corde sont des toiles (`story/toile.js`).
+- Garde, affiche et repos (branche `roda` d’`athletes.js`) viennent de l’illustration et suivent la ginga. La main haute reste derrière l’oreille : plus en avant, elle cache le visage.
+
 ## Venus Perera
 
 - Combattante n° 9 de `roster`. CHIMÈRE-09 passe au n° 10 : écris `BOSS`, jamais un chiffre.

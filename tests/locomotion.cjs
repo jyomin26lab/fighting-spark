@@ -1,7 +1,7 @@
 'use strict';
 // La foulée : boucle sans couture, vraie suspension, angles d'une course, pied d'appui immobile dans le monde, même mouvement à 30 comme à 144 images par seconde.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-global.window=global;require('../vendor/three.js');require('../athletes.js');require('../venus/gestes.js');require('../venus/modele.js');require('../nael/modele.js');require('../aya/modele.js');require('../teo/modele.js');require('../malo/modele.js');require('../ewan/modele.js');require('../lin/modele.js');
+global.window=global;require('../vendor/three.js');require('../athletes.js');require('../venus/gestes.js');require('../venus/modele.js');require('../nael/modele.js');require('../aya/modele.js');require('../teo/modele.js');require('../malo/modele.js');require('../ewan/modele.js');require('../lin/modele.js');require('../yara/modele.js');
 const L=locomotion,D=180/Math.PI,N=240,out=[];
 const {roster}=new Function(fs.readFileSync(path.join(__dirname,'..','moves.js'),'utf8')+'\nreturn {roster}')();
 // 1. Le cycle, à toutes les vitesses et pour tous les profils.
