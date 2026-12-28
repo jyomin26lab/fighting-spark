@@ -155,7 +155,7 @@ const recit=(()=>{
   if(libreCam&&monde.shot){monde.shot.k-=1/26;if(monde.shot.k<=0)monde.shot=null}
   if(!L)return;if(!scene)for(const h of [...gens])if(h.reprise)reprendre(h);
   monde.uT.value+=1/60;for(const h of gens)if(h.path||h.suit||hypot(h.x-hero.x,h.z-hero.z)<60)h.step(L);
-  if(scene){hero.driven=false;hero.step(L);trace()}
+  if(scene){hero.driven=!!hero.mene;hero.step(L);trace()}
   for(const h of [hero,...gens])if(!h.path&&h.apres!=null&&!h.once){h.dir=h.apres;h.apres=null}
   // Rien ne se démonte pendant une scène : elle prépare parfois un endroit loin du joueur, qui serait défait à mesure.
   if(L.def.vaste){const v=monde.shot?.k>=1?monde.shot.l:hero;if(!hikari.suivre(L,v.x,v.z,1,!!scene||v!==hero))voisine()}else if(L.def.morceaux.length>1&&veil.k<1)L.load(hero.x,hero.z,70);

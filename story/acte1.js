@@ -396,9 +396,9 @@ const acte1=(()=>{
   const h=H(),A='null1',B='null2',L='leo';R.suivreMoi();musiqueDe='';const rr=R.who('ren'),mm=R.who('mei');scene(un('ren',{x:89.4,z:-3.2,dir:N}),un('mei',{x:86.6,z:-2.6,dir:N}),un('null1',{x:87.2,z:-22.6,dir:N,geste:'scanne',outil:'scanner',humeur:'calme'}),un('null2',{x:88.4,z:-25.6,dir:S+.5,geste:'tire',humeur:'calme'}),un('leo',{x:88.7,z:-24.2,dir:N,geste:'resiste',humeur:'inquiet'}));place('hero',88,-1.2,N);
   tourne(B,L);tourne(L,B);tourne(A,L);cut([88.9,1.4,-14],[88.1,1.35,-24],38);glide([88.6,1.5,-17.5],[88.1,1.35,-24],33,180);yield* fade(0,18);yield* wait(90);
   yield* say(A,'ruelle_1',{cam:false,geste:'scanne',humeur:'calme',a:L});yield* say(A,'ruelle_2',{geste:'scanne',humeur:'calme',a:L});va('hero',[88,-14.4],{pace:.05,wait:false}).next();va('ren',[89.3,-13.4],{pace:.05,wait:false}).next();va('mei',[86.8,-13.2],{pace:.05,wait:false}).next();
-  joue(B,'tire');tourne(B,'hero');regarde(B,'hero');cut([89.9,1.55,-21.2],[88.35,1.85,-25.6],34);yield* say(B,'ruelle_3',{cam:false,geste:'tire',humeur:'calme'});place('hero',88,-14.4,N);place('ren',89.3,-13.4,N);place('mei',86.8,-13.2,N);
+  joue(B,'tire');tourne(B,'hero');regarde(B,'hero');cut([89.9,1.55,-21.2],[88.35,1.85,-25.6],34);yield* say(B,'ruelle_3',{cam:false,geste:'tire',humeur:'calme'});yield* EP.reconnaitre('leo');place('hero',88,-14.4,N);place('ren',89.3,-13.4,N);place('mei',86.8,-13.2,N);
   cut([88.6,1.6,-19.4],[88.6,1.25,-13.8],36);joue('ren','recule','inquiet');yield* wait(26);yield* say('ren','ruelle_4',{cam:false,geste:'montre',humeur:'colere',a:B});
-  tourne(A,'hero');regarde(A,'hero');cut([86.9,1.6,-18.4],[87.25,1.62,-22.6],33);yield* wait(40);
+  tourne(A,'hero');regarde(A,'hero');cut([86.9,1.6,-18.4],[87.25,1.62,-22.6],33);yield* wait(40);yield* EP.reconnaitre('null1');
   // Le scanner s'affole.
   let fou=1;fx=t=>{const p=R.who(A).point?.('main1');if(p&&fou)vfx.film(t,(q,s,M)=>{const f=floor(t*12);q(M.GLOW,p.x,p.y+.1,p.z,.9,.9,f%9,0);for(let i=0;i<4;i++)q(M.SHARD,p.x+.3*cos(t*7+i*1.6),p.y+.25+.2*sin(t*5+i),p.z,.07,.11,(f+i)%9,0,{rot:t*3+i})})};sound('fizzle');regarde(A,{x:87.9,z:-22.2});cut([86.35,2.5,-23.9],[87.5,1.3,-21.7],38);yield* wait(56);regarde(A,'hero');cut([86.9,1.6,-18.6],[87.2,1.72,-22.6],30);yield* wait(44);regarde(A,{x:87.9,z:-22.2});yield* wait(36);regarde(A,'hero');
   yield* say(A,'ruelle_5',{cam:false,geste:'scanne',humeur:'surprise',lent:true});yield* say(A,'ruelle_6',{cam:false,geste:'recule',humeur:'surprise',lent:true});R.shoot('hero',R.who(A),'epaule');yield* wait(50);yield* say(A,'ruelle_7',{geste:'telephone',humeur:'calme',plan:'gros'});yield* say(A,'ruelle_8',{geste:'telephone',humeur:'calme',plan:'gros',lent:true});
@@ -455,6 +455,8 @@ const acte1=(()=>{
   zone('labo',-9,9,-9,5.8,p=>p.etape==='labo',retrouvailles),
   zone('labo',-1.5,1.5,-2.6,1.1,p=>p.etape==='choix',laboTest),
   zone('centre',-9,9,126,150,p=>p.etape==='route'&&!p.drapeaux.ren_passe,function*(){flag('ren_passe',true);yield* renPasse()}),
+  zone('centre',-9,9,-82,-64,p=>p.etape==='route'&&!De.issue(p,'bus'),EP.busScolaire),
+  zone('academie',-11,11,44,84,p=>p.etape==='coach'&&!De.issue(p,'ballon'),EP.ballon),
   zone('route',-4,30,244,272,p=>p.etape==='route'&&!p.drapeaux.kai_route,kaiRoute),
   zone('parc',-14,14,100,158,p=>p.etape==='route',renArrive),
   zone('parc',-26,26,-52,-30,p=>p.etape==='mei',mei),
@@ -510,7 +512,7 @@ const acte1=(()=>{
   if(!flag('vu_'+id)){flag('vu_'+id,true);xp+=8}
   xp+=habitants.cueillir(L,h);if(++souffle%20===0)xp+=habitants.approcher(id,h);
   if(id==='parc'&&p.etape==='ren'){if(!balle){balle={i:0,t:0};bond(1)}if(balle.x!=null&&hypot(balle.x-h.x,balle.z-h.z)<1.8){R.lancer(renBalle);return}}
-  if(id==='residentiel'&&!flag('indice_silhouette')){const n=R.gens.find(q=>q.id==='null1');if(n&&!n.path&&hypot(n.x-h.x,n.z-h.z)<19){flag('indice_silhouette',true);n.furtif=false;n.pace=.16;n.once=true;n.path=[[-139,-30],[-146,-46]];n.dir=O}}
+  if(id==='residentiel'&&!flag('indice_silhouette')){const n=R.gens.find(q=>q.id==='null1');if(n&&hypot(n.x-h.x,n.z-h.z)<19){R.lancer(EP.filature);return}}
   if(xp)decouverte(xp);
  }
  // Expérience silencieuse ; un niveau gagné ouvre quand même le choix de la statistique.
@@ -538,7 +540,7 @@ const acte1=(()=>{
  const voyage=p=>apres('route')&&!['soir','alarme','fin'].includes(p.etape)&&!(p.etape==='ren');
  const prendreBus=z=>R.lancer(function*(){const [x,y,d]=BUS[z];sound('hist',0,.6,'passage');yield* fade(1,20);yield* R.aller(z,x,y,d);yield* fade(0,20)});
  // Affichage propre à l'acte, au-dessus du monde.
- function effets(t){habitants.eclats(R.L,t);sac.trouvailles(R.L,t);guidage.signaler(t);cacherBalle();dessinerBalle(t);if(R.L.id==='labo'&&!fx)cine.ecran(t);fx?.(t)}
+ function effets(t){habitants.eclats(R.L,t);sac.trouvailles(R.L,t);guidage.signaler(t);EP.traces();cacherBalle();dessinerBalle(t);if(R.L.id==='labo'&&!fx)cine.ecran(t);fx?.(t)}
  const musique=()=>musiqueDe!=null?musiqueDe:est('alarme')?'mystere':!R.L?'':R.L.id==='academie'||['ecole','etage','toit','gymnase','dojo','scolaire'].includes(R.L.id)?'academie':'ville';
  return {ouvrir,peuple,declencheurs,porte,spot,spotVisible,bloque,pas,effets,musique,garder:()=>story.garder(),menu:()=>menus.aventure(),carte:()=>menus.aventure('carte',true),
   reveler:v=>v==='academie'&&est('pont')?arriver():null,rentree,lecon,aligner,but,cible,liens,objets,reperes:habitants.reperes,voyage,prendreBus,BUS,DEHORS,films:p=>Object.keys(FILMS).filter(k=>p.vus.includes(k)),revoir,
