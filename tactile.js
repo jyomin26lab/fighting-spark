@@ -16,7 +16,7 @@ const touch=(()=>{
  // [action en combat, commande dans les menus, droite, bas, petit] en unités de bouton, aux places d'une manette.
  const layout=[['jump','ok',2,.9],['special','back',1.05,1.85],['light','info',2.95,1.85],['heavy','reset',2,2.8],['guard','',4.1,.9,1],['grab','',4.1,2.05,1],['ult','',3.2,3.1,1],['pause','',.9,3.6,1]];
  // Mode Histoire. En promenade : agir, sprinter, la carte, le menu. Pendant une scène ou un panneau, on touche l'image ; il reste un bouton, tenu pour passer ou touché pour revenir.
- const PLACES={route:{jump:'ok',special:'special',heavy:'reset',pause:'pause'},scene:{pause:'pause'},retour:{pause:'back'}};
+ const PLACES={route:{jump:'ok',special:'special',heavy:'reset',ult:'ult',pause:'pause'},scene:{pause:'pause'},retour:{pause:'back'}};
  const nameOf=(mode,field,menu)=>mode==='fight'?field:mode==='menu'?menu:PLACES[mode]?.[field]||'';
  const context=()=>{
   if(lastDevice!==INDEX||['boot','intro'].includes(screenId))return '';if(screenId==='fight'||screenId==='setup'&&setup.trying)return 'fight';

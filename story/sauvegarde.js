@@ -33,7 +33,7 @@ const Partie=(()=>{
   p.lieu={id:word(L.id,'chambre'),x:fin(L.x)?clamp(L.x,-420,420):0,z:fin(L.z)?clamp(L.z,-420,420):0,dir:fin(L.dir)?L.dir:0};p.heure=HEURES.includes(d.heure)?d.heure:'matin';
   p.pins=table(d.pins,x=>x===true);for(const k in p.pins)if(!Regles.PINS[k])delete p.pins[k];p.effets=table(d.effets,x=>whole(x,1,9,null)!=null);for(const k of Object.keys(p.effets))if(!Regles.OBJETS[k]?.duels||x9(p.effets)>Regles.EFFETS_MAX)delete p.effets[k];else p.effets[k]=min(p.effets[k],Regles.OBJETS[k].duels);
   if(Array.isArray(d.epingles))d.epingles.slice(0,Regles.emplacements(p.niveau)).forEach((id,i)=>{if(p.pins[id]&&!p.epingles.includes(id))p.epingles[i]=id});
-  if(word(d.suivie))p.suivie=d.suivie;p.chance=d.chance===true;p.repos=word(d.repos,'maison');
+  if(word(d.suivie))p.suivie=d.suivie;{const n=obj(d.nav);if(word(n.lieu)&&fin(n.x)&&fin(n.z))p.nav={lieu:n.lieu,x:clamp(n.x,-420,420),z:clamp(n.z,-420,420),type:word(n.type,'libre'),...(word(n.id)?{id:n.id}:{})}}p.chance=d.chance===true;p.repos=word(d.repos,'maison');
   // Une partie d'avant le sac à pin's reçoit ceux que son histoire a déjà mérités.
   if(!d.pins){const f=p.drapeaux;for(const [k,ok] of [['foyer',f.sac_recu],['ren',f.ren_rencontre],['mei',f.mei_rencontree],['kai',f.duel_kai===2],['seicho',apres(p,'coach')]])if(ok){p.pins[k]=true;Regles.equiper(p,k)}}
   p.pv=whole(d.pv,0,Regles.pvMax(p),Regles.pvMax(p));p.temps=whole(d.temps,0,1e9,0);p.pose=whole(d.pose,0,5,0);p.le=whole(d.le,0,9e15,0);if(Array.isArray(d.vus))p.vus=[...new Set(d.vus.map(x=>word(x)).filter(Boolean))].slice(0,40);

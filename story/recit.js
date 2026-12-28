@@ -142,10 +142,11 @@ const recit=(()=>{
  // ── Un pas de 1/60 s.
  function step(u,taps){
   if(!P)return;
-  if(over&&!scene){over.age=(over.age||0)+1;over.step?.();return}
+  if(over&&!scene){navigation.lacher();over.age=(over.age||0)+1;over.step?.();return}
   if(titre&&++titre.t>titre.n)titre=null;
   if(veil.k!==veil.to)veil.k=veil.k<veil.to?min(veil.to,veil.k+veil.by):max(veil.to,veil.k-veil.by);
   if(scene){
+   navigation.scene();
    // Tenir Pause passe la scène.
    if(!ask&&!over&&!histo&&!serre){hold=u?.pause?hold+1:max(0,hold-3);if(hold>=42){hold=0;skip=true;veil.k=1;veil.c='#000'}}
    if(!histo){let r,n=0;do r=scene.next();while(skip&&!r.done&&++n<4000);if(r.done)finir()}
@@ -172,6 +173,7 @@ const recit=(()=>{
  }
  // Le joueur marche : stick à fond ou clavier, il court ; à moitié ou bouclier tenu, il marche.
  function bouger(u){
+  u=navigation.conduire(u);
   const X=u?.x||0,Y=u?.y||0,m=min(1,hypot(X,Y)),w=eye.yaw;eye.orbit=mix(eye.orbit,(u?.rx||0)*-.7,.08);if(abs(eye.orbit)<.004)eye.orbit=0;
   hero.driven=true;const px=hero.x,pz=hero.z,top=m<.12||veil.k>.5?0:m<.72||u.guard?WALK*max(.55,min(1,m/.6)):(L.def.interieur?RUN*.74:u.sprint?SPRINT:RUN)*Regles.allure(P);
   hero.elan=(hero.elan||0)+(top-(hero.elan||0))*(top?.16:.3);if(hero.elan<.004)hero.elan=0;
@@ -247,7 +249,7 @@ const recit=(()=>{
    if(f.lache){f.retard=t-f.fige;f.fige=null;f.lache=false}f.vuT=f.fige??t-(f.retard||0);f.draw(f.vuT)}
   const on=free&&free.k>.5?free.l:hero,dedans=L.def.interieur;lens.userData.focus={x:on.x,y:on===hero?hero.y:L.ground(on.x,on.z,on.y),z:on.z-(dedans?2:4),w:dedans?12:free&&free.k>.5?(free.w||16):24};
   retro.fog(D.fog||0);if(world.fog){world.fog.near=60;world.fog.far=L.def.vaste?360:420}
-  act.effets?.(t);over?.monde?.(t);lighting.place(act.ambiance||D.light);present(world,lens);
+  act.effets?.(t);navigation.dessiner(t);navigationOutil?.image();over?.monde?.(t);lighting.place(act.ambiance||D.light);present(world,lens);
  }
  function draw(t){
   if(decor)decor(t);else if(L)mondeVu(t);
@@ -297,6 +299,6 @@ const recit=(()=>{
   // Vide la scène : retour au menu principal.
   // Fin du passage accéléré : ce qui suit se joue (combat, choix).
   tenir(v=true){skip=false;hold=0;serre=v},
-  quitter(){if(!hero)return;guidage.quitter();bagarreurs.lache();compagnons.quitter();for(const h of every.values())h.hide();if(L)L.root.visible=false;foule.forEach(f=>{if(f.o)f.o.visible=false});for(const h of [hero,...every.values()])if(h?.rig)world.remove(h.rig.root);every.clear();heads.clear();gens=[];foule=[];suite=[];scene=dial=ask=over=decor=rail=titre=histo=null;skip=false;L=monde.here=null;monde.shot=null;log.length=0;veil.k=veil.to=1;libreCam=true;opts.auto=false}};
+  quitter(){if(!hero)return;guidage.quitter();navigation.quitter();bagarreurs.lache();compagnons.quitter();for(const h of every.values())h.hide();if(L)L.root.visible=false;foule.forEach(f=>{if(f.o)f.o.visible=false});for(const h of [hero,...every.values()])if(h?.rig)world.remove(h.rig.root);every.clear();heads.clear();gens=[];foule=[];suite=[];scene=dial=ask=over=decor=rail=titre=histo=null;skip=false;L=monde.here=null;monde.shot=null;log.length=0;veil.k=veil.to=1;libreCam=true;opts.auto=false}};
  return api;
 })();

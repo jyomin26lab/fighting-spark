@@ -479,7 +479,7 @@ const acte1=(()=>{
   R.passer(...vers);
  }
  // Passages que l'histoire garde fermés pour l'instant : le personnage le dit, et fait demi-tour.
- function bloque(vers){const e=P().etape,ici=R.L.id;
+ function bloque(vers,ici=R.L.id){const e=P().etape;
   if(ici==='residentiel'&&vers==='centre'&&!apres('route'))return pense('avant_labo');
   if(ici==='parc'&&vers==='scolaire'&&!apres('kai'))return function*(){const r=apres('mei')?'ren':'hero';yield* say(r,r==='ren'?'attends_ren':'avant_parc',{geste:'enthousiaste',humeur:'content'})};
   if(ici==='scolaire'&&vers==='academie'&&!apres('pont'))return pense('avant_kai');
