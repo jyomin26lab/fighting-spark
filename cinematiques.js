@@ -224,10 +224,10 @@ const film=(()=>{
     else{for(let i=0;i<9;i++){const a=i*2.4+.4,l=3+4*rand(i),g=out(min(1,q*5-i*.12));if(g>0)line(M.SEG,[-1.1-cos(a)*l,1.2-sin(a)*l,-.6],[-1.1-cos(a)*l+cos(a)*2*l*g,1.2-sin(a)*l+sin(a)*2*l*g,-.6],.16*(1-q*.7),5,0,{extra:i%3?2:0})}burst(-1.1,1.3,-.5,6.5,q,5)}
     word(2,14,'…破。',1240,640,130);word(19,25,'ドンッ!!',470,250,230,-.08)}]]},
  {// Arun : le mandala s'ouvre, les six bras frappent, le tigre achève.
-  cues:[[0,'cine_entree',.8],[2,'esprit_appel',.9,.8],[12,'esprit_choc',.5,1.2],[22,'esprit_choc',.6,1.1],[32,'esprit_ultime',.9],[46,'rafale',1],[60,'rafale',1,1.1],[74,'rafale',1,1.2],[100,'tigre',1],[122,'genou',1,.8],[123,'final',1],[123,'esprit_ultime',.8,.8]],
+  cues:[[0,'cine_entree',.8],[2,'esprit_appel',.9,.8],[17,'esprit_choc',.5,1.2],[22,'esprit_choc',.6,1.1],[27,'esprit_ultime',.9],[46,'rafale',1],[60,'rafale',1,1.1],[74,'rafale',1,1.2],[100,'tigre',1],[122,'genou',1,.8],[123,'final',1],[123,'esprit_ultime',.8,.8]],
   shots:[
-   [46,t=>{const u=t/46,arms=1+min(2,floor(t/12));mood(out(span(t,0,40))*.95);hit(12,.08,6);hit(24,.1,6);view([mix(.6,.15,u),mix(.35,.75,out(u)),mix(3.4,4.9,out(u))],[0,1.75,0],66,mix(.12,0,out(u)));
-    me({anim:'poster',arms,turn:-1.2,glow:.5});shade(0,0,2);for(const k of [0,12,24])if(t>=k&&t<k+14)fx(M.RING,0,1.7,0,7,7,6,(t-k)/14,{near:-.8});
+   [46,t=>{const u=t/46;mood(out(span(t,0,40))*.95);hit(17,.08,6);hit(27,.1,6);view([mix(.6,.15,u),mix(.35,.75,out(u)),mix(3.4,4.9,out(u))],[0,1.75,0],66,mix(.12,0,out(u)));
+    me({anim:'win',depuis:t/60,glow:.5});shade(0,0,2);for(const k of [17,22,27])if(t>=k&&t<k+14)fx(M.RING,0,1.7,0,7,7,6,(t-k)/14,{near:-.8});
     for(let i=0;i<12;i++){const a=i*TAU/12+t*.02;fx(M.AURA,cos(a)*2.9,1.6+sin(a)*2.2,-.8,.8,1.7*out(u),6,0,{seed:i,alpha:.9})}word(28,18,'阿修羅',330,290,190,-.06)}],
    [50,t=>{const pov=t>=22&&t<36,u=t/50,punch=t%4;mood(.85);hit(floor(t/4)*4,.13,4);
     if(pov)view([2.05,1.6,.25],[0,1.55,0],92,.08*sin(t));else{const a=t<22?mix(.7,.25,t/22):mix(-.85,-.5,(t-36)/14);view([.6+sin(a)*3.3,1.1,cos(a)*3.3],[.65,1.5,0],66,t<22?-.1:.14)}

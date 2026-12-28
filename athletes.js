@@ -30,7 +30,7 @@ const chargePoses=[
   heavyD:{s:[-.02,1.08,-.1,1.2],h:[[.95,1.95,-.25],[-.95,1.95,.35]],f:[[.42,.95,-.16],[-.12,.119,.1]],leg:0,toe:-.4,part:'pied-1'}, // la grue : le genou haut, les bras écartés
   specialF:{s:[-.2,.74,.72,1.2],h:[[-.62,1.05,-.3],[-1,1.35,.4]],f:[[.4,.119,-.22],[-.9,.16,.24]]},                    // le départ : penché en avant, les bras rejetés derrière
   ult:{s:[-.22,1.08,-.2,.6],h:[[.98,1.62,-.2],[-.8,1.02,.36]],f:[[.16,.119,-.2],[-.24,.119,.22]]}},                    // le silence : debout, pieds joints, la paume tendue, le poing à la hanche
- {heavy:{s:[-.1,1,-.05,2.3],h:[[.5,1.82,-.217],[-.6,1.45,.297]],f:[[.12,.119,-.142],[-.62,.72,.24]],leg:1,toe:-.6,part:'pied1'},   // Arun : hanche ouverte, le tibia armé
+ {heavy:{s:[.04,.86,-.36,2.6],h:[[.17,1.6,-.24],[.05,1.2,-.1]],f:[[.34,.119,-.2],[-.36,.119,.24]],part:'pied1'},   // Arun : ramassé sur ses deux appuis, le dos tourné, tout le corps vrillé
   heavyU:{s:[-.02,.76,.25,1],h:[[.5,1.55,-.2],[.2,1.5,.3]],f:[[-.5,.3,-.18],[.08,.119,.15]],leg:0,toe:.5,part:'pied-1'},           // le genou ramené sous le bassin
   heavyD:{s:[-.05,.6,.42,1.2],h:[[.62,1,-.22],[-.4,.18,.36]],f:[[-.86,.24,-.26],[.12,.119,.15]],leg:0,toe:.1,part:'pied-1'},
   specialF:{s:[-.2,.74,.5,1.2],h:[[.62,1.7,-.25],[-.85,1.5,.38]],f:[[.45,.119,-.2],[-.7,.13,.22]]}},                     // le départ du genou : ramassé, un bras devant, l'autre tiré
@@ -898,7 +898,7 @@ const chargePoses=[
       const rest=(a==='idle'||poster||win), weight=power?.28:.137;
       let y=(judo||lin?1.039:rugby?1.074:1.101)+idle,x=shift,lean=(lin?.078:rugby?.288:.188), yaw=.94;
       let turnHead=1.026, headTilt=.023,roll=0;
-      let tour=0,libre=null,hipTurn=p.play?.bassin||0,rolling=run||!!p.play?.roule,handAngle=null,toeLift=[0,0],ouvert=false,ballHand=1,club=V(.1,-1,.06),joint=0,sling=false,pin=false,sink=0;
+      let tour=0,libre=null,eveil=0,hipTurn=p.play?.bassin||0,rolling=run||!!p.play?.roule,handAngle=null,toeLift=[0,0],ouvert=false,ballHand=1,club=V(.1,-1,.06),joint=0,sling=false,pin=false,sink=0;
       let feet=[
         V(judo?.471:.391,.119,-.211),
         V(judo?-.457:-.394,.119,.211)
@@ -951,18 +951,12 @@ const chargePoses=[
           hands[0].set(.14,1.3+idle,.5);hands[1].set(-.52,1.04+idle,.32);ouvert=!p.play&&!attaques.de(id,a);
         }
       }else if(muay){
-        // Garde haute, poids en arrière. La jambe avant bat la mesure.
-        hands[0].set(.671,1.812+idle,-.196);
-        hands[1].set(.489,1.744-idle,.223);
-        feet[0].set(.401,.119+(a==='idle'?.118*max(0,beat):0),-.207);feet[1].x=-.431;
-        x-=.052;lean=.083;y-=.021;
-        // La garde de l'illustration : en appui sur une jambe, l'autre genou armé à la hanche, un poing au menton, l'autre levé devant. De temps en temps, le pied bat la mesure au sol.
-        if(a==='idle'||poster){
-          const c=(t%3.4)/3.4,pose=poster?0:sin(PI*saturate((c-.8)/.2))**2,souffle=sin(t*2.1),bas=poster?.15:0; // plus bas à l'affiche, pour tenir dans le cadre
-          x=0;y=1.2-bas+.012*souffle-.05*pose;yaw=.72;turnHead=.9;lean=-.08+.08*pose;headTilt=-.04;
-          feet[0].set(mix(.55,.4,pose),mix(.68-bas+.02*souffle,.125,pose),-.2);feet[1].set(-.06,.119,.16);toeLift[0]=-.95*(1-pose);
-          hands[0].set(.62,1.98-bas+.014*souffle,.05);hands[1].set(.16,1.7-bas+.012*souffle,.42);
-        }
+        // Sa planche de poses clés (gardes.js) : campé dans sa garde haute, le genou qui bat la mesure au repos, tenu levé à l'affiche.
+        if(a!==repos.a||!same)repos.t=t;repos.a=a;
+        const souffle=.012*sin(t*2.6),q=win?gardes.arun.spectres(p.depuis??1):{q:a==='idle'?gardes.arun.garde(t-repos.t):poster?gardes.arun.GENOU:gardes.arun.DEBOUT,eveil:poster?3:p.arms||0};
+        prendre(q.q);eveil=q.eveil;ouvert=win;y+=souffle;for(const h of hands)h.y+=souffle;
+        if(poster){x+=.22;for(const v of [...hands,...feet])v.x+=.22;y-=.15;feet[0].y-=.15;for(const h of hands)h.y-=.15} // recentré, et plus bas pour tenir dans le cadre
+        if(ult)eveil=3*saturate((frame/m.prep-.4)/.5);
       }
       else if(nage){
         // Les deux mains forment une mâchoire qui s'ouvre et se referme.
@@ -1166,7 +1160,7 @@ const chargePoses=[
           feet[0].set(.709,.119,-.151);feet[1].set(-.681,.217,.22);
           hands[1].set(.574,.268,.354);
         }
-      } else if(win){
+      } else if(win&&!muay){
         lean=-.107; y+=.069; yaw=.483;turnHead=.463;headTilt=.176;
         hands=[V(.245,2.653+idle,-.122),V(-.103,1.295,.381)];
         if(judo){
@@ -1183,10 +1177,6 @@ const chargePoses=[
         }else if(lin){
           hands[0].set(.578,1.49,-.082);hands[1].set(.515,1.5,.093);
           lean=.16;headTilt=-.107;feet[0].x=.224;feet[1].x=-.169;
-        }else if(muay){
-          // Le wai : mains jointes devant le visage.
-          hands[0].set(.497,1.695,-.052);hands[1].set(.489,1.695,.066);
-          lean=.117;headTilt=-.163;feet[0].x=.231;feet[1].x=-.217;
         }else if(nage){
           // Bras levés l'un au-dessus de l'autre : la mâchoire claque.
           const snap=abs(sin(t*3.4));
@@ -1690,7 +1680,7 @@ const chargePoses=[
         return A.clone().addScaledVector(d,x).addScaledVector(dir.clone().addScaledVector(d,-dir.dot(d)).normalize(),sqrt(max(.002,l1*l1-x*x)))};
       // Deux mains passées chacune du côté de l'autre épaule (le buste a tourné sous des cibles fixes) : les bras se
       // croiseraient à travers la poitrine, chaque main reprend donc son côté. Pas pour un objet tenu, le club, ni une main posée au sol.
-      const crossed=!(holds&&!foot)&&!golf&&min(hands[0].y,hands[1].y)>.6&&local(hands[0].clone().setY(hands[0].y-1.152)).x<-.1&&local(hands[1].clone().setY(hands[1].y-1.152)).x>.1;
+      const crossed=!(holds&&!foot)&&!golf&&!(muay&&(win||ult))&&min(hands[0].y,hands[1].y)>.6&&local(hands[0].clone().setY(hands[0].y-1.152)).x<-.1&&local(hands[1].clone().setY(hands[1].y-1.152)).x>.1;
       const tendre=(w,from,L)=>{const d=w.clone().sub(from),n=d.length();if(n<L)w.addScaledVector(d,min(.28,L-n)/n);if(p.ground&&!roll)w.y=max(w.y,.165-1.152)};
       const grip=V();
       for(let i=0;i<2;i++){
@@ -1745,7 +1735,7 @@ const chargePoses=[
         reach(toe,hip,fold(K1,K2),(wheel?1.247/1.122:1.03)*(K1+K2));
         // Le genou suit l'avant de la jambe ; s'il passait sous le sol (fente basse, jambe arrière), la hanche
         // tourne la jambe du plus petit angle qui le garde au-dessus (.24 : épaisseur d'une cuisse en pantalon large).
-        const kneeTo=(ouvert&&i?toe.clone().add(V(-.4,.5,0)):front(toe,hip)).add(V(0,.131,s*.346)),legAxis=toe.clone().sub(hip).normalize();
+        const kneeTo=(ouvert&&i?toe.clone().add(muay?V(-.3,.5,.4):V(-.4,.5,0)):front(toe,hip)).add(V(0,.131,s*.346)),legAxis=toe.clone().sub(hip).normalize();
         let best=kneeTo.clone(),high=-Infinity;
         for(const turn of [0,.5,-.5,1,-1,1.6,-1.6]){
           const t=kneeTo.clone().applyAxisAngle(legAxis,turn),y=bendAt(hip,toe,t,K1,K2).y;
@@ -1798,7 +1788,7 @@ const chargePoses=[
         chain(limb.upper,limb.lower,shoulder,wrist,elbow,L1,L2);
         limb.shoe.position.copy(toe);
         const toeAngle=mix(rolling||toe.y>-.975?toeLift[i]:0,i?rotation-TAU:rotation,support);
-        limb.shoe.rotation.set(0,i?ouvert?-2.75:-.34:.169,toeAngle,'ZXY');
+        limb.shoe.rotation.set(0,i?ouvert?muay?-1.9:-2.75:-.34:ouvert&&muay?-.5:.169,toeAngle,'ZXY');
         limb.fingers.position.copy(wrist);
         const angle=handAngle!==null&&ballHand===i?handAngle:Math.atan2(wrist.y-knee.y,wrist.x-knee.x);
         const flat=rotation+(i?0:PI);
@@ -1829,15 +1819,17 @@ const chargePoses=[
         racket.position.copy(sides[1].fingers.position).addScaledVector(dir,courtMoves.LONG);
         racket.rotation.set(Math.asin(max(-1,min(1,-dir.z))),.75,Math.atan2(dir.x,-dir.y),'ZXY');
       }
-      const awake=ult||win||poster||p.hold?.key==='ult'?3:p.arms||0;
+      // eveil : paires de bras ouvertes. Une paire qui naît sort de l'épaule, et l'éventail s'écarte avec les suivantes.
+      const awake=p.hold?.key==='ult'?3:eveil;
       spirits.forEach((segments,n)=>{
         const k=n>>1,i=n%2,s=i?1:-1;
         for(const o of segments)o.visible=k<awake;
         if(k>=awake)return;
         const shoulder=V(-s*.231*M.shoulders,(.538-.094*k)*M.torso,-.093).applyQuaternion(trunk.quaternion).add(hips);
         // Au repos, ils s'ouvrent en éventail de part et d'autre de la tête.
-        const open=(i?2.04+.53*k:1.1-.53*k)+.073*sin(t*3.1+n*1.7);
-        const wrist=V(.91*cos(open),.91*sin(open),-.16).add(shoulder);
+        const pousse=saturate(awake-k),large=saturate(awake-1);
+        const open=(i?PI-mix(.75,1.1,large)+.53*k*large:mix(.75,1.1,large)-.53*k*large)+.073*sin(t*3.1+n*1.7);
+        const wrist=V(.91*cos(open),.91*sin(open),-.16).multiplyScalar(.82+.18*pousse).add(shoulder);
         if(p.hold?.key==='ult'){
           const punch=.5+.5*sin(p.hold.n*1.05+n*TAU/6);
           wrist.set(mix(.03,1.17,punch),.287+.37*(k-1)+.11*s,s*.21).add(hips);

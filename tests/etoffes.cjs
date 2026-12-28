@@ -53,10 +53,11 @@ require('../venus/gestes.js');require('../venus/modele.js');require('../nael/mod
  Object.assign(court.p,{anim:'idle',vx:0,face:1});court.va(150);court.points().forEach((l,k)=>assert(Math.abs(centre(l,court)-centre(debout[k],{x:{x:0}}))<.08,'Aya : tissu '+k+' ne retombe pas en place'));}
 // 5. En duel, les tissus de Téo (culotte, basques, ceinture, bandeau) et de Malo (basque, ceinture, corde) traînent à la course, retombent et ne s'étirent pas.
 require('../story/toile.js');require('../venus/gestes.js');require('../venus/modele.js');require('../nael/modele.js');require('../teo/modele.js');require('../malo/modele.js');require('../lin/modele.js');require('../arun/modele.js');global.feel=new Function(read('moves.js')+';return feel')();
-for(const [id,nom,combien] of [[2,'Téo',8],[3,'Malo',4],[5,'Lin',4],[6,'Arun',5]]){const cree=()=>{const rig=makeAthlete(id,false),p={id,i:0,anim:'idle',ground:true,face:1,ball:{},x:0,vx:0,now:0,stateT:0,meter:0,hp:0,stun:0},toiles=[];rig.root.traverse(o=>{if(o.name==='accessoire-toile')toiles.push(o)});assert.equal(toiles.length,combien);
+// Arun lève le genou toutes les deux secondes : on mesure entre deux gestes, 100 images après son arrivée.
+for(const [id,nom,combien,calme=150] of [[2,'Téo',8],[3,'Malo',4],[5,'Lin',4],[6,'Arun',5,100]]){const cree=()=>{const rig=makeAthlete(id,false),p={id,i:0,anim:'idle',ground:true,face:1,ball:{},x:0,vx:0,now:0,stateT:0,meter:0,hp:0,stun:0},toiles=[];rig.root.traverse(o=>{if(o.name==='accessoire-toile')toiles.push(o)});assert.equal(toiles.length,combien);
   let t=0;return {p,x:rig.root.position,va:(n,f=()=>{})=>{for(let i=0;i<n;i++){t+=pas;p.stateT++;rig.pose(p,t);rig.root.updateMatrixWorld(true);rig.suivre(t);f(i)}},points:()=>toiles.map(o=>monde(rig,o))}};
  const taille=l=>new THREE.Box3().setFromPoints(l).getSize(new V()).length(),centre=(l,r)=>l.reduce((s,q)=>s+q.x,0)/l.length-r.x.x,court=cree(),place=cree();
- court.va(150);const debout=court.points();// Dans un pli serré, la doublure peut passer d'un côté à l'autre : deux épaisseurs, pas plus.
+ court.va(calme);const debout=court.points();// Dans un pli serré, la doublure peut passer d'un côté à l'autre : deux épaisseurs, pas plus.
  let avant=debout;court.va(60,()=>{const l=court.points();l.forEach((l,i)=>l.forEach((q,k)=>assert(q.distanceTo(avant[i][k])<.03,nom+' : tissu '+i+' tremble')));avant=l});
  // Même foulée, l'un avance, l'autre court sur place : l'écart est ce que le tissu traîne.
  place.va(210);for(const r of [court,place])Object.assign(r.p,{anim:'run',vx:6});const retard=debout.map(()=>0);

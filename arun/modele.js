@@ -51,7 +51,7 @@
   throw Error('Arun : pas de crâne à '+az);
  };
  // lid : paupière baissée, de 0 à 1. s : hauteur des sourcils, côté nez puis côté tempe.
- const HUMEURS={calme:{lid:.3,s:[0,0],bou:'coin'},hargne:{lid:.35,s:[-1.6,1.4],bou:'dents'},mal:{lid:1,s:[3,-3],bou:'cri'},joie:{lid:1,s:[3.5,1],bou:'coin'}};
+ const HUMEURS={calme:{lid:.3,s:[0,0],bou:'coin'},hargne:{lid:.35,s:[-1.6,1.4],bou:'dents'},mal:{lid:1,s:[3,-3],bou:'cri'}};
  function visage({lid,s:[dedans,dehors],bou}){
   const A=atelier();
   A.hull(PROFIL.map(([y,h])=>[...h.map(([x,z])=>u([x,y,z])),...h.slice(1,-1).reverse().map(([x,z])=>u([-x,y,z]))]),P.peau,{uv:p=>[p[0],p[1]],tag:i=>i<3||i>6?'face':'',ao:(i,j)=>j===1?.3:0});A.lisser();
@@ -233,9 +233,9 @@
  function fondre(...L){const g=new T.BufferGeometry();for(const [nom,{itemSize:n}] of Object.entries(L[0].attributes)){const a=new Float32Array(L.reduce((s,q)=>s+q.attributes[nom].array.length,0));let k=0;for(const q of L){a.set(q.attributes[nom].array,k);k+=q.attributes[nom].array.length}g.setAttribute(nom,new T.BufferAttribute(a,n))}g.userData.mou=[];return g}
 
  const cache={},geo=(nom,fn)=>cache[nom]??=fn();
- const humeur=p=>/^(hurt|held|lying|tumble|ko|flinch|stagger)/.test(p.anim)||p.stun>0?'mal':p.anim==='win'?'joie':p.act?.m||['heavy','heavyU','heavyD','ult'].includes(p.anim)?'hargne':'calme';
- // Le wai, les saisies et le rebord se font main ouverte ; tout le reste, poing fermé.
- const PAUME=new Set(['win','grab','throw','ledge','lying','rise']);
+ const humeur=p=>/^(hurt|held|lying|tumble|ko|flinch|stagger)/.test(p.anim)||p.stun>0?'mal':p.act?.m||['heavy','heavyU','heavyD','ult'].includes(p.anim)?'hargne':'calme';
+ // Les saisies et le rebord se font main ouverte ; tout le reste, poing fermé.
+ const PAUME=new Set(['grab','throw','ledge','lying','rise']);
  const origine=window.makeAthlete;
  window.makeAthlete=(id,alt,M)=>{
   const o=origine(id,alt,M);if(id!==6||M?.look)return o;
