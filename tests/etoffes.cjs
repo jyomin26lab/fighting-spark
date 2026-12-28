@@ -64,6 +64,6 @@ for(const [id,nom,combien,calme=.03,attente=150] of [[2,'Téo',8],[3,'Malo',4],[
  place.va(210);for(const r of [court,place])Object.assign(r.p,{anim:'run',vx:6});const retard=debout.map(()=>0);
  for(let i=0;i<120;i++){court.x.x+=.1;court.va(1);place.va(1);if(i<60)continue;const fixe=place.points();court.points().forEach((l,k)=>{retard[k]+=(centre(l,court)-centre(fixe[k],place))/60;assert(l.every(q=>Number.isFinite(q.x)&&q.y>-.03),nom+' : tissu '+k+' perdu ou sous le sol');assert(taille(l)<taille(debout[k])*1.5,nom+' : tissu '+k+' s’étire')})}
  retard.forEach((r,k)=>assert(r<-.01,nom+' : tissu '+k+' ne traîne pas ('+r.toFixed(3)+')'));
- // 204 images : le total tombe juste sur quatre gingas, la comparaison se fait donc sur la même pose.
- Object.assign(court.p,{anim:'idle',vx:0});court.va(204);court.points().forEach((l,k)=>assert(Math.abs(centre(l,court)-centre(debout[k],{x:{x:0}}))<.08,nom+' : tissu '+k+' ne retombe pas en place'));}
+ // 108 images : le total tombe juste sur trois gingas de Yara, et entre deux gestes d'Arun ; la comparaison se fait donc sur la même pose.
+ Object.assign(court.p,{anim:'idle',vx:0});court.va(108);court.points().forEach((l,k)=>assert(Math.abs(centre(l,court)-centre(debout[k],{x:{x:0}}))<.08,nom+' : tissu '+k+' ne retombe pas en place'));}
 console.log(W.TOPS.length+' hauts, '+W.LOWS.length+' bas, 5 carrures, '+Object.keys(gens).length+' personnages ; tissus au repos, en course et emportés : ok');
