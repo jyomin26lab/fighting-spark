@@ -456,7 +456,7 @@ const acte1=(()=>{
   zone('labo',-1.5,1.5,-2.6,1.1,p=>p.etape==='choix',laboTest),
   zone('centre',-9,9,126,150,p=>p.etape==='route'&&!p.drapeaux.ren_passe,function*(){flag('ren_passe',true);yield* renPasse()}),
   zone('centre',-9,9,-82,-64,p=>p.etape==='route'&&!De.issue(p,'bus'),EP.busScolaire),
-  zone('academie',-11,11,44,84,p=>p.etape==='coach'&&!De.issue(p,'ballon'),EP.ballon),
+  zone('academie',-18,18,27,84,p=>p.etape==='coach'&&!De.issue(p,'ballon'),EP.ballon),
   zone('route',-4,30,244,272,p=>p.etape==='route'&&!p.drapeaux.kai_route,kaiRoute),
   zone('parc',-14,14,100,158,p=>p.etape==='route',renArrive),
   zone('parc',-26,26,-52,-30,p=>p.etape==='mei',mei),
@@ -512,7 +512,7 @@ const acte1=(()=>{
   if(!flag('vu_'+id)){flag('vu_'+id,true);xp+=8}
   xp+=habitants.cueillir(L,h);if(++souffle%20===0)xp+=habitants.approcher(id,h);
   if(id==='parc'&&p.etape==='ren'){if(!balle){balle={i:0,t:0};bond(1)}if(balle.x!=null&&hypot(balle.x-h.x,balle.z-h.z)<1.8){R.lancer(renBalle);return}}
-  if(id==='residentiel'&&!flag('indice_silhouette')){const n=R.gens.find(q=>q.id==='null1');if(n&&hypot(n.x-h.x,n.z-h.z)<19){R.lancer(EP.filature);return}}
+  if(id==='residentiel'&&!flag('indice_silhouette')){const n=R.gens.find(q=>q.id==='null1');if(n&&hypot(n.x-h.x,n.z-h.z)<27){R.lancer(EP.filature);return}}
   if(xp)decouverte(xp);
  }
  // Expérience silencieuse ; un niveau gagné ouvre quand même le choix de la statistique.
