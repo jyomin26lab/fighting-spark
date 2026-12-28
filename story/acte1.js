@@ -333,7 +333,7 @@ const acte1=(()=>{
  const auBanc=q=>cut(...({a:[[-1.5,1.55,8.15],[-3.45,1.3,6.7]],b:[[-4.4,1.55,8.15],[-2.45,1.3,6.7]],g:[[-3.5,1.35,8.1],[-5.2,.85,7.4]],d:[[-2.9,1.35,8.1],[-1.1,.85,7.4]]})[q],36);
  // Le toit, à quatre : Kaï sur son banc, face à la ville, et trois personnes qu'il n'a pas invitées.
  function* toitEnsemble(){
-  const K='kai',h=H(),duel=flag('duel_kai')===2,dit=(id,k,geste,humeur,o={})=>say(id,'toit_'+k,{geste,humeur,...o});
+  const K='kai',h=H(),duel=flag('course_kai')===2,dit=(id,k,geste,humeur,o={})=>say(id,'toit_'+k,{geste,humeur,...o});
   yield* fade(1,20);yield* R.aller('toit',-4.4,1.4,S);scene(un('kai',{x:-3.4,z:6.72,dir:S,geste:'assis_mange'}),un('ren',{x:-2.4,z:.6,dir:S}),un('mei',{x:-5.8,z:.4,dir:S}));cut([3.4,2.6,1],[-3.6,1,6.4],40);glide([1.6,2.1,2.2],[-3.6,1.1,6.2],38,230);yield* fade(0,18);
   va('mei',[-3,4.2],{wait:false}).next();va('hero',[-4.7,4.3],{wait:false}).next();yield* va('ren',[-1.9,5.3],{});yield* until(()=>!R.who('mei').path&&!h.path,200);tourne('ren',K);cut([-7.1,1.8,7.6],[-3.9,1.2,5.5],42);yield* dit('ren',1,'enthousiaste','joie',{a:K,cam:false});joue(K,'assis','calme');yield* dit(K,2,'assis_parle','calme',{a:'ren',cam:false});joue(K,'assis');
   yield* dit('ren',3,'montre','joie',{a:K,cam:false});yield* dit(K,4,'assis_parle','calme',{a:'ren',cam:false});joue(K,'assis');yield* dit('mei',5,'montre','calme',{a:K});auBanc('a');yield* dit(K,6,'assis','plisse',{a:'mei',cam:false,garde:true});yield* wait(30);
@@ -361,8 +361,8 @@ const acte1=(()=>{
   const deja=flag('cafeteria'),parle=function*(q,k,humeur){cut(...(q==='ren'?[[26.9,1.62,-.9],[28.2,1.22,-3.9]]:[[30.3,1.6,-1],[29,1.22,-3.9]]),34);yield* say(q,k,{cam:false,geste:'assis_parle',humeur});joue(q,'assis')};
   if(!deja){yield* say('ren','cafe_1',{geste:'assis_parle',humeur:'joie'});joue('ren','assis')}yield* fade(1,12);place('hero',28,-2.14,N);joue('hero','assis','content');cut([25.4,1.9,-.4],[28.4,1.05,-3.2],36);glide([25.9,1.8,-.7],[28.4,1.05,-3.2],36,240);yield* fade(0,14);yield* wait(deja?0:40);
   if(!deja){yield* parle('mei','cafe_2','content');yield* parle('ren','cafe_3','rire');yield* confidences(parle);flag('cafeteria',true)}
-  yield* parle('mei',deja?'cafe_4b':'cafe_4','content');const tour=yield* choix('cafe_a','cafe_b',...(flag('toit_ensemble')?[]:['cafe_c']));if(tour===2){yield* parle('ren','cafe_c1','joie');yield* parle('mei','cafe_c2','content');yield* toitEnsemble();return}yield* parle('ren',tour?'cafe_5':'cafe_6','joie');if(tour){yield* fade(1,12);place('hero',28,-.6,S);joue('hero','attente');R.rendre();monde.shot=null;monde.suivre(R.L,H(),true);yield* fade(0,14);return}
-  yield* fade(1,40);P().heure='soir';etape('soir');yield* wait(30);yield* R.aller('academie',0,130,S);escorte();yield* soir();
+  if(!flag('toit_ensemble')){yield* parle('ren','cafe_7','joie');if(!(yield* choix('cafe_c','cafe_d'))){yield* parle('ren','cafe_c1','joie');yield* parle('mei','cafe_c2','content');yield* toitEnsemble()}}
+  yield* CH[2].cantine();
  }
 
  // ── 11. LE SOIR.
@@ -427,8 +427,8 @@ const acte1=(()=>{
  // ── Qui est là. Les rôles d'une scène d'abord, puis les personnages de l'histoire, puis les habitants.
  function peuple(id,p){
   // Pendant une scène, la vie continue alentour : seuls les habitants trop proches s'effacent.
-  if(roles){const h=H(),pris=new Set(roles.map(q=>q.id));return [...roles,...causeries.animer([...population.accueillir(id,habitants.dans(id,p),p),...bagarreurs.dans(id,p)]).filter(q=>!pris.has(q.id)&&hypot(q.x-h.x,q.z-h.z)>(q.foule?3.5:9))]}
-  const L=[...population.accueillir(id,habitants.dans(id,p),p),...bagarreurs.dans(id,p)],e=p.etape,add=(q,o)=>L.push(un(q,o));
+  if(roles){const h=H(),pris=new Set(roles.map(q=>q.id));return parCh('desert',id)?[...roles]:[...roles,...causeries.animer([...population.accueillir(id,habitants.dans(id,p),p),...bagarreurs.dans(id,p)]).filter(q=>!pris.has(q.id)&&hypot(q.x-h.x,q.z-h.z)>(q.foule?3.5:9))]}
+  const desert=parCh('desert',id),L=desert?[]:[...population.accueillir(id,habitants.dans(id,p),p),...bagarreurs.dans(id,p)],e=p.etape,add=(q,o)=>L.push(un(q,o));
   if(id==='foyer')add('maman',{x:2.6,z:-1.8,dir:S,geste:e==='maman'?'hanches':'arrose',parler:Partie.apres(p,'route')?repos.maman:function*(){yield* say('maman','maman_8',{geste:'enthousiaste',humeur:'content'})}});
   if(id==='labo')add('kanda',{x:2.6,z:Partie.apres(p,'tuto')?-4.6:.8,dir:S,geste:'tablette',outil:'tablette',...(e==='tuto'?{x:4.4,z:2.4,dir:O}:{}),parler:e==='tuto'?function*(){yield* say('kanda','tuto_1',{geste:'enthousiaste',humeur:'joie'});yield* entrainement()}:function*(){yield* say('kanda',e==='choix'?'labo_8':Partie.apres(p,'coach')?'kanda_apres2':'kanda_apres',{geste:'nuque',humeur:'content'})}});
   if(id==='parc'&&e==='ren')add('ren',{x:3,z:141,dir:N,geste:'essouffle',parler:function*(){yield* say('ren','ren_3',{geste:'essouffle',humeur:'rire'});if(balle)yield* voirBalle()}});
@@ -443,7 +443,8 @@ const acte1=(()=>{
  // ── Là où l'histoire se déclenche en marchant.
  const zone=(lieu,x0,x1,z0,z1,si,scene)=>({lieu,x0,x1,z0,z1,si,scene});
  // ── Les chapitres suivants, chacun dans son fichier : ses scènes, ses déclencheurs, ses gens, ses buts.
- const CH=[chapitreRentree(OUTILS),chapitreVoie(OUTILS)],voieDe=CH[1];
+ const CH=[chapitreRentree(OUTILS),chapitreVoie(OUTILS),chapitreJournee(OUTILS),chapitreGymnase(OUTILS)],voieDe=CH[1];
+ Object.assign(OUTILS,{voie:()=>voieDe,jour4:()=>CH[3].jour4(),soir:()=>soir(),festival:()=>CH[4].arriver()});
  const parCh=(f,...a)=>{for(const c of CH){const v=c[f]?.(...a);if(v)return v}return null};
  const declencheurs=[
   zone('foyer',-3,8,-3.4,4,p=>p.etape==='maman',maman),
@@ -528,12 +529,12 @@ const acte1=(()=>{
  for(const [k,[zone,x,z]] of Object.entries(DEHORS))DEHORS[k]={zone,x,z,dir:S};
  const BUS={residentiel:[12,-30,O],centre:[8.4,-90,S],plage:[6,-70,O],route:[4.6,300,O],parc:[6.6,172,O],scolaire:[5,-34,O],academie:[0,160,N]};
  // Le but du moment, à sa vraie place (la boussole y mène) ; la carte, elle, montre le bâtiment.
- const BUTS={maman:['foyer',2.6,-1.8],sortir:['labo',2.6,.8],labo:['labo',2.6,.8],choix:['labo',0,-.7],tuto:['labo',4.4,2.4],route:['parc',0,150],ren:['parc',0,60],mei:['parc',0,-40],kai:['scolaire',0,-56],pont:['academie',0,176],academie:['ecole',0,-1.2],journee:['ecole',28,-2.6],soir:['scolaire',0,0],...Object.assign({},...CH.map(c=>c.buts||{}))};
+ const BUTS={maman:['foyer',2.6,-1.8],sortir:['labo',2.6,.8],labo:['labo',2.6,.8],choix:['labo',0,-.7],tuto:['labo',4.4,2.4],route:['parc',0,150],ren:['parc',0,60],mei:['parc',0,-40],kai:['scolaire',0,-56],pont:['academie',0,176],academie:['ecole',0,-1.2],journee:['ecole',28,-2.6],...Object.assign({},...CH.map(c=>c.buts||{}))};
  const but=p=>{const j=p===P()&&jeux.but();if(j)return j;const b=parCh('but',p)||(p.etape==='coach'?['academie',...academie.COACHS[p.style]]:p.etape==='ren'&&balle?.x!=null?['parc',balle.x,balle.z]:BUTS[p.etape]);return b?{lieu:b[0],x:b[1],z:b[2]}:null};
  const cible=p=>{const b=but(p);return b&&(DEHORS[b.lieu]||{zone:b.lieu,x:b.x,z:b.z})};
  const liens=p=>Object.keys(p.relations).filter(k=>distribution.gens[k]).sort((a,b)=>p.relations[b]-p.relations[a]),objets=p=>Object.keys(p.objets).filter(k=>k!=='jetons'&&!Regles.OBJETS[k]);
  // Moments où l'histoire retient le joueur : ni bus, ni bagarreurs.
- const RETENU=['soir','piste','centre','maison'],grave=p=>RETENU.includes(p.etape),voyage=p=>apres('route')&&!grave(p)&&p.etape!=='ren';
+ const RETENU=['piste','centre','maison'],grave=p=>RETENU.includes(p.etape),voyage=p=>apres('route')&&!grave(p)&&p.etape!=='ren';
  const prendreBus=z=>R.lancer(function*(){const [x,y,d]=BUS[z];sound('hist',0,.6,'passage');yield* fade(1,20);yield* R.aller(z,x,y,d);yield* fade(0,20)});
  // Affichage propre à l'acte, au-dessus du monde.
  function effets(t){habitants.eclats(R.L,t);sac.trouvailles(R.L,t);guidage.signaler(t);EP.traces();cacherBalle();dessinerBalle(t);if(R.L.id==='labo'&&!fx)cine.ecran(t);fx?.(t)}

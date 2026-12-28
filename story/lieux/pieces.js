@@ -131,8 +131,16 @@ const pieces=(()=>{
  function gymnase(k){const b=k.b,cr=0xf8f0e2,bl=C.bleu;
    b.at(0,0,0,0,()=>{b.box(0,0,0,28,6,12,cr);for(let i=0;i<10;i++){const a=i/10*PI,c=(i+1)/10*PI,P=(w,z)=>[-14.6*cos(w),6+3.4*sin(w),z],t=i<2||i>7?0xf08a2a:bl[i%3];b.quad(P(a,6.6),P(c,6.6),P(c,-6.6),P(a,-6.6),t);b.tri(P(a,6.02),[0,6,6.02],P(c,6.02),cr)}b.box(0,1,6.05,20,.3,.2,0xe8dcc8);b.lum(()=>b.box(0,3,6.02,17,2.2,.1,0x58b8d8));for(let i=0;i<=8;i++)b.box(-8.5+i*2.125,3,6.1,.16,2.2,.1,cr);b.box(0,0,6.1,5,2.8,.12,0x2f6a86);b.box(0,2.8,6.6,6,.24,1.4,0xf08a2a);k.solid(0,0,28.4,12.4,9)});
  }
+ // Le compte à rebours des Spark Olympiques : un cadre d'ampoules, trois chiffres, une flamme. Une ampoule est grillée depuis le premier soir.
+ const POINTS=['755557','262227','717447','717117','557111','747117','747557','711222','757557','757117'].map(q=>[...q].map(Number));
+ function rebours(k,n){
+  const b=k.b;for(const s of [-1,1]){b.box(s*2.5,0,0,.26,5.2,.26,0x2a3a6a);b.box(s*2.5,0,0,.7,.3,.7,0xe8dccc);k.round(s*2.5,0,.3,5,{clear:1})}b.box(0,2.2,0,5.6,2.9,.3,0x1c2448);b.box(0,2.3,.16,5.3,2.7,.02,0x26346a);
+  b.lum(()=>{for(let i=0;i<28;i++){const u=i/28*4,c=floor(u),v=u-c,[x,y]=[[-2.68+5.36*v,5],[2.68,5-2.7*v],[2.68-5.36*v,2.3],[-2.68,2.3+2.7*v]][c];b.blob(x,y,.2,.07,.07,.05,i%2?0xffd23a:0xf0503a,1,0)}
+   for(const f of [0,1])String(n).padStart(3,'0').split('').forEach((d,j)=>POINTS[d].forEach((r,y)=>{for(let x=0;x<3;x++)if(r>>(2-x)&1&&!(j===2&&y===5&&x===1))b.box((f?-1:1)*(-1.72+j*1.42+x*.36),4.32-y*.32,f?-.18:.18,.28,.26,.04,0xfff0a0)}))});
+  b.at(0,5.1,0,0,()=>{b.cyl(0,0,0,.3,.55,.5,8,0xe0a83a);b.lum(()=>{b.blob(0,.95,0,.34,.62,.34,0xff8a2a,3,.12);b.blob(0,.85,0,.2,.4,.36,0xffe08a,4,.1)})});
+ }
  // Un champion figé dans la pierre : la pose d'affiche de l'athlète, d'une seule couleur.
  const pierreStatue=new THREE.MeshStandardMaterial({color:0xc8c0b4,flatShading:true,roughness:.9});
  function statue(k,x,y,z,id){const f=monde.figure('statue'+id,{athlete:id,adulte:1},null,{n:1}),g=f.geo.clone();g.morphAttributes={};const m=new THREE.Mesh(g,pierreStatue);m.castShadow=true;const [X,Y,Z]=k.b.v([x,y,z]);m.position.set(X,Y,Z);m.rotation.y=-PI/2+.35+atan2(k.b.f[4],k.b.f[3]);m.scale.setScalar(1.05*k.b.f[5]);k.root.add(m)}
- return {pont,escalier,immeuble:M.immeuble,arche,abribus,jeux,cascade,etal,terrasse,kiosque,skate,terrains,gradins,camionnette,cabane,sanctuaire,fontaine,fils,labo,cerisier,petales,entrepot,affiche,principal,dojo,gymnase,statue};
+ return {pont,escalier,immeuble:M.immeuble,arche,abribus,jeux,cascade,etal,terrasse,kiosque,skate,terrains,gradins,camionnette,cabane,sanctuaire,fontaine,fils,labo,cerisier,petales,entrepot,affiche,rebours,principal,dojo,gymnase,statue};
 })();

@@ -123,6 +123,8 @@ const sud=(()=>{
    // Belvédère de l'ouest.
    Z.pose(-122,-108,.3,k=>{D.kiosque(k);k.put('banc',-7,2,S);k.put('lanterne',5.8,3.4)},{sol:[14,12],h:9,fondu:12,carte:'belvedere'});
    Z.pose(-22,-34.6,0,(k)=>D.affiche(k,0,0,0),{});
+   // Trois cents jours, le soir où on l'allume. Il ne ment jamais : il suit le calendrier de la partie.
+   Z.pose(-7.6,13.6,.32,k=>D.rebours(k,303-(recit.P?.jour||1)),{sol:[6,1.6]});
    // La place vit : le manège, le kiosque, les échecs, le peintre. Des haies basses la tiennent, percées à chaque rue.
    Z.pose(21,-21,0,k=>scenes.manege(k),{});Z.pose(-21,-21,.5,k=>scenes.kiosque(k),{});Z.pose(-14.5,-17.5,.2,k=>scenes.echecs(k),{});Z.pose(-16.5,12,.6,k=>scenes.atelier(k),{});Z.pose(19,17,0,k=>scenes.bancRond(k,'chene',1.15,2),{});Z.pose(-19.5,1,0,k=>scenes.bancRond(k,'chene',1.1,2),{});
    for(const l of [[[-36,-41.4],[-6.4,-41.4]],[[6.4,-41.4],[36,-41.4]],[[-36,35.4],[-7,35.4]],[[7,35.4],[36,35.4]],[[-37.4,-40],[-37.4,-14]],[[-37.4,16],[-37.4,34]],[[37.4,-40],[37.4,-14]],[[37.4,18],[37.4,34]]])Z.ligne('haie',l,{h:.8,e:.9,pas:7});

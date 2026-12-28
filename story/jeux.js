@@ -40,6 +40,8 @@ const jeux=(()=>{
  // ── Viser. Des cibles dans le monde, une main qui tremble un peu, quelques essais. cibles : t => [x,y,z,rayon] ; rend le nombre de cibles touchées.
  function viser({cibles,tirs=5,temps=900,col='#ffd24a',tir}){
   let x=800,y=520,n=tirs,age=0,fin=0,vol=null;const eteintes=new Set(),pan={plein:true,
+   // Pour l'essai automatique : met la main sur la cible suivante, là où elle sera quand le projectile arrivera.
+   auto(){const i=cibles.findIndex((_,k)=>!eteintes.has(k));if(i<0||vol)return;const [a,b,d]=cibles[i](age+16);[x,y]=ecran(a,b,d);pan.nav('ok')},
    nav(cmd){if(cmd==='ok'&&!vol&&n>0&&!fin){n--;vol={x,y,k:0};sound('hist',0,.6,'passage');H().geste='tend'}else if(cmd==='back'&&!fin)fin=1},
    step(){
     age++;const u=story.entree||{};x=clamp(x+(u.x||0)*9,80,1520);y=clamp(y-(u.y||0)*9,80,820);
@@ -47,7 +49,7 @@ const jeux=(()=>{
     if(!fin&&(age>temps||eteintes.size===cibles.length||n===0&&!vol))fin=1;if(fin&&++fin>40)pan.close(eteintes.size)},
    draw(t){
     const s=8,X=x+s*sin(t*2.3),Y=y+s*cos(t*1.7);if(vol){const e=vol.k;disk(800+(vol.x-800)*e,860+(vol.y-860)*e-120*sin(PI*e),26*(1-.6*e)+4,ink);disk(800+(vol.x-800)*e,860+(vol.y-860)*e-120*sin(PI*e),26*(1-.6*e),col)}
-    c.strokeStyle=ink;c.lineWidth=11;for(const w of [ink,col]){c.strokeStyle=w;c.lineWidth=w===ink?11:5;c.beginPath();c.arc(X,Y,30,0,7);c.stroke()}disk(X,Y,4,'#fff');for(let i=0;i<tirs;i++)disk(800+(i-(tirs-1)/2)*38,846,11,i<n?col:'rgba(255,255,255,.22)');
+    const sur=cibles.some((f,i)=>{if(eteintes.has(i))return false;const [a,b,d,r]=f(age),[X0,Y0]=ecran(a,b,d),[,Y2]=ecran(a,b+r,d);return hypot(X0-x,Y0-y)<max(30,abs(Y2-Y0))}),teinte=sur?'#ffd24a':col;for(const w of [ink,teinte]){c.strokeStyle=w;c.lineWidth=w===ink?11:5;c.beginPath();c.arc(X,Y,30,0,7);c.stroke()}disk(X,Y,4,'#fff');for(let i=0;i<tirs;i++)disk(800+(i-(tirs-1)/2)*38,846,11,i<n?col:'rgba(255,255,255,.22)');
     zones.push({x:0,y:0,w:1600,h:900,cmd:'ok'})}};
   return pan;
  }

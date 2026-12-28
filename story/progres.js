@@ -33,7 +33,7 @@ const progres=(()=>{
   if(H.de!==p){Object.assign(H,{de:p,pv:p.pv,trace:p.pv,xp:p.xp,niveau:p.niveau,vu:0,k:0,m});return}
   // Au rythme du jeu, quel que soit celui de l'écran.
   const n=max(0,min(6,Math.round((t-H.t)*60)));if(n||!(t>=H.t))H.t=t;if(abs(H.pv-p.pv)>.4||H.m!==m){H.vu=max(H.vu,TENUE);H.m=m}
-  const cache=recit.decor||recit.veil.k>.85||recit.dial||recit.over&&!recit.over.jauge,v=!cache&&(H.vu||cfg.sante&&!recit.scene)?1:0;for(let i=0;i<n;i++){if(H.vu)H.vu--;H.k+=(v-H.k)*.16;if(H.k>.4){const d=p.pv-H.pv;H.pv+=abs(d)<.5?d:Math.sign(d)*max(.35,abs(d)*.055);H.trace=max(H.pv,H.trace-.35)}}
+  const cache=recit.decor||recit.scene&&!recit.over?.jauge||recit.veil.k>.85||recit.dial||recit.over&&!recit.over.jauge,v=!cache&&(H.vu||cfg.sante&&!recit.scene)?1:0;for(let i=0;i<n;i++){if(H.vu)H.vu--;H.k+=(v-H.k)*.16;if(H.k>.4){const d=p.pv-H.pv;H.pv+=abs(d)<.5?d:Math.sign(d)*max(.35,abs(d)*.055);H.trace=max(H.pv,H.trace-.35)}}
   if(H.k<.01)return;H.xp=p.xp;H.niveau=p.niveau;plaque(p,34-420*(1-ease(H.k)),30+54*recit.bandes,H.pv,H.trace,m,t);
  }
  function plaque(p,x,y,pv,trace,m,t){
