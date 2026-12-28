@@ -72,12 +72,12 @@
  // Le pan est dessiné de profil, dans un plan : x vers l'avant du corps, y vers le haut. Il file derrière elle comme sur l'illustration.
  const HANCHE=[-34,42,-14],LARGE=[7,15,20,21,20,19,20,18,1.2];
  const lame=(origine,pts,larg)=>pts.map(([x,y],j)=>{const a=pts[max(0,j-1)],b=pts[min(pts.length-1,j+1)],l=hypot(b[0]-a[0],b[1]-a[1]),n=[-(b[1]-a[1])/l,(b[0]-a[0])/l];return [-1,0,1].map(q=>u([origine[0]+x+n[0]*q*larg[j],origine[1]+y+n[1]*q*larg[j],origine[2]]))});
- const REPOS=lame(HANCHE,[[0,0],[-30,-15],[-64,-22],[-98,-15],[-130,-14],[-160,-30],[-184,-62],[-203,-98],[-228,-138]],LARGE),ELAN=lame(HANCHE,[[0,0],[-32,-5],[-68,-1],[-104,-8],[-138,-4],[-174,-12],[-210,-8],[-246,-20],[-288,-22]],LARGE),RP=REPOS.length;
+ const REPOS=lame(HANCHE,[[0,0],[-31,-10],[-66,-13],[-101,-12],[-134,-10],[-166,-22],[-196,-38],[-222,-63],[-255,-86]],LARGE),ELAN=lame(HANCHE,[[0,0],[-32,-5],[-68,-1],[-104,-8],[-138,-4],[-174,-12],[-210,-8],[-246,-20],[-288,-22]],LARGE),RP=REPOS.length;
  // Un ruban plié le long de son milieu : une moitié claire, une moitié dans l'ombre. Les faces suivent les colonnes, l'endroit dehors, puis l'envers.
  const peauPan=()=>{const A=atelier();for(let j=1;j<RP;j++)for(let i=0;i<2;i++)for(const s of [-1,1]){const [a,b,c,d]=[[i,j-1],[i+1,j-1],[i+1,j],[i,j]].map(([x,y])=>[x,y,y===RP-1?0:x===1?s*2.6:s]),o={ao:(i?-.06:.2)+(j%2)*.09+(s<0?.08:0)};if(s>0){A.tri(a,d,c,P.vert,o);A.tri(a,c,b,P.vert,o)}else{A.tri(a,c,d,P.vert,o);A.tri(a,b,c,P.vert,o)}}
   A.lisser();return A.geometrie()};
  // Une corde nouée en perles, portée par un ruban de tissu de trois colonnes.
- const RC=6,bout=(k,vol)=>Array.from({length:RC+1},(_,j)=>{const q=j/RC,l=k?90:70;return [-1,0,1].map(c=>u([NOEUD[0]+(k?5:-7)+c*7-(vol?(k?74:58)*q:0),NOEUD[1]-9-(vol?.5:1)*l*q,NOEUD[2]+(k?4:1)+(vol?0:4*min(1,q*3))]))});
+ const RC=6,bout=(k,vol)=>Array.from({length:RC+1},(_,j)=>{const q=j/RC,l=k?90:70;return [-1,0,1].map(c=>u([NOEUD[0]+(k?5:-7)+c*7-(vol?(k?74:58):k?-46:-26)*q,NOEUD[1]-9-(vol?.5:1)*l*q,NOEUD[2]+(k?4:1)+(vol?0:4*min(1,q*3))]))});
  const peauCorde=k=>{const A=atelier(),n=k?4:3,R=[];for(let i=0;i<=n;i++)for(const [h,r] of i===n?[[0,4.4],[.07,7.4],[.55,8.4],[.94,7.6],[1,5]]:[[0,3.8],[.22,6.3],[.72,6.6]])R.push([(i+h)/(n+1),r+i*.25]);
   A.gaine(R.map(([y,r],j)=>Array.from({length:6},(_,i)=>{const a=(i+.5)*TAU/6;return V(1+r*cos(a)/7,y*RC,r*sin(a)/7)})),P.vert,{ao:(q,j)=>(q%3)*.07+(R[j]?.[1]<5?.3:0)});return A.geometrie()};
 
@@ -182,14 +182,14 @@
   const accroche=(hote,nom,g)=>{const f=new T.Mesh(g,m);f.name=nom;f.castShadow=true;f.onBeforeRender=hote.onBeforeRender;hote.add(f);return f};
   const faces=Object.fromEntries(Object.entries(HUMEURS).map(([k,h])=>[k,accroche(tete,'humeur-'+k,geo('humeur-'+k+cle,()=>visage(h)))]));
   const ouverte=parts.main1.geometry,souple=geo('souple'+cle,()=>PIECES.main(false)),coiffe=geo('cheveux'+cle,cheveux),masse=accroche(tete,'cheveux',coiffe.clone()),sommets=masse.geometry.attributes.position;
-  let court=false,sol=false;const pose=o.pose;o.pose=(p,t)=>{court=p.anim==='run';sol=p.ground;parts.main1.geometry=!p.act?.m&&['idle','guard','poster','run'].includes(p.anim)?souple:ouverte;
+  let court=false,sol=false;const pose=o.pose;o.pose=(p,t)=>{court=p.anim==='run';sol=p.ground;parts.main1.geometry=!p.act?.m&&['guard','poster','run'].includes(p.anim)?souple:ouverte;
    pose(p,t);for(const s of ['1','-1']){tourner(parts['cuisse'+s],parts['jambe'+s]);tourner(parts['bras'+s],parts['avant-bras'+s])}const h=humeur(p);for(const k in faces)faces[k].visible=k===h};
   o.pose({face:1,ground:true},0);
   // Le repère des étoffes : l'avant du corps, d'aplomb. Tête en bas ou couchée, c'est celui de la tête, l'avant au bout du nez.
   const repere=function(E,K){const e=o.pivot.matrixWorld.elements,l=hypot(e[0],e[2])||1;if(E[5]/K>.35&&l>.3*K)return [[e[0]/l,0,e[2]/l],[0,1,0],[-e[2]/l,0,e[0]/l]];return [8,4,0].map(c=>[E[c]/K,E[c+1]/K,E[c+2]/K])};
   const toile=(grille,vol,peau,opts)=>{const n=new etoffes.Toile(buste,{grille,...opts},peau,m,tete);return Object.assign(n,{repere,repos:n.R,vol:Float64Array.from(vol.flat(2)),libre:n.R.slice()})};
   // Hors du navigateur (relevé des silhouettes, essais), le tissu n'est pas chargé : le corps suffit.
-  const toiles=typeof etoffes==='undefined'?null:[toile(REPOS,ELAN,geo('pan'+cle,peauPan),{sorti:[0,1],tenue:.045,air:4,ep:.012}),...[0,1].map(k=>toile(bout(k),bout(k,true),geo('corde'+k+cle,()=>peauCorde(k)),{sorti:[.5,.86],tenue:.012,air:2.4,ep:7*U}))];
+  const toiles=typeof etoffes==='undefined'?null:[toile(REPOS,ELAN,geo('pan'+cle,peauPan),{sorti:[0,1],tenue:.045,air:4,ep:.012}),...[0,1].map(k=>toile(bout(k),bout(k,true),geo('corde'+k+cle,()=>peauCorde(k)),{sorti:[.5,.86],tenue:.05,air:2.4,ep:7*U}))];
   const capsule=(o3,a,b,r)=>{const e=o3.matrixWorld.elements,l=hypot(e[4],e[5],e[6]),K=hypot(e[0],e[1],e[2]);return {x:e[12]+e[4]*a,y:e[13]+e[5]*a,z:e[14]+e[6]*a,dx:e[4]/l,dy:e[5]/l,dz:e[6]/l,l:l*(b-a),r:r*U*K}};
   // Une roue ou un coup déplace le bassin d'un mètre en deux images : le corps porte une partie du tissu, qui sinon fouetterait le visage.
   const porte=(n,k)=>{const e=buste.matrixWorld.elements,V=n.M?.elements;if(V)for(let q=n.n*3;q<n.N*3;q++){const d=k*(e[12+q%3]-V[12+q%3]);n.p[q]+=d;n.a[q]+=d}};

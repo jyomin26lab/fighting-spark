@@ -827,6 +827,28 @@ const chargePoses=[
     const height=M.height,gait=height*legK;
     // L'historique du rendu reste local au rig. Au changement de vie, le jeu fournit
     // un nouvel objet joueur et ne récupère donc ni appui ni transition d'avant le KO.
+    // La ginga, relevée sur la planche d'Alexandre (yara/reference/ginga.png) : treize poses, de la fente à la jambe jaune passée derrière, puis retour.
+    // bassin x y, buste (penché, tourné), tête, main avant x y z, main arrière x y z et rotation sur la tranche, pied avant x y pointe, pied arrière x y pointe.
+    const GINGA=[
+      [.056,.943,.360,1.500,1.150,.705,.850,-.200,.794,1.374,.200,1.400,.254,.119,0,-.730,.245,-.650],
+      [.076,.955,.354,1.443,1.139,.750,.871,-.189,.794,1.386,.211,1.400,.258,.119,0,-.656,.288,-.670],
+      [.094,.975,.342,1.367,1.125,.810,.916,-.173,.783,1.405,.230,1.400,.261,.119,0,-.551,.325,-.665],
+      [.105,1.022,.308,1.233,1.105,.915,1.034,-.147,.736,1.444,.270,1.400,.263,.119,0,-.421,.313,-.550],
+      [.102,1.064,.265,1.100,1.075,.998,1.166,-.110,.628,1.461,.320,1.350,.262,.119,0,-.298,.260,-.350],
+      [.088,1.100,.227,.958,1.033,1.058,1.294,-.067,.488,1.467,.375,1.250,.260,.119,0,-.185,.147,-.070],
+      [.054,1.124,.213,.792,.967,1.076,1.400,-.013,.315,1.462,.435,1.050,.253,.119,0,-.162,.119,0],
+      [.013,1.120,.180,.664,.894,.989,1.472,.060,.064,1.394,.461,.700,.193,.180,-.150,-.170,.119,0],
+      [-.030,1.108,.140,.549,.819,.867,1.532,.140,-.211,1.305,.476,.300,.068,.270,-.250,-.178,.119,0],
+      [-.087,1.077,.105,.460,.750,.686,1.542,.210,-.517,1.204,.450,.350,-.167,.320,-.400,-.189,.119,0],
+      [-.137,1.044,.073,.394,.694,.509,1.536,.269,-.784,1.107,.409,.544,-.417,.330,-.575,-.198,.119,0],
+      [-.152,1.023,.047,.372,.672,.403,1.530,.304,-.900,1.036,.364,.722,-.575,.293,-.650,-.201,.119,0],
+      [-.168,1.003,.020,.350,.650,.298,1.524,.340,-1.017,.965,.320,.900,-.666,.240,-.650,-.204,.119,0]];
+    // Un aller-retour dure 1,6 s (collisions.js lit la même horloge). Une courbe B-spline relie les poses : ni arrêt, ni pied sous le sol.
+    function ginga(t){
+      const n=GINGA.length-1,s=n*(1-abs(2*((t/1.6)%1)-1)),i=min(n-1,Math.floor(s)),u=s-i,at=k=>GINGA[n-abs(n-abs(k))];
+      const w=[(1-u)**3,3*u**3-6*u*u+4,-3*u**3+3*u*u+3*u+1,u**3];
+      return GINGA[0].map((_,c)=>w.reduce((v,w,k)=>v+w*at(i-1+k)[c],0)/6);
+    }
     let last=null,source=null,transitionAt=0;const repos={a:'',t:0};
     let pose=function(p,t){
       const a=p.anim||'idle', f=p.gesture??p.phase??0;
@@ -881,7 +903,7 @@ const chargePoses=[
       const high=a.endsWith('U')||a==='up',low=a.endsWith('D')||a==='down';
       const side=a==='side'||a==='dash'||a==='heavy', quick=a.startsWith('jab');
       const special=a.startsWith('special'), ult=a==='ult',double=a==='double';
-      const beat=sin(t*(roda?5.83:rugby?3.5:4.7)+id*2);
+      const beat=roda?sin(TAU*t/1.6):sin(t*(rugby?3.5:4.7)+id*2);
       const turn=same&&last.face!==p.face;
       // Le ralenti relit un objet indépendant par pas. La distance simulée reste
       // la référence de la foulée, même lors d'un retour en arrière.
@@ -898,7 +920,7 @@ const chargePoses=[
       const rest=(a==='idle'||poster||win), weight=power?.28:.137;
       let y=(judo||lin?1.039:rugby?1.074:1.101)+idle,x=shift,lean=(lin?.078:rugby?.288:.188), yaw=.94;
       let turnHead=1.026, headTilt=.023,roll=0;
-      let tour=0,libre=null,hipTurn=p.play?.bassin||0,rolling=run||!!p.play?.roule,handAngle=null,toeLift=[0,0],ouvert=false,ballHand=1,club=V(.1,-1,.06),joint=0,sling=false,pin=false,sink=0;
+      let tour=0,libre=null,hipTurn=p.play?.bassin||0,rolling=run||!!p.play?.roule,handAngle=null,toeLift=[0,0],ouvert=false,tranche=0,ballHand=1,club=V(.1,-1,.06),joint=0,sling=false,pin=false,sink=0;
       let feet=[
         V(judo?.471:.391,.119,-.211),
         V(judo?-.457:-.394,.119,.211)
@@ -936,15 +958,15 @@ const chargePoses=[
         hands[1].set(.089-shift,1.231-beat*.191,.406);
         lean+=beat*.133; yaw+=beat*.372;
         y-=.128*abs(beat);
-        const ginga=cos(t*5.83+id*2);
-        feet[0].x+=.14*max(0,ginga);
-        feet[1].x-=.24*max(0,-ginga);
-        // La garde de l'illustration : fente très large, poitrine ouverte, une main au large devant, l'autre près de la joue. La ginga la balance d'un pied sur l'autre.
-        if(a==='idle'||poster||attaques.de(id,a)){
-          const g=poster?0:beat;
-          x=-.02+.13*g;y=.92-.06*abs(g);yaw=.42+.2*g;turnHead=.72+.08*g;lean=-.17+.1*g;headTilt=-.06;
-          feet[0].set(.76,.119,-.14);feet[1].set(-.76-.1*max(0,-ginga)*Number(!poster),.119+.05*max(0,-ginga)*Number(!poster),.16);
-          hands[0].set(.98+.1*g,1.12+.1*g,.02);hands[1].set(-.5+.1*g,1.5-.05*g,.34);ouvert=!p.play&&!attaques.de(id,a);
+        if(poster){
+          // L'affiche tient la pose de l'illustration : fente très large, poitrine ouverte, une main au large devant, l'autre près de la joue.
+          x=-.02;y=.92;yaw=.42;turnHead=.72;lean=-.17;headTilt=-.06;ouvert=!p.play;
+          feet[0].set(.76,.119,-.14);feet[1].set(-.76,.119,.16);
+          hands[0].set(.98,1.12,.02);hands[1].set(-.5,1.5,.34);
+        }else if(a==='idle'||attaques.de(id,a)){
+          // Les pieds mènent : le corps les suit de .05 s.
+          const g=ginga(t),q=ginga(t+.05);[x,y,lean,yaw,turnHead]=g;headTilt=0;tranche=g[11];
+          hands=[V(g[5],g[6],g[7]),V(g[8],g[9],g[10])];feet=[V(q[12],q[13],-.14),V(q[15],q[16],.16)];toeLift=[q[14],q[17]];
         }
       }else if(lin){
         hands[0].set(.677,1.633+idle,-.138);
@@ -1806,7 +1828,7 @@ const chargePoses=[
         const palmAngle=angle+Math.atan2(sin(flat-angle),cos(flat-angle))*palm;
         // La main prolonge l'avant-bras en 3D : sans la profondeur, un avant-bras tourné vers l'arrière tordait le poignet.
         const free=handAngle===null||ballHand!==i?1-palm:0;
-        limb.fingers.rotation.set(s*.18,-Math.atan2((wrist.z-knee.z)*free,Math.hypot(wrist.x-knee.x,wrist.y-knee.y)),palmAngle,'ZYX');
+        limb.fingers.rotation.set(s*.18+i*tranche,-Math.atan2((wrist.z-knee.z)*free,Math.hypot(wrist.x-knee.x,wrist.y-knee.y)),palmAngle,'ZYX');
         if(tether&&(libre||i===ballHand)){
           const pris=wrist.clone().add(V(.194*cos(angle),.194*sin(angle),.123));
           // Pendant le double saut et la garde, la pose dit quelle main tient le ballon.

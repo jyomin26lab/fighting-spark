@@ -480,7 +480,8 @@ Images générées : elles entrent par `assets/atelier.py`, qui les range avec 1
 - La tenue n’est pas symétrique : jambe nue, protège-bras vert, nœud et créole du côté 1 ; épaule découverte et jambe jaune à lacets du côté −1. Tournée vers la droite, elle est l’illustration.
 - La coiffure est faite de mottes à facettes posées une par une (`MOTTES`), avec un ressort commun. Les plus proches du sol s’écrasent quand elle passe sur les mains.
 - Le pan vert et les deux bouts de corde sont des toiles (`story/toile.js`).
-- Garde, affiche et repos (branche `roda` d’`athletes.js`) viennent de l’illustration et suivent la ginga. La main haute reste derrière l’oreille : plus en avant, elle cache le visage.
+- L’affiche (`poster`) tient la pose de l’illustration. La main haute y reste derrière l’oreille : plus en avant, elle cache le visage.
+- Le repos est la ginga relevée sur la planche de 48 images d’Alexandre : table `GINGA` d’`athletes.js`, treize poses pour l’aller, le retour les relit à l’envers. Un aller-retour dure 1,6 s ; `collisions.js` lit la même horloge. Les attaques partent de cette pose et y reviennent.
 
 ## Venus Perera
 
