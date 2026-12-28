@@ -22,7 +22,7 @@ const hikari=(()=>{
   // Emprise nivelée : [centre, largeur, profondeur, tour, hauteur voulue, fondu].
   plat(x,z,w,d,ry=0,h,m=5){this.plats.push({x,z,a:w/2,b:d/2,c:cos(ry),s:sin(ry),h,m})}
   pris(x,z,w,d,ry=0){(this.prises??=[]).push([x,z,w/2,d/2,cos(ry),sin(ry)])}
-  // Un objet construit : fn(k,b) travaille autour de l'origine. masse : silhouette au loin [largeur, hauteur, profondeur, couleur, toit].
+  // Un objet construit : fn(k,b) travaille autour de l'origine. masse : silhouette au loin [largeur, hauteur, profondeur, couleur, toit] ; loin : silhouette dessinée, pour un repère.
   pose(x,z,ry,fn,o={}){const it={x,z,ry,fn,...o};this.items.push(it);if(o.sol){const [w,d,dz=0]=o.sol,X=x+dz*sin(ry),Z=z+dz*cos(ry);if(o.niveler!==false)this.plat(X,Z,w,d,ry,o.h,o.fondu);this.pris(X,Z,w,d,ry);if(o.carte!==0)this.plan.bati.push([X,Z,w,d,ry,o.carte||''])}return it}
   // Ouvrage qui enjambe un creux : ses deux bouts sont mis au même niveau, et lui avec.
   enjambe(x,z,ry,L,l,fn,o={}){let h;const H=()=>h??=(this.relief(x+L/2*sin(ry),z+L/2*cos(ry))+this.relief(x-L/2*sin(ry),z-L/2*cos(ry)))/2;for(const s of [-1,1])this.plats.push({x:x+s*(L/2+2.4)*sin(ry),z:z+s*(L/2+2.4)*cos(ry),a:l/2+1.5,b:2.4,c:cos(ry),s:sin(ry),hf:H,m:7});this.pris(x,z,l+3,L+6,ry);this.plan.bati.push([x,z,l,L,ry,o.carte||'pont']);this.items.push({x,z,ry,fn,yf:()=>H()+.05})}
@@ -135,6 +135,7 @@ const hikari=(()=>{
   silhouettes(t){
    const b=new Moule();for(const it of t.tous){const y=this.sol(it.x,it.z);
     if(it.prop){const f=profils[it.prop];if(f)b.at(it.x,y,it.z,it.a,()=>f(b),it.s)}
+    else if(it.loin)b.at(it.x,y,it.z,it.ry,()=>it.loin(b));
     else if(it.masse){const [w,h,d,col,toit,dz=0]=it.masse;b.at(it.x,y,it.z,it.ry,()=>{b.box(0,-.5,dz,w,h+.5,d,col);if(toit)b.box(0,h,dz,w+1,min(3.4,d*.4),d+1,toit,{tx:.96,tz:.06})})}}
    if(b.empty)return;const g=new T.Group();b.mesh(g,monde.pierre,false);g.traverse(o=>{o.matrixAutoUpdate=false});g.visible=!t.vue;t.loin=g;this.sols.add(g);
   }
