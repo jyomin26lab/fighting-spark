@@ -61,7 +61,7 @@ const sud=(()=>{
    Z.spot({x:-47.6,z:-32,r:1.1,y:.9,id:'barrette',type:'agir'});Z.pose(-44,-32,0,(k,b)=>{for(let i=0;i<6;i++)b.box(-3.4+i*-1.1+4,.34,0,1.02,.12,2,[0xc08a52,0xb07a44][i%2]);k.floor({x0:-5.2,x1:1.4,z0:-1,z1:1,y0:.46,y1:.46});for(const x of [-4,0])for(const z of [-.8,.8])b.cyl(x,-2,z,.12,.12,2.8,5,0x7a4a26)},{yf:()=>et.niveau+.1,sol:[2,2,0],niveler:false,carte:0});
    Z.pose(122,-104,0,(k,b)=>{M.barriere(k,-11,-7,11,-7);M.barriere(k,-11,7,-2,7);M.barriere(k,2,7,11,7);for(const s of [-1,1])M.barriere(k,s*11,-7,s*11,7);for(let i=0;i<5;i++){b.box(0,0,-5+i*2.3,19,.18,1,0x7a4a2a);for(let j=0;j<17;j++)b.blob(-8.6+j*1.07,.4,-5+i*2.3,.32,.3,.32,0,i*20+j,.3,i%2?C.feuille:C.sombre)}b.box(8.4,0,-5.4,2.4,2,2,0x9a5a30);M.toit(b,8.4,2,-5.4,2.4,.8,2,C.tuile,.3);k.solid(8.4,-5.4,2.4,2,2.6)},{sol:[24,16],carte:'potager'});
    // Mobilier de rue.
-   for(const [x,z,ry] of [[-10.4,146,S],[13,-30,N],[2,-128,S],[14.4,84,N]])Z.pose(x,z,ry,k=>D.abribus(k),{sol:[6,2.6],carte:'bus'});
+   for(const [x,z,ry] of [[-10.4,146,S],[13,-30,N],[2,-128,S],[14.4,84,N],[-114,-9.8,0]])Z.pose(x,z,ry,k=>D.abribus(k),{sol:[6,2.6],carte:'bus'});
    passage(Z,-5,108,0);passage(Z,3,14,0);passage(Z,2,58,0);passage(Z,6,-92,0);
    for(const [x,z,ry,i] of [[-9.6,70,S,0],[7.2,30,S,1],[3.4,-70,S,2],[13.6,-140,S,3],[-6.8,176,S,4],[-43,117.4,O-.05,5],[66,58,0,1],[148,-10,S,2],[60,119.6,0,3]])voiture(Z,x,z,ry,VOIT[i]);
    Z.bordure(av,'lampe',26,3.4);Z.bordure(rm,'lampe',28,.8,1,10);Z.bordure(re,'lampe',28,.8,-1,14);ligneElec(Z,rm,24,-1,40);ligneElec(Z,re,26,1,6);Z.bordure(rl,'lampe',24,1.1,1,6);Z.bordure(rp,'lampe',30,1,-1,12);

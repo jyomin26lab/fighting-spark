@@ -58,5 +58,7 @@ const chemins=(()=>{
   const G=grille(id);if(!G)return null;let but=pres(G,x,z,5);if(but<0)but=pres(G,x,z,16);if(but<0)return null;const clos=(FERMES[id]||[]).filter(f=>!p?.drapeaux[f[3]]),cle=id+but+clos.map(f=>f[3]);
   let C=champs.get(cle);if(C)champs.delete(cle);else{const murs=clos.length?new Set():null;if(murs)for(const [a,b,r] of clos)for(let i=-r;i<=r;i+=.5)for(let j=-r;j<=r;j+=.5)if(hypot(i,j)<=r){const c=case_(G,a+i,b+j);if(c>=0)murs.add(c)}C=new Champ(G,but,murs)}
   champs.set(cle,C);if(champs.size>8)champs.delete(champs.keys().next().value);return C}
- return {vers,grille,droit,pres,lieuDe,FERMES,oublier(){champs.clear()},get champs(){return champs}};
+ // Où apparaître près d'un endroit : à quelques pas, sur du dégagé, de préférence sur un trottoir ou une allée.
+ function abord(id,x,z){const G=grille(id),C=G&&vers(id,x,z,recit.P);if(!C)return null;C.avancer();let best=null,low=1e9;for(let i=0;i<C.D.length;i++){const m=C.L[i];if(C.D[i]===Infinity||m<4||m>11||G.M[i]!==255)continue;const k=G.K[i]*6+abs(m-6);if(k<low){low=k;best=i}}if(best==null)best=C.but;const [a,b]=lieuDe(G,best);return {x:a,z:b,dir:Math.atan2(-(z-b),x-a)}}
+ return {abord,vers,grille,droit,pres,lieuDe,FERMES,oublier(){champs.clear()},get champs(){return champs}};
 })();

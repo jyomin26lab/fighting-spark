@@ -52,11 +52,19 @@ const guidage=(()=>{
    // Le nom et la distance : seulement à l'approche, ou quand on les demande.
    const pres=!q.zone&&L.def.vaste&&d<60?min(1,(60-d)/12):0,k=max(pres,annonce||navigation.auto?1:0);loin+=((L.def.vaste?k:0)-loin)*.1;
    if(loin>.02){c.globalAlpha=base*loin;outlined(q.zone?txt('zone_'+q.zone):txt('metres',{n:max(1,Math.round(d))}),max(640,min(960,x)),Y+40,23,'#fff4d8','center')}}
-  const autour=L.def.vaste?[...(AUTOUR[L.id]||[]),...(acte1.BUS[L.id]&&flag('vu_'+L.id)&&Partie.apres(P(),'route')?[['bus',acte1.BUS[L.id][0],acte1.BUS[L.id][1]]]:[])].map(s=>[...s,hypot(s[1]-h.x,s[2]-h.z)]).filter(s=>s[3]<55&&s[3]>5).sort((a,z)=>a[3]-z[3]).slice(0,2):[];
+  const autour=L.def.vaste?[...(AUTOUR[L.id]||[]),...(Partie.apres(P(),'route')?Object.keys(cartes.GARES).filter(g=>cartes.zoneDe(g)===L.id&&cartes.ouverte(g)).map(g=>['bus',...acte1.BUS[g].slice(0,2)]):[])].map(s=>[...s,hypot(s[1]-h.x,s[2]-h.z)]).filter(s=>s[3]<55&&s[3]>5).sort((a,z)=>a[3]-z[3]).slice(0,2):[];
   for(const [type,x,z,d] of autour){const e=ecart(atan2(x-h.x,h.z-z)-vers),X0=800+DEMI*e/CHAMP;if(abs(e)>CHAMP*.95||xb!=null&&abs(X0-xb)<34)continue;c.globalAlpha=base*bord(X0)*min(1,(55-d)/12)*.9;signe(type,X0,Y-2,13)}
   c.restore()
  }
  let loin=0;
+ // ── La mini-carte, pour qui la demande dans les options : un hublot sur la vraie carte, le nord en haut.
+ let hublot=0;
+ function mini(t){
+  hublot+=((cfg.nav===2||cfg.nav===3?1:0)-hublot)*.12;const L=recit.L,h=recit.hero;if(hublot<.02||!L.def.vaste)return;
+  const V=cartesVues[L.id],i=cartes.img(L.id),[u,v]=cartes.surImage(L.id,h.x,h.z),R=88,X=128,Y=132,K=V.s>1.8?.92:1.5,at=(x,z)=>{const [a,b]=cartes.surImage(L.id,x,z);return [(a-u)*K,(b-v)*K]};
+  c.save();c.globalAlpha=hublot;disk(X,Y,R+7,ink);disk(X,Y,R+4,'#fff4d8');c.save();c.beginPath();c.arc(X,Y,R,0,7);c.clip();box(X-R,Y-R,2*R,2*R,L.id==='plage'?'#3ebcc0':'#6fa04c');if(i.complete&&i.naturalWidth)c.drawImage(i,X-u*K,Y-v*K,V.w*K,V.h*K);c.restore();
+  const b=navigation.but(),q=b&&cap(b);if(q){let [a,o]=at(q.x,q.z);const d=hypot(a,o),k=d>R-4?(R-4)/d:1;signe(b.type==='libre'?'drapeau':b.type,X+a*k,Y+o*k,15,t)}
+  const p=(r,o)=>[X+r*Math.cos(h.dir+o),Y-r*Math.sin(h.dir+o)];poly([...p(15,0),...p(11,2.5),...p(11,-2.5)],ink);poly([...p(10,0),...p(8,2.5),...p(8,-2.5)],CYAN);c.restore()}
 
  // ── L'objectif, rappelé quelques secondes quand il change ou quand on reprend sa partie.
  const DUREE=240;let annonce=null,vu='',suivie='';
@@ -92,7 +100,7 @@ const guidage=(()=>{
   // Les moments graves de l'histoire se vivent sans mode d'emploi.
   if(repos>0){repos--;return}if(grave(p)||recit.titre)return;const l=LECONS.find(l=>!flag('appris_'+l.id)&&l.si(p));if(l)cours={id:l.id,l,age:0,fin:0,perdu:0}
  }
- const grave=p=>['soir','alarme','fin'].includes(p.etape);
+ const grave=p=>acte1.grave?acte1.grave(p):['soir','alarme','fin'].includes(p.etape);
  function lecon(){
   const {l,age,fin}=cours,mot=txt('lecon_'+l.id),touche=l.touche(),k=.72,g=(iconSplit.test(touche)?34:max(34,touche.length*12+19))*k+12;recit.police(23);const w=g+c.measureText(mot).width,x=800-w/2;
   c.save();c.globalAlpha=settle(age/16)*(1-fin/17);voile(x,830,w);c.save();c.translate(x,830);c.scale(k,k);keycap(touche,0,0);c.restore();menus.mot(mot,x+g,831,23);c.restore();
@@ -111,7 +119,7 @@ const guidage=(()=>{
 
  // ── À chaque pas du joueur, puis à l'image.
  function pas(h){marche+=h.moved;sprint=h.moved>.05&&story.entree?.sprint?sprint+1:sprint;if(compte--<=0){compte=20;chercher()}rappel();lecons()}
- function draw(t){if(recit.scene||recit.over||recit.decor||recit.veil.k>.3||!recit.L||!P()?.drapeaux.prologue)return;boussole(t);if(annonce)objectif(t);if(cours)lecon()}
+ function draw(t){if(recit.scene||recit.over||recit.decor||recit.veil.k>.3||!recit.L||!P()?.drapeaux.prologue)return;boussole(t);mini(t);if(annonce)objectif(t);if(cours)lecon()}
  const quitter=()=>{for(const m of marques)m.visible=false;cours=annonce=null;vu='';marche=sprint=repos=compte=0;signes=[]};
  return {cap,pas1,rappeler,signe,pas,draw,signaler,apprendre,quitter,LECONS,FEU,SUIVI,get cours(){return cours},get annonce(){return annonce},get signes(){return signes},DONNE};
 })();

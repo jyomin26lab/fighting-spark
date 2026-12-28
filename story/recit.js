@@ -267,6 +267,7 @@ const recit=(()=>{
  // Icône d'action : une bulle qui flotte, un dessin par famille. Pas de texte.
  function icone(o,t){const [x,y0,ok]=outXY(o.x,o.y,o.z);if(!ok)return;const y=y0+4*sin(t*4),r=25;disk(x,y,r+5,ink);poly([x-8,y+r,x+8,y+r,x,y+r+14],ink);disk(x,y,r,paper);
   if(o.type==='parler')for(let i=-1;i<2;i++)disk(x+i*11,y+2*sin(t*6+i),4,ink);
+  else if(o.type==='bus')guidage.signe('bus',x,y,15);
   else if(o.type==='duel')star(x,y,13,'#ff6a3a',t);
   else if(o.type==='agir'){poly([x-3,y-13,x+3,y-13,x+3,y-3,x+13,y-3,x+13,y+3,x+3,y+3,x+3,y+13,x-3,y+13,x-3,y+3,x-13,y+3,x-13,y-3,x-3,y-3],ink)}
   else{c.strokeStyle=ink;c.lineWidth=4.5;c.beginPath();c.arc(x-3,y-3,8,0,7);c.stroke();c.beginPath();c.moveTo(x+3,y+3);c.lineTo(x+11,y+11);c.stroke()}

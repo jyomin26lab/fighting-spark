@@ -78,9 +78,9 @@ const navigation=(()=>{
   if(A.scene){A.scene=false;A.mieux=1e9;A.vide=0;if(recit.L.id!==A.lieu){A.lieu=recit.L.id;
    // Repasser trois fois par le même lieu, c'est tourner en rond : on rend la main.
    if((A.par[A.lieu]=(A.par[A.lieu]||0)+1)>2){lacher('en rond');return null}}}
-  if(!but_){lacher('sans but');return null}if(!C)return ++A.vide>240?(lacher('sans chemin'),null):[0,0];A.n++;
+  if(!but_){lacher('sans_but');return null}if(!C)return ++A.vide>240?(lacher('sans_chemin'),null):[0,0];A.n++;
   if(rendu()){lacher('arrive');if(G)G.etat='arrive',G.n=0;arriver();return null}
-  const m=reste();if(m==null){lacher('hors du chemin');return null}
+  const m=reste();if(m==null){lacher('hors_chemin');return null}
   // Tout près, on vise la porte ou le passage lui-même.
   const pres=hypot(cap.x-h.x,cap.z-h.z);let q=pres<4||m<1.5?[cap.x,cap.z]:C.viser(h.x,h.z,6.5);if(cap.zone&&pres<9){const s=hikari.passage(recit.L.id,cap.zone);q=[h.x*(s.nz?1:0)+(s.nx?s.x+s.nx*6:0),h.z*(s.nx?1:0)+(s.nz?s.z+s.nz*6:0)];if(abs(s.nz?h.x-s.x:h.z-s.z)>s.l-1)q=[s.x+s.nx*3,s.z+s.nz*3]}
   let dx=q[0]-h.x,dz=q[1]-h.z,l=hypot(dx,dz)||1;dx/=l;dz/=l;
@@ -99,11 +99,16 @@ const navigation=(()=>{
   const h=H();chemin();
   if(u?.ult){if(leve&&++tenu===TENU){leve=false;tenu=0;if(A)lacher();else if(!lancerAuto())rappeler();else guidage.apprendre('course')}}
   else{if(leve&&tenu>0&&tenu<=TAPE)taper();tenu=0;leve=true}
+  if(demande&&!recit.scene){if(C&&but_){if(demande.q==='guide'){if(!G||G.etat==='rentre')appeler()}else lancerAuto();demande=null}else if(++demande.n>200)demande=null}
   if(G&&!recit.scene)animer();if(h.sparkSac>0)h.sparkSac-=.03;
   if(!A)return u;
   if(hypot(u?.x||0,u?.y||0)>.25||u&&(u.jump||u.light||u.guard||u.grab||u.pause||u.heavy||u.special)||veto()){lacher();return u}
   const d=piloter(h);if(!d)return u;const w=monde.eye.yaw,[dx,dz]=d;
   return {...u,x:cos(w)*dx-sin(w)*dz,y:-sin(w)*dx-cos(w)*dz,sprint:A.file,special:false,heavy:false,auto:true}}
+ // Demandé depuis la carte : le menu se ferme, puis le guide sort ou la course part dès que le chemin est connu.
+ let demande=null;const demander=q=>{demande={q,n:0}};
+ // Se rendre tout de suite à un endroit connu : le noir passe, on arrive à quelques pas.
+ function rejoindre(d){recit.lancer(function*(){const o=acte1.DEHORS[d.lieu],z=o?.zone||d.lieu,a=chemins.abord(z,o?o.x:d.x,o?o.z:d.z);if(!a)return;sound('hist',0,.6,'passage');yield* recit.fade(1,16);yield* recit.aller(z,a.x,a.z,a.dir);yield* recit.wait(4);recit.nommer('zone_'+z,null,120);yield* recit.fade(0,20)})}
  const veto=()=>recit.veil.k>.6;
  function taper(){if(A){lacher();return}if(G&&G.etat!=='rentre'){renvoyer();return}rappeler();if(appeler())guidage.apprendre('guide')}
  const rappeler=()=>guidage.rappeler();
@@ -127,7 +132,7 @@ const navigation=(()=>{
   const n=vus.length,seuls=plein()?n:0;for(let i=0;i<seuls;i++){const [x,y,z]=vus[i],k=1.4*(i+1)/n;m.makeScale(k,k,k).setPosition(v3.set(x+.05*sin(i*2.4+t*3),y+.06*sin(i*1.7+t*4)-(1-k)*.12,z));traine.setMatrixAt(i,m);traine.setColorAt(i,c.set(i%3?0x35dcff:0xffc93a).multiplyScalar(k*k*.45))}
   traine.count=seuls;traine.instanceMatrix.needsUpdate=traine.instanceColor.needsUpdate=true}
 
- function quitter(){C=suivant=but_=cap=null;G=A=null;tenu=0;leve=true;if(V)V.root.visible=false;chemins.oublier()}
- return {but,voulu,ferme,choisir,chemin,conduire,scene,dessiner,appeler,renvoyer,lancerAuto,lacher,rappeler,possible,quitter,reste,rendu,devant,bloques,
+ function quitter(){C=suivant=but_=cap=null;G=A=demande=null;tenu=0;leve=true;if(V)V.root.visible=false;chemins.oublier()}
+ return {demander,rejoindre,but,voulu,ferme,choisir,chemin,conduire,scene,dessiner,appeler,renvoyer,lancerAuto,lacher,rappeler,possible,quitter,reste,rendu,devant,bloques,
   get auto(){return A},get guide(){return G},get cap(){return cap},get champ(){return C},get calculs(){return calculs},get motif(){return motif}};
 })();

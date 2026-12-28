@@ -204,7 +204,7 @@ const epreuves=o=>{
   effets(p,r){if(r.niveau===CRITIQUE)p.objets.jetons=(p.objets.jetons||0)+3;if(r.niveau===ECHEC)Regles.donner(p,'pomme')}};
  const sol=(x,z)=>R.L.ground(x,z,9);
  // La chaussée la plus proche, parcourue vers le nord. sur(v,s,cote) : s pas de 1,4 m plus loin, cote mètres sur la droite.
- const voie=(x,z)=>{let m=null;for(const r of hikari.plans(R.L.id).routes)if(r.larg>5)r.ax.forEach(([a,c],i)=>{const d=hypot(a-x,c-z);if(!m||d<m.d)m={d,i,ax:r.ax}});m.sens=m.ax[m.i][3]<0?1:-1;return m};
+ const voie=(x,z,l=5.1)=>{let m=null;for(const r of hikari.plans(R.L.id).routes)if(r.larg>=l)r.ax.forEach(([a,c],i)=>{const d=hypot(a-x,c-z);if(!m||d<m.d)m={d,i,ax:r.ax}});m.sens=m.ax[m.i][3]<0?1:-1;return m};
  const sur=(v,s,cote=0)=>{const n=v.ax.length,q=max(0,min(n-1.001,v.i+v.sens*s)),i=Math.floor(q),k=q-i,[x,z,dx,dz]=v.ax[i],[X,Z,DX,DZ]=v.ax[i+1],a=mix(dx,DX,k)*v.sens,b=mix(dz,DZ,k)*v.sens,l=hypot(a,b)||1,u=a/l,w=b/l;return {x:mix(x,X,k)-w*cote,z:mix(z,Z,k)+u*cote,a:Math.atan2(-w,u)}};
  // Un petit autobus sans vitres : on voit qui est dedans. Le nez vers +x, la porte sur son flanc droit.
  const carrosse=()=>{const g=objet(b=>{const O1=0xf08a2a,CR=0xfbf0d8,NU=0x26346a,W=1.18;
@@ -265,6 +265,23 @@ const epreuves=o=>{
    if(kai)flag('kai_route',true);yield* fade(1,20)}finally{b.ote();regarde('hero',null)}
   yield* R.aller('parc',6.6,172,O);const w=voie(0,170);scene(...EQUIPAGE());b=garer(w,1.5);
   try{const [x,,z]=b.loc(2.7,2.6);place('hero',x,z,b.g.rotation.y-PI/2);regarde('hero',null);cut([x-6.5,h.y+1.9,z+6.5],[x,h.y+1.4,z-1.5],42);yield* fade(0,20);joue('hero','salut','content');sound('hist',0,.8,'bus');yield* roule(b,110,.2)}finally{b.ote()}
+ }
+ // HIKARI TRANSIT. Il arrive, on monte, on descend. Une pression sur saut ou valider abrège tout ce qui reste.
+ function* transit(g){
+  // Le premier angle d'où rien ne cache le bus : ni lampadaire, ni tronc, ni abri devant l'objectif.
+  const angle=q=>[[8.4,6],[9.6,4.2],[7,7.6],[10.5,6.6],[5.6,6],[-8.4,6],[-9.8,4.4],[9,-5]].find(([a,o])=>{for(let i=0;i<15;i++){const k=i/20,x=mix(a,.6,k),z=mix(o,.6,k),X=q.x+x*cos(q.a)+z*sin(q.a),Z=q.z-x*sin(q.a)+z*cos(q.a);if(R.L.near(X,Z,s=>hypot(s.x-X,s.z-Z)<(s.r??min(s.a,s.b))+(i<8?1.7:.8)))return false}return true})||[8.4,6];let A;
+  const plan=(b,s)=>{const q=sur(b.v,s,b.cote);A||=angle(q);const [a,o]=A,Y=sol(q.x,q.z);cut([q.x+a*cos(q.a)+o*sin(q.a),max(Y,sol(q.x+a*cos(q.a)+o*sin(q.a),q.z-a*sin(q.a)+o*cos(q.a)))+2.3,q.z-a*sin(q.a)+o*cos(q.a)],[q.x,Y+1.3,q.z],42)};
+  // Ceux qui suivent le héros font le voyage avec lui.
+  const amis=[...R.suite],SIEGES=[[-.85,.45,PI/2],[-2,.45,PI/2],[-1.2,-.6,0]],installer=b=>{for(const [i,q] of [h,...amis].entries())if(SIEGES[i]){q.humeur='content';q.suit=null;b.loge.push([q,...SIEGES[i]])}b.met()},descendre=b=>{const [x,,z]=b.loc(.9,2.2);b.loge.length=2;for(const [i,q] of [h,...amis].entries()){q.driven=q.mene=false;q.haut=0;q.net=true;const u=i*.95;q.x=x+u*sin(b.g.rotation.y);q.z=z+u*cos(b.g.rotation.y);q.y=sol(q.x,q.z);q.path=null;q.at=null;if(i)q.suit=h}place('hero',x,z,b.g.rotation.y-PI/2)};
+  const h=H(),zone=cartes.zoneDe(g),[X,Z,D]=acte1.BUS[g];let vite=false;const suite=()=>R.skip||(vite||=!!(story.entree?.jump||story.entree?.light)),anime=function*(n,f){for(let i=0;i<n&&!suite();i++){if(R.L.id!==zone)hikari.avancer(zone,3,X,Z);f(i/n);yield}f(1)};
+  scene(...EQUIPAGE());let b=garer(voie(h.x,h.z,4),0);
+  try{
+   const d0=b.s;b.s=d0-13;b.met();plan(b,d0);sound('hist',0,.8,'bus');yield* anime(66,k=>{b.s=d0-13*(1-k)**2;b.met();h.face(b.g.position.x,b.g.position.z)});
+   sound('hist',0,.45,'porte');joue('chauffeur','salut','content');if(!suite()){const [x,,z]=b.loc(.9,2.3);if(hypot(x-h.x,z-h.z)>9){const [u,,w]=b.loc(1.4,6);place('hero',u,w,0)}yield* va('hero',[x,z],{})}
+   installer(b);yield* anime(16,()=>{});sound('hist',0,.35,'porte');sound('hist',0,.7,'bus');let q=0;yield* anime(64,()=>{q=min(.2,q+.004);b.s+=q;b.met()});yield* fade(1,vite?6:14);b.ote();
+   yield* R.aller(zone,X,Z,D);scene(...EQUIPAGE());b=garer(voie(X,Z,4),0);if(!vite){const s=b.s;b.s=s-7;A=null;installer(b);plan(b,s);R.veil.to=0;R.veil.by=1/18;yield* anime(52,k=>{b.s=s-7*(1-k)**2;b.met()});sound('hist',0,.45,'porte');descendre(b);if(!suite())yield* va('hero',[X,Z],{});joue('hero',null,'content')}
+   if(!vite){sound('hist',0,.6,'bus');let v=0;yield* anime(70,()=>{v=min(.24,v+.006);b.s+=v;b.met()})}else{b.ote();place('hero',X,Z,D);yield* R.wait(3);yield* fade(0,14)}
+  }finally{b.ote();for(const q of amis){q.driven=q.mene=false;q.haut=0;q.suit=h}h.driven=h.mene=false;h.haut=0;if(hypot(h.x-X,h.z-Z)>6&&R.L.id===zone)place('hero',X,Z,D);finScene()}
  }
  // Il l'a eu. Ce n'était pas le bon.
  function* terminus(b){
@@ -367,5 +384,5 @@ const epreuves=o=>{
 
  const replique=()=>{const i=De.issue(P(),DEFI);return !!i?.gagne&&i.c===0};
 
- return {busScolaire,filature,reconnaitre,ballon,traces,BUS,FILATURE,BALLON,duHall,replique,raccourci,cinqMinutes,machine,apresMachine,impression,el,defi,apresDefi,RACCOURCI,CINQ,MACHINE,IMPRESSION,DEFI,POSE};
+ return {transit,busScolaire,filature,reconnaitre,ballon,traces,BUS,FILATURE,BALLON,duHall,replique,raccourci,cinqMinutes,machine,apresMachine,impression,el,defi,apresDefi,RACCOURCI,CINQ,MACHINE,IMPRESSION,DEFI,POSE};
 };
