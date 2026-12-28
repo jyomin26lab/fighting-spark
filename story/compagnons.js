@@ -8,9 +8,11 @@ const compagnons=(()=>{
   ['ballon','etape:mei',null,'ren>bav_ballon_1 levite content','ren>bav_ballon_2 hausse rire','ren>bav_ballon_3 nuque calme'],
   ['petitdej','etape:mei',null,'ren>bav_petitdej_1 parle joie','ren>bav_petitdej_2 explique content'],
   ['carnet','etape:kai',null,'ren>bav_carnet_1 parle surprise','mei>bav_carnet_2 parle calme','ren>bav_carnet_3 hausse surprise','mei>bav_carnet_4 parle calme','ren>bav_carnet_5 timide surprise','mei>bav_carnet_6 parle content'],
+  ['blouse','etape:kai',null,'ren>bav_blouse_1 pense surprise','mei>bav_blouse_2 parle calme','ren>bav_blouse_3 hausse surprise'],
   ['page','etape:kai',null,'ren>bav_page_1 montre content','mei>bav_page_2 pense calme','ren>bav_page_3 hausse inquiet','mei>bav_page_4 parle content'],
   ['gagne','etape:pont duel_kai=2',null,'ren>bav_gagne_1 joie joie','mei>bav_gagne_2 parle content'],
   ['perdu','etape:pont duel_kai=1',null,'ren>bav_perdu_1 parle content','mei>bav_perdu_2 parle calme','ren>bav_perdu_3 rit rire'],
+  ['raccourci','etape:academie',null,'ren>bav_raccourci_1 montre content','mei>bav_raccourci_2 parle calme','ren>bav_raccourci_3 hausse rire'],
   ['mots','etape:pont',null,'ren>bav_mots_1 montre surprise','mei>bav_mots_2 parle calme','ren>bav_mots_3 parle content','mei>bav_mots_4 parle calme','ren>bav_mots_5 joie surprise','mei>bav_mots_6 parle content'],
   ['peur','etape:academie',null,'ren>bav_peur_1 parle inquiet','mei>bav_peur_2 parle calme','ren>bav_peur_3 timide inquiet','mei>bav_peur_4 parle calme','ren>bav_peur_5 hausse surprise','mei>bav_peur_6 timide content'],
   ['reveil','etape:soir kai_demain',null,'ren>bav_reveil_1 poings decide','mei>bav_reveil_2 parle calme','ren>bav_reveil_3 parle joie','mei>bav_reveil_4 parle calme','ren>bav_reveil_5 rit rire'],
@@ -55,6 +57,8 @@ const compagnons=(()=>{
   if(!C){if(guidage.annonce||guidage.cours)return;const b=BAVARDAGES.find(b=>!flag('bav_'+b[0])&&convient(b));if(!b){repos=60;return}C={b,i:0,n:0}}
   dire(H);
  }
+ // Une phrase dite tout de suite, une seule fois, si personne ne parle.
+ const dis=b=>{if(C||flag('bav_'+b[0])||guidage.annonce||!convient(b))return false;C={b,i:0,n:0};return true};
  const lache=()=>{if(C){C.n=0;calmer()}repos=REPRISE};
  const quitter=()=>{C=null;repos=REPRISE};
  // Petit, sur un voile léger, le nom dans la couleur de celui qui parle : rien n'arrête le joueur.
@@ -76,5 +80,5 @@ const compagnons=(()=>{
   const f=r.gagne?'revanche_g':'revanche_p',n=(flag(f)||0)+1;flag(f,n);Partie.lier(p,K,3);
   yield* recit.say(K,(r.gagne?'rev_g':'rev_p')+(n%2?1:2),{geste:r.gagne?'essouffle':'incline',humeur:r.gagne?'content':'decide'});yield* recit.say(K,'rev_compte',{geste:'bras_croises',humeur:'calme',mots:score()});
  }
- return {BAVARDAGES,PROPOS,parler,ou,revanche,score,lire,pas,lache,quitter,draw,get enCours(){return C}};
+ return {BAVARDAGES,PROPOS,parler,ou,revanche,score,lire,dis,pas,lache,quitter,draw,get enCours(){return C}};
 })();

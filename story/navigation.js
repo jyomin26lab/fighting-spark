@@ -109,6 +109,12 @@ const navigation=(()=>{
  let demande=null;const demander=q=>{demande={q,n:0}};
  // Se rendre tout de suite à un endroit connu : le noir passe, on arrive à quelques pas.
  function rejoindre(d){recit.lancer(function*(){const o=acte1.DEHORS[d.lieu],z=o?.zone||d.lieu,a=chemins.abord(z,o?o.x:d.x,o?o.z:d.z);if(!a)return;sound('hist',0,.6,'passage');yield* recit.fade(1,16);yield* recit.aller(z,a.x,a.z,a.dir);yield* recit.wait(4);recit.nommer('zone_'+z,null,120);yield* recit.fade(0,20)})}
+ // Montrer la route : la caméra s'élève derrière le joueur, regarde là où le chemin s'en va, et revient. Trois secondes ; une pression ou un mouvement l'abrège.
+ function* montrer(n=150){
+  if(!cfg.camera)return;const h=H();chemin();for(let i=0;i<120&&!C?.pret;i++){chemin();yield}if(!C?.pret||!but_)return;
+  const l=C.suite(h.x,h.z,60),a=l[min(l.length-1,Math.round(14/C.G.q))]||[h.x,h.z],b=l.at(-1)||a,d=hypot(a[0]-h.x,a[1]-h.z)||1,ux=(a[0]-h.x)/d,uz=(a[1]-h.z)/d;h.dir=atan2(-uz,ux);
+  const s=(recul,haut,loin)=>[[h.x-ux*recul,h.y+haut,h.z-uz*recul],[h.x+(b[0]-h.x)*loin+ux*4,h.y+1.4,h.z+(b[1]-h.z)*loin+uz*4]],[p,q]=s(5.4,2.6,.15),[p2,q2]=s(3.2,6.4,.8);
+  recit.cut(p,q,44);recit.glide(p2,q2,46,n,{e:monde.ease});yield* recit.regarder(n);recit.rendre()}
  const veto=()=>recit.veil.k>.6;
  function taper(){if(A){lacher();return}if(G&&G.etat!=='rentre'){renvoyer();return}rappeler();if(appeler())guidage.apprendre('guide')}
  const rappeler=()=>guidage.rappeler();
@@ -133,6 +139,6 @@ const navigation=(()=>{
   traine.count=seuls;traine.instanceMatrix.needsUpdate=traine.instanceColor.needsUpdate=true}
 
  function quitter(){C=suivant=but_=cap=null;G=A=demande=null;tenu=0;leve=true;if(V)V.root.visible=false;chemins.oublier()}
- return {demander,rejoindre,but,voulu,ferme,choisir,chemin,conduire,scene,dessiner,appeler,renvoyer,lancerAuto,lacher,rappeler,possible,quitter,reste,rendu,devant,bloques,
+ return {demander,montrer,rejoindre,but,voulu,ferme,choisir,chemin,conduire,scene,dessiner,appeler,renvoyer,lancerAuto,lacher,rappeler,possible,quitter,reste,rendu,devant,bloques,
   get auto(){return A},get guide(){return G},get cap(){return cap},get champ(){return C},get calculs(){return calculs},get motif(){return motif}};
 })();

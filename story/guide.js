@@ -90,6 +90,7 @@ const guidage=(()=>{
   {id:'carte',touche:()=>pad()?touch.menu('Y'):keyName('KeyR'),n:480,si:p=>dehors()&&Partie.apres(p,'labo')},
   {id:'guide',touche:()=>keyName(cfg.binds[bindingBank(lastDevice)][fields.indexOf('ult')]),n:540,si:p=>dehors()&&navigation.possible()&&!navigation.guide},
   {id:'course',touche:()=>keyName(cfg.binds[bindingBank(lastDevice)][fields.indexOf('ult')]),n:480,si:p=>dehors()&&!!navigation.guide&&flag('appris_guide')},
+  {id:'velo',touche:()=>pad()?touch.menu('A'):keyName('Enter'),n:480,si:()=>velo.etat==='roule'},
   {id:'pins',touche:menu,n:480,si:p=>dehors()&&Partie.apres(p,'route')&&Object.keys(p.pins).length>1},
   {id:'soin',touche:menu,n:480,si:p=>Regles.part(p)<.6&&Regles.soins.some(k=>p.objets[k])}];
  let cours=null,repos=0;
@@ -121,5 +122,5 @@ const guidage=(()=>{
  function pas(h){marche+=h.moved;sprint=h.moved>.05&&story.entree?.sprint?sprint+1:sprint;if(compte--<=0){compte=20;chercher()}rappel();lecons()}
  function draw(t){if(recit.scene||recit.over||recit.decor||recit.veil.k>.3||!recit.L||!P()?.drapeaux.prologue)return;boussole(t);mini(t);if(annonce)objectif(t);if(cours)lecon()}
  const quitter=()=>{for(const m of marques)m.visible=false;cours=annonce=null;vu='';marche=sprint=repos=compte=0;signes=[]};
- return {cap,pas1,rappeler,signe,pas,draw,signaler,apprendre,quitter,LECONS,FEU,SUIVI,get cours(){return cours},get annonce(){return annonce},get signes(){return signes},DONNE};
+ return {grave,cap,pas1,rappeler,signe,pas,draw,signaler,apprendre,quitter,LECONS,FEU,SUIVI,get cours(){return cours},get annonce(){return annonce},get signes(){return signes},DONNE};
 })();

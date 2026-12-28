@@ -384,5 +384,5 @@ const epreuves=o=>{
 
  const replique=()=>{const i=De.issue(P(),DEFI);return !!i?.gagne&&i.c===0};
 
- return {transit,busScolaire,filature,reconnaitre,ballon,traces,BUS,FILATURE,BALLON,duHall,replique,raccourci,cinqMinutes,machine,apresMachine,impression,el,defi,apresDefi,RACCOURCI,CINQ,MACHINE,IMPRESSION,DEFI,POSE};
+ return {transit,voie,garer,busScolaire,filature,reconnaitre,ballon,traces,BUS,FILATURE,BALLON,duHall,replique,raccourci,cinqMinutes,machine,apresMachine,impression,el,defi,apresDefi,RACCOURCI,CINQ,MACHINE,IMPRESSION,DEFI,POSE};
 };

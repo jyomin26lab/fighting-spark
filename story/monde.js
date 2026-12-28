@@ -257,7 +257,7 @@ const monde=(()=>{
    if(L)this.y=L.ground(this.x,this.z,this.y+.3);
    if(!this.driven)this.moved=hypot(this.x-px,this.z-pz);
    const vire=atan2(sin(this.dir-this.turn),cos(this.dir-this.turn));this.turn+=vire*(this.moved>.01?.22:.11);this.pivote=mix(this.pivote||0,this.moved<.01&&abs(vire)>.12?1:0,.18);
-   if(this.furtif||!this.rig){if(this.moved>.004)this.u+=this.moved/(1.45*(this.long||.8));this.allure=null}
+   if(this.furtif||this.roule||!this.rig){if(this.moved>.004)this.u+=this.moved/(1.45*(this.long||.8));this.allure=null}
    else{
     const A=this.allure??=new locomotion.Allure(this.long,this.foulee,this.rig.morph);
     const sol=L&&((x,z)=>L.ground(x,z,this.y+.45,1));
@@ -268,6 +268,7 @@ const monde=(()=>{
   get foulee(){return this._foulee??=locomotion.PROFILS[this.id]?locomotion.profil(this.id):this===recit.hero?locomotion.profil('heros'):this.athlete!=null?locomotion.profil(this.athlete):locomotion.variante(this.seed,this.look?.corps,this.look?.adulte)}
   // Un compagnon suit les pas du joueur, décalé d'un côté : il passe partout où le joueur est passé sans marcher dans son dos.
   follow(L){
+   if(this.ouvre){this.ouvre(L);return}
    const T=this.suit.trace,n=T.length,rank=this.rang||1,gap=round((.7+.35*rank)/.25);if(n<2)return;
    if(this.at==null||this.at<n-160){this.at=max(0,n-gap-1);[this.bx,this.bz]=T[this.at];this.cote=0}
    const want=n-1-gap;let left=min(.215,max(this.suit.moved||0,.05)*(want-this.at>8?1.5:1.04)); // plus vite que le joueur lancé, pour le rattraper
@@ -281,7 +282,7 @@ const monde=(()=>{
   draw(t,near=true){
    const r=this.body();if(!r.root.parent)world.add(r.root);r.root.visible=this.visible;if(!this.visible)return;
    // L'allure conduite pas à pas (step) ; sans elle, ou déplacé par une mise en page, la foulée se lit dans u.
-   const K=this.K,suit=this.allure,A=suit&&hypot(suit.x-this.x,suit.z-this.z)<.5?suit:null,seul=!A&&this.moved>.012,dt=min(.1,max(0,t-(this.vu??t)));this.vu=t;
+   const K=this.K,suit=this.allure,A=suit&&hypot(suit.x-this.x,suit.z-this.z)<.5?suit:null,seul=!A&&!this.roule&&this.moved>.012,dt=min(.1,max(0,t-(this.vu??t)));this.vu=t;
    const g=seul?this.furtif?gestes.G.furtif(this.u):locomotion.vecteur(locomotion.poser(this.u,this.moved*60/this.long,this.foulee)):this.mime?this.mime(t):this.joue(t);
    if(this.libre){this.p.play=null;this.p.anim=this.libre}
    else{
@@ -381,7 +382,7 @@ const monde=(()=>{
   const v=vueAt(L,h.x,h.z),k=snap?1:.07,hx=h.x+(v.dx||0),hy=h.y+(v.haut??1.15),hz=h.z+(v.dz||0);
   // Dehors, elle se tourne un peu du côté où l'on va et prend du champ quand on sprinte : on voit venir la rue au lieu de la longer à l'aveugle. Réglage « Caméra qui accompagne ».
   const suit=L.def.vaste&&cfg.camera&&!v.fixe,marche=h.moved>.03,vite=suit&&marche?min(1,h.moved/SPRINT):0;if(snap)eye.cote=eye.elan=0;
-  eye.cote+=((suit&&marche?-.5*cos(h.turn)*min(1,h.moved/RUN):suit?eye.cote:0)-eye.cote)*.022;eye.elan+=((vite>.85?1:0)-eye.elan)*.03;
+  eye.cote+=((suit&&marche?-.5*cos(h.turn)*min(1,h.moved/RUN):suit?eye.cote:0)-eye.cote)*.022;eye.elan+=((vite>.85?velo.etat?2:1:0)-eye.elan)*.03;
   const yaw=(v.yaw||0)+eye.cote+eye.orbit;let d=v.dist*(1+.3*(eye.recul||0)+.14*eye.elan),p=v.pitch; // recul : on prend du champ pour voir qui arrive
   if(blocked(L,h.x,h.y+1.1,h.z,d,p,yaw)){let ok=false;for(const q of [.18,.36,.54,.72])if(p+q<1.35&&!blocked(L,h.x,h.y+1.1,h.z,d*.95,p+q,yaw)){p+=q;d*=.95;ok=true;break}if(!ok){p=min(1.3,p+.3);d=max(3.6,(blocked(L,h.x,h.y+1.1,h.z,d,p,yaw)||d)-.8)}}
   if(v.x0f!=null){eye.x+=0}
