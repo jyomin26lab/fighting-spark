@@ -491,6 +491,18 @@ Images générées : elles entrent par `assets/atelier.py`, qui les range avec 1
 - La main est une griffe ouverte, ou une étrave aux doigts serrés quand elle nage, saute ou court (`NAGE`).
 - Au repos et à l’affiche, elle tient la fente de l’illustration. Son portrait prend la même pose.
 
+## Arun peint
+
+- `arun/modele.js` : mêmes outils que Naël (`window.peinture`). Le squelette change aussi (`MORPHS[6]`) : un pixel de planche vaut `U`. Plus grand, tête petite, bras et jambes longs.
+- La chemise ouverte est rigide jusqu'à la taille, puis en tissu (`basque`). Les feuilles sont peintes sur la chemise dépliée à plat (`deplie`), sinon elles s'étirent sur les flancs. Le tigre du dos (`TIGRE`) est relevé point par point sur la planche.
+- Cinq toiles (`story/toile.js`) : le bas de la chemise, deux pans du krama, deux du mongkhon. `porte` leur fait suivre une part du mouvement du buste, rotation comprise : sans elle, un coup rapide retourne la chemise et découvre la taille.
+- Krama côté caméra quand il regarde à droite : c'est l'illustration. À gauche, son miroir.
+- Au repos et en victoire, il suit sa planche de poses clés à 24 images/s (`arun` dans `gardes.js`). Repos : garde haute à deux appuis, et le genou avant monte puis redescend toutes les deux secondes environ. Victoire : bras croisés, puis les six bras s'ouvrent. À l'affiche, il garde le genou levé de l'illustration.
+- Coup de pied circulaire (`heavy`) : mêmes poses que la planche, mais les durées du jeu (17 images de préparation, 6 actives, 31 de retour, à 60 images/s), pour ne pas toucher à l'équilibre.
+- Le poing de garde reste à moins de 70 % d'allonge pendant le coup de pied : au-delà, `athletes.js` le prend pour un bras qui frappe et le tend.
+- Poing fermé par défaut, main ouverte pour les saisies et le rebord (`PAUME`).
+- Bras d'esprit : `eveil` (0 à 3) dit combien de paires sont sorties. La même ouverture sert à la victoire, à l'affiche et au début de l'ultime.
+
 ## Venus Perera
 
 - Combattante n° 9 de `roster`. CHIMÈRE-09 passe au n° 10 : écris `BOSS`, jamais un chiffre.

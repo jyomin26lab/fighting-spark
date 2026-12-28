@@ -5,7 +5,7 @@
 // Les pieds restent posés, sauf quand lever le pied est le geste même. DUREE : la longueur d'une boucle, en pas.
 // CHIMÈRE-09 a la sienne dans chimere/gestes.js.
 const gardes=(()=>{
- const {P}=attaques,{min}=Math;
+ const {P}=attaques,{min,max}=Math;
  const S=(t,p,plus={})=>[t,{v:0,...p,...plus}],boucle=(...l)=>[...l,[1,l[0][1]]];
  const DUREE=[44,96,30,70,76,96,24,52,110,84,80];
  const GARDES=[
@@ -80,6 +80,24 @@ const gardes=(()=>{
  // n : pas écoulés garde levée ; bloc : pas restants d'un coup encaissé (p.block). Le choc se prend en une image et se relâche sur les dernières.
  const encaisse=bloc=>{const u=min(1,(bloc||0)/8);return u*u*(3-2*u)};
  const poser=(id,n,bloc)=>sauts.lire(pistes[id].tenue,n/DUREE[id]%1,pistes[id].choc,encaisse(bloc));
- return {GARDES,DUREE,poser,encaisse};
+ // ── ARUN hors des coups : ses deux gestes, relevés sur sa planche de poses clés, comptée en images à 24 par seconde.
+ const cles=(...l)=>{const n=l.at(-1)[0];return {n,p:sauts.piste(l.map(([i,p])=>S(i/n,p)))}},a24=(g,i)=>sauts.lire(g.p,i/g.n);
+ // Garde haute : campé, il fléchit (04), le genou jaillit (08), redescend (12), et le pied se repose (18).
+ const DEBOUT=P(0,1.16,.02,.72,[.5,1.86,.05],[.17,1.64,.42],[.28,.119],[-.28,.119,.16],{l:[.9,-.04]}),
+  GENOU=P(-.22,1.2,-.08,.72,[.36,1.9,.05],[-.06,1.68,.42],[.33,.7],[-.28,.119,.16],{t:[-.95,0],l:[.9,-.04]});
+ const HAUTE=cles([0,DEBOUT],[4,P(.02,.9,.26,.76,[.66,1.52,.02],[.36,1.3,.42],[.28,.119],[-.28,.119,.16],{l:[.95,-.08]})],[8,GENOU],
+  [12,P(-.18,1.06,.04,.72,[.46,1.76,.05],[.06,1.52,.42],[.37,.52],[-.28,.119,.16],{t:[-.9,0],l:[.9,-.05]})],[18,DEBOUT]);
+ // Bras spectraux : ramassé, les bras croisés (05), une première paire s'ouvre (08), puis les six (11) ; il les rend (20) et se remet en garde.
+ const FACE=P(0,1.17,0,.15,[.5,1.62,.34],[-.16,1.36,.46],[.37,.119,-.08],[-.37,.119,.1],{l:[.4,-.06]});
+ const SPECTRES=cles([0,FACE],[5,P(0,.94,.1,.08,[-.13,1.45,.36],[.13,1.4,.46],[.46,.119,-.08],[-.46,.119,.1],{l:[.2,-.16]})],
+  [8,P(0,1.15,-.02,.1,[.25,1.42,.4],[-.18,1.42,.44],[.4,.119,-.08],[-.4,.119,.1],{l:[.25,-.12]})],
+  [11,P(0,1.15,.04,.42,[.5,1.62,.1],[.6,1.56,.24],[.4,.119,-.08],[-.4,.119,.1],{l:[.45,-.14]})],
+  [20,P(0,1.17,0,.15,[.42,1.44,.42],[-.2,1.4,.46],[.37,.119,-.08],[-.37,.119,.1],{l:[.35,-.04]})],[32,FACE]);
+ const arun={DEBOUT,GENOU,
+  // s : secondes depuis qu'il est au repos. Le geste dure 18 images, puis il souffle un peu plus d'une seconde.
+  garde:s=>a24(HAUTE,(s%2-.8)*24),
+  // Rend la pose et le nombre de paires de bras ouvertes. Les six bras restent trois secondes.
+  spectres(s){const i=s*24%(SPECTRES.n+72),n=i<11?i:max(11,i-72);return {q:a24(SPECTRES,n),eveil:n<8?max(0,n-6)*.3:n<=11?.6+(n-8)*.8:3*max(0,1-(n-11)/6)}}};
+ return {GARDES,DUREE,poser,encaisse,arun};
 })();
 if(typeof window!=='undefined')window.gardes=gardes;
