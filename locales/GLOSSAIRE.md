@@ -98,6 +98,13 @@ L’anglais est américain, court et oral. Les différences britanniques (Footba
 | Étoile en carton | Cardboard Star | `story.pin_carton` | Le faux prodige |
 | Lueur d'Emi | Emi's Glow | `story.pin_lanterne` | La disparition |
 | Hibou des énigmes | Riddle Owl | `story.pin_hibou` | Toutes les devinettes |
+| Spark Roll | Spark Roll | `options.roll` | Jamais traduit ; le dé à vingt faces de l’Histoire |
+| DÉSASTRE ! | DISASTER! | `story.roll_issue_1` | Résultat du Spark Roll |
+| RATÉ ! | MISSED! | `story.roll_issue_2` | Résultat du Spark Roll |
+| PRESQUE ! | SO CLOSE! | `story.roll_issue_3` | Résultat du Spark Roll |
+| RÉUSSI ! | SUCCESS! | `story.roll_issue_4` | Résultat du Spark Roll |
+| EXPLOIT ! | AWESOME! | `story.roll_issue_5` | Résultat du Spark Roll |
+| CRITIQUE ! | CRITICAL! | `story.roll_issue_6` | Résultat du Spark Roll |
 | Spark artificiel | Artificial Spark | | Pas encore dans le jeu |
 | Surcharge | Overload | | |
 | Le noyau | The Core | | |

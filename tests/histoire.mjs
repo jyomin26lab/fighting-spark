@@ -16,6 +16,8 @@ ws.onmessage=({data})=>{const r=JSON.parse(data);if(r.method==='Runtime.exceptio
 const send=(method,params={})=>new Promise((ok,no)=>{const id=++seq;pending.set(id,r=>r.error?no(Error(r.error.message)):ok(r.result));ws.send(JSON.stringify({id,method,params,sessionId}))})
 sessionId=(await send('Target.attachToTarget',{targetId:(await send('Target.getTargets')).targetInfos.find(t=>t.type==='page').targetId,flatten:true})).sessionId
 await send('Runtime.enable');await send('Page.enable');await send('Emulation.setDeviceMetricsOverride',{width:1280,height:720,mobile:false,deviceScaleFactor:1})
+// Une vraie manette branchée sur le PC jouerait à la place du robot.
+await send('Page.addScriptToEvaluateOnNewDocument',{source:'navigator.getGamepads=()=>[]'})
 await send('Page.navigate',{url:new URL(has('dist')?'../dist/FIGHTING-SPARK.html':'../index.html',import.meta.url).href+'#menu'})
 const run=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description);return r.result.value}
 const R=async f=>JSON.parse(await run('(async()=>JSON.stringify(await (async()=>{'+f+'})())??"null")()'))

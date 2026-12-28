@@ -56,7 +56,8 @@ Aucune de ces voix n’est enregistrée, sauf celles des coachs. Ces fiches serv
 | Kaï, 14 ans | Fier, discipliné, un peu arrogant. Compte tout ; a attendu quatre ans son étincelle ; dit « toi » jusqu’au soir où il prononce le prénom | Sec, bref, ne hausse jamais le ton ; sur le toit, plus bas encore, presque pour lui | Constats courts ; le respect s’entend, il ne se dit pas |
 | Mme Hoshi (accueil) | Efficace, souriante | Net, enchaîne les renseignements | Formules d’accueil simples |
 | Agents masqués | Professionnels, sans colère | Bas, plat, légèrement filtré par le masque | Vocabulaire technique, aucune menace criée |
-| Léo, l’élève de la ruelle | Effrayé | Court, voix qui casse | « Help! », rien de plus long |
+| Léo (Leo), l’élève de la ruelle, 11 ans | Effrayé d’abord, puis reconnaissant et fier d’avoir tenu bon | Court, voix qui casse ; le souffle revient quand on l’aide | « Help! », puis des phrases d’enfant, simples |
+| Le chauffeur du bus scolaire (Bus Driver) | Bonhomme, a tout vu, attend rarement et ne le regrette jamais | Grave, chantant, par-dessus le moteur | « Hop in, hop in! », rond et tranquille |
 | Habitants | Un trait chacun, tiré de son Spark ; fiches ci-dessous | Conversation de tous les jours | Une à quatre phrases courtes |
 
 #### Les habitants de Hikari Town

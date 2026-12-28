@@ -314,6 +314,11 @@ void main(){vec2 p=(u-C.xy)*vec2(1.78,1.);float d=length((u-.5)*vec2(1.5,1.)),r=
      recit.police(37);c.textAlign='left';c.textBaseline='middle';c.fillStyle=on?'#1a1030':'#fdf6e6';c.fillText(recit.txt('roll_'+ev.id+'_'+k.cle),X+104,Y+38,k.stat?390:470);if(k.stat)outlined(String(k.diff),X+W-36,Y+39,52,paper,'right');c.restore();zones.push({x:X,y:Y-6,w:W+10,h:h-4,choix:i,cmd:'ok'})});c.restore()}};
   return pan;
  }
+ // Les matières du dé et du corps qui luit se préparent pendant que le joueur choisit : sans cela, le dé saccadait à son arrivée et au coup final.
+ function chauffer(){
+  monter();const r=recit.hero.rig;r?.glow?.('#ffffff',1);renderer.setRenderTarget(retro.target());
+  try{renderer.compileAsync(world,monde.lens).catch(()=>{})}finally{renderer.setRenderTarget(null);r?.glow?.(0,0)}
+ }
 
  // ── JOUER UNE ÉPREUVE, depuis une scène : const r=yield* sparkroll.jouer(ev,{…}). Le dé est écrit dans la sauvegarde avant la première image du dé ;
  // les conséquences (ev.effets) avec l'issue, avant la scène qui les raconte. Déjà vécue, l'épreuve rend son issue sans rien rejouer (r.deja).
@@ -321,7 +326,7 @@ void main(){vec2 p=(u-C.xy)*vec2(1.78,1.);float d=length((u-.5)*vec2(1.5,1.)),r=
   const p=recit.P,fait=De.issue(p,ev);if(fait)return {...fait,deja:true};
   // Un souvenir d'avant le dé se revoit sans dé : la copie de la partie n'a rien à tirer ni à écrire.
   if(p.film)return {c:ev.choix.findIndex(k=>!k.stat),niveau:De.SUR,gagne:true,deja:true};
-  let r;const a=De.attente(p,ev);if(a)r=De.lire(p,ev,a.c,a.d);else{const c=yield* recit.ouvrir(choix(ev));r=De.jeter(p,ev,c);story.garder()}
+  let r;const a=De.attente(p,ev);if(a)r=De.lire(p,ev,a.c,a.d);else{chauffer();const c=yield* recit.ouvrir(choix(ev));r=De.jeter(p,ev,c);story.garder()}
   o.avant?.(r);if(r.d)yield* recit.ouvrir(sequence(r,o));
   De.conclure(p,ev,r,ev.effets&&(q=>ev.effets(p,q)));story.garder();return r;
  }

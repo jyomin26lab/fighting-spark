@@ -356,6 +356,16 @@ L’ordinateur appuie sur les mêmes boutons que le joueur. Il ne lit jamais ses
 - Le joueur est un Divergent. **Aucun texte de l’Acte 1 ne le dit**, ni ne l’explique : une machine qui s’affole, une remarque de Mei, un scanner. Les quatre spéciaux (`P.speciaux`) sont déjà indépendants pour la suite.
 - Exceptions à la règle d’interface, demandées par Alexandre le 26 décembre 2026 pour l’exploration de ce mode : la boussole reste affichée, une touche et un ou deux mots passent la première fois qu’elle sert, un « ! » marque ceux qui ont une quête, un duel ou un jeu à proposer. Une leçon n’explique jamais ce que l’image dit déjà (le « ! », l’étoile) : Alexandre a trouvé cela trop assisté. Rien de tout cela pendant une scène ou un panneau ; ni leçon ni « ! » pendant la fin de l’acte (`soir`, `alarme`). Toujours pas de nom au-dessus des têtes. Le journal (Objectifs) ne montre que ce que le joueur a appris, et il choisit lui-même la quête à suivre.
 
+### Spark Roll
+
+Un choix, un D20 que le héros frappe avec ses vrais coups, une scène différente selon le résultat. Rare par principe : huit fois dans l’Acte 1, jamais pour une conversation ordinaire.
+
+- `de.js` (`De`) : les nombres seuls. Un tirage équitable de 1 à 20 (`crypto`), les bonus, les niveaux (1 désastre, 2 raté, 3 presque, 4 réussi, 5 exploit, 6 critique, 7 choix sans dé). **Le résultat est tiré et sauvegardé avant la première image du dé.** Rien ne remonte des frappes, de l’appareil ou des tirages passés. Un 1 et un 20 naturels priment sur les bonus.
+- `sparkroll.js` : ce qu’on voit. `jouer(ev,o)` depuis une scène ouvre le choix, tire, enregistre, montre le dé, puis applique `ev.effets` une seule fois. Partie quittée en plein jet : le drapeau `jet_<id>` rend le même dé. Épreuve finie : `issue_<id>`, et rien ne se relance. `FACONS` donne la façon de chaque discipline ; une discipline nouvelle y ajoute sa ligne.
+- `epreuves.js` (`EP`) : les huit événements. En ajouter un : l’objet `{id, choix, effets}`, sa scène, ses textes `roll_<id>` et `roll_<id>_<clé>` en deux langues, et l’endroit qui le lance dans `acte1.js`. Garder une solution sans dé, et une scène pour chaque niveau : l’échec doit donner envie d’être vu, pas d’être effacé.
+- Ni mise, ni relance, ni récompense en argent réel. Aucune jauge ajoutée : les bonus ne se lisent que le temps du résultat.
+- Contrôle : `node tests/sparkroll.cjs` (équité, sauvegarde, face montrée) et `node tests/histoire.mjs` (les huit événements croisés dans une vraie partie).
+
 ### Les habitants
 
 Des données, pas du moteur. Ajouter quelqu’un ne touche aucun fichier de code commun.
