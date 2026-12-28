@@ -29,7 +29,7 @@ const epreuves=o=>{
  const X=-95,G=-33.6,PORTAIL=-90,HAUT=2.1;
  function* raccourci(){
   const h=H(),r1='ren',b=o.balle();sound('hist',0,.7,'spark');joue('hero','recule','surprise');
-  yield* say(r1,'rac_1',{cam:false,geste:'montre',humeur:'surprise'});yield* fade(1,9);
+  yield* say(r1,'rac_1',{geste:'montre',humeur:'surprise'});yield* fade(1,9);
   // Du côté du terrain : le ballon passe au-dessus de l'objectif, eux courent vers la clôture.
   scene(un('ren',{x:X+3.4,z:-15.4,dir:N}));place('hero',X-.6,-19,N);const sol=R.L.ground(X,-40,9);cut([X-1.4,1.25,-38.4],[X+.7,1.5,-24],44);b.o&&(b.o.visible=true);
   const bonds=[[-27,2.2],[-39.4,4.6],[-47,2.4]];b.x=X+1.4;b.z=-22;b.d=null;b.t=30;
@@ -69,12 +69,12 @@ const epreuves=o=>{
    // Le ballon revient de lui-même se poser contre lui.
    const zb=b.z;cut([X-3.6,1.15,G-6.4],[X+.2,1.05,G-1.9],37);yield* anim(50,k=>{b.z=mix(zb,h.z-.95,ease(k));b.x=mix(X-.4,h.x,k);b.y=sol+.42+.5*abs(sin(k*PI*3))*(1-k)});sound('hist',0,.4,'spark');joue('hero',null,'surprise');yield* wait(34);joue('hero','attente','content');return}
   // Réussi : une main, et par-dessus. Exploit : il ne ralentit pas. Critique : il cueille le ballon en l'air.
-  deBiais(n===CRITIQUE?.5:0);if(n>=EXPLOIT){cut([X-5.4,1.15,G-4.4],[X+.3,1.7,G+.6],44);yield* va('hero',[X,G+6],{run:true});h.dir=N;joue('hero','poings','decide');yield* wait(14);yield* va('hero',[X,G+1.7],{run:true})}
+  deBiais(n===CRITIQUE?.5:.35);if(n>=EXPLOIT){cut([X-5.4,1.15,G-4.4],[X+.3,1.7,G+.6],44);yield* va('hero',[X,G+6],{run:true});h.dir=N;joue('hero','poings','decide');yield* wait(14);yield* va('hero',[X,G+1.7],{run:true})}
   if(n===CRITIQUE){
    b.z=G-3.4;b.x=X;const vole=anim(46,k=>{b.y=sol+.5+3.6*sin(min(1,k*1.35)*PI/2);if(k>.55){b.z=h.z-.3;b.y=h.y+h.haut+1.1;b.x=h.x}}),saut=franchir(h,true,G-3.6);for(let i=0;i<16;i++){saut.next();yield}
    let q;do{q=saut.next();vole.next();h.eclat=.5;h.teinte=cine.nues[P().style];if(!q.done)yield}while(!q.done);h.eclat=0;joue('hero','porte','joie');b.pris=true;cut([X-3.2,1.5,G-9],[X+.4,1.35,G-3],37);sound('upgrade');joue(ren,'joie','surprise');yield* wait(50);b.pris=false;b.t=30;b.x=h.x+.4;b.z=h.z-.4;b.y=sol+1;yield* say(ren,'rac_s6',{cam:false,geste:'enthousiaste',humeur:'surprise'});return}
-  yield* franchir(h);joue(ren,'recule','surprise');yield* wait(14);if(n===EXPLOIT){yield* arrivee(h,true);cut([X-1.9,1.5,G-3.4],[X+2.5,1.4,G+2],38);yield* say(ren,'rac_s5',{cam:false,geste:'enthousiaste',humeur:'surprise',regard:false});return}
-  cut([X-1.9,1.5,G-3.4],[X+2.5,1.4,G+2],38);yield* say(ren,'rac_s4',{cam:false,geste:'recule',humeur:'surprise'});yield* arrivee(h);
+  yield* franchir(h);joue(ren,'recule','surprise');yield* wait(14);if(n===EXPLOIT){yield* arrivee(h,true);cut([X+1.6,1.5,G-3.4],[X+2.6,1.4,G+2],38);yield* say(ren,'rac_s5',{cam:false,geste:'enthousiaste',humeur:'surprise',regard:false});return}
+  cut([X+1.6,1.5,G-3.4],[X+2.6,1.4,G+2],38);yield* say(ren,'rac_s4',{cam:false,geste:'recule',humeur:'surprise'});yield* arrivee(h);
  }
  // Forcer : l'épaule contre le portail. Il s'ouvre dans l'autre sens.
  function* forcer(n,ren,h,b,sol){

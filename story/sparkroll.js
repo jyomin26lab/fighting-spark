@@ -17,7 +17,7 @@ const sparkroll=(()=>{
  function planche(){
   const W=256,o=document.createElement('canvas'),g=o.getContext('2d');o.width=W*5;o.height=W*4;g.fillStyle='#000';g.fillRect(0,0,o.width,o.height);g.textAlign='center';g.textBaseline='alphabetic';g.lineJoin='round';
   for(let i=0;i<20;i++){const x=(i%5+.5)*W,y=(floor(i/5)+.5)*W,s=String(i+1),h=i>8?124:148;g.font='bold '+h+'px Georgia, "Times New Roman", "Noto Serif", serif';const m=g.measureText(s),b=y+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2-(i===5||i===8?8:0),trait=()=>{if(i===5||i===8)g.fillRect(x-34,b+17,68,11)};
-   g.strokeStyle='#0f0';g.lineWidth=20;g.strokeText(s,x,b);if(i===5||i===8){g.fillStyle='#0f0';g.fillRect(x-42,b+9,84,27)}g.fillStyle='#ff0';g.fillText(s,x,b);trait()}
+   g.strokeStyle='#0f0';g.lineWidth=20;g.strokeText(s,x,b);if(i===5||i===8){g.fillStyle='#0f0';g.fillRect(x-40,b+22,80,18)}g.fillStyle='#ff0';g.fillText(s,x,b);trait()}
   const t=new T.CanvasTexture(o);t.colorSpace=T.NoColorSpace;t.anisotropy=8;return t;
  }
  const VERTEX=`attribute vec3 aC;attribute vec4 aI;attribute vec2 aU;uniform float uE;varying vec3 vP,vN;varying vec2 vU;varying vec4 vI;
