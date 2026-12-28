@@ -328,9 +328,9 @@ const chargePoses=[
     // Arun, muay-thaï : sec et anguleux, épaules développées, coudes en pointe, tibias-lames, posture haute.
     mix2('balanced','abstract',{height:1.02,shoulders:1.3,shoulderVolume:1.6,chest:1.05,depth:.8,waist:.64,pelvis:.82,upperT:[1.15,.9],foreT:[1.3,.85],
       thighT:[1.1,.9],calfT:[1.75,1.05],thigh:1.04,calf:1.1,foot:1.05,head:.92,lean:-.06,facets:.26,parts:{jambe:{sides:3},'avant-bras':{sides:3}}}),
-    // Mako, nageuse : triangle inversé extrême, épaules immenses, longs bras, taille et jambes fines, grands pieds-palmes.
-    mix2('speedster',{height:1.03,shoulders:1.75,shoulderVolume:1.35,chest:1.4,depth:.9,waist:.58,pelvis:.72,upper:1.2,fore:1.2,upperT:[1.2,1],foreT:[1,.85],
-      thighT:[.78,.66],calfT:[.7,.52],foot:1.85,hand:1.45,head:1.02,neck:.85}),
+    // Mako, nageuse : mesures relevées sur sa planche (mako/modele.js) : épaules droites, taille prise, bassin et mollets solides, longues jambes, chevilles hautes.
+    mix2({height:1.07,torso:1.323,chest:.95,shoulders:.77,shoulderVolume:.9,depth:1.05,waist:.75,pelvis:1.407,neck:1.266,neckW:.9,head:.9,upper:.905,fore:.847,upperT:[.95,.9],foreT:[.95,.85],
+      thigh:.989,calf:1.195,thighT:[1.2,1],calfT:[1.3,.85],hand:1,foot:1,cog:.073}),
     // Ewan, golf : l'escrimeur d'après les planches d'Alexandre. Six têtes de haut, petite tête, buste en V, taille prise. Longueurs relevées sur les pivots dessinés.
     mix2({height:1.15,head:.8,neck:1.2,neckW:.6,torso:1.12,shoulders:.743,shoulderVolume:.7,chest:.72,depth:.8,waist:.5,pelvis:.957,upper:.869,fore:.85,thigh:.882,calf:1.063,
       upperT:[.45,.4],foreT:[.5,.4],thighT:[.8,.75],calfT:[.6,.5],hand:1,foot:1}),
@@ -992,6 +992,11 @@ const chargePoses=[
         hands[0].set(.743,1.66+.13*jaw+idle,-.093);
         hands[1].set(.705,1.272-.11*jaw+idle,.136);
         feet[0].x=.437;feet[1].x=-.472;y-=.052;lean=.266;
+        // La garde de l'illustration : une fente basse, la griffe tendue devant, l'autre main levée derrière comme une nageoire.
+        if(a==='idle'||poster||attaques.de(id,a)){
+          y=.86+idle;yaw=.5;turnHead=.9;lean=.02;feet[0].set(.62,.119,-.16);feet[1].set(-.82,.119,.16);
+          hands[0].set(.96,1.36+.05*jaw+idle,-.1);hands[1].set(-.62,1.74-.03*jaw+idle,.3);ouvert=!p.play&&!attaques.de(id,a);
+        }
       }
       else if(golf){
         // L'épéiste : une fente basse, le club à deux mains pointé vers l'adversaire. Toutes ses poses partent de là.
@@ -1215,14 +1220,13 @@ const chargePoses=[
           hands[0].set(.79,1.99+.24*snap,-.06);hands[1].set(.74,1.47-.2*snap,.14);
           lean=.12;headTilt=-.05;feet[0].set(.53,.119,-.2);feet[1].x=-.45;y-=.11;
         }
-      } else if(poster&&!judo&&!lin&&!roda){
+      } else if(poster&&!judo&&!lin&&!roda&&!nage){
         lean=rugby?.47:.348; yaw=.491;turnHead=.604;headTilt=-.052;
         y-=.059;x=.031;
         feet=[V(.547,.122,-.166),V(-.574,.12,.225)];
         hands=[V(.926,1.748+idle,.371),V(-.387,1.002+idle,.482)];
         if(rugby)hands[0].set(1.079,1.569+idle,-.101);
         if(muay)hands=[V(.874,1.741+idle,-.104),V(.517,1.331-idle,.442)];
-        if(nage)hands=[V(.928,1.69+idle,-.13),V(.872,1.137-idle,.401)];
       }
 
       const poseAttack=quick||side||high||low||special||a.startsWith('air')||a==='grab'||a==='follow'||ult;

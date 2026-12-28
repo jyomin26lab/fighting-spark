@@ -483,6 +483,14 @@ Images générées : elles entrent par `assets/atelier.py`, qui les range avec 1
 - L’affiche (`poster`) tient la pose de l’illustration. La main haute y reste derrière l’oreille : plus en avant, elle cache le visage.
 - Le repos est la ginga relevée sur la planche de 48 images d’Alexandre : table `GINGA` d’`athletes.js`, treize poses pour l’aller, le retour les relit à l’envers. Un aller-retour dure 1,6 s ; `collisions.js` lit la même horloge. Les attaques partent de cette pose et y reviennent.
 
+## Mako peinte
+
+- `mako/modele.js` : mêmes outils que Naël (`window.peinture`). Le squelette change aussi (`MORPHS[7]`) : un pixel de planche vaut `U`. Plus grande, épaules moins larges, bras plus courts, jambes longues.
+- Sa planche est asymétrique : bras nu, nœud et bouts de ceinture côté caméra, manche côté adversaire. Tournée vers la droite, elle est l’illustration.
+- La queue de cheval et les deux bouts de ceinture sont des toiles (`story/toile.js`). Deux formes rappelées : `REPOS`, celle de la planche, et `ELAN`, étirée derrière la course ; une onde les parcourt. `porte` déplace 80 % du tissu avec le corps : sans elle, un coup de deux images le fait fouetter devant le visage.
+- La main est une griffe ouverte, ou une étrave aux doigts serrés quand elle nage, saute ou court (`NAGE`).
+- Au repos et à l’affiche, elle tient la fente de l’illustration. Son portrait prend la même pose.
+
 ## Venus Perera
 
 - Combattante n° 9 de `roster`. CHIMÈRE-09 passe au n° 10 : écris `BOSS`, jamais un chiffre.
