@@ -104,7 +104,7 @@ void main(){vec2 p=(u-C.xy)*vec2(1.78,1.);float d=length((u-.5)*vec2(1.5,1.)),r=
   let phase='naissance',n=0,temps=0,horloge=0,gel=0,coups=0,sort=0,sorti=false,neuf=0,K0=0,vol=null,cible=null,dernier=null,impacts=new WeakMap(),tremble=0,sauteFin=false,montre=0;
   const son=(k,v=1,o=1)=>sound('hist',o,v,k),va=(q,m=0)=>{phase=q;n=m};
   const plan=(P,L,f=32,e=.12,roll=0)=>{const k=cam.p?e:1;cam.p??=new V(...P);cam.l??=new V(...L);cam.p.lerp(new V(...P),k);cam.l.lerp(new V(...L),k);cam.f+=(f-cam.f)*k;cam.roll+=(roll-cam.roll)*k};
-  const filmer=()=>{const q=tremble*(cfg.shake&&!cfg.calm?1:0),P=G.localToWorld(cam.p.clone()),L=G.localToWorld(cam.l.clone());P.y+=q*.09*sin(temps*2.7);L.y+=q*.09*sin(temps*2.7);recit.cut(P.toArray(),L.toArray(),cam.f,cam.roll)};
+  const filmer=()=>{if(!cam.p)return;const q=tremble*(cfg.shake&&!cfg.calm?1:0),P=G.localToWorld(cam.p.clone()),L=G.localToWorld(cam.l.clone());P.y+=q*.09*sin(temps*2.7);L.y+=q*.09*sin(temps*2.7);recit.cut(P.toArray(),L.toArray(),cam.f,cam.roll)};
 
   // Un contact : le dé recule, tourne, s'écrase un peu, et le temps se retient deux ou trois images.
   function toucher(force,angle,x,y,fin=false){
@@ -195,11 +195,11 @@ void main(){vec2 p=(u-C.xy)*vec2(1.78,1.);float d=length((u-.5)*vec2(1.5,1.)),r=
    if(n===tV){son(['','de_desastre','de_rate','de_rate','de_reussi','de_reussi','de_critique'][N],1);tremble=N===6||N===1?1.3:.5;vibrate(0,N>3?16:9,N===6?420:160);de.choc=N>3?1:.4}
    if(n>=tFin)sort=1;
   }
-  const fermer=()=>{if(sorti)return;sorti=true;rig.root.removeFromParent();models.delete(nom);for(const o of objets)o.removeFromParent();balls.delete(id*2+3);flags.delete(3);G.visible=toile.visible=false;h.visible=true;h.net=true;choc.memoire=0;pan.close(r)};
+  const fermer=()=>{if(sorti)return;sorti=true;rig.root.removeFromParent();models.delete(nom);for(const o of objets)o.removeFromParent();balls.delete(id*2+3);flags.delete(3);G.visible=toile.visible=false;h.visible=visible;h.net=true;choc.memoire=0;pan.close(r)};
   // Passer l'animation, pas le résultat : on arrive devant la face.
   const passer=()=>{if(phase==='face'){sort||=1;return}va('face',mode===2?0:4);vol??={x:de.x*.3,y:1,q:null};U.uE.value=0;U.uLit.value=1;K0=0;sauteFin=true;cam.p=null};
 
-  const pan={combat:true,
+  const visible=h.visible,pan={combat:true,
    get etat(){return {phase,n,coups,de,j,montre,d:r.d,face:orientee()}},passer,
    nav(cmd,d){if(sort)return;if(cmd==='pause'||cmd==='back'&&d<0){passer();return}if(phase==='face'&&cmd==='ok'){if(n<tV)n=tV-1;else if(n>tV+16)sort=1}},
    step(){
@@ -213,7 +213,7 @@ void main(){vec2 p=(u-C.xy)*vec2(1.78,1.);float d=length((u-.5)*vec2(1.5,1.)),r=
     if(phase==='naissance'){
      const F=mode?26:TEMPS.montee;U.uE.value=1-ease(borne((n-6)/(F-16)));U.uLit.value=borne((n-F*.55)/(F*.45));if(n===2)son('spark',.9);if(n===8)son('de_monte',.9);
      duel(vide());bouger();tourner();plan([.1,1.75,7.7],[.1,1.5,0],32,cam.p?.12:1);
-     if(mode===2){vol={x:-LOIN+.4,y:1,q:null};de.x=.4;de.y=1.02;U.uE.value=1-ease(borne(n/14));U.uLit.value=1;if(!cam.p2){cam.p=null;cam.p2=1}if(n>12)va('face')}
+     if(mode===2){vol={x:-LOIN+.4,y:1,q:null};de.x=.4;de.y=1.02;U.uE.value=1-ease(borne(n/14));U.uLit.value=1;if(n>12){cam.p=null;va('face')}}
      else if(n>=F)mode===1?finir():va('frappes');
     }else if(phase==='frappes'){
      // Le bouton des grands coups déclenche le final ; sans rien toucher, il part tout seul.
@@ -319,6 +319,8 @@ void main(){vec2 p=(u-C.xy)*vec2(1.78,1.);float d=length((u-.5)*vec2(1.5,1.)),r=
  // les conséquences (ev.effets) avec l'issue, avant la scène qui les raconte. Déjà vécue, l'épreuve rend son issue sans rien rejouer (r.deja).
  function* jouer(ev,o={}){
   const p=recit.P,fait=De.issue(p,ev);if(fait)return {...fait,deja:true};
+  // Un souvenir d'avant le dé se revoit sans dé : la copie de la partie n'a rien à tirer ni à écrire.
+  if(p.film)return {c:ev.choix.findIndex(k=>!k.stat),niveau:De.SUR,gagne:true,deja:true};
   let r;const a=De.attente(p,ev);if(a)r=De.lire(p,ev,a.c,a.d);else{const c=yield* recit.ouvrir(choix(ev));r=De.jeter(p,ev,c);story.garder()}
   o.avant?.(r);if(r.d)yield* recit.ouvrir(sequence(r,o));
   De.conclure(p,ev,r,ev.effets&&(q=>ev.effets(p,q)));story.garder();return r;

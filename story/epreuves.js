@@ -97,5 +97,109 @@ const epreuves=o=>{
  // Jusqu'au ballon, qui n'a plus nulle part où aller.
  function* arrivee(h,vite=false,noir=false){const b=o.balle();cut([X+3.6,1.5,-52],[X,1,-45],40);if(noir)yield* fade(0,10);joue('hero','attente','decide');yield* va('hero',[b.x,b.z+1.1],{run:true});if(vite)sound('hist',0,.5,'spark')}
 
- return {raccourci,RACCOURCI,POSE};
+ // Un petit objet tenu ou posé, le temps d'une scène.
+ const objet=(f,parent=monde.here.root)=>{const g=new THREE.Group(),b=new monde.Moule();f(b);b.mesh(g);parent.add(g);return g};
+
+ // ── CINQ MINUTES DE PLUS. Sa mère appelle d'en bas ; il n'a encore ni Spark, ni discipline, ni chaussettes.
+ const CINQ={id:'cinq',choix:[{cle:'supplier',stat:'charisme',diff:10},{cle:'ruser',stat:'creativite',diff:12},{cle:'lever'}],
+  effets(p,r){Partie.lier(p,'maman',[0,1,1,2,3,4,6,3][r.niveau]);if(r.niveau===CRITIQUE)Regles.donner(p,'onigiri')}};
+ function* cinqMinutes({maman,oeil}){
+  const h=H(),r=yield* sparkroll.jouer(CINQ,{x:-.5,z:-.4,y:0,angle:E,voile:1}),n=r.niveau,lit=()=>{cut([-2.72,1.5,-2.62],[-3.62,.87,-3.32],27);glide([-2.76,1.46,-2.68],[-3.62,.87,-3.32],26,300)};
+  lit();if(n===SUR){joue('hero',null,'decide');yield* wait(24);return}
+  joue('hero',null,'timide');yield* say('hero',r.c?'cinq_ruse':'cinq_mot',{cam:false});
+  if(n===DESASTRE){
+   // Les rideaux d'abord. L'aspirateur ensuite.
+   const M='maman';scene(un(M,{x:-1.7,z:-1.6,dir:N}));cut([1.5,1.75,.7],[-1.1,1.35,-2.6],42);va(M,[-1.3,-2.55],{pace:.07,dir:N,wait:false}).next();yield* wait(26);joue(M,'montre_haut','decide');sound('hist',0,.9,'rideau');yield* fade(1,5,'#fff6dc');yield* wait(10);joue(M,'hanches','content');yield* fade(0,34,'#fff6dc');yield* wait(20);
+   lit();joue('hero',null,'ferme');yield* wait(40);
+   const m=R.who(M),asp=objet(b=>{b.box(0,.04,0,.5,.26,.34,0xd8402e,{tx:.8,tz:.86});b.box(-.05,.3,0,.2,.06,.12,0x26304a);for(const s of [-1,1])b.cyl(-.16,.0,s*.17,.1,.1,.05,8,0x26304a);b.bar([.2,.2,0],[.46,.36,0],.055,0x3a4460)}),tube=objet(b=>{b.bar([0,0,0],[0,1.02,0],.045,0xb8c4d8);b.box(0,-.07,0,.12,.08,.42,0x26304a)});
+   try{
+    place(M,-1.2,-1.5,O);joue(M,'balaie','joie');cut([1.7,1.85,2],[-1.7,.9,-1.7],43);glide([1.3,1.75,1.8],[-1.8,.9,-1.7],42,260);let i=0;const suce=function*(k){for(;k>0&&!R.skip;k--,i++){if(i%130===0)sound('hist',0,.8,'aspirateur');const a=.38*sin(i*.09);m.x=-1.25+a*.5;asp.position.set(-.35+a*.2,0,-.9);tube.position.set(m.x-.95+a,.1,-1.5);tube.rotation.z=-.72;yield}};
+    yield* suce(70);const mot=say(M,'cinq_1',{cam:false,geste:'balaie',humeur:'joie',garde:true,regard:false}),bruit=suce(1e4);while(!mot.next().done){bruit.next();yield}
+    lit();joue('hero',null,'colere');sound('hist',0,.8,'aspirateur');yield* oeil([2,20],[0,16],[2,24]);h.oeilMi=null;
+   }finally{for(const g of [asp,tube])g.removeFromParent()}
+   yield* fade(1,8);scene();yield* fade(0,8);return}
+  if(n===ECHEC){yield* maman('cinq_2');joue('hero',null,'triste');yield* oeil([2,30],[1,16]);h.oeilMi=null;return}
+  if(n===PRESQUE){yield* maman('cinq_3');joue('hero',null,'dort');yield* wait(110);yield* maman('cinq_3b');joue('hero',null,'surprise');yield* wait(30);return}
+  yield* maman(n===REUSSI?'cinq_4':n===EXPLOIT?'cinq_5':'cinq_6');joue('hero',null,'dort');yield* fade(1,40);yield* wait(n>REUSSI?70:40);
+  if(n===CRITIQUE){
+   const M='maman';scene(un(M,{x:-2.15,z:-2.7,dir:O}));const m=R.who(M);m.body();const plat=objet(b=>{b.box(0,0,0,.62,.04,.4,0x9a5c30);for(const x of [-.14,.13]){b.tri([x-.12,.04,.05],[x+.12,.04,.05],[x,.27,.05],0xfffaf0);b.tri([x+.12,.04,-.05],[x-.12,.04,-.05],[x,.27,-.05],0xfffaf0);b.quad([x-.12,.04,-.05],[x-.12,.04,.05],[x,.27,.05],[x,.27,-.05],0xf0ece0);b.quad([x+.12,.04,.05],[x+.12,.04,-.05],[x,.27,-.05],[x,.27,.05],0xf0ece0);b.box(x,.04,.0,.1,.1,.13,0x20304a)}});
+   try{joue(M,'donne','joie');joue('hero',null,'surprise');plat.position.set(-2.72,1.02,-2.7);plat.rotation.y=PI/2;cut([-3.5,2,1.2],[-2.75,1.3,-2.9],39);glide([-3.45,1.9,.8],[-2.78,1.3,-2.9],38,240);yield* fade(0,30);yield* wait(40);yield* say(M,'cinq_6b',{cam:false,geste:'donne',humeur:'content',garde:true})}finally{plat.removeFromParent()}
+   yield* fade(1,12);scene();lit();yield* fade(0,12);return}
+  yield* fade(0,40);joue('hero',null,'content');yield* wait(20);
+ }
+
+ // ── LE PREMIER RÉVEIL DU SPARK. Quoi qu'il tente, la machine finit par s'arrêter, et personne ne sait pourquoi.
+ const MACHINE={id:'machine',choix:[{cle:'calmer',stat:'spark',diff:12},{cle:'tenir',stat:'puissance',diff:14},{cle:'ecouter',stat:'intuition',diff:10},{cle:'lacher'}],
+  effets(p,r){Partie.lier(p,'kanda',[0,3,2,3,4,5,8,3][r.niveau])}};
+ // base : l'orage que la scène dessine déjà. On le rend à la fin, prêt à repartir.
+ function* machine(base){
+  const r=yield* sparkroll.jouer(MACHINE,{x:0,z:1.4,y:0,angle:E,voile:1}),n=r.niveau,K='kanda';cut([-3.4,1.9,3.6],[.9,1.6,-1.8],46,-.03);
+  if(n>=PRESQUE&&n<=CRITIQUE){
+   // L'orage se range : un seul anneau qui tourne, doré quand tout s'accorde.
+   let k=0;const c=n===CRITIQUE?7:n>=REUSSI?1:2;R.clignote=false;o.ambiance('labo');cine.dalle.mode='veille';sound('hist',0,.8,'spark');joue(K,'attente','surprise');glide([-2.9,1.8,3.1],[.8,1.7,-1.9],44,130);
+   o.fx(t=>{cine.ecran(t);k=min(1,k+.02);vfx.film(t,(q,s,M)=>{q(M.RING,0,1.95,-1.2,2.5*k,2.5*k,c,.3,{alpha:.9});q(M.GLOW,0,1.95,-1.2,4*k,4*k,c,0,{alpha:.6});for(let i=0;i<(n>=EXPLOIT?22:12);i++){const a=t*1.4+i*PI*2/(n>=EXPLOIT?22:12);q(n===CRITIQUE?M.STAR:M.SHARD,1.75*k*cos(a),1.95+1.75*k*sin(a),-1.15,.16,.2,c,0,{rot:t*2+i})}})});
+   yield* wait(n===PRESQUE?34:n===CRITIQUE?130:84);
+   // Et puis non.
+   sound('fizzle');vibrate(0,12,140)}
+  else{let k=0;joue(K,'recule','inquiet');o.fx(t=>{base(t);k=min(1,k+.03);vfx.film(t,(q,s,M)=>{for(let i=0;i<(n===DESASTRE?9:n===ECHEC?5:0);i++){const f=Math.floor(t*17)+i*3,a=monde.noise(f)*6.3;cine.eclair(q,M,[0,1.9,-1.2],[4.2*cos(a),1.9+2.6*sin(a),1.2*sin(a)],.07,2,f)}if(n===DESASTRE)for(let i=0;i<7;i++)q(M.SMOKE,-2+.7*i,1.1+((t*.5+i*.31)%1)*2,-2.2,1.2*k,1.2*k,5,(t*.4+i*.2)%1,{alpha:.7})})});sound('hist',0,.8,'choc');vibrate(0,20,200);yield* wait(n===DESASTRE?70:46)}
+  o.fx(base);return r;
+ }
+ const apresMachine=function*(cam){const i=De.issue(P(),MACHINE);if(i)yield* cam(i.niveau)};
+
+ // ── PREMIÈRE IMPRESSION. Le hall de l'académie, quatre élèves, et la bouche soudain très sèche.
+ const IMPRESSION={id:'impression',choix:[{cle:'parler',stat:'charisme',diff:10},{cle:'briller',stat:'spark',diff:13},{cle:'duo',stat:'agilite',diff:10,si:p=>(p.relations.ren||0)>=15,plus:()=>[['nom_ren',2]]},{cle:'signe'}],
+  effets(p,r){Partie.lier(p,'eleves',[0,3,1,3,5,7,10,2][r.niveau]);if(r.c===2)Partie.lier(p,'ren',3)}};
+ const el=(i,o)=>({id:'hall'+i,nom:'eleve',look:distribution.eleve([6,5,8][i-1]),...o});
+ function* impression(){
+  const h=H(),foule=[el(1,{x:2.6,z:-5,dir:O+.6,geste:'parle'}),el(2,{x:1.5,z:-5.6,dir:S+.4,geste:'rit'}),el(3,{x:-.1,z:-5,dir:.4,geste:'bras_croises'})],tous=(g,m)=>{for(const i of [1,2,3])joue('hall'+i,g,m)};
+  scene(un('ren',{x:-2.4,z:-2,dir:.5}),un('mei',{x:-3.3,z:-2.7,dir:.3}),...foule);place('hero',.9,-1.6,N);cut([-.2,1.9,2.6],[2.6,1.35,-2.7],42);for(const i of [1,2,3]){tourne('hall'+i,'hero');regarde('hall'+i,h)}tous('attente','calme');joue('hero','attente','timide');yield* wait(50);
+  const r=yield* sparkroll.jouer(IMPRESSION,{x:0,z:-1.4,y:0,angle:E,avant:q=>{if(q.d)for(const i of ['ren','mei'])R.who(i).visible=false}}),n=r.niveau,dit=(id,k,geste,humeur,q={})=>say(id,'imp_'+k,{geste,humeur,...q});for(const i of ['ren','mei'])R.who(i).visible=true;
+  tourne('hero','hall1');const deux=()=>cut([-1.6,1.7,-1.1],[1.9,1.35,-4.4],38),face=()=>cut([1.9,1.55,-4.5],[.7,1.32,-1.4],36);
+  if(n===SUR){face();joue('hero','incline','calme');yield* wait(50);deux();tous('incline','content');yield* wait(56);tous('attente','content');yield* wait(20);scene();return}
+  if(r.c===0){
+   face();yield* dit('hero',n===DESASTRE?'p1':n===ECHEC?'p2':'p3',n>=REUSSI?'salut':'timide',n>=REUSSI?'content':'timide',{cam:false,mots:{nom:P().nom}});
+   if(n===DESASTRE){deux();tous('recule','surprise');yield* wait(60);cut([1.9,1.6,1.4],[-.9,1.3,-1.8],40);joue('ren','rit','rire');joue('mei','pense','surprise');yield* wait(30);yield* dit('ren','r1','hausse','rire',{cam:false});face();joue('hero','nuque','timide');yield* wait(40);scene();return}
+   deux()}
+  else if(r.c===1){
+   face();joue('hero','garde','decide');h.teinte=cine.nues[P().style];sound('hist',0,.8,'spark');yield* anim(46,k=>{h.eclat=(n===ECHEC?.16:.6)*sin(k*PI*.5)});
+   if(n===DESASTRE){sound('hist',0,.9,'disjoncteur');yield* fade(1,2,'#fff');h.eclat=0;yield* fade(1,1,'#000');yield* wait(56);R.veil.to=.55;R.veil.by=.05;deux();tous('recule','surprise');joue('hero','nuque','timide');yield* wait(30);yield* dit('accueil','b1','hausse','calme',{nom:'nom_accueil',cam:false,coul:distribution.gens.accueil.coul});yield* fade(0,30);scene();return}
+   if(n===ECHEC){sound('fizzle');h.eclat=0;joue('hero','paumes','surprise');yield* wait(40);deux()}
+   else{if(n===CRITIQUE)for(let i=0;i<50&&!R.skip;i++){h.teinte=i%12<6?'#ffd23a':cine.nues[P().style];h.eclat=.7;if(i===4)sound('hist',0,.7,'de_reussi');yield}h.eclat=0;deux();if(n===PRESQUE){sound('hist',0,.7,'feuilles');const l=[...Array(9)].map((_,i)=>objet(b=>b.box(0,0,0,.24,.01,.32,0xfffdf4)));const vole=T=>l.forEach((g,i)=>{const t=T*.9+i;g.position.set(-1+i*.55+.4*sin(t*2+i),2.6-((t*.5+i*.37)%1)*2.4,-3.6+.5*cos(t+i));g.rotation.set(sin(t*3+i),t,cos(t*2+i))});o.fx(vole);tous('montre_haut','surprise');yield* wait(50);yield* dit('accueil','b3','recule','surprise',{nom:'nom_accueil',cam:false,coul:distribution.gens.accueil.coul});l.forEach(g=>g.removeFromParent());o.fx(null);scene();return}}}
+  else{
+   // Le ballon de Ren passe de l'un à l'autre, dans le dos, par-dessus la tête.
+   cut([3.4,1.8,1.7],[-.7,1.35,-1.9],38);tourne('hero','ren');tourne('ren','hero');joue('ren','jongle','joie');joue('hero','jongle','decide');const g=objet(b=>distribution.balle(b,0xffa03a,.24)),rn=R.who('ren'),tours=n===DESASTRE||n===ECHEC?2:4;
+   for(let i=0;i<tours;i++){const [a,b]=i%2?[h,rn]:[rn,h];sound('hist',0,.4,'spark');yield* anim(24,k=>g.position.set(mix(a.x,b.x,k),1.4+1.1*sin(k*PI),mix(a.z,b.z,k)-.4))}
+   if(n<=ECHEC){yield* anim(20,k=>g.position.set(mix(h.x,n===DESASTRE?rn.x:2.6,k),1.5+.7*sin(k*PI),mix(h.z-.4,n===DESASTRE?rn.z:-5,k)));sound('land',0,.7);joue(n===DESASTRE?'ren':'hall1','recule','surprise');yield* wait(30)}else{joue('ren','joie','joie');joue('hero','victoire','joie');yield* wait(30)}g.removeFromParent();if(n===DESASTRE){yield* dit('ren','d1','nuque','rire');scene();return}deux()}
+  // La réponse du hall : un peu plus de monde se retourne à chaque palier.
+  if(n>=REUSSI)tous(n===CRITIQUE?'joie':'enthousiaste',n===CRITIQUE?'joie':'content');else if(n===ECHEC)tous('hausse','calme');yield* wait(26);
+  yield* dit('hall1',n===CRITIQUE?'h6':n===EXPLOIT?'h5':n===REUSSI?'h4':n===PRESQUE?'h3':r.c?'h2b':'h2',n===CRITIQUE?'enthousiaste':n>=REUSSI?'joie':'pense',n===CRITIQUE?'joie':n>=REUSSI?'content':'calme',{cam:false});
+  if(n===CRITIQUE){cut([-3.4,2.3,1.6],[.8,1.25,-3.2],44);for(const [i,x,z] of [[1,1.9,-2.9],[2,.7,-3.4],[3,-.6,-3]])va('hall'+i,[x,z],{wait:false}).next();yield* wait(70);tous('joie','joie');yield* wait(40)}
+  scene();
+ }
+
+ // Le hall s'en souvient, les jours suivants.
+ const duHall=()=>{const i=De.issue(P(),IMPRESSION);return i?[el(1,{x:3.4,z:-4.4,dir:S,geste:'attente',parler:function*(){yield* say('hall1',i.niveau===DESASTRE&&i.c===0?'imp_apres_1':i.gagne?'imp_apres_3':'imp_apres_2',{geste:i.gagne?'enthousiaste':'incline',humeur:'content'})}})]:[]};
+
+ // ── LE DÉFI DE KAÏ. Une phrase, avant le duel. Il n'oubliera pas la bonne ; Ren n'oubliera pas la mauvaise.
+ const DEFI={id:'defi',choix:[{cle:'provoquer',stat:'charisme',diff:13},{cle:'blaguer',stat:'creativite',diff:10},{cle:'katas',stat:'intuition',diff:11,si:p=>!!p.drapeaux.kai_aube},{cle:'silence'}],
+  effets(p,r){Partie.lier(p,'kai',[0,1,1,2,4,6,10,3][r.niveau]);if(r.niveau===DESASTRE)Partie.lier(p,'ren',2)}};
+ function* defi(){
+  const h=H(),K='kai';cut([1.1,1.75,-48.2],[2.2,1.3,-57.4],40);const r=yield* sparkroll.jouer(DEFI,{x:0,z:-52.4,angle:E,avant:q=>{if(q.d)for(const i of ['ren','mei'])R.who(i).visible=false}}),n=r.niveau,dit=(id,k,geste,humeur,q={})=>say(id,'def_'+k,{geste,humeur,...q});for(const i of ['ren','mei'])R.who(i).visible=true;tourne('hero',K);
+  if(n===SUR){joue('hero','garde','decide');R.shoot('hero',R.who(K),'gros');yield* wait(56);regarde(K,h);joue(K,'garde','decide');R.shoot(K,h,'gros');yield* wait(44);return}
+  const rang=n===DESASTRE?1:n===ECHEC?2:n===PRESQUE?3:4,L='pbk'[r.c];
+  yield* dit('hero',L==='p'?'p'+rang:L,['montre','hausse','parle'][r.c],n===DESASTRE&&!r.c?'timide':'decide',{a:K,plan:'gros'});joue(K,'bras_croises',n>=REUSSI?'surprise':'plisse');R.shoot(K,h,'gros');yield* wait(n===DESASTRE?70:36);
+  if(L==='p'&&n===DESASTRE)yield* dit('ren','p1r','nuque','inquiet',{a:'hero'});
+  else if(n===CRITIQUE){yield* dit(K,'6','bras_croises','content',{plan:'gros',lent:true});joue('ren','joie','surprise');yield* dit('ren','6r','joie','surprise',{a:'mei'})}
+  else{
+   if(n>=REUSSI&&L!=='k'){joue('ren','rit','rire');yield* dit('ren',L==='p'?'p4r':'b4r','rit','rire',{a:'mei'})}
+   if(!(L==='p'&&n>=REUSSI))yield* dit(K,L+(L==='k'&&n===EXPLOIT?5:rang)+'k','bras_croises',n>=REUSSI?'surprise':'plisse',{plan:'gros',lent:n===PRESQUE});
+   if(n===EXPLOIT&&L!=='k')yield* dit('mei','5m','parle','content',{a:K})}
+  joue(K,'garde','decide');tourne(K,'hero');joue('hero','garde','decide');yield* wait(24);
+ }
+ // Ce qu'il en reste, une fois le duel fini.
+ const apresDefi=function*(){const i=De.issue(P(),DEFI);if(i&&i.niveau===DESASTRE&&i.c===0)yield* say('ren','def_1fin',{geste:'nuque',humeur:'rire'})};
+
+ const replique=()=>{const i=De.issue(P(),DEFI);return !!i?.gagne&&i.c===0};
+
+ return {duHall,replique,raccourci,cinqMinutes,machine,apresMachine,impression,el,defi,apresDefi,RACCOURCI,CINQ,MACHINE,IMPRESSION,DEFI,POSE};
 };
