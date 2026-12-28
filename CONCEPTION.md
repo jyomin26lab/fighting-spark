@@ -474,6 +474,16 @@ Images générées : elles entrent par `assets/atelier.py`, qui les range avec 1
 - Au repos et à l’affiche (`ouvert` dans `athletes.js`), il tient le cavalier de l’illustration, les deux pieds vers l’extérieur. Le héros de l’Histoire qui apprend le bajiquan prend la même garde.
 - La main s’ouvre pour les gestes de paume (`PAUME`), sinon c’est un poing.
 
+## Arun peint
+
+- `arun/modele.js` : mêmes outils que Naël (`window.peinture`). Le squelette change aussi (`MORPHS[6]`) : un pixel de planche vaut `U`. Plus grand, tête petite, bras et jambes longs.
+- La chemise ouverte est rigide jusqu'à la taille, puis en tissu (`basque`). Les feuilles sont peintes sur la chemise dépliée à plat (`deplie`), sinon elles s'étirent sur les flancs. Le tigre du dos (`TIGRE`) est relevé point par point sur la planche.
+- Cinq toiles (`story/toile.js`) : le bas de la chemise, deux pans du krama, deux du mongkhon. `porte` leur fait suivre une part du mouvement du buste, rotation comprise : sans elle, un coup rapide retourne la chemise et découvre la taille.
+- Krama côté caméra quand il regarde à droite : c'est l'illustration. À gauche, son miroir.
+- Au repos et à l'affiche, il tient la garde de l'illustration, un genou levé. Dès qu'il frappe, il repart de sa garde de combat à deux appuis.
+- Poing fermé par défaut, main ouverte pour le wai, les saisies et le rebord (`PAUME`).
+- Les six bras d'esprit gardent leur forme d'avant, à ses nouvelles proportions.
+
 ## Venus Perera
 
 - Combattante n° 9 de `roster`. CHIMÈRE-09 passe au n° 10 : écris `BOSS`, jamais un chiffre.

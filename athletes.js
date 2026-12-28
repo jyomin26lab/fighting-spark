@@ -32,7 +32,7 @@ const chargePoses=[
   ult:{s:[-.22,1.08,-.2,.6],h:[[.98,1.62,-.2],[-.8,1.02,.36]],f:[[.16,.119,-.2],[-.24,.119,.22]]}},                    // le silence : debout, pieds joints, la paume tendue, le poing à la hanche
  {heavy:{s:[-.1,1,-.05,2.3],h:[[.5,1.82,-.217],[-.6,1.45,.297]],f:[[.12,.119,-.142],[-.62,.72,.24]],leg:1,toe:-.6,part:'pied1'},   // Arun : hanche ouverte, le tibia armé
   heavyU:{s:[-.02,.76,.25,1],h:[[.5,1.55,-.2],[.2,1.5,.3]],f:[[-.5,.3,-.18],[.08,.119,.15]],leg:0,toe:.5,part:'pied-1'},           // le genou ramené sous le bassin
-  heavyD:{s:[-.05,.66,.3,1.2],h:[[.5,1.2,-.22],[-.4,.18,.36]],f:[[-.8,.26,-.26],[.12,.119,.15]],leg:0,toe:.1,part:'pied-1'},
+  heavyD:{s:[-.05,.6,.42,1.2],h:[[.62,1,-.22],[-.4,.18,.36]],f:[[-.86,.24,-.26],[.12,.119,.15]],leg:0,toe:.1,part:'pied-1'},
   specialF:{s:[-.2,.74,.5,1.2],h:[[.62,1.7,-.25],[-.85,1.5,.38]],f:[[.45,.119,-.2],[-.7,.13,.22]]}},                     // le départ du genou : ramassé, un bras devant, l'autre tiré
  {heavy:{s:[-.24,.88,.1,1.25],h:[[.2,2.12,-.12],[-.12,.86,.32]],f:[[.55,.119,-.2],[-.55,.119,.24]],part:'main-1'},     // Mako : la mâchoire grande ouverte
   heavyU:{s:[0,.66,.5,1.25],h:[[.4,.5,-.06],[.36,.42,.1]],f:[[.36,.119,-.2],[-.36,.119,.22]],part:'main1'},            // plié comme avant un plongeon
@@ -325,9 +325,9 @@ const chargePoses=[
     // Lin, Baji quan : mesures relevées sur sa planche (lin/modele.js) : large d'épaules, taille prise, bras épais, jambes solides, chevilles hautes.
     mix2('compact','powerArms',{height:.92,head:.9,neck:1.127,neckW:1.7,torso:1.418,shoulders:1.433,shoulderVolume:1.4,chest:1.5,depth:1.45,waist:1.2,pelvis:1.522,
       upper:1.127,fore:.951,upperT:[1.3,1.2],foreT:[1.3,1.3],hand:1,thigh:1.016,calf:.9,thighT:[1.5,1.4],calfT:[1.5,1.2],foot:1,cog:.147,facets:.3}),
-    // Arun, muay-thaï : sec et anguleux, épaules développées, coudes en pointe, tibias-lames, posture haute.
-    mix2('balanced','abstract',{height:1.02,shoulders:1.3,shoulderVolume:1.6,chest:1.05,depth:.8,waist:.64,pelvis:.82,upperT:[1.15,.9],foreT:[1.3,.85],
-      thighT:[1.1,.9],calfT:[1.75,1.05],thigh:1.04,calf:1.1,foot:1.05,head:.92,lean:-.06,facets:.26,parts:{jambe:{sides:3},'avant-bras':{sides:3}}}),
+    // Arun, muay-thaï : mesures relevées sur sa planche (arun/modele.js) : petite tête, épaules droites, taille prise, longues jambes sèches, chevilles hautes.
+    mix2({height:1.1,torso:1.2735,chest:.95,shoulders:.866,shoulderVolume:1,depth:1,waist:.8,pelvis:1.169,neck:.9225,neckW:.9,head:.9,upper:.984,fore:.941,upperT:[1,.9],foreT:[1,.85],
+      thigh:1.03,calf:1.136,thighT:[1.1,.9],calfT:[1.2,.85],hand:1,foot:1,cog:.085}),
     // Mako, nageuse : triangle inversé extrême, épaules immenses, longs bras, taille et jambes fines, grands pieds-palmes.
     mix2('speedster',{height:1.03,shoulders:1.75,shoulderVolume:1.35,chest:1.4,depth:.9,waist:.58,pelvis:.72,upper:1.2,fore:1.2,upperT:[1.2,1],foreT:[1,.85],
       thighT:[.78,.66],calfT:[.7,.52],foot:1.85,hand:1.45,head:1.02,neck:.85}),
@@ -956,6 +956,13 @@ const chargePoses=[
         hands[1].set(.489,1.744-idle,.223);
         feet[0].set(.401,.119+(a==='idle'?.118*max(0,beat):0),-.207);feet[1].x=-.431;
         x-=.052;lean=.083;y-=.021;
+        // La garde de l'illustration : en appui sur une jambe, l'autre genou armé à la hanche, un poing au menton, l'autre levé devant. De temps en temps, le pied bat la mesure au sol.
+        if(a==='idle'||poster){
+          const c=(t%3.4)/3.4,pose=poster?0:sin(PI*saturate((c-.8)/.2))**2,souffle=sin(t*2.1),bas=poster?.15:0; // plus bas à l'affiche, pour tenir dans le cadre
+          x=0;y=1.2-bas+.012*souffle-.05*pose;yaw=.72;turnHead=.9;lean=-.08+.08*pose;headTilt=-.04;
+          feet[0].set(mix(.55,.4,pose),mix(.68-bas+.02*souffle,.125,pose),-.2);feet[1].set(-.06,.119,.16);toeLift[0]=-.95*(1-pose);
+          hands[0].set(.62,1.98-bas+.014*souffle,.05);hands[1].set(.16,1.7-bas+.012*souffle,.42);
+        }
       }
       else if(nage){
         // Les deux mains forment une mâchoire qui s'ouvre et se referme.
@@ -1186,13 +1193,12 @@ const chargePoses=[
           hands[0].set(.79,1.99+.24*snap,-.06);hands[1].set(.74,1.47-.2*snap,.14);
           lean=.12;headTilt=-.05;feet[0].set(.53,.119,-.2);feet[1].x=-.45;y-=.11;
         }
-      } else if(poster&&!judo&&!lin){
+      } else if(poster&&!judo&&!lin&&!muay){
         lean=rugby?.47:.348; yaw=.491;turnHead=.604;headTilt=-.052;
         y-=.059;x=.031;
         feet=[V(.547,.122,-.166),V(-.574,.12,.225)];
         hands=[V(.926,1.748+idle,.371),V(-.387,1.002+idle,.482)];
         if(rugby)hands[0].set(1.079,1.569+idle,-.101);
-        if(muay)hands=[V(.874,1.741+idle,-.104),V(.517,1.331-idle,.442)];
         if(nage)hands=[V(.928,1.69+idle,-.13),V(.872,1.137-idle,.401)];
       }
 
