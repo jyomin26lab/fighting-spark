@@ -474,6 +474,35 @@ Images générées : elles entrent par `assets/atelier.py`, qui les range avec 1
 - Au repos et à l’affiche (`ouvert` dans `athletes.js`), il tient le cavalier de l’illustration, les deux pieds vers l’extérieur. Le héros de l’Histoire qui apprend le bajiquan prend la même garde.
 - La main s’ouvre pour les gestes de paume (`PAUME`), sinon c’est un poing.
 
+## Yara peinte
+
+- `yara/modele.js` : mêmes outils que Naël (`window.peinture`). Le squelette change aussi (`MORPHS[4]`) : un pixel de planche vaut `U`, bras courts et longues jambes compris.
+- La tenue n’est pas symétrique : jambe nue, protège-bras vert, nœud et créole du côté 1 ; épaule découverte et jambe jaune à lacets du côté −1. Tournée vers la droite, elle est l’illustration.
+- La coiffure est faite de mottes à facettes posées une par une (`MOTTES`), avec un ressort commun. Les plus proches du sol s’écrasent quand elle passe sur les mains.
+- Le pan vert et les deux bouts de corde sont des toiles (`story/toile.js`).
+- L’affiche (`poster`) tient la pose de l’illustration. La main haute y reste derrière l’oreille : plus en avant, elle cache le visage.
+- Le repos est la ginga relevée sur la planche de 48 images d’Alexandre : table `GINGA` d’`athletes.js`, treize poses pour l’aller, le retour les relit à l’envers. Un aller-retour dure 1,6 s ; `collisions.js` lit la même horloge. Les attaques partent de cette pose et y reviennent.
+
+## Mako peinte
+
+- `mako/modele.js` : mêmes outils que Naël (`window.peinture`). Le squelette change aussi (`MORPHS[7]`) : un pixel de planche vaut `U`. Plus grande, épaules moins larges, bras plus courts, jambes longues.
+- Sa planche est asymétrique : bras nu, nœud et bouts de ceinture côté caméra, manche côté adversaire. Tournée vers la droite, elle est l’illustration.
+- La queue de cheval et les deux bouts de ceinture sont des toiles (`story/toile.js`). Deux formes rappelées : `REPOS`, celle de la planche, et `ELAN`, étirée derrière la course ; une onde les parcourt. `porte` déplace 80 % du tissu avec le corps : sans elle, un coup de deux images le fait fouetter devant le visage.
+- La main est une griffe ouverte, ou une étrave aux doigts serrés quand elle nage, saute ou court (`NAGE`).
+- Au repos et à l’affiche, elle tient la fente de l’illustration. Son portrait prend la même pose.
+
+## Arun peint
+
+- `arun/modele.js` : mêmes outils que Naël (`window.peinture`). Le squelette change aussi (`MORPHS[6]`) : un pixel de planche vaut `U`. Plus grand, tête petite, bras et jambes longs.
+- La chemise ouverte est rigide jusqu'à la taille, puis en tissu (`basque`). Les feuilles sont peintes sur la chemise dépliée à plat (`deplie`), sinon elles s'étirent sur les flancs. Le tigre du dos (`TIGRE`) est relevé point par point sur la planche.
+- Cinq toiles (`story/toile.js`) : le bas de la chemise, deux pans du krama, deux du mongkhon. `porte` leur fait suivre une part du mouvement du buste, rotation comprise : sans elle, un coup rapide retourne la chemise et découvre la taille.
+- Krama côté caméra quand il regarde à droite : c'est l'illustration. À gauche, son miroir.
+- Au repos et en victoire, il suit sa planche de poses clés à 24 images/s (`arun` dans `gardes.js`). Repos : garde haute à deux appuis, et le genou avant monte puis redescend toutes les deux secondes environ. Victoire : bras croisés, puis les six bras s'ouvrent. À l'affiche, il garde le genou levé de l'illustration.
+- Coup de pied circulaire (`heavy`) : mêmes poses que la planche, mais les durées du jeu (17 images de préparation, 6 actives, 31 de retour, à 60 images/s), pour ne pas toucher à l'équilibre.
+- Le poing de garde reste à moins de 70 % d'allonge pendant le coup de pied : au-delà, `athletes.js` le prend pour un bras qui frappe et le tend.
+- Poing fermé par défaut, main ouverte pour les saisies et le rebord (`PAUME`).
+- Bras d'esprit : `eveil` (0 à 3) dit combien de paires sont sorties. La même ouverture sert à la victoire, à l'affiche et au début de l'ultime.
+
 ## Venus Perera
 
 - Combattante n° 9 de `roster`. CHIMÈRE-09 passe au n° 10 : écris `BOSS`, jamais un chiffre.

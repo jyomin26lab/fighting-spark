@@ -30,9 +30,9 @@ const chargePoses=[
   heavyD:{s:[-.02,1.08,-.1,1.2],h:[[.95,1.95,-.25],[-.95,1.95,.35]],f:[[.42,.95,-.16],[-.12,.119,.1]],leg:0,toe:-.4,part:'pied-1'}, // la grue : le genou haut, les bras écartés
   specialF:{s:[-.2,.74,.72,1.2],h:[[-.62,1.05,-.3],[-1,1.35,.4]],f:[[.4,.119,-.22],[-.9,.16,.24]]},                    // le départ : penché en avant, les bras rejetés derrière
   ult:{s:[-.22,1.08,-.2,.6],h:[[.98,1.62,-.2],[-.8,1.02,.36]],f:[[.16,.119,-.2],[-.24,.119,.22]]}},                    // le silence : debout, pieds joints, la paume tendue, le poing à la hanche
- {heavy:{s:[-.1,1,-.05,2.3],h:[[.5,1.82,-.217],[-.6,1.45,.297]],f:[[.12,.119,-.142],[-.62,.72,.24]],leg:1,toe:-.6,part:'pied1'},   // Arun : hanche ouverte, le tibia armé
+ {heavy:{s:[.04,.86,-.36,2.6],h:[[.17,1.6,-.24],[.05,1.2,-.1]],f:[[.34,.119,-.2],[-.36,.119,.24]],part:'pied1'},   // Arun : ramassé sur ses deux appuis, le dos tourné, tout le corps vrillé
   heavyU:{s:[-.02,.76,.25,1],h:[[.5,1.55,-.2],[.2,1.5,.3]],f:[[-.5,.3,-.18],[.08,.119,.15]],leg:0,toe:.5,part:'pied-1'},           // le genou ramené sous le bassin
-  heavyD:{s:[-.05,.66,.3,1.2],h:[[.5,1.2,-.22],[-.4,.18,.36]],f:[[-.8,.26,-.26],[.12,.119,.15]],leg:0,toe:.1,part:'pied-1'},
+  heavyD:{s:[-.05,.6,.42,1.2],h:[[.62,1,-.22],[-.4,.18,.36]],f:[[-.86,.24,-.26],[.12,.119,.15]],leg:0,toe:.1,part:'pied-1'},
   specialF:{s:[-.2,.74,.5,1.2],h:[[.62,1.7,-.25],[-.85,1.5,.38]],f:[[.45,.119,-.2],[-.7,.13,.22]]}},                     // le départ du genou : ramassé, un bras devant, l'autre tiré
  {heavy:{s:[-.24,.88,.1,1.25],h:[[.2,2.12,-.12],[-.12,.86,.32]],f:[[.55,.119,-.2],[-.55,.119,.24]],part:'main-1'},     // Mako : la mâchoire grande ouverte
   heavyU:{s:[0,.66,.5,1.25],h:[[.4,.5,-.06],[.36,.42,.1]],f:[[.36,.119,-.2],[-.36,.119,.22]],part:'main1'},            // plié comme avant un plongeon
@@ -319,18 +319,18 @@ const chargePoses=[
     // Malo, rugby : mesures relevées sur sa planche (malo/modele.js) : buste immense et long, jambes courtes, chevilles hautes, tête basse entre les épaules.
     mix2('heavyweight','giant',{height:1.2,torso:1.311,shoulders:1.607,chest:1.75,depth:1.6,waist:1.55,pelvis:1.782,neck:.615,neckW:1.9,head:.9,upper:.919,fore:.888,upperT:[1.8,1.7],foreT:[1.85,2],hand:1,
       thigh:.775,calf:.814,thighT:[1.7,1.55],calfT:[1.6,1.35],foot:1,cog:.209,facets:.34}),
-    // Yara, capoeira : liane. Taille de guêpe, jambes et bras très longs et effilés, posture asymétrique.
-    mix2('acrobatic',{height:1.06,neck:1.2,neckW:.75,head:.88,shoulders:.86,chest:.72,depth:.68,waist:.48,pelvis:1.02,thigh:1.28,calf:1.32,upper:1.18,fore:1.22,
-      upperT:[.68,.6],foreT:[.7,.58],thighT:[.8,.62],calfT:[.75,.55],hand:1.05,foot:.95,asymmetry:.15,facets:.5}),
+    // Yara, capoeira : mesures relevées sur sa planche (yara/modele.js) : buste court et cambré, taille prise, longues jambes, mollets forts, chevilles fines.
+    mix2({height:1.06,torso:1.085,chest:.8,shoulders:.688,shoulderVolume:.8,depth:.95,waist:.65,pelvis:.976,neck:.853,neckW:.75,head:.9,upper:.919,fore:.866,upperT:[.8,.7],foreT:[.8,.7],
+      thigh:1.191,calf:1.267,thighT:[1,.8],calfT:[1.1,.65],hand:1,foot:1,cog:.064,belt:0}),
     // Lin, Baji quan : mesures relevées sur sa planche (lin/modele.js) : large d'épaules, taille prise, bras épais, jambes solides, chevilles hautes.
     mix2('compact','powerArms',{height:.92,head:.9,neck:1.127,neckW:1.7,torso:1.418,shoulders:1.433,shoulderVolume:1.4,chest:1.5,depth:1.45,waist:1.2,pelvis:1.522,
       upper:1.127,fore:.951,upperT:[1.3,1.2],foreT:[1.3,1.3],hand:1,thigh:1.016,calf:.9,thighT:[1.5,1.4],calfT:[1.5,1.2],foot:1,cog:.147,facets:.3}),
-    // Arun, muay-thaï : sec et anguleux, épaules développées, coudes en pointe, tibias-lames, posture haute.
-    mix2('balanced','abstract',{height:1.02,shoulders:1.3,shoulderVolume:1.6,chest:1.05,depth:.8,waist:.64,pelvis:.82,upperT:[1.15,.9],foreT:[1.3,.85],
-      thighT:[1.1,.9],calfT:[1.75,1.05],thigh:1.04,calf:1.1,foot:1.05,head:.92,lean:-.06,facets:.26,parts:{jambe:{sides:3},'avant-bras':{sides:3}}}),
-    // Mako, nageuse : triangle inversé extrême, épaules immenses, longs bras, taille et jambes fines, grands pieds-palmes.
-    mix2('speedster',{height:1.03,shoulders:1.75,shoulderVolume:1.35,chest:1.4,depth:.9,waist:.58,pelvis:.72,upper:1.2,fore:1.2,upperT:[1.2,1],foreT:[1,.85],
-      thighT:[.78,.66],calfT:[.7,.52],foot:1.85,hand:1.45,head:1.02,neck:.85}),
+    // Arun, muay-thaï : mesures relevées sur sa planche (arun/modele.js) : petite tête, épaules droites, taille prise, longues jambes sèches, chevilles hautes.
+    mix2({height:1.1,torso:1.2735,chest:.95,shoulders:.866,shoulderVolume:1,depth:1,waist:.8,pelvis:1.169,neck:.9225,neckW:.9,head:.9,upper:.984,fore:.941,upperT:[1,.9],foreT:[1,.85],
+      thigh:1.03,calf:1.136,thighT:[1.1,.9],calfT:[1.2,.85],hand:1,foot:1,cog:.085}),
+    // Mako, nageuse : mesures relevées sur sa planche (mako/modele.js) : épaules droites, taille prise, bassin et mollets solides, longues jambes, chevilles hautes.
+    mix2({height:1.07,torso:1.323,chest:.95,shoulders:.77,shoulderVolume:.9,depth:1.05,waist:.75,pelvis:1.407,neck:1.266,neckW:.9,head:.9,upper:.905,fore:.847,upperT:[.95,.9],foreT:[.95,.85],
+      thigh:.989,calf:1.195,thighT:[1.2,1],calfT:[1.3,.85],hand:1,foot:1,cog:.073}),
     // Ewan, golf : l'escrimeur d'après les planches d'Alexandre. Six têtes de haut, petite tête, buste en V, taille prise. Longueurs relevées sur les pivots dessinés.
     mix2({height:1.15,head:.8,neck:1.2,neckW:.6,torso:1.12,shoulders:.743,shoulderVolume:.7,chest:.72,depth:.8,waist:.5,pelvis:.957,upper:.869,fore:.85,thigh:.882,calf:1.063,
       upperT:[.45,.4],foreT:[.5,.4],thighT:[.8,.75],calfT:[.6,.5],hand:1,foot:1}),
@@ -827,6 +827,28 @@ const chargePoses=[
     const height=M.height,gait=height*legK;
     // L'historique du rendu reste local au rig. Au changement de vie, le jeu fournit
     // un nouvel objet joueur et ne récupère donc ni appui ni transition d'avant le KO.
+    // La ginga, relevée sur la planche d'Alexandre (yara/reference/ginga.png) : treize poses, de la fente à la jambe jaune passée derrière, puis retour.
+    // bassin x y, buste (penché, tourné), tête, main avant x y z, main arrière x y z et rotation sur la tranche, pied avant x y pointe, pied arrière x y pointe.
+    const GINGA=[
+      [.056,.943,.360,1.500,1.150,.705,.850,-.200,.794,1.374,.200,1.400,.254,.119,0,-.730,.245,-.650],
+      [.076,.955,.354,1.443,1.139,.750,.871,-.189,.794,1.386,.211,1.400,.258,.119,0,-.656,.288,-.670],
+      [.094,.975,.342,1.367,1.125,.810,.916,-.173,.783,1.405,.230,1.400,.261,.119,0,-.551,.325,-.665],
+      [.105,1.022,.308,1.233,1.105,.915,1.034,-.147,.736,1.444,.270,1.400,.263,.119,0,-.421,.313,-.550],
+      [.102,1.064,.265,1.100,1.075,.998,1.166,-.110,.628,1.461,.320,1.350,.262,.119,0,-.298,.260,-.350],
+      [.088,1.100,.227,.958,1.033,1.058,1.294,-.067,.488,1.467,.375,1.250,.260,.119,0,-.185,.147,-.070],
+      [.054,1.124,.213,.792,.967,1.076,1.400,-.013,.315,1.462,.435,1.050,.253,.119,0,-.162,.119,0],
+      [.013,1.120,.180,.664,.894,.989,1.472,.060,.064,1.394,.461,.700,.193,.180,-.150,-.170,.119,0],
+      [-.030,1.108,.140,.549,.819,.867,1.532,.140,-.211,1.305,.476,.300,.068,.270,-.250,-.178,.119,0],
+      [-.087,1.077,.105,.460,.750,.686,1.542,.210,-.517,1.204,.450,.350,-.167,.320,-.400,-.189,.119,0],
+      [-.137,1.044,.073,.394,.694,.509,1.536,.269,-.784,1.107,.409,.544,-.417,.330,-.575,-.198,.119,0],
+      [-.152,1.023,.047,.372,.672,.403,1.530,.304,-.900,1.036,.364,.722,-.575,.293,-.650,-.201,.119,0],
+      [-.168,1.003,.020,.350,.650,.298,1.524,.340,-1.017,.965,.320,.900,-.666,.240,-.650,-.204,.119,0]];
+    // Un aller-retour dure 1,6 s (collisions.js lit la même horloge). Une courbe B-spline relie les poses : ni arrêt, ni pied sous le sol.
+    function ginga(t){
+      const n=GINGA.length-1,s=n*(1-abs(2*((t/1.6)%1)-1)),i=min(n-1,Math.floor(s)),u=s-i,at=k=>GINGA[n-abs(n-abs(k))];
+      const w=[(1-u)**3,3*u**3-6*u*u+4,-3*u**3+3*u*u+3*u+1,u**3];
+      return GINGA[0].map((_,c)=>w.reduce((v,w,k)=>v+w*at(i-1+k)[c],0)/6);
+    }
     let last=null,source=null,transitionAt=0;const repos={a:'',t:0};
     let pose=function(p,t){
       const a=p.anim||'idle', f=p.gesture??p.phase??0;
@@ -881,7 +903,7 @@ const chargePoses=[
       const high=a.endsWith('U')||a==='up',low=a.endsWith('D')||a==='down';
       const side=a==='side'||a==='dash'||a==='heavy', quick=a.startsWith('jab');
       const special=a.startsWith('special'), ult=a==='ult',double=a==='double';
-      const beat=sin(t*(roda?5.83:rugby?3.5:4.7)+id*2);
+      const beat=roda?sin(TAU*t/1.6):sin(t*(rugby?3.5:4.7)+id*2);
       const turn=same&&last.face!==p.face;
       // Le ralenti relit un objet indépendant par pas. La distance simulée reste
       // la référence de la foulée, même lors d'un retour en arrière.
@@ -898,7 +920,7 @@ const chargePoses=[
       const rest=(a==='idle'||poster||win), weight=power?.28:.137;
       let y=(judo||lin?1.039:rugby?1.074:1.101)+idle,x=shift,lean=(lin?.078:rugby?.288:.188), yaw=.94;
       let turnHead=1.026, headTilt=.023,roll=0;
-      let tour=0,libre=null,hipTurn=p.play?.bassin||0,rolling=run||!!p.play?.roule,handAngle=null,toeLift=[0,0],ouvert=false,ballHand=1,club=V(.1,-1,.06),joint=0,sling=false,pin=false,sink=0;
+      let tour=0,libre=null,eveil=0,hipTurn=p.play?.bassin||0,rolling=run||!!p.play?.roule,handAngle=null,toeLift=[0,0],ouvert=false,tranche=0,ballHand=1,club=V(.1,-1,.06),joint=0,sling=false,pin=false,sink=0;
       let feet=[
         V(judo?.471:.391,.119,-.211),
         V(judo?-.457:-.394,.119,.211)
@@ -936,9 +958,16 @@ const chargePoses=[
         hands[1].set(.089-shift,1.231-beat*.191,.406);
         lean+=beat*.133; yaw+=beat*.372;
         y-=.128*abs(beat);
-        const ginga=cos(t*5.83+id*2);
-        feet[0].x+=.14*max(0,ginga);
-        feet[1].x-=.24*max(0,-ginga);
+        if(poster){
+          // L'affiche tient la pose de l'illustration : fente très large, poitrine ouverte, une main au large devant, l'autre près de la joue.
+          x=-.02;y=.92;yaw=.42;turnHead=.72;lean=-.17;headTilt=-.06;ouvert=!p.play;
+          feet[0].set(.76,.119,-.14);feet[1].set(-.76,.119,.16);
+          hands[0].set(.98,1.12,.02);hands[1].set(-.5,1.5,.34);
+        }else if(a==='idle'||attaques.de(id,a)){
+          // Les pieds mènent : le corps les suit de .05 s.
+          const g=ginga(t),q=ginga(t+.05);[x,y,lean,yaw,turnHead]=g;headTilt=0;tranche=g[11];
+          hands=[V(g[5],g[6],g[7]),V(g[8],g[9],g[10])];feet=[V(q[12],q[13],-.14),V(q[15],q[16],.16)];toeLift=[q[14],q[17]];
+        }
       }else if(lin){
         hands[0].set(.677,1.633+idle,-.138);
         hands[1].set(.214,1.302+idle,.312);
@@ -951,11 +980,12 @@ const chargePoses=[
           hands[0].set(.14,1.3+idle,.5);hands[1].set(-.52,1.04+idle,.32);ouvert=!p.play&&!attaques.de(id,a);
         }
       }else if(muay){
-        // Garde haute, poids en arrière. La jambe avant bat la mesure.
-        hands[0].set(.671,1.812+idle,-.196);
-        hands[1].set(.489,1.744-idle,.223);
-        feet[0].set(.401,.119+(a==='idle'?.118*max(0,beat):0),-.207);feet[1].x=-.431;
-        x-=.052;lean=.083;y-=.021;
+        // Sa planche de poses clés (gardes.js) : campé dans sa garde haute, le genou qui bat la mesure au repos, tenu levé à l'affiche.
+        if(a!==repos.a||!same)repos.t=t;repos.a=a;
+        const souffle=.012*sin(t*2.6),q=win?gardes.arun.spectres(p.depuis??1):{q:a==='idle'?gardes.arun.garde(t-repos.t):poster?gardes.arun.GENOU:gardes.arun.DEBOUT,eveil:poster?3:p.arms||0};
+        prendre(q.q);eveil=q.eveil;ouvert=win;y+=souffle;for(const h of hands)h.y+=souffle;
+        if(poster){x+=.22;for(const v of [...hands,...feet])v.x+=.22;y-=.15;feet[0].y-=.15;for(const h of hands)h.y-=.15} // recentré, et plus bas pour tenir dans le cadre
+        if(ult)eveil=3*saturate((frame/m.prep-.4)/.5);
       }
       else if(nage){
         // Les deux mains forment une mâchoire qui s'ouvre et se referme.
@@ -963,6 +993,11 @@ const chargePoses=[
         hands[0].set(.743,1.66+.13*jaw+idle,-.093);
         hands[1].set(.705,1.272-.11*jaw+idle,.136);
         feet[0].x=.437;feet[1].x=-.472;y-=.052;lean=.266;
+        // La garde de l'illustration : une fente basse, la griffe tendue devant, l'autre main levée derrière comme une nageoire.
+        if(a==='idle'||poster||attaques.de(id,a)){
+          y=.86+idle;yaw=.5;turnHead=.9;lean=.02;feet[0].set(.62,.119,-.16);feet[1].set(-.82,.119,.16);
+          hands[0].set(.96,1.36+.05*jaw+idle,-.1);hands[1].set(-.62,1.74-.03*jaw+idle,.3);ouvert=!p.play&&!attaques.de(id,a);
+        }
       }
       else if(golf){
         // L'épéiste : une fente basse, le club à deux mains pointé vers l'adversaire. Toutes ses poses partent de là.
@@ -1159,7 +1194,7 @@ const chargePoses=[
           feet[0].set(.709,.119,-.151);feet[1].set(-.681,.217,.22);
           hands[1].set(.574,.268,.354);
         }
-      } else if(win){
+      } else if(win&&!muay){
         lean=-.107; y+=.069; yaw=.483;turnHead=.463;headTilt=.176;
         hands=[V(.245,2.653+idle,-.122),V(-.103,1.295,.381)];
         if(judo){
@@ -1176,24 +1211,18 @@ const chargePoses=[
         }else if(lin){
           hands[0].set(.578,1.49,-.082);hands[1].set(.515,1.5,.093);
           lean=.16;headTilt=-.107;feet[0].x=.224;feet[1].x=-.169;
-        }else if(muay){
-          // Le wai : mains jointes devant le visage.
-          hands[0].set(.497,1.695,-.052);hands[1].set(.489,1.695,.066);
-          lean=.117;headTilt=-.163;feet[0].x=.231;feet[1].x=-.217;
         }else if(nage){
           // Bras levés l'un au-dessus de l'autre : la mâchoire claque.
           const snap=abs(sin(t*3.4));
           hands[0].set(.79,1.99+.24*snap,-.06);hands[1].set(.74,1.47-.2*snap,.14);
           lean=.12;headTilt=-.05;feet[0].set(.53,.119,-.2);feet[1].x=-.45;y-=.11;
         }
-      } else if(poster&&!judo&&!lin){
+      } else if(poster&&!judo&&!lin&&!roda&&!nage&&!muay){
         lean=rugby?.47:.348; yaw=.491;turnHead=.604;headTilt=-.052;
         y-=.059;x=.031;
         feet=[V(.547,.122,-.166),V(-.574,.12,.225)];
         hands=[V(.926,1.748+idle,.371),V(-.387,1.002+idle,.482)];
         if(rugby)hands[0].set(1.079,1.569+idle,-.101);
-        if(muay)hands=[V(.874,1.741+idle,-.104),V(.517,1.331-idle,.442)];
-        if(nage)hands=[V(.928,1.69+idle,-.13),V(.872,1.137-idle,.401)];
       }
 
       const poseAttack=quick||side||high||low||special||a.startsWith('air')||a==='grab'||a==='follow'||ult;
@@ -1684,7 +1713,7 @@ const chargePoses=[
         return A.clone().addScaledVector(d,x).addScaledVector(dir.clone().addScaledVector(d,-dir.dot(d)).normalize(),sqrt(max(.002,l1*l1-x*x)))};
       // Deux mains passées chacune du côté de l'autre épaule (le buste a tourné sous des cibles fixes) : les bras se
       // croiseraient à travers la poitrine, chaque main reprend donc son côté. Pas pour un objet tenu, le club, ni une main posée au sol.
-      const crossed=!(holds&&!foot)&&!golf&&min(hands[0].y,hands[1].y)>.6&&local(hands[0].clone().setY(hands[0].y-1.152)).x<-.1&&local(hands[1].clone().setY(hands[1].y-1.152)).x>.1;
+      const crossed=!(holds&&!foot)&&!golf&&!(muay&&(win||ult))&&min(hands[0].y,hands[1].y)>.6&&local(hands[0].clone().setY(hands[0].y-1.152)).x<-.1&&local(hands[1].clone().setY(hands[1].y-1.152)).x>.1;
       const tendre=(w,from,L)=>{const d=w.clone().sub(from),n=d.length();if(n<L)w.addScaledVector(d,min(.28,L-n)/n);if(p.ground&&!roll)w.y=max(w.y,.165-1.152)};
       const grip=V();
       for(let i=0;i<2;i++){
@@ -1739,7 +1768,7 @@ const chargePoses=[
         reach(toe,hip,fold(K1,K2),(wheel?1.247/1.122:1.03)*(K1+K2));
         // Le genou suit l'avant de la jambe ; s'il passait sous le sol (fente basse, jambe arrière), la hanche
         // tourne la jambe du plus petit angle qui le garde au-dessus (.24 : épaisseur d'une cuisse en pantalon large).
-        const kneeTo=(ouvert&&i?toe.clone().add(V(-.4,.5,0)):front(toe,hip)).add(V(0,.131,s*.346)),legAxis=toe.clone().sub(hip).normalize();
+        const kneeTo=(ouvert&&i?toe.clone().add(muay?V(-.3,.5,.4):V(-.4,.5,0)):front(toe,hip)).add(V(0,.131,s*.346)),legAxis=toe.clone().sub(hip).normalize();
         let best=kneeTo.clone(),high=-Infinity;
         for(const turn of [0,.5,-.5,1,-1,1.6,-1.6]){
           const t=kneeTo.clone().applyAxisAngle(legAxis,turn),y=bendAt(hip,toe,t,K1,K2).y;
@@ -1792,14 +1821,14 @@ const chargePoses=[
         chain(limb.upper,limb.lower,shoulder,wrist,elbow,L1,L2);
         limb.shoe.position.copy(toe);
         const toeAngle=mix(rolling||toe.y>-.975?toeLift[i]:0,i?rotation-TAU:rotation,support);
-        limb.shoe.rotation.set(0,i?ouvert?-2.75:-.34:.169,toeAngle,'ZXY');
+        limb.shoe.rotation.set(0,i?ouvert?muay?-1.9:-2.75:-.34:ouvert&&muay?-.5:.169,toeAngle,'ZXY');
         limb.fingers.position.copy(wrist);
         const angle=handAngle!==null&&ballHand===i?handAngle:Math.atan2(wrist.y-knee.y,wrist.x-knee.x);
         const flat=rotation+(i?0:PI);
         const palmAngle=angle+Math.atan2(sin(flat-angle),cos(flat-angle))*palm;
         // La main prolonge l'avant-bras en 3D : sans la profondeur, un avant-bras tourné vers l'arrière tordait le poignet.
         const free=handAngle===null||ballHand!==i?1-palm:0;
-        limb.fingers.rotation.set(s*.18,-Math.atan2((wrist.z-knee.z)*free,Math.hypot(wrist.x-knee.x,wrist.y-knee.y)),palmAngle,'ZYX');
+        limb.fingers.rotation.set(s*.18+i*tranche,-Math.atan2((wrist.z-knee.z)*free,Math.hypot(wrist.x-knee.x,wrist.y-knee.y)),palmAngle,'ZYX');
         if(tether&&(libre||i===ballHand)){
           const pris=wrist.clone().add(V(.194*cos(angle),.194*sin(angle),.123));
           // Pendant le double saut et la garde, la pose dit quelle main tient le ballon.
@@ -1823,15 +1852,17 @@ const chargePoses=[
         racket.position.copy(sides[1].fingers.position).addScaledVector(dir,courtMoves.LONG);
         racket.rotation.set(Math.asin(max(-1,min(1,-dir.z))),.75,Math.atan2(dir.x,-dir.y),'ZXY');
       }
-      const awake=ult||win||poster||p.hold?.key==='ult'?3:p.arms||0;
+      // eveil : paires de bras ouvertes. Une paire qui naît sort de l'épaule, et l'éventail s'écarte avec les suivantes.
+      const awake=p.hold?.key==='ult'?3:eveil;
       spirits.forEach((segments,n)=>{
         const k=n>>1,i=n%2,s=i?1:-1;
         for(const o of segments)o.visible=k<awake;
         if(k>=awake)return;
         const shoulder=V(-s*.231*M.shoulders,(.538-.094*k)*M.torso,-.093).applyQuaternion(trunk.quaternion).add(hips);
         // Au repos, ils s'ouvrent en éventail de part et d'autre de la tête.
-        const open=(i?2.04+.53*k:1.1-.53*k)+.073*sin(t*3.1+n*1.7);
-        const wrist=V(.91*cos(open),.91*sin(open),-.16).add(shoulder);
+        const pousse=saturate(awake-k),large=saturate(awake-1);
+        const open=(i?PI-mix(.75,1.1,large)+.53*k*large:mix(.75,1.1,large)-.53*k*large)+.073*sin(t*3.1+n*1.7);
+        const wrist=V(.91*cos(open),.91*sin(open),-.16).multiplyScalar(.82+.18*pousse).add(shoulder);
         if(p.hold?.key==='ult'){
           const punch=.5+.5*sin(p.hold.n*1.05+n*TAU/6);
           wrist.set(mix(.03,1.17,punch),.287+.37*(k-1)+.11*s,s*.21).add(hips);

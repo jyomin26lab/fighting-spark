@@ -38,7 +38,7 @@ function bodyAt(p,f){
  if(anim==='tumble')return spun(skeletonAt(p.body??p.id,'tumble',0),p.spin||0,1.152*shapeOf(p.body??p.id).h);
  if(p.act&&anim===p.act.key)return skeletonAt(p.body??p.id,anim==='dodge'&&!p.ground?'dodgeAir':anim+(p.act.back&&anim.endsWith('roll')?'B':'')+(p.act.side==='prone'&&['rise','riseroll','getup'].includes(anim)?'P':''),f??gestureOf(p));
  if(anim==='double')return skeletonAt(p.body??p.id,anim,p.double/doubleJump[p.id]);
- return skeletonAt(p.body??p.id,anim,anim==='idle'&&p.id===4?((p.now||0)/60*5.83+8)/(2*Math.PI)%1:0);
+ return skeletonAt(p.body??p.id,anim,anim==='idle'&&p.id===4?(p.now||0)/96%1:0);
 }
 // La culbute tourne autour du bassin, comme à l'image.
 function spun(s,angle,h){
@@ -178,7 +178,7 @@ function bakeBody(id,rig){
  const P=rig.parts,g=Object.create(Duel.prototype),height=rig.morph.height;let clock=0;
  const points=(p,beat)=>{
   // Deux appels éloignés dans le temps : le second est la pose elle-même, sans transition depuis la précédente.
-  clock+=10;if(beat!=null)clock+=((beat*2*Math.PI-id*2-clock*5.83)/5.83)%(2*Math.PI/5.83);
+  clock+=10;if(beat!=null)clock+=(beat*1.6-clock%1.6+1.6)%1.6;
   rig.pose(p,clock-10);rig.pose(p,clock);return jointsOf(rig);
  };
  const write=l=>l.flat().map(n=>{const k=clamp(Math.round(n*100)+2048,0,4095);return digits[k>>6]+digits[k&63]}).join('');

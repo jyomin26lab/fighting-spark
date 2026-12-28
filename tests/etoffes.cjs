@@ -52,15 +52,18 @@ require('../venus/gestes.js');require('../venus/modele.js');require('../nael/mod
  {const but=place.points();court.points().forEach((l,k)=>{if(k<5)return;const e=l.reduce((m,q,i)=>m+q.clone().sub(court.x).distanceTo(but[k][i].clone().sub(place.x)),0)/l.length;assert(e<.1,'Aya : tissu '+k+' se retrousse au demi-tour ('+e.toFixed(3)+')')})}
  Object.assign(court.p,{anim:'idle',vx:0,face:1});court.va(150);court.points().forEach((l,k)=>assert(Math.abs(centre(l,court)-centre(debout[k],{x:{x:0}}))<.08,'Aya : tissu '+k+' ne retombe pas en place'));}
 // 5. En duel, les tissus de Téo (culotte, basques, ceinture, bandeau) et de Malo (basque, ceinture, corde) traînent à la course, retombent et ne s'étirent pas.
-require('../story/toile.js');require('../venus/gestes.js');require('../venus/modele.js');require('../nael/modele.js');require('../teo/modele.js');require('../malo/modele.js');require('../lin/modele.js');global.feel=new Function(read('moves.js')+';return feel')();
-for(const [id,nom,combien] of [[2,'Téo',8],[3,'Malo',4],[5,'Lin',4]]){const cree=()=>{const rig=makeAthlete(id,false),p={id,i:0,anim:'idle',ground:true,face:1,ball:{},x:0,vx:0,now:0,stateT:0,meter:0,hp:0,stun:0},toiles=[];rig.root.traverse(o=>{if(o.name==='accessoire-toile')toiles.push(o)});assert.equal(toiles.length,combien);
+require('../story/toile.js');require('../venus/gestes.js');require('../venus/modele.js');require('../nael/modele.js');require('../teo/modele.js');require('../malo/modele.js');require('../lin/modele.js');require('../yara/modele.js');require('../mako/modele.js');require('../arun/modele.js');global.feel=new Function(read('moves.js')+';return feel')();
+// Arun lève le genou toutes les deux secondes : on mesure entre deux gestes, 100 images après son arrivée.
+// Yara ne s'arrête jamais : sa ginga porte le tissu de .02 par image, il peut donc bouger un peu plus sans trembler.
+for(const [id,nom,combien,calme=.03,attente=150] of [[2,'Téo',8],[3,'Malo',4],[5,'Lin',4],[4,'Yara',3,.04],[7,'Mako',3],[6,'Arun',5,.03,100]]){const cree=()=>{const rig=makeAthlete(id,false),p={id,i:0,anim:'idle',ground:true,face:1,ball:{},x:0,vx:0,now:0,stateT:0,meter:0,hp:0,stun:0},toiles=[];rig.root.traverse(o=>{if(o.name==='accessoire-toile')toiles.push(o)});assert.equal(toiles.length,combien);
   let t=0;return {p,x:rig.root.position,va:(n,f=()=>{})=>{for(let i=0;i<n;i++){t+=pas;p.stateT++;rig.pose(p,t);rig.root.updateMatrixWorld(true);rig.suivre(t);f(i)}},points:()=>toiles.map(o=>monde(rig,o))}};
  const taille=l=>new THREE.Box3().setFromPoints(l).getSize(new V()).length(),centre=(l,r)=>l.reduce((s,q)=>s+q.x,0)/l.length-r.x.x,court=cree(),place=cree();
- court.va(150);const debout=court.points();// Dans un pli serré, la doublure peut passer d'un côté à l'autre : deux épaisseurs, pas plus.
- let avant=debout;court.va(60,()=>{const l=court.points();l.forEach((l,i)=>l.forEach((q,k)=>assert(q.distanceTo(avant[i][k])<.03,nom+' : tissu '+i+' tremble')));avant=l});
+ court.va(attente);const debout=court.points();// Dans un pli serré, la doublure peut passer d'un côté à l'autre : deux épaisseurs, pas plus.
+ let avant=debout;court.va(60,()=>{const l=court.points();l.forEach((l,i)=>l.forEach((q,k)=>assert(q.distanceTo(avant[i][k])<calme,nom+' : tissu '+i+' tremble')));avant=l});
  // Même foulée, l'un avance, l'autre court sur place : l'écart est ce que le tissu traîne.
  place.va(210);for(const r of [court,place])Object.assign(r.p,{anim:'run',vx:6});const retard=debout.map(()=>0);
  for(let i=0;i<120;i++){court.x.x+=.1;court.va(1);place.va(1);if(i<60)continue;const fixe=place.points();court.points().forEach((l,k)=>{retard[k]+=(centre(l,court)-centre(fixe[k],place))/60;assert(l.every(q=>Number.isFinite(q.x)&&q.y>-.03),nom+' : tissu '+k+' perdu ou sous le sol');assert(taille(l)<taille(debout[k])*1.5,nom+' : tissu '+k+' s’étire')})}
  retard.forEach((r,k)=>assert(r<-.01,nom+' : tissu '+k+' ne traîne pas ('+r.toFixed(3)+')'));
- Object.assign(court.p,{anim:'idle',vx:0});court.va(150);court.points().forEach((l,k)=>assert(Math.abs(centre(l,court)-centre(debout[k],{x:{x:0}}))<.08,nom+' : tissu '+k+' ne retombe pas en place'));}
+ // 108 images : le total tombe juste sur trois gingas de Yara, et entre deux gestes d'Arun ; la comparaison se fait donc sur la même pose.
+ Object.assign(court.p,{anim:'idle',vx:0});court.va(108);court.points().forEach((l,k)=>assert(Math.abs(centre(l,court)-centre(debout[k],{x:{x:0}}))<.08,nom+' : tissu '+k+' ne retombe pas en place'));}
 console.log(W.TOPS.length+' hauts, '+W.LOWS.length+' bas, 5 carrures, '+Object.keys(gens).length+' personnages ; tissus au repos, en course et emportés : ok');
