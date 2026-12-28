@@ -231,6 +231,7 @@ const recit=(()=>{
   else if(cmd==='reset')act.carte?.();
  }
  // ── Image.
+ const DEHORS={fincours:[1,.84,.66],soir:[.86,.5,.46],nuit:[.13,.17,.4]};
  const NUIT=['plafond_nuit',{haut:0x10182a,bas:0x1a2840,sol:0x141c2c,n:0}];
  const near=(h,d=46)=>hypot(h.x-eye.x,h.z-eye.z)<d;
  // devant : quand un écran le montre de près (profil, sac, niveau), personne ne passe entre l'objectif et lui.
@@ -239,7 +240,7 @@ const recit=(()=>{
   clearWorld();L.root.visible=true;monde.cadre(flou);monde.percer(L,hero,!free&&!L.def.interieur);if(L.def.vaste)hikari.fondre(L,free||veil.k>.9);const cx=lens.position.x,cz=lens.position.z;
   for(const a of L.anims){const d=hypot(a.x-cx,a.z-cz);a.o.visible=!a.o.userData.range&&d<a.far+(free?20:8);if(a.o.visible)a.fn(a.o,t)}
   const sky=monde.ciel(...(L.def.interieur&&free&&free.k>.5&&act.ambiance==='veille'?NUIT:D.ciel));sky.visible=true;sky.position.set(cx,0,cz);if(L.def.horizon)hikari.horizon(L.id,P.heure).position.set(cx,(L.def.base||0)-1,cz);
-  monde.uPas.value.set(hero.x,hero.y,hero.z);monde.vole(t);hero.draw(t);let made=0;const devant=over&&free?hypot(hero.x-cx,hero.z-cz)+1.6:0;for(const h of gens){const loin=hypot(h.x-cx,h.z-cz),seen=loin>devant&&loin<(h.loin||44)*(free?1.9:1);if(!seen){h.hide();continue}if(!h.rig){if(made++&&veil.k<1)continue}
+  monde.dehors.value.setRGB(...DEHORS[P.heure]||[1,1,1]);monde.uPas.value.set(hero.x,hero.y,hero.z);monde.vole(t);hero.draw(t);let made=0;const devant=over&&free&&!over.plein?hypot(hero.x-cx,hero.z-cz)+1.6:0;for(const h of gens){const loin=hypot(h.x-cx,h.z-cz),seen=loin>devant&&loin<(h.loin||44)*(free?1.9:1);if(!seen){h.hide();continue}if(!h.rig){if(made++&&veil.k<1)continue}
    // Au loin, quelqu'un d'immobile se repose un dessin sur trois : l'œil ne le voit pas, le téléphone si.
    h.draw(t,free||loin<22||h.moved>.012||(frames+(h.seed*9|0))%3===0||h.net)}
   for(const f of foule){if(f.corps){if(f.o)f.o.visible=false;continue}const seen=hypot(f.x-cx,f.z-cz)<(f.loin||62)*(free?2:1);if(!seen){if(f.o)f.o.visible=false;continue}if(!f.o&&!monde.cuit(f)&&made++&&veil.k<1)continue;

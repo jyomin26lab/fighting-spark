@@ -42,7 +42,9 @@ const monde=(()=>{
   net=m=>{const was=m.onBeforeCompile;m.onBeforeCompile=function(s,r){was.call(this,s,r);s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','diffuseColor*=texture2D(map,vMapUv,-.7);')};return m},
   // Vue de loin, la transparence d'un feuillage se moyenne et il s'amincit : on lui rend sa densité, d'autant plus que l'image est réduite.
   touffu=m=>{const was=m.onBeforeCompile;m.onBeforeCompile=function(s,r){was.call(this,s,r);s.fragmentShader=s.fragmentShader.replace('#include <alphatest_fragment>','{vec2 px=vMapUv*vec2(textureSize(map,0));vec2 gx=dFdx(px),gy=dFdy(px);diffuseColor.a*=1.+.25*max(0.,.5*log2(max(max(dot(gx,gx),dot(gy,gy)),1.)));}\n#include <alphatest_fragment>')};return m};
- const papier=image('papier',()=>net(Object.assign(new T.MeshStandardMaterial(carte({roughness:.95})),{userData:{gain,front,sheen:{value:.1}}})),SURFACE_LAYERS.DECAL),vitre=image('vitre',()=>net(new T.MeshBasicMaterial(carte())),SURFACE_LAYERS.DECORATION);
+ const papier=image('papier',()=>net(Object.assign(new T.MeshStandardMaterial(carte({roughness:.95})),{userData:{gain,front,sheen:{value:.1}}})),SURFACE_LAYERS.DECAL),// Ce qu'on voit par une fenêtre a l'heure du dehors ; un écran allumé, sur la même matière, garde la sienne.
+  dehors={value:new T.Color(1,1,1)},ciel_=m=>{const was=m.onBeforeCompile,z=art.zone('vue-ville')||[0,0,0,0];m.onBeforeCompile=function(s,r){was.call(this,s,r);s.uniforms.uDehors=dehors;s.uniforms.uVue={value:new T.Vector4(...z)};s.fragmentShader='uniform vec3 uDehors;uniform vec4 uVue;\n'+s.fragmentShader.replace('#include <alphatest_fragment>','{vec2 q=vMapUv*vec2(textureSize(map,0));q.y=float(textureSize(map,0).y)-q.y;vec2 e=step(uVue.xy,q)*step(q,uVue.xy+uVue.zw);diffuseColor.rgb*=mix(vec3(1.),uDehors,e.x*e.y);}\n#include <alphatest_fragment>')};return m},
+  vitre=image('vitre',()=>ciel_(net(new T.MeshBasicMaterial(carte()))),SURFACE_LAYERS.DECORATION);
  const plante=image('plante',()=>{const m=new T.MeshStandardMaterial(carte({roughness:.95}));Object.assign(m.userData,{gain:{value:new T.Vector3(.8,.8,.78)},front:{value:new T.Vector3(.8,.8,.78)},sheen:{value:0}});m.onBeforeCompile=feuille.pli;return touffu(m)});
 
  // ── Fondu tramé entre deux versions d'un même endroit. Le temps du fondu, les maillages empruntent un double de leur matériau (même programme, son propre réglage).
@@ -408,18 +410,19 @@ const monde=(()=>{
  // ── Ciel : un dôme en dégradé qui suit la caméra, avec le soleil et des nuages à facettes.
  const domes={};
  // peint : panorama posé sur la voûte ; il se fond dans la brume en bas, dans la couleur du zénith en haut.
- function ciel(key,{haut,bas,sol,soleil,nuages=0xffffff,n=9,peint}){
+ function ciel(key,{haut,bas,sol,soleil,nuages=0xffffff,n=9,peint,teinte=0xffffff,etoiles=0}){
   if(domes[key])return domes[key];const g=new T.Group(),b=new Moule(),N=24,R=400,row=[[-.25,sol],[-.02,bas],[.1,bas],[.32,null],[.7,haut],[1,haut]];
   const mixc=(a,b,k)=>{const f=s=>round(mix(a>>s&255,b>>s&255,k));return f(16)<<16|f(8)<<8|f(0)},cols=row.map(([y,c])=>c??mixc(bas,haut,.6)),P=(y,i)=>{const r=sqrt(max(0,1-y*y));return [R*r*cos(i/N*TAU),R*y,R*r*sin(i/N*TAU)]};
   const pos=[],col=[];for(let j=1;j<row.length;j++)for(let i=0;i<N;i++){const q=[[j-1,i],[j-1,i+1],[j,i+1],[j-1,i],[j,i+1],[j,i]];for(const [a,e] of q){pos.push(...P(row[a][0],e));col.push(...rgb(cols[a]))}}
   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('color',new T.Float32BufferAttribute(col,3));
   const basic=new T.MeshBasicMaterial({vertexColors:true,fog:false,side:T.DoubleSide,depthWrite:false});const dome=new T.Mesh(geo,basic);dome.renderOrder=-5;g.add(dome);
-  if(art.a(peint)){n=0;const p=[],u=[],c=[],E=[[-.03,.02,0],[.03,.12,.9],[.1,.24,1],[.36,.6,1],[.58,.86,1],[.7,1,0]],M=48;for(let j=1;j<E.length;j++)for(let i=0;i<M;i++)for(const [a,e] of [[j-1,i],[j-1,i+1],[j,i+1],[j-1,i],[j,i+1],[j,i]]){p.push(...P(E[a][0],e/2).map(v=>v*.99));u.push(e/M*4,E[a][1]);c.push(1,1,1,E[a][2])}
+  if(art.a(peint)){n=0;const p=[],u=[],c=[],E=[[-.03,.02,0],[.03,.12,.9],[.1,.24,1],[.36,.6,1],[.58,.86,1],[.7,1,0]],M=48;for(let j=1;j<E.length;j++)for(let i=0;i<M;i++)for(const [a,e] of [[j-1,i],[j-1,i+1],[j,i+1],[j-1,i],[j,i+1],[j,i]]){p.push(...P(E[a][0],e/2).map(v=>v*.99));u.push(e/M*4,E[a][1]);c.push(...rgb(teinte),E[a][2])}
    const v=new T.BufferGeometry();v.setAttribute('position',new T.Float32BufferAttribute(p,3));v.setAttribute('uv',new T.Float32BufferAttribute(u,2));v.setAttribute('color',new T.Float32BufferAttribute(c,4));const m=new T.Mesh(v,new T.MeshBasicMaterial({map:art.tex(peint),vertexColors:true,transparent:true,fog:false,side:T.DoubleSide,depthWrite:false}));m.renderOrder=-4.5;g.add(m)}
   for(let i=0;i<n;i++){const a=i/n*TAU+noise(i)*.6,h=60+60*noise(i+3),r=330;for(let j=0;j<4;j++)b.blob(r*cos(a+j*.045),h+5*sin(j*2.1+i),r*sin(a+j*.045),15+7*noise(i+j),6+5*noise(j+i*2),8,nuages,i*7+j,.16,[shade(nuages,.86),nuages,nuages])}
+  for(let i=0;i<etoiles;i++){const a=noise(i*3.7)*TAU,h=.24+.7*noise(i*5.3+1),r=1-h*h,s=.8+1.3*noise(i*2.9);b.at(372*sqrt(r)*cos(a),372*h,372*sqrt(r)*sin(a),-a-PI/2,()=>{for(const k of [1,-1])b.tri([0,s*1.6,0],[k*s,0,0],[0,-s*1.6,0],i%7?0xe8f0ff:0xffe8b0),b.tri([0,-s*1.6,0],[k*s,0,0],[0,s*1.6,0],i%7?0xe8f0ff:0xffe8b0)})}
   if(soleil){const [a,h,c]=soleil;b.at(350*cos(a),h,350*sin(a),-a-PI/2,()=>{b.disc?.call;const q=[...Array(18)].map((_,i)=>[17*cos(i/18*TAU),17*sin(i/18*TAU)]);for(let i=0;i<18;i++){const e=q[i],f=q[(i+1)%18];b.tri([0,0,0],[e[0],e[1],0],[f[0],f[1],0],c);b.tri([0,0,0],[f[0],f[1],0],[e[0],e[1],0],c)}})}
   const m=new T.Mesh(b.geo(),basic);m.renderOrder=-4;g.add(m);g.visible=false;world.add(g);return domes[key]=g;
  }
- return {T,Moule,Kit,instances,Habitant,Figurant,figure,poussiere,vole,uPas,cuit:f=>baked.has(f.key||JSON.stringify([f.look,f.geste,f.id])),props,prop,lieu,places,connu,open,lens,eye,cadre,pres,percer,suivre,vueAt,ciel,emprunte,venir,partir,SURFACE_LAYERS,vent,houle,attach,dress,shade,noise,mix,ease,uT,pierre,terre,lueur,feuille,papier,vitre,eau,coupe,fiche,WALK,RUN,SPRINT,
+ return {T,Moule,Kit,instances,Habitant,Figurant,figure,poussiere,vole,uPas,dehors,cuit:f=>baked.has(f.key||JSON.stringify([f.look,f.geste,f.id])),props,prop,lieu,places,connu,open,lens,eye,cadre,pres,percer,suivre,vueAt,ciel,emprunte,venir,partir,SURFACE_LAYERS,vent,houle,attach,dress,shade,noise,mix,ease,uT,pierre,terre,lueur,feuille,papier,vitre,eau,coupe,fiche,WALK,RUN,SPRINT,
   get here(){return here},set here(v){here=v},get shot(){return shot},set shot(v){shot=v}};
 })();

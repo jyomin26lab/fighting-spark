@@ -58,8 +58,8 @@ const habitants=(()=>{
  // Revenir le voir, c'est relever son défi : gagné, ou assez de fois tenté pour qu'il s'y attache, il donne le pin's de son art.
  const ARENES=['basket','dojo','foot','cour','roda','cour','ring','piscine','cour','cour'],TENUES=['haut_11','palette_12','palette_13','haut_12','palette_14','palette_15','palette_16','accessoire_10','accessoire_9','palette_18'];
  const visite=i=>function*(h){
-  const id=COACHS[i],k='observe_'+i,P=recit.P,sien=P.style===i;
-  if(sien?!flag('mission_coach'):!flag(k)){yield* dire(h,['coach_'+id+'_visite explique content']);if(!sien){flag(k,true);Partie.lier(P,id,3);yield* recompenser({xp:12,maitrise:[i,16]});if([...Array(9)].every((_,n)=>n===P.style||flag('observe_'+n)))yield* sac.recevoir('prodige')}return}
+  const id=COACHS[i],k='observe_'+i,P=recit.P;
+  if(!flag(k)){yield* acte1.visiter(i)(h);return}
   const deja=!!P.pins[id];yield* dire(h,[deja?'coach_'+id+'_visite explique content':'defi_'+id+' garde decide']);if(yield* recit.choix('duel_oui','duel_non')){yield* dire(h,['coach_plus_tard hausse content']);return}
   const c=TENUES[i],r=yield* combat.duel({qui:id,nom:null,style:i,arene:ARENES[i],niveau:1.15,vies:2,...(id==='venus'?{mission:'lotus'}:{}),xp:deja?20:70,jetons:deja?0:4,maitrise:[i,deja?6:20],garde:deja?[]:[c],objets:deja?[]:[c.startsWith('haut')?'gain_tenue':c.startsWith('pal')?'gain_couleurs':'gain_accessoire']});
   if(r.abandon){yield* dire(h,['coach_plus_tard hausse content']);return}Partie.lier(P,id,r.gagne?12:7);yield* dire(h,['coach_'+id+'_fin salut content']);if(!deja&&(r.gagne||P.relations[id]>=24)){P.garde[c]=true;yield* sac.recevoir(id)}
@@ -68,7 +68,7 @@ const habitants=(()=>{
  // ── Zones. L'heure change qui est dehors : beaucoup de monde le matin, presque personne le soir.
  const tenue=(n,o)=>passant(n,o);
  const zones={
-  residentiel:P=>{const soir=P.heure==='soir',L=[
+  residentiel:P=>{const soir=Partie.sombre(P),L=[
    {...un('gaspard',{x:120.5,z:-103,dir:S,geste:'jardine',outil:'arrosoir',extra:spark.pousse,parler:dit('gaspard_1 jardine content','gaspard_2 montre joie')})},
    {...un('facteur',{x:3,z:80,geste:'attente',outil:'sacpostal',passe:true,eclat:.18,teinte:'#ffd84a',pace:.24,path:[[2.8,50],[4.6,8],[-1,-50],[8,-108,'donne',70,E],[-1,-50],[4.6,8],[2.8,50],[-4.4,100,'donne',70,O]]})},
    {...un('nana',{x:47,z:25,dir:S,geste:P.drapeaux.barrette===2?'joie':'triste',parler:barrette,extra:P.drapeaux.barrette===2?spark.etincelles:null})},
@@ -81,7 +81,7 @@ const habitants=(()=>{
    fig('banc_1',-50.4,-40.8,tenue(21,{adulte:true}),'arrose',E),fig('jeu_1',36,9,tenue(23,{adulte:false,age:11}),'joie',E),fig('jeu_2',39,10,tenue(25,{adulte:false,age:11}),'rit',O),fig('balai',-24.4,121.6,tenue(27,{adulte:true}),'balaie',N)];
    if(!soir)L.push(marcheur('e1',[[0,170],[-2,140],[-6,100],[2,50],[4,6]],eleve(1),{cote:2.1}),marcheur('e2',[[4,6],[-2,-50],[8,-110],[10,-180]],eleve(2),{cote:2}),marcheur('e3',[[0,150],[-6,100],[2,50],[4,6],[-2,-50],[8,-110]],eleve(4),{cote:-2,d:90}),marcheur('v1',[[-4,114],[-40,118],[-90,121]],tenue(31,{adulte:true}),{cote:1.5}),marcheur('v2',[[2,52],[40,56],[84,50],[126,44]],tenue(33,{adulte:true}),{cote:1.4}),marcheur('v3',[[4,6],[-30,10],[-66,6],[-100,-4]],tenue(36,{adulte:true}),{cote:-1.5}),marcheur('j1',[[-3,112],[40,116],[90,112],[132,98]],tenue(38,{haut:'debardeur',bas:'short'}),{cote:-1.4,v:4.6}));
    return L},
-  centre:P=>{const soir=P.heure==='soir',L=[
+  centre:P=>{const soir=Partie.sombre(P),L=[
    {id:'marchand',nom:'marchand',look:tenue(14,{adulte:true,corps:'rond',haut:'tablier',palette:3}),timbre:.9,x:50.4,z:41,dir:S,geste:'jongle',extra:spark.fruits,parler:vendre(['pomme','onigiri','chaussures','fragment'],'marchand_1 jongle rire','marchand_2 enthousiaste joie')},
    {id:'peintre',nom:'peintre',look:tenue(16,{adulte:true,haut:'blouse',accessoire:'bonnet',coiffure:'long',teintes:{haut:'#e8f0ff',accent:'#ff6ab0'}}),x:-14,z:14,dir:S+.5,geste:'peint',outil:'pinceau',extra:spark.toile,parler:dit('peintre_1 peint content')},
    ...(soir?[]:[{...un('nino',{x:5.4,z:62,dir:S,geste:'jongle',extra:spark.ballonpied,veut:'duel',parler:defi({avant:['nino_1 salut joie','nino_2 enthousiaste joie'],non:'nino_non hausse calme',encore:'nino_encore enthousiaste joie',gagne:['nino_gagne nuque rire'],perd:['nino_perd joie rire'],style:2,arene:'marche',niveau:.35,xp:45,jetons:3})})},
@@ -99,7 +99,7 @@ const habitants=(()=>{
    chat('chat_p',44,-28.4,0xe89a4a,N),oiseaux('ois_p1',10,20,7,0xffffff),oiseaux('ois_p2',-110,30,6,0xffffff),chien('chien_p',70,14,0xf0e0c0,4),
    fig('p1',-66,24,tenue(51,{adulte:false,haut:'debardeur',bas:'short'}),'tir',N),fig('p2',-57,19,tenue(52,{adulte:false,haut:'sport',bas:'short'}),'joie',N),fig('p3',-20,16,tenue(53,{adulte:true}),'assis_sol',N),fig('p4',-18.4,16.4,tenue(54,{adulte:true}),'assis_sol',N),fig('p5',112,30,tenue(55,{adulte:false,age:11}),'genou',N),
    marcheur('r1',[[-190,-24],[-150,-22],[-80,-24],[0,-24]],tenue(38,{haut:'debardeur',bas:'short'}),{cote:1.6,v:4.6}),marcheur('r2',[[0,-24],[80,-24],[116,-22]],tenue(33,{adulte:true}),{cote:-1.6}),marcheur('r3',[[-80,-24],[0,-24]],tenue(36,{adulte:true}),{cote:-1.4})],
-  route:P=>{const soir=P.heure==='soir';return [
+  route:P=>{const soir=Partie.sombre(P);return [
    ...(soir?[]:[{...un('dario',{x:101,z:213,dir:S,geste:'dribble',extra:spark.dribble,veut:'duel',parler:defi({avant:['dario_0 dribble decide','dario_1 enthousiaste joie'],non:'dario_non hausse calme',encore:'dario_encore dribble decide',gagne:['dario_gagne nuque content'],perd:['dario_perd joie rire'],style:0,arene:'basket',niveau:1.1,pin:'combatif',xp:60,jetons:4,garde:['pose_2'],objets:['gain_pose']})})},
     {...un('saki',{x:38,z:140,dir:S,geste:'katas',veut:'duel',parler:defi({avant:['saki_1 incline calme','saki_2 ecoute content'],non:'saki_non incline calme',encore:'saki_encore incline decide',gagne:['saki_gagne incline content'],perd:['saki_perd explique content'],style:1,arene:'parc',niveau:.8,xp:55,jetons:3})})},
     {...un('toma',{x:92,z:-43,dir:S,geste:'garde',veut:'agir',parler:match({flag:'foot_joue',avant:['toma_1 enthousiaste joie','toma_2 poings decide'],non:'toma_non hausse calme',encore:'toma_encore poings decide',gagne:'toma_gagne nuque surprise',perd:'toma_perd joie rire',style:2,arene:'foot',niveau:.4,points:3,minutes:2,gardien:true,garde:['accessoire_5'],objets:['gain_accessoire']})})},
@@ -110,7 +110,7 @@ const habitants=(()=>{
    {id:'pagayeur',nom:'pecheur',look:tenue(18,{adulte:true,cheveux:7,accessoire:'bonnet'}),timbre:.78,x:10,z:-14,dir:N,geste:'assis_sol',parler:dit('route_eau_1 assis_sol calme')},
    chat('chat_r',-14,280,0x6a5a4a),oiseaux('ois_r1',12,250,6),oiseaux('ois_r2',60,-120,5),oiseaux('ois_r3',-30,-245,6),chien('chien_r',56,176,0xf0e0c0,3),
    ...(soir?[]:[marcheur('q1',[[0,320],[-6,284],[26,236],[60,186],[44,136]],eleve(1),{cote:1.9}),marcheur('q2',[[-6,104],[-28,68],[-2,34],[2,12]],eleve(2),{cote:1.8}),marcheur('q3',[[18,-52],[58,-90],[66,-140],[32,-188]],eleve(4),{cote:1.9}),marcheur('q4',[[4,-18],[18,-52],[58,-90],[66,-140],[32,-188],[-20,-214],[-38,-262]],tenue(38,{haut:'debardeur',bas:'short'}),{cote:-1.8,v:4.8})])]},
-  parc:P=>{const soir=P.heure==='soir';return [
+  parc:P=>{const soir=Partie.sombre(P);return [
    {id:'danseuse',nom:'danseuse',look:tenue(71,{adulte:true,corps:'elance',coiffure:'chignon',haut:'debardeur',bas:'jupe',palette:4}),x:-16,z:22,dir:S,geste:'danse',extra:spark.rubans,parler:dit('danseuse_1 danse content')},
    ...(soir?[]:[{...un('jules',{x:-84,z:-52,dir:S,geste:'jongle',extra:spark.ballonpied,veut:'agir',parler:jongles})},
     {...un('marco',{x:104,z:46,dir:S,geste:'swing',veut:'agir',parler:match({flag:'tennis_joue',avant:['marco_1 salut content','marco_2 swing joie'],non:'marco_non hausse calme',encore:'marco_encore swing decide',gagne:'marco_gagne essouffle content',perd:'marco_perd joie rire',style:8,arene:'tennis',niveau:.5,points:3,garde:['accessoire_8'],objets:['gain_accessoire']})})},
@@ -120,13 +120,13 @@ const habitants=(()=>{
    chat('chat_k',38,-106,0xf4efe4),oiseaux('ois_k1',10,30,8),oiseaux('ois_k2',-20,-100,6),oiseaux('ois_k3',30,140,6),chien('chien_k',-30,-110,0xc88a4a,4),
    fig('pq1',-24,-113,tenue(73,{adulte:true}),'assis_sol',S),fig('pq2',-22.4,-112.4,tenue(74,{adulte:false,age:11}),'assis_sol',S),fig('pq3',-26,-111.6,tenue(75,{adulte:true}),'assis_sol',S),
    marcheur('w1',[[0,180],[2,140],[-2,90],[0,38]],soir?tenue(31,{adulte:true}):eleve(1),{cote:2.4}),...(soir?[]:[marcheur('w2',[[3,-84],[-2,-132],[0,-180]],eleve(2),{cote:2.4}),marcheur('w3',[[-34,0],[-70,2],[-104,8],[-150,2],[-172,-34],[-168,-96],[-140,-140],[-80,-150],[-34,-146]],tenue(38,{haut:'debardeur',bas:'short'}),{cote:1.2,v:4.8}),marcheur('w4',[[1,132],[50,138],[104,130],[156,112]],tenue(33,{adulte:true}),{cote:1.2}),marcheur('w5',[[34,0],[62,6],[108,8],[158,2]],tenue(36,{adulte:true}),{cote:-1.2})])]},
-  scolaire:P=>{const soir=P.heure==='soir';return [
+  scolaire:P=>{const soir=Partie.sombre(P);return [
    ...(soir?[]:[{id:'delegue',nom:'eleve',look:eleve(9),x:4.3,z:84,dir:S,geste:'explique',parler:dit('delegue_1 montre content')},{id:'gardien',nom:'gardien',look:tenue(81,{adulte:true,corps:'costaud',haut:'chemise',accessoire:'casquette',palette:3}),timbre:.8,x:7,z:-46,dir:S,geste:'salut',parler:dit('gardien_1 salut content')},
     fig('s1',-4.8,60,eleve(5),'rit',E),fig('s2',-3,60.4,eleve(6),'parle',O),fig('s3',9,20,eleve(7),'telephone',O),fig('s4',-8,-38,eleve(8),'etire',E),
     marcheur('t1',[[0,160],[0,110],[2,60],[0,10]],eleve(1),{cote:3}),marcheur('t2',[[0,10],[0,-40],[0,-54]],eleve(2),{cote:3}),marcheur('t3',[[0,110],[2,60],[0,10],[0,-40]],eleve(4),{cote:-3,d:30}),marcheur('t4',[[-148,98],[-100,96],[-50,100],[0,98]],tenue(33,{adulte:true}),{cote:1.7}),marcheur('t5',[[0,98],[54,100],[104,94],[148,98]],tenue(36,{adulte:true}),{cote:-1.7})]),
    chat('chat_s',90.6,1.6,0x4a4a58),chat('chat_s2',-52,99,0xe89a4a),oiseaux('ois_s',-8,-78,6)]},
-  academie:P=>{const soir=P.heure==='soir',A=academie.COACHS;return [
-   ...COACHS.map((id,i)=>({...un(id,{x:A[i][0],z:A[i][1],dir:A[i][2],geste:['levite','incline','jongle','bras_croises','danse','pense','garde','hanches','swing','explique'][i],extra:[spark.levite,null,spark.ballonpied][i]||null,veut:i===P.style&&P.etape==='coach'?'duel':'parler',parler:i===P.style&&P.etape==='coach'?acte1.lecon:visite(i)})})),
+  academie:P=>{const soir=Partie.sombre(P),A=academie.COACHS;return [
+   ...COACHS.map((id,i)=>({...un(id,{x:A[i][0],z:A[i][1],dir:A[i][2],geste:['levite','incline','jongle','bras_croises','danse','pense','garde','hanches','swing','explique'][i],extra:[spark.levite,null,spark.ballonpied][i]||null,veut:P.etape==='coach'?'agir':'parler',parler:P.etape==='coach'?acte1.visiter(i):visite(i)})})),
    ...(soir?[]:[{...un('isao',{x:16,z:84,dir:S,geste:'danse',veut:'duel',parler:defi({avant:['isao_1 enthousiaste joie','isao_2 danse joie'],non:'isao_non hausse content',encore:'isao_encore danse joie',gagne:['isao_gagne rit rire'],perd:['isao_perd joie rire'],style:4,arene:'cour',niveau:1.2,pin:'champion',xp:60,jetons:4,garde:['pose_3'],objets:['gain_pose']})})},
     ...[[-14,70,'garde',5],[-11.6,70,'katas',6],[-9.2,70,'garde',7],[22,104,'rit',8],[23.8,104,'parle',1],[-26,100,'assis_sol',2],[-24.4,100.6,'assis_sol',4],[36,76,'danse',9],[-34,60,'enthousiaste',5]].map(([x,z,g,n],i)=>fig('y'+i,x,z,eleve(n+20+i*10),g,[S,S,S,E,O,S,S,S,E][i])),
     ...[[-130,-110,'course'],[-118,-124,'pompe'],[124,-26,'poings'],[-130,56,'katas']].map(([x,z,g],i)=>fig('z'+i,x,z,tenue(82+i,{adulte:false,haut:'sport',bas:'short',palette:i*3}),g==='course'?'etire':g,S)),
@@ -135,7 +135,7 @@ const habitants=(()=>{
     marcheur('ft1',[[-136,-122],[-116,-110],[-106,-120]],tenue(118,{adulte:false,haut:'sport',bas:'short',palette:2}),{cote:.6,v:4.4}),marcheur('ft2',[[-108,-108],[-126,-124],[-138,-112]],tenue(119,{adulte:false,haut:'sport',bas:'short',palette:5}),{cote:.6,v:4.1,d:8}),
     ...[[-119,-113,'tir',O],[-138,-116,'garde',E],[-112,-122,'tir',O]].map(([x,z,g,d],i)=>fig('fa'+i,x,z,tenue(121+i,{adulte:false,haut:'sport',bas:'short',palette:i?5:2}),g,d)),
     ...[[-136,33],[-132,33],[-128,33],[-134,37],[-130,37]].map(([x,z],i)=>fig('dk'+i,x,z,tenue(126+i,{adulte:false,haut:'kimono',bas:'pantalon',palette:i}),'katas',N,{off:0})),
-    ...[[-3.6,-69],[3.2,-68.4],[0,-66.4]].map(([x,z],i)=>fig('am'+i,x,z,tenue(132+i,{adulte:false,haut:'debardeur',palette:i*3}),i?'danse':'enthousiaste',S)),
+    ...(P.etape==='ceremonie'?[]:[[-3.6,-69],[3.2,-68.4],[0,-66.4]]).map(([x,z],i)=>fig('am'+i,x,z,tenue(132+i,{adulte:false,haut:'debardeur',palette:i*3}),i?'danse':'enthousiaste',S)),
     marcheur('g5',[[-70,108],[-72,60],[-74,20],[-72,-20]],tenue(38,{haut:'debardeur',bas:'short'}),{cote:1.6,v:4.8})]),
    chat('chat_ac',9,26,0xf4efe4),oiseaux('ois_ac',-10,112,8),oiseaux('ois_ac2',20,-60,6)]},
   // Intérieurs.
@@ -145,15 +145,15 @@ const habitants=(()=>{
   superette:()=>[{id:'caissier',nom:'marchand',look:tenue(97,{adulte:true,haut:'tablier',palette:2}),x:5,z:-.7,dir:S,geste:'salut',portee:2.6,parler:vendre(['pomme','onigiri','sandwich','bento','isotonique','barre'],'caissier_1 salut content')},fig('sp1',-1.9,1.6,tenue(98,{adulte:true}),'pense',N)],
   labo_accueil:P=>[{id:'assistante',nom:'assistante',look:tenue(99,{adulte:true,haut:'blouse',cheveux:3,teintes:{haut:'#fbfaf4',accent:'#f08a2a'}}),x:-4.6,z:-1.6,dir:S,geste:'explique',portee:2.6,parler:dit(apres('tuto')?'assistante_2 salut content':'assistante_1 montre content')}],
   labo_recherche:()=>[{...un('chercheuse',{x:-6.4,z:.4,dir:N,geste:'telephone',humeur:'inquiet',outil:'telephone',parler:function*(h){if(!flag('indice_appel')){flag('indice_appel',true);recit.joue(h.id,'dos');h.dir=N;yield* recit.say(h.id,'appel_1',{geste:'telephone',humeur:'inquiet',regard:false});yield* recit.say(h.id,'appel_2',{geste:'telephone',humeur:'inquiet',regard:false});recit.tourne(h.id,'hero');yield* recit.wait(24)}yield* dire(h,['appel_3 nuque surprise'])}})}],
-  ecole:P=>{const soir=P.heure==='soir';return [
+  ecole:P=>{const soir=Partie.sombre(P);return [
    {...un('accueil',{x:4.4,z:-3.6,dir:S,geste:'attente',portee:2.4,parler:apres('coach')?dit('accueil_apres montre content'):function*(){yield* acte1.rentree()}})},
    {...un('ito',{x:-14.4,z:-9.2,dir:S,geste:'explique',parler:dit('ito_1 explique content','ito_2 pense calme')})},
    {id:'infirmier',nom:'infirmier',look:tenue(101,{adulte:true,haut:'blouse',teintes:{haut:'#f4fbff',accent:'#e8402a'}}),x:12.4,z:-6.4,dir:S,geste:'attente',parler:repos.infirmerie},
    {id:'cuisinier',nom:'cuisinier',look:tenue(102,{adulte:true,corps:'rond',haut:'tablier',palette:3}),timbre:.86,x:27,z:-10.2,dir:S,geste:'jongle',portee:2.8,extra:spark.fruits,parler:repos.cantine},
    {id:'bibliothecaire',nom:'libraire',look:tenue(103,{adulte:true,coiffure:'chignon',haut:'chemise',accessoire:'lunettes'}),x:-30.6,z:-8.4,dir:S,geste:'pense',parler:dit('biblio_1 pense calme')},
    ...(soir?[]:[...[[-20.6,-6.2],[-18.1,-4.2],[-15.6,-6.2],[-13.1,-2.2]].map(([x,z],i)=>fig('cl'+i,x,z+.72,eleve(5+i),'assis',N)),...[[22.6,-5.5,1],[23.8,-5.5,2],[28,-7.2,6],[33.4,-2.1,8]].map(([x,z,n],i)=>fig('cn'+i,x,z,eleve(n+40),'assis',i===2?S:N)),fig('hl1',-5.4,2.6,eleve(9),'telephone',S),marcheur('co1',[[-46,2.4],[-20,2.4],[-7,2.6]],eleve(1),{cote:.4}),marcheur('co2',[[9,2.4],[36,2.4]],eleve(2),{cote:.4})])]},
-  etage:P=>P.heure==='soir'?[]:[{id:'musicienne',nom:'eleve',look:eleve(11),x:-13.4,z:-4.6,dir:S,geste:'joie',extra:spark.rubans,parler:dit('musicienne_1 enthousiaste joie')},{id:'chimiste',nom:'eleve',look:eleve(12),x:11.4,z:-3.6,dir:N,geste:'scanne',extra:spark.etincelles,parler:dit('chimiste_1 nuque content')}],
-  toit:P=>P.heure==='soir'?[]:[{id:'reveur',nom:'eleve',look:eleve(13),x:5.4,z:5.4,dir:N,geste:'assis_sol',parler:dit('reveur_1 assis_sol calme')}],
+  etage:P=>Partie.sombre(P)?[]:[{id:'musicienne',nom:'eleve',look:eleve(11),x:-13.4,z:-4.6,dir:S,geste:'joie',extra:spark.rubans,parler:dit('musicienne_1 enthousiaste joie')},{id:'chimiste',nom:'eleve',look:eleve(12),x:11.4,z:-3.6,dir:N,geste:'scanne',extra:spark.etincelles,parler:dit('chimiste_1 nuque content')}],
+  toit:P=>Partie.sombre(P)?[]:[{id:'reveur',nom:'eleve',look:eleve(13),x:5.4,z:5.4,dir:N,geste:'assis_sol',parler:dit('reveur_1 assis_sol calme')}],
   gymnase:()=>[fig('gy1',-3,1,tenue(8,{adulte:false,haut:'debardeur',bas:'short'}),'dribble',O),fig('gy2',-10,-2,tenue(25,{adulte:false,haut:'debardeur',bas:'short',palette:6}),'tir',O),{id:'boxeur',nom:'eleve',look:tenue(85,{adulte:false,haut:'sport',bas:'short',palette:9}),x:9,z:3.4,dir:E,geste:'poings',parler:dit('boxeur_1 poings decide')}],
   dojo:()=>[fig('dj1',-4,-2,tenue(61,{adulte:false,haut:'kimono',bas:'pantalon'}),'katas',E),fig('dj2',-1.4,-2,tenue(62,{adulte:false,haut:'kimono',bas:'pantalon',palette:3}),'garde',O),{id:'gardienne',nom:'eleve',look:tenue(86,{adulte:false,haut:'kimono',bas:'pantalon',palette:8}),x:5,z:-1,dir:S,geste:'assis_sol',parler:dit('gardienne_1 incline calme')}]
  };

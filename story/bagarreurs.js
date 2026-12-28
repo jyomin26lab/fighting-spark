@@ -26,7 +26,7 @@ const bagarreurs=(()=>{
   aurele:['academie',-58,102,E,'dos','16 elance court c5 p0 uniforme pantalon bottines lunettes #26346a #ffc85a #26346a #20242e',8,'cour',1.1,[-66,94]],
   tamara:['academie',68,106,O,'bras_croises','15 costaud boucle c1 p6 cils sport jogging course bandeau #ff6a2a #ffffff #26346a #ffffff',4,'roda',1.1,[68,95]]
  };
- const libreA=p=>Partie.apres(p,'route')&&!['soir','alarme','fin'].includes(p.etape);
+ const libreA=p=>Partie.apres(p,'route')&&!acte1.grave(p);
  const pret=id=>flag('repos_'+id)==null||P().temps-flag('repos_'+id)>=REPOS;
  const ronde=id=>{const [,x,z,,geste,,,,,b]=GENS[id];return b&&[[x,z,geste,150],[...b,geste,150]]};
  const dans=(zone,p)=>!libreA(p)?[]:Object.entries(GENS).filter(([,g])=>g[0]===zone).map(([id,[,x,z,dir,geste,mots,style]])=>({id,x,z,dir,geste,look:population.fiche(id,mots),humeur:'decide',coul:cine.nues[style],timbre:1.2,veut:'duel',bagarre:true,egare:false,driven:false,parler:rencontre}));

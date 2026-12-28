@@ -9,7 +9,7 @@
 // Les blocs entendus sont comptés par leur rang : n'en ajouter qu'à la fin d'une voix déjà publiée.
 const causeries=(()=>{
  const R=recit,P=()=>R.P,flag=R.flag,{min}=Math;let elan=0;
- const TESTS={avant:v=>!Partie.apres(P(),v),apres:v=>Partie.apres(P(),v),etape:v=>P().etape===v,soir:()=>P().heure==='soir',niveau:v=>P().niveau>=+v,pv:v=>Regles.part(P())*100<+v,
+ const TESTS={avant:v=>!Partie.apres(P(),v),apres:v=>Partie.apres(P(),v),etape:v=>P().etape===v,soir:()=>Partie.sombre(P()),jour:v=>P().jour>=+v,niveau:v=>P().niveau>=+v,pv:v=>Regles.part(P())*100<+v,
   pins:v=>Object.keys(P().pins).length>=+v,pin:v=>P().epingles.includes(v),a:v=>!!P().pins[v],style:v=>P().style===+v,haut:v=>P().fiche.haut===wardrobe.TOPS.indexOf(v),court:()=>elan>420,
   n:(v,k)=>(flag('n_'+k)||0)>=+v,dv:v=>flag('dv_'+v)!==2,devins:v=>quetes.resolues(P())>=+v,chats:v=>Object.keys(P().drapeaux).filter(k=>k.startsWith('n_chat_')).length>=+v,croise:v=>quetes.croise(P())>=+v};
  const juge=(mot,k)=>{const [,nom,arg,op,val]=/^(\w+)(?::(\w+))?(?:([=<>])(\d+))?$/.exec(mot);if(TESTS[nom])return TESTS[nom](arg,k);const v=+(nom==='q'?flag('q_'+arg):flag(nom))||0;return !op?v>0:op==='<'?v<+val:op==='>'?v>+val:+val?v===+val:v<=0};

@@ -48,7 +48,13 @@ const lighting=(()=>{
   aube:{hdri:'cour',az:62,el:20,keyC:'#ffc58a',key:3.1,fillC:'#7a86e0',fill:1,rimC:'#ffb070',rim:3,raz:150,bounceC:'#d8a890',bounce:.7,temp:.12,edge:.3,shadow:.85,soft:1.6,env:.5,sat:1.1},
   matin:{hdri:'plage',az:38,el:48,keyC:'#ffe9c0',key:3.2,fillC:'#5a8cf0',fill:1,rimC:'#fff2d0',rim:1.6,bounceC:'#a8b8a0',bounce:.6,shadow:.95,soft:1.2,env:.4,sat:1.02,temp:.03,contrast:1.04,edge:.1,lift:.02,expo:.94,vig:.16},
   soir:{hdri:'cour',az:-66,el:17,keyC:'#ff9a52',key:3.6,fillC:'#6a5ad8',fill:1.1,rimC:'#ff7a5a',rim:3.6,raz:-140,bounceC:'#c07a90',bounce:.6,temp:.16,edge:.4,shadow:.9,soft:1.8,env:.42,sat:1.1},
+  apresmidi:{hdri:'plage',az:-40,el:40,keyC:'#ffe2a8',key:3.3,fillC:'#6a90ea',fill:1,rimC:'#ffeac0',rim:1.9,bounceC:'#c0b098',bounce:.6,shadow:.95,soft:1.3,env:.42,sat:1.04,temp:.06,contrast:1.04,edge:.12,lift:.02,expo:.93,vig:.16},
+  // Fin des cours : le soleil passe sous les toits, tout est doré, les ombres sont longues.
+  dore:{hdri:'cour',az:-56,el:24,keyC:'#ffbe68',key:3.7,fillC:'#7a78e0',fill:1,rimC:'#ffc070',rim:3,raz:-145,bounceC:'#d8a078',bounce:.65,temp:.13,edge:.28,shadow:.9,soft:1.6,env:.46,sat:1.08,expo:.96},
+  nuit:{hdri:'omega',az:-52,el:44,keyC:'#9ab4ff',key:1.7,fillC:'#3a4ab0',fill:1.15,rimC:'#a8c8ff',rim:2.6,raz:140,bounceC:'#3a3a78',bounce:.55,temp:-.06,edge:.35,shadow:.7,soft:2,env:.3,bloom:.5,sat:1.04,contrast:1.05,lift:.05,vig:.24},
   foyer:{hdri:'plage',az:-22,el:46,keyC:'#ffdca8',key:2.8,fillC:'#b09cc8',fill:.75,rimC:'#ffd8a0',rim:1.2,bounceC:'#d8a078',bounce:.6,temp:.08,shadow:.95,soft:2,env:.3,sat:1,contrast:1.03,edge:.1,lift:.02,expo:.92,vig:.26,ao:.8},
+  // Chez soi une fois la nuit tombée : la lampe, et le bleu de la fenêtre.
+  foyer_soir:{hdri:'cour',az:-30,el:58,keyC:'#ffb868',key:2.4,fillC:'#4a5ab8',fill:.8,rimC:'#ffc888',rim:1.4,bounceC:'#a86a48',bounce:.5,temp:.12,shadow:.9,soft:2.2,env:.2,bloom:.4,sat:1.04,contrast:1.05,edge:.12,lift:.02,expo:.86,vig:.38,ao:.85},
   labo:{hdri:'piscine',az:-24,el:58,keyC:'#fff4e4',key:1.7,fillC:'#30b8d0',fill:.8,rimC:'#7ae8f0',rim:1.6,bounceC:'#5ac0c8',bounce:.4,temp:-.05,shadow:.95,soft:2,env:.22,bloom:.45,sat:1.02,contrast:1.04,edge:.16,lift:.02,expo:.9,vig:.3,ao:.85},
   // Laboratoire lumières baissées, pendant le test : seules la machine et la vitre éclairent.
   veille:{hdri:'omega',az:-24,el:58,keyC:'#4a90b0',key:.5,fillC:'#2a6a9a',fill:.35,rimC:'#58d8ff',rim:1.6,raz:60,bounceC:'#1a3a5a',bounce:.2,shadow:.3,env:.07,bloom:.7,contrast:1.1,vig:.35},

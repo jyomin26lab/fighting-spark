@@ -77,7 +77,8 @@ L’anglais est américain, court et oral. Les différences britanniques (Footba
 | Chimère-09 | Chimera-09 | `fighter.chimera` | |
 | Laboratoire Omega | Omega Laboratory | `stage.laboratory` | |
 | Le Divergent | The Divergent | | Jamais écrit dans l’Acte 1 : c’est le secret du joueur |
-| L'Éveil | The Awakening | `story.titre_1` | Titre de l’Acte 1 ; l’événement n’est pas nommé autrement |
+| L'étincelle qui ne devait pas exister | The Spark That Shouldn't Exist | `story.titre_1` | Titre de l’Acte 1 |
+| l'Éveil | the Awakening | | L’événement du premier Spark, il y a trente ans ; ne jamais le nommer autrement |
 | HISTOIRE | STORY MODE | `story.titre` | |
 | Quartier résidentiel | Residential District | `story.zone_residentiel` | |
 | Centre-ville | Downtown | `story.zone_centre` | |

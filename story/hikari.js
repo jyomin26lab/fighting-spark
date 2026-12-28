@@ -167,7 +167,7 @@ const hikari=(()=>{
    // Ombre peinte : une facette tournée vers le nord-ouest est plus sombre.
    const g=b.geo(),P=g.attributes.position,Q=g.attributes.color,u=new T.Vector3(),v=new T.Vector3(),w=new T.Vector3();for(let i=0;i<P.count;i+=3){u.fromBufferAttribute(P,i);v.fromBufferAttribute(P,i+1).sub(u);w.fromBufferAttribute(P,i+2).sub(u);v.cross(w).normalize();const l=.74+.3*max(0,v.x*.5+v.y*.6+v.z*.5);for(let j=0;j<3;j++)Q.setXYZ(i+j,Q.getX(i+j)*l,Q.getY(i+j)*l,Q.getZ(i+j)*l)}
    const m=new T.Mesh(g,peint);m.frustumCulled=false;m.renderOrder=-3;m.visible=false;world.add(m);horizons.set(key,m)}
-  peint.color.set({aube:0xffd8c4,matin:0xffffff,soir:0xe8a08c}[heure]||0xffffff);const m=horizons.get(key);m.visible=true;return m;
+  peint.color.set({aube:0xffd8c4,matin:0xffffff,fincours:0xffe0b0,soir:0xe8a08c,nuit:0x4a5aa0}[heure]||0xffffff);const m=horizons.get(key);m.visible=true;return m;
  }
  // Morceaux d'horizon, posés à l'angle a (0 : est, PI/2 : sud) et à la distance R. voile : part de brume bleue.
  const voile=(c,k)=>{const f=(s,q)=>round(mix(c>>s&255,q,k));return f(16,0xbc)<<16|f(8,0xe0)<<8|f(0,0xf4)};

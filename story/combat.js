@@ -100,13 +100,13 @@ const combat=(()=>{
  }
 
  // ── Du monde au duel.
- const HK=()=>'joueur:'+JSON.stringify(recit.P.fiche)+recit.P.style;
+ const HK=n=>'joueur:'+JSON.stringify(recit.P.fiche)+n;
  function corps(key,id,look){if(!silhouettes[key])silhouettes[key]=bakeBody(id,makeAthlete(id,false,wardrobe.morphOf(look)))}
  // Le duel est décidé : qui, où, avec quelles règles. Rendu par étapes pour que l'image ne s'arrête pas.
  function* preparer(o){
-  const P=recit.P,k0=HK(),look1=o.look||null,k1=look1?'pnj:'+(o.qui||o.id||'x')+JSON.stringify(look1):null;
-  casting=[{key:k0,look:P.fiche,name:P.nom},look1?{key:k1,look:look1,name:tr(o.nom)}:null];corps(k0,P.style,P.fiche);yield;if(look1){corps(k1,o.style,look1);yield}
-  avantIds??=[ids.slice(),arena,mode];ids=[P.style,o.style];arena=ARENES[o.arene]??o.arene;mode=1;score=[0,0];
+  const P=recit.P,sien=o.joueur??P.style,k0=HK(sien),look1=o.look||null,k1=look1?'pnj:'+(o.qui||o.id||'x')+JSON.stringify(look1):null;
+  casting=[{key:k0,look:P.fiche,name:P.nom},look1?{key:k1,look:look1,name:tr(o.nom)}:null];corps(k0,sien,P.fiche);yield;if(look1){corps(k1,o.style,look1);yield}
+  avantIds??=[ids.slice(),arena,mode];ids=[sien,o.style];arena=ARENES[o.arene]??o.arene;mode=1;score=[0,0];
   const pas=o.tuto?PAS:o.mission!=null?MISSIONS[o.mission].but.map(([type,n,touches,tenir,avec])=>({type,n,touches,tenir,avec})):null;
   regles={level:o.niveau??.5,minutes:o.minutes??3,stocks:o.vies??2,seed:7+floor(P.temps)%9973,mode:pas?2:1,mods:[Partie.mods(P),o.mods||{}],bodies:[k0,k1],styles:[null,manieres(o)],...o.regles};
   if(pas)regles.minutes=0;cours={pas,gardien:o.gardien,but:o.mission!=null,style:o.mission,pilote:MISSIONS[o.mission]?.pilote,i:0,f:0,etat:{},repos:0};fini=null;
@@ -129,12 +129,12 @@ const combat=(()=>{
  function eclats(k){for(let i=0;i<16;i++){const a=i*TAU/16+.2,r=1100*(1-k),w=.26;poly([800+r*cos(a),450+r*sin(a),800+1300*cos(a-w),450+1300*sin(a-w),800+1300*cos(a+w),450+1300*sin(a+w)],i%2?'#fff':'#ffe9c0')}if(k>.9)box(0,0,1600,900,'#fff')}
 
  const duel=function*(o){
-  const hero=recit.hero,L=recit.L,h=o.qui?recit.who(o.qui):null,P=recit.P,retour=[hero.x,hero.z,hero.dir];
+  const hero=recit.hero,L=recit.L,h=o.qui?recit.who(o.qui):null,P=recit.P,sien=o.joueur??P.style,retour=[hero.x,hero.z,hero.dir];
   if(h){
    recit.ample=true;
    // 1–4. Face à face, garde, Sparks allumés, la caméra tourne.
    const d=hypot(hero.x-h.x,hero.z-h.z)||1,ux=(hero.x-h.x)/d,uz=(hero.z-h.z)/d,to={x:h.x+ux*3.1,z:h.z+uz*3.1,y:hero.y};L.slide(to,.34,hero.x,hero.z);if(abs(L.ground(to.x,to.z,hero.y+.5)-hero.y)<.8&&hypot(to.x-h.x,to.z-h.z)>1.6)yield* recit.va('hero',[to.x,to.z],{pace:.07});
-   recit.tourne('hero',h.id);recit.tourne(h.id,'hero');recit.joue('hero','garde','decide');recit.joue(h.id,'garde','decide');hero.teinte=cine.nues[P.style];h.teinte=cine.nues[o.style];sound('hist',0,.7,'spark');
+   recit.tourne('hero',h.id);recit.tourne(h.id,'hero');recit.joue('hero','garde','decide');recit.joue(h.id,'garde','decide');hero.teinte=cine.nues[sien];h.teinte=cine.nues[o.style];sound('hist',0,.7,'spark');
    const haut=max(0,2*((h.K||h.size)-hero.size)),mx=(hero.x+h.x)/2,mz=(hero.z+h.z)/2,my=max(hero.y,h.y)+1+.4*haut,bouche=q=>{let n=0;for(let i=1;i<9;i++)if(L.inside(mx+cos(q)*i*.6,my+.5,mz+sin(q)*i*.6))n++;return n};let a0=0,low=99;for(let i=0;i<12;i++){const q=i*TAU/12,n=bouche(q)+bouche(q+.7)+bouche(q+1.4);if(n<low){low=n;a0=q}}
    // Les compagnons s'écartent du champ : au changement de plan, ils regardent depuis l'autre côté.
    const libres=[.3,-.3,.75,-.75,1.2,-1.2].map(k=>a0+.72+PI+k).map(q=>[mx+3.6*cos(q),mz+3.6*sin(q)]).filter(q=>vie.libre(L,mx,mz,...q));
@@ -143,10 +143,10 @@ const combat=(()=>{
    hero.eclat=h.eclat=0;
   }
   // 5–6. Les énergies se percutent, l'image éclate. D'ici au combat, plus rien ne se passe : sauter ferait perdre sans jouer.
-  recit.tenir();let n=0;const B=h||(o.look?new monde.Habitant({look:o.look,x:0,z:0}):null);sound('hist',0,.9,'choc');recit.decor=choc(hero,B,P.style,o.style,()=>n);for(;n<44;n++)yield;
+  recit.tenir();let n=0;const B=h||(o.look?new monde.Habitant({look:o.look,x:0,z:0}):null);sound('hist',0,.9,'choc');recit.decor=choc(hero,B,sien,o.style,()=>n);for(;n<44;n++)yield;
   const film0=recit.decor;let k=0;recit.decor=t=>{film0(t);c=ctx;eclats(k)};for(let i=0;i<9;i++){k=i/8;yield}
   // 7. Préparation du match sous le blanc ; si elle dure, le jongle prend le relais.
-  recit.decor=t=>{cine.debut();cine.fond('#ffffff','#ffffff');cine.fin('matin');star(800,450,40+10*sin(t*6),cine.nues[P.style],t*2)};yield;
+  recit.decor=t=>{cine.debut();cine.fond('#ffffff','#ffffff');cine.fin('matin');star(800,450,40+10*sin(t*6),cine.nues[sien],t*2)};yield;
   yield* preparer(o);const jobs=matchJobs(),t0=performance.now();let i=0;
   for(;i<jobs.length&&performance.now()-t0<1100;i++){const [,fn,later]=jobs[i];if(later){let ok=false;Promise.resolve(fn()).then(()=>ok=true,()=>ok=true);while(!ok&&performance.now()-t0<1100)yield;if(!ok)break}else fn();yield}
   if(!h&&B?.rig)world.remove(B.rig.root);recit.decor=null;

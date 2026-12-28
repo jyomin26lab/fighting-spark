@@ -8,7 +8,7 @@ window.PIL=(()=>{
   if(recit.ask){const a=recit.ask;if(a.age>=10){a.i=reps.length?reps.shift():0;P.vus.push('? '+a.list.join(' / ')+' -> '+a.i);recit.nav('ok',-1)}return}
   if(recit.dial&&!recit.dial.lu){recit.dial.lu=1;P.vus.push(recit.dial.nom+' : '+recit.dial.chars.join(''))}
   if(recit.dial&&n%3===0)recit.nav('ok',-1)}
- function panneau(o){if(P.panneau){P.panneau(o);return}if((o.age||0)%50===49){P.vus.push('[panneau]');recit.nav('ok',-1)}}
+ function panneau(o){if('attendu' in o){if(o.attendu&&n%6===0)recit.nav(o.attendu,-1);return}if(P.panneau){P.panneau(o);return}if((o.age||0)%50===49){P.vus.push('[panneau]');recit.nav('ok',-1)}}
  const etat=()=>({n,screenId,lieu:recit.L?.id,etape:recit.P?.etape,xz:[+recit.hero?.x.toFixed(1),+recit.hero?.z.toFixed(1)],scene:!!recit.scene,errs:errs.slice(0,3)});
  // Avance jusqu'à la condition.
  async function jusque(ok,most=20000){let t=performance.now();for(let i=0;i<most;i++){if(ok())return true;if(window.W1?.due){await new Promise(r=>setTimeout(r,8));i--;continue}sert();pas();if(performance.now()-t>40||screenId==='loading'||recit.decor){await(screenId==='loading'?image():dodo());t=performance.now()}}return false}

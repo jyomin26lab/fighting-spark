@@ -4,7 +4,7 @@
 const interieurs=(()=>{
  const {C,M}=mobilier,{shade,noise,mix,lieu}=monde,{sin,cos,PI,max,min,abs,round,floor,atan2}=Math,TAU=PI*2;
  // Hors de la pièce, l'ombre garde la couleur du lieu : brune à la maison, bleu nuit au laboratoire.
- const dedans=(light,def)=>{const o=light==='labo'?0x0d1a24:0x231712,nuit=['dedans_'+light,{haut:o,bas:o,sol:o,n:0}];return {pas:light==='labo'?'carrelage':'bois',...def,interieur:1,heures:{aube:{light,ciel:nuit},matin:{light,ciel:nuit},soir:{light,ciel:nuit}}}};
+ const dedans=(light,def)=>{const o=light==='labo'?0x0d1a24:0x231712,nuit=['dedans_'+light,{haut:o,bas:o,sol:o,n:0}];return {pas:light==='labo'?'carrelage':'bois',...def,interieur:1,heures:{aube:{light,ciel:nuit},matin:{light,ciel:nuit},...Object.fromEntries(['soir','nuit'].map(h=>[h,{light:light==='foyer'?'foyer_soir':light,ciel:nuit}]))}}};
  // Sol et trois murs. trous : [x0,x1] passages dans le mur du fond ; cote : passages [z0,z1] des murs latéraux {o,e}.
  function salle(k,x0,z0,x1,z1,h,{sol=[0xd8a468,0xcc965a,0xe0b078],mur=0xf4e8d2,bas=0xb88050,lattes=1,trous=[],o,e,plinthe=.9,carreaux,papier}={}){
   const b=k.b,W=x1-x0,D=z1-z0;b.interieur=true;
@@ -72,7 +72,8 @@ const interieurs=(()=>{
    // Hall : étoile, trophées, panneau, escalier d'honneur.
    b.disc(0,-1,4.6,.02,0xf4e4c4,26);b.ring(0,-1,4.3,4.6,.03,0xc8823e,26);F.etoileSol(b,0,-1,3.6,.035,0xf0a83a);
    for(let i=0;i<7;i++)b.box(0,0,-10.4+i*.42,7.2+.02*(i%2),1.75-i*.25,.44,i%2?0xf0e2c8:0xe4d2b2,{top:0xe8502e});k.solid(0,-9.4,7.2,2.6,3);k.spot({x:0,z:-7.7,r:1,vers:['etage',-17,2,0]});b.lum(()=>{b.box(0,1.9,-10.86,5.4,1.3,.1,0x9ad8f6);b.etoile(0,2.55,-10.7,.6,0xffffff,.08)});for(const x of [-3.9,3.9]){b.cyl(x,0,-7,.34,.3,3.4,10,0xfffaf0);k.round(x,-7,.36,4,{clear:1})}
-   for(const s of [-1,1]){b.box(s*6.2,0,-10.2,2.6,2.3,.8,0xa8622e);b.lum(()=>b.box(s*6.2,.7,-9.82,2.3,1.4,.05,0xffe8b0));for(let i=0;i<4;i++){const X=s*6.2-.84+i*.56;b.cyl(X,.75,-9.7,.1,.05,.2,6,0xd8a030);b.cyl(X,.95,-9.7,.06,.17,.28,7,0xffc832)}k.solid(s*6.2,-10.2,2.6,.9,2.4)}
+   for(const s of [1]){b.box(s*6.2,0,-10.2,2.6,2.3,.8,0xa8622e);b.lum(()=>b.box(s*6.2,.7,-9.82,2.3,1.4,.05,0xffe8b0));for(let i=0;i<4;i++){const X=s*6.2-.84+i*.56;b.cyl(X,.75,-9.7,.1,.05,.2,6,0xd8a030);b.cyl(X,.95,-9.7,.06,.17,.28,7,0xffc832)}k.solid(s*6.2,-10.2,2.6,.9,2.4)}
+   galerie.seuil(k);
    b.box(-6.6,.9,-.3,2,1.4,.1,0xc8823e);['acad-clubs','acad-relais','acad-livres'].forEach((n,i)=>F.affiche(b,-7.24+i*.64,1.02,-.25,.58,.78,n,[.02,-.015,.03][i]));F.affiche(b,-6.6,1.84,-.25,.62,.4,'pub-league');F.plante(k,-6.8,3.6,1.2);F.plante(k,6.8,3.6,1.2);F.plante(k,-4.8,-6,1);F.plante(k,4.8,-6,1);
    for(const x of [-47,-38,-29,-20,20,29])F.casier(k,x,-10.7,0);
    // Vestiaires.

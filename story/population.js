@@ -148,7 +148,7 @@ const population=(()=>{
   banc_1:'fin court c8 p2 barbe tablier pantalon basses casquette #5a8a4a #fff4e0 #6a5a4a #5a3a2a',balai:'moyen chignon c7 p0 cils tablier jupe sandales #c85a5a #fff4e0 #4a4a6a #6a4a3a'};
 
  // Le soir de l'histoire, les rues se vident. Une fois l'acte fini, la soirée est à tout le monde, sauf aux plus jeunes.
- const la=(p,o)=>p.heure!=='soir'||o.nuit||(p.etape==='libre'&&!o.jour);
+ const la=(p,o)=>!Partie.sombre(p)||o.nuit||(p.etape==='libre'&&!o.jour);
  const cache=new Map(),PIERRE=['#a8a4b0','#a29eaa'];
  const personne=([id,x,z,dir,geste,mots,{si,jour,nuit,pierre,...o}])=>{let look=cache.get(id);if(!look){look=fiche(id,mots);if(pierre)Object.assign(look.teintes,{peau:PIERRE[0],cheveux:PIERRE[1],iris:PIERRE[1]});cache.set(id,look)}
   // Rien à la main, rien autour : un figurant suffit, il ne coûte qu'un dessin.
@@ -156,7 +156,7 @@ const population=(()=>{
  const dans=(zone,p)=>[...(GENS[zone]?.(p)||[]).filter(g=>{const o=g[6];return (!o.si||o.si())&&la(p,o)}).map(personne),...(DECOR[zone]?.(p)||[])];
  // Ceux d'avant : une âme pour chaque passant, et ce qui a changé pour eux.
  const accueillir=(zone,l,p)=>{for(const s of l){if(ame[s.id])s.nom=ame[s.id];if(RETOUCHES[s.id])s.look=cache.get(s.id)||cache.set(s.id,fiche(s.id,RETOUCHES[s.id])).get(s.id);
-   if(s.id==='w1'&&p.heure==='soir')s.nom='armand';
+   if(s.id==='w1'&&Partie.sombre(p))s.nom='armand';
    if(s.id==='pecheur'){if(q('poisson')===99)Object.assign(s,{geste:'explique',extra:null});else s.extra=objets.canne}
    if(/^chat_/.test(s.id))Object.assign(s,{bete:true,bulle:1.1});if(/^chien_/.test(s.id))Object.assign(s,{bete:true,bulle:1.4})}
   return [...l,...dans(zone,p)]};

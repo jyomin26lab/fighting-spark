@@ -1,7 +1,10 @@
 'use strict';
 // HISTOIRE, LE SUD DE LA RÉGION : quartier résidentiel, centre-ville, plage. Chaque zone a son propre repère ; le nord est vers -z, l'est vers +x.
 // Les positions relatives viennent de SPARK-Concepts/Hikari-Acte-1.zip ; les distances sont celles d'un vrai quartier (voir CONCEPTION.md, « L'échelle du monde »).
-const HEURES={aube:{light:'aube',fog:0xf4c8a8,ciel:['aube',{peint:'ciel-matin',haut:0x5a8ad8,bas:0xffd0a0,sol:0xe8a890,soleil:[.9,26,0xfff2c8],nuages:0xffe4d4}]},matin:{light:'matin',fog:0xc4e6f4,ciel:['matin',{peint:'ciel-soleil',haut:0x2a86e0,bas:0xbfe8fa,sol:0xa8d8f0}]},soir:{light:'soir',fog:0xe89a80,ciel:['soir',{peint:'ciel-couchant',haut:0x4a4aa0,bas:0xffa466,sol:0xc86a70,soleil:[Math.PI+.7,22,0xffe08a],nuages:0xff9a8a}]}};
+const HEURES={aube:{light:'aube',fog:0xf4c8a8,ciel:['aube',{peint:'ciel-matin',haut:0x5a8ad8,bas:0xffd0a0,sol:0xe8a890,soleil:[.9,26,0xfff2c8],nuages:0xffe4d4}]},matin:{light:'matin',fog:0xc4e6f4,ciel:['matin',{peint:'ciel-soleil',haut:0x2a86e0,bas:0xbfe8fa,sol:0xa8d8f0}]},
+ journee:{light:'matin',fog:0xc4e6f4,ciel:['matin',{peint:'ciel-soleil',haut:0x2a86e0,bas:0xbfe8fa,sol:0xa8d8f0}]},apresmidi:{light:'apresmidi',fog:0xd8e4e0,ciel:['apresmidi',{peint:'ciel-nuages',haut:0x3a86d8,bas:0xe8ecd8,sol:0xc8d8d8}]},
+ fincours:{light:'dore',fog:0xf0c890,ciel:['fincours',{peint:'ciel-nuages',teinte:0xffdca8,haut:0x4a7ac8,bas:0xffd890,sol:0xe0b088,soleil:[Math.PI+.7,34,0xfff0b0]}]},nuit:{light:'nuit',fog:0x2c3a70,ciel:['nuit',{peint:'ciel-nuages',teinte:0x4a5aa0,haut:0x0c1440,bas:0x34488c,sol:0x202c5c,soleil:[Math.PI+.4,120,0xf4f2dc],etoiles:90}]},
+ soir:{light:'soir',fog:0xe89a80,ciel:['soir',{peint:'ciel-couchant',haut:0x4a4aa0,bas:0xffa466,sol:0xc86a70,soleil:[Math.PI+.7,22,0xffe08a],nuages:0xff9a8a}]}};
 const sud=(()=>{
  const {C,M}=mobilier,{noise,mix}=monde,{zone}=hikari,{sin,cos,PI,max,min,abs,floor}=Math,TAU=PI*2,E=0,S=PI/2,O=PI,N=-PI/2,D=pieces,doux=k=>{k=max(0,min(1,k));return k*k*(3-2*k)};
  const CAM={dist:11.5,pitch:.3,yaw:0,fov:46,haut:1.9},T3=[C.bleu,C.tuile,C.bleu,[0x4a8a7a,0x3a7a6a,0x5a9a88]],MURS=[0xf4e6cc,0xf6ecd8,0xeadcc8,0xe4e4ea,0xf6dcc4];

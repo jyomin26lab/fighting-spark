@@ -3,9 +3,11 @@
 // Tout ce qui vient du stockage ou d'un fichier importé est relu champ par champ : une valeur inconnue prend sa valeur de départ.
 const Partie=(()=>{
  const KEY='fighting-spark-histoire',V=1,SLOTS=3,TOP=12;
- const STATS=Regles.STATS,HEURES=['aube','matin','soir'];
+ const STATS=Regles.STATS,HEURES=['aube','matin','journee','apresmidi','fincours','soir','nuit'],JOURS=99,PHOTOS=8;
  // Étapes de l'Acte 1, dans l'ordre. L'Acte 2 ajoutera les siennes à la suite ; « libre » reste la dernière.
- const ETAPES=['reveil','maman','sortir','labo','choix','tuto','route','ren','mei','kai','pont','academie','coach','journee','soir','alarme','fin','libre'];
+ const ETAPES=['reveil','maman','sortir','labo','choix','tuto','route','ren','mei','kai','pont','academie','ceremonie','galerie','coach','journee','cours','match','ville','gymnase','soir','festival','tournoi','incidents','naoki','lettre','enquete','piste','centre','maison','annonce','libre'];
+ // Les parties d'avant le calendrier s'arrêtaient au premier soir. Tout ce qui a été gagné reste ; l'histoire reprend au cours de l'après-midi, première scène qu'elles n'ont pas vécue.
+ const ANCIENNE_FIN=['soir','alarme','fin','libre'];
  const whole=(v,lo,hi,d)=>Number.isInteger(v)&&v>=lo&&v<=hi?v:d,word=(v,d='',n=40)=>typeof v==='string'&&/^[\w./-]+$/.test(v)&&v.length<=n?v:d,obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
  // Un prénom : lettres de n'importe quelle langue, chiffres, espace, tiret, apostrophe ; dix signes.
  const nom=v=>typeof v==='string'?[...v.normalize('NFC')].filter(ch=>/[\p{L}\p{N} '’-]/u.test(ch)).slice(0,10).join('').replace(/^\s+/,''):'';
@@ -17,7 +19,7 @@ const Partie=(()=>{
   return out;
  }
  const neuve=()=>({v:V,acte:1,nom:'',fiche:wardrobe.fresh(),style:null,xp:0,niveau:1,points:0,stats:Object.fromEntries(STATS.map(k=>[k,0])),maitrise:Array(10).fill(0),speciaux:[null,null,null,null],
-  etape:'reveil',drapeaux:{},relations:{},garde:{},objets:{},pv:Regles.SANTE.depart,pins:{},epingles:Array(Regles.SEUILS.length).fill(null),effets:{},chance:false,repos:'maison',lieu:{id:'chambre',x:-2.2,z:-1.4,dir:0},heure:'aube',temps:0,le:0,pose:0,vus:[],rivaux:{}});
+  etape:'reveil',drapeaux:{},relations:{},garde:{},objets:{},pv:Regles.SANTE.depart,pins:{},epingles:Array(Regles.SEUILS.length).fill(null),effets:{},chance:false,repos:'maison',lieu:{id:'chambre',x:-2.2,z:-1.4,dir:0},heure:'aube',jour:1,album:[],temps:0,le:0,pose:0,vus:[],rivaux:{}});
  function lire(d){
   d=obj(d);if(d.v>V||!whole(d.v,1,V,0))return null; // une partie d'une version future n'est pas abîmée : elle est refusée
   const p=neuve(),L=obj(d.lieu),fin=Number.isFinite;p.acte=whole(d.acte,1,9,1);p.nom=nom(d.nom);if(!p.nom)return null;
@@ -28,9 +30,12 @@ const Partie=(()=>{
   while(STATS.reduce((s,k)=>s+p.stats[k],0)>p.niveau-1){const k=STATS.reduce((a,b)=>p.stats[b]>p.stats[a]?b:a);p.stats[k]--}
   p.points=p.niveau-1-STATS.reduce((s,k)=>s+p.stats[k],0);
   if(Array.isArray(d.maitrise))p.maitrise=p.maitrise.map((_,i)=>whole(d.maitrise[i],0,999,0));if(Array.isArray(d.speciaux))p.speciaux=p.speciaux.map((_,i)=>whole(d.speciaux[i],0,9,p.style));
-  p.etape=ETAPES.includes(d.etape)?d.etape:'reveil';if(p.style==null&&ETAPES.indexOf(p.etape)>ETAPES.indexOf('choix'))p.etape='labo';
+  const vieille=d.jour==null,tard=vieille&&ANCIENNE_FIN.includes(d.etape);p.etape=tard?'cours':ETAPES.includes(d.etape)?d.etape:'reveil';if(p.style==null&&ETAPES.indexOf(p.etape)>ETAPES.indexOf('choix'))p.etape='labo';
   p.drapeaux=table(d.drapeaux,x=>x===true||Number.isInteger(x));p.relations=table(d.relations,x=>whole(x,-20,100,null)!=null);p.garde=table(d.garde,x=>x===true);p.objets=table(d.objets,x=>whole(x,1,99,null)!=null);
-  p.lieu={id:word(L.id,'chambre'),x:fin(L.x)?clamp(L.x,-420,420):0,z:fin(L.z)?clamp(L.z,-420,420):0,dir:fin(L.dir)?L.dir:0};p.heure=HEURES.includes(d.heure)?d.heure:'matin';
+  p.lieu={id:word(L.id,'chambre'),x:fin(L.x)?clamp(L.x,-420,420):0,z:fin(L.z)?clamp(L.z,-420,420):0,dir:fin(L.dir)?L.dir:0};p.heure=tard?'apresmidi':HEURES.includes(d.heure)?d.heure:'matin';
+  p.jour=whole(d.jour,1,JOURS,p.etape==='coach'?2:apres(p,'journee')?3:1);if(vieille&&p.style!=null&&apres(p,'journee'))p.drapeaux.coach??=p.style+1;
+  // Une photo : son nom et une petite image JPEG prise dans le jeu. Rien d'autre n'entre.
+  if(Array.isArray(d.album))p.album=d.album.map(x=>({id:word(obj(x).id),jour:whole(obj(x).jour,1,JOURS,1),img:obj(x).img})).filter(x=>x.id&&typeof x.img==='string'&&x.img.length<6e4&&/^data:image\/jpeg;base64,[\w+/=]+$/.test(x.img)).slice(0,PHOTOS);
   p.pins=table(d.pins,x=>x===true);for(const k in p.pins)if(!Regles.PINS[k])delete p.pins[k];p.effets=table(d.effets,x=>whole(x,1,9,null)!=null);for(const k of Object.keys(p.effets))if(!Regles.OBJETS[k]?.duels||x9(p.effets)>Regles.EFFETS_MAX)delete p.effets[k];else p.effets[k]=min(p.effets[k],Regles.OBJETS[k].duels);
   if(Array.isArray(d.epingles))d.epingles.slice(0,Regles.emplacements(p.niveau)).forEach((id,i)=>{if(p.pins[id]&&!p.epingles.includes(id))p.epingles[i]=id});
   if(word(d.suivie))p.suivie=d.suivie;p.chance=d.chance===true;p.repos=word(d.repos,'maison');
@@ -63,5 +68,11 @@ const Partie=(()=>{
  const floor=Math.floor;
  const lier=(p,qui,n)=>{p.relations[qui]=clamp((p.relations[qui]||0)+n,-20,100)};
  const apres=(p,e)=>ETAPES.indexOf(p.etape)>=ETAPES.indexOf(e);
- return {souvenirs,KEY,V,SLOTS,TOP,STATS,ETAPES,HEURES,PALIERS,nom,neuve,lire,tout,poser,exporter,importer,xpPour,gagner,placer,palier,mods,lier,apres,oublier(){memoire=null}};
+ const sombre=p=>p.heure==='soir'||p.heure==='nuit';
+ // Un lendemain : le calendrier n'avance qu'ici, jamais tout seul.
+ const demain=(p,heure='matin',n=1)=>{p.jour=min(JOURS,p.jour+n);p.heure=heure};
+ const photo=(p,id,img)=>{p.album=[...p.album.filter(x=>x.id!==id),{id,jour:p.jour,img}].slice(-PHOTOS)};
+ // Le lien avec un coach : 0 inconnu, 1 première rencontre, 2 apprentissage, 3 confiance, 4 histoire personnelle, 5 héritage. Il ne redescend jamais.
+ const lien=(p,id)=>p.drapeaux['lien_'+id]|0,nouer=(p,id,n)=>{if(n>lien(p,id))p.drapeaux['lien_'+id]=min(5,n)};
+ return {souvenirs,KEY,V,SLOTS,TOP,STATS,ETAPES,HEURES,PALIERS,nom,neuve,lire,tout,poser,exporter,importer,xpPour,gagner,placer,palier,mods,lier,apres,sombre,demain,photo,lien,nouer,oublier(){memoire=null}};
 })();

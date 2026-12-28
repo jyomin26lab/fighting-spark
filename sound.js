@@ -305,7 +305,7 @@ function mixFor(type,id,n,key,feel){
    case 'syllabe':return [['hist_syllabe',.16,n]];
    // Un pas : key est la matière sous le pied (hikari.matiere).
    case 'foulee':{const [nom,k,v=1]={bois:['pas_parquet',1],carrelage:['pas_carrelage',.8],metal:['pas_metal',.7],sable:['pas_sable',.9],herbe:['pas_pelouse',.9],terre:['pas_pelouse',1,.86]}[key]||['pas_herbe',1];return [[nom,.3*n*k,v]]}
-   case 'hist':return {passage:[['hist_passage',n],['souffle_lourd',.35*n,.7]],coeur:[['hist_battement',n]],spark:[['hist_spark',.7*n]],choc:[['hist_choc',n],['foudre_choc',.45*n,.8]],porte:[['hist_porte',n]],repere:[['charge_lache',.55*n,1.2],['ko_crac',.35*n,.8]],barres:[['lourd',.8*n,.7],['souffle_lourd',.6*n,.7]],
+   case 'hist':return {passage:[['hist_passage',n],['souffle_lourd',.35*n,.7]],coeur:[['hist_battement',n]],spark:[['hist_spark',.7*n]],choc:[['hist_choc',n],['foudre_choc',.45*n,.8]],porte:[['hist_porte',n]],cloche:[['hist_cloche',n]],murmure:[['hist_murmure',n]],bravo:[['hist_bravo',n]],photo:[['hist_photo',n]],plat:[['hist_plat',n]],brouille:[['hist_brouille',n]],repere:[['charge_lache',.55*n,1.2],['ko_crac',.35*n,.8]],barres:[['lourd',.8*n,.7],['souffle_lourd',.6*n,.7]],
     // Spark Roll : le cristal sonne plus haut ou plus grave selon le coup (id), et deux prises alternent.
     de_monte:[['de_monte',.6*n]],de_frappe:[[id>1?'de_frappe':'de_frappe2',.75*n,id]],de_rebond:[['de_rebond',.7*n,id]],de_charge:[['charge_lache',.4*n,.8]],de_final:[['de_final',n],['final',.35*n,1.1]],de_chiffre:[['de_chiffre',.6*n]],de_reussi:[['de_reussi',.75*n]],de_rate:[['de_rate',.7*n]],de_critique:[['de_critique',.9*n]],de_desastre:[['de_desastre',.8*n]],grillage:[['grillage',n]],elan:[['saut',.6*n]],rideau:[['rideau',n]],aspirateur:[['aspirateur',.6*n]],disjoncteur:[['disjoncteur',n]],feuilles:[['papier',.5*n,1.2]],verre:[['boss_verre',.7*n]],bus:[['bus_part',.8*n]],klaxon:[['bus_klaxon',.6*n]]}[key]||[];
   }
@@ -352,7 +352,7 @@ function mixFor(type,id,n,key,feel){
   if(h){
    const w=monde.eye.yaw;
    for(const s of L.sounds){const dx=s.x-h.x,dz=s.z-h.z,k=Math.max(0,1-Math.hypot(dx,dz)/s.r)**1.6*(s.k||1);if(k>.01&&k>(want.get(s.name)?.k||0))want.set(s.name,{k,pan:.7*(Math.cos(w)*dx-Math.sin(w)*dz)/(Math.hypot(dx,dz)+4)})}
-   if(!L.def.interieur){const day=recit.P.heure!=='soir';for(const [name,k] of [['oiseaux',day?.3:0],['feuillage',.22]])if(k>(want.get(name)?.k||0))want.set(name,{k,pan:0})}
+   if(!L.def.interieur){const day=!Partie.sombre(recit.P);for(const [name,k] of [['oiseaux',day?.3:0],['feuillage',.22]])if(k>(want.get(name)?.k||0))want.set(name,{k,pan:0})}
   }
   for(const [name,v] of near)if(!want.has(name)||!level.match){v.env.gain.setTargetAtTime(0,ac.currentTime,.25);v.src.stop(ac.currentTime+1.4);near.delete(name)}
   if(!level.match||ac.state!=='running')return;
