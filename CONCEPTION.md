@@ -544,6 +544,19 @@ Images générées : elles entrent par `assets/atelier.py`, qui les range avec 1
 - Poing fermé par défaut, main ouverte pour les saisies et le rebord (`PAUME`).
 - Bras d'esprit : `eveil` (0 à 3) dit combien de paires sont sorties. La même ouverture sert à la victoire, à l'affiche et au début de l'ultime.
 
+## Le héros peint de l'Histoire (essai)
+
+- `story/heros.js`, d'après les planches d'Alexandre. Outils de peinture de Naël (`window.peinture`), squelette et gestes des habitants. La fiche du joueur porte `heros:1` (`wardrobe.fresh`) ; les habitants, eux, n'ont pas changé.
+- Les couleurs, la peau, le visage, la coiffure et la carrure suivent la fiche. La coiffure « ébouriffée » est celle de la planche ; les autres viennent de `coiffures.js`, peintes.
+- Limite : quel que soit le vêtement choisi, il porte la tenue de la planche, dans les couleurs du joueur.
+- Ses zones de touche (`userData.corps`) suivent le corps, pas l'ampleur du tissu. Contrôle : `node tests/heros.cjs`.
+
+## Les personnages peints de l'Histoire
+
+- `story/peint.js` : ce qu'ils ont en commun (tons peints, regard et bouche découpés dans le visage, mèches, tissu, montage). Un fichier par personnage dans `story/modeles/`, d'après les planches d'Alexandre.
+- Pour en ajouter un : `peint.modele('nom',{proportions,profil,palette,traits,pieces,tissus})`, puis `modele:'nom'` dans sa fiche (`story/distribution.js`) et son fichier dans `index.html`. `wardrobe.peinte` fait l'aiguillage.
+- Ce qui pend est une toile (`story/toile.js`) habillée par `peint.patron`, avec les coupes d'`etoffes`. Contrôle : `node tests/etoffes.cjs`.
+
 ## Venus Perera
 
 - Combattante n° 9 de `roster`. CHIMÈRE-09 passe au n° 10 : écris `BOSS`, jamais un chiffre.
