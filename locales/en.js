@@ -4648,6 +4648,7 @@ locales.en={
  'story.lecon_agir':'Talk, act',
  'story.lecon_courir':'Sprint (hold)',
  'story.lecon_guide':'Call the Spark',
+ 'story.lecon_appel':'Call your bike',
  'story.lecon_velo':'Get off the bike',
  'story.lecon_course':'Run to your goal (hold)',
  'story.lecon_carte':'Map',

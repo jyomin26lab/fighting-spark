@@ -414,7 +414,7 @@ Le joueur choisit à tout moment entre regarder autour de lui, être guidé, ou 
 | `carte.js`, `cartes-data.js` | La région, les quartiers vus du ciel, Hikari Transit. |
 | `meneur.js` | Un compagnon qui ouvre la marche. |
 | `rencontres.js` | Les scènes de rue. |
-| `velo.js` | Le vélo. Un autre engin : une ligne dans `ENGINS`. |
+| `velo.js` | Le vélo, appelé d’un bouton (`appeler`) partout où `possible` le permet. Un autre engin : une ligne dans `ENGINS`. |
 | `lieux/reperes.js` | Les repères de quartier et les panneaux de carrefour. |
 
 - **Le décor d’abord.** Une nouvelle zone doit se traverser sans boussole : un repère visible dès l’entrée, une rue principale plus large et sans trou de pavage, un panneau dessiné à chaque vrai carrefour (`reperes.panneau`, le nord en haut, un dessin par branche, aucun mot).

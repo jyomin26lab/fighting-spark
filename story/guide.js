@@ -87,6 +87,7 @@ const guidage=(()=>{
   {id:'bouger',touche:()=>doigt()?iconChar('tap'):pad()?txt('stick'):'← ↑ ↓ →',n:1e9,si:()=>true,fait:()=>marche>4},
   {id:'agir',touche:()=>pad()?touch.menu('A'):keyName('Enter'),n:1e9,si:()=>!!recit.cible},
   {id:'courir',touche:()=>keyName(cfg.binds[bindingBank(lastDevice)][fields.indexOf('special')]),n:480,si:dehors,fait:()=>sprint>40},
+  {id:'appel',touche:()=>pad()?doigt()?iconChar('velo'):touch.menu('X'):keyName('KeyJ'),n:480,si:()=>dehors()&&velo.possible()&&!velo.etat},
   {id:'carte',touche:()=>pad()?touch.menu('Y'):keyName('KeyR'),n:480,si:p=>dehors()&&Partie.apres(p,'labo')},
   {id:'guide',touche:()=>keyName(cfg.binds[bindingBank(lastDevice)][fields.indexOf('ult')]),n:540,si:p=>dehors()&&navigation.possible()&&!navigation.guide},
   {id:'course',touche:()=>keyName(cfg.binds[bindingBank(lastDevice)][fields.indexOf('ult')]),n:480,si:p=>dehors()&&!!navigation.guide&&flag('appris_guide')},

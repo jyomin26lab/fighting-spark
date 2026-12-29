@@ -39,7 +39,7 @@ Première ligne du menu. Tu crées ton personnage, tu découvres ton Spark chez 
 - **La boussole** — En haut de l’écran, quand tu marches. L’étoile orange mène à la suite de l’histoire, l’étoile bleue à la quête que tu suis. Elle s’efface quand tu n’en as plus besoin. Options › Aide à l’orientation : Immersive, Boussole, Mini-carte, les deux, ou Aucune.
 - **L’étincelle** — Appuie brièvement sur ton bouton d’ultime : le Spark Guide sort de ton sac et vole devant toi, au rythme de tes pas. Il t’attend si tu t’arrêtes, revient te chercher si tu t’égares. Un second appui le renvoie.
 - **Courir jusqu’au but** — Garde le même bouton : ton personnage suit les rues tout seul, contourne les gens et change de quartier. Le stick, le saut, la garde ou la pause te rendent la main tout de suite. Une scène ou un combat l’arrête aussi.
-- **Le vélo** — Devant chez toi. Entrée ou A pour monter et descendre, saut pour un petit bond, la garde ou le stick en arrière pour freiner. Il reste où tu le laisses, et revient devant la maison quand tu en ressors.
+- **Le vélo** — J ou X : il apparaît sous toi, où que tu sois dehors, et tu pars. La même touche pour descendre ; Entrée ou A marche aussi quand il est à côté. En roulant, saut pour un petit bond, la garde ou le stick en arrière pour freiner. Il reste où tu le laisses jusqu’au prochain appel, ou devant la maison quand tu en ressors. Il n’entre pas dans les bâtiments et ne vient pas pendant une course à pied ou une filature.
 - **Hikari Transit** — Chaque quartier a son arrêt, et le laboratoire aussi. Un arrêt s’ouvre dès que tu as découvert l’endroit. Un appui raccourcit le voyage.
 - **Se repérer sans aide** — L’anneau lumineux du laboratoire, la tour de l’horloge du centre, le grand cerisier des maisons, le phare de la plage et le clocher de l’académie se voient de loin. Aux carrefours, un panneau bleu dessine où mène chaque rue. L’horloge donne l’heure de l’histoire.
 - **Les touches** — En bas de l’écran, une touche et un mot, la première fois qu’elle sert. L’indication s’en va dès que tu as fait le geste.
@@ -65,7 +65,7 @@ Première ligne du menu. Tu crées ton personnage, tu découvres ton Spark chez 
 - **Quêtes et devinettes** — Seize histoires à vivre en ville et quinze devinettes, toutes facultatives. Un « ! » flotte au-dessus de ceux qui ont une quête, un duel ou un jeu à proposer ; les devinettes, elles, se trouvent en parlant. Se tromper ou refuser ne coûte rien. Le menu Objectifs garde celles que tu connais ; Entrée ou A sur l’une d’elles ajoute une étoile bleue sur la carte et sur la boussole.
 - **À côté** — Volley, tennis, tirs au but, jongles, duels, vêtements, objets perdus, éclats à ramasser et quelques endroits que la carte ne montre pas.
 
-Au doigt : le stick à gauche ; à droite, valider, sprinter, la carte et le menu. Pendant une scène, touche l’image pour continuer et garde le bouton pause pour passer.
+Au doigt : le stick à gauche ; à droite, valider, sprinter, le vélo, la carte et le menu. Pendant une scène, touche l’image pour continuer et garde le bouton pause pour passer.
 
 ## Mode Arcade
 
