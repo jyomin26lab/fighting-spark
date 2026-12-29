@@ -145,7 +145,7 @@
  };
  // Longueurs lues entre les pivots de la planche : épaule-coude 93,5, coude-poignet 86, hanche-genou 171, genou-cheville 151, cheville à 56 du sol.
  const thigh=171*U/.561,calf=151*U/.561,JAMBE=(thigh+calf)/2,head=.00076/Z,torso=159*U/.564;
- peint.modele('kai',{palette,profil,pieces,traits:{oeil:[.94,.7],sourcil:.0195,bouche:-.117,severe:.45},rayons:{cuisse:.125,jambe:.13},
+ peint.modele('kai',{palette,profil,pieces,traits:{oeil:[.94,.7],sourcil:.0195,levres:-.117,severe:.45},rayons:{cuisse:.125,jambe:.13},
   proportions:{height:1.05,head,neck:(232.5*U+.123-.62*torso-.223*head)/.207,neckW:.7,torso,shoulders:53.5*U/.314,chest:.6,waist:.6,pelvis:.907,depth:.78,upper:93.5*U/.426,fore:86*U/.426,thigh,calf,cog:56*U/JAMBE-.119},
   tissus:[{coupe,patron:toile}],
   // La sacoche se balance contre sa hanche gauche, tournée un peu vers l'arrière.
