@@ -429,7 +429,7 @@ Le joueur choisit à tout moment entre regarder autour de lui, être guidé, ou 
 - **Aucun mouvement de caméra obligatoire.** Une pression l’abrège, l’option « Caméra qui accompagne » l’enlève.
 - **Après tout changement de décor, de rue ou de collision** : `node chemins.mjs <lieu>`, et `node cartes.mjs <quartier>` si son allure change. Un mur oublié ferait courir le héros dedans.
 - `#navigation` (développement) dessine le sol praticable, le chemin, les raccourcis fermés et les endroits où la course a buté.
-- Contrôle : `node tests/chemins.cjs`, `node tests/rencontres.cjs`, `node tests/navigation.mjs [trajets|retours|cas] [nom]`.
+- Contrôle : `node tests/chemins.cjs`, `node tests/rencontres.cjs`, `node tests/navigation.mjs [routes|trajets|retours|cas] [nom]`. `routes` vérifie qu’aucun mur, banc ou distributeur ne se trouve au milieu d’un chemin : à lancer après tout changement de décor.
 
 ### L’échelle du monde
 
