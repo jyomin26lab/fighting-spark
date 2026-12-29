@@ -127,7 +127,7 @@ const sac=(()=>{
    case 'soins':return R.soins.filter(q=>p.objets[q]);case 'boosts':return R.boosts.filter(q=>p.objets[q]);case 'tenues':return CHAMPS.filter(q=>q!=='sac'||p.drapeaux.sac_recu);
    case 'pins':return ORDRE.filter(q=>p.pins[q]);case 'cles':return ['jetons',...acte1.objets(p)].filter(q=>p.objets[q]);default:return [...ORDRE,...POSES.map((_,n)=>'pose:'+n)]}};
   const large=()=>id()==='collection'?8:id()==='tenues'?1:5,choix=f=>Array.from({length:wardrobe.FIELDS.find(q=>q[0]===f)[1]},(_,v)=>v).filter(v=>menus.possede(f,v));
-  const habille=()=>{if(h.rig){world.remove(h.rig.root);h.rig=null}h.look={...P().fiche,...essai};h.sac=P().drapeaux.sac_recu?wardrobe.SACS[h.look.sac||0]:false;h.net=true};
+  const habille=()=>{if(h.rig){world.remove(h.rig.root);h.rig=null}h.look={...P().fiche,...essai};h.sac=story.sacDe({...P(),fiche:h.look});h.net=true};
   const annule=()=>{if(essai){essai=null;habille()}};
   const change=n=>{annule();k=wrap(k+n,CATS.length);i=0;page=0;place=-1;sound('menu')};
   const fermer=()=>{annule();mange?.o.removeFromParent();recit.over=null;recit.rendre();h.dir=dir;h.geste='attente';h.humeur='calme';sound('menu');recit.garder();retour?.()};
@@ -173,8 +173,8 @@ const sac=(()=>{
     const cadre=(X,Y,l,h,on)=>poly([X+8,Y,X+l+8,Y,X+l-8,Y+h,X-8,Y+h],on?'#ff6a3a':'rgba(255,255,255,.09)');
     if(id()==='tenues')l.forEach((n,j)=>{const Y=218+j*88,on=dans&&j===i,V=choix(n),v=essai?.[n]??p.fiche[n]??0,o=V.indexOf(v),de=max(0,min(o-2,V.length-5));if(on)poly([x-10,Y-4,x+W,Y-4,x+W-12,Y+80,x-22,Y+80],'rgba(255,255,255,.12)');
       V.slice(de,de+5).forEach((m,z)=>{const X=x+14+z*92,s=m===v;cadre(X,Y,78,76,s&&on);if(s&&!on)poly([X+8,Y+70,X+76,Y+70,X+75,Y+76,X-8+15,Y+76],'#ffd23a');
-       if(n==='palette')wardrobe.PALETTES[m].forEach((r,a)=>box(X+4+a*17,Y+18,17,40,r));else if(n==='sac'){const C='#'+wardrobe.SACS[m].toString(16).padStart(6,'0');box(X+16,Y+14,46,50,C,9);star(X+39,Y+38,8,'#fff')}else{const im=creation.photo(p.fiche,n,m);if(im)c.drawImage(im,X,Y-1,78,78)}
-       zones.push({x:X-6,y:Y,w:90,h:78,case:j,valeur:m,cmd:'ok'})});menus.mot(n==='sac'?txt('sac_c'+v):menus.nomHabit(n,v),x+W-24,Y+38,25,on?'#fff':'#cfc4e8','right',250)});
+       if(n==='palette')wardrobe.PALETTES[m].forEach((r,a)=>box(X+4+a*17,Y+18,17,40,r));else{const im=creation.photo(p.fiche,n,m);if(im)c.drawImage(im,X,Y-1,78,78)}
+       zones.push({x:X-6,y:Y,w:90,h:78,case:j,valeur:m,cmd:'ok'})});menus.mot(menus.nomHabit(n,v),x+W-24,Y+38,25,on?'#fff':'#cfc4e8','right',250)});
     else{const n=large(),C=n===8?96:146,H=n===8?94:140;if(!l.length){star(x+W/2-10,400,26,'rgba(255,255,255,.16)')}
      l.forEach((o,j)=>{const X=x+(j%n)*C,Y=214+floor(j/n)*H,on=dans&&j===i,s=C-16;cadre(X,Y,s,H-14,on);const cx=X+s/2,cy=Y+(H-14)/2;
       if(o.startsWith('pose:')){const m=+o.slice(5),ok=!m||p.garde['pose_'+m];if(ok)c.drawImage(portrait(m),X,Y,s,H-14);else star(cx,cy,14,'rgba(255,255,255,.14)');if(p.pose===m)star(X+s-10,Y+12,9,'#ffd23a')}

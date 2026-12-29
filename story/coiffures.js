@@ -25,14 +25,15 @@ const coiffures=(()=>{
   };
   const dehors=p=>norme([p[0],max(0,p[1]-.1),p[2]+.01]);
   // Une mèche le long de pts. larg, ep : demi-largeur et épaisseur. libre : ce que la pointe a de liberté. brin : la chaîne qui la porte, à partir du point de.
-  function meche(pts,{larg=.05,ep=.022,forme=[.55,1,.92,.6,0],c=col,sous=ombre,libre=.3,brin=null,de=0,fixe=false,vers=null}={}){
-   // fixe : toute la mèche tient au même nœud.
+  function meche(pts,{larg=.05,ep=.022,forme=[.55,1,.92,.6,0],c=col,sous=ombre,libre=.3,brin=null,de=0,fixe=false,vers=null,franc=false}={}){
+   // fixe : toute la mèche tient au même nœud. franc : le bout est coupé droit au lieu de finir en pointe.
    const n=pts.length-1,rangs=pts.map((p,i)=>{
-    const k=i/n,t=norme(moins(pts[min(n,i+1)],pts[max(0,i-1)])),o=vers||dehors(p),s=norme(croix(o,t)),h=norme(croix(t,s)),w=larg*lire(forme,k),e=ep*lire([.8,1,1,.75,0],k)*(1-.6*pince(p[1]));
-    const r=i===n?[p.slice()]:[plus(p,s,w),plus(p,h,e),plus(p,s,-w),plus(p,h,-e*.6)];
+    const k=i/n,t=norme(moins(pts[min(n,i+1)],pts[max(0,i-1)])),o=vers||dehors(p),s=norme(croix(o,t)),h=norme(croix(t,s)),w=larg*lire(forme,k),e=ep*lire([.8,1,1,.75,franc?.6:0],k)*(1-.6*pince(p[1]));
+    const r=i===n&&!franc?[p.slice()]:[plus(p,s,w),plus(p,h,e),plus(p,s,-w),plus(p,h,-e*.6)];
     for(const q of r){if(brin&&i>=de)q.brin=[brin,fixe?-de:min(i-de,brin.pts.length-1)];else q.libre=libre*k*k}return r;
    });
    for(let i=0;i<n;i++){const [A,B]=[rangs[i],rangs[i+1]];for(let j=0;j<4;j++){const l=(j+1)%4,q=j<2?c:sous;if(B.length===1)F(A[j],A[l],B[0],q);else{F(A[j],A[l],B[j],q);F(B[j],A[l],B[l],q)}}}
+   if(franc){const [a,b,d,e]=rangs[n];F(a,b,d,sous);F(a,d,e,sous)}
   }
   // Une mèche couchée sur la tête, de (a0,f0) à (a1,f1) ; sa pointe se relève de leve.
   const couche=(a0,f0,a1,f1,{g=.03,leve=.012,n=4,...o}={})=>meche(Array.from({length:n+1},(_,i)=>{const k=i/n;return tete(mix(a0,a1,k**1.3),mix(f0,f1,k),g+leve*k*k)}),o);
@@ -113,12 +114,19 @@ const coiffures=(()=>{
      for(let j=0;j<3;j++){const o=[cos(j*2.1),0,sin(j*2.1)];meche([plus(P[5],o,.014),plus(P[6],o,.034),plus(P[6],[o[0]*.02,-.06,o[2]*.02])],{larg:.042,ep:.03,forme:[.7,1,0],brin:b,de:-5,vers:o,c:tons[j]})}}
     frange([[-.02,-.17,.055,.046],[-.012,-.1,.092,.046],[.012,.1,.092,.046],[.02,.17,.055,.046]],{f0:.55})},
    // Relevé : tout monte vers un chignon enroulé, deux mèches s'échappent devant les oreilles.
-   chignon(){tire([0,.3,-.13]);if(!chapeau){elastique([0,.292,-.125],[0,.8,-.45],.075,.018);
-     const o=[0,.365,-.165],ax=norme([0,.8,-.45]),s=[1,0,0],h=croix(ax,s),P=(a,r,k)=>plus(plus(plus(o,s,r*cos(a)),h,r*sin(a)),ax,k);
-     for(let j=0;j<6;j++){const a=j*TAU/6;meche([P(a-.2,.04,-.075),P(a+.25,.105,-.03),P(a+.85,.1,.04),P(a+1.6,.02,.08)],{larg:.07,ep:.035,forme:[.8,1,.9,.3],vers:norme(moins(P(a+.3,.12,0),o)),c:tons[j%4],libre:.1})}
-     for(let i=0;i<7;i++){const a=i*TAU/7,b=a+TAU/7;F(P(a,.088,-.05),P(b,.088,-.05),P(b,.088,.045),ombre);F(P(a,.088,-.05),P(b,.088,.045),P(a,.088,.045),ombre);F(P(a,.088,.045),P(b,.088,.045),o.map((v,k)=>v+ax[k]*.075),col)}}
+   chignon(){tire([0,.3,-.13]);if(!chapeau){elastique([0,.292,-.125],[0,.8,-.45],.075,.018);enroule([0,.365,-.165],[0,.8,-.45])}
     favoris();
     frange([[.05,-.16,.045,.052],[.055,-.08,.085,.05],[.06,.165,.05,.052]],{f0:.42})},
+   // Deux macarons hauts, une frange droite, de longues mèches pointues devant les oreilles, un ruban noué sous chaque macaron.
+   macarons(){const y=chapeau?-.12:0;raie([.19,.16+y,-.13]);
+    // La nuque descend en pointe sur le cou.
+    for(let i=0;i<7;i++){const a=1.95+i*(TAU-3.9)/6,b=a>PI?a-TAU:a,k=sat((abs(b)-1.95)/1.19),p=(y,g,q=1)=>{const r=around(S,y,b,g);return [r[0]*q,y,r[2]*q]},l=-.15-.1*k;meche([p(.07,.02),p(-.02,.034),p(-.09,.05),[p(-.09,.05)[0]*.86,mix(-.09,l,.6),p(-.09,.05)[2]*.9],[p(-.09,.05)[0]*.62,l,p(-.09,.05)[2]*.8]],{larg:.066,ep:.026,forme:[.7,1,1,.7,0],c:tons[i%4],libre:.2})}
+    for(const s of [-1,1]){const o=chapeau?[s*.27,.0,-.17]:[s*.285,.25,-.17],k=chapeau?.85:1.32;macaron(o,k,s);
+     if(!chapeau)for(const [d,q] of [[[-.35,1,.1],[.55,.35,.1]],[[.95,.25,.2],[.25,.75,.1]],[[.8,-.55,.3],[.6,.35,.2]]]){const u=norme([s*d[0],d[1],d[2]]),v=[s*q[0],q[1],q[2]],p=plus(o,u,.115);meche([p,plus(p,u,.045),plus(plus(p,u,.075),v,.045),plus(plus(p,u,.07),v,.095)],{larg:.021,ep:.014,forme:[1,1,.7,0],libre:.5})}
+     noeud([s*.245,.115+y,-.1],s);
+     for(const [a,Y,L,w,x] of [[.98,.16,.42,.044,.0],[1.22,.1,.33,.036,.03]]){const A=tete(s*a,phi(chapeau?min(Y,PLAFOND):Y),.02),B=tete(s*a*1.02,phi(-.03),.034),l=[A,B,...[.33,.67,1].map(k=>[B[0]*(1+.06*k)+s*x*k,B[1]-L*.7*k,B[2]*(1-.12*k)])],b=brin(l,{raide:[0,.5,.22,.12,.08]});meche(l,{larg:w,ep:.02,forme:[.6,1,.95,.6,0],brin:b,c:tons[x?1:0]})}}
+    frange([[-.04,-.128,.112,.042],[-.025,-.08,.092,.042],[-.008,-.028,.1,.042],[.008,.026,.09,.042],[.025,.078,.097,.042],[.04,.126,.112,.042]],{f0:.3,ep:.02,leve:.006,forme:[.5,.95,1,.98,.92],franc:true});
+    if(!chapeau)for(const [a,q] of [[-.25,.5],[.2,-.45]]){const p=tete(a,.32,.03);meche([p,plus(p,[q*.03,.035,.02]),plus(p,[q*.1,.055,.04]),plus(p,[q*.17,.035,.05])],{larg:.022,ep:.014,forme:[1,1,.7,0],libre:.5})}},
    // Afro : un seul volume rond, dégagé du front et des yeux.
    afro(){const l=a=>a<.75?.15:a<1.5?mix(.15,-.06,(a-.75)/.75):mix(-.06,-.15,(a-1.5)/1.6);calotte(l,.014);boule(l,.17,.09,(i,j)=>tons[(i*3+j*5)%4])},
    // Bouclé : des boucles en virgule, serrées, plus libres sur le bord.
@@ -148,6 +156,25 @@ const coiffures=(()=>{
     const e=haut[3],L=mix(.3,.62,dos)-(r?.06:0)+.03*sin(i*2.6),P=[0,.25,.5,.75,1].map(k=>[e[0]*(1+.05*sin(PI*k)-.12*dos*k),-.05-L*k,e[2]*(1+.06*sin(PI*k))+(1-dos)*.02*k]);
     meche([...haut.slice(0,3),...P],{larg:.09,ep:.032,forme:[.35,.8,1,1,.98,.9,.68,0],c:r?ombre:tons[i%4],brin:r?chaines[i+(i>=n/2-1)]:chaines[i]=brin(P,{raide:[0,.24,.12,.07,.05]}),de:3});
    }
+  }
+  // Un chignon enroulé autour de o, dans l'axe ax : six mèches en spirale sur un cœur plein. k : sa taille.
+  function enroule(o,ax,k=1){
+   ax=norme(ax);const s=norme(croix([0,0,1],ax)),h=croix(ax,s),P=(a,r,e)=>plus(plus(plus(o,s,k*r*cos(a)),h,k*r*sin(a)),ax,k*e);
+   for(let j=0;j<6;j++){const a=j*TAU/6;meche([P(a-.2,.04,-.075),P(a+.25,.105,-.03),P(a+.85,.1,.04),P(a+1.6,.02,.08)],{larg:.07*k,ep:.035*k,forme:[.8,1,.9,.3],vers:norme(moins(P(a+.3,.12,0),o)),c:tons[j%4],libre:.1})}
+   for(let i=0;i<7;i++){const a=i*TAU/7,b=a+TAU/7;F(P(a,.088,-.05),P(b,.088,-.05),P(b,.088,.045),ombre);F(P(a,.088,-.05),P(b,.088,.045),P(a,.088,.045),ombre);F(P(a,.088,.045),P(b,.088,.045),P(0,0,.075),col)}
+  }
+  // Un macaron : une boule serrée à grandes facettes, parcourue de trois torons. k : sa taille, s : son côté.
+  function macaron(o,k,s){
+   const r=.105*k,R=[-.8,-.35,.15,.6,.9].map((y,j)=>Array.from({length:9},(_,i)=>{const a=(i+.5*(j%2))*TAU/9,q=sqrt(1-y*y)*r;return [o[0]+q*cos(a),o[1]+y*r,o[2]+q*sin(a)]})),plan=(a,b,d,c)=>F(a,d,b,c);
+   for(let j=1;j<5;j++)for(let i=0;i<9;i++){const l=(i+1)%9,[A,B]=[R[j-1],R[j]],c=tons[(i+j*2)%4];if(j%2){plan(A[i],A[l],B[i],c);plan(B[i],A[l],B[l],c)}else{plan(A[i],A[l],B[l],c);plan(A[i],B[l],B[i],c)}}
+   for(let i=0;i<9;i++){plan(R[4][i],R[4][(i+1)%9],[o[0],o[1]+r,o[2]],col);plan(R[0][(i+1)%9],R[0][i],[o[0],o[1]-r,o[2]],ombre)}
+   for(const [a,b] of [[-.5,.6],[.75,-.5],[2.4,.5]])meche([-1.1,-.5,.1,.7,1.25].map(t=>{const y=sin(t),q=cos(t),w=a+b*t;return [o[0]+s*r*1.02*q*cos(w),o[1]+r*1.02*y,o[2]+r*1.02*q*sin(w)]}),{larg:.036*k,ep:.012*k,forme:[.2,.9,1,.9,.2],vers:null,c:clair,libre:0});
+  }
+  // Un ruban noué : deux boucles et deux pans qui pendent, dans la couleur du lien.
+  function noeud(p,s){
+   for(const [x,y,z] of [[.095,.035,.03],[-.05,.03,.075]])meche([p,plus(p,[s*x*.55,y*1.5,z*.6]),plus(p,[s*x,y*.4,z]),plus(p,[s*x*.62,-y*.9,z*.8]),plus(p,[0,-.006,.012])],{larg:.022,ep:.007,forme:[.6,1,1,1,.6],franc:true,vers:norme([s*.55,.1,.8]),c:lien,sous:lien,libre:.25});
+   for(const [x,y,z] of [[.055,-.3,.0],[-.015,-.27,.05]]){const l=[0,.25,.5,.75,1].map(k=>plus(p,[s*(x*k+.014*sin(PI*k)),y*k,.012+z*k])),b=brin(l,{raide:[0,.12,.07,.05,.04]});meche(l,{larg:.024,ep:.006,forme:[.5,.85,1,1.05,1.15],franc:true,vers:norme([s*.5,.1,.6]),c:lien,sous:lien,brin:b})}
+   elastique(p,[s,.2,.2],.02,.016);
   }
   // Le chemin d'un point à l'autre, sans quitter la surface de la tête.
   const contour=(A,B,g)=>[.33,.7].map(k=>{const d=[0,1,2].map(i=>mix(A[i],B[i],k)-[0,.045,-.005][i]),l=hypot(...d)||1;return tete(Math.atan2(d[0],d[2]),acos(max(-1,min(1,d[1]/l))),g)});

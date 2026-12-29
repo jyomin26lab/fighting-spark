@@ -2,7 +2,7 @@
 // HISTOIRE, LES ÉCRANS À LIRE. Sauvegardes, menu d'aventure et ses cartes, récompenses, boutique, fin de l'acte.
 // Un écran est un objet {nav, draw, step, hover} : le récit lui prête la main (recit.ouvrir ou recit.over).
 const menus=(()=>{
- const {sin,cos,PI,min,max,abs,floor,hypot,round}=Math,P=()=>recit.P,txt=(k,o)=>recit.txt(k,o);
+ const {sin,cos,PI,min,max,abs,floor,ceil,hypot,round}=Math,P=()=>recit.P,txt=(k,o)=>recit.txt(k,o);
  const NUIT='rgba(16,11,30,.9)',OR='#ffd23a',FEU='#ff6a3a',PALE='#cfc4e8';
  const mot=(s,x,y,size=28,col='#fdf6e6',align='left',w=1400)=>{recit.police(size);c.fillStyle=col;c.textAlign=align;c.textBaseline='middle';c.fillText(s,x,y,w)};
  const texte=(s,x,y,w,size=27,col='#fdf6e6',pas=1.35)=>{const l=recit.lignes([...s],w,size);l.forEach((q,i)=>mot(q,x,y+i*size*pas,size,col));return l.length*size*pas};
@@ -15,7 +15,7 @@ const menus=(()=>{
  const sauvegardes=(()=>{
   let i=0,sous=null,age=0,note='',noteAge=0,corps=[];
   const X=n=>150+n*450,lieu=p=>txt(acte1.nomLieu(p.lieu.id));
-  function ouvrir(){sous=null;age=0;note='';for(const h of corps)if(h?.rig)world.remove(h.rig.root);corps=Partie.tout().map((p,n)=>p&&new monde.Habitant({look:p.fiche,sac:!!p.drapeaux.sac_recu,x:(n-1)*2.68,z:0,dir:-PI/2,geste:'attente'}));const vif=Partie.tout().reduce((a,p,n)=>p&&(a<0||p.le>Partie.tout()[a].le)?n:a,-1);i=max(0,vif)}
+  function ouvrir(){sous=null;age=0;note='';for(const h of corps)if(h?.rig)world.remove(h.rig.root);corps=Partie.tout().map((p,n)=>p&&new monde.Habitant({look:p.fiche,sac:story.sacDe(p),x:(n-1)*3.06,z:0,dir:-PI/2,geste:'attente'}));const vif=Partie.tout().reduce((a,p,n)=>p&&(a<0||p.le>Partie.tout()[a].le)?n:a,-1);i=max(0,vif)}
   const dire=k=>{note=k;noteAge=0};
   function importer(){const f=document.createElement('input');f.type='file';f.accept='.json,application/json';const n=i;f.onchange=async()=>{const q=f.files[0]&&f.files[0].size<2e6?Partie.importer(await f.files[0].text()):null;if(!q){dire('save_illisible');return}if(!Partie.tout()[n]){Partie.poser(n,q);ouvrir();i=n;dire('save_importee')}};f.click()}
   function exporter(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([Partie.exporter(i)],{type:'application/json'}));a.download='fighting-spark-'+(i+1)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);dire('save_exportee')}
@@ -34,7 +34,7 @@ const menus=(()=>{
    const L=Partie.tout();cine.debut();c=bg;printed();for(let n=0;n<3;n++){const on=n===i,k=settle((age-n*5)/18),y=178+60*(1-k);c.globalAlpha=k;const g=c.createLinearGradient(0,y,0,y+590);g.addColorStop(0,on?'rgba(255,106,58,.95)':'rgba(70,50,120,.7)');g.addColorStop(1,on?'rgba(110,30,90,.92)':'rgba(24,16,48,.85)');c.fillStyle=g;c.beginPath();c.roundRect(X(n),y,400,590,18);c.fill();c.lineWidth=on?6:3;c.strokeStyle=on?'#fff4d8':'rgba(255,255,255,.18)';c.stroke();c.globalAlpha=1}c=ctx;retro.backdrop=true;
    // Le personnage choisi salue, puis prend sa pose ; les autres attendent.
    corps.forEach((h,n)=>{if(!h)return;const a=age-(h.debut||0),p=L[n];h.geste=n!==i?'attente':a<100?'salut':POSES[p.pose];h.humeur=n===i?'content':'calme';h.dir=-PI/2+(n===i?.25*sin(t*.8):0);h.step(null);h.draw(t)});
-   cine.vue([0,1.25,10],[0,.82,0],30);cine.fin('matin');
+   cine.vue([0,1.5,10],[0,1.07,0],34);cine.fin('matin');
    outlined(txt('titre'),800,96,86,paper,'center');
    for(let n=0;n<3;n++){const p=L[n],x=X(n),on=n===i;if(!p){star(x+200,400,34,on?OR:'#8a80b0',on?t*.6:0);poly([x+194,372,x+206,372,x+206,394,x+228,394,x+228,406,x+206,406,x+206,428,x+194,428,x+194,406,x+172,406,x+172,394,x+194,394],'#1a1030');for(const [j,s] of txt('save_nouvelle').split('\n').entries())outlined(s,x+200,500+j*44,38,on?paper:'#b8aed8','center',360)}
     else{outlined(p.nom,x+200,222,54,paper,'center',360);mot(txt('act_n',{n:p.acte}),x+200,266,22,'#ffe8b0','center');const y=626;cadre(x+22,y,356,122,'rgba(12,8,24,.82)');mot(txt('niveau',{n:p.niveau})+(p.style!=null?'  ·  '+tr(fighters[p.style].sport):''),x+200,y+28,25,'#fdf6e6','center',330);mot(lieu(p),x+200,y+62,23,PALE,'center',330);mot(heure(p.temps),x+200,y+94,23,PALE,'center',330)}
@@ -160,14 +160,29 @@ const menus=(()=>{
  const fleche=(x,y,n)=>{disk(x,y,31,ink);disk(x,y,27,'#7a4ae0');if(!n)star(x,y,13,'#fff');else{const a=[0,0,-PI/2,PI/2][n];c.save();c.translate(x,y);c.rotate(a);poly([-13,-5,2,-5,2,-13,16,0,2,13,2,5,-13,5],'#fff');c.restore()}};
  const jauge=(x,y,w,k,col=OR)=>{box(x-3,y-3,w+6,20,ink,10);box(x,y,w,14,'rgba(255,255,255,.14)',7);if(k>0)box(x,y,max(14,w*k),14,col,7)};
 
- // ── Boutique : le personnage essaie devant nous, un jeton par pièce au moins.
- const RAYON=[['haut',10,6],['sac',1,3],['sac',2,3],['sac',3,3],['sac',4,3],['haut',6,4],['haut',7,3],['haut',8,5],['haut',9,6],['accessoire',5,3],['accessoire',7,3],['accessoire',8,3],['palette',8,2],['palette',9,2],['palette',10,3],['palette',11,4]];
+ // ── Boutique : le personnage essaie devant nous, un jeton par pièce au moins. Un rayon par sorte : [prix de chaque pièce].
+ const VITRINE={haut:{6:4,7:3,8:5,9:6,10:6},sac:{1:3,2:3,3:3,4:3,5:3,6:3,7:3,8:3,9:3},accessoire:{5:3,7:3,8:3},palette:{8:2,9:2,10:3,11:4}},RAYON=Object.entries(VITRINE).flatMap(([k,l])=>Object.entries(l).map(([v,prix])=>[k,+v,prix]));
  const cleHabit=(k,v)=>k+'_'+v,GAGNES={haut:[11,12],accessoire:[9,10],palette:[12,13,14,15,16,17,18]},possede=(k,v)=>!RAYON.some(r=>r[0]===k&&r[1]===v)&&!GAGNES[k]?.includes(v)||!!P().garde[cleHabit(k,v)];
  function boutique(){
-  let i=0,age=0;const p=P(),h=recit.hero,avant={...p.fiche},essai=()=>{const [k,v]=RAYON[i]||[];h.look={...p.fiche,...(k?{[k]:v}:{})};if(h.sac)h.sac=wardrobe.SACS[h.look.sac||0];h.dir=k==='sac'?PI/2-.5:-PI/2;if(h.rig){world.remove(h.rig.root);h.rig=null}h.net=true};essai();
-  const pan={nav(cmd){if(cmd==='up'||cmd==='down'){i=wrap(i+(cmd==='up'?-1:1),RAYON.length);essai();sound('menu')}else if(cmd==='back'){story.habiller();pan.close(0)}else if(cmd==='ok'){const [k,v,prix]=RAYON[i],n=p.objets.jetons||0;if(p.garde[cleHabit(k,v)]){p.fiche[k]=v;sound('go');h.geste='joie';essai()}else if(n>=prix){if(n>prix)p.objets.jetons=n-prix;else delete p.objets.jetons;p.garde[cleHabit(k,v)]=true;p.fiche[k]=v;sound('upgrade');h.geste='joie';h.humeur='content'}else{sound('fizzle');h.geste='hausse'}}},
-   step(){age++;if(age%200===0)h.geste='attente'},hover(z){if(z.ligne!=null&&z.ligne!==i){i=z.ligne;essai()}},
-   draw(t){const x=880,w=620;cadre(x,70,w,760);mot(txt('jetons',{n:p.objets.jetons||0}),x+w-44,112,28,OR,'right');outlined(txt('boutique'),x+40,112,44,paper);liste(RAYON.map(([k,v,prix])=>[nomHabit(k,v),p.garde[cleHabit(k,v)]?(p.fiche[k]===v?'★':'✓'):prix,!p.garde[cleHabit(k,v)]&&(p.objets.jetons||0)<prix]),i,x+36,150,w-80,floor(670/RAYON.length));directions([backHelp],84)}};
+  const p=P(),h=recit.hero,W=6,rangs=Object.keys(VITRINE).flatMap(k=>{const l=RAYON.filter(r=>r[0]===k);return Array.from({length:ceil(l.length/W)},(_,n)=>l.slice(n*W,n*W+W))});let i=0,j=0,age=0;
+  const essai=()=>{const [k,v]=rangs[i][j];h.look={...p.fiche,[k]:v};h.sac=story.sacDe({...p,fiche:h.look});h.dir=k==='sac'?PI/2-.5:-PI/2;if(h.rig){world.remove(h.rig.root);h.rig=null}h.net=true},vise=(a,b)=>{i=a;j=min(b,rangs[a].length-1);essai()};essai();
+  const pan={get etat(){return {choix:rangs[i][j]}},
+   nav(cmd){
+    if(cmd==='up'||cmd==='down'){vise(wrap(i+(cmd==='up'?-1:1),rangs.length),j);sound('menu')}
+    else if(cmd==='left'||cmd==='right'){vise(i,wrap(j+(cmd==='left'?-1:1),rangs[i].length));sound('menu')}
+    else if(cmd==='back'){story.habiller();pan.close(0)}
+    else if(cmd==='ok'){const [k,v,prix]=rangs[i][j],n=p.objets.jetons||0;if(p.garde[cleHabit(k,v)]){p.fiche[k]=v;sound('go');h.geste='joie'}else if(n>=prix){if(n>prix)p.objets.jetons=n-prix;else delete p.objets.jetons;p.garde[cleHabit(k,v)]=true;p.fiche[k]=v;sound('upgrade');h.geste='joie';h.humeur='content'}else{sound('fizzle');h.geste='hausse'}}},
+   step(){age++;if(age%200===0)h.geste='attente'},
+   hover(z){if(z.piece&&(z.piece[0]!==i||z.piece[1]!==j))vise(...z.piece)},
+   draw(t){
+    const x=850,w=670,n=p.objets.jetons||0;let y=128;cadre(x,42,w,772);outlined(txt('boutique'),x+30,88,44,paper);star(x+w-128,86,17,OR);mot('×'+n,x+w-100,88,32,OR);
+    rangs.forEach((l,a)=>{const k=l[0][0],vu=rangs[i][j];
+     if(rangs[a-1]?.[0][0]!==k){mot(txt('champ_'+k),x+30,y+14,25,vu[0]===k?OR:PALE);if(vu[0]===k)mot(nomHabit(k,vu[1]),x+w-30,y+14,25,'#fdf6e6','right',400);y+=32}
+     l.forEach(([,v,prix],b)=>{const X=x+30+b*103,on=a===i&&b===j,eu=p.garde[cleHabit(k,v)],porte=eu&&p.fiche[k]===v;box(X,y,96,100,on?FEU:'rgba(255,255,255,.1)',10);
+      if(k==='palette')wardrobe.PALETTES[v].forEach((r,z)=>box(X+12+z*18,y+12,18,50,r));else{const im=creation.photo(p.fiche,k,v);if(im){c.save();c.beginPath();c.rect(X,y+3,96,97);c.clip();c.drawImage(im,X-4,y-2,104,104);c.restore()}else disk(X+48,y+40,5,'rgba(255,255,255,.4)')}
+      if(porte)star(X+80,y+82,12,OR);else if(eu){c.strokeStyle=OR;c.lineWidth=5;c.lineCap=c.lineJoin='round';c.beginPath();c.moveTo(X+70,y+82);c.lineTo(X+78,y+90);c.lineTo(X+90,y+74);c.stroke()}else{const cher=n<prix;box(X+50,y+70,46,28,cher?'rgba(20,12,36,.72)':ink,9);star(X+64,y+84,9,cher?'#8a80a4':OR);mot(prix,X+76,y+85,23,cher?'#a89ec0':'#fdf6e6')}
+      zones.push({x:X-3,y,w:102,h:104,piece:[a,b],cmd:'ok'})});y+=108});
+    directions([['Enter','A',p.garde[cleHabit(...rangs[i][j])]?'story.porter':'story.acheter'],backHelp],84)}};
   return pan;
  }
  const nomHabit=(k,v)=>k==='sac'?txt('sac_c'+v):k==='palette'?v===17?txt('teinte_champion'):v===18?txt('teinte_venus'):txt('teinte',{n:v+1}):txt(k==='haut'?'haut_'+wardrobe.TOPS[v]:k==='bas'?'bas_'+wardrobe.LOWS[v]:k==='chaussures'?'chauss_'+wardrobe.SHOES[v]:'acc_'+wardrobe.EXTRAS[v]);

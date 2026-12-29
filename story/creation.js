@@ -25,8 +25,8 @@ const creation=(()=>{
  }
 
  // ── Miniatures : le personnage lui-même, photographié avec chaque choix possible. Une photo par image au plus, gardée tant que rien d'autre ne change.
- // Pièce du corps visée, hauteur en plus, recul, angle.
- const CADRES={corps:['cuisse1',.08,6.6,.1],tete:['visage',.1,2.2,.25],sourcils:['visage',.06,1.4,.12],yeux:['visage',.0,1.35,.12],coiffure:['visage',.13,2.8,.45],haut:['veste',.32,2.5,.25],bas:['jambe1',.02,3,.25],chaussures:['pied1',.02,1.5,.75],accessoire:['visage',.12,2.7,.35]},TAILLE=112;
+ // Pièce du corps visée, hauteur en plus, recul, angle, côté de l'image.
+ const CADRES={heros:['cuisse1',.14,6,.12,380],coiffure:['visage',.13,2.45,.45],haut:['veste',.32,2.5,.25],bas:['jambe1',.02,3,.25],chaussures:['pied1',.02,1.5,.75],accessoire:['visage',.1,2.45,.35],sac:['veste',.2,2.6,2.7]};
  const photos=new Map();let studio=null;
  const modele=(look,geste,t,dir,{x=0,K=1,humeur='calme'}={})=>{const r=W.person(look);r.pose({id:r.id,i:0,anim:'idle',ground:true,face:1,play:{v:gestes.G[geste](t),droit:true},ball:{},now:0},t);r.mood?.(humeur,false,false);r.root.traverse(o=>{if(/ballon|esprit/.test(o.name))o.visible=false});r.root.rotation.y=dir;r.root.position.x=x;r.root.scale.setScalar(K);r.root.updateMatrixWorld(true);r.suivre(t);return r};
  // Un tirage : de vrais modèles, un fond transparent, rendus hors de l'écran.
@@ -43,7 +43,7 @@ const creation=(()=>{
   ['photo-ecole',[['ecolier','salut',.5,.0,.66,.1,'timide']],[0,1,5.6],[0,.95,0]]];
  let album='';
  function souvenirs(fiche){
-  const cle=JSON.stringify(fiche),D=art.D.planche;if(!D||cle===album)return;album=cle;const maman=distribution.gens.maman.look,petit={...fiche,taille:0,accessoire:0},QUI={maman,moi:{...petit,haut:0,bas:0},ecolier:{...petit,haut:W.TOPS.indexOf('uniforme'),bas:0}};
+  const cle=JSON.stringify(fiche),D=art.D.planche;if(!D||cle===album)return;album=cle;const maman=distribution.gens.maman.look,petit={...fiche,accessoire:0},QUI={maman,moi:{...petit,haut:0,bas:0},ecolier:{...petit,haut:W.TOPS.indexOf('uniforme'),bas:0}};
   art.image('planche').then(im=>{if(!im||cle!==album)return;const cible=art.tex('planche');
    const pose=(nom,peindre)=>{const [x,y,l,h]=D.z[nom],c=document.createElement('canvas');c.width=l;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,x,y,l,h,0,0,l,h);peindre(g,l,h);renderer.initTexture(cible);if(cible.image.width===D.w)renderer.copyTextureToTexture(new THREE.CanvasTexture(c),cible,null,new THREE.Vector2(x,D.h-y-h))};
    for(const [nom,gens,oeil,vers] of POSES)pose(nom,(g,l,h)=>{
@@ -55,29 +55,32 @@ const creation=(()=>{
      if(j<h*.68&&q<.5&&r>v*.95&&r<150)T=[C,1.35*q+.55];else if(j>h*.66&&r>215&&v>140&&v<205&&b>90&&b<170)T=[S,q+.28];if(T){const [c,k]=T;d.data[n]=min(255,c.r*255*k);d.data[n+1]=min(255,c.g*255*k);d.data[n+2]=min(255,c.b*255*k)}}g.putImageData(d,0,0)});
   });
  }
+ // Passer d'une silhouette à l'autre : ce que le joueur n'a pas touché suit l'allure de départ de la nouvelle, ses propres choix restent.
+ const silhouette=(fiche,heros)=>{const was=W.ALLURES[fiche.heros],q={...fiche,heros};for(const [k,v] of Object.entries(W.ALLURES[heros]))if(fiche[k]===was[k])q[k]=v;return q};
  // Ce qui se voit sur une photo : changer la voix ne refait pas les coiffures.
- const VOIT={corps:['peau','taille','jambes','epaules','haut','bas','palette','coiffure','cheveux','chaussures'],tete:['peau','cheveux','coiffure','yeux','iris','sourcils','accessoire'],coiffure:['peau','cheveux','tete','iris','yeux','sourcils'],yeux:['peau','iris','tete','sourcils','cheveux'],sourcils:['peau','iris','tete','yeux','cheveux'],haut:['palette','peau','corps'],bas:['palette','peau','corps'],chaussures:['palette','peau'],accessoire:['peau','cheveux','coiffure','palette','tete','yeux','iris']};
+ const VOIT={heros:['peau','coiffure','cheveux','haut','bas','chaussures','accessoire','palette'],coiffure:['peau','cheveux'],haut:['palette','peau'],bas:['palette','peau'],chaussures:['palette','peau'],accessoire:['peau','cheveux','coiffure','palette'],sac:['palette','haut']};
  function photo(fiche,k,v){
-  const cle=k+v+'|'+VOIT[k].map(f=>fiche[f]).join();if(photos.has(cle))return photos.get(cle);if(studio&&frames-studio.image<3&&frames>=studio.image)return null;
-  const d={...fiche,[k]:v};if(['tete','sourcils','yeux','coiffure'].includes(k))d.accessoire=0;
-  const [ou,dy,z,q]=CADRES[k],r=modele(d,'attente',.4,-PI/2+q*.9);const y=new THREE.Vector3().setFromMatrixPosition(r.parts[ou].matrixWorld).y+dy,o=tirer([r],TAILLE,TAILLE,[0,y+.08,z],[0,y,0]);
+  const cle=k+v+'|'+['heros',...VOIT[k]].map(f=>fiche[f]).join();if(photos.has(cle))return photos.get(cle);if(studio&&frames-studio.image<3&&frames>=studio.image)return null;
+  const d=k==='heros'?silhouette(fiche,v):{...fiche,[k]:v};if(k==='coiffure')d.accessoire=0;
+  const [ou,dy,z,q,l=112]=CADRES[k],r=modele(d,'attente',.4,-PI/2+q);if(k==='sac')r.sac(W.SACS[v]);const y=new THREE.Vector3().setFromMatrixPosition(r.parts[ou].matrixWorld).y+dy,o=tirer([r],l,l,[0,y+.08,z],[0,y,0]);
   if(photos.size>140)photos.delete(photos.keys().next().value);photos.set(cle,o);return o;
  }
  // Glyphes des catégories : dessinés, pour qu'on les trouve sans lire.
- const GLYPHES={corps:q=>{disk(0,-13,7,q);poly([-12,-4,12,-4,8,18,-8,18],q)},visage:(q,f)=>{disk(0,0,17,q);disk(-6,-2,2.6,f);disk(6,-2,2.6,f);c.strokeStyle=f;c.lineWidth=3;c.beginPath();c.arc(0,3,7,.3,2.84);c.stroke()},cheveux:q=>{poly([-18,10,-17,-6,-22,-10,-10,-13,-8,-21,0,-14,9,-21,10,-12,21,-9,16,-3,18,10,10,0,3,3,-4,-2,-10,2],q)},
-  yeux:(q,f)=>{c.fillStyle=q;c.beginPath();c.moveTo(-21,0);c.quadraticCurveTo(0,-20,21,0);c.quadraticCurveTo(0,20,-21,0);c.fill();disk(0,0,8,f);disk(-3,-3,2.4,q)},vetements:q=>poly([-8,-16,8,-16,21,-8,15,3,10,0,10,17,-10,17,-10,0,-15,3,-21,-8],q),accessoires:(q,f)=>{for(const s of [-1,1]){disk(s*10,1,9,q);disk(s*10,1,5,f)}box(-3,-2,6,3,q);poly([-19,-2,-24,-7,-22,-9,-16,-4],q);poly([19,-2,24,-7,22,-9,16,-4],q)},voix:q=>{for(let i=0;i<5;i++){const h=[10,22,34,18,12][i];box(-18+i*8,-h/2,5,h,q,2)}},fini:q=>{c.strokeStyle=q;c.lineWidth=7;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(-13,1);c.lineTo(-4,11);c.lineTo(15,-11);c.stroke()}};
+ const GLYPHES={silhouette:q=>{disk(0,-13,7,q);poly([-12,-4,12,-4,8,18,-8,18],q)},cheveux:q=>{poly([-18,10,-17,-6,-22,-10,-10,-13,-8,-21,0,-14,9,-21,10,-12,21,-9,16,-3,18,10,10,0,3,3,-4,-2,-10,2],q)},
+  vetements:q=>poly([-8,-16,8,-16,21,-8,15,3,10,0,10,17,-10,17,-10,0,-15,3,-21,-8],q),couleurs:(q,f)=>{disk(0,0,19,q);for(const [x,y] of [[-9,-6],[1,-11],[10,-4]])disk(x,y,3.6,f);disk(6,8,5.5,f)},accessoires:(q,f)=>{for(const s of [-1,1]){disk(s*10,1,9,q);disk(s*10,1,5,f)}box(-3,-2,6,3,q);poly([-19,-2,-24,-7,-22,-9,-16,-4],q);poly([19,-2,24,-7,22,-9,16,-4],q)},voix:q=>{for(let i=0;i<5;i++){const h=[10,22,34,18,12][i];box(-18+i*8,-h/2,5,h,q,2)}},fini:q=>{c.strokeStyle=q;c.lineWidth=7;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(-13,1);c.lineTo(-4,11);c.lineTo(15,-11);c.stroke()}};
 
- // ── Le scanner du laboratoire. p : la partie. habits : seulement les vêtements déjà possédés.
- const CATS=[['corps',['corps','taille','jambes','epaules']],['visage',['tete','sourcils','peau']],['cheveux',['coiffure','cheveux']],['yeux',['yeux','iris']],['vetements',['haut','bas','chaussures','palette']],['accessoires',['accessoire']],['voix',['voix']]];
- const COULEUR={peau:W.SKINS,cheveux:W.HAIRS,iris:W.EYES},REGLE=new Set(['taille','jambes','epaules']),PRES={visage:1,cheveux:1,yeux:1.12,accessoires:.8};
+ // ── Le scanner du laboratoire. p : la partie.
+ const CATS=[['silhouette',['heros','peau']],['cheveux',['coiffure','cheveux']],['vetements',['haut','bas','chaussures']],['couleurs',['palette']],['accessoires',['accessoire','sac']],['voix',['voix']]];
+ const COULEUR={peau:W.SKINS,cheveux:W.HAIRS},PRES={cheveux:1,accessoires:.8};
  const VUES=['attente','marche','course','saut','salut','joie'],MINES=['calme','content','rire','surprise','decide','timide'],PX=0,PZ=-1.4,PY=.25;
- function editeur(p,{habits=false}={}){
-  const cats=habits?CATS.slice(4,6):CATS,avant={...p.fiche},libre=(k,v)=>menus.possede(k,v);
-  let i=0,j=0,dans=false,age=0,page=0,a=.34,va=.34,vue=0,mine=0,zoom=0,bouge=0,corps=null,sale=1,labo=null,tete=1.55;
-  const choixDe=k=>Array.from({length:W.FIELDS.find(f=>f[0]===k)[1]},(_,v)=>v).filter(v=>libre(k,v)),large=k=>CADRES[k]?5:k==='palette'?5:k==='voix'?2:COULEUR[k]?7:9;
+ function editeur(p){
+  // Le sac ne se choisit qu'une fois reçu.
+  const cats=CATS.map(([n,l])=>[n,l.filter(k=>k!=='sac'||p.drapeaux.sac_recu)]);
+  let i=0,j=0,dans=false,age=0,page=0,a=.34,va=.34,vue=0,mine=0,zoom=0,bouge=0,corps=null,sale=1,dos=false,labo=null,tete=1.55;
+  const choixDe=k=>k==='heros'?[1,2]:Array.from({length:W.FIELDS.find(f=>f[0]===k)[1]},(_,v)=>v).filter(v=>menus.possede(k,v)),large=k=>k==='heros'||k==='voix'?2:CADRES[k]?6:k==='palette'?5:8;
   // Le nouveau corps se fabrique avant que l'ancien s'efface : le socle n'est jamais vide.
-  const refaire=()=>{const old=corps;corps=new monde.Habitant({look:{...p.fiche},x:PX,z:PZ,y:PY,dir:-PI/2+a,sac:false});if(old){corps.v=old.v;corps.u=old.u;corps.seed=old.seed;if(old.rig)world.remove(old.rig.root)}sale=0};
-  const pose=(k,v)=>{if(v===p.fiche[k])return;p.fiche[k]=v;sale=1;bouge=24;sound('menu');if(k==='voix')sound('syllabe',0,[1.12,1.28,1.45,1][v])};
+  const refaire=()=>{const old=corps;corps=new monde.Habitant({look:{...p.fiche},x:PX,z:PZ,y:PY,dir:-PI/2+a,sac:dos&&W.SACS[p.fiche.sac]});if(old){corps.v=old.v;corps.u=old.u;corps.seed=old.seed;if(old.rig)world.remove(old.rig.root)}sale=0};
+  const pose=(k,v)=>{if(v===p.fiche[k])return;if(k==='heros')Object.assign(p.fiche,silhouette(p.fiche,v));else p.fiche[k]=v;sale=1;bouge=24;sound('menu');if(k==='voix')sound('syllabe',0,[1.12,1.28,1.45,1][v])};
   const fermer=v=>{if(corps?.rig)world.remove(corps.rig.root);corps=null;pan.close(v)},ouvre=n=>{if(n!==i){i=n;j=0;page=0}};
   const pan={
    // Pour les essais : où en est l'écran.
@@ -87,18 +90,20 @@ const creation=(()=>{
     if(cmd==='pause'){i=cats.length;dans=false;page=0;return}
     if(!dans){
      if(cmd==='up'||cmd==='down'){ouvre(wrap(i+(cmd==='up'?-1:1),cats.length+1));sound('menu')}
-     else if(i===cats.length){if(cmd==='ok'){sound('go');fermer(true)}else if(cmd==='back'){if(habits){p.fiche=avant;fermer(false)}else ouvre(0)}}
+     else if(i===cats.length){if(cmd==='ok'){sound('go');fermer(true)}else if(cmd==='back')ouvre(0)}
      else if(cmd==='right'||cmd==='ok'){dans=true;sound('menu')}
-     else if(cmd==='back'){if(habits){p.fiche=avant;fermer(false)}else ouvre(cats.length)}
+     else if(cmd==='back')ouvre(cats.length)
      return}
     const F=cats[i][1],k=F[j],L=choixDe(k),n=max(0,L.indexOf(p.fiche[k])),w=large(k);
     if(cmd==='back'){dans=false;sound('menu')}
     else if(cmd==='left'){if(n%w===0){dans=false;sound('menu')}else pose(k,L[n-1])}
     else if(cmd==='right'){if(n<L.length-1)pose(k,L[n+1])}
-    else if(cmd==='down'){if(!REGLE.has(k)&&floor(n/w)<floor((L.length-1)/w))pose(k,L[min(L.length-1,n+w)]);else if(j<F.length-1){j++;sound('menu')}}
-    else if(cmd==='up'){if(!REGLE.has(k)&&n>=w)pose(k,L[n-w]);else if(j){j--;sound('menu')}}
+    else if(cmd==='down'){if(floor(n/w)<floor((L.length-1)/w))pose(k,L[min(L.length-1,n+w)]);else if(j<F.length-1){j++;sound('menu')}}
+    else if(cmd==='up'){if(n>=w)pose(k,L[n-w]);else if(j){j--;sound('menu')}}
     else if(cmd==='ok'){if(k==='voix')sound('syllabe',0,[1.12,1.28,1.45,1][p.fiche.voix]);dans=false;ouvre(i+1);sound('go')}},
-   step(){age++;page++;if(sale)refaire();if(bouge)bouge--;const u=story.entree;va+=(u?.rx||0)*.055;a+=(va-a)*.14;zoom+=((i<cats.length&&PRES[cats[i][0]]||0)-zoom)*.09;
+   step(){age++;page++;
+    // Choisir un sac se fait de dos.
+    const sac=dans&&cats[i]?.[1][j]==='sac';if(sac!==dos){dos=sac;va=dos?2.7:.34;sale=1}if(sale)refaire();if(bouge)bouge--;const u=story.entree;va+=(u?.rx||0)*.055;a+=(va-a)*.14;zoom+=((!dos&&i<cats.length&&PRES[cats[i][0]]||0)-zoom)*.09;
     const h=corps,g=VUES[vue],n=age%74;h.turn=h.dir=-PI/2+a;h.x=PX;h.z=PZ;h.y=PY;h.moved=g==='marche'?.055:g==='course'?.12:0;h.u+=g==='marche'?.021:g==='course'?.028:0;h.geste=g==='saut'?(n<14?'garde':n<44?'joie':'attente'):h.moved?'attente':g;h.haut=g==='saut'&&n>13&&n<45?1.1*sin((n-13)/32*PI):0;h.humeur=bouge?'content':MINES[mine]},
    hover(z){if(z.cat!=null&&!dans)ouvre(z.cat)},
    // Toucher ou cliquer : une catégorie s'ouvre, une vignette se pose.
@@ -116,19 +121,18 @@ const creation=(()=>{
     for(let n=0;n<=cats.length;n++){const on=n===i,y=y0+n*pas+pas/2,fin=n===cats.length;poly([LX-30,y-36,LX+44,y-36,LX+34,y+36,LX-40,y+36],on?(dans?'#ffd23a':'#ff6a3a'):fin?'#1f8a86':'rgba(12,26,40,.82)');c.save();c.translate(LX+2,y);GLYPHES[fin?'fini':cats[n][0]](on?'#1a0f22':'#fdf6e6',on?(dans?'#ffd23a':'#ff6a3a'):'#0c1a28');c.restore();zones.push({x:LX-40,y:y-36,w:84,h:72,cat:n,cmd:'ok'})}
     if(i===cats.length){menus.mot(txt('valider'),X+6,y0+i*pas+pas/2,38,'#fdf6e6');c.restore();aide();return}
     // La page : un bloc par champ, titre et valeur choisie sur la même ligne.
-    const [nom,F]=cats[i],q=settle(page/12);c.globalAlpha=k*q;c.translate(24*(1-q),0);const W0=640;
-    const haut=F.map(f=>{const L=choixDe(f).length;return 38+(REGLE.has(f)?34:COULEUR[f]?ceil(L/7)*58:f==='palette'?ceil(L/5)*52:f==='voix'?ceil(L/2)*96:ceil(L/5)*(F.length>3?104:124))}),H=haut.reduce((a,b)=>a+b,0)+(F.length-1)*10+86;let Y=max(36,450-H/2);menus.cadre(X,Y,W0,H,'rgba(9,18,30,.84)');menus.mot(txt('cat_'+nom),X+30,Y+36,40,'#ffd23a');Y+=66;
-    F.forEach((f,m)=>{const on=dans&&m===j,L=choixDe(f),v=p.fiche[f],w=large(f),x0=X+28,seul=F.length===1;
-     if(!seul)menus.mot(txt('champ_'+f),x0,Y+16,25,on?'#ffd23a':'#cfe4ea');const val=['haut','bas','chaussures','accessoire'].includes(f)?menus.nomHabit(f,v):f==='corps'||f==='coiffure'?txt(f+'_'+v):f==='voix'?'':null;if(val)menus.mot(val,X+W0-34,Y+16,25,'#fdf6e6','right',320);
-     const V=Y+34;L.forEach((n,o)=>{const sel=n===v,cx=o%w,cy=floor(o/w);let x,y,l,h;
-      if(REGLE.has(f)){l=112;h=30;x=x0+cx*116;y=V;track(x+6,y+10,l-12,12,n<=v?(on?'#ff6a3a':'#4ae0e4'):'rgba(255,255,255,.16)');if(sel)star(x+l-10,y+15,on?19:15,'#fff')}
-      else if(COULEUR[f]){l=h=54;x=x0+cx*82;y=V+cy*58;disk(x+34,y+27,sel?27:21,sel?(on?'#ff6a3a':'#fff'):'rgba(0,0,0,.45)');disk(x+34,y+27,sel?20:18,COULEUR[f][n]);l=78}
+    const [nom,F]=cats[i],q=settle(page/12),titre=f=>F.length>1&&f!=='heros';c.globalAlpha=k*q;c.translate(24*(1-q),0);const W0=640;
+    const haut=F.map(f=>{const n=ceil(choixDe(f).length/large(f));return (titre(f)?38:4)+n*(f==='heros'?384:COULEUR[f]?58:f==='palette'?52:f==='voix'?96:104)}),H=haut.reduce((a,b)=>a+b,0)+(F.length-1)*10+86;let Y=max(36,450-H/2);menus.cadre(X,Y,W0,H,'rgba(9,18,30,.84)');menus.mot(txt('cat_'+nom),X+30,Y+36,40,'#ffd23a');Y+=66;
+    F.forEach((f,m)=>{const on=dans&&m===j,L=choixDe(f),v=p.fiche[f],w=large(f),x0=X+28;
+     if(titre(f))menus.mot(txt('champ_'+f),x0,Y+16,25,on?'#ffd23a':'#cfe4ea');const val=['haut','bas','chaussures','accessoire','sac'].includes(f)?menus.nomHabit(f,v):f==='coiffure'?txt(f+'_'+v):null;if(val)menus.mot(val,X+W0-34,Y+16,25,'#fdf6e6','right',320);
+     const V=Y+(titre(f)?34:0);L.forEach((n,o)=>{const sel=n===v,cx=o%w,cy=floor(o/w);let x,y,l,h;
+      if(COULEUR[f]){l=h=54;x=x0+cx*72;y=V+cy*58;disk(x+34,y+27,sel?27:21,sel?(on?'#ff6a3a':'#fff'):'rgba(0,0,0,.45)');disk(x+34,y+27,sel?20:18,COULEUR[f][n]);l=70}
       else if(f==='palette'){l=112;h=46;x=x0+cx*116;y=V+cy*52;if(sel)track(x,y,l,h,on?'#ff6a3a':'#fff');W.PALETTES[n].forEach((r,z)=>track(x+8+z*24,y+7,24,h-14,r))}
       else if(f==='voix'){l=284;h=88;x=x0+cx*292;y=V+cy*96;track(x,y,l,h,sel?(on?'#ff6a3a':'#4ae0e4'):'rgba(255,255,255,.1)');for(let z=0;z<9;z++){const e=14+34*abs(sin(z*[.5,.9,1.7,.35][n]+n+(sel?t*5:0)));box(x+34+z*10,y+44-e/2,6,e,sel?'#1a0f22':'#fdf6e6',3)}menus.mot(txt('voix_'+n),x+142,y+45,30,sel?'#1a0f22':'#fdf6e6','left',120)}
-      else{l=112;h=F.length>3?98:118;x=x0+cx*116;y=V+cy*(h+6);track(x,y,l,h,sel?(on?'#ff6a3a':'#4ae0e4'):'rgba(150,200,220,.16)');const im=photo(p.fiche,f,n);if(im){c.save();c.beginPath();c.rect(x-14,y+3,l+16,h-6);c.clip();const s=l;c.drawImage(im,x-6,y+h-s+2,s,s);c.restore()}else disk(x+l/2-8,y+h/2,5,'rgba(255,255,255,.4)')}
+      else{const G=f==='heros';l=G?284:93;h=G?378:98;x=x0+cx*(G?292:97);y=V+cy*(h+6);const fond=sel?(on?'#ff6a3a':'#4ae0e4'):'rgba(150,200,220,.16)';if(G)poly([x+14,y,x+l,y,x+l-14,y+h,x,y+h],fond);else track(x,y,l,h,fond);const im=photo(p.fiche,f,n);if(im){c.save();c.beginPath();c.rect(x-14,y+3,l+16,h-6);c.clip();const s=G?h:104;c.drawImage(im,x+l/2-s/2-(G?0:6),y+h-s+2,s,s);c.restore()}else disk(x+l/2-8,y+h/2,5,'rgba(255,255,255,.4)')}
       zones.push({x,y,w:l,h,champ:m,valeur:n,cmd:'ok'})});Y+=haut[m]+10});
     c.restore();aide();
-    function aide(){directions([['J','X','story.tourner'],['R','Y','story.animer'],...(dans||habits?[backHelp]:[])],84)}
+    function aide(){directions([['J','X','story.tourner'],['R','Y','story.animer'],...(dans?[backHelp]:[])],84)}
    }};
   refaire();return pan;
  }
