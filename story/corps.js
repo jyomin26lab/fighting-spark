@@ -152,7 +152,7 @@ const corps=(()=>{
  // ── Les tenues qui n'appartiennent qu'à un personnage (story/costumes.js) : {haut, bras, avantBras, main, cuisse, jambe, pied}, chacune facultative.
  const COSTUMES={};
  // L'ordre est enregistré dans les sauvegardes : on ajoute à la fin, on ne déplace rien.
- const LOWS=['short','pantalon','jogging','jupe','bermuda'],TOPS=['tee','capuche','sport','chemise','debardeur','raye','bombers','uniforme','kimono','technique','teddy','basket','rugby'],SHOES=['basses','montantes','bottines','course','sandales'];
+ const LOWS=['short','pantalon','jogging','jupe','bermuda','cargo'],TOPS=['tee','capuche','sport','chemise','debardeur','raye','bombers','uniforme','kimono','technique','teddy','basket','rugby','surchemise'],SHOES=['basses','montantes','bottines','course','sandales'];
 
  function piece(base,s,d,C){
   const top=nom(TOPS,d.haut),low=nom(LOWS,d.bas),shoe=nom(SHOES,d.chaussures),K=COSTUMES[top]||{},V=ventreDe(d);

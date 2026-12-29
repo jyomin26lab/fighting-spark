@@ -14,7 +14,7 @@ function ateliercourse(){
  const lens=new T.PerspectiveCamera(30,16/9,.2,120),m4=new T.Matrix4(),dalles=new T.InstancedMesh(new T.BoxGeometry(.58,.3,.58),new T.MeshStandardMaterial({roughness:1}),40*18);
  dalles.frustumCulled=false;dalles.receiveShadow=true;world.add(dalles);
  const sol=(x,fin)=>SOLS[S.sol](x,fin),lieu={ground:(x,z,y,fin)=>sol(x,fin),def:{}};
- function corps(){return S.qui==='heros'?new Habitant({id:'hero',look:Partie.neuve().fiche,sac:true}):/^\d/.test(S.qui)?new Habitant({athlete:+S.qui}):new Habitant(distribution.un(S.qui))}
+ function corps(){return S.qui==='heros'?new Habitant({id:'hero',look:Partie.neuve().fiche,sac:wardrobe.SACS[0]}):/^\d/.test(S.qui)?new Habitant({athlete:+S.qui}):new Habitant(distribution.un(S.qui))}
  function choisir(){
   for(const o of [h,vieux])if(o?.rig)world.remove(o.rig.root);
   combat=S.qui[0]==='c'?+S.qui.slice(1):null;h=vieux=null;

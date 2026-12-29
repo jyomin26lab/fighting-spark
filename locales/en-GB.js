@@ -28,7 +28,6 @@ locales['en-GB']={
  'story.pin_effet_foyer':'Extra HP. Mum pinned it to your bag: it reminds you that you can always come home.',
  'story.objet_dossier':'Enrolment file',
  'story.champ_cheveux':'Hair colour',
- 'story.champ_iris':'Eye colour',
  'story.champ_palette':'Colours',
  'story.teinte':'Colours {n}',
  'story.style_malo':'Rock armour. Take the hit, push forward, make everything shake.',
@@ -74,6 +73,8 @@ locales['en-GB']={
  'story.camionnette_1':'No number plate. The engine\'s still warm.',
  'story.obj_maman':'Go down and see Mum.',
  'story.bas_pantalon':'Trousers',
+ 'story.bas_cargo':'Cargo trousers',
+ 'story.cat_couleurs':'Colours',
  'story.chauss_basses':'Trainers',
  // Habitants de Hikari Town, leurs quêtes et leurs devinettes
  'story.v_facteur_1':'A ball? On a roof? I\'ve still got nine neighbourhoods to go.',

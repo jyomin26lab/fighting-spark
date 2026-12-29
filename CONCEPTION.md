@@ -346,7 +346,7 @@ L’ordinateur appuie sur les mêmes boutons que le joueur. Il ne lit jamais ses
 - `recit.js` : ce que les scènes savent faire (dire, demander, marcher, cadrer, fondre, changer de lieu), le moteur de dialogue et l’exploration. `cine.js` : les images du test et du passage depuis le menu. `montage.js` : les souvenirs du prologue, de vrais petits lieux filmés.
 - `monde.js` : décor, collisions, caméra, habitants. `hikari.js` : les zones, leur terrain, leurs rues, leur chargement par morceaux. `matieres.js` : les textures. `architecture.js`, `batiments.js` (commerces par métier, immeubles, fresques), `nature.js`, `objets.js`, `lieux/` : les décors. Dans `lieux/`, `scenes.js` garde les petites scènes de vie du dehors et `salles.js` ce que les gens ont laissé dans chaque pièce ; les autres fichiers bâtissent les murs et placent le tout. `habitants.js` : qui est où, et ce qu’il fait.
 - `apparence.js`, `creation.js` : le personnage du joueur. Une seule fiche (`P.fiche`) l’habille partout : exploration, scènes, duels, sauvegardes.
-- `coiffures.js` : les 13 coiffures. Une calotte qui épouse le crâne, des mèches par-dessus, et pour les longueurs des brins qui pèsent (`Chevelure`, réglages en tête de la classe). Contrôle : `node tests/coiffures.cjs`.
+- `coiffures.js` : les 14 coiffures. Une calotte qui épouse le crâne, des mèches par-dessus, et pour les longueurs des brins qui pèsent (`Chevelure`, réglages en tête de la classe). Contrôle : `node tests/coiffures.cjs`.
 - `corps.js` : tout ce qui est sous la tête, corps et vêtements ordinaires. Une pièce est une suite d’anneaux ; un membre roule toujours son +x vers le pli (`tourner`, athletes.js), donc une couture reste à sa place. `droit`, dans une pose, tient les hanches de face au lieu de la garde de trois quarts.
 - `costumes.js` : les tenues d’un seul personnage (docteur Kanda, Ren, Fiona, Kaï, les agents de NULL). Pour en ajouter une : une entrée ici, son nom dans `haut` de la fiche.
 - `etoffes.js` : le tissu qui pend (manteaux, jupes, tabliers, bouts de ceinture). Une grille de points cousue au buste par son premier rang ; les jambes sont des murs qui la poussent vers l’extérieur. Il n’a aucun effet sur les zones de touche. Contrôle : `node tests/etoffes.cjs`.
@@ -544,11 +544,15 @@ Images générées : elles entrent par `assets/atelier.py`, qui les range avec 1
 - Poing fermé par défaut, main ouverte pour les saisies et le rebord (`PAUME`).
 - Bras d'esprit : `eveil` (0 à 3) dit combien de paires sont sorties. La même ouverture sert à la victoire, à l'affiche et au début de l'ultime.
 
-## Le héros peint de l'Histoire (essai)
+## Le héros peint de l'Histoire
 
-- `story/heros.js`, d'après les planches d'Alexandre. Outils de peinture de Naël (`window.peinture`), squelette et gestes des habitants. La fiche du joueur porte `heros:1` (`wardrobe.fresh`) ; les habitants, eux, n'ont pas changé.
-- Les couleurs, la peau, le visage, la coiffure et la carrure suivent la fiche. La coiffure « ébouriffée » est celle de la planche ; les autres viennent de `coiffures.js`, peintes.
-- Limite : quel que soit le vêtement choisi, il porte la tenue de la planche, dans les couleurs du joueur.
+- `story/heros.js`, d'après les planches d'Alexandre : deux silhouettes (`SILHOUETTES`), choisies au début dans le scanner et modifiables au miroir. `P.fiche.heros` vaut 1 ou 2.
+- Fixes, propres à chaque silhouette : crâne, visage, yeux, sourcils, proportions. Au joueur (`wardrobe.FIELDS`) : peau, coiffure, vêtements, accessoire, couleurs, voix, sac.
+- `wardrobe.ALLURES` : la tenue de chaque planche. Changer de silhouette remplace seulement ce que le joueur n'a pas touché.
+- Chaque habit est dessiné une seule fois, pour les deux corps (`HAUTS`, `BAS`, `PIEDS`). Les habitants gardent leurs propres habits (`corps.js`), sans la surchemise ni le pantalon cargo.
+- Sacs : `wardrobe.SACS`, une forme (besace, sac à dos, sac à cordon : `FORMES`) et une couleur. Le premier est celui de maman. L'ordre des listes est enregistré dans les sauvegardes : ajouter à la fin seulement.
+- Boutique : prix dans `VITRINE` (`story/menus.js`). Ce qui n'y figure pas est offert, sauf les récompenses (`GAGNES`).
+- Une partie d'avant les silhouettes garde cheveux, peau et habits, sur la silhouette 1.
 - Ses zones de touche (`userData.corps`) suivent le corps, pas l'ampleur du tissu. Contrôle : `node tests/heros.cjs`.
 
 ## Les personnages peints de l'Histoire
