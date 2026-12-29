@@ -34,7 +34,7 @@ const friche=(()=>{
   // Leur signe, peint par-dessus l'ancien : l'étincelle du Groupe, en dessous, se voit encore.
   b.at(-5.6,3.6,-13.9,0,()=>{for(let i=0;i<4;i++)b.etoile(0,0,.02,1.5,0x7a8496,.02)});signe(b,-5.6,3.6,-13.82,1.15);fissure(b,-5.6,3.6,-13.76,1.15);
   // L'affiche, dans une pile encore ficelée.
-  b.at(-10.8,0,-9,.2,()=>{b.box(0,0,0,.8,.5,.6,0xfffaf0);b.box(0,.5,0,.8,.01,.6,0xe8e0ff);b.box(0,.51,.1,.5,.01,.08,V);b.bar([-.42,.52,0],[.42,.52,0],.03,0xb89a68)});k.solid(-10.8,-9,.9,.7,.6,0,{clear:1});
+  b.at(-10.8,0,-9,.2,()=>{b.box(0,0,0,.8,.5,.6,0xfffaf0);b.box(0,.5,0,.8,.01,.6,0xe8e0ff);b.box(0,.51,.1,.5,.01,.08,V);b.bar([-.42,.52,0],[.42,.52,0],.03,0xb89a68)});b.at(-12.84,0,-9.4,PI/2,()=>{for(let i=0;i<3;i++)F.affiche(b,-1.1+i*1.1,1.2+.06*(i%2),0,.8,1.76,'tract-horizon',[.02,-.03,.05][i])});k.solid(-10.8,-9,.9,.7,.6,0,{clear:1});
   for(const [x,z,r] of [[-9,-3,1.1],[6,1,.8],[3.6,4.6,1]]){b.disc(x,z,r,.03,0x6a5a48,9,r*.6)}k.put('caisse',11,-5.4,.3);k.put('carton',-11.4,5.6,.5);k.put('carton',-10.6,5.9,1.1);
   F.sortie(k,0,6.94,2,['scolaire',85.4,-33.2,S]);
   k.spot({x:-11.2,z:-1.6,r:1.8,y:2.2,lire:'fr_tableau'});k.spot({x:9.4,z:3.4,r:1.6,y:1.4,lire:'fr_chaises'});k.spot({x:11,z:-2.4,r:1.6,y:2,lire:'fr_miroir'});k.spot({x:-10.4,z:-8.4,r:1.3,y:1,lire:'fr_affiches'});

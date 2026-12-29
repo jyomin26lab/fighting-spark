@@ -38,7 +38,7 @@ locales['en-GB']={
  'story.labo_5':'This machine will analyse your energy signature.',
  'story.mei_5':'Your Spark wasn\'t that colour a moment ago.',
  'story.mei_6':'Huh? What colour? Did I blink?',
- // Kaï, Ren et Mei : rencontres et bavardages
+ // Kaï, Ren et Fiona : rencontres et bavardages
  'story.aube_1':'Nine hundred and ninety-seven...',
  'story.aube_2':'Nine hundred and ninety-eight...',
  'story.aube_encore':'Two hundred and twelve. Two hundred and thirteen. Two hundred... Are you doing this on purpose?',
@@ -56,7 +56,7 @@ locales['en-GB']={
  'story.bav_omelette_1':'He ate my omelette. You saw him eat it, right?',
  'story.avec_mei_libre_3':'I looked for your colour in all my notebooks.',
  'story.v_kai_11':'Ren left an omelette on my bench.',
- // Fin de Kaï, Ren et Mei
+ // Fin de Kaï, Ren et Fiona
  'story.soir_1':'Honestly, I think I\'ve found my favourite place in the world!',
  'story.peintre_1':'Don\'t make a sound. This one has only just learnt to fly.',
  'story.vera_1':'Oh, you need some colour! Try things on, go ahead!',

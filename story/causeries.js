@@ -9,7 +9,9 @@
 // Les blocs entendus sont comptés par leur rang : n'en ajouter qu'à la fin d'une voix déjà publiée.
 const causeries=(()=>{
  const R=recit,P=()=>R.P,flag=R.flag,{min}=Math;let elan=0;
- const TESTS={avant:v=>!Partie.apres(P(),v),apres:v=>Partie.apres(P(),v),etape:v=>P().etape===v,soir:()=>Partie.sombre(P()),jour:v=>P().jour>=+v,niveau:v=>P().niveau>=+v,pv:v=>Regles.part(P())*100<+v,
+ // Les jours sans urgence : on peut parler d'omelettes.
+ const CALME=['cours','match','ville','festival','tournoi','lettre','annonce','libre'];
+ const TESTS={avant:v=>!Partie.apres(P(),v),apres:v=>Partie.apres(P(),v),etape:v=>P().etape===v,calme:()=>CALME.includes(P().etape),soir:()=>Partie.sombre(P()),jour:v=>P().jour>=+v,niveau:v=>P().niveau>=+v,pv:v=>Regles.part(P())*100<+v,
   pins:v=>Object.keys(P().pins).length>=+v,pin:v=>P().epingles.includes(v),a:v=>!!P().pins[v],style:v=>P().style===+v,haut:v=>P().fiche.haut===wardrobe.TOPS.indexOf(v),court:()=>elan>420,
   n:(v,k)=>(flag('n_'+k)||0)>=+v,dv:v=>flag('dv_'+v)!==2,devins:v=>quetes.resolues(P())>=+v,chats:v=>Object.keys(P().drapeaux).filter(k=>k.startsWith('n_chat_')).length>=+v,croise:v=>quetes.croise(P())>=+v};
  const juge=(mot,k)=>{const [,nom,arg,op,val]=/^(\w+)(?::(\w+))?(?:([=<>])(\d+))?$/.exec(mot);if(TESTS[nom])return TESTS[nom](arg,k);const v=+(nom==='q'?flag('q_'+arg):flag(nom))||0;return !op?v>0:op==='<'?v<+val:op==='>'?v>+val:+val?v===+val:v<=0};
@@ -48,5 +50,5 @@ const causeries=(()=>{
  const animer=l=>{for(const s of l){const {voix,noms,seul}=paroles,k=voix[s.id]?s.id:voix[s.nom]?s.nom:null;if(!k)continue;s.parler=parler(k,voix[k],seul.has(k)?null:s.parler);if(noms.has(k))s.nom=k}return l};
  // Courir sans arrêt se remarque.
  const pas=h=>{elan=h.moved>.1?min(600,elan+1):Math.max(0,elan-6)};
- return {vrai,jouer,parler,don,gagner,propose,avance,conclut,devine,animer,pas,TESTS,mots};
+ return {CALME,vrai,jouer,parler,don,gagner,propose,avance,conclut,devine,animer,pas,TESTS,mots};
 })();

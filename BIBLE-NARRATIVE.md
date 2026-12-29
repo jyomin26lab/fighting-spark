@@ -8,7 +8,7 @@ Chaque information porte son niveau :
 | --- | --- | --- |
 | **[P]** | Fait public | Tout le monde. |
 | **[C]** | Croyance populaire | Tout le monde, avec conviction. Peut être fausse. |
-| **[T]** | Théorie scientifique | Kanda, les chercheurs, Mme Ito, Mei quand elle l’a lue. Jamais comme une certitude, sauf la grande phrase. |
+| **[T]** | Théorie scientifique | Kanda, les chercheurs, Mme Ito, Fiona quand elle l’a lue. Jamais comme une certitude, sauf la grande phrase. |
 | **[S]** | Confidentiel | Seulement ceux qui sont nommés à côté. |
 | **[V]** | Vérité du scénariste | **Personne**, avant l’acte indiqué. |
 
@@ -67,7 +67,7 @@ L’an 0 est l’Éveil. L’histoire se passe **l’an 30**. Les textes disent 
 - Il ne ressuscite personne, ne lit pas les pensées, ne guérit pas une maladie.
 - Il ne fabrique rien de durable à partir de rien : l’eau de Mako retombe en pluie, les lotus de Venus fanent.
 - Il ne remplace pas le savoir-faire. Un cuisinier sans palais fait briller un mauvais plat.
-- Mei voit des couleurs là où les autres voient une lueur. C’est une finesse de regard, pas une lecture des pensées.
+- Fiona voit des couleurs là où les autres voient une lueur. C’est une finesse de regard, pas une lecture des pensées.
 
 **[V] Le fond des choses.** Le Spark ne répond pas à « la » passion mais à l’attention : ce qu’on fait en étant entièrement là. Il peut donc y en avoir plusieurs, ou changer. (Acte 5.)
 
@@ -186,9 +186,9 @@ Elle est bonne. C’est ce qui les rend intéressants : ils ont raison sur l’i
 
 ## 11. Les proches
 
-**Ren Okafor**, 13 ans, basket. Rêve des Spark Olympiques depuis qu’il a vu une finale assis sur les épaules de sa mère. Beaucoup d’élan, un vrai doute : il rit avant que les autres ne le fassent. L’an dernier, il a raté l’examen et cassé la fenêtre du jury. *Parle vite, exagère, mange.* **Objectif propre** : gagner un seul match officiel. **Il sait** ce qu’il voit. **Il ne sait pas** ce que Mei a noté.
+**Ren Okafor**, 13 ans, basket. Rêve des Spark Olympiques depuis qu’il a vu une finale assis sur les épaules de sa mère. Beaucoup d’élan, un vrai doute : il rit avant que les autres ne le fassent. L’an dernier, il a raté l’examen et cassé la fenêtre du jury. *Parle vite, exagère, mange.* **Objectif propre** : gagner un seul match officiel. **Il sait** ce qu’il voit. **Il ne sait pas** ce que Fiona a noté.
 
-**Mei Shirakawa**, 12 ans, judo (famille), couleurs (elle). Veut comprendre pourquoi deux Sparks de la même discipline ne se ressemblent pas. Tient un carnet. Se tait quand elle a peur. *Phrases courtes, exactes, drôles sans prévenir.* **Objectif propre** : finir son carnet et le montrer à un vrai chercheur. **Elle sait** que la page du protagoniste ne tient pas en une couleur. **Elle ne le dit à personne.**
+**Fiona Shirakawa** (`mei` dans le code et les sauvegardes, son ancien prénom), 12 ans, judo (famille), couleurs (elle). Veut comprendre pourquoi deux Sparks de la même discipline ne se ressemblent pas. Tient un carnet. Se tait quand elle a peur. *Phrases courtes, exactes, drôles sans prévenir.* **Objectif propre** : finir son carnet et le montrer à un vrai chercheur. **Elle sait** que la page du protagoniste ne tient pas en une couleur. **Elle ne le dit à personne.**
 
 **Kaï Tendo**, 14 ans, bajiquan. Mille frappes avant l’aube depuis ses sept ans ; quatre années sans la moindre étincelle, pendant lesquelles son père n’a rien dit. Compte tout. Mange du riz.
 - *Peur de décevoir, besoin de contrôle, fierté sèche, humour involontaire.*
@@ -240,7 +240,7 @@ Chacun suit cinq étapes de lien : **1** première rencontre, **2** apprentissag
 - **Évolution** : rejouer pour rien. **Actes** : 1 le terrain vide ; 3 un sponsor truque un match ; 4 il rate exprès un tir célèbre et rit pour de vrai.
 
 ### Aya Shirakawa — judo — « la tradition et la liberté »
-- **Enfance** : Kyoto, le dojo familial, sept générations de noms au mur. Tante éloignée de Mei.
+- **Enfance** : Kyoto, le dojo familial, sept générations de noms au mur. Tante éloignée de Fiona.
 - **Passion** : non pas gagner, mais rattraper son petit frère qui tombait. **Premier Spark** : une chute sans bruit.
 - **En public** : calme, exacte. **En privé** : invente des prises interdites par le manuel et les note au crayon.
 - **Qualités** : patience, écoute. **Défauts** : ne dit pas quand elle est blessée. **Peur** : être celle qui casse la lignée.
@@ -319,7 +319,7 @@ Elle tient dans l’histoire la place prévue pour Elio. Elle n’est pas encore
 - **En public** : grande voix, grands gestes. **En privé** : efface la nuit ce qu’elle a peint le jour.
 - **Qualités** : fait peindre ceux qui « ne savent pas ». **Défauts** : ne finit pas, ou jamais. **Peur** : que ça ne serve à rien.
 - **Ambition** : une œuvre que personne ne puisse noter. **Aux Jeux** : on lui propose une épreuve d’art. Elle demande qui met les notes.
-- **Liens** : Venus ; Mei, qui lui apprend le nom d’une couleur.
+- **Liens** : Venus ; Fiona, qui lui apprend le nom d’une couleur.
 - **Évolution** : laisser un mur fini. **Actes** : 1 la fresque collective du festival, qui reste au centre-ville ; 4 la vasque.
 
 **Ce qu’ils vivent sans nous** : les cartes du jeudi (Naël, Téo, Ewan arbitre), le thé d’Aya et Lin, le toit réparé par Malo, Mako qui apprend à flotter à Arun, Venus et Yara qui rient trop fort pendant les cérémonies.
@@ -358,15 +358,15 @@ Onze jours. Le temps n’avance qu’aux moments importants, jamais tout seul : 
 
 Le premier duel contre Kaï quitte le pont pour le gymnase : au pont, il y a maintenant la course pour arriver à l’heure. Sa présentation et la joute verbale ont lieu devant le portrait de son père.
 
-**Les incidents du festival** (cinq, tous pris pour des accidents) : l’appareil de mesure en panne, la fiche de Saki effacée, le visiteur qui photographie, un résultat inversé au tableau, le stand scientifique vidé. Mei en compte deux de trop.
+**Les incidents du festival** (cinq, tous pris pour des accidents) : l’appareil de mesure en panne, la fiche de Saki effacée, le visiteur qui photographie, un résultat inversé au tableau, le stand scientifique vidé. Fiona en compte deux de trop.
 
 **Qui sait quoi, à la fin de l’acte**
 
 | | Le sait | Ne le sait pas |
 | --- | --- | --- |
 | Protagoniste | Des masqués ont son dossier. Il a eu plusieurs couleurs ce soir-là. | Pourquoi. Qu’un mot existe pour ça. |
-| Ren | Pareil, et que « c’était trop beau ». | Ce que note Mei. |
-| Mei | Que ce n’était pas la première fois. | Ce que ça veut dire. |
+| Ren | Pareil, et que « c’était trop beau ». | Ce que note Fiona. |
+| Fiona | Que ce n’était pas la première fois. | Ce que ça veut dire. |
 | Kaï | Que l’autre a refait un geste de Lin sans l’avoir appris. | L’enquête : on ne la lui a pas racontée. |
 | Mère | Qu’il doute, qu’il s’est battu pour aider quelqu’un. | Le test, les couleurs. |
 | Kanda | La mesure, les vols, le visage découpé. | Que NULL a le dossier du protagoniste depuis le festival. |

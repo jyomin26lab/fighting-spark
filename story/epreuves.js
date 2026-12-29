@@ -328,8 +328,6 @@ const epreuves=o=>{
    yield* wait(60);joue('hero','pense','inquiet');R.shoot('hero',null,'gros');yield* wait(60);yield* fade(1,14);
   }finally{h.furtif=false;h.extra=avant;if(h.jouets?.plan)h.jouets.plan.visible=false;finScene();fade(0,16).next()}
  }
- // Dans la ruelle, ceux qui se sont déjà vus se reconnaissent.
- const reconnaitre=function*(qui){const i=De.issue(P(),FILATURE);if(!i)return;if(qui==='leo'&&i.niveau===ECHEC)yield* say('leo','fil_apres',{geste:'resiste',humeur:'surprise'});if(qui==='null1'&&(i.niveau===DESASTRE||i.niveau===CRITIQUE))yield* say('null1',i.niveau===DESASTRE?'fil_apres_1':'fil_apres_6',{cam:false,geste:'scanne',humeur:'plisse'})};
 
  // ── LE BALLON INCONTRÔLABLE. Ren sait le faire flotter. Le rappeler, c'est le chapitre suivant.
  // La voie du milieu est celle de la discipline du moment : son nom, son dessin et sa force changent avec elle.
@@ -384,5 +382,5 @@ const epreuves=o=>{
 
  const replique=()=>{const i=De.issue(P(),DEFI);return !!i?.gagne&&i.c===0};
 
- return {transit,voie,garer,busScolaire,filature,reconnaitre,ballon,traces,BUS,FILATURE,BALLON,duHall,replique,raccourci,cinqMinutes,machine,apresMachine,impression,el,defi,apresDefi,RACCOURCI,CINQ,MACHINE,IMPRESSION,DEFI,POSE};
+ return {transit,voie,garer,busScolaire,filature,ballon,traces,BUS,FILATURE,BALLON,duHall,replique,raccourci,cinqMinutes,machine,apresMachine,impression,el,defi,apresDefi,RACCOURCI,CINQ,MACHINE,IMPRESSION,DEFI,POSE};
 };

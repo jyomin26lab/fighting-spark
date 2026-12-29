@@ -98,3 +98,6 @@ Fabriqué par `atelier.py preparer` depuis `catalogue.json`, qui garde la consig
 | `venus-loge` | cinématique | `originaux/venus-loge.webp` 1536×1024 | venus-relooking.jpg, jeu-chambre.jpg | fond | Relooking divin et entrée de Venus : sa loge |
 | `venus-etoffe` | personnage | `originaux/venus-etoffe.webp` 2172×724 | venus-fiche.jpg | fond | étoffe de Venus |
 | `pins-venus` | pin's | `originaux/pins-venus.webp` 1536×1024 | affiche-essai.jpg | grille : pin-venus | pin's de Venus, sur le sac |
+| `photo-equipe` | photographies | `originaux/photo-equipe.webp` 1672×941 | photos.jpg, jeu-kanda.jpg, null.jpg | grille : photo-equipe | appel du docteur Kanda, fin de l’Acte 1 |
+| `affiches-jeux` | affiches | `originaux/affiches-jeux.webp` 1536×1024 | affiche-athletes.jpg, hikari-rue.jpg, affiche-essai.jpg | grille : affiche-jeux, affiche-festival, affiche-legende, tract-horizon | rues de Hikari Town, académie, enquête |
+| `pins-fete` | pin's | `originaux/pins-fete.webp` 1536×1024 | affiche-essai.jpg | grille : pin-festival, pin-fresque | pin's du Festival des Passions, sur le sac |

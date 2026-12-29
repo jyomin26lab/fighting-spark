@@ -343,7 +343,7 @@ L’ordinateur appuie sur les mêmes boutons que le joueur. Il ne lit jamais ses
 - `apparence.js`, `creation.js` : le personnage du joueur. Une seule fiche (`P.fiche`) l’habille partout : exploration, scènes, duels, sauvegardes.
 - `coiffures.js` : les 13 coiffures. Une calotte qui épouse le crâne, des mèches par-dessus, et pour les longueurs des brins qui pèsent (`Chevelure`, réglages en tête de la classe). Contrôle : `node tests/coiffures.cjs`.
 - `corps.js` : tout ce qui est sous la tête, corps et vêtements ordinaires. Une pièce est une suite d’anneaux ; un membre roule toujours son +x vers le pli (`tourner`, athletes.js), donc une couture reste à sa place. `droit`, dans une pose, tient les hanches de face au lieu de la garde de trois quarts.
-- `costumes.js` : les tenues d’un seul personnage (docteur Kanda, Ren, Mei, Kaï, les deux agents de NULL). Pour en ajouter une : une entrée ici, son nom dans `haut` de la fiche.
+- `costumes.js` : les tenues d’un seul personnage (docteur Kanda, Ren, Fiona, Kaï, les deux agents de NULL). Pour en ajouter une : une entrée ici, son nom dans `haut` de la fiche.
 - `etoffes.js` : le tissu qui pend (manteaux, jupes, tabliers, bouts de ceinture). Une grille de points cousue au buste par son premier rang ; les jambes sont des murs qui la poussent vers l’extérieur. Il n’a aucun effet sur les zones de touche. Contrôle : `node tests/etoffes.cjs`.
 - `regles.js` (`Regles`) : santé, statistiques, objets, pin’s. Des nombres seuls, tous réglables en tête de fichier. Trois couches jamais mélangées : ce que le joueur a construit (`stats`), ce qu’il porte (`epingles`), ce qui passe (`effets`). Rien n’est stocké d’un bonus : `mods()` recalcule tout, dans des bornes, et seul un duel de l’histoire le reçoit.
 - `guide.js` (`guidage`) : la boussole, l’objectif rappelé, les leçons, les « ! ». Il ne décide de rien : le but vient de `acte1.but()`, les quêtes de `quetes.offre()`. `cap()` cherche la prochaine porte ou le prochain quartier entre deux lieux.
@@ -353,7 +353,7 @@ L’ordinateur appuie sur les mêmes boutons que le joueur. Il ne lit jamais ses
 - Un duel que le récit impose porte `recit:true` : il laisse au moins 1 PV et n’envoie jamais au lit.
 - Le pin’s « Fragment noir » vient de NULL ; l’Acte 1 n’en écrit pas le nom.
 - Textes : `story.*` dans les trois fichiers de langue. Une réplique enregistrée s’appelle `rec_<personnage>_<clé>` dans `sons/voix.json` ; le texte prend alors sa durée. Les neuf coachs sont enregistrés ; pour les autres, le texte murmure.
-- Le joueur est un Divergent. **Aucun texte de l’Acte 1 ne le dit**, ni ne l’explique : une machine qui s’affole, une remarque de Mei, un scanner. Les quatre spéciaux (`P.speciaux`) sont déjà indépendants pour la suite.
+- Le joueur est un Divergent. **Aucun texte de l’Acte 1 ne le dit**, ni ne l’explique : une machine qui s’affole, une remarque de Fiona, un scanner. Les quatre spéciaux (`P.speciaux`) sont déjà indépendants pour la suite.
 - Exceptions à la règle d’interface, demandées par Alexandre le 26 décembre 2026 pour l’exploration de ce mode : la boussole reste affichée, une touche et un ou deux mots passent la première fois qu’elle sert, un « ! » marque ceux qui ont une quête, un duel ou un jeu à proposer. Une leçon n’explique jamais ce que l’image dit déjà (le « ! », l’étoile) : Alexandre a trouvé cela trop assisté. Rien de tout cela pendant une scène ou un panneau ; ni leçon ni « ! » pendant la fin de l’acte (`soir`, `alarme`). Toujours pas de nom au-dessus des têtes. Le journal (Objectifs) ne montre que ce que le joueur a appris, et il choisit lui-même la quête à suivre.
 
 ### Spark Roll
@@ -388,7 +388,7 @@ Des données, pas du moteur. Ajouter quelqu’un ne touche aucun fichier de code
 
 ### Les bagarreurs
 
-`compagnons.js` : ce que Ren et Mei se disent pendant que le joueur marche (`BAVARDAGES`, une seule fois chacun, suspendus par une scène ou une poursuite et repris à la même réplique), ce qu’ils répondent quand on leur parle (`PROPOS`), où se trouve Kaï selon l’étape et l’heure (`ou`), et sa revanche. Ajouter un bavardage : une ligne et ses textes. Leurs scènes sont dans `acte1.js`. Qui ils sont : `sons/VOIX.md`. Fil à tenir : Kaï n’appelle le protagoniste par son prénom qu’au portail, le soir ; Mei ne dit jamais ce qu’elle voit chez lui. Contrôle : `node tests/compagnons.cjs`.
+`compagnons.js` : ce que Ren et Fiona se disent pendant que le joueur marche (`BAVARDAGES`, une seule fois chacun, suspendus par une scène ou une poursuite et repris à la même réplique), ce qu’ils répondent quand on leur parle (`PROPOS`), où se trouve Kaï selon l’étape et l’heure (`ou`), et sa revanche. Ajouter un bavardage : une ligne et ses textes. Leurs scènes sont dans `acte1.js`. Qui ils sont : `sons/VOIX.md`. Fil à tenir : Kaï n’appelle le protagoniste par son prénom qu’au portail, le soir ; Fiona ne dit jamais ce qu’elle voit chez lui. Contrôle : `node tests/compagnons.cjs`.
 
 `bagarreurs.js` : ceux qui poursuivent le joueur pour se battre, présents une fois la route ouverte, absents pendant la fin de l’acte. Ajouter quelqu’un : une ligne dans `GENS` et quatre répliques `b_<id>_*` ; une place à découvert, d’où il voit loin.
 

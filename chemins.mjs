@@ -22,7 +22,7 @@ await run(`loop=()=>{};recit.P=Partie.neuve();for(const g of ['raccourci_foret',
   const Z=hikari.all[id];if(Z)while(!hikari.avancer(id,1e9));const L=monde.open(id);for(const m of L.def.morceaux)L.build(m);for(const a of L.anims)try{a.fn(a.o,0)}catch{}
   // Ce qui bouge avec l'histoire (balle, gens) n'est pas un mur.
   const q=Z?1:.5,[a,b,c,d]=Z?Z.def.bornes:[-60,-40,60,40],w=Math.round((c-a)/q)+1,h=Math.round((d-b)/q)+1,Y=new Float32Array(w*h).fill(NaN),M=new Uint8Array(w*h),F=[];
-  const P=ARRIVEES.some(v=>v[0]===id)?L.spots.filter(s=>s.vers||s.porte):[],S=Z?hikari.plans(id).sorties.map(s=>[s.x-s.nx*3,s.z-s.nz*3]):(ARRIVEES.some(v=>v[0]===id)?ARRIVEES.filter(v=>v[0]===id).map(v=>[v[1],v[2]]):L.spots.filter(s=>s.vers).map(s=>[s.x,s.z]));
+  const P=ARRIVEES.some(v=>v[0]===id)?L.spots.filter(s=>s.vers||s.porte):[],S=Z&&hikari.plans(id).sorties.length?hikari.plans(id).sorties.map(s=>[s.x-s.nx*3,s.z-s.nz*3]):(ARRIVEES.some(v=>v[0]===id)?ARRIVEES.filter(v=>v[0]===id).map(v=>[v[1],v[2]]):L.spots.filter(s=>s.vers).map(s=>[s.x,s.z]));
   for(const [x,z] of S){let best=-1,low=9;for(let j=0;j<h;j++)for(let i=0;i<w;i++){const X=a+i*q,V=b+j*q,e=Math.hypot(X-x,V-z);if(e<low&&e<2.6){const o={x:X,z:V,y:L.ground(X,V,Z?9:1)};if(!L.slide(o,.36)){low=e;best=j*w+i}}}if(best>=0&&isNaN(Y[best])){Y[best]=L.ground(a+best%w*q,b+(best/w|0)*q,Z?9:1);F.push(best)}}
   for(let f=0;f<F.length;f++){const i=F[f],X=i%w,V=(i-X)/w;
    // Dedans, une porte arrête la marche : on ne relève pas ce qu'il y a derrière.

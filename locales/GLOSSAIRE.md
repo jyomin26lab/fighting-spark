@@ -110,7 +110,7 @@ L’anglais est américain, court et oral. Les différences britanniques (Footba
 | Surcharge | Overload | | |
 | Le noyau | The Core | | |
 
-Ne se traduisent pas : Hikari, Seichō Academy, Route 01, NULL (jamais prononcé dans l’Acte 1) ; Kanda, Ren, Mei, Kaï ; FIGHTING SPARK, Spark, Spark Rebirth, Spark Studio, Spark Arcade, Overspark, Spark Assimilation, Spark Singularity ; Naël, Aya, Téo, Malo, Yara, Lin, Arun, Mako, Ewan, Venus, accents compris.
+Ne se traduisent pas : Hikari, Seichō Academy, Route 01, NULL (jamais prononcé dans l’Acte 1) ; Kanda, Ren, Fiona, Kaï ; FIGHTING SPARK, Spark, Spark Rebirth, Spark Studio, Spark Arcade, Overspark, Spark Assimilation, Spark Singularity ; Naël, Aya, Téo, Malo, Yara, Lin, Arun, Mako, Ewan, Venus, accents compris.
 
 Disciplines : Basketball, Judo, Soccer (Football en britannique), Rugby, Capoeira, Bajiquan, Muay Thai, Swimming, Golf, Cosmetic Magic.
 

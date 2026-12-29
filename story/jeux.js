@@ -74,7 +74,7 @@ const jeux=(()=>{
   return pan;
  }
 
- // ── Le carnet de Mei : des croquis épinglés, à relier. cartes : [{id,dessin(x,y),lien}] ; il faut réunir tous ceux qui partagent « lien ». Rend le nombre d'erreurs.
+ // ── Le carnet de Fiona : des croquis épinglés, à relier. cartes : [{id,dessin(x,y),lien}] ; il faut réunir tous ceux qui partagent « lien ». Rend le nombre d'erreurs.
  function carnet(cartes,lien){
   let i=0,age=0,fautes=0,fin=0,secoue=0;const pris=new Set(),bon=cartes.filter(q=>q.lien===lien).length,P=k=>[330+(k%3)*470,250+floor(k/3)*330],pan={
    nav(cmd){if(fin||age<20)return;if(cmd==='left'||cmd==='right')i=wrap(i+(cmd==='left'?-1:1),cartes.length);else if(cmd==='up'||cmd==='down')i=(i+3)%cartes.length;else if(cmd==='ok'){const q=cartes[i];if(pris.has(i))return;if(q.lien===lien){pris.add(i);sound('ready');if(pris.size===bon)fin=1}else{fautes++;secoue=24;sound('juggle',0,1,'rate')}return}else return;sound('menu')},

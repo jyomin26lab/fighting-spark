@@ -68,7 +68,7 @@ const p=await R('return recit.P'),ordre=await R('return Partie.ETAPES')
 assert.deepEqual(vues,ordre.filter(e=>vues.includes(e)),'étapes dans le désordre');assert(ordre.length-1-vues.length<4,'étapes jamais vues : '+ordre.filter(e=>!vues.includes(e)))
 const jets=Object.keys(p.drapeaux).filter(k=>k.startsWith('issue_'));assert(jets.length===8,'Spark Roll vécus : '+jets);assert(!Object.keys(p.drapeaux).some(k=>k.startsWith('jet_')),'un dé jeté sans issue');
 assert.equal(p.style,style);assert(p.nom&&p.drapeaux.demo_terminee&&p.drapeaux.sac_recu);assert(p.niveau>1&&p.points===0,'niveau gagné sans choix de statistique');assert.equal(p.drapeaux.duel_kai,vainqueur?2:1)
-// Kaï, Ren et Mei croisés en suivant simplement la boussole, avant et après les présentations.
+// Kaï, Ren et Fiona croisés en suivant simplement la boussole, avant et après les présentations.
 for(const k of ['kai_aube','ren_passe','kai_route','kai_demain'])assert(p.drapeaux[k],'rencontre manquée : '+k)
 assert.deepEqual(await R('return PIL.errs'),[]);assert.deepEqual(errors,[])
 console.log(`Acte 1 OK • discipline ${style}, réponse ${reponse}${vainqueur?'':', Kaï gagne'}${SAUTE?', scènes passées':''} • niveau ${p.niveau} • ${jets.map(k=>k.slice(6)+' '+p.drapeaux[k]).join(', ')}`)

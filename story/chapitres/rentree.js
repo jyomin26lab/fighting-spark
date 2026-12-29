@@ -34,7 +34,7 @@ const chapitreRentree=o=>{
   va('hero',[.8,.2],{wait:false}).next();cut([0,1.1,2.6],[0,3.1,-6.2],50);glide([.6,1.5,.4],[0,2.9,-6.2],40,210);nommer('gal_nom');yield* wait(150);cut([2.6,1.7,-1.4],[-.2,1.45,-4],36);
   yield* dit('gal_e1',1,'montre','surprise',{cam:false,a:K});yield* dit('gal_e2',2,'pense','calme',{cam:false,a:'gal_e1'});cut([-1.2,1.75,-6],[0,1.5,-4.1],32);joue(K,'bras_croises','plisse');yield* dit('gal_e1',3,'enthousiaste','joie',{cam:false,a:K});yield* wait(30);
   tourne(K,'gal_e1');yield* dit(K,4,'bras_croises','plisse',{cam:false,a:'gal_e1'});yield* dit('gal_e2',5,'joie','joie',{a:K});joue(K,'attente','plisse');yield* wait(60);for(const [q,x] of [['gal_e1',-2],['gal_e2',2]])va(q,[[x,1.6],[x*.4,4.2]],{wait:false}).next();yield* dit('gal_e1',7,'parle','content',{a:'gal_e2'});R.who('gal_e1').visible=R.who('gal_e2').visible=false;
-  // Ren et Mei le rejoignent : la fenêtre de l'an dernier.
+  // Ren et Fiona le rejoignent : la fenêtre de l'an dernier.
   tourne(K,'hero');yield* va('ren',[1.9,-1.9],{});va('mei',[-1.9,-1.6],{wait:false}).next();tourne('ren',K);cut([3.9,1.65,-5.3],[.75,1.3,-2.9],40);
   yield* say(K,'hall_1',{cam:false,geste:'bras_croises',humeur:'plisse',a:'ren'});yield* say('ren','hall_2',{cam:false,geste:'timide',humeur:'inquiet',a:K});yield* say(K,'hall_3',{cam:false,geste:'attente',humeur:'calme',a:'ren'});yield* wait(24);yield* say(K,'hall_4',{cam:false,geste:'incline',humeur:'calme',a:'ren'});tourne('hero',K);tourne(K,'hero');
   const i=yield* choix('gal_a','gal_b','gal_c');if(i===2){R.shoot(K,H(),'gros');yield* wait(110)}yield* dit(K,'8'+'abc'[i],['bras_croises','hausse','incline'][i],['plisse','calme','calme'][i],{plan:'gros'});Partie.lier(P(),K,[1,3,6][i]);

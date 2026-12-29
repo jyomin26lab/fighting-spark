@@ -55,15 +55,27 @@ const habitants=(()=>{
   yield* dire(h,['nana_1 triste triste','nana_2 montre inquiet']);flag('barrette',1);
  };
  // Observer les autres disciplines : chaque coach laisse regarder, et l'on en retient un peu.
- // Revenir le voir, c'est relever son défi : gagné, ou assez de fois tenté pour qu'il s'y attache, il donne le pin's de son art.
+ // Revenir le voir, c'est relever son défi. Un autre jour, quand la confiance est là, il s'assoit et raconte ; c'est là qu'il donne le pin's de son art.
  const ARENES=['basket','dojo','foot','cour','roda','cour','ring','piscine','cour','cour'],TENUES=['haut_11','palette_12','palette_13','haut_12','palette_14','palette_15','palette_16','accessoire_10','accessoire_9','palette_18'];
  const visite=i=>function*(h){
   const id=COACHS[i],k='observe_'+i,P=recit.P;
   if(!flag(k)){yield* acte1.visiter(i)(h);return}
-  const deja=!!P.pins[id];yield* dire(h,[deja?'coach_'+id+'_visite explique content':'defi_'+id+' garde decide']);if(yield* recit.choix('duel_oui','duel_non')){yield* dire(h,['coach_plus_tard hausse content']);return}
+  if(Partie.confie(P,id)&&(yield* confidence(i,h)))return;
+  const deja=!!P.garde[TENUES[i]];yield* dire(h,[deja?'coach_'+id+'_visite explique content':'defi_'+id+' garde decide']);if(yield* recit.choix('duel_oui','duel_non')){yield* dire(h,['coach_plus_tard hausse content']);return}
   const c=TENUES[i],r=yield* combat.duel({qui:id,nom:null,style:i,arene:ARENES[i],niveau:1.15,vies:2,...(id==='venus'?{mission:'lotus'}:{}),xp:deja?20:70,jetons:deja?0:4,maitrise:[i,deja?6:20],garde:deja?[]:[c],objets:deja?[]:[c.startsWith('haut')?'gain_tenue':c.startsWith('pal')?'gain_couleurs':'gain_accessoire']});
-  if(r.abandon){yield* dire(h,['coach_plus_tard hausse content']);return}Partie.lier(P,id,r.gagne?12:7);yield* dire(h,['coach_'+id+'_fin salut content']);if(!deja&&(r.gagne||P.relations[id]>=24)){P.garde[c]=true;yield* sac.recevoir(id)}
+  if(r.abandon){yield* dire(h,['coach_plus_tard hausse content']);return}Partie.lier(P,id,r.gagne?12:7);yield* dire(h,['coach_'+id+'_fin salut content']);if(!deja&&(r.gagne||P.relations[id]>=24))P.garde[c]=true;if(r.gagne)Partie.nouer(P,id,min(3,Partie.lien(P,id)+1));
  };
+ // Cinq phrases, pas une de plus : ce qu'il ne dit pas devant les caméras. On peut le laisser tranquille ; il attendra.
+ const CONFIDENCES=[['salut content','explique calme','pense doux','nuque triste','ecoute content'],['incline calme','pense malin','explique doux','triste triste','hausse content'],['jongle surprise','explique content','pense triste','nuque triste','enthousiaste content'],['montre content','explique calme','triste triste','pense calme','donne malin'],['hausse calme','explique content','triste triste','montre_haut surprise','enthousiaste joie'],['bras_croises ferme','explique calme','incline triste','pense calme','hausse content'],['pense surprise','explique calme','triste triste','incline doux','salut content'],['hanches malin','explique doux','pense inquiet','triste triste','hausse content'],['swing content','hausse malin','explique calme','rit content','swing doux'],['recule inquiet','explique calme','montre doux','triste triste','ecoute doux']];
+ function* confidence(i,h){
+  const id=COACHS[i],l=k=>dire(h,['conf_'+id+'_'+k+' '+CONFIDENCES[i][k-1]]);yield* l(1);if(yield* recit.choix('conf_reste','conf_va')){yield* dire(h,['coach_plus_tard hausse content']);return true}
+  for(const k of [2,3,4,5])yield* l(k);Partie.nouer(recit.P,id,4);Partie.lier(recit.P,id,10);yield* sac.recevoir(id);return true;
+ }
+ // À la fin des cours, ils se retrouvent entre eux : le thé, les cartes, la piscine, le maquillage. On tombe dessus, on repart avec une phrase.
+ const DUOS={lin:['aya',2.3,.5],teo:['nael',2.2,.4],ewan:['nael',.9,2.3],arun:['mako',-1.9,.5],yara:['venus',-1.8,.4]},SCENES={aya:['the',['aya','pense content'],['lin','bras_croises calme']],nael:['cartes',['nael','montre plisse'],['teo','hanches malin'],['ewan','hausse malin']],mako:['flotte',['mako','rit rire'],['arun','incline fier']],venus:['fard',['venus','peint plisse'],['yara','danse rire']]};
+ const reunis=P=>P.heure==='fincours'&&Partie.apres(P,'tournoi')&&causeries.CALME.includes(P.etape);
+ const chez=(id,A)=>{const i=COACHS.indexOf(id),D=reunis(recit.P)&&DUOS[id];if(!D)return A[i];const [x,z]=A[COACHS.indexOf(D[0])];return [x+D[1],z+D[2],atan2(D[2],-D[1])]};
+ const croiser=i=>function*(h){const hote=DUOS[COACHS[i]]?.[0]||COACHS[i],S=SCENES[hote],k='duo_'+S?.[0]+'_vu';if(!S||!reunis(recit.P)||flag(k)===recit.P.jour){yield* visite(i)(h);return}flag(k,recit.P.jour);yield* causeries.jouer(h,S.slice(1).map(([q,g],n)=>q+'>duo_'+S[0]+'_'+(n+1)+' '+g))};
 
  // ── Zones. L'heure change qui est dehors : beaucoup de monde le matin, presque personne le soir.
  const tenue=(n,o)=>passant(n,o);
@@ -126,7 +138,7 @@ const habitants=(()=>{
     marcheur('t1',[[0,160],[0,110],[2,60],[0,10]],eleve(1),{cote:3}),marcheur('t2',[[0,10],[0,-40],[0,-54]],eleve(2),{cote:3}),marcheur('t3',[[0,110],[2,60],[0,10],[0,-40]],eleve(4),{cote:-3,d:30}),marcheur('t4',[[-148,98],[-100,96],[-50,100],[0,98]],tenue(33,{adulte:true}),{cote:1.7}),marcheur('t5',[[0,98],[54,100],[104,94],[148,98]],tenue(36,{adulte:true}),{cote:-1.7})]),
    chat('chat_s',90.6,1.6,0x4a4a58),chat('chat_s2',-52,99,0xe89a4a),oiseaux('ois_s',-8,-78,6)]},
   academie:P=>{const soir=Partie.sombre(P),A=academie.COACHS;return [
-   ...COACHS.map((id,i)=>({...un(id,{x:A[i][0],z:A[i][1],dir:A[i][2],geste:['levite','incline','jongle','bras_croises','danse','pense','garde','hanches','swing','explique'][i],extra:[spark.levite,null,spark.ballonpied][i]||null,veut:P.etape==='coach'?'agir':'parler',parler:P.etape==='coach'?acte1.visiter(i):visite(i)})})),
+   ...COACHS.map((id,i)=>[id,i,...chez(id,A)]).map(([id,i,x,z,dir])=>({...un(id,{x,z,dir,geste:['levite','incline','jongle','bras_croises','danse','pense','garde','hanches','swing','explique'][i],extra:[spark.levite,null,spark.ballonpied][i]||null,veut:P.etape==='coach'?'agir':'parler',parler:P.etape==='coach'?acte1.visiter(i):croiser(i)})})),
    ...(soir?[]:[{...un('isao',{x:16,z:84,dir:S,geste:'danse',veut:'duel',parler:defi({avant:['isao_1 enthousiaste joie','isao_2 danse joie'],non:'isao_non hausse content',encore:'isao_encore danse joie',gagne:['isao_gagne rit rire'],perd:['isao_perd joie rire'],style:4,arene:'cour',niveau:1.2,pin:'champion',xp:60,jetons:4,garde:['pose_3'],objets:['gain_pose']})})},
     ...[[-14,70,'garde',5],[-11.6,70,'katas',6],[-9.2,70,'garde',7],[22,104,'rit',8],[23.8,104,'parle',1],[-26,100,'assis_sol',2],[-24.4,100.6,'assis_sol',4],[36,76,'danse',9],[-34,60,'enthousiaste',5]].map(([x,z,g,n],i)=>fig('y'+i,x,z,eleve(n+20+i*10),g,[S,S,S,E,O,S,S,S,E][i])),
     ...[[-130,-110,'course'],[-118,-124,'pompe'],[124,-26,'poings'],[-130,56,'katas']].map(([x,z,g],i)=>fig('z'+i,x,z,tenue(82+i,{adulte:false,haut:'sport',bas:'short',palette:i*3}),g==='course'?'etire':g,S)),

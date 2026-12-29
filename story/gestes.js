@@ -113,7 +113,7 @@ const gestes=(()=>{
   'explique@maman':t=>pose({h:[-.04,1.15],b:[.24,.05*wave(t,3)],r:[.04*wave(t,2.6),-.02],m0:[.13,1.2,-.33],m1:[.42+.03*wave(t,.9),1.52+.07*wave(t,.9),.14]}),
   'enthousiaste@maman':t=>pose({h:[0,1.19+.035*abs(wave(t,.8))],b:[.04,.07*wave(t,1.6)],r:[.08*wave(t,1.6),-.03],m0:[.28,1.6+.03*wave(t,.8),-.04],m1:[.28,1.62+.03*wave(t,.8),.05]}),
   'rit@maman':t=>pose({h:[-.02,1.18+.02*abs(wave(t,.34))],b:[-.06+.04*wave(t,.34),.1],r:[.1,.06],m0:[.27,1.2,.1],m1:[.23,1.87,.05]}),
-  // Ren ne tient pas en place ; Mei range ses mains dans son dos ; Kai garde les siennes dans ses poches.
+  // Ren ne tient pas en place ; Fiona range ses mains dans son dos ; Kai garde les siennes dans ses poches.
   'attente@ren':t=>pose({h:[.05*wave(t,1.5),1.17+.02*abs(wave(t,.75))],b:[.05,.12*wave(t,1.5)],r:[.12*wave(t,4),-.02],m0:[.16,1.06+.05*wave(t,.75),-.37],m1:[.16,1.06+.05*wave(t,.75,.5),.37],p0:[.06,.119+.03*up(wave(t,1.5)),-.19],p1:[-.04,.119+.03*up(-wave(t,1.5)),.19]}),
   'parle@ren':t=>pose({h:[.03*wave(t,1.4),1.17],b:[.06,.16*wave(t,1.7)],r:[.06*wave(t,2),-.03],m0:[.13,1.27,-.33],m1:[.3+.1*wave(t,1.2),1.55+.1*wave(t,.8),.1+.18*wave(t,1.2)],p0:[.06,.119,-.2],p1:[-.05,.119,.2]}),
   'enthousiaste@ren':t=>{const j=up(wave(t,.6));return pose({h:[.03,1.12+.12*j],b:[.05,.2],r:[-.1,-.08],m0:[.16,1.3,-.36],m1:[.26,1.7+.55*j,.3],p0:[.14,.119+.1*j,-.18],p1:[-.12,.119+.1*j,.18],o:[-.3*j,-.3*j]})},

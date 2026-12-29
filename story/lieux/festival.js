@@ -8,14 +8,14 @@ const fete=(()=>{
  const si=(k,test,make,far=110)=>k.live(0,0,0,make,o=>{o.scale.setScalar(test()?1:.0001)},far);
 
  // ── La fresque. Alessia a tracé les lignes ; les gens ont mis la couleur, chacun la sienne. Au centre, une place attend le joueur.
- function fresque(k){
-  const b=k.b,W=15,H=4.8;b.box(0,0,0,W,H,.4,0xe8e0d0);b.box(0,H,0,W+.3,.2,.6,0xc8bcae);k.solid(0,0,W,.6,H);for(let i=0;i<34;i++)b.box(-7.2+noise(i)*14.4,.3+noise(i+9)*4.2,.2,.3+.5*noise(i+3),.14,.02,shade(0xe8e0d0,.94));
+ function fresque(k,ville){
+  const b=k.b,W=15,H=4.8,faite=()=>drapeau('fresque_finie')&&(!ville||Partie.apres(recit.P,'lettre'));b.box(0,0,0,W,H,.4,0xe8e0d0);b.box(0,H,0,W+.3,.2,.6,0xc8bcae);k.solid(0,0,W,.6,H);for(let i=0;i<34;i++)b.box(-7.2+noise(i)*14.4,.3+noise(i+9)*4.2,.2,.3+.5*noise(i+3),.14,.02,shade(0xe8e0d0,.94));
   const plat=(b,x,y,r,c,n=9,e=.02,q=1)=>{for(let i=0;i<n;i++){const a=i/n*TAU,f=(i+1)/n*TAU;b.tri([x,y,.21+e],[x+r*cos(a),y+r*q*sin(a),.21+e],[x+r*cos(f),y+r*q*sin(f),.21+e],c)}};
   const bande=(b,pts,l,c,e=.02)=>{for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i];b.quad([x0,y0-l/2,.21+e],[x1,y1-l/2,.21+e],[x1,y1+l/2,.21+e],[x0,y0+l/2,.21+e],c)}};
   const onde=(y,a,f,p=0)=>[...Array(25)].map((_,i)=>{const x=-7.3+i*.608;return [x,y+a*sin(x*f+p)]});
   // Le trait d'Alessia, au fusain, avant la couleur.
-  si(k,()=>!drapeau('fresque_finie'),b=>{for(const [y,a,f,p] of [[.8,.2,1.1,0],[1.5,.25,.9,1],[2.2,.2,1.2,2],[3.9,.18,.8,.5]])bande(b,onde(y,a,f,p),.05,0x8a8488);for(let i=0;i<16;i++){const a=i/16*TAU;b.quad([4.6+1.1*cos(a),3.3+1.1*sin(a),.23],[4.65+1.1*cos(a),3.3+1.1*sin(a),.23],[4.65+1.5*cos(a),3.3+1.5*sin(a),.23],[4.6+1.5*cos(a),3.3+1.5*sin(a),.23],0x8a8488)}plat(b,-1.2,2.6,1.25,0xf6f0e4,18);bande(b,[[-2.5,1.3],[.1,1.3]],.04,0x8a8488)});
-  si(k,()=>drapeau('fresque_finie'),b=>{
+  if(!ville)si(k,()=>!faite(),b=>{for(const [y,a,f,p] of [[.8,.2,1.1,0],[1.5,.25,.9,1],[2.2,.2,1.2,2],[3.9,.18,.8,.5]])bande(b,onde(y,a,f,p),.05,0x8a8488);for(let i=0;i<16;i++){const a=i/16*TAU;b.quad([4.6+1.1*cos(a),3.3+1.1*sin(a),.23],[4.65+1.1*cos(a),3.3+1.1*sin(a),.23],[4.65+1.5*cos(a),3.3+1.5*sin(a),.23],[4.6+1.5*cos(a),3.3+1.5*sin(a),.23],0x8a8488)}plat(b,-1.2,2.6,1.25,0xf6f0e4,18);bande(b,[[-2.5,1.3],[.1,1.3]],.04,0x8a8488)});
+  si(k,faite,b=>{
    // La mer d'où elle vient, une montagne d'ici, un soleil à huit rayons, un poisson qui a changé de mur.
    b.box(0,.02,.205,W-.1,H-.1,.01,0xffd8a0);bande(b,onde(3.9,.18,.8,.5),1.7,0xffb06a,.015);b.tri([-7.3,1.6,.235],[-1.6,1.6,.235],[-4.8,4.3,.235],0x7a6ad8);b.tri([-5.6,3.62,.24],[-3.85,3.5,.24],[-4.8,4.3,.24],PAP);b.tri([-3.4,1.6,.238],[1.4,1.6,.238],[-.9,3.2,.238],0x5ab87a);
    for(let i=0;i<8;i++){const a=i/8*TAU+.2;b.tri([4.6+1.05*cos(a-.2),3.3+1.05*sin(a-.2),.24],[4.6+1.05*cos(a+.2),3.3+1.05*sin(a+.2),.24],[4.6+1.95*cos(a),3.3+1.95*sin(a),.24],i%2?0xe8402a:OR)}plat(b,4.6,3.3,.95,0xe8402a,14,.035);plat(b,4.6,3.3,.6,OR,12,.04);
@@ -25,7 +25,7 @@ const fete=(()=>{
    for(let i=0;i<32;i++){const x=-7+noise(i*3.1)*14,y=4.1+.42*noise(i*5.3),c=TONS[i%6],r=i===7?1.2:(noise(i)-.5)*.7;plat(b,x,y,.1,c,6,.075);for(let j=0;j<4;j++){const a=N+r+(j-1.5)*.32;b.quad([x+.08*cos(a)-.018,y+.08*sin(a),.287],[x+.08*cos(a)+.018,y+.08*sin(a),.287],[x+.21*cos(a)+.018,y+.21*sin(a),.287],[x+.21*cos(a)-.018,y+.21*sin(a),.287],c)}}});
   // Ce que le joueur a répondu : une comète, un oiseau, un flan. Ou les trois.
   const MOTIF=[(b,x,y,s)=>{for(let i=0;i<5;i++)bande(b,[[x-2.1*s,y-.5*s+i*.12*s],[x,y-.1*s+i*.06*s]],.11*s,TONS[i],.09+i*.004);plat(b,x,y,.44*s,OR,8,.12)},(b,x,y,s)=>{b.tri([x-1.1*s,y+.5*s,.32],[x,y-.1*s,.32],[x-.15*s,y+.32*s,.32],0x3a9aa8);b.tri([x+1.1*s,y+.6*s,.32],[x+.1*s,y+.3*s,.32],[x,y-.1*s,.32],0x5ad0d8);plat(b,x,y+.08*s,.26*s,0x3a9aa8,7,.12,.8);b.tri([x+.2*s,y+.16*s,.34],[x+.5*s,y+.06*s,.34],[x+.2*s,y,.34],0xff8a2a)},(b,x,y,s)=>{b.quad([x-.62*s,y-.45*s,.32],[x+.62*s,y-.45*s,.32],[x+.44*s,y+.36*s,.32],[x-.44*s,y+.36*s,.32],0xffd860);b.quad([x-.47*s,y+.2*s,.33],[x+.47*s,y+.2*s,.33],[x+.4*s,y+.46*s,.33],[x-.4*s,y+.46*s,.33],0xa85a1a);for(const e of [-.17,.17])plat(b,x+e*s,y-.05*s,.05*s,0x20242e,5,.13)}];
-  for(let i=0;i<4;i++)si(k,()=>recit.P?.drapeaux.fresque===i+1,b=>{plat(b,-1.2,2.6,1.25,PAP,18,.08);if(i<3)MOTIF[i](b,-1.2+(i?0:.35),2.6,1);else MOTIF.forEach((f,j)=>f(b,-1.2+[.1,-.5,.5][j],2.6+[.55,-.15,-.5][j],.52))});
+  for(let i=0;i<4;i++)si(k,()=>faite()&&recit.P.drapeaux.fresque===i+1,b=>{plat(b,-1.2,2.6,1.25,PAP,18,.08);if(i<3)MOTIF[i](b,-1.2+(i?0:.35),2.6,1);else MOTIF.forEach((f,j)=>f(b,-1.2+[.1,-.5,.5][j],2.6+[.55,-.15,-.5][j],.52))});
  }
  const pots=k=>{const b=k.b;TONS.forEach((c,i)=>{const x=-2.6+i*.62,z=.4*sin(i*2);b.cyl(x,0,z,.17,.19,.34,9,0xd0d4dc);b.cyl(x,.33,z,.17,.17,.02,9,c);b.disc(x+.3,z+.25,.22,.05,c,7)});b.bar([1.6,0,.3],[1.9,2.4,-.3],.06,BOIS);b.bar([2.3,0,.3],[1.9,2.4,-.3],.06,BOIS);for(let i=0;i<5;i++)b.box(1.95,.35+i*.4,.18-i*.1,.5,.05,.1,BOIS)};
 

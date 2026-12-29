@@ -84,7 +84,7 @@ const chapitreDevenir=o=>{
  // ── Au laboratoire, le même soir. Le joueur n'y est pas ; il ne saura rien.
  let equipe=null;
  const photo=t=>{c=ctx;box(0,0,1600,900,'#120e18');c.save();c.translate(800,460);c.rotate(-.04);box(-560,-370,1120,740,'#efe2c4',6);box(-520,-332,1040,600,'#a88a68');
-  if(equipe){const [x,y,w,h]=art.zone('photo-equipe');c.drawImage(equipe,x,y,w,h,-520,-332,1040,600)}
+  if(equipe){const [x,y,w,h]=art.D.recit.z['photo-equipe'];c.drawImage(equipe,x,y,w,h,-520,-318,1040,579)}
   c.restore();box(0,0,1600,900,'rgba(24,14,8,.28)')};
  function* appel(){
   art.image('recit').then(i=>{equipe=i});

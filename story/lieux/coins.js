@@ -4,7 +4,7 @@ const coins=(()=>{
  const {C,M}=mobilier,{shade,noise}=monde,{sin,cos,PI,round,floor}=Math,TAU=PI*2,N=PI/2,PAP=0xfffaf0;
  const panneauInfo=(k,x,z,ry)=>{const b=k.b;b.at(x,0,z,ry,()=>{for(const s of [-1,1])b.box(s*.95,0,0,.12,2.2,.12,0x6a4430);b.box(0,.85,0,2,1.15,.08,0xb8844e);b.en('tuile',()=>{b.quad([-1.3,2.1,.42],[1.3,2.1,.42],[1.3,2.45,0],[-1.3,2.45,0],C.bleu[0]);b.quad([1.3,2.1,-.42],[-1.3,2.1,-.42],[-1.3,2.45,0],[1.3,2.45,0],C.bleu[1])});
   // Avis du quartier : le match de dimanche, un chat perdu, le cours de dessin, un horaire.
-  [['pub-fete',.62,.76],['pub-transit',.6,.74],['pub-league',.56,.69]].forEach(([n,w,h],i)=>{b.box((i-1)*.65,1.42-h/2,.045,w,h,.01,PAP);b.art(n,(i-1)*.65,1.44-h/2,.056,w-.04,h-.04)});k.solid(0,0,2,.24,2,0,{clear:1})})};
+  [['affiche-jeux',.44,.94],['pub-transit',.6,.74],['pub-league',.56,.69]].forEach(([n,w,h],i)=>{b.box((i-1)*.65,1.42-h/2,.045,w,h,.01,PAP);b.art(n,(i-1)*.65,1.44-h/2,.056,w-.04,h-.04)});k.solid(0,0,2,.24,2,0,{clear:1})})};
  const velos=(k,x,z,n,ry=0)=>{const b=k.b;b.at(x,0,z,ry,()=>{for(let i=0;i<=n;i++){const X=(i-n/2)*.8;b.bar([X,0,.3],[X,.62,.3],.05,0x8a949c);b.bar([X,.62,.3],[X,.62,-.3],.05,0x8a949c);b.bar([X,.62,-.3],[X,0,-.3],.05,0x8a949c)}for(let i=0;i<n;i++)k.put('velo',(i-(n-1)/2)*.8,.1,N+.08*(i%2),.94,[0xffffff,0x9ad0ff,0xffb0b0][i%3])})};
  // Autour du laboratoire : ce que trente ans de recherche ont poussé dehors. Antenne braquée sur la région, serre d'échantillons, premier dôme rouillé, vélo du docteur.
  const labo=k=>{const b=k.b,CR=0xe9dfca,AM=0xe8843a,LA=0xc89a4a,AC=0x4a5a68,TQ=0x4ae0e4;

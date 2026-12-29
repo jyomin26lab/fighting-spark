@@ -51,7 +51,7 @@ const interieurs=(()=>{
  lieu('boutique',dedans('foyer',{pas:'carrelage',sol:()=>0,cam:{dist:9.6,pitch:.44,yaw:0,fov:42,haut:1.1,bx0:-2.6,bx1:2.6,bz0:-1.4,bz1:1.4},morceaux:[{x:0,z:0,r:20,make(k){const b=k.b;
   salle(k,-6.4,-4.4,6.4,4.2,3.4,{mur:0xfaeedd,bas:0x3a8a8a,sol:[0xe0b078,0xd8a468,0xe8bc88]});b.box(0,2.9,-4.3,12.8,.3,.1,0xff8a3a);
   const portant=(x,z,ry,seed)=>b.at(x,0,z,ry,()=>{for(const s of [-1,1])b.box(s*1.1,0,0,.07,1.5,.07,0x3a4050);b.box(0,1.5,0,2.3,.06,.06,0x3a4050);for(let i=0;i<8;i++){const c=[0xe8502e,0x2f6ad0,0xffc23a,0x3aa878,0xf4f0ea,0x7a5ac0,0xf07ab0][floor(noise(i+seed)*7)];b.box(-.92+i*.26,.72,0,.14,.74,.5,c,{tz:.75})}k.solid(0,0,2.4,.6,1.6,0,{clear:1})});
-  F.affiche(b,1.05,1.5,-4.36,.8,.98,'pub-pulse',.015);b.at(-6.36,0,1.4,PI/2,()=>{F.affiche(b,0,1.3,0,1,1.22,'pub-volt',-.02);F.affiche(b,-1.2,1.4,0,.8,.98,'affiche-basket')});
+  F.affiche(b,1.05,1.5,-4.36,.8,.98,'pub-pulse',.015);b.at(-6.36,0,1.4,PI/2,()=>{F.affiche(b,0,1.3,0,1,1.22,'pub-volt',-.02);F.affiche(b,-1.2,1.2,0,.64,1.4,'affiche-legende')});
   portant(-4.4,-.4,PI/2,1);portant(4.4,-.4,PI/2,9);portant(-3.6,-3.6,0,21);
   const etagere=(x,seed)=>{b.box(x,0,-4.1,2.2,2.5,.5,0xc88a4a);for(let j=0;j<4;j++){b.box(x,.14+j*.6,-3.88,2.04,.5,.08,0x7a4a2a);for(let i=0;i<4;i++)b.box(x-.75+i*.5,.14+j*.6,-3.85,.4,.2+.12*noise(i+j*3+seed),.3,[0xe8502e,0x2f6ad0,0xffc23a,0xf4f0ea,0x3aa878][floor(noise(i*3+j+seed)*5)])}k.solid(x,-4.1,2.2,.5,2.5)};etagere(-.7,2);
   b.box(3.6,0,-3,2.6,1,.8,0xb0703c);b.box(3.6,1,-3,2.7,.08,.9,0xf0dcb8);b.box(4.3,1.08,-3,.5,.3,.4,0x3a4050);k.solid(3.6,-3,2.7,.9,1.2,0,{clear:1});
@@ -100,7 +100,7 @@ const interieurs=(()=>{
   b.at(12.6,0,-2.8,0,()=>{b.box(0,0,0,7.4,.7,7.4,0x26304a);b.box(0,.7,0,7.2,.08,7.2,0xf4efe4);for(const i of [-1,1])for(const j of [-1,1]){b.box(i*3.4,.7,j*3.4,.22,1.7,.22,i===j?0xe8402a:0x2f6ad0)}for(const y of [1.2,1.65,2.1])for(const s of [-1,1]){b.bar([-3.4,y,s*3.4],[3.4,y,s*3.4],.07,0xffffff);b.bar([s*3.4,y,-3.4],[s*3.4,y,3.4],.07,0xe8402a)}F.etoileSol(b,0,0,1.6,.8,0xf0a030);k.solid(0,0,7.4,7.4,1.2,0,{clear:1})});
   for(const x of [17.6,18.6]){b.cyl(x,1.4,3.4,.3,.3,1.6,8,0xc8402a);b.bar([x,3,3.4],[x,5,3.4],.05,0x3a4050);k.round(x,3.4,.4,3,{clear:1})}
   for(let i=0;i<5;i++)b.lum(()=>b.box(-16+i*8,3.6,-9.95,4,1.1,.06,0x9ad8f6));for(let i=0;i<6;i++)b.blob(-19,.25+.4*(i>2?1:0),4.4+(i%3)*.5,.24,.24,.24,0xf0802a,3,.02);b.box(-19,0,4.9,.9,.12,1.8,0x3a4050);k.solid(-19,4.9,.9,1.8,1,0,{clear:1});
-  for(const [x,n] of [[-11.4,'pub-kickoff'],[-3.1,'acad-relais'],[3.1,'affiche-tournoi'],[11.3,'acad-champions']])F.affiche(b,x,2.7,-9.95,1.4,1.8,n);b.at(19.9,0,2,-PI/2,()=>{F.affiche(b,0,2,0,2.2,2.6,'pub-volt');F.affiche(b,-3,2,0,2,2.6,'pub-league')});
+  for(const [x,n] of [[-11.4,'pub-kickoff'],[-3.1,'affiche-jeux'],[3.1,'affiche-tournoi'],[11.3,'acad-champions']])F.affiche(b,x,2.7,-9.95,1.4,1.8,n);b.at(19.9,0,2,-PI/2,()=>{F.affiche(b,0,2,0,2.2,2.6,'pub-volt');F.affiche(b,-3,2,0,2,2.6,'pub-league')});
   F.sortie(k,0,7.94,2.4,['academie',130,13,-PI/2]);salles.gymnase(k);
  }}]}));
  // ── Dojo : tatamis, calligraphie, bois sombre.

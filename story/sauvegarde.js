@@ -73,6 +73,8 @@ const Partie=(()=>{
  const demain=(p,heure='matin',n=1)=>{p.jour=min(JOURS,p.jour+n);p.heure=heure};
  const photo=(p,id,img)=>{p.album=[...p.album.filter(x=>x.id!==id),{id,jour:p.jour,img}].slice(-PHOTOS)};
  // Le lien avec un coach : 0 inconnu, 1 première rencontre, 2 apprentissage, 3 confiance, 4 histoire personnelle, 5 héritage. Il ne redescend jamais.
- const lien=(p,id)=>p.drapeaux['lien_'+id]|0,nouer=(p,id,n)=>{if(n>lien(p,id))p.drapeaux['lien_'+id]=min(5,n)};
- return {souvenirs,KEY,V,SLOTS,TOP,STATS,ETAPES,HEURES,PALIERS,nom,neuve,lire,tout,poser,exporter,importer,xpPour,gagner,placer,palier,mods,lier,apres,sombre,demain,photo,lien,nouer,oublier(){memoire=null}};
+ const lien=(p,id)=>p.drapeaux['lien_'+id]|0,nouer=(p,id,n)=>{if(n>lien(p,id)){p.drapeaux['lien_'+id]=min(5,n);p.drapeaux['lienj_'+id]=p.jour}},
+  // Son histoire ne se raconte pas le jour même : il faut revenir.
+  confie=(p,id)=>lien(p,id)===3&&p.jour>(p.drapeaux['lienj_'+id]|0);
+ return {souvenirs,KEY,V,SLOTS,TOP,STATS,ETAPES,HEURES,PALIERS,nom,neuve,lire,tout,poser,exporter,importer,xpPour,gagner,placer,palier,mods,lier,apres,sombre,demain,photo,lien,nouer,confie,oublier(){memoire=null}};
 })();

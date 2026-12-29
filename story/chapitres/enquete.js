@@ -34,7 +34,7 @@ const chapitreEnquete=o=>{
   yield* dit('mei','45','tablette','plisse',{plan:'gros'});yield* trace('ind_stand');
  };
 
- // ── Le carnet de Mei. Six cartes ; Ren tient beaucoup à la sixième.
+ // ── Le carnet de Fiona. Six cartes ; Ren tient beaucoup à la sixième.
  const D={
   panne(){box(-60,-60,120,84,'#8a94a8',10);box(-46,-48,92,46,'#1c2a3a',5);c.strokeStyle='#5ae0c8';c.lineWidth=5;c.beginPath();c.moveTo(-42,-24);c.lineTo(42,-24);c.stroke();star(48,-58,20,'#ff8a2a',.3)},
   fiche(){box(-50,-84,100,130,'#dce4f0',5);disk(0,-46,20,'#aab4c8');for(let i=0;i<4;i++)box(-36,-10+i*13,i%2?50:72,5,'#aab4c8');c.save();c.rotate(-.5);box(-64,-28,128,20,'rgba(255,255,255,.85)');c.restore()},

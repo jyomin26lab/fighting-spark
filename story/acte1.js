@@ -127,7 +127,7 @@ const acte1=(()=>{
   if(est('sortir')){etape('labo');yield* hikari.arriver('residentiel',-104,-34);cut([-70,5.5,128],[-60,1.6,106],42);glide([-96,11,22],[-104,3,-34],40,150);yield* fade(0,16);yield* R.regarder(170);R.rendre()}else yield* fade(0,18);
  }
 
- // ── 3 bis. LE MATIN DE TOUT LE MONDE. Avant qu'ils aient un nom, le protagoniste croise Kaï, Mei et Ren, chacun occupé à être lui-même.
+ // ── 3 bis. LE MATIN DE TOUT LE MONDE. Avant qu'ils aient un nom, le protagoniste croise Kaï, Fiona et Ren, chacun occupé à être lui-même.
  const INCONNU={nom:'nom_voix'};
  // Le ballon de Ren file d'un point à l'autre ; but est relu à chaque image, pour finir dans une main qui bouge.
  function* lancerBallon(de,but,n){
@@ -268,7 +268,7 @@ const acte1=(()=>{
  }
  const cacherBalle=()=>{if(balle?.o)balle.o.visible=!balle.pris};
 
- // ── 7. MEI. Ren veut voir ; le Spark répond, et quelqu'un a l'œil.
+ // ── 7. FIONA. Ren veut voir ; le Spark répond, et quelqu'un a l'œil.
  function* mei(){
   const h=H(),col=cine.nues[P().style],R1='ren',M='mei';R.suivreMoi();const x=0,z=-36;scene(un('ren',{x:R.who('ren').x,z:R.who('ren').z,dir:N}),un('mei',{x:-13,z:-44,dir:E,geste:'bras_croises'}));
   yield* va('hero',[x-1.4,z],{wait:false});yield* va(R1,[x+1.8,z+.2],{});yield* until(()=>!h.path,200);tourne(R1,'hero');tourne('hero',R1);yield* say(R1,'mei_1',{geste:'enthousiaste',humeur:'joie'});yield* say(R1,'mei_2',{geste:'garde',humeur:'decide'});
@@ -324,7 +324,7 @@ const acte1=(()=>{
   cut([x+u*2.6-w*1.5,y+1.9,z+w*2.6+u*1.5],[h.x,h.y+1.1,h.z],36);yield* wait(80);cut([x-u*2.9-w*1.1,y+1.95,z-w*2.9+u*1.1],[x,y+1.66,z],31);yield* wait(30);joue('kai','bras_croises','plisse');yield* say('kai','lecon_kai',{cam:false,geste:'bras_croises',humeur:'plisse',lent:true});
   regarde('kai',null);va('kai',[x+u*6,z+w*6],{wait:false}).next();yield* wait(56);finScene();
  }
- // Ce qu'on ne dit qu'à table : la fenêtre de Ren, les couleurs de Mei.
+ // Ce qu'on ne dit qu'à table : la fenêtre de Ren, les couleurs de Fiona.
  function* confidences(parle){
   yield* parle('ren','cafe_r1','timide');yield* parle('ren','cafe_r2','triste');yield* parle('mei','cafe_r3','calme');yield* parle('ren','cafe_r4','fatigue');const i=yield* choix('cafe_ra','cafe_rb');yield* parle('ren',i?'cafe_r5b':'cafe_r5a',i?'rire':'doux');
   yield* parle('mei','cafe_m1','calme');yield* parle('mei','cafe_m2','bas');yield* parle('ren','cafe_m3','joie');yield* parle('mei','cafe_m4','doux');joue('ren','assis','surprise');yield* wait(40);yield* parle('ren','cafe_m5','joie');yield* parle('mei','cafe_m6','calme');yield* parle('mei','cafe_m7','content');
@@ -355,9 +355,9 @@ const acte1=(()=>{
   yield* dit(3,'doux',{regard:false,lent:true,geste:'assis_paume'});fx=null;h.geste='assis';regarde(K,'hero');yield* dit(4,'calme');joue(K,'assis');auBanc('b');const i=yield* choix('confie_c','confie_d');yield* dit(i?'5d':'5c',i?'decide':'calme');joue(K,'assis','plisse');yield* wait(40);yield* dit(6,'plisse');flag('kai_confie',true);Partie.lier(P(),K,10);
   joue(K,'assis','calme');cut([-6.2,2.2,2.2],[-3,1.1,9],44);glide([-7,3,.2],[-3,1.3,11],44,170);yield* wait(130);yield* fade(1,16);place('hero',h0.x,4.7,S);regarde(K,null);yield* fade(0,12);
  }
- // La cafétéria : Ren et Mei attendent. Rien ne presse ; c'est le joueur qui décide de rentrer.
+ // La cafétéria : Ren et Fiona attendent. Rien ne presse ; c'est le joueur qui décide de rentrer.
  function* cafeteria(){
-  // Assis face à face : Ren et Mei d'un côté de la table, le protagoniste de l'autre.
+  // Assis face à face : Ren et Fiona d'un côté de la table, le protagoniste de l'autre.
   const deja=flag('cafeteria'),parle=function*(q,k,humeur){cut(...(q==='ren'?[[26.9,1.62,-.9],[28.2,1.22,-3.9]]:[[30.3,1.6,-1],[29,1.22,-3.9]]),34);yield* say(q,k,{cam:false,geste:'assis_parle',humeur});joue(q,'assis')};
   if(!deja){yield* say('ren','cafe_1',{geste:'assis_parle',humeur:'joie'});joue('ren','assis')}yield* fade(1,12);place('hero',28,-2.14,N);joue('hero','assis','content');cut([25.4,1.9,-.4],[28.4,1.05,-3.2],36);glide([25.9,1.8,-.7],[28.4,1.05,-3.2],36,240);yield* fade(0,14);yield* wait(deja?0:40);
   if(!deja){yield* parle('mei','cafe_2','content');yield* parle('ren','cafe_3','rire');yield* confidences(parle);flag('cafeteria',true)}
@@ -383,32 +383,8 @@ const acte1=(()=>{
   regarde(K,null);va(K,[[-4.2,158],[-4.2,140]],{wait:false}).next();yield* wait(50);tourne('ren','hero');yield* say('ren','portail_4',{geste:'joie',humeur:'surprise'});tourne('mei','ren');yield* say('mei','portail_5',{geste:'parle',humeur:'content',a:'ren'});tourne('ren','mei');
   yield* say('ren','portail_6',{geste:'timide',humeur:'content',a:'mei'});yield* say('mei','portail_7',{geste:'parle',humeur:'calme',a:'ren'});joue('ren','attente','surprise');yield* wait(40);yield* say('ren','portail_8',{geste:'hausse',humeur:'rire',a:'mei'});
  }
- function* alerte(){
-  musiqueDe='';const z=H().z;R.suivreMoi();const [r,m]=['ren','mei'].map(R.who);scene(un('ren',{x:r.x,z:r.z,dir:S}),un('mei',{x:m.x,z:m.z,dir:S}));joue('mei','ecoute','inquiet');yield* wait(40);
-  yield* say('mei','alerte_1',{geste:'ecoute',humeur:'inquiet',regard:false});yield* say('mei','alerte_2',{geste:'ecoute',humeur:'inquiet'});joue('ren','attente','surprise');yield* wait(50);
-  yield* say('voix','alerte_3',{cam:false,coul:'#ffd8b0',nom:'nom_voix'});joue('hero','recule','surprise');joue('ren','recule','surprise');cut([40,9,14],[88,2,-4],44);glide([66,5,9],[88,1.6,-8],40,110);yield* wait(110);yield* say('ren','alerte_4',{geste:'montre',humeur:'inquiet'});yield* say('mei','alerte_5',{geste:'ecoute',humeur:'peur',a:'ren'});yield* say('ren','alerte_6',{geste:'timide',humeur:'inquiet',a:'mei'});yield* say('mei','alerte_7',{geste:'poings',humeur:'decide',a:'ren'});etape('alarme');finScene();escorte();
- }
- // La ruelle. Pas de combat ici : la coupure arrive avant le premier coup.
- function* ruelle(){
-  const h=H(),A='null1',B='null2',L='leo';R.suivreMoi();musiqueDe='';const rr=R.who('ren'),mm=R.who('mei');scene(un('ren',{x:89.4,z:-3.2,dir:N}),un('mei',{x:86.6,z:-2.6,dir:N}),un('null1',{x:87.2,z:-22.6,dir:N,geste:'scanne',outil:'scanner',humeur:'calme'}),un('null2',{x:88.4,z:-25.6,dir:S+.5,geste:'tire',humeur:'calme'}),un('leo',{x:88.7,z:-24.2,dir:N,geste:'resiste',humeur:'inquiet'}));place('hero',88,-1.2,N);
-  tourne(B,L);tourne(L,B);tourne(A,L);cut([88.9,1.4,-14],[88.1,1.35,-24],38);glide([88.6,1.5,-17.5],[88.1,1.35,-24],33,180);yield* fade(0,18);yield* wait(90);
-  yield* say(A,'ruelle_1',{cam:false,geste:'scanne',humeur:'calme',a:L});yield* say(A,'ruelle_2',{geste:'scanne',humeur:'calme',a:L});va('hero',[88,-14.4],{pace:.05,wait:false}).next();va('ren',[89.3,-13.4],{pace:.05,wait:false}).next();va('mei',[86.8,-13.2],{pace:.05,wait:false}).next();
-  joue(B,'tire');tourne(B,'hero');regarde(B,'hero');cut([89.9,1.55,-21.2],[88.35,1.85,-25.6],34);yield* say(B,'ruelle_3',{cam:false,geste:'tire',humeur:'calme'});yield* EP.reconnaitre('leo');place('hero',88,-14.4,N);place('ren',89.3,-13.4,N);place('mei',86.8,-13.2,N);
-  cut([88.6,1.6,-19.4],[88.6,1.25,-13.8],36);joue('ren','recule','inquiet');yield* wait(26);yield* say('ren','ruelle_4',{cam:false,geste:'montre',humeur:'colere',a:B});
-  tourne(A,'hero');regarde(A,'hero');cut([86.9,1.6,-18.4],[87.25,1.62,-22.6],33);yield* wait(40);yield* EP.reconnaitre('null1');
-  // Le scanner s'affole.
-  let fou=1;fx=t=>{const p=R.who(A).point?.('main1');if(p&&fou)vfx.film(t,(q,s,M)=>{const f=floor(t*12);q(M.GLOW,p.x,p.y+.1,p.z,.9,.9,f%9,0);for(let i=0;i<4;i++)q(M.SHARD,p.x+.3*cos(t*7+i*1.6),p.y+.25+.2*sin(t*5+i),p.z,.07,.11,(f+i)%9,0,{rot:t*3+i})})};sound('fizzle');regarde(A,{x:87.9,z:-22.2});cut([86.35,2.5,-23.9],[87.5,1.3,-21.7],38);yield* wait(56);regarde(A,'hero');cut([86.9,1.6,-18.6],[87.2,1.72,-22.6],30);yield* wait(44);regarde(A,{x:87.9,z:-22.2});yield* wait(36);regarde(A,'hero');
-  yield* say(A,'ruelle_5',{cam:false,geste:'scanne',humeur:'surprise',lent:true});yield* say(A,'ruelle_6',{cam:false,geste:'recule',humeur:'surprise',lent:true});R.shoot('hero',R.who(A),'epaule');yield* wait(50);yield* say(A,'ruelle_7',{geste:'telephone',humeur:'calme',plan:'gros'});yield* say(A,'ruelle_8',{geste:'telephone',humeur:'calme',plan:'gros',lent:true});
-  // L'œil.
-  h.dir=h.turn=N;joue('hero','attente','decide');yield* wait(8);const v=R.head(h),y=v.y;cut([h.x+.42,y+.02,h.z-1.5],[h.x+.06,y+.0,h.z-.2],20);glide([h.x+.22,y+.01,h.z-.98],[h.x+.08,y+.01,h.z-.2],14,100);yield* wait(70);sound('hist',0,.9,'coeur');let w=0;fx=t=>{w=min(1,w+.03);const q0=R.head(h),x=q0.x+.1,yy=q0.y-.03,z=q0.z-.32;vfx.film(t,(q,s,M)=>{q(M.STAR,x,yy,z,.34*w,.34*w,w<.9?7:floor(t*13)%9,0,{rot:t*2});q(M.GLOW,x,yy,z,.6*w,.6*w,w<.9?7:floor(t*13)%9,0)})};yield* wait(46);
-  h.eclat=.7;for(let i=0;i<60&&!R.skip;i++){h.teinte=i<8?'#ffffff':cine.nues[floor(i/3)%9];h.eclat=.7;if(i===14)cut([h.x+1.2,1.7,h.z-3.4],[h.x,1.25,h.z],36);yield}fx=null;h.eclat=0;tourne('mei','hero');regarde('mei','hero');yield* say('mei','ruelle_9',{geste:'recule',humeur:'surprise',lent:true});
-  // Les gardes se lèvent ; la caméra part comme pour un duel.
-  joue(A,'garde','decide');joue(B,'poings','colere');place(L,89.4,-27,N);joue(L,'genou','inquiet');joue('hero','poings','decide');cut([88.7,1.05,-18.2],[88,1.25,-14.4],32);yield* wait(40);place('ren',89.9,-10.4,N);place('mei',86.2,-10.6,N);joue('hero','garde','decide');h.teinte='#ffffff';const a=R.who(A);place(A,88,-18.4,S);a.teinte='#a85aff';
-  for(let i=0;i<74&&!R.skip;i++){const k=i/74,q=.85+.6*k;cut([88+3*Math.sin(q),1.7-.4*k,-16.6+6.2*cos(q)],[88,1.1,-16.6],46);h.eclat=a.eclat=.2+.5*k;yield}
-  let n=0;sound('hist',0,.8,'choc');R.decor=combat.choc(h,a,7,5,()=>n);for(;n<25&&!R.skip;n++)yield;h.eclat=a.eclat=0;R.decor=null;R.veil.c='#000';R.veil.k=R.veil.to=1;finScene();
- }
  // ── Revoir une cinématique : elle se joue sur une copie, la partie n'y gagne ni n'y perd rien.
- const FILMS={prologue:discours,ouverture:function*(){yield* survol();yield* lever()},test,academie:function*(){yield* R.aller('academie',0,183,N);yield* reveler()},ruelle:function*(){P().heure='soir';yield* R.aller('scolaire',88,-1,N);yield* ruelle()}};
+ const FILMS={prologue:discours,ouverture:function*(){yield* survol();yield* lever()},test,academie:function*(){yield* R.aller('academie',0,183,N);yield* reveler()}};
  function* revoir(k){
   const p=P(),lieu={...p.lieu};R.P=JSON.parse(JSON.stringify(p));R.P.film=true;R.suivreMoi();yield* fade(1,10);if(k==='test')yield* R.aller('labo',0,3,N),scene(un('kanda',{x:2.2,z:2,dir:O,outil:'tablette'})),yield* fade(0,20);yield* FILMS[k]();R.P=p;p.lieu=lieu;H().visible=true;H().sansTete=false;H().couche=false;H().haut=0;finScene();musiqueDe=null;R.decor=null;yield* fade(1,10);
  }

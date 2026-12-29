@@ -1,5 +1,5 @@
 'use strict';
-// HISTOIRE, LES COMPAGNONS ET LE RIVAL. Ce que Ren et Mei se disent en marchant, ce qu'ils répondent quand on leur parle, et où se trouve Kaï selon le moment.
+// HISTOIRE, LES COMPAGNONS ET LE RIVAL. Ce que Ren et Fiona se disent en marchant, ce qu'ils répondent quand on leur parle, et où se trouve Kaï selon le moment.
 // Ajouter un bavardage : une ligne dans BAVARDAGES et ses répliques dans locales/. Les conditions et les répliques s'écrivent comme dans causeries.js.
 const compagnons=(()=>{
  const {hypot,PI}=Math,S=-PI/2,E=0,P=()=>recit.P,flag=(k,v)=>recit.flag(k,v);
@@ -10,29 +10,29 @@ const compagnons=(()=>{
   ['carnet','etape:kai',null,'ren>bav_carnet_1 parle surprise','mei>bav_carnet_2 parle calme','ren>bav_carnet_3 hausse surprise','mei>bav_carnet_4 parle calme','ren>bav_carnet_5 timide surprise','mei>bav_carnet_6 parle content'],
   ['blouse','etape:kai',null,'ren>bav_blouse_1 pense surprise','mei>bav_blouse_2 parle calme','ren>bav_blouse_3 hausse surprise'],
   ['page','etape:kai',null,'ren>bav_page_1 montre content','mei>bav_page_2 pense calme','ren>bav_page_3 hausse inquiet','mei>bav_page_4 parle content'],
-  ['gagne','etape:pont duel_kai=2',null,'ren>bav_gagne_1 joie joie','mei>bav_gagne_2 parle content'],
-  ['perdu','etape:pont duel_kai=1',null,'ren>bav_perdu_1 parle content','mei>bav_perdu_2 parle calme','ren>bav_perdu_3 rit rire'],
+  ['gagne','etape:soir duel_kai=2',null,'ren>bav_gagne_1 joie joie','mei>bav_gagne_2 parle content'],
+  ['perdu','etape:soir duel_kai=1',null,'ren>bav_perdu_1 parle content','mei>bav_perdu_2 parle calme','ren>bav_perdu_3 rit rire'],
   ['raccourci','etape:academie',null,'ren>bav_raccourci_1 montre content','mei>bav_raccourci_2 parle calme','ren>bav_raccourci_3 hausse rire'],
   ['mots','etape:pont',null,'ren>bav_mots_1 montre surprise','mei>bav_mots_2 parle calme','ren>bav_mots_3 parle content','mei>bav_mots_4 parle calme','ren>bav_mots_5 joie surprise','mei>bav_mots_6 parle content'],
   ['peur','etape:academie',null,'ren>bav_peur_1 parle inquiet','mei>bav_peur_2 parle calme','ren>bav_peur_3 timide inquiet','mei>bav_peur_4 parle calme','ren>bav_peur_5 hausse surprise','mei>bav_peur_6 timide content'],
-  ['reveil','etape:soir kai_demain',null,'ren>bav_reveil_1 poings decide','mei>bav_reveil_2 parle calme','ren>bav_reveil_3 parle joie','mei>bav_reveil_4 parle calme','ren>bav_reveil_5 rit rire'],
-  ['maison','etape:libre','residentiel','ren>bav_maison_1 parle content','mei>bav_maison_2 parle calme'],
-  ['marche','etape:libre','centre','ren>bav_marche_1 parle joie','mei>bav_marche_2 parle calme','ren>bav_marche_3 hausse content'],
-  ['mer','etape:libre','plage','mei>bav_mer_1 pense doux','ren>bav_mer_2 parle content','mei>bav_mer_3 parle calme','ren>bav_mer_4 parle content'],
-  ['foret','etape:libre','route','ren>bav_foret_1 montre calme','mei>bav_foret_2 parle surprise','ren>bav_foret_3 nuque content'],
-  ['observe','etape:libre','parc','mei>bav_observe_1 parle doux','ren>bav_observe_2 montre surprise','mei>bav_observe_3 parle calme','ren>bav_observe_4 hausse surprise','mei>bav_observe_5 parle content'],
-  ['pont','etape:libre','scolaire','ren>bav_pont_1 montre content','mei>bav_pont_2 parle calme','ren>bav_pont_3 montre surprise'],
-  ['vitre','etape:libre','academie','ren>bav_vitre_1 montre inquiet','mei>bav_vitre_2 parle calme','ren>bav_vitre_3 nuque rire'],
-  ['omelette','etape:libre toit_ensemble',null,'ren>bav_omelette_1 joie joie','mei>bav_omelette_2 parle calme','ren>bav_omelette_3 parle surprise','mei>bav_omelette_4 parle doux'],
-  ['amis','etape:libre',null,'ren>bav_amis_1 pense calme','mei>bav_amis_2 parle calme','ren>bav_amis_3 parle content','mei>bav_amis_4 parle content']
+  ['reveil','etape:soir',null,'ren>bav_reveil_1 poings decide','mei>bav_reveil_2 parle calme','ren>bav_reveil_3 parle joie','mei>bav_reveil_4 parle calme','ren>bav_reveil_5 rit rire'],
+  ['maison','calme','residentiel','ren>bav_maison_1 parle content','mei>bav_maison_2 parle calme'],
+  ['marche','calme','centre','ren>bav_marche_1 parle joie','mei>bav_marche_2 parle calme','ren>bav_marche_3 hausse content'],
+  ['mer','calme','plage','mei>bav_mer_1 pense doux','ren>bav_mer_2 parle content','mei>bav_mer_3 parle calme','ren>bav_mer_4 parle content'],
+  ['foret','calme','route','ren>bav_foret_1 montre calme','mei>bav_foret_2 parle surprise','ren>bav_foret_3 nuque content'],
+  ['observe','calme','parc','mei>bav_observe_1 parle doux','ren>bav_observe_2 montre surprise','mei>bav_observe_3 parle calme','ren>bav_observe_4 hausse surprise','mei>bav_observe_5 parle content'],
+  ['pont','calme','scolaire','ren>bav_pont_1 montre content','mei>bav_pont_2 parle calme','ren>bav_pont_3 montre surprise'],
+  ['vitre','calme','academie','ren>bav_vitre_1 montre inquiet','mei>bav_vitre_2 parle calme','ren>bav_vitre_3 nuque rire'],
+  ['omelette','calme toit_ensemble',null,'ren>bav_omelette_1 joie joie','mei>bav_omelette_2 parle calme','ren>bav_omelette_3 parle surprise','mei>bav_omelette_4 parle doux'],
+  ['amis','calme',null,'ren>bav_amis_1 pense calme','mei>bav_amis_2 parle calme','ren>bav_amis_3 parle content','mei>bav_amis_4 parle content']
  ];
  // Quand le joueur leur parle : à tour de rôle, selon le moment.
  const R1='avec_ren_',M1='avec_mei_',PROPOS={
-  ren:{route:[[R1+'route enthousiaste content'],[R1+'route_2 parle content',R1+'route_2b nuque rire'],[R1+'route_3 rit rire']],soir:[[R1+'soir enthousiaste content'],[R1+'soir_2 rit fatigue']],alarme:[[R1+'alarme poings inquiet']],
+  ren:{route:[[R1+'route enthousiaste content'],[R1+'route_2 parle content',R1+'route_2b nuque rire'],[R1+'route_3 rit rire']],soir:[[R1+'soir enthousiaste content'],[R1+'soir_2 rit fatigue']],enquete:[[R1+'alarme poings inquiet']],
    libre:[[R1+'libre enthousiaste content'],[R1+'libre_2 timide inquiet','mei>'+R1+'libre_2b parle calme',R1+'libre_2c joie joie'],[R1+'libre_3 parle joie']]},
-  mei:{route:[[M1+'route pense content'],[M1+'route_2 parle calme',M1+'route_2b timide doux'],[M1+'route_3 parle calme',M1+'route_3b parle content']],soir:[[M1+'soir pense content'],[M1+'soir_2 parle content']],alarme:[[M1+'alarme montre inquiet']],
+  mei:{route:[[M1+'route pense content'],[M1+'route_2 parle calme',M1+'route_2b timide doux'],[M1+'route_3 parle calme',M1+'route_3b parle content']],soir:[[M1+'soir pense content'],[M1+'soir_2 parle content']],enquete:[[M1+'alarme montre inquiet']],
    libre:[[M1+'libre pense content'],[M1+'libre_2 parle doux','ren>'+M1+'libre_2b hausse surprise',M1+'libre_2c parle content'],[M1+'libre_3 pense calme',M1+'libre_3b parle content']]}};
- const moment=e=>['soir','alarme','libre'].includes(e)?e:'route';
+ const moment=e=>e==='soir'?e:['enquete','piste','centre'].includes(e)?'enquete':causeries.CALME.includes(e)?'libre':'route';
  const parler=id=>function*(h){const m=moment(P().etape),l=PROPOS[id][m],k='propos_'+id+'_'+m,n=flag(k)||0;flag(k,n+1);yield* causeries.jouer(h,l[n%l.length])};
 
  // ── Le bavardage en cours. b : la ligne de BAVARDAGES ; i : la réplique ; n : son âge en pas de 1/60 s.

@@ -73,7 +73,7 @@
    ...[-1,1].map(s=>pan({x:s*.05,y:-.08,z:.35+V,bas:-.42-(s>0?.06:0),biais:s*.09,larg:k=>.045+.012*k,n:3,rangs:4,avance:.03,tenue:.004,ep:.022,col:(i,j)=>j===4?WHITE:K,dedans:dark(K,.7)}))]}
  };
 
- // ── MEI. L'héritière du dojo : judogi blanc, haori lavande aux manches larges dont le bas suit chacun de ses gestes, longue ceinture noire à bouts d'or.
+ // ── FIONA. L'héritière du dojo : judogi blanc, haori lavande aux manches larges dont le bas suit chacun de ses gestes, longue ceinture noire à bouts d'or.
  const NUIT=0x33246e;
  COSTUMES.mei={
   haut(x){
