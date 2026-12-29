@@ -465,6 +465,7 @@ locales.fr={
  'super.megalodon_rush':'Megalodon Rush',
  'super.hole_in_one':'Hole in One',
  'super.crystal_bloom':'Crystal Bloom',
+ 'super.affresco_volante':'Affresco Volante',
  'super.unstable_spark':'Unstable Spark',
  // move
  'move.implosion_n':'Implosion × {0}',

@@ -68,6 +68,11 @@ function techniqueEmblem(id,x,y,color){
    c.fillStyle=color;c.fill();c.lineWidth=2.5;c.strokeStyle=ink;c.stroke();c.restore();
   }
   poly([0,-32,13,-12,0,24,-13,-12],ink);poly([0,-28,10,-12,0,18,-10,-12],'#4fe3dc');poly([0,-28,3,-12,0,18,-10,-12],paper);
+ }else if(id===10){
+  // Pinceau levé au-dessus du trait qu'il vient de poser.
+  c.beginPath();c.moveTo(-30,14);c.quadraticCurveTo(-4,34,30,8);c.quadraticCurveTo(24,30,-2,31);c.quadraticCurveTo(-22,30,-30,14);c.fillStyle=color;c.fill();
+  c.save();c.translate(-2,-2);c.rotate(.55);poly([-2.5,-12,-2,-34,2,-34,2.5,-12],paper);poly([-5.5,-13,5.5,-13,6,-5,-6,-5],paper);
+  c.beginPath();c.moveTo(-7,-3);c.quadraticCurveTo(-10,12,0,23);c.quadraticCurveTo(10,12,7,-3);c.closePath();c.fillStyle=color;c.fill();c.restore();
  }else if(id===6){
   // Lotus ouvert à cinq pétales.
   for(const a of [-1.15,1.15,-.6,.6,0]){

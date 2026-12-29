@@ -92,7 +92,7 @@ const courtView=(()=>{
   }else signature(g,T,K,p,b,held,u,way,fast,b.aura,r);
  }
  function signature(g,T,K,p,b,held,u,way,fast,id,r){
-  if(id===9)return venusView.bloom(g,p,b,held,u,way,r);
+  if(id===9)return venusView.bloom(g,p,b,held,u,way,r);if(id===10)return alessiaView.affresco(g,p,b,held,u,way,r);
   const {quad,stone,arc}=T,t=g.clock,pal=T.palOf(id),x=b.x,y=b.y,bx=cos(way),by=sin(way),R=r+.5;
   // Une traînée de flammes ou d'eau derrière la balle, et un halo derrière elle.
   quad(K.GLOW,x,y,BACK-.2,(5+2*u)*(held?u+.3:1),(5+2*u)*(held?u+.3:1),pal,0,{alpha:.75});

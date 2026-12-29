@@ -15,7 +15,7 @@ const chimera=(()=>{
   nine:[1,3.6,1.5,900,2],collapse:[2,30,1.3,1100,2],extinct:[2.5,30,1.3,900,2],replica:[2.5,30,1.2,1200,2],geyser:[2.5,30,0,420]
  };
  // Assimilation : ce que l'athlète joué ajoute aux poids ci-dessus.
- const echoes=[{blink:4,airF:3,special:1.3},{grab:3.5,specialD:4},{special:2.2,dash:.7},{dash:2.2,specialF:2.2,heavyD:1.5},{down:2.6,airD:1.6,extinct:1.5},{side:2,jab:1.5,dash:1.4},{jab:2,grab:1.8,nine:2},{geyser:22,extinct:1.8},{collapse:2.4,special:1.6},{special:2,collapse:2,extinct:1.4}];
+ const echoes=[{blink:4,airF:3,special:1.3},{grab:3.5,specialD:4},{special:2.2,dash:.7},{dash:2.2,specialF:2.2,heavyD:1.5},{down:2.6,airD:1.6,extinct:1.5},{side:2,jab:1.5,dash:1.4},{jab:2,grab:1.8,nine:2},{geyser:22,extinct:1.8},{collapse:2.4,special:1.6},{special:2,collapse:2,extinct:1.4},{heavyD:2.4,down:1.8,special:1.5}];
  const powerful=['heavy','heavyD','dash','specialF','ult','nine','collapse','extinct','replica','airD'];
  const rival=(g,p)=>g.ps[1-p.i],lead=p=>p.mind?.echo?.id,I=g=>g.boss?.I??g.level*10/3;
  const orbOf=(g,p)=>g.things.find(o=>o.kind==='orb'&&o.i===p.i);

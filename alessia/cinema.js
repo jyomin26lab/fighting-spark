@@ -166,7 +166,7 @@
    const b=poils();if(t<c+8)coulee('descente',[[-4.6,8.6,-1.2],[-4.4,7,-1],[mix(-4.6,b[0],.4),mix(8,b[1],.5)+.4,-.4],[mix(-4.6,b[0],.8),mix(8,b[1],.85),-.1],b],q=>.1+.4*sin(PI*q),{de:into(span(t,c-6,c+8))});
    if(t>=c)gouttes(volee([0,.1,.2],t-c,26,.1,.07,[0,.6,.2],.006));hit(c,.16,12);shade(x);burst(0,.1,.2,1.3,(t-c)/14,JADE);if(t<c)rush([x,y+1,0],[.4,-1,0],14,2,3,JADE,1.6);
    cam([0,1.2,6.8,3.2,-3.2,5.6,0,62,-.12],[c,1.4,5.8,.8,-.3,1.6,0,60,.05],[58,1.45,5,.9,0,1.4,0,56,0])}
-   ,[[2,'souffle_lourd',.7,1.1],[4,'alessia_ruban',.8,.85],[34,'atterrit',.9],[35,'alessia_tache',.5]]],
+   ,[[2,'souffle_lourd',.7,1.1],[4,'alessia_ruban',.8,.85],[34,'reception',.9],[35,'alessia_tache',.5]]],
   // Un grand trait derrière elle : prête.
   [116,t=>{const k=out(span(t,0,24));mood(1);hit(0,.16,14);nef(0,-6,24,{lion:1});me({anim:'poster',mine:t>30?'joie':'calme',glow:.25*(1-k)});shade(0,0,1.9);
    coulee('affiche',Array.from({length:12},(_,i)=>{const a=mix(-2.6,2.7,i/11);return [2.3*sin(a),1.65-1.75*cos(a),-.7]}),q=>.35+.75*sin(PI*q),{a:max(.05,k),seed:3});

@@ -208,6 +208,8 @@ vec4 mvPosition=viewMatrix*flying;gl_Position=projectionMatrix*mvPosition;`;
   }else if(id===9){ // un lotus de cristal s'ouvre sous elle, la poudre retombe
    for(let j=0;j<7;j++){const a=PI*(.08+.84*j/6);quad(M.AURA,x+cos(a)*.95*w,feet+.15+sin(a)*.55*w,-.7,.55*w,1.25*w,pal,0,{rot:a-PI/2,seed:j+3,alpha:veil})}
    for(let j=0;j<8;j++){const c=(t*.013+hash(j))%1,a=TAU*hash(j+5)+c*2.4;quad(j%2?M.STAR:M.SHARD,x+cos(a)*1.3*(1-.4*c),feet-.2+c*2.7,sin(a)>0?1.2:-.8,(j%2?.34:.3)*sin(PI*c)*w,(j%2?.34:.1)*sin(PI*c)*w,j%3?pal:34,0,{rot:a,seed:j,extra:.6})}
+  }else if(id===10){ // la peinture monte autour d'elle, par larges traits
+   for(let j=0;j<3;j++){const c=(t*.011+j/3)%1;alessiaView.anneau(x,feet+.1+2.6*c,(1.35-.35*c)*w,.34*w,t*.07+j*2.1,TAU*.72,.2*sin(PI*c)*w)}
   }else{ // orbites de visée et gravité
    quad(M.CIRCLE,x,y,-.6,3.1*w,3.1*w,pal,0,{rot:t*.02,extra:e,alpha:veil});quad(M.CIRCLE,x,feet+.02,.45,2.6*w,.6*w,pal,0,{extra:1,alpha:veil});
   }

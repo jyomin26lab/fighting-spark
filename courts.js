@@ -55,6 +55,8 @@ const supers=[
  {name:'super.hole_in_one',hold:32,rise:0,angle:[74,80],speed:.46,pace:.86,g:.85,fly(b,dt){const d=b.supX-b.x,near=Math.abs(d)<.5;b.vx=near?b.vx*(1-.3*dt)+d*.05*dt:toward(b.vx,clamp(d*.05,-.34,.34),.02*dt);if(near&&b.vy<.12)b.vy-=.02*dt}},
  // Venus : la balle s'ouvre comme une fleur, monte dans une boucle courte, puis glisse droit sur son point.
  {name:'super.crystal_bloom',hold:30,rise:.5,angle:[28,42],speed:.45,pace:.82,g:1,fly(b,dt){const t=b.supT;turnBall(b,(t>8&&t<30?.034*Math.sin((t-8)/22*Math.PI*2):0)*dt*b.supD)}},
+ // Alessia : un trait bas et tendu, puis le lion relance la balle d'un coup de patte en plein vol.
+ {name:'super.affresco_volante',hold:32,rise:.3,angle:[14,34],speed:.46,pace:.82,g:1.1,fly(b,dt){if(b.supT>=26&&b.supT-dt<26)b.vy=.25}},
  // CHIMÈRE-09 : la signature de l'adversaire, puis une autre (supA, supB).
  {name:'super.unstable_spark',hold:32,rise:.9,angle:[24,44],speed:.54,pace:.8,g:.7,mix:true}];
 const superOf=b=>{const s=supers[b.sup];return s?.mix?{...s,...supers[b.supT<20?b.supA:b.supB],bank:1}:s};

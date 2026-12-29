@@ -135,5 +135,12 @@ const alessiaView=(()=>{
    }
   }
  }
- return {paint,event,bodies,trait,anneau,gouttes,eclats,JADE,PLATRE,CHAUD};
+ // ── Affresco Volante, au volley et au tennis : le trait que laisse la balle, et la patte du lion qui la relance. Tout reste derrière elle.
+ function affresco(g,p,b,held,u,way,r){
+  const {x,y}=b,t=g.clock;lueur(x,y,(2+u)*(held?.3+.7*u:1),JADE,.4,-.6);
+  if(held){for(const c of [0,PI])trait(q=>{const v=t*.13+c+PI*.85*q,d=(r+.35)+1.8*(1-expo(u*1.6));return [x+cos(v)*d,y+sin(v)*d]},.2*u,{nb:12,z:-.5});return}
+  const bx=cos(way),by=sin(way);trait(q=>{const d=3.6*(1-q);return [x-bx*d,y-by*d+.12*sin(q*9+t*.3)*(1-q)]},.42,{nb:12,z:-.5,large:q=>q**.7});gouttes(x-bx*.6,y-by*.6,t%14,14,{nb:5,v:1.4,a:way+PI,ouv:1.4,s:.26,seed:t/14|0});
+  const a=b.supT-26;if(a>=0&&a<16){forme('griffures',x-bx*.8,y-by*.8-.4,b.supD*2.6,2.1,{pal:JADE,z:-.45,axe:2,tete:.3+a*.08,t:pas(a,5,16),gain:1.3});forme('gerbe-eau',x-bx,y-by-.3,2.4*expo(a/5),1.7,{pal:JADE,z:-.55,t:pas(a,1,16)})}
+ }
+ return {paint,event,bodies,affresco,trait,anneau,gouttes,eclats,JADE,PLATRE,CHAUD};
 })();

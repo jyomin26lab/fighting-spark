@@ -10,7 +10,7 @@ const roster = [
  ['Mako','sport.swimming',.204,1,1.05,'move.submerge','move.flip_turn','move.butterfly','move.bubble_prison','move.megalodon'],
  ['Ewan','sport.golf',.18,1.03,1.14,'move.lob_shot','move.drive','move.bunker_blast','move.black_hole','move.hole_in_one'],
  ['Venus','sport.cosmetic_magic',.188,.95,1.02,'move.royal_prism','move.rose_spinner','move.mist_leap','move.sentinel_lotus','move.divine_makeover'],
- ['Alessia','sport.fresco',.176,1,1.1,'move.color_ball','move.anchored_lance','move.ribbon_flight','move.living_fresco','move.masterpiece']
+ ['Alessia','sport.fresco',.194,1,1.1,'move.color_ball','move.anchored_lance','move.ribbon_flight','move.living_fresco','move.masterpiece']
 ].map(([name,sport,speed,weight,reach,...names],id)=>({name,sport,speed,weight,reach,names,id}));
 // Tous les combattants jouables : les athlètes, puis CHIMÈRE-09 (chimere/fiche.js). « roster » reste la liste des athlètes.
 const fighters=roster.slice();
@@ -56,7 +56,7 @@ const specials=[
  // Venus : tout ce qu'elle pose ou envoie vit dans venus/combat.js ; ici, seulement la durée de ses gestes.
  [move('move.royal_prism',6,12,16,0,0,0,0,0,0,0,0,'pose'),move('move.rose_spinner',9,2,16,0,0,0,0,0,0,0,0,'pose'),move('move.mist_leap',7,3,16,0,0,0,0,0,0,0,0,'pose'),move('move.sentinel_lotus',9,2,15,0,0,0,0,0,0,0,0,'pose'),move('move.divine_makeover',20,9,20,28,40,.36,.0035,1.35,1.25,2.7,1.8,'capture')],
  // Alessia : la bille, le ruban et le pan de mur vivent dans alessia/combat.js. La pique ancrée est une prise : elle cloue, puis les deux pieds partent.
- [move('move.color_ball',15,2,17,0,0,0,0,0,0,0,0,'pose'),move('move.anchored_lance',12,4,24,11,34,.24,.0027,1.65,.45,1.5,.9,'grab'),move('move.ribbon_flight',8,19,18,6,80,.2,.002,.35,2.2,1.3,1.5),move('move.living_fresco',11,3,42,0,0,0,0,0,0,0,0,'pose'),move('move.masterpiece',21,9,20,28,40,.36,.0035,2,1.25,3.6,2.2,'capture')]
+ [move('move.color_ball',15,2,17,0,0,0,0,0,0,0,0,'pose'),move('move.anchored_lance',12,4,24,11,34,.24,.0027,1.65,.45,1.5,.9,'grab'),move('move.ribbon_flight',6,19,12,6,80,.2,.002,.35,2.2,1.3,1.5),move('move.living_fresco',11,3,42,0,0,0,0,0,0,0,0,'pose'),move('move.masterpiece',21,9,20,28,40,.36,.0035,2,1.25,3.6,2.2,'capture')]
 ];
 const slots=['special','specialF','specialU','specialD','ult'];
 // Coups normaux de Téo, d'après sa fiche. Valeurs finales (déjà à sa portée et à son échelle de dégâts).
@@ -99,21 +99,21 @@ const venusMoves={
 // Coups normaux d'Alessia, d'après son guide. Le pinceau garde l'autre à distance : lance devant, ruban au-dessus, marteau dessous. ghost : la zone est celle de la peinture.
 // Tout part tard et se paie s'il manque ; le marteau pèse sur la garde (shield).
 const alessiaMoves={
- jab:{...move('move.quick_strokes',5,3,9,3,12,.065,.0004,1.35,1.38,1.9,.6),ghost:1},
+ jab:{...move('move.quick_strokes',4,3,8,3,12,.065,.0004,1.35,1.38,1.9,.6),ghost:1},
  jab2:{...move('move.quick_strokes',5,3,10,3,16,.075,.0005,1.15,1.35,1.6,.75),ghost:1},
  jab3:{...move('move.quick_strokes',6,4,15,5,36,.19,.0021,1.4,1,1.8,1.3),ghost:1},
- side:{...move('move.lance_lunge',8,3,18,10,30,.2,.0024,1.95,.95,2.9,.6),ghost:1},
- up:{...move('move.spiral_ribbon',6,9,16,9,86,.24,.0023,.4,2.5,2,2.2),ghost:1},
- down:{...move('move.hammer_blow',8,4,18,11,68,.23,.0024,1.45,.8,1.5,1.6),ghost:1,shield:1.5},
- dash:{...move('move.underpainting',8,9,19,9,38,.21,.0022,1.35,.6,2.1,1.1),ghost:1},
- heavy:{...move('move.perspective',18,4,31,16,30,.255,.003,2.2,.9,3.4,.75),ghost:1},
- heavyU:{...move('move.dome',14,12,28,14,88,.31,.003,0,1.75,3.7,3.5),ghost:1},
- heavyD:{...move('move.first_coat',17,6,30,15,40,.25,.0028,.45,.65,4.3,1.3),ghost:1,shield:1.4},
- air:{...move('move.whirl',6,15,14,8,44,.18,.0021,0,1.25,3.3,3),ghost:1},
- airF:{...move('move.level_lance',10,4,18,11,34,.21,.0026,1.9,1.3,2.8,.6),ghost:1},
- airB:{...move('move.back_lance',9,4,18,12,28,.22,.0026,-1.75,1.45,2.6,.6),ghost:1},
- airU:{...move('move.rising_whip',7,9,16,9,86,.25,.0025,.35,2.75,2.2,2.1),ghost:1},
- airD:{...move('move.hammer_drop',12,24,20,13,-74,.24,.0024,.1,-.1,1.5,1.4),ghost:1,land:28,shield:1.4}
+ side:{...move('move.lance_lunge',7,4,15,10,30,.17,.0024,1.95,.95,2.9,.6),ghost:1},
+ up:{...move('move.spiral_ribbon',6,9,13,9,86,.24,.0023,.4,2.5,2,2.2),ghost:1},
+ down:{...move('move.hammer_blow',6,5,15,11,74,.16,.0024,1.45,.8,1.5,1.6),ghost:1,shield:1.5},
+ dash:{...move('move.underpainting',7,9,16,9,38,.21,.0022,1.35,.6,2.1,1.1),ghost:1},
+ heavy:{...move('move.perspective',15,5,27,16,30,.255,.003,2.2,.9,3.4,.75),ghost:1},
+ heavyU:{...move('move.dome',13,12,25,14,88,.31,.003,0,1.75,3.7,3.5),ghost:1},
+ heavyD:{...move('move.first_coat',14,7,26,15,40,.25,.0028,.45,.65,4.3,1.3),ghost:1,shield:1.4},
+ air:{...move('move.whirl',6,15,11,8,44,.16,.0021,0,1.25,3.3,3),ghost:1},
+ airF:{...move('move.level_lance',8,6,15,11,34,.19,.0026,1.9,1.3,2.8,.6),ghost:1},
+ airB:{...move('move.back_lance',7,5,14,12,28,.22,.0026,-1.75,1.45,2.6,.6),ghost:1},
+ airU:{...move('move.rising_whip',6,9,13,9,86,.25,.0025,.35,2.75,2.2,2.1),ghost:1},
+ airD:{...move('move.hammer_drop',11,24,17,13,-74,.24,.0024,.1,-.1,1.5,1.4),ghost:1,land:28,shield:1.4}
 };
 // Attaques à plusieurs impacts, par athlète. Chaque impact : [pas depuis le début de la phase active, dégâts, réglages].
 // Le dernier impact est le finisher : il garde l'angle et la puissance du coup, sauf angle/base/growth donnés.
@@ -213,7 +213,7 @@ function movesFor(f){
  // Réglages lus par le moteur : élan du spécial avant, portée utile de l'ultime pour l'ordinateur, élan des coups qui foncent.
  // Un nouvel athlète n'a besoin que de ces champs (sinon 0 et 2 par défaut), pas d'une ligne dans duel.js.
  out.specialF.dash=[.37,-.03,.2,.23,.23,.07,.24,.3,0][f.id]??0;
- out.ult.range=[4.5,3.2,6.5,2.4,1.9,1.4,2,6,2.4,2.6,3.6][f.id]??2;
+ out.ult.range=[4.5,3.2,6.5,2.4,1.9,1.4,2,6,2.4,2.6,3.1][f.id]??2;
  if(f.id===0)out.airD.zone.h+=.12; // le ballon du dunk part de plus haut : Naël est le plus grand
  if(f.id===0||f.id===3)out.ult.dash=f.id===3?.31:.25;
  if(f.id===2){
