@@ -2,9 +2,9 @@
 // node tests/etoffes.cjs — corps et tenues du mode Histoire : aucune pièce trouée, et les manteaux, jupes et ceintures pèsent, traînent, se calment, ne s'étirent pas et laissent passer les jambes.
 const fs=require('node:fs'),assert=require('node:assert/strict'),read=f=>fs.readFileSync(__dirname+'/../'+f,'utf8').replace("'use strict';",'');
 global.window=global;require('../vendor/three.js');global.clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
-require('../athletes.js');
-const lire=(...l)=>new Function(l.map(read).join('\n')+'\nObject.assign(globalThis,{coiffures,corps,etoffes,wardrobe,gestes});')();
-lire('story/coiffures.js','story/corps.js','story/etoffes.js','story/costumes.js','story/apparence.js','story/gestes.js');
+require('../athletes.js');require('../venus/gestes.js');require('../venus/modele.js');require('../nael/modele.js');
+const lire=(...l)=>new Function(l.map(read).join('\n')+'\nObject.assign(globalThis,{coiffures,corps,etoffes,wardrobe,gestes,modeles});')();
+lire('story/coiffures.js','story/corps.js','story/etoffes.js','story/toile.js','story/costumes.js','story/apparence.js','story/peint.js',...fs.readdirSync(__dirname+'/../story/modeles').map(f=>'story/modeles/'+f),'story/gestes.js');
 const source=read('story/distribution.js'),gens=new Function("const A={adulte:true};return {"+source.slice(source.indexOf('const gens={')+12,source.indexOf(' // Les dix coachs')).replace(/\};\s*$/,'')+'}')();
 const W=wardrobe,V=THREE.Vector3,pas=1/60;
 const pose=(rig,t,geste='attente',marche=null)=>{const v=marche==null?gestes.G[geste](t):gestes.G.course(marche);rig.pose({id:rig.id,i:0,anim:'idle',ground:true,face:1,play:{v,droit:true,roule:marche!=null},ball:{},now:0},t);rig.root.updateMatrixWorld(true);rig.suivre(t)};
@@ -12,7 +12,7 @@ const nappes=rig=>rig.parts.veste.children.filter(o=>o.name==='accessoire-etoffe
 
 // 1. Chaque vêtement sur chaque carrure, et chaque personnage : des nombres partout, une taille humaine.
 const entier=(rig,nom)=>rig.root.traverse(o=>{if(!o.isMesh||!o.geometry.attributes.surf)return;const a=o.geometry.attributes.position.array;for(const v of a)assert(Number.isFinite(v)&&Math.abs(v)<4,nom+' : '+o.name+' a un point perdu')});
-for(let c=0;c<5;c++){for(let i=0;i<W.TOPS.length;i++)entier(W.person({...W.fresh(),corps:c,haut:i}),'haut '+W.TOPS[i]);for(let i=0;i<W.LOWS.length;i++)entier(W.person({...W.fresh(),corps:c,bas:i,chaussures:i}),'bas '+W.LOWS[i])}
+for(let c=0;c<5;c++){for(let i=0;i<W.TOPS.length;i++)entier(W.person({...W.fresh(),heros:0,corps:c,haut:i}),'haut '+W.TOPS[i]);for(let i=0;i<W.LOWS.length;i++)entier(W.person({...W.fresh(),heros:0,corps:c,bas:i,chaussures:i}),'bas '+W.LOWS[i])}
 for(const [k,g] of Object.entries(gens)){const r=W.person(g.look);pose(r,0);entier(r,k)}
 
 // 2. Le tissu : il se calme debout, traîne à la course, revient, ne s'allonge pas, ne passe pas sous le sol.

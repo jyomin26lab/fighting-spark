@@ -66,7 +66,7 @@
    lisser();
    t=t.filter(x=>{const [a,b,c]=x.s.map(s=>V(...s.p));return b.sub(a).cross(c.sub(a)).lengthSq()>1e-13});
    const n=t.length*3,F=()=>new Float32Array(n*3),pos=F(),mid=F(),cO=F(),cL=F(),cS=F(),nS=F(),surf=new Float32Array(n*2),q=new Float32Array(n*2),souple=[],c=new T.Color();
-   t.forEach((x,i)=>x.s.forEach((s,k)=>{const o=i*3+k;pos.set(s.p,o*3);nS.set(s.n,o*3);[cO,mid,cL,cS].forEach((A,h)=>{c.set(x.pal[h]);A.set([c.r,c.g,c.b],o*3)});surf[o*2]=.9;q.set([.5+.5*sin(x.al*12.9898),x.ao],o*2);if(s.w>.02)souple.push([o*3,s.w])}));
+   t.forEach((x,i)=>x.s.forEach((s,k)=>{const o=i*3+k;pos.set(s.p,o*3);nS.set(s.n,o*3);[cO,mid,cL,cS].forEach((A,h)=>{c.set(x.pal[h]);A.set([c.r,c.g,c.b],o*3)});surf[o*2]=.9;q.set([.5+.5*sin(x.al*12.9898),x.ao],o*2);if(s.w>.02)souple.push([o*3,s.w,s.p.brin])}));
    const g=new T.BufferGeometry(),set=(nom,A,s)=>g.setAttribute(nom,new T.BufferAttribute(A,s));
    set('position',pos,3);set('color',mid,3);set('cO',cO,3);set('cL',cL,3);set('cS',cS,3);set('nS',nS,3);set('surf',surf,2);set('aQ',q,2);set('aP',pos.slice(),3);g.computeVertexNormals();g.userData.mou=souple;return g;
   }

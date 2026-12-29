@@ -18,7 +18,9 @@ const wardrobe=(()=>{
   // Celle du champion du quartier : le rose du cerisier, la confiture du registre.
   ['#b83a4a','#ffe8c0','#3a2438','#ffb0c8'],
   // Celle de Venus.
-  ['#ff3d9a','#ffc83a','#3c1466','#f4f1e6']];
+  ['#ff3d9a','#ffc83a','#3c1466','#f4f1e6'],
+  // Celle du héros sur sa planche : crème, bleu ciel, denim.
+  ['#fbe3d0','#a9c9f2','#6676b2','#fbe3d0']];
  // Sac à dos : marine de maman, puis les couleurs de la boutique.
  const SACS=[0x26346a,0xd8402f,0x1f8f6c,0x2b2636,0xf0a21c];
  // Tenues de personnages (non proposées telles quelles) : une fiche peut porter ses propres couleurs dans « teintes ».
@@ -26,17 +28,20 @@ const wardrobe=(()=>{
  const STYLES=['court','epis','ebouriffe','carre','long','queue','couettes','afro','boucle','tresses','chignon','rase','meche'];
  const BUILDS=['fin','moyen','costaud','rond','elance'];
  // Champs d'une fiche de joueur : [nom, nombre de choix, valeur de départ]. L'éditeur, la vérification d'une sauvegarde et le hasard lisent cette liste.
- const FIELDS=[['corps',BUILDS.length,1],['tete',4,0],['peau',SKINS.length,1],['coiffure',STYLES.length,2],['cheveux',HAIRS.length,1],['yeux',5,0],['iris',EYES.length,0],['sourcils',4,0],
-  ['taille',5,2],['jambes',5,2],['epaules',5,2],['haut',TOPS.length,1],['bas',LOWS.length,1],['chaussures',SHOES.length,0],['accessoire',EXTRAS.length,0],['palette',PALETTES.length,0],['voix',4,0],['sac',SACS.length,0]];
- const fresh=()=>Object.fromEntries([...FIELDS.map(([k,,v])=>[k,v]),['age',12]]);
+ const FIELDS=[['corps',BUILDS.length,1],['tete',4,0],['peau',SKINS.length,2],['coiffure',STYLES.length,2],['cheveux',HAIRS.length,2],['yeux',5,0],['iris',EYES.length,0],['sourcils',4,0],
+  ['taille',5,2],['jambes',5,2],['epaules',5,2],['haut',TOPS.length,1],['bas',LOWS.length,1],['chaussures',SHOES.length,0],['accessoire',EXTRAS.length,0],['palette',PALETTES.length,PALETTES.length-1],['voix',4,0],['sac',SACS.length,0]];
+ // heros : le corps peint du joueur (story/heros.js) ; les habitants n'ont pas ce champ.
+ const fresh=()=>Object.fromEntries([...FIELDS.map(([k,,v])=>[k,v]),['age',12],['heros',1]]);
  // Lecture d'une fiche venue d'un fichier : hors bornes ou d'un mauvais type, une valeur reprend celle de départ.
  function clean(d){const o=fresh();for(const [k,n] of FIELDS)if(Number.isInteger(d?.[k])&&d[k]>=0&&d[k]<n)o[k]=d[k];if([11,12,13,14].includes(d?.age))o.age=d.age;if([1,2,3].includes(d?.peint))o.peint=d.peint;return o}
 
  // ── De la fiche à la morphologie du moteur.
  const FRAMES={fin:{chest:.72,shoulders:.7,waist:.75,pelvis:.79,depth:.76,limb:.72},moyen:{chest:.8,shoulders:.78,waist:.82,pelvis:.86,depth:.84,limb:.8},costaud:{chest:.95,shoulders:.96,waist:.94,pelvis:.94,depth:1,limb:1},
   rond:{chest:.96,shoulders:.84,waist:1.1,pelvis:1.06,depth:1.12,limb:.96},elance:{chest:.74,shoulders:.76,waist:.73,pelvis:.79,depth:.76,limb:.7}};
+ // Un corps peint d'après une planche : le héros, ou un personnage de story/modeles/. Les autres sont taillés ici.
+ const peinte=d=>d.heros?heros:d.modele?modeles[d.modele]:null;
  function shape(d){
-  if(d.M)return d.M;
+  if(d.M)return d.M;const p=peinte(d);if(p)return p.forme(d);
   const kid=!d.adulte,f=FRAMES[BUILDS[d.corps]||'moyen'],grow=kid?(d.age-11)/3:1,leg=(d.jambes??2)-2,sh=(d.epaules??2)-2,size=(d.taille??2)-2,long=d.corps===4?.05:0;
   const pal=PALETTES[d.palette||0],hue=d.teintes||{},t=f.limb;
   return {...morphology.BASE,look:d,belt:0,facets:.76,contrast:.7,parts:{},
@@ -213,9 +218,9 @@ const wardrobe=(()=>{
   return rig;
  }
  const build=window.makeAthlete;
- window.makeAthlete=(id,alt,M)=>{const rig=build(id,alt,M);return M?.look?addFace(rig,M):rig};
- const signe=M=>{const h=M.look.haut;return {uniforme:'seicho',sport:'course',capuche:'etoile'}[typeof h==='number'?TOPS[h]:h]};
- return {signe,surface:corps.surface,SACS,FIELDS,MOODS,LOOKS,TOPS,LOWS,SHOES,STYLES,EXTRAS,SKINS,HAIRS,EYES,PALETTES,fresh,clean,morphOf,tones,piece,mou,hex,dark,light,
+ window.makeAthlete=(id,alt,M)=>{const rig=build(id,alt,M);return !M?.look?rig:(peinte(M.look)?.habille||addFace)(rig,M)};
+ const signe=M=>{if(peinte(M.look))return null;const h=M.look.haut;return {uniforme:'seicho',sport:'course',capuche:'etoile'}[typeof h==='number'?TOPS[h]:h]};
+ return {signe,peinte,around,surface:corps.surface,SACS,FIELDS,MOODS,LOOKS,TOPS,LOWS,SHOES,STYLES,EXTRAS,SKINS,HAIRS,EYES,PALETTES,fresh,clean,morphOf,tones,piece,mou,hex,dark,light,
   // Un fighter habillé : son numéro donne les gestes et les coups, la fiche donne le corps.
   person:(d,id=5)=>makeAthlete(id,false,morphOf(d))};
 })();

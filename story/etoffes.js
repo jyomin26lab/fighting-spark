@@ -121,7 +121,11 @@ const etoffes=(()=>{
  function monter(rig,warp,mat){
   const M=rig.morph,d=M.look,c=wardrobe.tones(d),haut=corps.nom(corps.TOPS,d.haut),bas=corps.nom(corps.LOWS,d.bas),x={t:c.top,e:c.edge,low:c.low,peau:c.skin,V:corps.ventreDe(d),d,haut};
   const liste=[...((corps.COSTUMES[haut]?.etoffes||HAUTS[haut])?.(x)||[]),...(BAS[bas]?.(x)||[])];if(!liste.length)return null;
-  const nappes=liste.map(s=>new Etoffe(rig,s,warp,mat)),P=rig.parts,os=[-1,1].flatMap(s=>['cuisse','jambe'].map(q=>({o:P[q+s],r:RAYONS[q]*(q==='cuisse'?M.thighT:M.calfT)[0]+.034})));
+  return vivre(rig,liste.map(s=>new Etoffe(rig,s,warp,mat)));
+ }
+ // Ce qui les fait vivre, image après image : les jambes et le buste sont des murs, le siège un plancher.
+ function vivre(rig,nappes,rayons=RAYONS){
+  const M=rig.morph,P=rig.parts,os=[-1,1].flatMap(s=>['cuisse','jambe'].map(q=>({o:P[q+s],r:rayons[q]*(q==='cuisse'?M.thighT:M.calfT)[0]+.034})));
   return t=>{
    P.veste.updateWorldMatrix(true,false);const E=P.veste.matrixWorld.elements,K=hypot(E[0],E[1],E[2]);
    const jambes=os.map(({o,r})=>{o.updateWorldMatrix(false,false);const e=o.matrixWorld.elements,l=hypot(e[4],e[5],e[6]);return {x:e[12],y:e[13],z:e[14],dx:e[4]/l,dy:e[5]/l,dz:e[6]/l,l,r:r*K}});
@@ -132,5 +136,5 @@ const etoffes=(()=>{
    for(const f of nappes)f.suivre(t,jambes,sol,assis?{x:E[12],y:min(A.y,B.y)-.15*K,z:E[14],r:.36*K}:null);
   };
  }
- return {manteau,jupe,pan,noeud,monter,Etoffe};
+ return {manteau,jupe,pan,noeud,monter,vivre,Etoffe};
 })();
