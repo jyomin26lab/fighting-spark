@@ -20,9 +20,9 @@ const peint=(()=>{
  const REGARDS={calme:[.92,.32,0],decide:[.84,.66,-.007],colere:[.74,1.05,-.014],surprise:[1.22,-.35,.032,0,0,.8],triste:[.8,-.85,.012],inquiet:[1,-.7,.016],doux:[.88,-.02,.007],malin:[.72,.45,.006],plisse:[.5,.35,-.009],cote:[.92,.2,.002,.024],bas:[.62,-.05,0,0,-.016],
   joie:['arc',-.1,.016],rire:['arc',-.2,.024],ferme:['trait',.1,-.004]};
  // Le haut du visage : le regard y est découpé dans les facettes, rien n'est posé dessus.
- // S : le crâne ; traits : oeil [largeur, hauteur] en part de l'œil commun, sourcil : demi-épaisseur, cils.
- function regard(S,P,{oeil:[kw,kh]=[1,1],sourcil:e=.0135,cils=false},etat,g=0,mi=0,haut=0){
-  const A=atelier(),D=deuxCotes(A,P);let [o,sev,dy,ix=0,iy=0,ki=1]=REGARDS[etat];if(mi&&typeof o==='number')o*=.42;if(haut){dy+=.012;iy+=.012}
+ // S : le crâne ; traits : oeil [largeur, hauteur] en part de l'œil commun, sourcil : demi-épaisseur, cils, douceur : ce qu'elle retire à la sévérité de chaque regard.
+ function regard(S,P,{oeil:[kw,kh]=[1,1],sourcil:e=.0135,cils=false,douceur=0},etat,g=0,mi=0,haut=0){
+  const A=atelier(),D=deuxCotes(A,P);let [o,sev,dy,ix=0,iy=0,ki=1]=REGARDS[etat];sev-=douceur;if(mi&&typeof o==='number')o*=.42;if(haut){dy+=.012;iy+=.012}
   A.hull(S.slice(3).map(boucle),(i,j)=>P.peau,{bas:false,uv:xy,tag:face});A.lisser();
   const X=.098,Y=-.002,W=.06*kw,H=.043*kh,m=(x,y)=>[X+x*W,Y+y];
   if(typeof o==='string'){
