@@ -94,6 +94,16 @@ Venus vient de Colombo. Elle est maquilleuse, et son Spark s’appelle Glamour d
 - **Dans l’Histoire** — Son atelier est à l’Académie. Elle a sa leçon, son défi et son pin.
 - **Au volley et au tennis** — Son super s’appelle Crystal Bloom : la balle passe dans un miroir et retombe parmi les pétales.
 
+## Alessia, onzième athlète
+
+Alessia vient de Florence. Elle peint des fresques avec un pinceau plus grand qu’elle, et un petit lion ailé l’accompagne. Elle attend que l’adversaire s’approche et le touche de loin.
+
+- **Son pinceau** — Vers l’avant, c’est une lance : la pointe fait plus mal que le manche. Vers le haut, un ruban. Vers le bas, un marteau.
+- **Sa bille de couleur** — K. Le lion la pousse, elle rebondit une fois. Après le rebond, elle frappe plus fort.
+- **Sa pique ancrée** — Côté + K cloue le pied de l’adversaire. C’est une prise : elle passe à travers la garde.
+- **Sa fresque vivante** — Bas + K dresse un mur qui prend les coups à sa place, puis un bras de pierre en sort.
+- **Au volley et au tennis** — Son super s’appelle Affresco Volante : la balle laisse un trait de peinture, puis le lion la relance en plein vol.
+
 ## Boss final : Chimère-09
 
 Le dernier adversaire battu, le parcours continue sous terre. Le Laboratoire Omega garde quelque chose dans une capsule.
@@ -123,7 +133,7 @@ Trois niveaux à ne pas confondre : le **brouillon** est gardé dans ce navigate
 
 ## Effets de combat et VFX STUDIO
 
-Chaque athlète a ses propres effets peints : éclairs brisés pour Naël, vagues pour Aya, lames de vent pour Téo, roche pour Malo, rubans de feu pour Yara, encre et sceaux pour Lin, tigre et griffes dorés pour Arun, requins pour Mako, anneaux de gravité pour Ewan, poudre, fards et pétales de lotus pour Venus, déchirures pour CHIMÈRE-09. Plus le coup est fort, plus il y a de formes ; un petit coup reste discret.
+Chaque athlète a ses propres effets peints : éclairs brisés pour Naël, vagues pour Aya, lames de vent pour Téo, roche pour Malo, rubans de feu pour Yara, encre et sceaux pour Lin, tigre et griffes dorés pour Arun, requins pour Mako, anneaux de gravité pour Ewan, poudre, fards et pétales de lotus pour Venus, traits de peinture jade pour Alessia, déchirures pour CHIMÈRE-09. Plus le coup est fort, plus il y a de formes ; un petit coup reste discret.
 
 Pour les régler sans coder, ajoute `#vfxstudio` à la fin de l’adresse du jeu, ou passe par **Affichage › VFX STUDIO** dans SPARK STUDIO. Tu choisis un athlète et un coup, tu avances image par image, tu compares quatre versions côte à côte ou l’ancienne et la nouvelle. Les réglages valent pour ce navigateur, et tu peux revenir à l’original à tout moment.
 
@@ -145,7 +155,7 @@ L’écran montre les combattants. Le reste se lit d’un coup d’œil : dégâ
 
 Les textes existent en français et en anglais : **Options › Langue** choisit celle des textes et les sous-titres. **Options › Audio › Langue des voix** propose trois réglages, sans lien avec la langue des textes :
 
-- **Original** (réglage d’un nouveau joueur) : chaque combattant parle la langue de son pays. Naël vient de Brooklyn, Aya de Kyoto, Téo de Buenos Aires, Malo de Toulouse, Yara de Salvador de Bahia, Lin de Cangzhou, Arun de Bangkok, Mako de Sydney, Ewan de St Andrews, Venus de Colombo. L’annonceur et la narration suivent la langue des textes, CHIMÈRE-09 aussi.
+- **Original** (réglage d’un nouveau joueur) : chaque combattant parle la langue de son pays. Naël vient de Brooklyn, Aya de Kyoto, Téo de Buenos Aires, Malo de Toulouse, Yara de Salvador de Bahia, Lin de Cangzhou, Arun de Bangkok, Mako de Sydney, Ewan de St Andrews, Venus de Colombo, Alessia de Florence. L’annonceur et la narration suivent la langue des textes, CHIMÈRE-09 aussi.
 - **Français** ou **English** : toute la distribution est doublée.
 
 Le changement est immédiat et gardé sur l’appareil. Au premier lancement, les textes suivent la langue du navigateur : français pour les francophones, anglais pour tous les autres.
@@ -166,7 +176,7 @@ Au premier match, chaque athlète fait son entrée dans son univers : une petite
 
 ## Cinématiques d’ultime
 
-Quand un ultime touche, une cinématique propre à l’athlète joue avant le coup final : orage et dunk pour Naël, grande vague pour Aya, stade et ballon-cyclone pour Téo, avalanche pour Malo, soleil et feu pour Yara, lune rouge pour Lin, temple pour Arun, abysses pour Mako, espace pour Ewan, loge et relooking pour Venus. Les dégâts et la trajectoire ne changent pas. Options › Jeu › Cinématiques coupe les ultimes et les entrées.
+Quand un ultime touche, une cinématique propre à l’athlète joue avant le coup final : orage et dunk pour Naël, grande vague pour Aya, stade et ballon-cyclone pour Téo, avalanche pour Malo, soleil et feu pour Yara, lune rouge pour Lin, temple pour Arun, abysses pour Mako, espace pour Ewan, loge et relooking pour Venus, église et lion colossal pour Alessia. Les dégâts et la trajectoire ne changent pas. Options › Jeu › Cinématiques coupe les ultimes et les entrées.
 
 ## Nouveautés de la version 20 : Spark Rebirth
 
@@ -175,7 +185,7 @@ Perdre une vie ne te fait plus réapparaître d’un coup. Ton corps se brise en
 - **Bouger** — **Gauche / droite** déplace ton Spark sur 40 % du terrain. Au volley et au tennis, tu restes dans ton camp.
 - **Revenir** — **Bas** te laisse tomber, **saut** te relance vers le haut, **attaque**, **spécial** et **esquive** partent aussitôt. Sans commande, tu reviens au bout de 3 secondes.
 - **Protection** — Rien ne te touche pendant la reconstruction. Après ton départ, tu restes invincible 2 secondes si tu pars tout de suite, 1 seconde si tu attends jusqu’au bout. La barre au-dessus de ta tête montre ce qu’il reste.
-- **Dix renaissances** — Cerceau et parquet pour Naël, courants d’eau pour Aya, ballon électrique pour Téo, terre pour Malo, vent et roue pour Yara, rochers pour Lin, flammes pour Arun, abysses pour Mako, orbites pour Ewan, lotus pour Venus. Un athlète personnalisé renaît en fragments multicolores.
+- **Onze renaissances** — Cerceau et parquet pour Naël, courants d’eau pour Aya, ballon électrique pour Téo, terre pour Malo, vent et roue pour Yara, rochers pour Lin, flammes pour Arun, abysses pour Mako, orbites pour Ewan, lotus pour Venus, traits de peinture pour Alessia. Un athlète personnalisé renaît en fragments multicolores.
 - **Quand** — À chaque vie perdue s’il t’en reste une. La dernière vie met fin au duel. Les matchs aux points gardent leur retour rapide.
 - **Réglages** — Durées, hauteur, protection et nombre de fragments se règlent en direct dans `#feel`. « Flashs réduits » supprime la pulsation et garde la lueur.
 
@@ -209,8 +219,8 @@ Le stick et le bouton d’attaque suffisent pour smasher. La charge se voit, s�
 - **Trois zones** — Collé à toi, l’adversaire prend ×0,85. À bonne distance, ×1. Du bout du geste, ×1,1, avec un son et un éclat à part.
 - **Commandes mémorisées** — Saut, attaque, smash, garde, saisie ou esquive pressés juste avant la fin d’un geste partent dès que possible, une seule fois. Depuis la garde : saut, saisie, smash haut et spécial haut.
 - **Stick droit** — Options › Commandes › Stick droit au sol : smashs (défaut) ou coups directionnels.
-- **Un double saut par athlète** — Naël passe le ballon sous sa jambe, Aya roule, Téo tourne comme après un but, Malo défonce l’air des deux pieds, Yara fait la roue sans les mains, Lin monte deux marches invisibles, Arun donne deux coups de genou, Mako file en vrille, Ewan salue appuyé sur son club, Venus tient son grand jeté, CHIMÈRE-09 se hisse en s’accrochant au vide. La hauteur du saut ne change pas ; une attaque coupe le geste aussitôt.
-- **Une garde par athlète** — Un grand cercle entoure celui qui se protège ; son trait s’éteint par le haut quand la garde s’use, et il bat en rouge avant qu’elle ne casse. Dedans, chacun son attitude : Naël fait tourner le ballon au bout du doigt, Aya trace de petits cercles des deux mains, Téo amortit de la poitrine bras ouverts, Malo gratte le sol comme un taureau, Yara danse la ginga, Lin tend une seule paume, Arun lève le tibia, Mako dresse un bras en aileron, Ewan pare avec son club comme avec une épée, Venus se mire dans sa paume, CHIMÈRE-09 se mure derrière son bras géant.
+- **Un double saut par athlète** — Naël passe le ballon sous sa jambe, Aya roule, Téo tourne comme après un but, Malo défonce l’air des deux pieds, Yara fait la roue sans les mains, Lin monte deux marches invisibles, Arun donne deux coups de genou, Mako file en vrille, Ewan salue appuyé sur son club, Venus tient son grand jeté, Alessia passe par-dessus son pinceau planté comme une perche, CHIMÈRE-09 se hisse en s’accrochant au vide. La hauteur du saut ne change pas ; une attaque coupe le geste aussitôt.
+- **Une garde par athlète** — Un grand cercle entoure celui qui se protège ; son trait s’éteint par le haut quand la garde s’use, et il bat en rouge avant qu’elle ne casse. Dedans, chacun son attitude : Naël fait tourner le ballon au bout du doigt, Aya trace de petits cercles des deux mains, Téo amortit de la poitrine bras ouverts, Malo gratte le sol comme un taureau, Yara danse la ginga, Lin tend une seule paume, Arun lève le tibia, Mako dresse un bras en aileron, Ewan pare avec son club comme avec une épée, Venus se mire dans sa paume, Alessia dresse son pinceau et regarde par-dessus, CHIMÈRE-09 se mure derrière son bras géant.
 - **Saut au stick** — Options › Commandes › Saut au stick (Non par défaut) : pousse vite le stick gauche vers le haut pour sauter, garde-le en haut pour un grand saut. Le bouton de saut marche toujours. Incliné doucement, le stick ne saute pas ; poussé avec une attaque ou un spécial, il donne le smash haut ou le spécial haut.
 - **Voir ses commandes** — En entraînement, choisis « Historique des commandes » dans Données affichées : stick, seuils, impulsion, mémoire, raison d’un refus et chiffres du smash. Les seuils se règlent en direct dans « Commandes et smashs ».
 

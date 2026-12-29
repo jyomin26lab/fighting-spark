@@ -25,7 +25,7 @@ test('rien ne traverse une surface : coin, vitesse maximale, Super Shots, cent r
  for(const stage of [7,8]){
   const list=[{x:12,y:8,vx:.6,vy:.5},{x:-12,y:8,vx:-3,vy:2.6},{x:9,y:4,vx:6,vy:-4}];
   for(let a=0;a<24;a++)list.push({x:5,y:5,vx:1.2*Math.cos(a*.26),vy:1.2*Math.sin(a*.26),w:a%2?.5:-.5});
-  for(let sup=0;sup<10;sup++)for(const vx of [.8,-.8])for(const vy of [.5,-.2])list.push({x:5,y:5,vx,vy,sup,supD:Math.sign(vx),supX:20*vx,supA:3,supB:7,pace:1.6});
+  for(let sup=0;sup<11;sup++)for(const vx of [.8,-.8])for(const vy of [.5,-.2])list.push({x:5,y:5,vx,vy,sup,supD:Math.sign(vx),supX:20*vx,supA:3,supB:7,pace:1.6});
   for(const o of list){const [b,m,S]=court(stage,o);for(let i=0;i<300;i++){L.moveBall(b,m,null);assert(within(b,m,S),`${m.kind} ${JSON.stringify(o)} pas ${i} : ${b.x},${b.y}`);assert(Math.hypot(b.vx,b.vy)<=S.maxSpeed*1.2+1e-6||i<1)}}
  }
 });
@@ -63,8 +63,8 @@ test('point marqué pendant un plongeon : la balle au sol compte aussitôt, le g
  const [g,p]=dive(7,{x:-1.6,y:.8,vy:-.1},-9,1);run(g,30,()=>g.points[1]);assert.deepEqual(g.points,[0,1]);assert(g.match.wait>0&&p.act?.m.save);run(g,500,()=>g.match.state==='serve');assert.equal(g.match.state,'serve');
 });
 const swing=(id,stage=7,o={})=>{const g=game(stage,[id,4]),p=g.ps[0];Object.assign(p,{x:-6,face:1,meter:100});put(g,{x:-5.2,y:1.7,vx:-.02,team:1,...o});return [g,p]};
-test('Super Shot : s’arme, s’annule, ne coûte rien sans frappe, et part dans le camp adverse pour les dix combattants',()=>{
- for(const stage of [7,8])for(let id=0;id<10;id++){
+test('Super Shot : s’arme, s’annule, ne coûte rien sans frappe, et part dans le camp adverse pour les onze combattants',()=>{
+ for(const stage of [7,8])for(let id=0;id<11;id++){
   const [g,p]=swing(id,stage),e=heard(g),press=k=>run(g,1,null,()=>[{x:0,y:0,[k]:true},{x:0,y:0}]);
   g.match.ball.vy=.04;press('ult');assert(p.armed>0,'armé');press('x');press('ult');assert.equal(p.armed,0);assert.equal(p.meter,100,'annulé sans frais');
   press('x');press('ult');put(g,{x:-5.2,y:1.8,vx:-.02,team:1});press('light');
@@ -74,14 +74,14 @@ test('Super Shot : s’arme, s’annule, ne coûte rien sans frappe, et part dan
   assert(path.t>=28,`${stage} ${id} : ${path.t} pas pour réagir`);assert.equal(g.ps[1].hp,0);assert.equal(g.ps[1].stun,0);
  }
 });
-test('les dix Super Shots ont dix courses différentes, et la prédiction est exactement la course jouée',()=>{
+test('les onze Super Shots ont onze courses différentes, et la prédiction est exactement la course jouée',()=>{
  const shapes=[];
- for(let id=0;id<10;id++){
+ for(let id=0;id<11;id++){
   const [g,p]=swing(id);p.armed=99;g.start(p,'jab');run(g,90,()=>g.match.ball.sup>=0);g.ps[1].x=g.match.edge-.5;const f=L.ballPath(g),at=g.match.n;let gap=0;
   run(g,Math.min(f.t,60),()=>{const i=g.match.n-f.at;if(i<f.pts.length/2&&!g.match.wait&&i>0)gap=Math.max(gap,Math.hypot(g.match.ball.x-f.pts[2*i-2],g.match.ball.y-f.pts[2*i-1]))});
   assert(gap<1e-6,`${id} écart ${gap}`);shapes.push([0,.25,.5,.75].map(k=>f.pts[2*Math.floor(f.t*k)+1]).concat(f.t/20));
  }
- for(let i=0;i<10;i++)for(let j=0;j<i;j++)assert(Math.hypot(...shapes[i].map((v,k)=>v-shapes[j][k]))>.35,`${i} et ${j} se ressemblent`);
+ for(let i=0;i<11;i++)for(let j=0;j<i;j++)assert(Math.hypot(...shapes[i].map((v,k)=>v-shapes[j][k]))>.35,`${i} et ${j} se ressemblent`);
 });
 test('prise parfaite : le bon tempo renvoie plus fort, gagne de la jauge, et contre un Super Shot ; sinon la balle revient mollement',()=>{
  const back=(sharp,aura)=>{const g=game(8),p=g.ps[0];Object.assign(p,{x:-8,face:1,meter:0});put(g,{x:-7.05,y:1.5,vx:-.3,team:1,aura});L.playBall;g.start(p,'side');const e=heard(g),m=p.act.m;

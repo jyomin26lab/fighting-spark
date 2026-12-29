@@ -580,7 +580,7 @@ Images générées : elles entrent par `assets/atelier.py`, qui les range avec 1
 
 ### Alessia (`story/modeles/alessia.js`)
 
-- Copie de l'apparence de la combattante, en pause sur la branche `claude/project-thread-px4lm0` (`alessia/modele.js`) : ici, aucun de ses coups. Une retouche de l'une ne change pas l'autre.
+- Copie de l'apparence de la combattante (`alessia/modele.js`) : ici, aucun de ses coups. Une retouche de l'une ne change pas l'autre.
 - Sa tête est petite pour le visage commun : elle est dessinée agrandie, `TETE` la ramène à sa taille et le cou compense. Le grand pinceau est porté dans le dos ; le lion, assis à côté d’elle, tourne la tête et remue la queue (`rig.suivre`).
 
 ### Fiona (`story/modeles/fiona.js`, identifiant interne `mei`)
@@ -592,7 +592,7 @@ Images générées : elles entrent par `assets/atelier.py`, qui les range avec 1
 
 ## Venus Perera
 
-- Combattante n° 9 de `roster`. CHIMÈRE-09 passe au n° 10 : écris `BOSS`, jamais un chiffre.
+- Combattante n° 9 de `roster`.
 - `venus/combat.js` : règles. Le duel appelle `venus.*` ; tout ce qu’elle pose ou lance vit dans `g.things`, et change de camp quand un miroir le renvoie. `p.pigment` (0 à 4) survit aux coups, pas à une vie perdue.
 - `modele.js` : corps, tenues, objets tenus. `gestes.js` : poses, victoires, défaite, provocations. `effets.js` : images des techniques, version corrompue de CHIMÈRE-09, Crystal Bloom. `fard.js` : maquillage posé sur n’importe quel visage. `cinema.js` : entrée et Relooking divin.
 - Dans `athletes.js`, `V9` désigne son propre corps et `G9` ses gestes sur un autre corps (le héros de l’Histoire qui apprend sa discipline).
@@ -600,9 +600,19 @@ Images générées : elles entrent par `assets/atelier.py`, qui les range avec 1
 - Ses dessins de l’accueil sont découpés dans sa fiche officielle.
 - Contrôle : `node tests/venus.cjs`.
 
+## Alessia
+
+- Combattante n° 10 de `roster`. CHIMÈRE-09 passe au n° 11 : écris `BOSS`, jamais un chiffre.
+- `alessia/combat.js` : règles. Comme pour Venus, ce qu’elle pose vit dans `g.things` (`bille`, `fresque`). Le mur (`MUR`) encaisse 15 points de dégâts venus de devant ; les prises et les ultimes passent.
+- `modele.js` : corps, tenues, pinceau, lion. `gestes.js` : poses ; sa garde au repos est de dos, donc tout ce qui part du sol passe par `face()`. `effets.js` : la peinture. `cinema.js` et `colosse.js` : entrée, Le Chef-d’œuvre, lion géant.
+- Palette d’encre : une palette par numéro d’athlète, donc 10. 46 et 47 : sa seconde couleur et ses smashs. Style de ruban `R.PEINTURE`.
+- Ordinateur : `tempers` et `forms` (`ai/profils.js`), bille et mur (`ai/cerveau.js`, `menaceAlessia`).
+- Ses dessins de l’accueil sont découpés dans son guide de combat.
+- Contrôle : `node tests/alessia.cjs`.
+
 ## Boss final : Chimère-09
 
-- Combattant n° 10 de `fighters`, jamais de `roster` : aucune liste des dix athlètes ne le contient par accident. `cast()` l’ajoute au Versus une fois `arcade.boss` vrai.
+- Combattant n° 11 de `fighters`, jamais de `roster` : aucune liste des athlètes ne le contient par accident. `cast()` l’ajoute au Versus une fois `arcade.boss` vrai.
 - `chimere/fiche.js` : coups et corps. `modele.js`, `gestes.js` : modèle, squelette, poses. `combat.js` : réserve de vie, phases, noyau, assimilation, ordinateur, objets lancés. `effets.js`, `labo.js`, `cinema.js` : effets, laboratoire, scènes. `essai.js` : l’accès `#boss`.
 - `game.boss` n’existe que dans un duel lancé avec la règle `boss:{intensity}`. Sans elle (Versus), c’est un combattant ordinaire, avec pourcentage et vies.
 - L’ordinateur du boss ne lit jamais les touches du joueur : seulement ce qu’il a déjà vu. L’intensité allonge ou raccourcit ses préparations et ses pauses, jamais ses dégâts.

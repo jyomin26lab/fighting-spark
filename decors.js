@@ -122,6 +122,15 @@ vec3 scene(float t,float e){
    float lampe=exp(-pow(fract(P.x*.42+.5)-.5,2.)*42.)*smoothstep(3.,-3.5,P.y);g+=vec3(1.,.55,.22)*st(lampe-.3+.16*sin(P.y*9.),.05)*.32*e;g+=vec3(.4,.02,.22)*st(N(P*vec2(1.2,.35))-.6,.03)*.3;
    c=mix(g*(.55+.45*e),vec3(.22,.04,.24)*(.5+.5*e),haze);
   }
+ }else if(k==10){ // église d'Alessia : dalles de marbre crème et lilas, murs dorés par le jour (l'image peinte, alessia/cinema.js, se tient devant)
+  float col=.5+.5*sin(az*13.),jour=st(sin(az*7.+el*3.)-.55,.02);
+  c=pick(pick(vec3(.42,.34,.52),vec3(.66,.55,.62),col-.42),vec3(.92,.8,.66),col-.72);c=mix(c,vec3(1.,.9,.7),.35*jour);
+  c=pick(c,vec3(.86,.6,.22),.02-abs(el-.62));c=pick(c,pick(vec3(.72,.62,.6),vec3(.93,.84,.72),step(.5,fract(az*3.))+step(.5,fract(el*5.))-1.5),el-.66);c*=.6+.4*e;
+  if(floor_){
+   vec2 q=vec2(P.x+P.y,P.x-P.y)*.34;float dale=mix(step(.5,fract((floor(q.x)+floor(q.y))*.5)),.5,smoothstep(12.,34.,far));
+   vec3 g=mix(vec3(.62,.5,.74),vec3(1.,.91,.74),dale);float jour2=st(sin(P.x*.5+P.y*.33)-.35,.03);g=mix(g*.86,g*vec3(1.12,1.06,.94),jour2);g+=.05*st(N(P*vec2(1.6,.3))-.6,.03);
+   c=mix(g*(.6+.4*e),vec3(.86,.75,.68)*(.6+.4*e),haze);
+  }
  }else{ // green suspendu dans l'espace
   vec2 q=d.xy*1.7+d.z;float n=F(q*1.6+4.);
   c=pick(pick(vec3(.02,.012,.05),vec3(.06,.035,.17),n-.44),vec3(.15,.08,.36),n-.58);c=pick(c,vec3(.36,.17,.52),n-.7);c=stars(d,c,t);

@@ -81,7 +81,7 @@ function hitVolumes(p,f=gestureOf(p),x=p.x,y=p.y){
  for(const l of info.limbs||''){
   if(l==='b'||l==='B'){const o=l==='B'?1:0,e=at(ELBOW+o),h=at(HAND+o),t=longer(e,h,reach);const r=Math.max(armOf(S.r,o,'fore'),.1);add(at(SHOULDER+o),e,Math.max(armOf(S.r,o,'upper'),.12),'membre');add(e,h,r,'membre');add(h,t,r*1.35,'pointe')}
   if(l==='j'||l==='J'){const o=l==='J'?1:0,k=at(KNEE+o),a=at(ANKLE+o),e=at(TOE+o);add(at(PELVIS),k,S.r.thigh*.8,'membre');const r=Math.max(S.r.shin,.12);add(k,a,r,'membre');add(a,longer(k,e,reach),r*1.25,'pointe')}
-  if(l==='o'&&at(TOOL)){const t=at(TOOL),h=at(HAND);if(p.id===8)add(h,t,.09,'membre');add(t,longer(h,t,reach),.2,'pointe')}
+  if(l==='o'&&at(TOOL)){const t=at(TOOL),h=at(HAND);if(p.id===8||p.id===10)add(h,t,.09,'membre');add(t,longer(h,t,reach),.2,'pointe')}
   if(l==='t'){const a=at(SHOULDER),b=at(SHOULDER+1);add([Math.max(a[0]*p.face,b[0]*p.face)*p.face,(a[1]+b[1])/2],at(PELVIS),S.r.torso,'membre')}
  }
  const z=strikeBox({...p,x,y});let [l,r,b,t]=[z.x-z.w/2,z.x+z.w/2,z.y-z.h/2,z.y+z.h/2];
@@ -233,7 +233,7 @@ function strikers(id,key,m,frames,rest,r){
  const tips={b:HAND,B:HAND+1,j:TOE,J:TOE+1},reachBy=l=>Math.max(...frames.map(f=>Math.abs(f[tips[l]][0]))),plain=limbs;
  for(const l of 'jJ')if(plain.length>1&&frames.every(f=>f[tips[l]][1]<.3)&&Math.max(...frames.map(f=>f[tips[l]][0]))-Math.min(...frames.map(f=>f[tips[l]][0]))<.45&&[...plain].some(o=>o!==l&&reachBy(o)>reachBy(l)*1.25))limbs=limbs.replace(l,'');
  if(!limbs)limbs=scores.sort((a,b)=>b[1]-a[1])[0][0];
- if(id===8||id===0&&frames.some(f=>f[TOOL][0]>NONE&&near(f[TOOL],.3)&&far(f[TOOL],rest[TOOL])>.3))limbs+='o';
+ if(id===8||id===10||id===0&&frames.some(f=>f[TOOL][0]>NONE&&near(f[TOOL],.3)&&far(f[TOOL],rest[TOOL])>.3))limbs+='o';
  // Bajiquan et rugby frappent aussi de l'épaule et du buste.
  if((id===3||id===5)&&['dash','heavy','side','specialF','ult','special'].includes(key))limbs+='t';
  // La zone écrite ne dépasse jamais de beaucoup ce que le geste montre. Les spéciaux et ultimes gardent la leur : leur effet la remplit.

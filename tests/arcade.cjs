@@ -17,7 +17,7 @@ let moved=0,frames=0;while(moved<100)moved+=Dif.pace(frames++);assert.ok(frames>
 for(const f of roster)for(let seed=1;seed<=40;seed++){
  const run=Run.create(f.id,seed%11,seed%3===0,seed),met=[];let guard=0;
  assert.deepEqual(run.plan.filter(k=>k==='volley'||k==='tennis'),['volley','tennis']);assert.deepEqual(run.plan.slice(-2),['final','boss0']);
- if(!run.plan.includes('miroir'))assert.deepEqual(run.plan,['combat','combat','volley','combat','combat','combat','combat','tennis','combat','combat','final','boss0']);
+ if(!run.plan.includes('miroir'))assert.deepEqual(run.plan,['combat','combat','combat','volley','combat','combat','combat','tennis','combat','combat','combat','final','boss0']);
  while(run.phase!=='fin'){
   assert.ok(++guard<60);
   Object.assign(run,JSON.parse(JSON.stringify(run)));assert.ok(Save.valid(run));
@@ -39,7 +39,7 @@ for(const f of roster)for(let seed=1;seed<=40;seed++){
   assert.ok(run.currentIntensity>=0&&run.currentIntensity<=10&&run.highestIntensity>=run.currentIntensity&&run.totalScore>=0);
   if(run.locked)assert.equal(run.currentIntensity,run.initialIntensity);
  }
- if(run.won){assert.deepEqual(met.sort(),roster.map(x=>x.id).filter(id=>id!==f.id));assert.equal(run.remainingOpponents.length,0)}
+ if(run.won){assert.deepEqual(met.sort((a,b)=>a-b),roster.map(x=>x.id).filter(id=>id!==f.id));assert.equal(run.remainingOpponents.length,0)}
 }
 // Le nombre d'adversaires suit le jeu : de 1 à 20, les épreuves restent intercalées et le dernier reste le dernier.
 for(let n=1;n<=20;n++)for(let seed=0;seed<5;seed++){const p=Enc.plan(n,seed);assert.equal(p.filter(k=>k==='combat'||k==='final').length,n);assert.deepEqual(p.slice(-2),['final','boss0'])}
@@ -49,7 +49,7 @@ for(let n=1;n<=20;n++)for(let seed=0;seed<5;seed++){const p=Enc.plan(n,seed);ass
  // Un parcours enregistré avant son arrivée le reçoit.
  const old=Run.create(1,3,false,8);old.plan.pop();memory[Save.key]=JSON.stringify({records:{},run:old});assert.equal(Save.read().run.plan.at(-1),'boss0');
  // Un parcours commencé quand le jeu comptait neuf athlètes se termine avec ses huit adversaires, et le boss y retrouve son numéro.
- const neuf=Run.create(1,3,false,8);neuf.remainingOpponents=neuf.remainingOpponents.filter(id=>id!==9);neuf.plan=Enc.plan(8,8);memory[Save.key]=JSON.stringify({records:{},run:neuf});assert.equal(Save.read().run.remainingOpponents.length,8);
+ const neuf=Run.create(1,3,false,8);neuf.remainingOpponents=neuf.remainingOpponents.filter(id=>id<9);neuf.plan=Enc.plan(8,8);memory[Save.key]=JSON.stringify({records:{},run:neuf});assert.equal(Save.read().run.remainingOpponents.length,8);
  neuf.step=neuf.plan.length-1;Run.arrive(neuf);neuf.currentEncounter.id=9;memory[Save.key]=JSON.stringify({records:{},run:neuf});assert.equal(Save.read().run.currentEncounter.id,L.BOSS);delete memory[Save.key]}
 
 // Intensité : seul le meilleur exploit compte, jamais au-dessus de 10.

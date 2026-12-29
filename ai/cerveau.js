@@ -191,7 +191,7 @@ function threatOf(g,p,s){
   if(dx*b.vx>0&&eta<34&&Math.abs(b.y+(k==='ball'?b.vy*Math.min(eta,20)*.5:0)-p.y-1)<h+.7)return {id:s[k].id??(g.ps[1-p.i][k]),key:k,kind:'ball',eta:Math.max(0,eta),dmg,until:eta+4,far:99};
  }
  if(s.quake&&Math.abs(s.quake.x-p.x)<s.quake.reach+.4&&p.y<1)return {id:g.ps[1-p.i].quake||s,key:'quake',kind:'ball',eta:Math.abs(s.quake.x-p.x)/.4,dmg:12,until:14,far:99};
- const t=s.id===venus.ID&&menaceVenus(p,s);if(t)return t;
+ const t=s.id===venus.ID?menaceVenus(p,s):s.id===alessia.ID?menaceAlessia(p,s):null;if(t)return t;
  if(s.deep&&s.dist<1.7)return {id:'deep'+(g.clock>>6),key:'deep',kind:'strike',eta:9,dmg:12,until:22,far:1.6};
  return null;
 }
@@ -203,6 +203,15 @@ function menaceVenus(p,s){
   if(o.kind==='poudrier'){if(o.etat==='eclos'&&Math.abs(dx)<1.9&&Math.abs(dy)<1.8)return {id:o.id,key:'lotus',kind:'ball',eta:3,dmg:13,until:30,far:99};continue}
   const v=Math.hypot(o.vx,o.vy),eta=(Math.hypot(dx,dy)-.9)/Math.max(.05,v);
   if(!o.hit&&o.kind!=='rayon'&&o.kind!=='poudre'&&dx*o.vx+dy*o.vy>0&&eta<26&&Math.abs(dx*o.vy-dy*o.vx)/v<1.4)return {id:o.id,key:o.kind,kind:'ball',eta:Math.max(0,eta),dmg:10,until:eta+4,far:99};
+ }
+ return null;
+}
+// Ce qu'Alessia envoie : sa bille, qui rebondit une fois, et le bras de pierre qui sortira du mur.
+function menaceAlessia(p,s){
+ for(const o of s.things){
+  const x=o.x+o.vx*s.dt,dx=p.x-x,eta=(Math.abs(dx)-.8)/Math.max(.05,Math.abs(o.vx));
+  if(o.kind==='bille'&&!o.hit&&dx*o.vx>0&&eta<26&&Math.abs(o.y-p.y-1)<2)return {id:o.id,key:'bille',kind:'ball',eta:Math.max(0,eta),dmg:10,until:eta+4,far:99};
+  if(o.kind==='fresque'&&dx*o.dir>-.3&&dx*o.dir<alessia.MUR.portee+.5&&Math.abs(p.y-o.y)<1.6&&o.age<alessia.MUR.bras+4)return {id:o.id,key:'fresque',kind:'strike',eta:Math.max(0,alessia.MUR.bras-o.age-s.dt),dmg:10,until:alessia.MUR.bras+4-o.age,far:alessia.MUR.portee+alessia.MUR.devant};
  }
  return null;
 }
@@ -237,6 +246,8 @@ function guardUp(g,p,s,M,S,P){
   const c=books[p.id].specialD;if(c?.kind==='counter'&&strike&&T.eta>=c.prep&&T.eta<c.prep+c.active-2)add('contre',(6+5*P.defense)*S.craft,{kind:'geste',keys:{y:-1,special:true},until:now+6});
   // Acculée, Venus disparaît : de l'autre côté si le bord est proche.
   if(p.id===venus.ID&&T.kind!=='ball'&&T.eta>=9&&s.dist<2.6)add('brume',(4+5*P.mobility)*S.craft,{kind:'geste',keys:{x:room?away:s.dir,y:1,special:true},until:now+6});
+  // Alessia dresse son mur devant elle : il encaisse, puis le bras répond.
+  if(p.id===alessia.ID&&strike&&p.face===s.dir&&T.eta>=books[p.id].specialD.prep-1)add('mur',(6+5*P.defense)*S.craft,{kind:'geste',keys:{y:-1,special:true},until:now+6});
   if(p.id===5&&s.dist<2&&T.kind==='strike'&&T.eta>=1&&T.eta<9)add('substitution',(6+5*P.defense)*S.craft,{kind:'geste',keys:{y:-1,special:true},until:now+6});
   if(p.id===3&&T.dmg<=9&&strike&&T.eta<10)add('armure',8*S.craft,{kind:'geste',keys:{special:true},until:now+6});
   if(T.eta>5)for(const key of ['jab','side','down','special']){const k=kitOf(p,key);if(k?.frames.length&&k.prep<T.eta-1&&contact(k,s.dir,grounded(p),n=>s.at(n),s,0)>=0){add('devancer',5+4*P.aggression+(T.charge?4:0),{kind:'coup',key,until:now+6});break}}
@@ -274,7 +285,7 @@ function chanceOf(k,T,p,s,M,S,P){
  const near=s.vx*s.dx<0,far=s.vx*s.dx>0&&Math.abs(s.vx)>.09;if(near)c+=.08;if(far)c-=.1;
  const when=k.air&&M.mine.at(-1)==='bond'?'apresBonds':'approche',w=Math.min(1,late/9);
  const guard=odds(M,S,P,when,'garde',.16),jump=odds(M,S,P,when,'saut',.14),dodge=odds(M,S,P,when,'esquive',.06)+odds(M,S,P,when,'roule-',.06);
- if(k.kind==='strike'){c*=s.guard?.14:1-.8*guard*w}
+ if(k.kind==='strike'){c*=s.guard?.14:1-.8*guard*w;if(s.things.some(o=>o.kind==='fresque'&&(p.x-o.x)*o.dir>0))c*=.15} // le mur d'Alessia encaisse à sa place
  else{if(!s.ground)c*=.12;else if(s.guard)c=Math.max(c,.72);else c*=1+.9*guard}
  if(k.hi<2.6&&s.ground)c*=1-.6*jump*w;else if(/U$|^up$/.test(k.key))c*=1+.7*jump;
  return clamp(c*(1-.6*dodge*w),.02,.93);
@@ -450,6 +461,12 @@ function tricks(g,p,q,s,M,S,P,add,now){
    if(d>3.6&&quiet&&!venus.mine(g,p,'toupie'))press('bouteille',2.2+zone+(level?0:3)+(s.off?3*P.edgeguardPreference:0)-shots,{x:dir,special:true},{tir:true});
    // Un lotus se pose devant elle : pour barrer la route, ou au bord quand l'autre doit revenir.
    if(!fleur&&(s.off||s.ledge?Math.abs(p.x)>edge-4&&p.x*s.x>0:d>2.8&&d<8))press('lotus',3+zone+(s.off||s.ledge?5*P.edgeguardPreference:0)-shots,{y:-1,special:true},{tir:true,mark:'lotus'});
+  }
+  if(p.id===alessia.ID){
+   // La bille arrive à terre vers cinq mètres et frappe plus fort juste après : c'est là qu'elle aime voir l'autre.
+   if(!alessia.mine(g,p,'bille')&&d>2.6&&d<11&&s.dy<2&&quiet)press('bille',2.6+zone+(d>5.5&&d<9.5?1.8:0)+(s.off||s.ledge?3*P.edgeguardPreference:0)-shots,{special:true},{tir:true});
+   // Le mur barre la route de celui qui approche.
+   if(d>1.7&&d<4&&level&&s.ground&&(s.vx-(s.rx||0))*dir<-.03)press('fresque',2.2+3*P.defense-M.mine.slice(-4).filter(x=>x==='fresque').length*3,{y:-1,special:true},{mark:'fresque'});
   }
   if(p.id===3&&d<4.6&&level&&s.ground)press('faille',1.5+2*p.rocks+(s.down>=0?4:0)-M.mine.slice(-4).filter(x=>x==='faille').length*3,{y:-1,special:true},{mark:'faille'});
  }

@@ -319,6 +319,40 @@ const moveGuide=[
   ]
  },
  {
+  role:'moves.alessia.role',
+  element:'moves.alessia.element',
+  color:'#16c79a',
+  mechanic:'moves.alessia.mechanic',
+  style:'moves.alessia.style',
+  moves:[
+   {
+    kind:'moves.alessia.neutral_kind',
+    effect:'moves.alessia.neutral_effect',
+    tip:'moves.alessia.neutral_tip'
+   },
+   {
+    kind:'moves.alessia.side_kind',
+    effect:'moves.alessia.side_effect',
+    tip:'moves.alessia.side_tip'
+   },
+   {
+    kind:'moves.alessia.up_kind',
+    effect:'moves.alessia.up_effect',
+    tip:'moves.alessia.up_tip'
+   },
+   {
+    kind:'moves.alessia.down_kind',
+    effect:'moves.alessia.down_effect',
+    tip:'moves.alessia.down_tip'
+   },
+   {
+    kind:'moves.alessia.ultimate_kind',
+    effect:'moves.alessia.ultimate_effect',
+    tip:'moves.alessia.ultimate_tip'
+   }
+  ]
+ },
+ {
   role:'moves.chimera.role',element:'moves.chimera.element',color:'#ff5a4a',mechanic:'moves.chimera.mechanic',
   style:'moves.chimera.style',
   moves:[

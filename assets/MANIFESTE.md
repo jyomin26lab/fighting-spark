@@ -96,6 +96,9 @@ Fabriqué par `atelier.py preparer` depuis `catalogue.json`, qui garde la consig
 | `formes-venus-cristal` | formes d’effets | `originaux/formes-venus-cristal.webp` 1254×1254 |  | formes : couronne, miroirs, cristal, scintille | combat : Venus, cristaux et miroirs |
 | `formes-venus-parfum` | formes d’effets | `originaux/formes-venus-parfum.webp` 1254×1254 |  | formes : brume, soie, colonne, coup-fard | combat : Venus, parfum, étoffe et pinceaux |
 | `venus-loge` | cinématique | `originaux/venus-loge.webp` 1536×1024 | venus-relooking.jpg, jeu-chambre.jpg | fond | Relooking divin et entrée de Venus : sa loge |
+| `alessia-nef` | cinématique | `originaux/alessia-nef.webp` 1536×1024 |  | fond | Le Chef-d'œuvre et entrée d'Alessia : l'église à coupole |
+| `alessia-lion` | cinématique | `originaux/alessia-lion.webp` 1024×1024 |  | fond | Le Chef-d'œuvre d'Alessia : la fresque du lion |
+| `alessia-ornement` | cinématique | `originaux/alessia-ornement.webp` 1024×1024 |  | fond | Le Chef-d'œuvre d'Alessia : la fresque où le rival est pris |
 | `venus-etoffe` | personnage | `originaux/venus-etoffe.webp` 2172×724 | venus-fiche.jpg | fond | étoffe de Venus |
 | `pins-venus` | pin's | `originaux/pins-venus.webp` 1536×1024 | affiche-essai.jpg | grille : pin-venus | pin's de Venus, sur le sac |
 | `photo-equipe` | photographies | `originaux/photo-equipe.webp` 1672×941 | photos.jpg, jeu-kanda.jpg, null.jpg | grille : photo-equipe | appel du docteur Kanda, fin de l’Acte 1 |

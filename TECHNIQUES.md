@@ -157,3 +157,17 @@ Le spécial haut permet une remontée par séquence aérienne. Garde-le pour rev
 | Haut | **Saut de brume** | Téléportation et vol | Elle disparaît dans la brume et ressort du côté visé. Maintiens : le parfum la porte un moment. | Vise en diagonale vers le terrain. La brume s’arrête devant un mur. |
 | Bas | **Lotus sentinelle** | Piège et palette | Elle pose un poudrier. Une fois armé, il éclôt en lotus quand l’adversaire approche. | Au sol, maintiens et vise un fard : cramoisi, force ; violet, contrôle ; or, garde ; turquoise, mobilité ; rose, pièges. |
 | Ultime | **Relooking divin** | Ultime de métamorphose | Son étoffe attrape la cible, l’emmène en loge et la remaquille. Une houppette géante la renvoie au combat. | Portée moyenne : lance-la sur une cible prise dans ton lotus. |
+
+## Alessia · Peintre de fresques
+
+**Peinture de fresques / Fresque vivante**
+
+**Mécanique · Pinceau à trois formes** — Elle garde l’adversaire au bout de son pinceau : lance devant, ruban au-dessus, marteau dessous. Son lion ailé ouvre les attaques.
+
+| Geste | Technique | Type | Effet | À essayer |
+|---|---|---|---|---|
+| Spécial seul | **Bille de couleur** | Bille qui rebondit | Le lion pousse une bille de peinture. Elle rebondit une fois au sol, puis éclate en frappant plus fort. | Vise l’endroit où elle retombe après son rebond. Une seule bille à la fois. |
+| Côté | **Pique ancrée** | Lance qui cloue | La pointe cloue le pied adverse au sol. Alessia grimpe sur le manche et frappe des deux pieds. | C’est une prise : elle passe à travers une garde. Si elle manque, tu restes à découvert. |
+| Haut | **Ruban d’envol** | Ruban de remontée | Le ruban s’accroche à une pierre au-dessus d’elle et la hisse jusque-là. | Dirige-la vers le terrain au moment du lancer. Une seule fois avant de retoucher le sol. |
+| Bas | **Fresque vivante** | Mur et bras de statue | Elle peint un pan de mur qui la protège de face. Un bras de statue en sort et frappe. | Le mur s’effrite sous les coups et ne protège ni le dos, ni des prises. |
+| Ultime | **Le Chef-d’œuvre** | Ultime de fresque | Un coup de pinceau piège la cible dans une fresque. Alessia peint un lion colossal, qui jaillit du mur. | Portée moyenne : lance-le quand l’adversaire vient de manquer son attaque. |

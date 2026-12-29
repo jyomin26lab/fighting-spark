@@ -3,6 +3,8 @@
 locales['en-GB']={
  'sport.football':'Football',
  'stage.football':'Football Stadium',
+ 'move.color_ball':'Colour Ball',
+ 'voice.alessia_chimere1':'Nine colours mixed together… All you get is grey.',
  'gfx.color_depth':'Colour Depth',
  'gfx.color_bleed':'Colour Bleed',
  'options.color_aid':'Colour Assist',

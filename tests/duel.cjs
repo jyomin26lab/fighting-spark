@@ -69,7 +69,7 @@ for(const {id} of roster){
   assert.equal(p.meter,0);
  }
  {
-  const [g,p]=pair(id,7);g.map={...g.map,shelves:[]};g.tick([u(0,1,'special')]);advance(g,40);
+  const [g,p]=pair(id,7);g.map={...g.map,shelves:[]};g.tick([u(0,1,'special')]);advance(g,40);while(p.act)g.tick([u()]);
   assert(p.upUsed&&!p.ground);g.tick([u(0,1,'special')]);assert(!p.act);
  }
  console.log(roster[id].name,'spéciaux, charges, ultime, retour limité OK')
@@ -475,15 +475,15 @@ console.log('Série légère garantie OK')
  assert(stun[1]===stun[0]&&stun[2]===stun[0]&&stun[3]<stun[2]&&stun[5]<stun[4],stun+'');
  console.log('Usure et série OK',heavy.join('→'),'·',stun.join('→'))
 }
-// Un nouvel athlète fait de données seulement (ici les spéciaux de Yara) joue contre chacun des 9 sans valeur invalide.
+// Un nouvel athlète fait de données seulement (ici les spéciaux de Yara) joue contre chacun des autres sans valeur invalide.
 {
  const src=fs.readFileSync(__dirname+'/../moves.js','utf8').replace('const books=roster.map(movesFor);',
-  "specials[11]=specials[4];fighters[11]=roster[11]={...roster[4],id:11,name:'Essai'};const books=roster.map(movesFor);");
+  "specials[12]=specials[4];fighters[12]=roster[12]={...roster[4],id:12,name:'Essai'};const books=roster.map(movesFor);");
  const lib=new Function(src+'\n'+['silhouettes-data','collisions','chutes','renaissance','duel',...require('./ia-fichiers.cjs')].map(n=>fs.readFileSync(__dirname+'/../'+n+'.js','utf8')).join('\n')+';return {Duel,cpu}')();
  let hits=0;
- for(let b=0;b<10;b++){const g=new lib.Duel([11,b],b%2,0,2,{seed:b+7,minutes:1});
+ for(let b=0;b<11;b++){const g=new lib.Duel([12,b],b%2,0,2,{seed:b+7,minutes:1});
   for(let t=0;t<1800&&g.winner<0;t++){g.tick([lib.cpu(g,g.ps[0],g.ps[1]),lib.cpu(g,g.ps[1],g.ps[0])]);
-   for(const p of g.ps)assert(Number.isFinite(p.x+p.y+p.vx+p.vy+p.hp),'athlète 11 contre '+b);hits+=g.events.filter(e=>e.type==='hit'&&e.source===11).length}}
+   for(const p of g.ps)assert(Number.isFinite(p.x+p.y+p.vx+p.vy+p.hp),'nouvel athlète contre '+b);hits+=g.events.filter(e=>e.type==='hit'&&e.source===12).length}}
  assert(hits>50);console.log('Athlète de données OK',hits,'coups')
 }
 {

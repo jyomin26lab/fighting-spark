@@ -144,8 +144,8 @@ window.sparkMods=(()=>{
  const marks=new WeakMap();let count=0;
  const key=id=>{const l=byId.get(id);return l?Object.values(l).map(a=>{if(!marks.has(a))marks.set(a,++count);return marks.get(a)}).join('.'):''};
  // ── Effets et sons.
- // Une création garde ses numéros de couleur : 9 (flamme bleue) et 10 (poussière) ont cédé leur place à Venus et à CHIMÈRE-09.
- const TEINTES={9:24,10:36};
+ // Une création garde ses numéros de couleur : 9 (flamme bleue), 10 (poussière) et 11 (basket) ont cédé leur place à Venus, à Alessia et à CHIMÈRE-09.
+ const TEINTES={9:24,10:36,11:45};
  const fxTypes={trainee:['studio.light_trail',null,12],eclat:['studio.explosion','BURST',18],onde:['studio.shockwave','RING',20],etoile:['studio.impact_star','STAR',14],croissant:['studio.cutting_crescent','SLASH',14],aura:['studio.aura','AURA',30],lueur:['studio.glow','GLOW',20],
   eclair:['studio.lightning_bolt','BOLT',12],vitesse:['studio.speed_line','STREAK',14],tornade:['studio.tornado','TORNADO',30],tourbillon:['studio.ground_whirl','SPIRAL',30],fumee:['studio.smoke','SMOKE',26],colonne:['studio.energy_column','BEAM',22],cercle:['studio.circle','CIRCLE',30],
   bille:['studio.energy_orb','ORB',20],fissure:['studio.ground_crack','CRACK',30],bulle:['studio.bubble','BUBBLE',30],tigre:['studio.tiger_head','TIGER',20],trou:['studio.black_hole','HOLE',30],machoires:['studio.jaws','JAW',18],losange:['studio.shard','SHARD',14]};

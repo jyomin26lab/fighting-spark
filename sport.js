@@ -48,7 +48,9 @@ const styles=[
  // Golf : le club porte loin, coupé, lobs précis.
  {power:.98,ctrl:1.4,moves:{up:[0,1,-.3],down:[0,1.05,-.2]},shots:{special:[50,.42,-.5],specialF:[16,.54,-.2],specialD:[58,.36,-.6]}},
  // Venus : le toucher d'un pinceau. Peu de force, la balle va où elle veut, coupée quand elle le veut.
- {power:.95,ctrl:1.5,spin:1.2,reachAir:.04,shots:{special:[24,.48,0],specialF:[34,.44,.5],specialD:[56,.36,-.4]}}];
+ {power:.95,ctrl:1.5,spin:1.2,reachAir:.04,shots:{special:[24,.48,0],specialF:[34,.44,.5],specialD:[56,.36,-.4]}},
+ // Alessia : la longueur du pinceau. Elle touche de loin et place, sans frapper fort ; le balayage relève les balles basses.
+ {power:.94,reach:.16,reachLow:.12,ctrl:1.3,spin:1.1,moves:{down:[6,1.02,0],heavyU:[2,1.06,0]},shots:{special:[36,.44,.1],specialF:[14,.5,-.2],specialD:[58,.38,-.2]}}];
 // Réglages des menus vers les règles d'un duel. Les terrains à filet se jouent en match par défaut ; au football et au basket, le ballon s'ajoute au combat.
 const matchFormats=[5,11,15];
 const sportOn=(cfg,stage)=>{const M=stageDefs[stage].match;return !!(M&&(M.half?cfg.sport:cfg.ballon))};

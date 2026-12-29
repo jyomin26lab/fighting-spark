@@ -15,12 +15,12 @@ const vfx=(()=>{
   ['#5e0f2c','#f5303f','#ff9526','#fff7b0'],['#16082e','#5b1fc4','#c964ff','#fbe9ff'],
   ['#3d0738','#df1c84','#ffc53a','#fff7dd'],['#071430','#1a5fa0','#ff7d6b','#fff4ec'],
   ['#06030f','#24164f','#ffb84a','#fffaf0'],
-  // Venus : fuchsia, or et ivoire. Chimère-09 : le rouge de son noyau.
-  ['#351331','#d60070','#ff95bd','#fff2d6'],['#1a0522','#e01a2a','#ff7a5c','#fff1e4'],
+  // Venus : fuchsia, or et ivoire. Alessia : la peinture jade de ses fresques. Chimère-09 : le rouge de son noyau.
+  ['#351331','#d60070','#ff95bd','#fff2d6'],['#04372c','#0a8f6c','#3fe6b8','#effff6'],['#1a0522','#e01a2a','#ff7a5c','#fff1e4'],
   // Zoom de KO, un accent par discipline sur le fond rouge et noir commun (koPal, ko.js) :
-  // basket orange et violet, judo blanc et bleu, football bleu électrique, rugby terre, capoeira vert et jaune,
+  // judo blanc et bleu, football bleu électrique, rugby terre, capoeira vert et jaune,
   // bajiquan rouge, noir et or, muay-thaï rouge et or, natation abysses, golf violet et or.
-  ['#1a0630','#7a1fd0','#ff7a1a','#fff0c8'],['#061a3a','#2f74ff','#bfe4ff','#ffffff'],
+  ['#061a3a','#2f74ff','#bfe4ff','#ffffff'],
   ['#041040','#1e5bff','#5fd8ff','#f4ffff'],['#2a0c06','#a8321a','#ffa030','#fff2c0'],
   ['#062a10','#1fae4a','#ffe03a','#fffbe0'],['#050203','#8a0010','#ffc23a','#fff6d8'],
   ['#3a0208','#f00020','#ffc02a','#fff6d8'],['#020c22','#0d5aa8','#46e0ff','#f0ffff'],
@@ -35,6 +35,8 @@ const vfx=(()=>{
  // Au-delà, les mêmes numéros que l'encre : ses teintes, sans le fond.
  for(let k=palettes.length;k<encre.teintes.length;k++){const [a,,b,c,d]=encre.teintes[k];palettes.push([a,b,c,d])}
  palettes[DUST]=['#8d7478','#d9c3b0','#f6e8d2','#fffaf0'];
+ // Basket orange et violet, fresque jade et or.
+ palettes[hot(0)]=['#1a0630','#7a1fd0','#ff7a1a','#fff0c8'];palettes[hot(10)]=['#03241c','#0a9470','#ffd67a','#fffbe8'];
  const vertex=`attribute vec4 iA,iB,iC;varying vec2 p,S,E;varying vec4 D;uniform float B;
 void main(){p=uv*2.-1.;S=iB.xy;D=vec4(iB.zw,iC.xy);E=iC.zw;
 float c=cos(iA.w),s=sin(iA.w);vec2 q=position.xy*iB.xy;
@@ -293,7 +295,7 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
   // Intouchable : la matière pâlit et bat doucement. Flashs réduits : elle pâlit sans battre.
   if(p.inv>0&&!p.act?.loadAt)return ['#ffffff',cfg.flash?.42+.3*sin(clock*.45):.4];
   // Deux disciplines à la fois (Histoire) : le Spark ne sait plus quelle couleur prendre.
-  if(!p.i&&typeof game!=='undefined'&&game?.accord)return [palettes[game.accord.libre?floor(clock/9)%10:floor(clock/9)%2?game.accord.sien.id:game.accord.autre.id][2],.3+.12*sin(clock*.2)];
+  if(!p.i&&typeof game!=='undefined'&&game?.accord)return [palettes[game.accord.libre?floor(clock/9)%BOSS:floor(clock/9)%2?game.accord.sien.id:game.accord.autre.id][2],.3+.12*sin(clock*.2)];
   const k=glowOf(p),pulse=p.act?.held>60?.85+.15*sin(p.act.held*.17):1;return [k?palettes[hotOf(p)][2]:0,k*pulse]}
  // Les effets suivent la taille du corps, athlète personnalisé compris.
  const build=p=>clamp(morphology.get(p.id).height,.75,1.2);
@@ -615,6 +617,7 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
   const q=min(1,e.age/17);
   if((e.id===BOSS||src===BOSS)&&chimeraView.event(g,e,tools9,kinds))return;
   if(e.id===9&&!hurt&&venusView.event(g,e,tools9))return;
+  if(e.id===10&&!hurt&&alessiaView.event(g,e,tools9))return;
   if(dessin){
    const p=g.ps[e.i],foyer=/^(charge|full|release)$/.test(k)&&p.act?.key===e.key?focusOf(g,p,e.key):null,bas=k==='jump'||k==='dodge'?y-1:y;
    if(choc.event(g,e,{src,pal,seed,foe,foyer,sol:ground(g,x,k==='hit'||k==='finish'||k==='combo'||k==='release'||k==='ult'?y-1:y),auSol:ground(g,x,bas)===null?null:bas,masse:k==='land'?(e.id===3?1.35:e.id===BOSS?2:1)*(feel.landing&&e.fell!=null?.55+1.2*e.fell:1):1}))return;
@@ -833,6 +836,7 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
   g.ps.forEach((p,i)=>{if(!(g.exit&&g.winner!==p.i)&&!p.act?.m.quiet)fighter(g,p,g.ps[1-i])});
   if(g.things.length||g.ps.some(p=>p.id===BOSS))chimeraView.paint(g,tools9,kinds);
   if(g.ps.some(p=>p.id===9))venusView.paint(g,tools9);
+  if(g.ps.some(p=>p.id===10))alessiaView.paint(g,tools9);
   if(g.match?.camps)courtView.paint(g,tools9,kinds);
   globalThis.sparkMods?.paint(g,quad,kinds);
   // Sous le fond du zoom de KO, l'étincelle du coup (figée et grossie par le gel) cède la place à l'étoile d'impact de la séquence.
