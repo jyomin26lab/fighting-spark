@@ -74664,7 +74664,7 @@ locales.fr={
  'story.lecon_course':'Courir jusqu\'au but (maintenir)',
  'story.lecon_carte':'Carte',
  'story.lecon_pins':'Accrocher un pin\'s',
- 'story.lecon_soin':'Manger pour se soigner',
+ 'story.lecon_encas':'Manger (maintenir : choisir)',
  'story.cap_n':'N',
  'story.cap_e':'E',
  'story.cap_s':'S',
@@ -80373,7 +80373,7 @@ locales.en={
  'story.lecon_course':'Run to your goal (hold)',
  'story.lecon_carte':'Map',
  'story.lecon_pins':'Put on a pin',
- 'story.lecon_soin':'Eat to heal',
+ 'story.lecon_encas':'Eat (hold to choose)',
  'story.cap_n':'N',
  'story.cap_e':'E',
  'story.cap_s':'S',
@@ -82140,15 +82140,16 @@ const castImages=[['data:image/webp;base64,UklGRo4oAQBXRUJQVlA4WAoAAAAQAAAAbwEAM
 
 </script><script>
 'use strict';
-// Icônes de commande : une forme et une couleur par action, dans l'ordre de la planche (accueil/icones-data.js). tap, le doigt, et velo sont tracés ici.
-const iconNames=['jump','light','heavy','special','guard','grab','ult','pause','ok','back','info','reset','tap','velo'],iconSheet=new Image();iconSheet.src=iconImage;
+// Icônes de commande : une forme et une couleur par action, dans l'ordre de la planche (accueil/icones-data.js). tap, le doigt, velo et encas, l'onigiri, sont tracés ici.
+const iconNames=['jump','light','heavy','special','guard','grab','ult','pause','ok','back','info','reset','tap','velo','encas'],iconSheet=new Image();iconSheet.src=iconImage;
 const finger='M8.500 3.500a2.200 2.200 0 0 1 4.400 0V10l5 1.200c1.600.400 2.600 1.700 2.400 3.300l-.800 5.500c-.300 2-1.700 3-3.500 3H11.500c-1.500 0-2.500-.600-3.500-2L3.800 15.200c-1.200-1.800 1-3.600 2.600-2.200l2.100 1.800Z';
 const bike='M10 15.500a4 4 0 1 1-8 0a4 4 0 1 1 8 0M22 15.500a4 4 0 1 1-8 0a4 4 0 1 1 8 0M6 15.500L9.500 9H15.500L18 15.500M8.500 7H10.500M9 7.500L12 15.500L15.500 9L14.500 6H17.500';
+const rice='M9.500 4Q12 1 14.500 4L21.500 15.500Q23 20.500 18.500 21H5.500Q1 20.500 2.500 15.500ZM11 5.300L4.300 16.300Q3.600 19 6 19.200H18Q20.400 19 19.700 16.300L13 5.300Q12 4.200 11 5.300ZM8.500 19.200V13H15.500V19.200Z';
 // Dans un texte du jeu, une icône est un caractère privé : label (ui.js) la dessine à sa place.
 const iconChar=name=>String.fromCharCode(0xE000+iconNames.indexOf(name)),iconSplit=/([\uE000-\uE01F])/;
 function drawIcon(g,name,x,y,r){
- if(name!=='tap'&&name!=='velo'){const S=iconSheet.naturalHeight;if(S)g.drawImage(iconSheet,iconNames.indexOf(name)*S,0,S,S,x-r,y-r,2*r,2*r);return}
- const k=r*1.25/24;g.save();g.fillStyle='#f6ead2';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.translate(x-12*k,y-12*k);g.scale(k,k);g.fillStyle=g.strokeStyle='#151520';if(name==='tap')g.fill(new Path2D(finger));else{g.lineWidth=1.7;g.lineCap=g.lineJoin='round';g.stroke(new Path2D(bike))}g.restore();
+ if(!['tap','velo','encas'].includes(name)){const S=iconSheet.naturalHeight;if(S)g.drawImage(iconSheet,iconNames.indexOf(name)*S,0,S,S,x-r,y-r,2*r,2*r);return}
+ const k=r*1.25/24;g.save();g.fillStyle='#f6ead2';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.translate(x-12*k,y-12*k);g.scale(k,k);g.fillStyle=g.strokeStyle='#151520';if(name!=='velo')g.fill(new Path2D(name==='tap'?finger:rice),'evenodd');else{g.lineWidth=1.7;g.lineCap=g.lineJoin='round';g.stroke(new Path2D(bike))}g.restore();
 }
 // Commandes au doigt : une manette de plus, dessinée par-dessus le jeu. Tout le reste (menus, duel, réglages) la lit comme une vraie.
 // Elle naît au premier contact d'un doigt et s'efface dès qu'un clavier ou une autre manette sert.
@@ -82157,8 +82158,8 @@ const touch=(()=>{
  let box=null,shown=null;const faces=[],MENU={ok:0,back:1,info:2,velo:2,reset:3};
  // [action en combat, commande dans les menus, droite, bas, petit] en unités de bouton, aux places d'une manette.
  const layout=[['jump','ok',2,.9],['special','back',1.05,1.85],['light','info',2.95,1.85],['heavy','reset',2,2.8],['guard','',4.1,.9,1],['grab','',4.1,2.05,1],['ult','',3.2,3.1,1],['pause','',.9,3.6,1]];
- // Mode Histoire. En promenade : agir, sprinter, le vélo, la carte, le menu. Pendant une scène ou un panneau, on touche l'image ; il reste un bouton, tenu pour passer ou touché pour revenir.
- const PLACES={route:{jump:'ok',special:'special',light:'velo',heavy:'reset',ult:'ult',pause:'pause'},scene:{pause:'pause'},retour:{pause:'back'}};
+ // Mode Histoire. En promenade : agir, sprinter, le vélo, manger, la carte, le menu. Pendant une scène ou un panneau, on touche l'image ; il reste un bouton, tenu pour passer ou touché pour revenir.
+ const PLACES={route:{jump:'ok',special:'special',light:'velo',heavy:'reset',grab:'encas',ult:'ult',pause:'pause'},scene:{pause:'pause'},retour:{pause:'back'}};
  const nameOf=(mode,field,menu)=>mode==='fight'?field:mode==='menu'?menu:PLACES[mode]?.[field]||'';
  const context=()=>{
   if(lastDevice!==INDEX||['boot','intro'].includes(screenId))return '';if(screenId==='fight'||screenId==='setup'&&setup.trying)return 'fight';
@@ -82167,7 +82168,7 @@ const touch=(()=>{
   if(screenId==='aventure'&&recit.over?.choisir)return '';
   if(screenId==='aventure'&&!recit.over)return recit.scene?'scene':'route';
   return innerHeight>innerWidth?'menu':story.handles(screenId)?'retour':''};
- const bikeFace=`center/100% url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 30 30"><circle cx="12" cy="12" r="15" fill="#f6ead2"/><path d="${bike}" fill="none" stroke="#151520" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`)}")`;
+ const face=trait=>`center/100% url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 30 30"><circle cx="12" cy="12" r="15" fill="#f6ead2"/>${trait}</svg>`)}")`,FACES={velo:face(`<path d="${bike}" fill="none" stroke="#151520" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>`),encas:face(`<path d="${rice}" fill="#151520" fill-rule="evenodd"/>`)};
  // Une action suit son bouton, même réattribué dans Options › Touches.
  const buttonOf=field=>cfg.binds[2][fields.indexOf(field)];
  const press=(i,on)=>{pad.buttons[i]={pressed:on,value:+on}};
@@ -82196,7 +82197,7 @@ const touch=(()=>{
   for(const [field,menu,x,y,small] of layout){
    const b=document.createElement('button');b.tabIndex=-1;if(small)b.className='s';faces.push({b,field,menu});
    b.style.right=`calc(env(safe-area-inset-right) + var(--u)*${x})`;b.style.bottom=`calc(env(safe-area-inset-bottom) + var(--lift) + var(--u)*${y})`;
-   let at=0,i=0;b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);at=performance.now();i=MENU[b.dataset.k]??buttonOf(b.dataset.k);press(i,true);b.classList.add('on')};
+   let at=0,i=0;b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);at=performance.now();i=MENU[b.dataset.k]??buttonOf(b.dataset.k==='encas'?'grab':b.dataset.k);press(i,true);b.classList.add('on')};
    // Un appui plus court qu'une image passerait inaperçu : il dure au moins 50 ms.
    b.onpointerup=b.onpointercancel=()=>{const down=at,k=i;b.classList.remove('on');setTimeout(()=>{if(at===down)press(k,false)},Math.max(0,50-(performance.now()-at)))};
    box.append(b);
@@ -82214,7 +82215,7 @@ const touch=(()=>{
    if(!box)return;const next=context();
    if(next!==shown){
     shown=next;box.style.display=next?'':'none';box.firstChild.style.display=PLACES[next]&&next!=='route'?'none':'';if(!next||PLACES[next]){pad.axes.fill(0);pad.buttons.forEach((_,i)=>press(i,false))}
-    for(const {b,field,menu} of faces){const name=nameOf(next,field,menu);b.style.display=name?'':'none';if(name){b.style.background=name==='velo'?bikeFace:'';if(name!=='velo')b.style.backgroundPositionX=iconNames.indexOf(name)/11*100+'%';b.dataset.k=name;b.setAttribute('aria-label',tr({ok:'menu.confirm',back:'menu.back',info:'touch.info',velo:'story.lecon_appel',reset:next==='route'?'story.page_carte':'touch.other'}[name]||bindNames[fields.indexOf(name)]))}}
+    for(const {b,field,menu} of faces){const name=nameOf(next,field,menu);b.style.display=name?'':'none';if(name){b.style.background=FACES[name]||'';if(!FACES[name])b.style.backgroundPositionX=iconNames.indexOf(name)/11*100+'%';b.dataset.k=name;b.setAttribute('aria-label',tr({ok:'menu.confirm',back:'menu.back',info:'touch.info',velo:'story.lecon_appel',encas:'story.lecon_encas',reset:next==='route'?'story.page_carte':'touch.other'}[name]||bindNames[fields.indexOf(name)]))}}
    }
    // « Fiche » et « autre choix » n'apparaissent que sur les écrans qui s'en servent.
    if(shown==='menu')for(const {b,menu} of faces)if(menu==='info'||menu==='reset')b.style.display=zones.some(z=>z.cmd===menu)?'':'none';
@@ -92538,6 +92539,13 @@ const gestes=(()=>{
   // Manger, boire, montrer ce qu'on a en main : la droite monte à la bouche, la mâchoire suit, le buste accompagne.
   mange:t=>{const k=ease(up(wave(t,.95)));return pose({h:[0,1.2],b:[.03+.03*k,.04],r:[.02,.1-.05*k],m0:[.2,1.12+br(t),-.24],m1:[.3-.05*k,1.5+.33*k,.12-.06*k]})},
   boit:t=>{const k=ease(min(1,max(0,t%2.2*2.4)));return pose({h:[0,1.2],b:[.02-.12*k,.03],r:[.02,.05-.34*k],m0:[.16,1.02,-.32],m1:[.27-.02*k,1.52+.4*k,.13-.05*k]})},
+  // Le bol dans la main gauche, les baguettes vont du plat à la bouche.
+  baguettes:t=>{const k=ease(up(wave(t,.95)));return pose({h:[0,1.2],b:[.05+.03*k,.02],r:[-.04,.14-.08*k],m0:[.36,1.3+br(t),-.2],m1:[.42+.08*k,1.7+.14*k,.26+.24*k]})},
+  croque:t=>{const k=ease(up(wave(t,.95)));return pose({h:[0,1.2],b:[.03+.03*k,.04],r:[.02,.1-.05*k],m0:[.06,.95+br(t),-.4],m1:[.42+.07*k,1.5+.43*k,.18]})},
+  gorgee:t=>{const k=ease(min(1,max(0,t%2.2*2.4)));return pose({h:[0,1.2],b:[.02-.1*k,.03],r:[.02,.05-.26*k],m0:[.1,.97,-.38],m1:[.44+.08*k,1.45+.56*k,.2-.1*k]})},
+  // Ce qu'il vient de gagner : dans la main droite levée ; à deux mains pour ce qui est large.
+  brandit:t=>pose({h:[.02,1.2],b:[-.02,-.12],r:[-.16,.04],m0:[.06,.95,-.41],m1:[.46,1.62+.02*wave(t,1.9),.42],p0:[.06,.119,-.18],p1:[-.04,.119,.18]}),
+  presente:t=>pose({h:[.02,1.2],b:[.02,.03*wave(t,3)],r:[0,.16],m0:[.42,1.34+.02*wave(t,1.9),-.2],m1:[.42,1.34+.02*wave(t,1.9),.2],p0:[.06,.119,-.17],p1:[-.04,.119,.17]}),
   montre_objet:t=>pose({h:[0,1.2],b:[.02,.03*wave(t,3)],r:[0,.2],m0:[.4,1.36+.03*wave(t,1.9),-.13],m1:[.4,1.38+.03*wave(t,1.9),.13]}),
   // À bout de forces : le souffle court, un genou qui cède, puis les deux.
   epuise:t=>pose({h:[-.02+.02*wave(t,1.3),1.1+.02*wave(t,.9)],b:[.34+.04*wave(t,.9),.06*wave(t,1.6)],r:[.05*wave(t,2.1),.34],m0:[.2,.94+.02*wave(t,.9),-.2],m1:[.14,.86,.34],p0:[.1,.119,-.17],p1:[-.1,.119,.18]}),
@@ -93210,7 +93218,9 @@ const monde=(()=>{
    if(this.libre){this.p.play=null;this.p.anim=this.libre}
    else{
     if(!this.v||this.net){this.v=g.slice();this.net=false}else{const k=seul&&!this.furtif?1:1-(this.mime?.4:seul?.58:.8)**(dt*60);for(let i=0;i<g.length;i++)this.v[i]+=(g[i]-this.v[i])*k}
-    const v=A?A.fondre(this.v):this.v.slice();if(this.charge&&this.moved>.012){const w=gestes.G.porte_sac(t);for(let i=6;i<12;i++)v[i]=w[i]}
+    const v=A?A.fondre(this.v):this.v.slice();
+    // bras : ce que font les mains pendant que les jambes continuent (encas.js). Elles suivent le buste quand il se penche pour courir.
+    if(this.bras){const [w,k]=this.bras(),a=v[2]-w[2],C=cos(a),S=sin(a);for(const i of [6,9]){const X=w[i]-w[0],Y=w[i+1]-w[1],q=[v[0]+X*C+Y*S,v[1]+Y*C-X*S,w[i+2]];q.forEach((e,j)=>v[i+j]+=(e-v[i+j])*k)}}else if(this.charge&&this.moved>.012){const w=gestes.G.porte_sac(t);for(let i=6;i<12;i++)v[i]=w[i]}
     if(this.outil==='tablette')for(let i=6;i<9;i++)v[i]=this.v[i];
     if(this.lx!=null){const a=atan2(-(this.lz-this.z),this.lx-this.x)-this.turn,q=atan2(sin(a),cos(a));this.hx=(this.hx||0)+(max(-1.1,min(1.1,-q))-(this.hx||0))*.14;this.oeil=-q-this.hx;
      // On regarde quelqu'un dans les yeux : plus petit, on baisse la tête ; plus grand, on la lève.
@@ -96024,12 +96034,14 @@ const Regles=(()=>{
  // ── Sac. Rien ne se consomme pour rien : santé pleine ou effet déjà là, l'objet reste.
  const donner=(p,id,n=1)=>{p.objets[id]=min(99,(p.objets[id]||0)+n)};
  const utile=(p,id)=>!!p.objets[id]&&!!OBJETS[id]&&(OBJETS[id].soin?p.pv<pvMax(p):!p.effets[id]&&Object.keys(p.effets).length<EFFETS_MAX);
+ // Ce qu'il mangerait de lui-même : le plus nourrissant dont rien ne se perd, sinon le plus léger. Rien s'il n'a pas faim.
+ const juste=p=>{const l=soins.filter(k=>utile(p,k)),q=l.filter(k=>gainDe(p,k)<pvMax(p)-p.pv);return q.at(-1)||l[0]||null};
  function utiliser(p,id){if(!utile(p,id))return null;if(!--p.objets[id])delete p.objets[id];if(OBJETS[id].soin)return {soin:soigner(p,gainDe(p,id))};p.effets[id]=OBJETS[id].duels;return {effet:id}}
  const obtenir=(p,id)=>{if(!PINS[id]||p.pins[id])return false;p.pins[id]=true;return true};
  // place : l'emplacement voulu ; sans lui, le premier libre. Un pin's n'est jamais porté deux fois.
  function equiper(p,id,place=p.epingles.slice(0,emplacements(p.niveau)).indexOf(null)){if(!p.pins[id]||place<0||place>=emplacements(p.niveau))return false;const i=p.epingles.indexOf(id);if(i>=0)p.epingles[i]=null;p.epingles[place]=id;caler(p);return true}
  function retirer(p,id){const i=p.epingles.indexOf(id);if(i<0)return false;p.epingles[i]=null;caler(p);return true}
- return {SANTE,STATS,SEUILS,OBJETS,PINS,EFFETS_MAX,soins,boosts,emplacements,stade,pin,valeur,force,pvBase,pvMax,part,etat,mods,allure,xp,soigner,gainDe,apresDuel,reposer,donner,utile,utiliser,obtenir,equiper,retirer,porte:(p,k)=>somme(p,k)>0,caler};
+ return {SANTE,STATS,SEUILS,OBJETS,PINS,EFFETS_MAX,soins,boosts,emplacements,stade,pin,valeur,force,pvBase,pvMax,part,etat,mods,allure,xp,soigner,gainDe,apresDuel,reposer,donner,utile,juste,utiliser,obtenir,equiper,retirer,porte:(p,k)=>somme(p,k)>0,caler};
 })();
 
 </script><script>
@@ -96300,6 +96312,7 @@ const recit=(()=>{
  // ── Un pas de 1/60 s.
  function step(u,taps){
   if(!P)return;
+  if(over||scene)encas.poser();
   if(over&&!scene){navigation.lacher();over.age=(over.age||0)+1;over.step?.();return}
   if(titre&&++titre.t>titre.n)titre=null;
   if(veil.k!==veil.to)veil.k=veil.k<veil.to?min(veil.to,veil.k+veil.by):max(veil.to,veil.k-veil.by);
@@ -96331,7 +96344,7 @@ const recit=(()=>{
  }
  // Le joueur marche : stick à fond ou clavier, il court ; à moitié ou bouclier tenu, il marche.
  function bouger(u){
-  u=navigation.conduire(u);
+  u=encas.pas(navigation.conduire(u));
   const X=u?.x||0,Y=u?.y||0,m=min(1,hypot(X,Y)),w=eye.yaw;eye.orbit=mix(eye.orbit,(u?.rx||0)*-.7,.08);if(abs(eye.orbit)<.004)eye.orbit=0;
   if(!velo.rouler(u,X,Y,m,w)){hero.driven=true;const px=hero.x,pz=hero.z,top=m<.12||veil.k>.5?0:m<.72||u.guard?WALK*max(.55,min(1,m/.6)):(L.def.interieur?RUN*.74:u.sprint?SPRINT:RUN)*Regles.allure(P);
   hero.elan=(hero.elan||0)+(top-(hero.elan||0))*(top?.16:.3);if(hero.elan<.004)hero.elan=0;
@@ -96389,6 +96402,7 @@ const recit=(()=>{
   if(histo){if(cmd==='up')histo.i=min(max(0,log.length-6),histo.i+1);else if(cmd==='down')histo.i=max(0,histo.i-1);else if(cmd!=='left'&&cmd!=='right')histo=null;return}
   if(over){over.nav(cmd,d);return}
   if(ask){if(ask.age<10)return;if(cmd==='up'||cmd==='down'){ask.i=wrap(ask.i+(cmd==='up'?-1:1),ask.list.length);sound('menu')}else if(cmd==='ok'){ask.pick=ask.i;sound('go')}return}
+  if(encas.ouvert){if(cmd==='back'||cmd==='pause')encas.fermer();return}
   if(cmd==='ok')press.ok=true;
   else if(scene){if(cmd==='info'&&log.length&&dial){histo={i:0};sound('menu')}else if(cmd==='reset'&&dial){opts.auto=!opts.auto;sound('menu')}}
   else if(cmd==='pause'||cmd==='back'&&d<0)act.menu();
@@ -96422,7 +96436,7 @@ const recit=(()=>{
   if(veil.k>0){c.globalAlpha=ease(veil.k);box(0,0,1600,900,veil.c);c.globalAlpha=1}
   if(!scene&&!over&&cible&&veil.k<.3)icone(cible,t);
   if(titre)titrer();guidage.draw(t);compagnons.draw();
-  progres.sante(t);sac.gagnes(t);if(over)over.draw(t);
+  progres.sante(t);sac.gagnes(t);encas.draw(t);if(over)over.draw(t);
   if(dial&&!over)parole(t);if(ask&&!over){if(ask.mot){dial=ask.mot;parole(t);dial=null}reponses(t)}
   if(hold>3&&scene){const k=min(1,hold/42);c.strokeStyle=ink;c.lineWidth=15;c.beginPath();c.arc(1510,90,26,0,7);c.stroke();c.strokeStyle=paper;c.lineWidth=7;c.beginPath();c.arc(1510,90,26,-PI/2,-PI/2+k*2*PI);c.stroke();for(const x of [-10,2])poly([1510+x,80,1510+x+11,90,1510+x,100],paper)}
   if(histo)memoire();
@@ -96465,7 +96479,7 @@ const recit=(()=>{
   // Vide la scène : retour au menu principal.
   // Fin du passage accéléré : ce qui suit se joue (combat, choix).
   tenir(v=true){skip=false;hold=0;serre=v},
-  quitter(){if(!hero)return;guidage.quitter();sac.quitter();navigation.quitter();velo.quitter();bagarreurs.lache();compagnons.quitter();meneur.arret();rencontres.finir();for(const h of every.values())h.hide();if(L)L.root.visible=false;foule.forEach(f=>{if(f.o)f.o.visible=false});for(const h of [hero,...every.values()])if(h?.rig)world.remove(h.rig.root);every.clear();heads.clear();gens=[];foule=[];suite=[];scene=dial=ask=over=decor=rail=titre=histo=null;skip=false;L=monde.here=null;monde.shot=null;log.length=0;veil.k=veil.to=1;libreCam=true;opts.auto=false}};
+  quitter(){if(!hero)return;guidage.quitter();encas.poser();sac.quitter();navigation.quitter();velo.quitter();bagarreurs.lache();compagnons.quitter();meneur.arret();rencontres.finir();for(const h of every.values())h.hide();if(L)L.root.visible=false;foule.forEach(f=>{if(f.o)f.o.visible=false});for(const h of [hero,...every.values()])if(h?.rig)world.remove(h.rig.root);every.clear();heads.clear();gens=[];foule=[];suite=[];scene=dial=ask=over=decor=rail=titre=histo=null;skip=false;L=monde.here=null;monde.shot=null;log.length=0;veil.k=veil.to=1;libreCam=true;opts.auto=false}};
  return api;
 })();
 
@@ -97146,9 +97160,9 @@ const sac=(()=>{
   pomme:b=>{b.blob(0,.13,0,.14,.125,.14,0xe8392c,3,.05,[0xb82430,0xe8392c,0xff6a48]);b.bar([0,.22,0],[.025,.31,0],.022,0x6a4226);b.tri([.02,.27,0],[.13,.33,.02],[.09,.25,.03],0x6cc04a);b.tri([.09,.25,.03],[.13,.33,.02],[.02,.27,0],0x4a9a3a)},
   onigiri:b=>{prisme(b,[[-.17,.03],[-.13,0],[.13,0],[.17,.03],[.045,.27],[0,.29],[-.045,.27]],-.06,.06,RIZ);b.box(0,-.004,0,.13,.13,.135,ALGUE)},
   sandwich:b=>{const t=k=>[[-.17*k,0],[.17*k,0],[-.17*k,.3*k]];for(const [z,h,c,k] of [[-.075,.04,PAIN,1],[-.034,.016,0x7cc84e,1.06],[-.018,.02,0xf04a3a,.98],[.002,.016,0xffd23a,1.05],[.018,.02,0xf4a0a0,1],[.038,.04,PAIN,1]])prisme(b,t(k),z,z+h,c,c===PAIN?MIE:c)},
-  bento:b=>{b.box(0,0,0,.42,.12,.3,0xc8283a,{tx:1.04,tz:1.04});b.box(0,.1,0,.38,.03,.26,0x2a1c24);b.box(-.1,.11,0,.17,.05,.24,RIZ);b.blob(-.1,.17,0,.028,.02,.028,0xe8392c,1,0);for(const z of [-.07,.02])b.blob(.06,.14,z,.05,.035,.045,PAIN,2,.1);b.box(.14,.11,-.05,.07,.045,.1,0xffd84a);b.blob(.13,.14,.07,.05,.04,.045,0x5cb84a,4,.2);b.bar([-.22,.16,.17],[.22,.17,.19],.016,BOIS);b.bar([-.22,.16,.2],[.22,.17,.21],.016,BOIS)},
-  repas:b=>{b.cyl(0,0,0,.1,.2,.13,12,0x2a6fb8);b.cyl(0,.128,0,.185,.185,.012,12,0xf0c070);b.blob(-.06,.15,.02,.09,.04,.08,RIZ,2,.1);b.blob(.08,.155,-.03,.07,.04,.06,0xb8603a,3,.12);b.blob(.05,.16,.08,.045,.035,.04,0xffffff,1,.03);b.blob(.05,.185,.08,.02,.014,.02,0xffb02a,1,0);b.blob(-.05,.16,-.09,.05,.035,.035,0x62bc4c,5,.2);b.bar([.12,.13,.12],[.3,.3,.2],.014,BOIS);b.bar([.15,.13,.09],[.33,.29,.17],.014,BOIS)},
-  plat:b=>FORMES.repas(b),
+  bento:(b,servi)=>{b.box(0,0,0,.42,.12,.3,0xc8283a,{tx:1.04,tz:1.04});b.box(0,.1,0,.38,.03,.26,0x2a1c24);b.box(-.1,.11,0,.17,.05,.24,RIZ);b.blob(-.1,.17,0,.028,.02,.028,0xe8392c,1,0);for(const z of [-.07,.02])b.blob(.06,.14,z,.05,.035,.045,PAIN,2,.1);b.box(.14,.11,-.05,.07,.045,.1,0xffd84a);b.blob(.13,.14,.07,.05,.04,.045,0x5cb84a,4,.2);if(!servi){b.bar([-.22,.16,.17],[.22,.17,.19],.016,BOIS);b.bar([-.22,.16,.2],[.22,.17,.21],.016,BOIS)}},
+  repas:(b,servi)=>{b.cyl(0,0,0,.1,.2,.13,12,0x2a6fb8);b.cyl(0,.128,0,.185,.185,.012,12,0xf0c070);b.blob(-.06,.15,.02,.09,.04,.08,RIZ,2,.1);b.blob(.08,.155,-.03,.07,.04,.06,0xb8603a,3,.12);b.blob(.05,.16,.08,.045,.035,.04,0xffffff,1,.03);b.blob(.05,.185,.08,.02,.014,.02,0xffb02a,1,0);b.blob(-.05,.16,-.09,.05,.035,.035,0x62bc4c,5,.2);if(!servi){b.bar([.12,.13,.12],[.3,.3,.2],.014,BOIS);b.bar([.15,.13,.09],[.33,.29,.17],.014,BOIS)}},
+  plat:(b,servi)=>FORMES.repas(b,servi),
   isotonique:b=>{b.cyl(0,0,0,.075,.08,.2,10,0x38b8f0);b.cyl(0,.2,0,.08,.035,.06,10,0x38b8f0);b.cyl(0,.07,0,.082,.083,.09,10,0xfdf8ea,{open:1});b.at(0,.115,.083,0,()=>b.etoile(0,0,0,.04,0xff6a3a,.008));b.cyl(0,.26,0,.04,.04,.05,8,0xff6a3a)},
   barre:b=>{b.at(0,.02,0,0,()=>{b.box(0,0,0,.34,.07,.13,0xff8a2a,{tz:.8});b.box(0,.012,0,.4,.02,.12,0xffd23a);b.box(.1,.004,0,.09,.072,.132,0x4a2a1c,{tz:.8})})},
   chaussures:b=>{for(const s of [-1,1])b.at(0,0,s*.085,s*-.12,()=>{b.box(.02,0,0,.3,.035,.12,0xffffff);b.box(.05,.035,0,.22,.06,.11,0x2ad0c0,{tx:.8,tz:.8});b.box(-.06,.035,0,.12,.13,.11,0x2ad0c0,{tz:.8});b.box(-.06,.16,0,.08,.012,.07,0x1a2a3a);b.tri([-.1,.12,s*.058],[-.24,.2,s*.075],[-.09,.06,s*.06],0xfff4d8);b.tri([-.09,.06,s*.06],[-.24,.2,s*.075],[-.1,.12,s*.058],0xfff4d8)})},
@@ -97159,7 +97173,7 @@ const sac=(()=>{
   carte:b=>{b.at(0,.05,0,0,()=>{b.box(0,0,0,.36,.22,.016,0xfdf6e6);b.box(0,.17,.002,.36,.05,.016,0xf08a2a);b.box(-.1,.03,.003,.1,.12,.016,0x3aa8c8);b.at(.09,.09,.012,0,()=>b.etoile(0,0,0,.05,0xff6a3a,.01))})},
   barrette:b=>{b.bar([-.15,.05,0],[.15,.05,0],.035,0xf0a0c0);b.at(.06,.09,.02,0,()=>b.etoile(0,0,0,.09,0xffd23a,.03))}
  };
- const objet=(id,k=1)=>{const g=new T.Group(),b=new Moule();FORMES[id](b);b.mesh(g);g.scale.setScalar(k);return g};
+ const objet=(id,k=1,servi)=>{const g=new T.Group(),b=new Moule();FORMES[id](b,servi);b.mesh(g);g.scale.setScalar(k);return g};
 
  // ── Pin's : le contour de l'illustration découpé dans le métal, l'émail posé dessus. Une rareté, un métal.
  const METAL=['#c4d0dc','#ffc83e','#a878ff','#ff6f91'],rarete=['pin_r0','pin_r1','pin_r2','pin_r3'],geos=new Map(),metaux=[];let email=null;
@@ -97217,11 +97231,43 @@ const sac=(()=>{
   if(id.startsWith('pin:')){yield* recevoir(id.slice(4));return}
   R.donner(P(),id);sound('hist',0,.6,'spark');yield* lever(id);recit.garder();
  };
- // Un objet levé devant soi, dans les deux mains, puis rangé.
+ // ── Dans ses mains. La paume se tourne vers l'objet et les doigts se referment dessus. Repère du corps : x devant, y en haut, z à sa droite.
+ // Une prise : [où pointent les doigts, où regarde la paume], en bas puis à la bouche.
+ const PLATS=['bento','repas','plat'],DROITS=['isotonique','barre'];
+ const PRISES={paume:[[.8,.15,-.45],[0,1,-.1]],bouche:[[.35,.75,-.4],[-.35,0,-.9]],droit:[[1,.1,-.25],[-.2,0,-1]],gorgee:[[-.5,.86,-.1],[0,0,-1]],pince:[[.5,-.2,-.8],[-.4,-.8,-.1]],becquee:[[-.15,.3,-.9],[-.8,-.3,0]]};
+ const mv=new T.Matrix4(),ax=new T.Vector3(),ay=new T.Vector3(),az=new T.Vector3(),q0=new T.Quaternion(),q1=new T.Quaternion();
+ const oriente=(q,[d,n],s)=>{const m=s<0?-1:1;ax.set(d[0],d[1],d[2]*m).normalize();az.set(n[0],n[1],n[2]*m).addScaledVector(ax,-ax.dot(az)).normalize().multiplyScalar(-s);ay.crossVectors(az,ax);return q.setFromRotationMatrix(mv.makeBasis(ax,ay,az))};
+ // Les doigts suivent un arc de rayon r, du côté de la paume.
+ const refermer=(g,s,r)=>{const q=g.clone(),p=q.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),w=-s*p.getZ(i);if(x>.1){const a=(x-.1)/r;p.setX(i,.1+(r-w)*sin(a));p.setZ(i,-s*(r-(r-w)*cos(a)))}}q.computeVertexNormals();return q};
+ // Rend de quoi reposer l'objet. mange : il va à la bouche ; sinon, il se montre.
+ function tenir(h,id,mange){
+  h.body();const p=h.rig.parts,deux=!mange&&!DROITS.includes(id)&&!['pomme','onigiri','sandwich'].includes(id),plat=mange&&PLATS.includes(id),droit=DROITS.includes(id),o=objet(id,deux||plat?1:.9,plat),corps=p.main1.parent,r=droit?.075:deux||plat?.3:.15,ote=[];
+  const ferme=(s,r)=>{const m=p['main'+s],g=m.geometry;m.geometry=refermer(g,s,r);ote.push(()=>{m.geometry.dispose();m.geometry=g})};
+  if(!plat)ferme(1,r);if(deux||plat)ferme(-1,r);corps.add(o);const objets=[o];let bag=null;
+  if(plat){ferme(1,.07);const b=new Moule();b.bar([-.1,.0,-.012],[.27,0,-.006],.014,BOIS);b.bar([-.1,.02,.012],[.27,.006,.006],.014,BOIS);b.blob(.27,0,0,.035,.03,.035,RIZ,2,.1);bag=new T.Group();b.mesh(bag);corps.add(bag);objets.push(bag)}
+  const creux=(s,v)=>v.applyQuaternion(p['main'+s].quaternion).add(p['main'+s].position),[bas,sommet]=plat?[.53,.6]:[.33,.6];
+  // Où en est la main entre le plat et la bouche, dans le repère du buste : il peut courir penché.
+  const haut=()=>max(0,min(1,(ay.copy(p.main1.position).sub(p.veste.position).applyQuaternion(q0.copy(p.veste.quaternion).invert()).y-bas)/(sommet-bas)));
+  const suit=()=>{
+   const k=mange?ease(haut()):0,A=p.main1,B=p['main-1'];
+   if(deux||plat){oriente(B.quaternion,[[.9,.05,deux?-.1:-.45],[0,1,deux?-.45:-.1]],-1)}
+   if(deux){oriente(A.quaternion,[[.9,.05,-.1],[0,1,-.45]],1);creux(1,ay.set(.13,0,-.05));creux(-1,az.set(.13,0,.05));o.position.copy(ay).add(az).multiplyScalar(.5);o.rotation.set(0,PI/2,0);return}
+   const [a,b]=plat?['pince','becquee']:droit?['droit',id==='barre'?'bouche':'gorgee']:['paume','bouche'];oriente(q0,PRISES[a],1);oriente(q1,PRISES[b],1);A.quaternion.slerpQuaternions(q0,q1,k);
+   if(plat){creux(-1,o.position.set(.13,0,.05));o.rotation.set(0,PI/2,0);// Les pointes vont exactement du plat à la bouche.
+    creux(1,bag.position.set(.1,.03,-.05));ay.copy(o.position);ay.y+=.2;bag.quaternion.setFromUnitVectors(ax.set(1,0,0),ay.lerp(az.set(0,-.15,.27).applyQuaternion(p.visage.quaternion).add(p.visage.position),k).sub(bag.position).normalize());return}
+   if(droit){const b=id==='barre';creux(1,b?o.position.set(.1,0,-.115):o.position.set(.1,-.13,-.075));o.quaternion.copy(A.quaternion);if(b)o.rotateZ(PI/2).rotateX(PI/2);return}
+   // Posé debout dans la paume, puis tenu par le côté, la pointe vers la bouche.
+   const [m,e,a1]=id==='pomme'?[.12,.12,.4]:[.11,.07,1];q0.setFromAxisAngle(ay.set(0,1,0),PI/2*(1-k));q1.setFromAxisAngle(ay.set(0,0,1),a1*k);o.quaternion.multiplyQuaternions(q1,q0);
+   creux(1,ax.set(.13,0,-.045)).y+=m;creux(1,az.set(.13,0,-e));o.position.copy(ax).lerp(az,k).sub(ay.set(0,m,0).applyQuaternion(o.quaternion));
+  };
+  (h.suivent??=[]).push(suit);
+  return ()=>{h.suivent=h.suivent.filter(f=>f!==suit);for(const f of ote)f();for(const x of objets){x.removeFromParent();x.traverse(q=>q.geometry?.dispose())}};
+ }
+ // Un objet gagné, présenté puis rangé : dans la main levée, ou dans les deux s'il est large.
  const lever=function*(id,n=54){
-  annoncer(id);const h=recit.hero,o=objet(id,1.15),v=new T.Vector3(),w=new T.Vector3(),mains=()=>{const p=h.rig.parts;if(!o.parent)return;h.rig.root.updateMatrixWorld(true);v.setFromMatrixPosition(p['main-1'].matrixWorld);w.setFromMatrixPosition(p.main1.matrixWorld);v.add(w).multiplyScalar(.5);o.position.set(v.x+.1*cos(h.turn),v.y+.02,v.z-.1*sin(h.turn));o.rotation.y=h.turn+PI/2};
-  if(recit.skip)return;if(!(monde.shot?.k>=1)){const q=h.K||.82,a=cos(h.turn),b=-sin(h.turn);recit.cut([h.x+3.7*q*a-1.5*q*b,h.y+1.9*q,h.z+3.7*q*b+1.5*q*a],[h.x,h.y+1.42*q,h.z],34)}recit.L.root.add(o);recit.joue('hero','montre_objet','content');(h.suivent??=[]).push(mains);
-  try{yield* recit.wait(n)}finally{h.suivent=h.suivent.filter(f=>f!==mains);o.removeFromParent();o.traverse(q=>q.geometry?.dispose());recit.joue('hero','attente','content')}
+  annoncer(id);const h=recit.hero;
+  if(recit.skip)return;if(!(monde.shot?.k>=1)){const q=h.K||.82,a=cos(h.turn),b=-sin(h.turn);recit.cut([h.x+3.7*q*a-1.5*q*b,h.y+1.9*q,h.z+3.7*q*b+1.5*q*a],[h.x,h.y+1.42*q,h.z],34)}const lache=tenir(h,id);recit.joue('hero',['pomme','onigiri','sandwich',...DROITS].includes(id)?'brandit':'presente','content');
+  try{yield* recit.wait(n)}finally{lache();recit.joue('hero','attente','content')}
  };
 
  // ── Ce qu'il vient de gagner : l'image, le nom, l'effet. Une petite plaque par objet, qui s'efface seule sans retenir le joueur. Elle attend la fin d'un panneau ou d'un fondu.
@@ -97275,11 +97321,11 @@ const sac=(()=>{
   const habille=()=>{if(h.rig){world.remove(h.rig.root);h.rig=null}h.look={...P().fiche,...essai};h.sac=story.sacDe({...P(),fiche:h.look});h.net=true};
   const annule=()=>{if(essai){essai=null;habille()}};
   const change=n=>{annule();k=wrap(k+n,CATS.length);i=0;page=0;place=-1;sound('menu')};
-  const fermer=()=>{annule();mange?.o.removeFromParent();recit.over=null;recit.rendre();h.dir=dir;h.geste='attente';h.humeur='calme';sound('menu');recit.garder();retour?.()};
+  const fermer=()=>{annule();mange?.lache();recit.over=null;recit.rendre();h.dir=dir;h.geste='attente';h.humeur='calme';sound('menu');recit.garder();retour?.()};
   const refuse=()=>{sound('fizzle');h.geste='hausse';h.humeur='calme';rafale=40};
   function agir(){
    const p=P(),q=liste()[i];if(!q)return;
-   if(id()==='soins'||id()==='boosts'){if(!R.utile(p,q)){refuse();return}const o=objet(q,['bento','repas','plat'].includes(q)?.55:.7);h.rig.parts.main1.add(o);o.position.set(.08,-.02,0);mange={q,o,n:0,boit:q==='isotonique',mains:['chaussures','serviette','fragment'].includes(q)};return}
+   if(id()==='soins'||id()==='boosts'){if(!R.utile(p,q)){refuse();return}const mains=['chaussures','serviette','fragment'].includes(q);mange={q,n:0,lache:tenir(h,q,!mains),mains,geste:mains?'presente':q==='isotonique'?'gorgee':PLATS.includes(q)?'baguettes':'croque'};return}
    if(id()==='pins'){
     if(place>=0){R.equiper(p,q,place);place=-1;sound('upgrade');accrocher(h);rafale=30;return}
     if(p.epingles.includes(q)){R.retirer(p,q);sound('menu');accrocher(h);return}
@@ -97301,9 +97347,9 @@ const sac=(()=>{
     if(was!==i){annule();sound('menu')}
    },
    step(){
-    age++;page++;if(id()==='pins'||id()==='soins')guidage.apprendre(id()==='pins'?'pins':'soin');if(rafale&&!--rafale){h.geste='attente';h.humeur='calme'}const dos=id()==='pins'&&P().drapeaux.sac_recu;
-    if(mange){const m=mange;m.n++;h.geste=m.mains?'montre_objet':m.boit?'boit':'mange';h.humeur=m.n>58?'joie':'content';if(!m.mains&&!m.boit&&m.n%18===9){sound('hist',0,.25,'passage')}
-     if(m.n===44){const pv=P().pv,r=R.utiliser(P(),m.q);sound(r?.soin?'ready':'upgrade');h.teinte=r?.soin?'#8affb0':'#ffd23a';m.pv=P().pv-pv}if(m.n>44)h.eclat=.45*max(0,1-(m.n-44)/26);if(m.n===50)m.o.removeFromParent();if(m.n>78){h.eclat=0;h.geste='attente';h.humeur='calme';mange=null;i=min(i,max(0,liste().length-1));if(!liste().length)dans=false}}
+    age++;page++;if(id()==='pins')guidage.apprendre('pins');if(rafale&&!--rafale){h.geste='attente';h.humeur='calme'}const dos=id()==='pins'&&P().drapeaux.sac_recu;
+    if(mange){const m=mange;m.n++;h.geste=m.geste;h.humeur=m.n>58?'joie':'content';if(!m.mains&&m.geste!=='gorgee'&&m.n%18===9){sound('hist',0,.25,'passage')}
+     if(m.n===44){const pv=P().pv,r=R.utiliser(P(),m.q);sound(r?.soin?'ready':'upgrade');h.teinte=r?.soin?'#8affb0':'#ffd23a';m.pv=P().pv-pv}if(m.n>44)h.eclat=.45*max(0,1-(m.n-44)/26);if(m.n===50)m.lache();if(m.n>78){h.eclat=0;h.geste='attente';h.humeur='calme';mange=null;i=min(i,max(0,liste().length-1));if(!liste().length)dans=false}}
     // Présenter le sac, ou se retourner.
     h.dir=dos?w+PI/2+.42:id()==='tenues'&&h.look.sac!=null&&liste()[i]==='sac'&&dans?w+PI/2+.7:w-PI/2+(mange?.25:.1);h.step(lieu);
     const X=cos(w),Z=-sin(w),K=h.K||.82,d=dos?2.15:3.9,y=h.y+(dos?1.52*K:1.02),o=dos?.52:.86,p=[h.x+sin(w)*d+X*o,y+(dos?.12:.3),h.z+cos(w)*d+Z*o],q=[h.x+X*o,y,h.z+Z*o],e=cam.p?.13:1;cam.p??=p.slice();cam.l??=q.slice();for(let j=0;j<3;j++){cam.p[j]+=(p[j]-cam.p[j])*e;cam.l[j]+=(q[j]-cam.l[j])*e}recit.cut(cam.p,cam.l,34);
@@ -97356,7 +97402,7 @@ const sac=(()=>{
     mot(txt('jetons',{n:p.objets.jetons||0}),x+W-30,y+34,27,'#ffd23a','right');const q=rayon[i],Y=y+H-104;outlined(txt('item_'+q),x+32,Y,38,paper,'left',W-70);menus.texte(txt('item_effet_'+q),x+32,Y+42,W-60,23,'#cfc4e8');c.restore();directions([backHelp],84)}};
   return pan;
  }
- return {objet,epingle,accrocher,decouvrir,trouvailles,ramasser,prendre,lever,annoncer,gagnes,quitter,recevoir,menu,etal,photo,dessine,CACHES,CATS,GLYPHES,FORMES,METAL,PLACES,image,reste,cle};
+ return {objet,epingle,accrocher,decouvrir,trouvailles,ramasser,prendre,lever,annoncer,gagnes,quitter,recevoir,menu,etal,tenir,PLATS,photo,dessine,CACHES,CATS,GLYPHES,FORMES,METAL,PLACES,image,reste,cle};
 })();
 
 </script><script>
@@ -101558,7 +101604,7 @@ const guidage=(()=>{
   {id:'course',touche:()=>keyName(cfg.binds[bindingBank(lastDevice)][fields.indexOf('ult')]),n:480,si:p=>dehors()&&!!navigation.guide&&flag('appris_guide')},
   {id:'velo',touche:()=>pad()?touch.menu('A'):keyName('Enter'),n:480,si:()=>velo.etat==='roule'},
   {id:'pins',touche:menu,n:480,si:p=>dehors()&&Partie.apres(p,'route')&&Object.keys(p.pins).length>1},
-  {id:'soin',touche:menu,n:480,si:p=>Regles.part(p)<.6&&Regles.soins.some(k=>p.objets[k])}];
+  {id:'encas',touche:()=>doigt()?iconChar('encas'):keyName(cfg.binds[bindingBank(lastDevice)][fields.indexOf('grab')]),n:480,si:p=>Regles.part(p)<.6&&Regles.soins.some(k=>p.objets[k])}];
  let cours=null,repos=0;
  const apprendre=id=>{if(P()&&!flag('appris_'+id)){flag('appris_'+id,true);if(cours?.id===id&&!cours.fin)cours.fin=1}};
  function lecons(){
@@ -101586,7 +101632,7 @@ const guidage=(()=>{
 
  // ── À chaque pas du joueur, puis à l'image.
  function pas(h){marche+=h.moved;sprint=h.moved>.05&&story.entree?.sprint?sprint+1:sprint;if(compte--<=0){compte=20;chercher()}rappel();lecons()}
- function draw(t){if(recit.scene||recit.over||recit.decor||recit.veil.k>.3||!recit.L||!P()?.drapeaux.prologue)return;boussole(t);mini(t);if(annonce)objectif(t);if(cours)lecon()}
+ function draw(t){if(encas.ouvert||recit.scene||recit.over||recit.decor||recit.veil.k>.3||!recit.L||!P()?.drapeaux.prologue)return;boussole(t);mini(t);if(annonce)objectif(t);if(cours)lecon()}
  const quitter=()=>{for(const m of marques)m.visible=false;cours=annonce=null;vu='';marche=sprint=repos=compte=0;signes=[]};
  return {grave,cap,pas1,rappeler,signe,pas,draw,signaler,apprendre,quitter,LECONS,FEU,SUIVI,get cours(){return cours},get annonce(){return annonce},get signes(){return signes},DONNE};
 })();
@@ -101913,7 +101959,7 @@ const navigation=(()=>{
   if(demande&&!recit.scene){if(C&&but_){if(demande.q==='guide'){if(!G||G.etat==='rentre')appeler()}else lancerAuto();demande=null}else if(++demande.n>200)demande=null}
   if(G&&!recit.scene)animer();if(h.sparkSac>0)h.sparkSac-=.03;
   if(!A)return u;
-  if(hypot(u?.x||0,u?.y||0)>.25||u&&(u.jump||u.light||u.guard||u.grab||u.pause||u.heavy||u.special)||veto()){lacher();return u}
+  if(hypot(u?.x||0,u?.y||0)>.25||u&&(u.jump||u.light||u.guard||u.pause||u.heavy||u.special)||veto()){lacher();return u}
   const d=piloter(h);if(!d)return u;const w=monde.eye.yaw,[dx,dz]=d;
   return {...u,x:cos(w)*dx-sin(w)*dz,y:-sin(w)*dx-cos(w)*dz,sprint:A.file,special:false,heavy:false,auto:true}}
  // Demandé depuis la carte : le menu se ferme, puis le guide sort ou la course part dès que le chemin est connu.
@@ -102043,6 +102089,66 @@ const velo=(()=>{
  const rentrer=()=>{if(!occupe()&&P())P().velo={...CHEZ}};
  const quitter=()=>{if(occupe())libere(recit.hero);Object.assign(M,{etat:null,v:0,h:0});if(V)V.root.visible=false};
  return {ENGINS,CHEZ,possible,appeler,monter,poser,rouler,dessiner,spot,rentrer,quitter,get etat(){return M.etat},get vitesse(){return M.v},M};
+})();
+
+</script><script>
+'use strict';
+// HISTOIRE, L'EN-CAS. Se soigner sans ouvrir le sac. Un appui : il croque ce qui convient, sans s'arrêter de marcher.
+// Maintenu : une étoile de Spark s'ouvre autour de lui, un aliment au bout de chaque branche. On vise, on relâche, il mange.
+const encas=(()=>{
+ const {sin,cos,atan2,hypot,min,max,abs,PI}=Math,P=()=>recit.P,H=()=>recit.hero,R=Regles,TAU=PI*2;
+ // En pas de 1/60 s. tenu : au-delà, l'étoile s'ouvre ; bouchee : la main est à la bouche, la santé revient ; fin : il a tout mangé.
+ const TENU=12,BOUCHEE=18,FIN=96;
+ let tenu=0,roue=null,M=null,pluie=null;
+ const poches=()=>R.soins.filter(q=>P().objets[q]);
+ // Le geste en cours : les bras seuls, les jambes continuent. Interrompu avant la bouchée, l'aliment reste dans le sac.
+ function mimer(geste,fin,lache=()=>{}){
+  finir();const h=H(),m=M={h,geste,fin,lache,n:0,q:null};h.bras=()=>[gestes.G[geste](m.n/75),min(1,m.n/8,max(0,(fin-m.n)/12))];return m}
+ function finir(){if(!M)return;M.lache();M.h.bras=null;M.h.eclat=0;M=null}
+ function manger(q){const m=mimer(sac.PLATS.includes(q)?'baguettes':'croque',FIN,sac.tenir(H(),q,true));m.q=q;guidage.apprendre('encas')}
+ // Rien à manger, ou rien à soigner : il hausse les épaules, et la jauge montre pourquoi.
+ function refuser(){sound('fizzle');progres.montrer();mimer('hausse',44)}
+ function avancer(){
+  const h=M.h;if(++M.n>=M.fin){finir();return}if(!M.q)return;
+  if(M.n===BOUCHEE){R.utiliser(P(),M.q);sound('ready');vibrate(0,10,60);h.teinte='#8affb0';pluie=0;story.garder()}
+  if(M.n>=BOUCHEE)h.eclat=.4*max(0,1-(M.n-BOUCHEE)/26);if(M.n===BOUCHEE||M.n===BOUCHEE+71)sound('hist',0,.25,'passage')}
+ // Appelé à chaque pas du joueur ; rend ses commandes, immobiles tant que l'étoile est ouverte.
+ function pas(u){
+  if(M)avancer();if(pluie!=null&&++pluie>50)pluie=null;
+  if(u?.grab){
+   if(tenu>=0)tenu++;
+   if(tenu===1){if(M?.q&&M.n<BOUCHEE)tenu=-1;else if(!R.juste(P())){refuser();tenu=-1}}
+   if(tenu===TENU){const l=poches();roue={l,i:l.indexOf(R.juste(P())),age:0,pousse:l.map(()=>0)};navigation.lacher();sound('hist',0,.4,'spark')}
+  }else{const q=roue?roue.l[roue.i]:tenu>0&&R.juste(P());roue=null;tenu=0;if(q)manger(q)}
+  if(!roue)return u;
+  roue.age++;roue.pousse=roue.pousse.map((k,i)=>k+((i===roue.i)-k)*.25);
+  if(hypot(u.x,u.y)>.5){const n=branches(),a=atan2(u.x,u.y),e=i=>abs(atan2(sin(a-i*TAU/n),cos(a-i*TAU/n)));let b=0;for(let i=1;i<roue.l.length;i++)if(e(i)<e(b)-1e-6)b=i;if(b!==roue.i&&e(b)<TAU/n*.75){roue.i=b;sound('menu')}}
+  return {...u,x:0,y:0,sprint:false,jump:false,guard:false}}
+ // Quatre branches comme le Spark ; une de plus pour chaque aliment au-delà.
+ const branches=()=>max(4,roue.l.length);
+ // Fermer sans manger. Le bouton encore tenu ne rouvre rien.
+ const fermer=()=>{if(roue)sound('menu');roue=null;if(tenu)tenu=-1};
+ const poser=()=>{finir();fermer()};
+
+ function draw(t){
+  const h=H(),K=h.K||.82;
+  if(pluie!=null){const k=pluie/50;for(let i=0;i<6;i++){const s=monde.noise(i*3.7),[x,y,ok]=recit.outXY(h.x+.5*sin(i*2.4),h.y+K*(.7+.5*s),h.z+.5*cos(i*2.4));if(ok){c.globalAlpha=sin(PI*min(1,k*(1+.3*s)));star(x,y-90*k*(.6+s),5+6*s,i%2?'#ffd23a':'#8affb0',t+i)}}c.globalAlpha=1}
+  if(!roue)return;
+  const p=P(),{l,i:choisi,age,pousse}=roue,n=branches(),k=settle(age/14),[X,Y]=recit.outXY(h.x,h.y+.95*K,h.z),x=max(300,min(1300,X)),y=max(270,min(545,Y)),point=(a,r)=>[x+sin(a)*r,y-cos(a)*r];
+  c.save();c.globalAlpha=.45*k;box(0,0,1600,900,'#100b1e');c.globalAlpha=k;
+  // Au doigt, un peu plus petite : le bouton tenu ne cache aucun aliment.
+  const z=lastDevice===touch.INDEX?.85:1;c.save();c.translate(x*(1-z),y*(1-z));c.scale(z,z);
+  // Une étoile de Spark dont il est le cœur : deux facettes par branche, sombres, en feu pour celle qu'on vise.
+  const D=PI/n,B=Array.from({length:n},(_,i)=>{const a=i*TAU/n-(1-k)*.9,v=pousse[i]||0;return {a,v,plein:i<l.length,r:((i<l.length?152:122)+24*v)*(.5+.5*k)}});
+  for(const {a,r} of B)poly([...point(a-D-.06,80),...point(a,r+15),...point(a+D+.06,80),...point(a,54)],ink);
+  for(const {a,v,r} of B){poly([...point(a-D,76),...point(a,r),...point(a,62)],v>.5?'#ffb03a':'#6a52a8');poly([...point(a+D,76),...point(a,r),...point(a,62)],v>.5?'#ff6a3a':'#44307a')}
+  l.forEach((q,i)=>{const {a,v,r}=B[i],[fx,fy]=point(a,r+42),f=46+10*v,s=2*f;disk(fx,fy,f+5,v>.5?'#ffd23a':ink);disk(fx,fy,f,v>.5?'#3a2050':'#241a40');c.drawImage(sac.photo(q),fx-s/2,fy-s/2-3,s,s);if(p.objets[q]>1)outlined('×'+p.objets[q],fx+f*.9,fy+f*.74,27,paper,'center')});
+  c.restore();
+  // Ce qu'on vise : son nom, et la santé qu'il rendrait en pâle sur la jauge.
+  const q=l[choisi],m=R.pvMax(p),g=R.gainDe(p,q),by=842;menus.cadre(590,by-46,420,92,'rgba(16,11,30,.94)');menus.mot(txt('item_'+q),800,by-20,30,'#fdf6e6','center',380);progres.icone('vitalite',622,by+20,15);progres.barre(650,by+11,220,18,p.pv/m,(p.pv+g)/m);menus.mot('+'+g,986,by+21,27,'#8ae08a','right',90);
+  c.restore()}
+ const txt=k=>recit.txt(k);
+ return {pas,draw,poser,fermer,get ouvert(){return !!roue},get roue(){return roue},get mange(){return M?.q||null}};
 })();
 
 </script><script>

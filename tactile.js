@@ -1,13 +1,14 @@
 'use strict';
-// Icônes de commande : une forme et une couleur par action, dans l'ordre de la planche (accueil/icones-data.js). tap, le doigt, et velo sont tracés ici.
-const iconNames=['jump','light','heavy','special','guard','grab','ult','pause','ok','back','info','reset','tap','velo'],iconSheet=new Image();iconSheet.src=iconImage;
+// Icônes de commande : une forme et une couleur par action, dans l'ordre de la planche (accueil/icones-data.js). tap, le doigt, velo et encas, l'onigiri, sont tracés ici.
+const iconNames=['jump','light','heavy','special','guard','grab','ult','pause','ok','back','info','reset','tap','velo','encas'],iconSheet=new Image();iconSheet.src=iconImage;
 const finger='M8.500 3.500a2.200 2.200 0 0 1 4.400 0V10l5 1.200c1.600.400 2.600 1.700 2.400 3.300l-.800 5.500c-.300 2-1.700 3-3.500 3H11.500c-1.500 0-2.500-.600-3.500-2L3.800 15.200c-1.200-1.800 1-3.600 2.600-2.200l2.100 1.800Z';
 const bike='M10 15.500a4 4 0 1 1-8 0a4 4 0 1 1 8 0M22 15.500a4 4 0 1 1-8 0a4 4 0 1 1 8 0M6 15.500L9.500 9H15.500L18 15.500M8.500 7H10.500M9 7.500L12 15.500L15.500 9L14.500 6H17.500';
+const rice='M9.500 4Q12 1 14.500 4L21.500 15.500Q23 20.500 18.500 21H5.500Q1 20.500 2.500 15.500ZM11 5.300L4.300 16.300Q3.600 19 6 19.200H18Q20.400 19 19.700 16.300L13 5.300Q12 4.200 11 5.300ZM8.500 19.200V13H15.500V19.200Z';
 // Dans un texte du jeu, une icône est un caractère privé : label (ui.js) la dessine à sa place.
 const iconChar=name=>String.fromCharCode(0xE000+iconNames.indexOf(name)),iconSplit=/([\uE000-\uE01F])/;
 function drawIcon(g,name,x,y,r){
- if(name!=='tap'&&name!=='velo'){const S=iconSheet.naturalHeight;if(S)g.drawImage(iconSheet,iconNames.indexOf(name)*S,0,S,S,x-r,y-r,2*r,2*r);return}
- const k=r*1.25/24;g.save();g.fillStyle='#f6ead2';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.translate(x-12*k,y-12*k);g.scale(k,k);g.fillStyle=g.strokeStyle='#151520';if(name==='tap')g.fill(new Path2D(finger));else{g.lineWidth=1.7;g.lineCap=g.lineJoin='round';g.stroke(new Path2D(bike))}g.restore();
+ if(!['tap','velo','encas'].includes(name)){const S=iconSheet.naturalHeight;if(S)g.drawImage(iconSheet,iconNames.indexOf(name)*S,0,S,S,x-r,y-r,2*r,2*r);return}
+ const k=r*1.25/24;g.save();g.fillStyle='#f6ead2';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.translate(x-12*k,y-12*k);g.scale(k,k);g.fillStyle=g.strokeStyle='#151520';if(name!=='velo')g.fill(new Path2D(name==='tap'?finger:rice),'evenodd');else{g.lineWidth=1.7;g.lineCap=g.lineJoin='round';g.stroke(new Path2D(bike))}g.restore();
 }
 // Commandes au doigt : une manette de plus, dessinée par-dessus le jeu. Tout le reste (menus, duel, réglages) la lit comme une vraie.
 // Elle naît au premier contact d'un doigt et s'efface dès qu'un clavier ou une autre manette sert.
@@ -16,8 +17,8 @@ const touch=(()=>{
  let box=null,shown=null;const faces=[],MENU={ok:0,back:1,info:2,velo:2,reset:3};
  // [action en combat, commande dans les menus, droite, bas, petit] en unités de bouton, aux places d'une manette.
  const layout=[['jump','ok',2,.9],['special','back',1.05,1.85],['light','info',2.95,1.85],['heavy','reset',2,2.8],['guard','',4.1,.9,1],['grab','',4.1,2.05,1],['ult','',3.2,3.1,1],['pause','',.9,3.6,1]];
- // Mode Histoire. En promenade : agir, sprinter, le vélo, la carte, le menu. Pendant une scène ou un panneau, on touche l'image ; il reste un bouton, tenu pour passer ou touché pour revenir.
- const PLACES={route:{jump:'ok',special:'special',light:'velo',heavy:'reset',ult:'ult',pause:'pause'},scene:{pause:'pause'},retour:{pause:'back'}};
+ // Mode Histoire. En promenade : agir, sprinter, le vélo, manger, la carte, le menu. Pendant une scène ou un panneau, on touche l'image ; il reste un bouton, tenu pour passer ou touché pour revenir.
+ const PLACES={route:{jump:'ok',special:'special',light:'velo',heavy:'reset',grab:'encas',ult:'ult',pause:'pause'},scene:{pause:'pause'},retour:{pause:'back'}};
  const nameOf=(mode,field,menu)=>mode==='fight'?field:mode==='menu'?menu:PLACES[mode]?.[field]||'';
  const context=()=>{
   if(lastDevice!==INDEX||['boot','intro'].includes(screenId))return '';if(screenId==='fight'||screenId==='setup'&&setup.trying)return 'fight';
@@ -26,7 +27,7 @@ const touch=(()=>{
   if(screenId==='aventure'&&recit.over?.choisir)return '';
   if(screenId==='aventure'&&!recit.over)return recit.scene?'scene':'route';
   return innerHeight>innerWidth?'menu':story.handles(screenId)?'retour':''};
- const bikeFace=`center/100% url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 30 30"><circle cx="12" cy="12" r="15" fill="#f6ead2"/><path d="${bike}" fill="none" stroke="#151520" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`)}")`;
+ const face=trait=>`center/100% url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 30 30"><circle cx="12" cy="12" r="15" fill="#f6ead2"/>${trait}</svg>`)}")`,FACES={velo:face(`<path d="${bike}" fill="none" stroke="#151520" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>`),encas:face(`<path d="${rice}" fill="#151520" fill-rule="evenodd"/>`)};
  // Une action suit son bouton, même réattribué dans Options › Touches.
  const buttonOf=field=>cfg.binds[2][fields.indexOf(field)];
  const press=(i,on)=>{pad.buttons[i]={pressed:on,value:+on}};
@@ -55,7 +56,7 @@ const touch=(()=>{
   for(const [field,menu,x,y,small] of layout){
    const b=document.createElement('button');b.tabIndex=-1;if(small)b.className='s';faces.push({b,field,menu});
    b.style.right=`calc(env(safe-area-inset-right) + var(--u)*${x})`;b.style.bottom=`calc(env(safe-area-inset-bottom) + var(--lift) + var(--u)*${y})`;
-   let at=0,i=0;b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);at=performance.now();i=MENU[b.dataset.k]??buttonOf(b.dataset.k);press(i,true);b.classList.add('on')};
+   let at=0,i=0;b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);at=performance.now();i=MENU[b.dataset.k]??buttonOf(b.dataset.k==='encas'?'grab':b.dataset.k);press(i,true);b.classList.add('on')};
    // Un appui plus court qu'une image passerait inaperçu : il dure au moins 50 ms.
    b.onpointerup=b.onpointercancel=()=>{const down=at,k=i;b.classList.remove('on');setTimeout(()=>{if(at===down)press(k,false)},Math.max(0,50-(performance.now()-at)))};
    box.append(b);
@@ -73,7 +74,7 @@ const touch=(()=>{
    if(!box)return;const next=context();
    if(next!==shown){
     shown=next;box.style.display=next?'':'none';box.firstChild.style.display=PLACES[next]&&next!=='route'?'none':'';if(!next||PLACES[next]){pad.axes.fill(0);pad.buttons.forEach((_,i)=>press(i,false))}
-    for(const {b,field,menu} of faces){const name=nameOf(next,field,menu);b.style.display=name?'':'none';if(name){b.style.background=name==='velo'?bikeFace:'';if(name!=='velo')b.style.backgroundPositionX=iconNames.indexOf(name)/11*100+'%';b.dataset.k=name;b.setAttribute('aria-label',tr({ok:'menu.confirm',back:'menu.back',info:'touch.info',velo:'story.lecon_appel',reset:next==='route'?'story.page_carte':'touch.other'}[name]||bindNames[fields.indexOf(name)]))}}
+    for(const {b,field,menu} of faces){const name=nameOf(next,field,menu);b.style.display=name?'':'none';if(name){b.style.background=FACES[name]||'';if(!FACES[name])b.style.backgroundPositionX=iconNames.indexOf(name)/11*100+'%';b.dataset.k=name;b.setAttribute('aria-label',tr({ok:'menu.confirm',back:'menu.back',info:'touch.info',velo:'story.lecon_appel',encas:'story.lecon_encas',reset:next==='route'?'story.page_carte':'touch.other'}[name]||bindNames[fields.indexOf(name)]))}}
    }
    // « Fiche » et « autre choix » n'apparaissent que sur les écrans qui s'en servent.
    if(shown==='menu')for(const {b,menu} of faces)if(menu==='info'||menu==='reset')b.style.display=zones.some(z=>z.cmd===menu)?'':'none';

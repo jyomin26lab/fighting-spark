@@ -290,7 +290,9 @@ const monde=(()=>{
    if(this.libre){this.p.play=null;this.p.anim=this.libre}
    else{
     if(!this.v||this.net){this.v=g.slice();this.net=false}else{const k=seul&&!this.furtif?1:1-(this.mime?.4:seul?.58:.8)**(dt*60);for(let i=0;i<g.length;i++)this.v[i]+=(g[i]-this.v[i])*k}
-    const v=A?A.fondre(this.v):this.v.slice();if(this.charge&&this.moved>.012){const w=gestes.G.porte_sac(t);for(let i=6;i<12;i++)v[i]=w[i]}
+    const v=A?A.fondre(this.v):this.v.slice();
+    // bras : ce que font les mains pendant que les jambes continuent (encas.js). Elles suivent le buste quand il se penche pour courir.
+    if(this.bras){const [w,k]=this.bras(),a=v[2]-w[2],C=cos(a),S=sin(a);for(const i of [6,9]){const X=w[i]-w[0],Y=w[i+1]-w[1],q=[v[0]+X*C+Y*S,v[1]+Y*C-X*S,w[i+2]];q.forEach((e,j)=>v[i+j]+=(e-v[i+j])*k)}}else if(this.charge&&this.moved>.012){const w=gestes.G.porte_sac(t);for(let i=6;i<12;i++)v[i]=w[i]}
     if(this.outil==='tablette')for(let i=6;i<9;i++)v[i]=this.v[i];
     if(this.lx!=null){const a=atan2(-(this.lz-this.z),this.lx-this.x)-this.turn,q=atan2(sin(a),cos(a));this.hx=(this.hx||0)+(max(-1.1,min(1.1,-q))-(this.hx||0))*.14;this.oeil=-q-this.hx;
      // On regarde quelqu'un dans les yeux : plus petit, on baisse la tête ; plus grand, on la lève.

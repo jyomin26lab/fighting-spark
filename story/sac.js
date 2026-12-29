@@ -11,9 +11,9 @@ const sac=(()=>{
   pomme:b=>{b.blob(0,.13,0,.14,.125,.14,0xe8392c,3,.05,[0xb82430,0xe8392c,0xff6a48]);b.bar([0,.22,0],[.025,.31,0],.022,0x6a4226);b.tri([.02,.27,0],[.13,.33,.02],[.09,.25,.03],0x6cc04a);b.tri([.09,.25,.03],[.13,.33,.02],[.02,.27,0],0x4a9a3a)},
   onigiri:b=>{prisme(b,[[-.17,.03],[-.13,0],[.13,0],[.17,.03],[.045,.27],[0,.29],[-.045,.27]],-.06,.06,RIZ);b.box(0,-.004,0,.13,.13,.135,ALGUE)},
   sandwich:b=>{const t=k=>[[-.17*k,0],[.17*k,0],[-.17*k,.3*k]];for(const [z,h,c,k] of [[-.075,.04,PAIN,1],[-.034,.016,0x7cc84e,1.06],[-.018,.02,0xf04a3a,.98],[.002,.016,0xffd23a,1.05],[.018,.02,0xf4a0a0,1],[.038,.04,PAIN,1]])prisme(b,t(k),z,z+h,c,c===PAIN?MIE:c)},
-  bento:b=>{b.box(0,0,0,.42,.12,.3,0xc8283a,{tx:1.04,tz:1.04});b.box(0,.1,0,.38,.03,.26,0x2a1c24);b.box(-.1,.11,0,.17,.05,.24,RIZ);b.blob(-.1,.17,0,.028,.02,.028,0xe8392c,1,0);for(const z of [-.07,.02])b.blob(.06,.14,z,.05,.035,.045,PAIN,2,.1);b.box(.14,.11,-.05,.07,.045,.1,0xffd84a);b.blob(.13,.14,.07,.05,.04,.045,0x5cb84a,4,.2);b.bar([-.22,.16,.17],[.22,.17,.19],.016,BOIS);b.bar([-.22,.16,.2],[.22,.17,.21],.016,BOIS)},
-  repas:b=>{b.cyl(0,0,0,.1,.2,.13,12,0x2a6fb8);b.cyl(0,.128,0,.185,.185,.012,12,0xf0c070);b.blob(-.06,.15,.02,.09,.04,.08,RIZ,2,.1);b.blob(.08,.155,-.03,.07,.04,.06,0xb8603a,3,.12);b.blob(.05,.16,.08,.045,.035,.04,0xffffff,1,.03);b.blob(.05,.185,.08,.02,.014,.02,0xffb02a,1,0);b.blob(-.05,.16,-.09,.05,.035,.035,0x62bc4c,5,.2);b.bar([.12,.13,.12],[.3,.3,.2],.014,BOIS);b.bar([.15,.13,.09],[.33,.29,.17],.014,BOIS)},
-  plat:b=>FORMES.repas(b),
+  bento:(b,servi)=>{b.box(0,0,0,.42,.12,.3,0xc8283a,{tx:1.04,tz:1.04});b.box(0,.1,0,.38,.03,.26,0x2a1c24);b.box(-.1,.11,0,.17,.05,.24,RIZ);b.blob(-.1,.17,0,.028,.02,.028,0xe8392c,1,0);for(const z of [-.07,.02])b.blob(.06,.14,z,.05,.035,.045,PAIN,2,.1);b.box(.14,.11,-.05,.07,.045,.1,0xffd84a);b.blob(.13,.14,.07,.05,.04,.045,0x5cb84a,4,.2);if(!servi){b.bar([-.22,.16,.17],[.22,.17,.19],.016,BOIS);b.bar([-.22,.16,.2],[.22,.17,.21],.016,BOIS)}},
+  repas:(b,servi)=>{b.cyl(0,0,0,.1,.2,.13,12,0x2a6fb8);b.cyl(0,.128,0,.185,.185,.012,12,0xf0c070);b.blob(-.06,.15,.02,.09,.04,.08,RIZ,2,.1);b.blob(.08,.155,-.03,.07,.04,.06,0xb8603a,3,.12);b.blob(.05,.16,.08,.045,.035,.04,0xffffff,1,.03);b.blob(.05,.185,.08,.02,.014,.02,0xffb02a,1,0);b.blob(-.05,.16,-.09,.05,.035,.035,0x62bc4c,5,.2);if(!servi){b.bar([.12,.13,.12],[.3,.3,.2],.014,BOIS);b.bar([.15,.13,.09],[.33,.29,.17],.014,BOIS)}},
+  plat:(b,servi)=>FORMES.repas(b,servi),
   isotonique:b=>{b.cyl(0,0,0,.075,.08,.2,10,0x38b8f0);b.cyl(0,.2,0,.08,.035,.06,10,0x38b8f0);b.cyl(0,.07,0,.082,.083,.09,10,0xfdf8ea,{open:1});b.at(0,.115,.083,0,()=>b.etoile(0,0,0,.04,0xff6a3a,.008));b.cyl(0,.26,0,.04,.04,.05,8,0xff6a3a)},
   barre:b=>{b.at(0,.02,0,0,()=>{b.box(0,0,0,.34,.07,.13,0xff8a2a,{tz:.8});b.box(0,.012,0,.4,.02,.12,0xffd23a);b.box(.1,.004,0,.09,.072,.132,0x4a2a1c,{tz:.8})})},
   chaussures:b=>{for(const s of [-1,1])b.at(0,0,s*.085,s*-.12,()=>{b.box(.02,0,0,.3,.035,.12,0xffffff);b.box(.05,.035,0,.22,.06,.11,0x2ad0c0,{tx:.8,tz:.8});b.box(-.06,.035,0,.12,.13,.11,0x2ad0c0,{tz:.8});b.box(-.06,.16,0,.08,.012,.07,0x1a2a3a);b.tri([-.1,.12,s*.058],[-.24,.2,s*.075],[-.09,.06,s*.06],0xfff4d8);b.tri([-.09,.06,s*.06],[-.24,.2,s*.075],[-.1,.12,s*.058],0xfff4d8)})},
@@ -24,7 +24,7 @@ const sac=(()=>{
   carte:b=>{b.at(0,.05,0,0,()=>{b.box(0,0,0,.36,.22,.016,0xfdf6e6);b.box(0,.17,.002,.36,.05,.016,0xf08a2a);b.box(-.1,.03,.003,.1,.12,.016,0x3aa8c8);b.at(.09,.09,.012,0,()=>b.etoile(0,0,0,.05,0xff6a3a,.01))})},
   barrette:b=>{b.bar([-.15,.05,0],[.15,.05,0],.035,0xf0a0c0);b.at(.06,.09,.02,0,()=>b.etoile(0,0,0,.09,0xffd23a,.03))}
  };
- const objet=(id,k=1)=>{const g=new T.Group(),b=new Moule();FORMES[id](b);b.mesh(g);g.scale.setScalar(k);return g};
+ const objet=(id,k=1,servi)=>{const g=new T.Group(),b=new Moule();FORMES[id](b,servi);b.mesh(g);g.scale.setScalar(k);return g};
 
  // ── Pin's : le contour de l'illustration découpé dans le métal, l'émail posé dessus. Une rareté, un métal.
  const METAL=['#c4d0dc','#ffc83e','#a878ff','#ff6f91'],rarete=['pin_r0','pin_r1','pin_r2','pin_r3'],geos=new Map(),metaux=[];let email=null;
@@ -82,11 +82,43 @@ const sac=(()=>{
   if(id.startsWith('pin:')){yield* recevoir(id.slice(4));return}
   R.donner(P(),id);sound('hist',0,.6,'spark');yield* lever(id);recit.garder();
  };
- // Un objet levé devant soi, dans les deux mains, puis rangé.
+ // ── Dans ses mains. La paume se tourne vers l'objet et les doigts se referment dessus. Repère du corps : x devant, y en haut, z à sa droite.
+ // Une prise : [où pointent les doigts, où regarde la paume], en bas puis à la bouche.
+ const PLATS=['bento','repas','plat'],DROITS=['isotonique','barre'];
+ const PRISES={paume:[[.8,.15,-.45],[0,1,-.1]],bouche:[[.35,.75,-.4],[-.35,0,-.9]],droit:[[1,.1,-.25],[-.2,0,-1]],gorgee:[[-.5,.86,-.1],[0,0,-1]],pince:[[.5,-.2,-.8],[-.4,-.8,-.1]],becquee:[[-.15,.3,-.9],[-.8,-.3,0]]};
+ const mv=new T.Matrix4(),ax=new T.Vector3(),ay=new T.Vector3(),az=new T.Vector3(),q0=new T.Quaternion(),q1=new T.Quaternion();
+ const oriente=(q,[d,n],s)=>{const m=s<0?-1:1;ax.set(d[0],d[1],d[2]*m).normalize();az.set(n[0],n[1],n[2]*m).addScaledVector(ax,-ax.dot(az)).normalize().multiplyScalar(-s);ay.crossVectors(az,ax);return q.setFromRotationMatrix(mv.makeBasis(ax,ay,az))};
+ // Les doigts suivent un arc de rayon r, du côté de la paume.
+ const refermer=(g,s,r)=>{const q=g.clone(),p=q.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),w=-s*p.getZ(i);if(x>.1){const a=(x-.1)/r;p.setX(i,.1+(r-w)*sin(a));p.setZ(i,-s*(r-(r-w)*cos(a)))}}q.computeVertexNormals();return q};
+ // Rend de quoi reposer l'objet. mange : il va à la bouche ; sinon, il se montre.
+ function tenir(h,id,mange){
+  h.body();const p=h.rig.parts,deux=!mange&&!DROITS.includes(id)&&!['pomme','onigiri','sandwich'].includes(id),plat=mange&&PLATS.includes(id),droit=DROITS.includes(id),o=objet(id,deux||plat?1:.9,plat),corps=p.main1.parent,r=droit?.075:deux||plat?.3:.15,ote=[];
+  const ferme=(s,r)=>{const m=p['main'+s],g=m.geometry;m.geometry=refermer(g,s,r);ote.push(()=>{m.geometry.dispose();m.geometry=g})};
+  if(!plat)ferme(1,r);if(deux||plat)ferme(-1,r);corps.add(o);const objets=[o];let bag=null;
+  if(plat){ferme(1,.07);const b=new Moule();b.bar([-.1,.0,-.012],[.27,0,-.006],.014,BOIS);b.bar([-.1,.02,.012],[.27,.006,.006],.014,BOIS);b.blob(.27,0,0,.035,.03,.035,RIZ,2,.1);bag=new T.Group();b.mesh(bag);corps.add(bag);objets.push(bag)}
+  const creux=(s,v)=>v.applyQuaternion(p['main'+s].quaternion).add(p['main'+s].position),[bas,sommet]=plat?[.53,.6]:[.33,.6];
+  // Où en est la main entre le plat et la bouche, dans le repère du buste : il peut courir penché.
+  const haut=()=>max(0,min(1,(ay.copy(p.main1.position).sub(p.veste.position).applyQuaternion(q0.copy(p.veste.quaternion).invert()).y-bas)/(sommet-bas)));
+  const suit=()=>{
+   const k=mange?ease(haut()):0,A=p.main1,B=p['main-1'];
+   if(deux||plat){oriente(B.quaternion,[[.9,.05,deux?-.1:-.45],[0,1,deux?-.45:-.1]],-1)}
+   if(deux){oriente(A.quaternion,[[.9,.05,-.1],[0,1,-.45]],1);creux(1,ay.set(.13,0,-.05));creux(-1,az.set(.13,0,.05));o.position.copy(ay).add(az).multiplyScalar(.5);o.rotation.set(0,PI/2,0);return}
+   const [a,b]=plat?['pince','becquee']:droit?['droit',id==='barre'?'bouche':'gorgee']:['paume','bouche'];oriente(q0,PRISES[a],1);oriente(q1,PRISES[b],1);A.quaternion.slerpQuaternions(q0,q1,k);
+   if(plat){creux(-1,o.position.set(.13,0,.05));o.rotation.set(0,PI/2,0);// Les pointes vont exactement du plat à la bouche.
+    creux(1,bag.position.set(.1,.03,-.05));ay.copy(o.position);ay.y+=.2;bag.quaternion.setFromUnitVectors(ax.set(1,0,0),ay.lerp(az.set(0,-.15,.27).applyQuaternion(p.visage.quaternion).add(p.visage.position),k).sub(bag.position).normalize());return}
+   if(droit){const b=id==='barre';creux(1,b?o.position.set(.1,0,-.115):o.position.set(.1,-.13,-.075));o.quaternion.copy(A.quaternion);if(b)o.rotateZ(PI/2).rotateX(PI/2);return}
+   // Posé debout dans la paume, puis tenu par le côté, la pointe vers la bouche.
+   const [m,e,a1]=id==='pomme'?[.12,.12,.4]:[.11,.07,1];q0.setFromAxisAngle(ay.set(0,1,0),PI/2*(1-k));q1.setFromAxisAngle(ay.set(0,0,1),a1*k);o.quaternion.multiplyQuaternions(q1,q0);
+   creux(1,ax.set(.13,0,-.045)).y+=m;creux(1,az.set(.13,0,-e));o.position.copy(ax).lerp(az,k).sub(ay.set(0,m,0).applyQuaternion(o.quaternion));
+  };
+  (h.suivent??=[]).push(suit);
+  return ()=>{h.suivent=h.suivent.filter(f=>f!==suit);for(const f of ote)f();for(const x of objets){x.removeFromParent();x.traverse(q=>q.geometry?.dispose())}};
+ }
+ // Un objet gagné, présenté puis rangé : dans la main levée, ou dans les deux s'il est large.
  const lever=function*(id,n=54){
-  annoncer(id);const h=recit.hero,o=objet(id,1.15),v=new T.Vector3(),w=new T.Vector3(),mains=()=>{const p=h.rig.parts;if(!o.parent)return;h.rig.root.updateMatrixWorld(true);v.setFromMatrixPosition(p['main-1'].matrixWorld);w.setFromMatrixPosition(p.main1.matrixWorld);v.add(w).multiplyScalar(.5);o.position.set(v.x+.1*cos(h.turn),v.y+.02,v.z-.1*sin(h.turn));o.rotation.y=h.turn+PI/2};
-  if(recit.skip)return;if(!(monde.shot?.k>=1)){const q=h.K||.82,a=cos(h.turn),b=-sin(h.turn);recit.cut([h.x+3.7*q*a-1.5*q*b,h.y+1.9*q,h.z+3.7*q*b+1.5*q*a],[h.x,h.y+1.42*q,h.z],34)}recit.L.root.add(o);recit.joue('hero','montre_objet','content');(h.suivent??=[]).push(mains);
-  try{yield* recit.wait(n)}finally{h.suivent=h.suivent.filter(f=>f!==mains);o.removeFromParent();o.traverse(q=>q.geometry?.dispose());recit.joue('hero','attente','content')}
+  annoncer(id);const h=recit.hero;
+  if(recit.skip)return;if(!(monde.shot?.k>=1)){const q=h.K||.82,a=cos(h.turn),b=-sin(h.turn);recit.cut([h.x+3.7*q*a-1.5*q*b,h.y+1.9*q,h.z+3.7*q*b+1.5*q*a],[h.x,h.y+1.42*q,h.z],34)}const lache=tenir(h,id);recit.joue('hero',['pomme','onigiri','sandwich',...DROITS].includes(id)?'brandit':'presente','content');
+  try{yield* recit.wait(n)}finally{lache();recit.joue('hero','attente','content')}
  };
 
  // ── Ce qu'il vient de gagner : l'image, le nom, l'effet. Une petite plaque par objet, qui s'efface seule sans retenir le joueur. Elle attend la fin d'un panneau ou d'un fondu.
@@ -140,11 +172,11 @@ const sac=(()=>{
   const habille=()=>{if(h.rig){world.remove(h.rig.root);h.rig=null}h.look={...P().fiche,...essai};h.sac=story.sacDe({...P(),fiche:h.look});h.net=true};
   const annule=()=>{if(essai){essai=null;habille()}};
   const change=n=>{annule();k=wrap(k+n,CATS.length);i=0;page=0;place=-1;sound('menu')};
-  const fermer=()=>{annule();mange?.o.removeFromParent();recit.over=null;recit.rendre();h.dir=dir;h.geste='attente';h.humeur='calme';sound('menu');recit.garder();retour?.()};
+  const fermer=()=>{annule();mange?.lache();recit.over=null;recit.rendre();h.dir=dir;h.geste='attente';h.humeur='calme';sound('menu');recit.garder();retour?.()};
   const refuse=()=>{sound('fizzle');h.geste='hausse';h.humeur='calme';rafale=40};
   function agir(){
    const p=P(),q=liste()[i];if(!q)return;
-   if(id()==='soins'||id()==='boosts'){if(!R.utile(p,q)){refuse();return}const o=objet(q,['bento','repas','plat'].includes(q)?.55:.7);h.rig.parts.main1.add(o);o.position.set(.08,-.02,0);mange={q,o,n:0,boit:q==='isotonique',mains:['chaussures','serviette','fragment'].includes(q)};return}
+   if(id()==='soins'||id()==='boosts'){if(!R.utile(p,q)){refuse();return}const mains=['chaussures','serviette','fragment'].includes(q);mange={q,n:0,lache:tenir(h,q,!mains),mains,geste:mains?'presente':q==='isotonique'?'gorgee':PLATS.includes(q)?'baguettes':'croque'};return}
    if(id()==='pins'){
     if(place>=0){R.equiper(p,q,place);place=-1;sound('upgrade');accrocher(h);rafale=30;return}
     if(p.epingles.includes(q)){R.retirer(p,q);sound('menu');accrocher(h);return}
@@ -166,9 +198,9 @@ const sac=(()=>{
     if(was!==i){annule();sound('menu')}
    },
    step(){
-    age++;page++;if(id()==='pins'||id()==='soins')guidage.apprendre(id()==='pins'?'pins':'soin');if(rafale&&!--rafale){h.geste='attente';h.humeur='calme'}const dos=id()==='pins'&&P().drapeaux.sac_recu;
-    if(mange){const m=mange;m.n++;h.geste=m.mains?'montre_objet':m.boit?'boit':'mange';h.humeur=m.n>58?'joie':'content';if(!m.mains&&!m.boit&&m.n%18===9){sound('hist',0,.25,'passage')}
-     if(m.n===44){const pv=P().pv,r=R.utiliser(P(),m.q);sound(r?.soin?'ready':'upgrade');h.teinte=r?.soin?'#8affb0':'#ffd23a';m.pv=P().pv-pv}if(m.n>44)h.eclat=.45*max(0,1-(m.n-44)/26);if(m.n===50)m.o.removeFromParent();if(m.n>78){h.eclat=0;h.geste='attente';h.humeur='calme';mange=null;i=min(i,max(0,liste().length-1));if(!liste().length)dans=false}}
+    age++;page++;if(id()==='pins')guidage.apprendre('pins');if(rafale&&!--rafale){h.geste='attente';h.humeur='calme'}const dos=id()==='pins'&&P().drapeaux.sac_recu;
+    if(mange){const m=mange;m.n++;h.geste=m.geste;h.humeur=m.n>58?'joie':'content';if(!m.mains&&m.geste!=='gorgee'&&m.n%18===9){sound('hist',0,.25,'passage')}
+     if(m.n===44){const pv=P().pv,r=R.utiliser(P(),m.q);sound(r?.soin?'ready':'upgrade');h.teinte=r?.soin?'#8affb0':'#ffd23a';m.pv=P().pv-pv}if(m.n>44)h.eclat=.45*max(0,1-(m.n-44)/26);if(m.n===50)m.lache();if(m.n>78){h.eclat=0;h.geste='attente';h.humeur='calme';mange=null;i=min(i,max(0,liste().length-1));if(!liste().length)dans=false}}
     // Présenter le sac, ou se retourner.
     h.dir=dos?w+PI/2+.42:id()==='tenues'&&h.look.sac!=null&&liste()[i]==='sac'&&dans?w+PI/2+.7:w-PI/2+(mange?.25:.1);h.step(lieu);
     const X=cos(w),Z=-sin(w),K=h.K||.82,d=dos?2.15:3.9,y=h.y+(dos?1.52*K:1.02),o=dos?.52:.86,p=[h.x+sin(w)*d+X*o,y+(dos?.12:.3),h.z+cos(w)*d+Z*o],q=[h.x+X*o,y,h.z+Z*o],e=cam.p?.13:1;cam.p??=p.slice();cam.l??=q.slice();for(let j=0;j<3;j++){cam.p[j]+=(p[j]-cam.p[j])*e;cam.l[j]+=(q[j]-cam.l[j])*e}recit.cut(cam.p,cam.l,34);
@@ -221,5 +253,5 @@ const sac=(()=>{
     mot(txt('jetons',{n:p.objets.jetons||0}),x+W-30,y+34,27,'#ffd23a','right');const q=rayon[i],Y=y+H-104;outlined(txt('item_'+q),x+32,Y,38,paper,'left',W-70);menus.texte(txt('item_effet_'+q),x+32,Y+42,W-60,23,'#cfc4e8');c.restore();directions([backHelp],84)}};
   return pan;
  }
- return {objet,epingle,accrocher,decouvrir,trouvailles,ramasser,prendre,lever,annoncer,gagnes,quitter,recevoir,menu,etal,photo,dessine,CACHES,CATS,GLYPHES,FORMES,METAL,PLACES,image,reste,cle};
+ return {objet,epingle,accrocher,decouvrir,trouvailles,ramasser,prendre,lever,annoncer,gagnes,quitter,recevoir,menu,etal,tenir,PLATS,photo,dessine,CACHES,CATS,GLYPHES,FORMES,METAL,PLACES,image,reste,cle};
 })();

@@ -59,10 +59,12 @@ const Regles=(()=>{
  // ── Sac. Rien ne se consomme pour rien : santé pleine ou effet déjà là, l'objet reste.
  const donner=(p,id,n=1)=>{p.objets[id]=min(99,(p.objets[id]||0)+n)};
  const utile=(p,id)=>!!p.objets[id]&&!!OBJETS[id]&&(OBJETS[id].soin?p.pv<pvMax(p):!p.effets[id]&&Object.keys(p.effets).length<EFFETS_MAX);
+ // Ce qu'il mangerait de lui-même : le plus nourrissant dont rien ne se perd, sinon le plus léger. Rien s'il n'a pas faim.
+ const juste=p=>{const l=soins.filter(k=>utile(p,k)),q=l.filter(k=>gainDe(p,k)<pvMax(p)-p.pv);return q.at(-1)||l[0]||null};
  function utiliser(p,id){if(!utile(p,id))return null;if(!--p.objets[id])delete p.objets[id];if(OBJETS[id].soin)return {soin:soigner(p,gainDe(p,id))};p.effets[id]=OBJETS[id].duels;return {effet:id}}
  const obtenir=(p,id)=>{if(!PINS[id]||p.pins[id])return false;p.pins[id]=true;return true};
  // place : l'emplacement voulu ; sans lui, le premier libre. Un pin's n'est jamais porté deux fois.
  function equiper(p,id,place=p.epingles.slice(0,emplacements(p.niveau)).indexOf(null)){if(!p.pins[id]||place<0||place>=emplacements(p.niveau))return false;const i=p.epingles.indexOf(id);if(i>=0)p.epingles[i]=null;p.epingles[place]=id;caler(p);return true}
  function retirer(p,id){const i=p.epingles.indexOf(id);if(i<0)return false;p.epingles[i]=null;caler(p);return true}
- return {SANTE,STATS,SEUILS,OBJETS,PINS,EFFETS_MAX,soins,boosts,emplacements,stade,pin,valeur,force,pvBase,pvMax,part,etat,mods,allure,xp,soigner,gainDe,apresDuel,reposer,donner,utile,utiliser,obtenir,equiper,retirer,porte:(p,k)=>somme(p,k)>0,caler};
+ return {SANTE,STATS,SEUILS,OBJETS,PINS,EFFETS_MAX,soins,boosts,emplacements,stade,pin,valeur,force,pvBase,pvMax,part,etat,mods,allure,xp,soigner,gainDe,apresDuel,reposer,donner,utile,juste,utiliser,obtenir,equiper,retirer,porte:(p,k)=>somme(p,k)>0,caler};
 })();

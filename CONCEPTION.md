@@ -354,7 +354,7 @@ L’ordinateur appuie sur les mêmes boutons que le joueur. Il ne lit jamais ses
 - Ajouter une étape à l’histoire : son point dans `BUTS` (acte1.js) et son texte `obj_*`. Un nouvel intérieur : ce sur quoi il donne, dans `DONNE` (guide.js). Une leçon : une ligne dans `LECONS` (le moment, la touche, ce qui montre que c’est compris) et `lecon_*` ; elle ne se donne qu’une fois (drapeau `appris_*`).
 - `progres.js` : la jauge qui passe et s’efface, l’écran de niveau. `sac.js` : objets et pin’s en volume, trouvailles, écran du sac, étals. `repos.js` : maman, lit, infirmerie, cantine, épuisement.
 - Ajouter un objet : `OBJETS`, sa forme dans `FORMES` (sac.js), `item_*` et `item_effet_*`. Un pin’s : `PINS`, son image `pin-*` dans la planche, `pin_*` et `pin_effet_*`, puis une source, `sac.recevoir(id)`. Une trouvaille : une ligne dans `CACHES` ; elle ne revient jamais (`pris_*`). Vérifier qu’on peut marcher jusqu’à elle.
-- Tout objet reçu se dit : `sac.lever(id)` le montre dans les mains et affiche sa plaque (image, nom, effet) ; `sac.annoncer(id)` affiche la plaque seule, quand la scène montre déjà l’objet. Demandé par Alexandre le 29 décembre 2026. La plaque s’efface seule et ne retient jamais le joueur.
+- Tout objet reçu se dit : `sac.lever(id)` le montre dans les mains et affiche sa plaque (image, nom, effet) ; `sac.annoncer(id)` affiche la plaque seule, quand la scène montre déjà l’objet. Dans les mains, `sac.tenir(h,id,mange)` tourne la paume, referme les doigts et rend la fonction qui lâche : une main pour ce qui se croque ou se boit, deux pour ce qui est large, bol et baguettes pour un plat. Demandé par Alexandre le 29 décembre 2026. La plaque s’efface seule et ne retient jamais le joueur.
 - Un duel que le récit impose porte `recit:true` : il laisse au moins 1 PV et n’envoie jamais au lit.
 - Le pin’s « Fragment noir » vient de NULL ; l’Acte 1 n’en écrit pas le nom.
 - Textes : `story.*` dans les trois fichiers de langue. Une réplique enregistrée s’appelle `rec_<personnage>_<clé>` dans `sons/voix.json` ; le texte prend alors sa durée. Les neuf coachs sont enregistrés ; pour les autres, le texte murmure.
@@ -415,6 +415,7 @@ Le joueur choisit à tout moment entre regarder autour de lui, être guidé, ou 
 | `meneur.js` | Un compagnon qui ouvre la marche. |
 | `rencontres.js` | Les scènes de rue. |
 | `velo.js` | Le vélo, appelé d’un bouton (`appeler`) partout où `possible` le permet. Un autre engin : une ligne dans `ENGINS`. |
+| `encas.js` | Manger d’un bouton (`grab`) : un appui prend `Regles.juste`, maintenu il ouvre l’étoile. Les bras seuls jouent le geste (`h.bras`), les jambes continuent. Une scène ou un menu avant la bouchée rend l’aliment. |
 | `lieux/reperes.js` | Les repères de quartier et les panneaux de carrefour. |
 
 - **Le décor d’abord.** Une nouvelle zone doit se traverser sans boussole : un repère visible dès l’entrée, une rue principale plus large et sans trou de pavage, un panneau dessiné à chaque vrai carrefour (`reperes.panneau`, le nord en haut, un dessin par branche, aucun mot).

@@ -4653,7 +4653,7 @@ locales.en={
  'story.lecon_course':'Run to your goal (hold)',
  'story.lecon_carte':'Map',
  'story.lecon_pins':'Put on a pin',
- 'story.lecon_soin':'Eat to heal',
+ 'story.lecon_encas':'Eat (hold to choose)',
  'story.cap_n':'N',
  'story.cap_e':'E',
  'story.cap_s':'S',
