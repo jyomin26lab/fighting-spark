@@ -559,7 +559,8 @@ Images générées : elles entrent par `assets/atelier.py`, qui les range avec 1
 - `story/tenues.js` : ce que la fiche d'un habitant change au corps peint du héros. `silhouette(d)` en tire carrure, mâchoire, yeux, sourcils et proportions, enfant ou adulte (`corps`, `tete`, `yeux`, `sourcils`, `age`, `taille`, `cils`, `rides`, `barbe`).
 - Les habits taillés pour le héros suivent chaque carrure par une déformation (`carrure`), étoffes comprises : un vêtement ne se dessine qu'une fois.
 - Un adulte porte la coupe longue des mêmes vêtements (`GRANDS`, heros.js). Seul le héros a la semelle jaune et les bandes blanches aux doigts.
-- Les habits de métier et ceux d'un seul personnage (tablier, blouse, costume, NULL, Ohm, Alessia) s'ajoutent à `HAUTS`, `BAS` et `PIEDS` dans ce fichier ; leur nom va dans `haut`, `bas` ou `chaussures` de la fiche. Leurs options : `tete`, `bras`, `avant`, `fard`, `gant`, `nappes`.
+- Les habits de métier et ceux d'un seul personnage (tablier, blouse, costume, NULL, Ohm) s'ajoutent à `HAUTS`, `BAS` et `PIEDS` dans ce fichier ; leur nom va dans `haut`, `bas` ou `chaussures` de la fiche. Leurs options : `tete`, `bras`, `avant`, `fard`, `gant`, `nappes`.
+- Les visages se composent de listes, dans `tenues.js` : `VISAGES` (`tete`, 9 formes de crâne et de menton), `YEUX` (`yeux`, 9 types), `SOURCILS` (`sourcils`, 6), `NEZ` (`nez`, 5), et la couleur dans `EYES` d'`apparence.js` (`iris`, 14). Un passant ou un élève les tire au hasard, toujours les mêmes pour son numéro (`passant`, distribution.js). Le dessin de l'œil est dans `regard` (`peint.js`) : `forme` règle l'ouverture, `pupille` et `cils` le reste.
 - Barbe et rides sont découpées dans les facettes du visage (`fard`), pas posées dessus.
 - La foule est fondue en une seule pièce par personne (`monde.figure`), avec toutes les données de la peinture.
 - Contrôle : `node tests/etoffes.cjs` et `node tests/coiffures.cjs`.
@@ -571,6 +572,11 @@ Images générées : elles entrent par `assets/atelier.py`, qui les range avec 1
 - Pour en ajouter un : `peint.modele('nom',{proportions,profil,palette,traits,pieces,tissus})`, puis `modele:'nom'` dans sa fiche (`story/distribution.js`) et son fichier dans `index.html`. `wardrobe.peinte` fait l'aiguillage.
 - Ce qui pend est une toile (`story/toile.js`) habillée par `peint.patron`, avec les coupes d'`etoffes`. Contrôle : `node tests/etoffes.cjs`.
 - Docteur Kanda : `story/modeles/kanda.js`. Le gant, le cadran et le brassard sont à sa droite, les fioles et la sacoche à sa gauche. Avec sa tablette, il porte la sacoche sur la hanche : devant, elle la traverserait.
+
+### Alessia (`story/modeles/alessia.js`)
+
+- Copie de l'apparence de la combattante, en pause sur la branche `claude/project-thread-px4lm0` (`alessia/modele.js`) : ici, aucun de ses coups. Une retouche de l'une ne change pas l'autre.
+- Sa tête est petite pour le visage commun : elle est dessinée agrandie, `TETE` la ramène à sa taille et le cou compense. Le grand pinceau est porté dans le dos ; le lion, assis à côté d’elle, tourne la tête et remue la queue (`rig.suivre`).
 
 ### Fiona (`story/modeles/fiona.js`, identifiant interne `mei`)
 

@@ -12,9 +12,9 @@ const heros=(()=>{
   [.03,[[0,.209],[.076,.2],[.174,.142],[.213,.028],[.2,-.12],[.1,-.214],[0,-.235]]],[.11,[[0,.206],[.076,.197],[.174,.137],[.216,.018],[.2,-.125],[.1,-.222],[0,-.243]]],
   [.185,[[0,.178],[.07,.17],[.155,.112],[.2,.008],[.18,-.12],[.09,-.198],[0,-.214]]],[.272,[[0,.06],[.035,.058],[.07,.035],[.082,-.02],[.07,-.065],[.035,-.09],[0,-.095]]]];
  const SILHOUETTES={
-  1:{profil:CRANE,iris:0x5a3420,oreille:1,nez:1,traits:{},proportions:{height:.99,head:1.077,neck:.97,neckW:.7,torso:.94,shoulders:.6,chest:.6,waist:.6,pelvis:.84,depth:.8,upper:.8,fore:.8,thigh:.95,calf:1.02}},
+  1:{profil:CRANE,iris:0x5a3420,oreille:1,tempe:1,nez:[1,1,1],traits:{},proportions:{height:.99,head:1.077,neck:.97,neckW:.7,torso:.94,shoulders:.6,chest:.6,waist:.6,pelvis:.84,depth:.8,upper:.8,fore:.8,thigh:.95,calf:1.02}},
   // Joues plus rondes, yeux en amande posés plus bas, un coin de sourire ; les jambes sont un peu plus courtes.
-  2:{profil:CRANE.map(([y,h],j)=>[j===3?-.082:y,h.map(([x,z])=>[x*[1.15,1.02,1.01,1.01,1,1,1,1][j],z])]),iris:0x3a2620,oreille:.8,nez:.72,traits:{haut:-.038,oeil:[1.08,.94],sourcil:.0165,cils:true,repos:[[-.032,.003],[-.004,-.004],[.036,.008]]},
+  2:{profil:CRANE.map(([y,h],j)=>[j===3?-.082:y,h.map(([x,z])=>[x*[1.15,1.02,1.01,1.01,1,1,1,1][j],z])]),iris:0x3a2620,oreille:.8,tempe:1,nez:[.72,.72,.72],traits:{haut:-.038,oeil:[1.08,.94],sourcil:.0165,cils:true,repos:[[-.032,.003],[-.004,-.004],[.036,.008]]},
    proportions:{height:.99,head:1.13,neck:.95,neckW:.68,torso:.94,shoulders:.57,chest:.6,waist:.6,pelvis:.84,depth:.8,upper:.8,fore:.8,thigh:.86,calf:.97}}};
  // Le même crâne dans la forme attendue par coiffures.js et les accessoires : [hauteur, demi-largeur, avant, arrière]. Un rien plus large : son tour est moins rond que celui des habitants, il percerait les coupes rases.
  const silhouette=d=>d.heros?SILHOUETTES[d.heros]:tenues.silhouette(d);
@@ -232,9 +232,9 @@ const heros=(()=>{
   return {
    visage(A,P){
     if(extra!=='masque')for(const c of [-1,1]){ // oreilles décollées, un creux plus rouge
-     const or=(k,e)=>[[.05,.03],[.072,-.005],[.062,-.05],[.01,-.066],[-.055,-.045],[-.072,-.008],[-.04,.028]].map(([y,z])=>V(c*(.196+e*(1+z*-5)*.5),-.035+y*k*F.oreille*1.22,-.035+z*k*F.oreille*1.2));
+     const or=(k,e)=>[[.05,.03],[.072,-.005],[.062,-.05],[.01,-.066],[-.055,-.045],[-.072,-.008],[-.04,.028]].map(([y,z])=>V(c*(.196*F.tempe+e*(1+z*-5)*.5),-.035+y*k*F.oreille*1.22,-.035+z*k*F.oreille*1.2));
      A.gaine([or(.7,-.02),or(1.06,.07),or(.92,.1)],P.oreille);A.gaine([or(.66,.098),or(.5,.104)],P.oreille,{ao:.55})}
-    const q=(x,y,z)=>[x*F.nez,-.079+(y+.079)*F.nez,.205+(z-.205)*F.nez],n=(a,b,c,ao=0)=>A.tri(a,b,c,P.rose,{ao}),h=q(0,-.028,.207),b=q(0,-.079,.249),u=q(0,-.1,.208);for(const c of [-1,1]){const w=q(c*.025,-.09,.203),o=q(c*.014,-.045,.206);c>0?(n(h,o,b,.12),n(o,w,b,.12),n(b,w,u,.55)):(n(h,b,o),n(o,b,w),n(b,u,w,.55))}
+    const [nl,nh,ns]=F.nez,q=(x,y,z)=>[x*nl,-.079+(y+.079)*nh,.205+(z-.205)*ns],n=(a,b,c,ao=0)=>A.tri(a,b,c,P.rose,{ao}),h=q(0,-.028,.207),b=q(0,-.079,.249),u=q(0,-.1,.208);for(const c of [-1,1]){const w=q(c*.025,-.09,.203),o=q(c*.014,-.045,.206);c>0?(n(h,b,o,.12),n(o,b,w,.12),n(b,u,w,.55)):(n(h,o,b),n(o,w,b),n(b,w,u,.55))}
     coiffe(A,d,P,F.profil);chapeau(A,d,P,F.profil);H.tete?.(A,P,F.profil);
    },
    veste(A,P){
@@ -281,7 +281,7 @@ const heros=(()=>{
  const sacs=new Map(),couture=({forme,teinte})=>{const cle=forme+teinte;if(!sacs.has(cle)){const A=atelier(),B=atelier();FORMES[forme].coudre(A,B,teinte);sacs.set(cle,[A.geometrie(),B.geometrie()])}return sacs.get(cle)};
 
  // ── Montage. Un corps par fiche différente ; l'éditeur et la boutique en essaient beaucoup, les plus anciens s'effacent.
- const CLE=['heros','peau','cheveux','coiffure','accessoire','haut','bas','chaussures','palette','teintes','peint','monture','adulte','age','corps','tete','yeux','iris','sourcils','cils','barbe','rides','taille'],montes=new Map();
+ const CLE=['heros','peau','cheveux','coiffure','accessoire','haut','bas','chaussures','palette','teintes','peint','monture','adulte','age','corps','tete','nez','yeux','iris','sourcils','cils','barbe','rides','taille'],montes=new Map();
  function modele(d){
   const cle=JSON.stringify(CLE.map(k=>d[k]??0));let m=montes.get(cle);
   if(!m){
@@ -295,5 +295,5 @@ const heros=(()=>{
   }else montes.delete(cle);
   montes.set(cle,m);return m;
  }
- return {SILHOUETTES,CRANE,HAUTS,BAS,PIEDS,outils:{tissu,anneaux,LONG,FACES,partout,bandes,deux,cou,buste,blouson,ceinture,encolure,montant,col,boutons,ouverte,pan,tuyau,NU,jambes,poche,rond,tige,cheville,lacets,tour,echarpe,CUISSE,MOLLET},forme:d=>modele(d).forme(d),piece:(quoi,M)=>modele(M.look).piece(quoi,M),habille:(rig,M)=>modele(M.look).habille(rig,M)};
+ return {SILHOUETTES,CRANE,HAUTS,BAS,PIEDS,outils:{tissu,partout,bandes,deux,cou,buste,encolure,col,boutons,ouverte,pan,tuyau,NU,jambes,tige,cheville,lacets,tour,MOLLET},forme:d=>modele(d).forme(d),piece:(quoi,M)=>modele(M.look).piece(quoi,M),habille:(rig,M)=>modele(M.look).habille(rig,M)};
 })();

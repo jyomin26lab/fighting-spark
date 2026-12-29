@@ -20,29 +20,34 @@ const peint=(()=>{
  const REGARDS={calme:[.92,.32,0],decide:[.84,.66,-.007],colere:[.74,1.05,-.014],surprise:[1.22,-.35,.032,0,0,.8],triste:[.8,-.85,.012],inquiet:[1,-.7,.016],doux:[.88,-.02,.007],malin:[.72,.45,.006],plisse:[.5,.35,-.009],cote:[.92,.2,.002,.024],bas:[.62,-.05,0,0,-.016],
   joie:['arc',-.1,.016],rire:['arc',-.2,.024],ferme:['trait',.1,-.004]};
  // Le haut du visage : le regard y est découpé dans les facettes, rien n'est posé dessus.
- // S : le crâne ; traits : oeil [largeur, hauteur] en part de l'œil commun, ecart et haut : sa place, sourcil : demi-épaisseur, cils, severe : ce qui s'ajoute à la sévérité du regard, levres : hauteur de la bouche, repos : son tracé au repos, fard : le maquillage, liste de [polygones, tons].
- function regard(S,P,{oeil:[kw,kh]=[1,1],sourcil:e=.0135,cils=false,ecart:X=.098,haut:Y=-.002,severe=0,fard=[]},etat,g=0,mi=0,haut=0){
-  const A=atelier(),D=deuxCotes(A,P);let [o,sev,dy,ix=0,iy=0,ki=1]=REGARDS[etat];sev=min(1.05,sev+severe);if(mi&&typeof o==='number')o*=.42;if(haut){dy+=.012;iy+=.012}
+ // S : le crâne ; traits : oeil [largeur, hauteur] en part de l'œil commun, forme [arrondi (négatif : en amande), inclinaison (positive : vers la tempe), paupière lourde, joue qui remonte], pupille : taille de l'iris, ecart et haut : sa place,
+ // sourcil : demi-épaisseur, arcade [cambrure, chute vers la tempe], cils : 1 un trait à la tempe, 2 de longs cils, severe : ce qui s'ajoute à la sévérité du regard, levres : hauteur de la bouche, repos : son tracé au repos, fard : le maquillage, liste de [polygones, tons, options de decouper].
+ function regard(S,P,{oeil:[kw,kh]=[1,1],forme:[rond,incline,lourd,joue]=[0,0,0,0],pupille=1,sourcil:e=.0135,arcade:[arc,chute]=[0,0],cils=0,ecart:X=.098,haut:Y=-.002,severe=0,fard=[]},etat,g=0,mi=0,haut=0){
+  const A=atelier(),D=deuxCotes(A,P);let [o,sev,dy,ix=0,iy=0,ki=1]=REGARDS[etat];sev=min(1.05,sev+severe);ki*=pupille;if(mi&&typeof o==='number')o*=.42;if(haut){dy+=.012;iy+=.012}
   A.hull(S.slice(3).map(boucle),(i,j)=>P.peau,{bas:false,uv:xy,tag:face});A.lisser();
-  const W=.06*kw,H=.043*kh,m=(x,y)=>[X+x*W,Y+y];
+  const W=.06*kw,H=.043*kh,m=(x,y)=>[X+x*W,Y+y+incline*x*W];
   if(typeof o==='string'){
    const l=[-1,-.5,0,.5,1].map(u=>m(u,o==='arc'?H*(.75-1.05*u*u):-H*(.45-.5*u*u)));D(trait(l,.0068),'trait');if(o==='trait')D(trait([m(1,H*.05),m(1.25,H*.25)],.004),'trait');
   }else{
    // L'œil : coin intérieur bas, paupière haute qui monte vers la tempe, bord du bas presque plat.
-   const h=u=>H*o*(u<-.4?mix(.1,.92,(u+1)/.6):u<.45?mix(.92,1,(u+.4)/.85):mix(1,.3,(u-.45)/.55))-sev*H*.4*max(0,.35-u)*(u>-1?1:0),b=u=>-H*(.72-.5*u*u)*(o<.6?.8:1);
-   const oeil=[m(-1,-H*.12),m(-.45,b(-.45)),m(.4,b(.4)),m(1,H*.12),m(.5,max(h(.45),b(.4)+.006)),m(-.4,max(h(-.4),b(-.45)+.006))];D([oeil],'blanc');
+   const h=(u,k=1-lourd)=>H*o*k*(u<-.4?mix(.1,.92,(u+1)/.6):u<.45?mix(.92,1,(u+.4)/.85):mix(1,.3,(u-.45)/.55))-sev*H*.4*max(0,.35-u)*(u>-1?1:0),b=u=>-H*(.72-.5*u*u)*(o<.6?.8:1)*(1-joue),q=.3*rond;
+   // La paupière du haut, du coin intérieur à la tempe : le bord de l'œil, puis, si elle est lourde, son pli au-dessus.
+   const haute=k=>{const l=[m(-.4-q,max(h(-.4,k),b(-.45)+.006)),m(.5+q,max(h(.45,k),b(.4)+.006))];if(rond>0)l.splice(1,0,m(.05,max(h(.05,k),b(0)+.006)+H*.2*rond));return l},bord=haute();
+   D([[m(-1,-H*.12),m(-.45-q,b(-.45)),m(.4+q,b(.4)),m(1,H*.12),...bord.slice().reverse()]],'blanc');
    for(const s of [-1,1]){
     const cx=s*(X-.004)+ix*(ix?1:0)+g*.02,cy=Y-.001+iy,ov=(rx,ry,n=10,dx=0,dy=0)=>[Array.from({length:n},(_,i)=>[cx+dx+rx*cos((i+.5)*TAU/n),cy+dy+ry*sin((i+.5)*TAU/n)])];
     A.decouper('face',ov(.031*ki,.041*ki*kh),P.iris,{seul:[P.blanc]});A.decouper('face',ov(.0165*ki,.024*ki*kh,8,0,.004),P.noir,{seul:[P.iris]});A.decouper('face',ov(.0075,.009,6,-.011,.016),P.reflet,{seul:[P.iris,P.noir]});
    }
    // Trait de paupière épais, qui file vers la tempe.
-   const l=[m(-1.06,-H*.16),m(-.42,max(h(-.4),b(-.45)+.006)),m(.5,max(h(.45),b(.4)+.006)),m(1.04,H*.1)],ep=[.004,.0135,.0145,.008],c=l.map(([x,y],i)=>[x+(i===3?.014:0),y+ep[i]+(i===3?.006:0)]);
-   D(l.slice(1).map((q,i)=>[l[i],q,c[i+1],c[i]]),'trait');if(cils)D([[m(1,H*.1),m(1.42,H*.62),m(.8,H*.5)]],'trait');
+   const l=[m(-1.06,-H*.16),...bord,m(1.04,H*.1)],n=l.length-1,c=l.map(([x,y],i)=>[x+(i===n?.014:0),y+(i===0?.004:i===n?.014:mix(.0135,.0145,(i-1)/(n-2)))]);
+   if(lourd){const p=haute(1.1);D([[l[0],...bord,l[n],...p.reverse()]],'rose',{ao:.12,seul:[P.peau]})}
+   D(l.slice(1).map((q,i)=>[l[i],q,c[i+1],c[i]]),'trait');
+   if(cils)D([[m(1,H*.1),m(1.42,H*.62),m(.8,H*.5)]],'trait');if(cils>1){const [x,y]=bord.at(-1);D([[[x,y+.004],[x+W*.72,y+.026],[x-W*.34,y+.012]],[m(.94,H*.02),m(1.3,-H*.22),m(.8,-H*.16)]],'trait')}
   }
   // Sourcil : une barre franche, épaisse vers le nez, cassée puis effilée vers la tempe.
-  const y0=Y+H+.024+dy,n=[[.036,y0-sev*.024],[X+.024,y0+.026],[X+.078,y0-.002]];
+  const y0=Y+H+.024+dy,n=[[.036,y0-sev*.024],[X+.024,y0+.026+arc],[X+.078,y0-.002-chute]];
   D([[[n[0][0],n[0][1]-e*.75],[n[1][0],n[1][1]-e],[n[1][0]-.004,n[1][1]+e],[n[0][0]+.002,n[0][1]+e*1.05]],[[n[1][0],n[1][1]-e],[n[2][0],n[2][1]],[n[1][0]-.004,n[1][1]+e]]],'sourcil');
-  for(const [f,p] of fard)A.decouper('face',f,p);return fini(A);
+  for(const [f,p,o] of fard)A.decouper('face',f,p,o);return fini(A);
  }
  // Le bas du visage, avec la bouche.
  function machoire(S,P,{levres:Y=-.137,repos=[[-.03,0],[0,-.0025],[.03,0]],fard=[]},etat){
@@ -54,7 +59,7 @@ const peint=(()=>{
   else if(etat==='o')U([Array.from({length:8},(_,i)=>[.019*cos((i+.5)*TAU/8),Y-.006+.025*sin((i+.5)*TAU/8)])],'gorge');
   else if(etat==='dents'){U([[[-.044,Y+.014],[.044,Y+.014],[.05,Y-.004],[.036,Y-.022],[-.036,Y-.022],[-.05,Y-.004]]],'gorge');U([[[-.038,Y+.009],[.038,Y+.009],[.04,Y-.003],[-.04,Y-.003]],[[-.036,Y-.007],[.036,Y-.007],[.03,Y-.017],[-.03,Y-.017]]],'blanc')}
   else{const g=etat==='cri',w=g?.054:.034,h=g?.05:.026;U([bol(w,h)],'gorge');U([[[-w*.8,Y+.009],[0,Y+.003],[w*.8,Y+.009],[w*.72,Y-.003],[-w*.72,Y-.003]]],'blanc');if(g)U([[[-.026,Y-.036],[.026,Y-.036],[.016,Y-.049],[-.016,Y-.049]]],'langue')}
-  for(const [f,p] of fard)A.decouper('face',f,p);return fini(A);
+  for(const [f,p,o] of fard)A.decouper('face',f,p,o);return fini(A);
  }
 
  // ── Cheveux.

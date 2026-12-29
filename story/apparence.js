@@ -8,7 +8,7 @@ const wardrobe=(()=>{
  // ── Choix offerts par l'éditeur. L'ordre est enregistré dans les sauvegardes : on ajoute à la fin, on ne déplace rien.
  const SKINS=['#ffd9b8','#f7c09a','#eaa878','#d58a5a','#b8683b','#96502c','#74391f','#52281a'];
  const HAIRS=['#1a1722','#3a2320','#6b3a22','#a8602c','#e0a24a','#f6dc8c','#c8401f','#8a8fa0','#f1f1f4','#2a58c8','#23a08c','#e0508c','#7a46c8'];
- const EYES=['#5a3420','#2a1a16','#8a6a28','#2f8a4a','#2a7ad8','#5a5f78','#8a4ad0','#d0483a'];
+ const EYES=['#5a3420','#2a1a16','#8a6a28','#2f8a4a','#2a7ad8','#5a5f78','#8a4ad0','#d0483a','#2f9c98','#c07a24','#8c9cb4','#86a83c','#2c4aa0','#a85a34'];
  // Haut, accent, bas, chaussures.
  const PALETTES=[['#f4f1e6','#2a6fd8','#2b3350','#f4f1e6'],['#e8503a','#fff1d8','#2b3350','#f4f1e6'],['#2f9a6a','#ffd84a','#4a4238','#f4f1e6'],['#ffc23a','#26304a','#3a5a8c','#e8503a'],
   ['#5ab8e8','#fff6e0','#f0e2c4','#26304a'],['#8a5ad0','#f6d0ff','#2a2440','#f4f1e6'],['#f28ab0','#fff1f4','#5a6a8c','#fff1f4'],['#26304a','#ff8a2a','#1c2030','#ff8a2a'],
