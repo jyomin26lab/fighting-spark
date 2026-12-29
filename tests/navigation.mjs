@@ -1,9 +1,9 @@
-// node tests/navigation.mjs [trajets|retours|cas] — dans le vrai jeu : la course automatique relie les lieux de l'acte sans jamais traverser un mur ni se téléporter, et rend la main dès qu'il le faut.
+// node tests/navigation.mjs [routes|trajets|retours|cas] — dans le vrai jeu : la course automatique relie les lieux de l'acte sans jamais traverser un mur ni se téléporter, et rend la main dès qu'il le faut.
 import {spawn} from 'node:child_process'
 import fs from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
-const parts=process.argv[2]?[process.argv[2]]:['trajets','retours','cas'],proc=spawn(process.env.CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless=new','--remote-debugging-port=0','--user-data-dir='+fs.mkdtempSync(join(tmpdir(),'fs-')),'--no-first-run','--enable-unsafe-swiftshader','--disable-extensions','--mute-audio','about:blank'],{windowsHide:true})
+const parts=process.argv[2]?[process.argv[2]]:['routes','trajets','retours','cas'],proc=spawn(process.env.CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless=new','--remote-debugging-port=0','--user-data-dir='+fs.mkdtempSync(join(tmpdir(),'fs-')),'--no-first-run','--enable-unsafe-swiftshader','--disable-extensions','--mute-audio','about:blank'],{windowsHide:true})
 let rate=0
 try{
 const end=await new Promise((ok,no)=>{proc.on('error',no);proc.on('exit',c=>no(Error('Chrome '+c)));proc.stderr.on('data',d=>{const m=String(d).match(/ws:\/\/[^\s]+/);if(m)ok(m[0])})})
@@ -24,6 +24,12 @@ await run(`window.z0={x:0,y:0,rx:0,ry:0};window.VUS=Object.fromEntries(menus.ORD
   for(;n<max&&navigation.auto;n++){const a=performance.now();pas();long=Math.max(long,recit.scene?0:performance.now()-a);const h=recit.hero;if(recit.L.id!==l){l=recit.L.id;lieux.push(l)}else if(!recit.scene)saut=Math.max(saut,Math.hypot(h.x-x,h.z-z));x=h.x;z=h.z;if(performance.now()-t>40){await new Promise(r=>setTimeout(r));t=performance.now()}}
   return {s:+(n/60).toFixed(1),L:recit.L.id,x:+x.toFixed(1),z:+z.toFixed(1),saut:+saut.toFixed(2),lieux,long:Math.round(long),butees:navigation.bloques.length,reste:Math.round(Math.hypot(x-d.x,z-d.z)),motif:navigation.motif,arrive:recit.L.id===d.lieu&&Math.hypot(x-d.x,z-d.z)<4}}`)
 const dire=(ok,nom,r)=>{if(!ok)rate++;console.log(ok?'ok  ':'RATÉ',nom.padEnd(34),typeof r==='string'?r:JSON.stringify(r))}
+// ── Routes : rien de solide au milieu d'une rue, aucun distributeur dessus. La rue piétonne du centre (12,6 m) a ses bancs au milieu.
+if(parts.includes('routes'))for(const id of await run('await partie({drapeaux:{raccourci_foret:true,grille_stade:true}});return Object.keys(hikari.all)')){
+ const l=await run(`const id='${id}',l=new Set();while(!hikari.avancer(id,1e9));const L=monde.open(id),R=hikari.plans(id).routes;for(const m of L.def.morceaux)L.build(m);for(const a of L.anims)try{a.fn(a.o,0)}catch{}
+  for(const r of R)if(r.larg<12)for(const [x,z] of r.ax){const o={x,z,y:L.ground(x,z,9)};if(L.slide(o,.5)&&Math.hypot(o.x-x,o.z-z)>.05)l.add(r.nom+' '+x.toFixed()+','+z.toFixed())}
+  for(const i of [...hikari.all[id].tiles.values()].flatMap(t=>t.tous))if(i.prop==='distributeur')for(const r of R)if(r.ax.some(([x,z])=>Math.hypot(x-i.x,z-i.z)<r.larg/2+r.trot))l.add('distributeur sur '+r.nom);return [...l]`)
+ dire(!l.length,'routes libres : '+id,l)}
 // ── Trajets : [nom, départ, arrivée].
 if(parts.includes('trajets')||parts.includes('retours')){
  await run('await partie()')

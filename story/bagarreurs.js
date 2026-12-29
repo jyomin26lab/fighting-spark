@@ -10,7 +10,7 @@ const bagarreurs=(()=>{
  const GENS={
   rocco:['residentiel',8,-72,S,'poings','14 costaud epis c6 p1 rugby short montantes bandeau #e8402a #ffffff #26202e #ffc23a',3,'cour',.4,[2,-58]],
   lulu:['residentiel',44,13,S,'garde','11 fin couettes c3 p1 y4 kimono pantalon sandales bandeau #fff4e0 #ff5a8a #fff4e0 #ff5a8a',1,'dojo',.35],
-  riko:['centre',-7,160,N,'poings','16 elance queue c0 p4 cils debardeur short montantes bandeau #26202e #ff5a9a #ff5a9a #26202e',6,'marche',.8,[7,160]],
+  riko:['centre',-7,117.5,N,'poings','16 elance queue c0 p4 cils debardeur short montantes bandeau #26202e #ff5a9a #ff5a9a #26202e',6,'marche',.8,[7,117.5]],
   gus:['centre',62,8,O,'swing','16 rond court c1 p1 chemise pantalon basses lunettes #f4f6ff #e8402a #3a3f5a #5a3a2a',8,'toit',.7],
   vicky:['centre',-62,-3,S,'telephone','15 elance long c11 p2 cils teddy jupe montantes rondes #ff5fb0 #ffffff #26202e #ffffff',9,'marche',.75,[-78,-4]],
   koa:['plage',30,14,N,'etire','15 costaud ebouriffe c6 p4 debardeur bermuda sandales bandeau #18a8c8 #ffe04a #ff7a3a #6a4a3a',7,'riviere',.6,[16,10]],

@@ -160,7 +160,7 @@ const acte1=(()=>{
   const pas=suivre(),parle=say('ren','ren_passe',{...INCONNU,cam:false,regard:false,auto:true,humeur:'surprise'});let a=false,b=false;while(!(a&&b)){a||=pas.next().done;b||=parle.next().done;yield}finScene();
  }
  function* kaiRoute(){
-  const h=H(),K='kai',u=.555,w=-.832,a=(d,c)=>[h.x+u*d-w*c,h.z+w*d+u*c];scene(un('kai',{x:a(-13,1.7)[0],z:a(-13,1.7)[1],dir:1}));tourne('hero',{x:h.x+u,z:h.z+w});cut([h.x+u*7.5,h.y+1.8,h.z+w*7.5+1.4],[h.x-u*2,h.y+1.3,h.z-w*2],40);
+  const h=H(),K='kai',u=cos(h.dir),w=-sin(h.dir),a=(d,c)=>[h.x+u*d-w*c,h.z+w*d+u*c];scene(un('kai',{x:a(-13,1.7)[0],z:a(-13,1.7)[1],dir:1}));tourne('hero',{x:h.x+u,z:h.z+w});cut([h.x+u*7.5,h.y+1.8,h.z+w*7.5+1.4],[h.x-u*2,h.y+1.3,h.z-w*2],40);
   yield* va(K,[a(0,1.7),a(4.6,1.2)],{run:true});tourne(K,'hero');tourne('hero',K);yield* say(K,'kai_route_1',{...INCONNU,geste:'attente',humeur:'calme'});joue('hero','recule','surprise');yield* say(K,'kai_route_2',{...INCONNU,geste:'parle',humeur:'calme'});
   flag('kai_route',true);regarde(K,null);va(K,a(26,1),{run:true,wait:false}).next();R.shoot('hero',null,'gros');joue('hero','essouffle','surprise');yield* wait(70);finScene();
  }
@@ -430,7 +430,7 @@ const acte1=(()=>{
   zone('centre',-9,9,126,150,p=>p.etape==='route'&&!p.drapeaux.ren_passe,function*(){flag('ren_passe',true);yield* renPasse()}),
   zone('centre',-9,9,-82,-64,p=>p.etape==='route'&&!De.issue(p,'bus'),EP.busScolaire),
   zone('academie',-18,18,27,84,p=>p.etape==='coach'&&!De.issue(p,'ballon'),EP.ballon),
-  zone('route',-4,30,244,272,p=>p.etape==='route'&&!p.drapeaux.kai_route,kaiRoute),
+  zone('route',-152,152,196,222,p=>p.etape==='route'&&!p.drapeaux.kai_route,kaiRoute),
   zone('parc',-14,14,100,158,p=>p.etape==='route',renArrive),
   zone('parc',-26,26,-52,-30,p=>p.etape==='mei',mei),
   zone('scolaire',-9,9,-64,-44,p=>p.etape==='kai',kai),
@@ -504,7 +504,7 @@ const acte1=(()=>{
  // ── Carte, objectif, liens, objets : ce que lit le menu d'aventure. Le journal est dans quetes.js.
  const DEHORS={chambre:['residentiel',-62,106],palier:['residentiel',-62,106],foyer:['residentiel',-62,106],labo_accueil:['residentiel',-104,-30],labo:['residentiel',-104,-34],labo_bureau:['residentiel',-106,-34],labo_recherche:['residentiel',-102,-34],essai:['residentiel',-104,-38],festival:['centre',48,60],friche:['scolaire',88,-26],boutique:['centre',-66,-15],cafe:['centre',-46,8],librairie:['centre',51,-17],superette:['centre',116,-17],ecole:['academie',0,14],etage:['academie',0,10],toit:['academie',0,6],gymnase:['academie',130,4],galerie:['academie',-6,8],dojo:['academie',-130,12]};
  for(const [k,[zone,x,z]] of Object.entries(DEHORS))DEHORS[k]={zone,x,z,dir:S};
- const BUS={residentiel:[12,-30,O],centre:[8.4,-90,S],plage:[6,-70,O],route:[4.6,300,O],parc:[6.6,172,O],scolaire:[5,-34,O],academie:[6.4,180,N],labo:[-114,-7.6,S]};
+ const BUS={residentiel:[4.8,-30,O],centre:[5.2,-90,S],plage:[4.3,-70,O],route:[-1.8,300,O],parc:[4.8,170.6,O],scolaire:[4,-34,O],academie:[4.4,180,N],labo:[-114,-7.6,S]};
  // Le but du moment, à sa vraie place (la boussole y mène) ; la carte, elle, montre le bâtiment.
  const BUTS={maman:['foyer',2.6,-1.8],sortir:['labo',2.6,.8],labo:['labo',2.6,.8],choix:['labo',0,-.7],tuto:['labo',4.4,2.4],route:['parc',0,150],ren:['parc',0,60],mei:['parc',0,-40],kai:['scolaire',0,-56],pont:['academie',0,176],academie:['ecole',0,-1.2],journee:['ecole',28,-2.6],...Object.assign({},...CH.map(c=>c.buts||{}))};
  const but=p=>{const j=p===P()&&jeux.but();if(j)return j;const b=parCh('but',p)||(p.etape==='coach'?['academie',...academie.COACHS[p.style]]:p.etape==='ren'&&balle?.x!=null?['parc',balle.x,balle.z]:BUTS[p.etape]);return b?{lieu:b[0],x:b[1],z:b[2]}:null};

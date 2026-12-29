@@ -43,8 +43,11 @@ const hikari=(()=>{
   // Relief dessiné, plus les collines de la lisière, ouvertes devant chaque passage.
   relief(x,z){const [a,b,c,d]=this.def.bornes;let k=doux((max(a-x,x-c,b-z,z-d)+16)/38);if(this.bord&&z>this.bord.z-40)k*=max(0,(this.bord.z-z)/40);if(k)for(const s of this.plan.sorties)k*=doux(((s.nz?abs(x-s.x):abs(z-s.z))-s.l)/16);return this.def.relief(x,z)+k*(this.def.rebord??10)*(1+.22*sin(x*.11+z*.05)+.16*sin(z*.13-x*.04))}
   // Objets répétés le long d'une rue, des deux côtés ou d'un seul.
-  bordure(r,noms,pas,ecart,cote=0,de=0){let s=de,n=0;const d=r.L/(r.ax.length-1);r.ax.forEach(([x,z,gx,gz],i)=>{if(i*d<s)return;s+=pas;n++;for(const q of cote?[cote]:[-1,1]){const w=(r.larg/2+ecart)*q,X=x-gz*w,Z=z+gx*w,[a,b,c,e]=this.def.bornes;if(X<a-30||X>c+30||Z<b-30||Z>e+30||this.croise(X,Z,r))continue;this.met([].concat(noms)[n%[].concat(noms).length],X,Z,0)}})}
-  croise(x,z,sauf){return this.plan.routes.some(r=>r!==sauf&&r.ax.some(p=>hypot(p[0]-x,p[1]-z)<r.larg/2+1.6))||(this.prises||[]).some(([X,Z,a,b,c,s])=>{if(a<1)return false;const dx=x-X,dz=z-Z;return abs(dx*c-dz*s)<a+.6&&abs(dx*s+dz*c)<b+.6})}
+  bordure(r,noms,pas,ecart,cote=0,de=0){let s=de,n=0;const d=r.L/(r.ax.length-1);r.ax.forEach(([x,z,gx,gz],i)=>{if(i*d<s)return;s+=pas;n++;for(const q of cote?[cote]:[-1,1]){const w=(r.larg/2+ecart)*q,X=x-gz*w,Z=z+gx*w,[a,b,c,e]=this.def.bornes;if(X<a-30||X>c+30||Z<b-30||Z>e+30||this.croise(X,Z,r))continue;this.met([].concat(noms)[n%[].concat(noms).length],X,Z,atan2(gz*q,-gx*q))}})}
+  // Au bord d'une rue, à hauteur de (x,z) et de son côté : le point à cet écart du trottoir, tourné vers la chaussée.
+  bordDe(r,x,z,ecart){const [X,Z,gx,gz]=r.ax.reduce((m,p)=>hypot(p[0]-x,p[1]-z)<hypot(m[0]-x,m[1]-z)?p:m),q=(z-Z)*gx-(x-X)*gz<0?-1:1,w=(r.larg/2+r.trot+ecart)*q;return [X-gz*w,Z+gx*w,atan2(gz*q,-gx*q)]}
+  surRue(x,z,sauf,m=1.6){return this.plan.routes.some(r=>r!==sauf&&r.ax.some(p=>hypot(p[0]-x,p[1]-z)<r.larg/2+r.trot+m))}
+  croise(x,z,sauf){return this.surRue(x,z,sauf)||(this.prises||[]).some(([X,Z,a,b,c,s])=>{if(a<1)return false;const dx=x-X,dz=z-Z;return abs(dx*c-dz*s)<a+.6&&abs(dx*s+dz*c)<b+.6})}
   // Ligne d'obstacles qui suit le terrain (haie, muret, barrière, grillage), par tronçons courts.
   ligne(genre,pts,o={}){for(let i=1;i<pts.length;i++){const [a,b]=pts[i-1],[c,d]=pts[i],L=hypot(c-a,d-b),n=max(1,round(L/(o.pas||10)));for(let j=0;j<n;j++){const x0=mix(a,c,j/n),z0=mix(b,d,j/n),x1=mix(a,c,(j+1)/n),z1=mix(b,d,(j+1)/n),X=(x0+x1)/2,Z=(z0+z1)/2;
    this.items.push({x:X,z:Z,ry:0,bas:[[x0,z0],[x1,z1]],fn:(k,q)=>{const A=[x0-X,z0-Z],B=[x1-X,z1-Z];genre==='haie'?haie(k,...A,...B,o):M[genre](k,...A,...B,...(o.args||[]))}});this.pris(X,Z,L/n,.9,atan2(-(z1-z0),x1-x0))}}}
