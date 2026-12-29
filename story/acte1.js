@@ -124,7 +124,7 @@ const acte1=(()=>{
  // Premier pas dehors : la zone se dévoile, puis le regard glisse jusqu'au dôme du laboratoire.
  function* dehors(s){
   yield* fade(1,14);const [id,x,z,dir]=s.vers;yield* R.aller(id,x,z,dir??S);if(!flag('vu_'+id))yield* R.decouvrir(id);
-  if(est('sortir')){etape('labo');yield* hikari.arriver('residentiel',-104,-34);cut([-70,5.5,128],[-60,1.6,106],42);glide([-96,11,22],[-104,3,-34],40,150);yield* fade(0,16);yield* wait(170);R.rendre()}else yield* fade(0,18);
+  if(est('sortir')){etape('labo');yield* hikari.arriver('residentiel',-104,-34);cut([-70,5.5,128],[-60,1.6,106],42);glide([-96,11,22],[-104,3,-34],40,150);yield* fade(0,16);yield* R.regarder(170);R.rendre()}else yield* fade(0,18);
  }
 
  // ── 3 bis. LE MATIN DE TOUT LE MONDE. Avant qu'ils aient un nom, le protagoniste croise Kaï, Mei et Ren, chacun occupé à être lui-même.
@@ -427,8 +427,8 @@ const acte1=(()=>{
  // ── Qui est là. Les rôles d'une scène d'abord, puis les personnages de l'histoire, puis les habitants.
  function peuple(id,p){
   // Pendant une scène, la vie continue alentour : seuls les habitants trop proches s'effacent.
-  if(roles){const h=H(),pris=new Set(roles.map(q=>q.id));return parCh('desert',id)?[...roles]:[...roles,...causeries.animer([...population.accueillir(id,habitants.dans(id,p),p),...bagarreurs.dans(id,p)]).filter(q=>!pris.has(q.id)&&hypot(q.x-h.x,q.z-h.z)>(q.foule?3.5:9))]}
-  const desert=parCh('desert',id),L=desert?[]:[...population.accueillir(id,habitants.dans(id,p),p),...bagarreurs.dans(id,p)],e=p.etape,add=(q,o)=>L.push(un(q,o));
+  if(roles){const h=H(),pris=new Set(roles.map(q=>q.id));return parCh('desert',id)?[...roles]:[...roles,...causeries.animer([...population.accueillir(id,habitants.dans(id,p),p),...bagarreurs.dans(id,p),...rencontres.dans(id)]).filter(q=>!pris.has(q.id)&&hypot(q.x-h.x,q.z-h.z)>(q.foule?3.5:9))]}
+  const desert=parCh('desert',id),L=desert?[]:[...population.accueillir(id,habitants.dans(id,p),p),...bagarreurs.dans(id,p),...rencontres.dans(id)],e=p.etape,add=(q,o)=>L.push(un(q,o));
   if(id==='foyer')add('maman',{x:2.6,z:-1.8,dir:S,geste:e==='maman'?'hanches':'arrose',parler:Partie.apres(p,'route')?repos.maman:function*(){yield* say('maman','maman_8',{geste:'enthousiaste',humeur:'content'})}});
   if(id==='labo')add('kanda',{x:2.6,z:Partie.apres(p,'tuto')?-4.6:.8,dir:S,geste:'tablette',outil:'tablette',...(e==='tuto'?{x:4.4,z:2.4,dir:O}:{}),parler:e==='tuto'?function*(){yield* say('kanda','tuto_1',{geste:'enthousiaste',humeur:'joie'});yield* entrainement()}:function*(){yield* say('kanda',e==='choix'?'labo_8':Partie.apres(p,'coach')?'kanda_apres2':'kanda_apres',{geste:'nuque',humeur:'content'})}});
   if(id==='parc'&&e==='ren')add('ren',{x:3,z:141,dir:N,geste:'essouffle',parler:function*(){yield* say('ren','ren_3',{geste:'essouffle',humeur:'rire'});if(balle)yield* voirBalle()}});
@@ -470,12 +470,12 @@ const acte1=(()=>{
  function porte(s){
   const non=interdit(s);if(non){H().elan=0;R.lancer(function*(){const h=H(),L=R.L;yield* va('hero',[h.x-Math.cos(h.dir)*1.1,h.z+Math.sin(h.dir)*1.1],{});yield* non()});return}
   const vers=s.vers;sound('hist',0,.35,'porte');
-  if(R.L.id==='labo_accueil'&&vers[0]==='residentiel'&&est('route')&&!flag('kanda_seul')){R.lancer(function*(){yield* seul();flag('kanda_seul',true);yield* R.aller(...vers);yield* meiCarnet()});return}
+  if(R.L.id==='labo_accueil'&&vers[0]==='residentiel'&&est('route')&&!flag('kanda_seul')){R.lancer(function*(){yield* seul();flag('kanda_seul',true);yield* R.aller(...vers);yield* meiCarnet();/* La rue, et au bout le chemin de l'académie. */yield* navigation.montrer()});return}
   if(hikari.all[vers[0]]&&(!flag('vu_'+vers[0])||est('sortir'))){R.lancer(dehors,s);return}
   R.passer(...vers);
  }
  // Passages que l'histoire garde fermés pour l'instant : le personnage le dit, et fait demi-tour.
- function bloque(vers){const e=P().etape,ici=R.L.id;
+ function bloque(vers,ici=R.L.id){const e=P().etape;
   if(ici==='residentiel'&&vers==='centre'&&!apres('route'))return pense('avant_labo');
   if(ici==='parc'&&vers==='scolaire'&&!apres('kai'))return function*(){const r=apres('mei')?'ren':'hero';yield* say(r,r==='ren'?'attends_ren':'avant_parc',{geste:'enthousiaste',humeur:'content'})};
   if(ici==='scolaire'&&vers==='academie'&&!apres('pont'))return pense('avant_kai');
@@ -485,7 +485,7 @@ const acte1=(()=>{
  function* miroir(){const age=P().fiche.age;yield* editer();P().fiche.age=age;yield* fade(0,14)}
  const INDICES={camionnette:['camionnette_1','indice_camionnette'],symbole:['symbole_1','indice_symbole']};
  function spot(s){
-  const id=s.id;
+  const id=s.id;if(s.agir){s.agir();return}
   if(id==='lit'){R.lancer(repos.dormir);return}
   if(id==='armoire'||id==='miroir'){R.lancer(miroir);return}
   if(INDICES[id]){const [k,f]=INDICES[id];R.lancer(function*(){const h=H();cut([s.x+2.2*Math.sign(h.x-s.x||1),1.7,h.z+2.4],[s.x,1.3,s.z],38);yield* say('hero',k,{cam:false,geste:'pense',humeur:'inquiet'});flag(f,true);
@@ -493,16 +493,17 @@ const acte1=(()=>{
    if(flag('indice_camionnette')&&flag('indice_symbole'))yield* sac.recevoir('null')});return}
   if(id==='portillon'){R.lancer(function*(){sound('hist',0,.5,'porte');flag('raccourci_foret',true);joue('hero','ouvre');yield* wait(30);joue('hero','attente')});return}
   if(id==='clairiere'||id==='sanctuaire'){R.lancer(function*(){const h=H(),k='secret_'+id;if(!flag(k)){flag(k,true);h.eclat=0;for(let i=0;i<90&&!R.skip;i++){h.teinte=cine.nues[floor(i/5)%9];h.eclat=.5*sin(i/90*PI);if(i===2){joue('hero','montre_haut','surprise');R.shoot('hero',null,'gros');sound('hist',0,.7,'spark')}yield}h.eclat=0;yield* say('hero',k,{geste:'pense',humeur:'surprise'});yield* combat.gains({xp:35,jetons:3},true);yield* sac.recevoir(id==='clairiere'?'etincelle':'chance')}else yield* say('hero',k,{geste:'pense',humeur:'calme'})});return}
+  if(id==='transit'){R.lancer(function*(){const g=yield* R.ouvrir(cartes.panneau());if(g)yield* EP.transit(g)});return}
   if(id==='serre'){R.lancer(pense('serre_fermee'));return}
   if(id==='barrette'){R.lancer(function*(){joue('hero','genou','surprise');yield* wait(24);P().objets.barrette=1;sound('upgrade');joue('hero','joie','joie');yield* wait(50)});return}
   if(s.lire)R.lancer(function*(){const h=H();if(s.lire==='affiche_disparu')flag('indice_affiche',true);cut([h.x+1.6,h.y+1.9,h.z+3],[s.x,h.y+1.3,s.z],36);yield* say('hero',s.lire,{cam:false,geste:'pense'});if(s.lire==='affiche_disparu')yield* say('hero','affiche_disparu2',{cam:false,geste:'pense',humeur:'inquiet'})});
  }
- const spotVisible=s=>!(s.id==='portillon'&&flag('raccourci_foret'))&&!(s.id==='barrette'&&(flag('barrette')!==1||P().objets.barrette))&&!(s.id==='lit'&&!P().drapeaux.sac_recu)&&(!!s.lire||['lit','armoire','miroir','portillon','clairiere','sanctuaire','serre','barrette',...Object.keys(INDICES)].includes(s.id));
+ const spotVisible=s=>!!s.agir||!(s.id==='portillon'&&flag('raccourci_foret'))&&!(s.id==='barrette'&&(flag('barrette')!==1||P().objets.barrette))&&!(s.id==='lit'&&!P().drapeaux.sac_recu)&&(!!s.lire||['lit','armoire','miroir','portillon','clairiere','sanctuaire','serre','barrette',...(voyage(P())?['transit']:[]),...Object.keys(INDICES)].includes(s.id));
 
  // ── À chaque pas du joueur : lieux découverts, éclats ramassés, balle touchée, silhouette qui s'éclipse. Rien ne s'affiche.
  let souffle=0;
  function pas(h){
-  causeries.pas(h);vie.regards(h);guidage.pas(h);jeux.pas(h);if(R.scene)return;if(!jeux.actif)bagarreurs.pas(h);if(R.scene)return;compagnons.pas(h);const L=R.L,p=P(),id=L.id;if(p.pv<=0){R.lancer(repos.epuise);return}
+  causeries.pas(h);vie.regards(h);guidage.pas(h);jeux.pas(h);if(R.scene)return;if(!jeux.actif)bagarreurs.pas(h);if(R.scene)return;compagnons.pas(h);if(!jeux.actif){meneur.veille(h);rencontres.pas(h)}const L=R.L,p=P(),id=L.id;if(p.pv<=0){R.lancer(repos.epuise);return}
   let xp=0;const pris=p.drapeaux.sac_recu&&sac.ramasser(L,h);if(pris){h.elan=0;R.lancer(sac.prendre,L,pris);return}
   if(!p.pins.explorateur&&Object.keys(p.drapeaux).filter(k=>/^(eclat|pris)_/.test(k)).length>=10){R.lancer(sac.recevoir,'explorateur');return}
   if(!flag('vu_'+id)){flag('vu_'+id,true);xp+=8}
@@ -527,19 +528,18 @@ const acte1=(()=>{
  // ── Carte, objectif, liens, objets : ce que lit le menu d'aventure. Le journal est dans quetes.js.
  const DEHORS={chambre:['residentiel',-62,106],palier:['residentiel',-62,106],foyer:['residentiel',-62,106],labo_accueil:['residentiel',-104,-30],labo:['residentiel',-104,-34],labo_bureau:['residentiel',-106,-34],labo_recherche:['residentiel',-102,-34],essai:['residentiel',-104,-38],festival:['centre',48,60],friche:['scolaire',88,-26],boutique:['centre',-66,-15],cafe:['centre',-46,8],librairie:['centre',51,-17],superette:['centre',116,-17],ecole:['academie',0,14],etage:['academie',0,10],toit:['academie',0,6],gymnase:['academie',130,4],galerie:['academie',-6,8],dojo:['academie',-130,12]};
  for(const [k,[zone,x,z]] of Object.entries(DEHORS))DEHORS[k]={zone,x,z,dir:S};
- const BUS={residentiel:[12,-30,O],centre:[8.4,-90,S],plage:[6,-70,O],route:[4.6,300,O],parc:[6.6,172,O],scolaire:[5,-34,O],academie:[0,160,N]};
+ const BUS={residentiel:[12,-30,O],centre:[8.4,-90,S],plage:[6,-70,O],route:[4.6,300,O],parc:[6.6,172,O],scolaire:[5,-34,O],academie:[6.4,180,N],labo:[-114,-7.6,S]};
  // Le but du moment, à sa vraie place (la boussole y mène) ; la carte, elle, montre le bâtiment.
  const BUTS={maman:['foyer',2.6,-1.8],sortir:['labo',2.6,.8],labo:['labo',2.6,.8],choix:['labo',0,-.7],tuto:['labo',4.4,2.4],route:['parc',0,150],ren:['parc',0,60],mei:['parc',0,-40],kai:['scolaire',0,-56],pont:['academie',0,176],academie:['ecole',0,-1.2],journee:['ecole',28,-2.6],...Object.assign({},...CH.map(c=>c.buts||{}))};
  const but=p=>{const j=p===P()&&jeux.but();if(j)return j;const b=parCh('but',p)||(p.etape==='coach'?['academie',...academie.COACHS[p.style]]:p.etape==='ren'&&balle?.x!=null?['parc',balle.x,balle.z]:BUTS[p.etape]);return b?{lieu:b[0],x:b[1],z:b[2]}:null};
  const cible=p=>{const b=but(p);return b&&(DEHORS[b.lieu]||{zone:b.lieu,x:b.x,z:b.z})};
  const liens=p=>Object.keys(p.relations).filter(k=>distribution.gens[k]).sort((a,b)=>p.relations[b]-p.relations[a]),objets=p=>Object.keys(p.objets).filter(k=>k!=='jetons'&&!Regles.OBJETS[k]);
- // Moments où l'histoire retient le joueur : ni bus, ni bagarreurs.
+ // Moments où l'histoire retient le joueur : ni bus, ni voyage, ni bagarreurs.
  const RETENU=['piste','centre','maison'],grave=p=>RETENU.includes(p.etape),voyage=p=>apres('route')&&!grave(p)&&p.etape!=='ren';
- const prendreBus=z=>R.lancer(function*(){const [x,y,d]=BUS[z];sound('hist',0,.6,'passage');yield* fade(1,20);yield* R.aller(z,x,y,d);yield* fade(0,20)});
  // Affichage propre à l'acte, au-dessus du monde.
  function effets(t){habitants.eclats(R.L,t);sac.trouvailles(R.L,t);guidage.signaler(t);EP.traces();cacherBalle();dessinerBalle(t);if(R.L.id==='labo'&&!fx)cine.ecran(t);fx?.(t)}
  const musique=()=>musiqueDe!=null?musiqueDe:P()&&['piste','centre'].includes(P().etape)?'mystere':!R.L?'':R.L.id==='academie'||['ecole','etage','toit','gymnase','dojo','scolaire'].includes(R.L.id)?'academie':'ville';
  return {ouvrir,peuple,declencheurs,porte,spot,spotVisible,bloque,pas,effets,musique,garder:()=>story.garder(),menu:()=>menus.aventure(),carte:()=>menus.aventure('carte',true),
-  reveler:v=>v==='academie'&&est('pont')?arriver():null,rentree,lecon:()=>voieDe.lecon(),visiter:voieDe.visiter,grave,fete:()=>!!P()&&CH[4].ouvert(),aligner,but,cible,liens,objets,reperes:habitants.reperes,voyage,prendreBus,BUS,DEHORS,films:p=>Object.keys(FILMS).filter(k=>p.vus.includes(k)),revoir,
+  reveler:v=>v==='academie'&&est('pont')?arriver():null,rentree,lecon:()=>voieDe.lecon(),visiter:voieDe.visiter,grave,fete:()=>!!P()&&CH[4].ouvert(),aligner,but,cible,liens,objets,reperes:habitants.reperes,voyage,decouverte,busA:(x,z)=>EP.garer(EP.voie(x,z,4),0),BUS,DEHORS,films:p=>Object.keys(FILMS).filter(k=>p.vus.includes(k)),revoir,
   nomLieu:id=>hikari.all[id]?'zone_'+id:'lieu_'+({chambre:'foyer',palier:'foyer',labo_accueil:'labo',labo_bureau:'labo',labo_recherche:'labo',essai:'labo',etage:'ecole',toit:'ecole'}[id]||id),objectif:p=>'obj_'+p.etape,get ambiance(){return ambiance},BONDS,escorte,EP,essaiBalle:i=>{balle={i,t:0};bond(i)}};
 })();

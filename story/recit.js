@@ -13,6 +13,7 @@ const recit=(()=>{
  // ── Entrer dans un lieu. Le voile est baissé pendant qu'on construit ce qui se voit tout de suite.
  function entrer(id,x,z,dir=-PI/2){
   if(['chambre','foyer','palier'].includes(id))creation.souvenirs(P.fiche);
+  if(L?.id==='foyer'&&id==='residentiel')velo.rentrer();
   if(L){L.root.visible=false;for(const h of gens)h.hide()}
   if(hikari.all[id]){while(!hikari.avancer(id,1e9,x,z));hikari.menage(id)}
   L=monde.here=monde.open(id);const big=L.def.morceaux.length>1;
@@ -137,15 +138,16 @@ const recit=(()=>{
   const s=act.peuple(L.id,P).find(s=>s.id===h.id)||{},a=r.av;
   Object.assign(h,{geste:s.geste||a.geste,humeur:s.humeur||'calme',dir:a.rest>0?a.dir:s.dir??a.dir,extra:s.extra,path:s.path||a.path,leg:a.leg,rest:a.rest,arret:a.arret});
  }
- const lancer=(fn,...a)=>{if(scene)return false;vie.lache();bagarreurs.lache();compagnons.lache();cible=null;hero.path=null;hero.moved=0;scene=fn(...a);press.ok=false;return true};
+ const lancer=(fn,...a)=>{if(scene)return false;vie.lache();bagarreurs.lache();compagnons.lache();meneur.arret();if(fn!==franchir)velo.poser(true);cible=null;hero.path=null;hero.moved=0;scene=fn(...a);press.ok=false;return true};
 
  // ── Un pas de 1/60 s.
  function step(u,taps){
   if(!P)return;
-  if(over&&!scene){over.age=(over.age||0)+1;over.step?.();return}
+  if(over&&!scene){navigation.lacher();over.age=(over.age||0)+1;over.step?.();return}
   if(titre&&++titre.t>titre.n)titre=null;
   if(veil.k!==veil.to)veil.k=veil.k<veil.to?min(veil.to,veil.k+veil.by):max(veil.to,veil.k-veil.by);
   if(scene){
+   navigation.scene();
    // Tenir Pause passe la scène.
    if(!ask&&!over&&!histo&&!serre){hold=u?.pause?hold+1:max(0,hold-3);if(hold>=42){hold=0;skip=true;veil.k=1;veil.c='#000'}}
    if(!histo){let r,n=0;do r=scene.next();while(skip&&!r.done&&++n<4000);if(r.done)finir()}
@@ -172,8 +174,9 @@ const recit=(()=>{
  }
  // Le joueur marche : stick à fond ou clavier, il court ; à moitié ou bouclier tenu, il marche.
  function bouger(u){
+  u=navigation.conduire(u);
   const X=u?.x||0,Y=u?.y||0,m=min(1,hypot(X,Y)),w=eye.yaw;eye.orbit=mix(eye.orbit,(u?.rx||0)*-.7,.08);if(abs(eye.orbit)<.004)eye.orbit=0;
-  hero.driven=true;const px=hero.x,pz=hero.z,top=m<.12||veil.k>.5?0:m<.72||u.guard?WALK*max(.55,min(1,m/.6)):(L.def.interieur?RUN*.74:u.sprint?SPRINT:RUN)*Regles.allure(P);
+  if(!velo.rouler(u,X,Y,m,w)){hero.driven=true;const px=hero.x,pz=hero.z,top=m<.12||veil.k>.5?0:m<.72||u.guard?WALK*max(.55,min(1,m/.6)):(L.def.interieur?RUN*.74:u.sprint?SPRINT:RUN)*Regles.allure(P);
   hero.elan=(hero.elan||0)+(top-(hero.elan||0))*(top?.16:.3);if(hero.elan<.004)hero.elan=0;
   if(top){const dx=cos(w)*X-sin(w)*Y,dz=-sin(w)*X-cos(w)*Y;hero.dir=atan2(-dz,dx)}
   if(hero.elan){
@@ -183,9 +186,10 @@ const recit=(()=>{
    // Un vide trop haut (bord de pont, tronc couché) se longe au lieu de coller le héros sur place.
    for(const a of [0,.4,-.4,.8,-.8]){const c=cos(a),s=sin(a);hero.x=px+(dx*c-dz*s)*c;hero.z=pz+(dx*s+dz*c)*c;L.slide(hero,.32,px,pz);const g=L.ground(hero.x,hero.z,hero.y+.3);if(g<=hero.y+.8&&g>=hero.y-1.1)break;hero.x=px;hero.z=pz}
   }
-  hero.moved=hypot(hero.x-px,hero.z-pz);hero.step(L);pas(hero);trace();
+  hero.moved=hypot(hero.x-px,hero.z-pz);hero.step(L);pas(hero)}
+  trace();
   if(seuil&&hypot(hero.x-seuil.x,hero.z-seuil.z)>seuil.r+.5)seuil=null;
-  viser();if(frontiere())return;
+  viser();if(velo.etat){cible=null;if(press.ok){press.ok=false;velo.poser()}}if(frontiere())return;
   if(press.ok&&cible){const c=cible;press.ok=false;hero.elan=0;hero.face(c.x,c.z);guidage.apprendre('agir');if(c.h)lancer(causer,c.h);else act.spot(c.s)}
   P.temps+=1;act.pas?.(hero);
  }
@@ -194,6 +198,7 @@ const recit=(()=>{
   cible=null;let low=1e9;const see=(x,z,r,o)=>{const dx=x-hero.x,dz=z-hero.z,d=hypot(dx,dz);if(d>r)return;const f=d<.5?1:(dx*cos(hero.turn)-dz*sin(hero.turn))/d,c=d-f*.6;if((f>.1||d<.9)&&c<low){low=c;cible={x,z,d,...o}}};
   for(const h of gens)if(h.parler&&h.visible&&abs(h.y-hero.y)<1.4)see(h.x,h.z,h.portee||1.9,{h,y:h.y+2.62*(h.K||h.size),type:h.veut||'parler'});
   for(const f of foule)if(f.parler&&!f.corps&&!f.dedans&&abs(f.x-hero.x)<3&&abs(f.z-hero.z)<3){const y=f.y??L.ground(f.x,f.z,3);if(abs(y-hero.y)<1.4)see(f.x,f.z,f.portee||1.9,{h:f,y:y+(f.bulle||2.62*(f.taille||(f.look.adulte?1:.82))),type:'parler'})}
+  const v=velo.spot();if(v)see(v.x,v.z,v.r+.55,{s:v,y:L.ground(v.x,v.z,hero.y+1)+1.4,type:'velo'});
   for(const s of L.spots){if(s.si&&!s.si())continue;if(s.vers||s.porte){if(s!==seuil&&hypot(s.x-hero.x,s.z-hero.z)<s.r&&!s.main&&hero.moved>.01){seuil=s;act.porte(s);return}continue}if(act.spotVisible?.(s)===false)continue;see(s.x,s.z,s.r+.55,{s,y:L.ground(s.x,s.z,hero.y+1)+(s.y||1.5)+.5,type:s.type||'lire'})}
  }
  function declencher(){for(const d of act.declencheurs)if(d.lieu===L.id&&hero.x>=d.x0&&hero.x<=d.x1&&hero.z>=d.z0&&hero.z<=d.z1&&d.si(P)){lancer(d.scene);return}}
@@ -218,7 +223,9 @@ const recit=(()=>{
   const propre=act.reveler?.(vers);if(propre)yield* propre;else if(neuf)yield* decouvrir(vers);else nommer('zone_'+vers,null,120);
   const pas=va('hero',[X-q.nx*7,Z-q.nz*7],{pace});pas.next();yield* fade(0,neuf?14:16);yield* pas;hero.elan=pace};
  // Première visite : trois secondes de vue d'ensemble, le nom, puis la main revient.
- const decouvrir=function*(id){const d=hikari.all[id].def.vue;flag('vu_'+id,true);if(!d)return;cut(d[0],d[1],d[4]||46);nommer('zone_'+id,null,190);glide(d[2],d[3],d[4]||46,215,{e:k=>k});yield* fade(0,16);yield* wait(172);yield* fade(1,12);monde.shot=null;rendre();monde.suivre(L,hero,true)};
+ // Contempler un plan : une pression suffit pour passer à la suite.
+ const regarder=function*(n){for(let i=0;i<n&&!skip;i++){yield;if(i>14&&press.ok)break}press.ok=false};
+ const decouvrir=function*(id){const d=hikari.all[id].def.vue;flag('vu_'+id,true);if(!d)return;if(!cfg.camera){monde.suivre(L,hero,true);nommer('zone_'+id,null,190);return}cut(d[0],d[1],d[4]||46);nommer('zone_'+id,null,190);glide(d[2],d[3],d[4]||46,215,{e:k=>k});yield* fade(0,16);yield* regarder(172);yield* fade(1,12);monde.shot=null;rendre();monde.suivre(L,hero,true)};
 
  // ── Commandes.
  function nav(cmd,d){
@@ -248,7 +255,7 @@ const recit=(()=>{
    if(f.lache){f.retard=t-f.fige;f.fige=null;f.lache=false}f.vuT=f.fige??t-(f.retard||0);f.draw(f.vuT)}
   const on=free&&free.k>.5?free.l:hero,dedans=L.def.interieur;lens.userData.focus={x:on.x,y:on===hero?hero.y:L.ground(on.x,on.z,on.y),z:on.z-(dedans?2:4),w:dedans?12:free&&free.k>.5?(free.w||16):24};
   retro.fog(D.fog||0);if(world.fog){world.fog.near=60;world.fog.far=L.def.vaste?360:420}
-  act.effets?.(t);over?.monde?.(t);lighting.place(act.ambiance||D.light);present(world,lens);
+  act.effets?.(t);navigation.dessiner(t);velo.dessiner(t);navigationOutil?.image();over?.monde?.(t);lighting.place(act.ambiance||D.light);present(world,lens);
  }
  function draw(t){
   if(decor)decor(t);else if(L)mondeVu(t);
@@ -266,6 +273,8 @@ const recit=(()=>{
  // Icône d'action : une bulle qui flotte, un dessin par famille. Pas de texte.
  function icone(o,t){const [x,y0,ok]=outXY(o.x,o.y,o.z);if(!ok)return;const y=y0+4*sin(t*4),r=25;disk(x,y,r+5,ink);poly([x-8,y+r,x+8,y+r,x,y+r+14],ink);disk(x,y,r,paper);
   if(o.type==='parler')for(let i=-1;i<2;i++)disk(x+i*11,y+2*sin(t*6+i),4,ink);
+  else if(o.type==='bus')guidage.signe('bus',x,y,15);
+  else if(o.type==='velo'){c.strokeStyle=ink;c.lineWidth=3.4;c.beginPath();for(const s of [-1,1]){c.moveTo(x+s*10+6.5,y+5);c.arc(x+s*10,y+5,6.5,0,7)}c.moveTo(x-10,y+5);c.lineTo(x-4,y-6);c.lineTo(x+7,y-6);c.lineTo(x+10,y+5);c.moveTo(x-4,y-6);c.lineTo(x,y+5);c.lineTo(x+7,y-6);c.lineTo(x+5,y-12);c.lineTo(x+11,y-12);c.stroke()}
   else if(o.type==='duel')star(x,y,13,'#ff6a3a',t);
   else if(o.type==='agir'){poly([x-3,y-13,x+3,y-13,x+3,y-3,x+13,y-3,x+13,y+3,x+3,y+3,x+3,y+13,x-3,y+13,x-3,y+3,x-13,y+3,x-13,y-3,x-3,y-3],ink)}
   else{c.strokeStyle=ink;c.lineWidth=4.5;c.beginPath();c.arc(x-3,y-3,8,0,7);c.stroke();c.beginPath();c.moveTo(x+3,y+3);c.lineTo(x+11,y+11);c.stroke()}
@@ -292,12 +301,12 @@ const recit=(()=>{
  // Souris et doigt : une réponse survolée devient la réponse choisie.
  const hover=z=>{if(z?.reponse!=null&&ask)ask.i=z.reponse;else over?.hover?.(z)};
 
- const api={step,nav,draw,hover,wait,until,fade,cut,glide,rendre,joue:act2,regarde,tourne,va,place,say,choix,ouvrir,nommer,lancer,passer,aller,decouvrir,entrer,peupler,suivreMoi,who,flag,txt,pas,head,shoot,garder,log,opts,police,lignes,outXY,icone,mondeVu,
+ const api={step,nav,draw,hover,wait,until,fade,cut,glide,rendre,joue:act2,regarde,tourne,va,place,say,choix,ouvrir,nommer,lancer,passer,aller,decouvrir,regarder,entrer,peupler,suivreMoi,who,flag,txt,pas,head,shoot,garder,log,opts,police,lignes,outXY,icone,mondeVu,
   get hero(){return hero},set hero(h){hero=h},get P(){return P},set P(p){P=p},get L(){return L},get gens(){return gens},get foule(){return foule},get suite(){return suite},get scene(){return scene},get bandes(){return bars.h/54},set ample(v){bars.ample=v},get over(){return over},set over(v){over=v},get skip(){return skip},get dial(){return dial},get ask(){return ask},
   get decor(){return decor},set decor(f){decor=f},get acte(){return act},set acte(a){act=a},veil,set flou(v){flou=v},get cible(){return cible},get titre(){return titre},neuf:false,
   // Vide la scène : retour au menu principal.
   // Fin du passage accéléré : ce qui suit se joue (combat, choix).
   tenir(v=true){skip=false;hold=0;serre=v},
-  quitter(){if(!hero)return;guidage.quitter();bagarreurs.lache();compagnons.quitter();for(const h of every.values())h.hide();if(L)L.root.visible=false;foule.forEach(f=>{if(f.o)f.o.visible=false});for(const h of [hero,...every.values()])if(h?.rig)world.remove(h.rig.root);every.clear();heads.clear();gens=[];foule=[];suite=[];scene=dial=ask=over=decor=rail=titre=histo=null;skip=false;L=monde.here=null;monde.shot=null;log.length=0;veil.k=veil.to=1;libreCam=true;opts.auto=false}};
+  quitter(){if(!hero)return;guidage.quitter();navigation.quitter();velo.quitter();bagarreurs.lache();compagnons.quitter();meneur.arret();rencontres.finir();for(const h of every.values())h.hide();if(L)L.root.visible=false;foule.forEach(f=>{if(f.o)f.o.visible=false});for(const h of [hero,...every.values()])if(h?.rig)world.remove(h.rig.root);every.clear();heads.clear();gens=[];foule=[];suite=[];scene=dial=ask=over=decor=rail=titre=histo=null;skip=false;L=monde.here=null;monde.shot=null;log.length=0;veil.k=veil.to=1;libreCam=true;opts.auto=false}};
  return api;
 })();

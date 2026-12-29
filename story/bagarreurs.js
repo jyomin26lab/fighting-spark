@@ -60,7 +60,8 @@ const bagarreurs=(()=>{
  // À chaque pas du joueur.
  function pas(H){
   if(C){courir(H);monde.eye.recul=C?1:0;return}
-  if(repit>0)repit--;if(++n%6)return;const l=recit.gens.filter(h=>h.bagarre);for(const h of l)vivre(h,H);
+  // La course automatique ne va jamais au-devant d'un combat facultatif.
+  if(navigation.auto)repit=Math.max(repit,60);if(repit>0)repit--;if(++n%6)return;const l=recit.gens.filter(h=>h.bagarre);for(const h of l)vivre(h,H);
   // On ne s'en prend pas à quelqu'un qui tient à peine debout.
   if(repit>0||Regles.etat(P())==='bas')return;const h=l.find(h=>pret(h.id)&&voit(h,H));if(h)repere(h,H);
  }

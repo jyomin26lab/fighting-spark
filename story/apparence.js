@@ -66,14 +66,15 @@ const wardrobe=(()=>{
   let i=0;while(i<S.length-2&&S[i+1][0]<y)i++;const p=S[i],q=S[i+1],k=clamp((y-p[0])/(q[0]-p[0]),0,1),r=p.map((v,n)=>mix(v,q[n],k)),o=onRing(r,a),n=hypot(o[0],o[2])||1;
   return [o[0]*(1+grow/n),y,o[2]*(1+grow/n)];
  }
+ // Un visage interroge son crâne des centaines de fois : ses faces ne se calculent qu'une fois, sinon chaque passant qui approche fige l'image.
+ const FACETTES=new WeakMap();
+ function facettes(S){
+  let l=FACETTES.get(S);if(!l){l=[];for(let j=1;j<S.length;j++)for(let i=0;i<RING;i++){const a0=(i+.5)*TAU/RING,a1=(i+1.5)*TAU/RING,P=[onRing(S[j-1],a0),onRing(S[j-1],a1),onRing(S[j],a0),onRing(S[j],a1)];l.push([P[0],P[1],P[2]],[P[2],P[1],P[3]])}FACETTES.set(S,l)}return l}
  function frontZ(S,x,y){
-  let best=0;for(let j=1;j<S.length;j++)for(let i=0;i<RING;i++){
-   const a0=(i+.5)*TAU/RING,a1=(i+1.5)*TAU/RING,P=[onRing(S[j-1],a0),onRing(S[j-1],a1),onRing(S[j],a0),onRing(S[j],a1)];
-   for(const [a,b,e] of [[P[0],P[1],P[2]],[P[2],P[1],P[3]]]){
+  let best=0;for(const [a,b,e] of facettes(S)){
     const D=(b[1]-e[1])*(a[0]-e[0])+(e[0]-b[0])*(a[1]-e[1]);if(abs(D)<1e-9)continue;
     const u=((b[1]-e[1])*(x-e[0])+(e[0]-b[0])*(y-e[1]))/D,v=((e[1]-a[1])*(x-e[0])+(a[0]-e[0])*(y-e[1]))/D,w=1-u-v;
     if(u>=-1e-4&&v>=-1e-4&&w>=-1e-4)best=max(best,u*a[2]+v*b[2]+w*e[2]);
-   }
   }
   return best;
  }

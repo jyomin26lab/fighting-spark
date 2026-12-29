@@ -1990,6 +1990,17 @@
     ],
     "detoure": 1
    }
+  },
+  {
+   "id": "carte-region",
+   "refs": [
+    "hikari-atlas.jpg",
+    "hikari-rue.jpg"
+   ],
+   "format": "landscape 4:3",
+   "prompt": "ILLUSTRATED REGIONAL MAP BACKGROUND, bird's-eye oblique view from high above, north at the top, used under a transport network drawn later by the game. The whole picture is one continuous green valley between mountains and sea. Top 12%: a row of angular slate-blue mountains with a few cream snow facets, one summit split in two like a fork. Below, on a gentle green rise, a clearing. A narrow aquamarine river crosses the valley from left to right at about 28% of the height, and a second one at about 66%. Middle left: a dense forest of faceted round trees and firs with a small waterfall. Middle right: open meadows with clusters of pink cherry trees and a pond. Lower left: rolling lawns, a round pond, a few tiny vegetable gardens. Bottom 14%: a pale golden beach, then a calm aquamarine sea with a few angular white foam lines and one long wooden jetty near the centre right. Soft variation of leaf green, warm sunlit green and deep green in large flat patches; calm, low contrast in the middle so that icons stay readable on top. No roads, no railway, no buildings, no houses, no people, no vehicles, no icons, no labels, no compass, no frame, no paper texture.",
+   "style": "peint",
+   "jeu_note": "préparée par cartes.mjs (story/cartes-data.js), pas par atelier.py"
   }
  ],
  "force": {

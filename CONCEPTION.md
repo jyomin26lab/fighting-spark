@@ -397,6 +397,32 @@ Des données, pas du moteur. Ajouter quelqu’un ne touche aucun fichier de code
 - Battu ou vainqueur, il reprend son souffle cinq minutes de jeu (`REPOS`, compté sur `P.temps`). Drapeaux : `bagarre_<id>` (1 perdu, 2 gagné), `repos_<id>`.
 - Contrôle : `node tests/bagarreurs.cjs`.
 
+### La navigation
+
+Le joueur choisit à tout moment entre regarder autour de lui, être guidé, ou laisser courir. Rien ne s’impose, rien ne reste affiché.
+
+| Fichier | Rôle |
+| --- | --- |
+| `chemins.js`, `chemins-data.js` | Le calcul du chemin sur le sol praticable relevé d’avance. |
+| `navigation.js` | La destination (`voulu`, `but`), le Spark Guide, la course automatique, la vue qui montre la route (`montrer`). |
+| `guide.js` | La boussole, les leçons, le passage d’un lieu à l’autre. |
+| `carte.js`, `cartes-data.js` | La région, les quartiers vus du ciel, Hikari Transit. |
+| `meneur.js` | Un compagnon qui ouvre la marche. |
+| `rencontres.js` | Les scènes de rue. |
+| `velo.js` | Le vélo. Un autre engin : une ligne dans `ENGINS`. |
+| `lieux/reperes.js` | Les repères de quartier et les panneaux de carrefour. |
+
+- **Le décor d’abord.** Une nouvelle zone doit se traverser sans boussole : un repère visible dès l’entrée, une rue principale plus large et sans trou de pavage, un panneau dessiné à chaque vrai carrefour (`reperes.panneau`, le nord en haut, un dessin par branche, aucun mot).
+- **Un repère a deux silhouettes** : `fn` de près, `loin` à distance. Le dessin lointain garde la couleur et la forme qui le font reconnaître.
+- **Un seul but.** Boussole, carte, étincelle, course et compagnon lisent `navigation.but()`. Personne ne calcule le sien.
+- **Le guide n’agit jamais** : ni porte ouverte, ni dialogue, ni combat à la place du joueur. Le moindre geste du joueur arrête la course.
+- **Pas de voyage immédiat** vers l’inconnu, ni pendant une étape grave (`acte1`, `guidage.grave`).
+- **Une scène de rue ne retient personne.** Elle commence loin, se comprend sans s’arrêter et se termine seule. Une à la fois, plus d’une minute de calme entre deux. En ajouter une : une entrée dans `LISTE` et ses textes.
+- **Aucun mouvement de caméra obligatoire.** Une pression l’abrège, l’option « Caméra qui accompagne » l’enlève.
+- **Après tout changement de décor, de rue ou de collision** : `node chemins.mjs <lieu>`, et `node cartes.mjs <quartier>` si son allure change. Un mur oublié ferait courir le héros dedans.
+- `#navigation` (développement) dessine le sol praticable, le chemin, les raccourcis fermés et les endroits où la course a buté.
+- Contrôle : `node tests/chemins.cjs`, `node tests/rencontres.cjs`, `node tests/navigation.mjs [trajets|retours|cas] [nom]`.
+
 ### L’échelle du monde
 
 Le monde n’est pas une maquette. Un quartier est une zone à part, assez grande pour qu’on ne voie pas l’autre bout. Repères en courant, mesurés avec de vrais déplacements (WALK, RUN et SPRINT dans monde.js) :
@@ -413,7 +439,7 @@ Le monde n’est pas une maquette. Un quartier est une zone à part, assez grand
 - Première visite d’une zone : trois secondes de vue d’ensemble (`vue`) et son nom. Ensuite, le passage est immédiat.
 - Un morceau de décor proche est détaillé, un morceau lointain n’est qu’une silhouette. Tout ce qui se répète est instancié. Un passant ne coûte qu’un dessin.
 - Aucun endroit accessible ne doit retenir le joueur. L’eau et les falaises arrêtent (`interdit`) ; un creux sans issue se ferme avec `clos`.
-- Une nouvelle zone : un appel à `zone()` dans `lieux/`, ses `sorties`, sa ligne dans `ORDRE` (menus.js), son nom dans les trois langues, son arrêt de bus dans `BUS`.
+- Une nouvelle zone : un appel à `zone()` dans `lieux/`, ses `sorties`, sa ligne dans `ORDRE` (menus.js), son nom dans les trois langues, son arrêt de bus dans `BUS`, sa gare dans `GARES` (carte.js), puis `node chemins.mjs` et `node cartes.mjs`.
 
 Correspondance avec le plan `Plan-Hikari.json` : l’ordre du sud au nord, les repères (maison, laboratoire, place, cerisier, terrains, pont, ruelle, portail) et leurs drapeaux sont repris. Les distances ne le sont pas : le plan tenait en 276 unités, la région en fait environ 2 700. La plage, les intérieurs, la Route 01 et les chemins de traverse s’y ajoutent.
 
