@@ -151,7 +151,7 @@ const epreuves=o=>{
   effets(p,r){Partie.lier(p,'eleves',[0,3,1,3,5,7,10,2][r.niveau]);if(r.c===2)Partie.lier(p,'ren',3)}};
  const el=(i,o)=>({id:'hall'+i,nom:'eleve',look:distribution.eleve([6,5,8][i-1]),...o});
  function* impression(){
-  const h=H(),foule=[el(1,{x:2.6,z:-5,dir:O+.6,geste:'parle'}),el(2,{x:1.5,z:-5.6,dir:S+.4,geste:'rit'}),el(3,{x:-.1,z:-5,dir:.4,geste:'bras_croises'})],tous=(g,m)=>{for(const i of [1,2,3])joue('hall'+i,g,m)};
+  const h=H(),foule=[el(1,{x:2.6,z:-5,dir:O+.6,geste:'parle'}),el(2,{x:1.5,z:-5.6,dir:S+.4,geste:'rit'}),el(3,{x:-.1,z:-5,dir:.4,geste:'dos'})],tous=(g,m)=>{for(const i of [1,2,3])joue('hall'+i,g,m)};
   scene(un('ren',{x:-2.4,z:-2,dir:.5}),un('mei',{x:-3.3,z:-2.7,dir:.3}),...foule);place('hero',.9,-1.6,N);cut([-.2,1.9,2.6],[2.6,1.35,-2.7],42);for(const i of [1,2,3]){tourne('hall'+i,'hero');regarde('hall'+i,h)}tous('attente','calme');joue('hero','attente','timide');yield* wait(50);
   const r=yield* sparkroll.jouer(IMPRESSION,{x:0,z:-1.4,y:0,angle:E,avant:q=>{if(q.d)for(const i of ['ren','mei'])R.who(i).visible=false}}),n=r.niveau,dit=(id,k,geste,humeur,q={})=>say(id,'imp_'+k,{geste,humeur,...q});for(const i of ['ren','mei'])R.who(i).visible=true;
   tourne('hero','hall1');const deux=()=>cut([-1.6,1.7,-1.1],[1.9,1.35,-4.4],38),face=()=>cut([1.9,1.55,-4.5],[.7,1.32,-1.4],36);
@@ -187,12 +187,12 @@ const epreuves=o=>{
   const h=H(),K='kai';cut([1.1,1.75,-48.2],[2.2,1.3,-57.4],40);const r=yield* sparkroll.jouer(DEFI,{x:0,z:-52.4,angle:E,avant:q=>{if(q.d)for(const i of ['ren','mei'])R.who(i).visible=false}}),n=r.niveau,dit=(id,k,geste,humeur,q={})=>say(id,'def_'+k,{geste,humeur,...q});for(const i of ['ren','mei'])R.who(i).visible=true;tourne('hero',K);
   if(n===SUR){joue('hero','garde','decide');R.shoot('hero',R.who(K),'gros');yield* wait(56);regarde(K,h);joue(K,'garde','decide');R.shoot(K,h,'gros');yield* wait(44);return}
   const rang=n===DESASTRE?1:n===ECHEC?2:n===PRESQUE?3:4,L='pbk'[r.c];
-  yield* dit('hero',L==='p'?'p'+rang:L,['montre','hausse','parle'][r.c],n===DESASTRE&&!r.c?'timide':'decide',{a:K,plan:'gros'});joue(K,'bras_croises',n>=REUSSI?'surprise':'plisse');R.shoot(K,h,'gros');yield* wait(n===DESASTRE?70:36);
+  yield* dit('hero',L==='p'?'p'+rang:L,['montre','hausse','parle'][r.c],n===DESASTRE&&!r.c?'timide':'decide',{a:K,plan:'gros'});joue(K,'dos',n>=REUSSI?'surprise':'plisse');R.shoot(K,h,'gros');yield* wait(n===DESASTRE?70:36);
   if(L==='p'&&n===DESASTRE)yield* dit('ren','p1r','nuque','inquiet',{a:'hero'});
-  else if(n===CRITIQUE){yield* dit(K,'6','bras_croises','content',{plan:'gros',lent:true});joue('ren','joie','surprise');yield* dit('ren','6r','joie','surprise',{a:'mei'})}
+  else if(n===CRITIQUE){yield* dit(K,'6','dos','content',{plan:'gros',lent:true});joue('ren','joie','surprise');yield* dit('ren','6r','joie','surprise',{a:'mei'})}
   else{
    if(n>=REUSSI&&L!=='k'){joue('ren','rit','rire');yield* dit('ren',L==='p'?'p4r':'b4r','rit','rire',{a:'mei'})}
-   if(!(L==='p'&&n>=REUSSI))yield* dit(K,L+(L==='k'&&n===EXPLOIT?5:rang)+'k','bras_croises',n>=REUSSI?'surprise':'plisse',{plan:'gros',lent:n===PRESQUE});
+   if(!(L==='p'&&n>=REUSSI))yield* dit(K,L+(L==='k'&&n===EXPLOIT?5:rang)+'k','dos',n>=REUSSI?'surprise':'plisse',{plan:'gros',lent:n===PRESQUE});
    if(n===EXPLOIT&&L!=='k')yield* dit('mei','5m','parle','content',{a:K})}
   joue(K,'garde','decide');tourne(K,'hero');joue('hero','garde','decide');yield* wait(24);
  }
@@ -295,7 +295,7 @@ const epreuves=o=>{
   effets(p,r){const f=p.drapeaux;f.indice_silhouette=true;if(r.niveau===ECHEC){f.indice_leo=true}if(r.niveau===PRESQUE||r.niveau>=REUSSI&&r.niveau<SUR)f.indice_ecoute=true;if(r.niveau===EXPLOIT)f.indice_carte=true;if(r.niveau===CRITIQUE)f.indice_tablette=true}};
  const plan=h=>{const o=distribution.jouet(h,'plan',B=>{B.box(0,-.02,0,.46,.03,.36,0x1c1a28);B.lum(()=>{B.box(0,.012,0,.4,.006,.3,0x3a1a6a);for(let i=0;i<5;i++){const p=a=>[.12*cos(a),.022,.12*sin(a)],a=i*1.2566;B.tri([0,.022,0],p(a+.5),p(a-.5),0xb04aff)}B.bar([-.16,.03,-.11],[.16,.03,.11],.022,0xffffff)})});o.visible=h.geste==='tablette';if(o.visible)h.rig.root.worldToLocal(o.position.copy(h.point('main-1'))).add({x:.1,y:.05,z:.08})};
  function* filature(){
-  const h=H(),avant=h.extra,M='null1',at=(x,z,y=0)=>[x,sol(x,z)+y,z];yield* fade(1,8);scene(un(M,{x:-128,z:-24,dir:.25,geste:'bras_croises'}));
+  const h=H(),avant=h.extra,M='null1',at=(x,z,y=0)=>[x,sol(x,z)+y,z];yield* fade(1,8);scene(un(M,{x:-128,z:-24,dir:.25,geste:'dos'}));
   place('hero',-122,-16.2,O);tourne('hero',M);joue('hero','recule','surprise');cut(at(-118.6,-13.6,1.85),at(-122.7,-22.7,1.25),42);yield* fade(0,8);yield* wait(30);
   const r=yield* sparkroll.jouer(FILATURE,{x:-120,z:-20,angle:E,avant:q=>{if(q.d)R.who(M).visible=false}}),n=r.niveau,m=R.who(M);m.visible=true;
   try{
@@ -358,7 +358,7 @@ const epreuves=o=>{
     const x1=h.x,z1=h.z,rate=n===ECHEC;yield* anim(24,u=>{h.x=mix(x1,I[0]-.5,u);h.z=mix(z1,I[2]-1.4,u);h.haut=HT*(1-u*u);h.mime=fixe(vers(P1,POSE.chute,min(1,u*1.6)));if(n>=REUSSI)pos(h.x-.25,h.y+h.haut+mix(1.95,1.25,u),h.z-.35);else met(mix(.44,rate?.62:.5,u))});h.eclat=0;h.haut=0;h.mime=fixe(POSE.reception);sound('land',0,.6);yield* wait(12);lacher(h)}
    if(n>=REUSSI){
     joue('hero','porte','content');const b=h.point?.('main1');if(b)pos(h.x+.42*cos(h.turn),h.y+1.12,h.z-.42*sin(h.turn));place(Rn,h.x+3.6,h.z+4.4,N);va(Rn,[h.x+1.5,h.z+.9],{run:true,wait:false}).next();tourne('hero',{x:h.x+3,z:h.z+3});pos(h.x+.42*cos(h.dir),h.y+1.12,h.z-.42*sin(h.dir));cut([h.x+3.4,1.6,h.z-3.6],[h.x+.6,1.4,h.z+.3],38);yield* until(()=>!R.who(Rn).path,120);tourne(Rn,'hero');
-    if(n===REUSSI){yield* say(Rn,'bal_r1',{cam:false,geste:'hausse',humeur:'content'});place('hall1',h.x+2.4,h.z-1.4,O);tourne('hall1',Rn);cut([h.x+.9,1.65,h.z-5],[h.x+1.3,1.25,h.z],40);yield* say('hall1','bal_r2',{cam:false,geste:'bras_croises',humeur:'calme',a:Rn});joue(Rn,'nuque','rire');yield* wait(40);return}
+    if(n===REUSSI){yield* say(Rn,'bal_r1',{cam:false,geste:'hausse',humeur:'content'});place('hall1',h.x+2.4,h.z-1.4,O);tourne('hall1',Rn);cut([h.x+.9,1.65,h.z-5],[h.x+1.3,1.25,h.z],40);yield* say('hall1','bal_r2',{cam:false,geste:'dos',humeur:'calme',a:Rn});joue(Rn,'nuque','rire');yield* wait(40);return}
     if(n===CRITIQUE){for(const [i,x,z] of [[1,-2.2,-.6],[2,.3,2.9]]){place('hall'+i,h.x+x,h.z+z,N);tourne('hall'+i,'hero');joue('hall'+i,'joie','joie')}joue(Rn,'joie','surprise');sound('upgrade');yield* wait(60)}
     yield* say(Rn,n===CRITIQUE?'bal_c':'bal_x',{cam:false,geste:'enthousiaste',humeur:'joie'});g.visible=false;o.fx(null);
     if(yield* R.choix('jouer_oui','jouer_non')){yield* say(Rn,'bal_non',{geste:'hausse',humeur:'content'});return}

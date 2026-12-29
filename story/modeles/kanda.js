@@ -22,7 +22,7 @@
   const pal=P.cheveu,N=16,bord=a=>{a=abs(a>PI?a-TAU:a);return a<.8?.12:a<1.3?mix(.12,.05,(a-.8)/.5):mix(.05,-.13,sat((a-1.95)/.6))},R=[[0,-.004],[.02,.03],[.35,.05],[.75,.056]].map(([k,g])=>Array.from({length:N},(_,i)=>{const a=(i-.5)*TAU/N;return at(a,mix(bord(a),.2,k),g)})),dome=(y,r)=>Array.from({length:N},(_,i)=>{const a=(i-.5)*TAU/N;return [r*sin(a),y,r*1.1*cos(a)-.018]});
   A.hull([...R,dome(.258,.19),dome(.298,.12),dome(.316,.045)],pal,{bas:false,ao:(i,j)=>j<3?.4:j>4?0:.1});
   // [trois points sur la tête (angle, hauteur), pointe (angle, hauteur, rayon), demi-largeur, ombre]
-  for(const [l,[a,y,r],w,ao=0] of [[[[2.85,.02],[2.95,-.05],[3,-.1]],[3,-.195,.262],.085,.3],[[[2.3,.02],[2.48,-.05],[2.56,-.1]],[2.62,-.195,.285],.085,.25],[[[1.95,.08],[2.1,.0],[2.2,-.07]],[2.2,-.185,.31],.08,.18],
+  for(const [l,[a,y,r],w,ao=0] of [[[[2.85,.02],[2.95,-.05],[3,-.1]],[3,-.13,.25],.085,.3],[[[2.3,.02],[2.48,-.05],[2.56,-.1]],[2.62,-.13,.265],.085,.25],[[[1.95,.08],[2.1,.0],[2.2,-.07]],[2.2,-.14,.29],.08,.18],
    [[[2.9,.2],[3,.1],[3.05,.03]],[3.02,-.07,.37],.1,.08],[[[2.15,.18],[2.4,.09],[2.55,.02]],[2.6,-.085,.4],.105,.05],[[[1.4,.17],[1.6,.1],[1.8,.05]],[1.78,-.05,.4],.09,.05],
    [[[1.95,.27],[2.2,.21],[2.42,.16]],[2.5,.085,.43],.115],[[[.95,.25],[1.3,.19],[1.55,.145]],[1.62,.055,.41],.095],[[[.5,.285],[1.05,.262],[1.42,.235]],[1.52,.185,.38],.085,-.06]])for(const s of [-1,1]){
    const p=l.map(([a,y],i)=>at(s*a,y,[.026,.058,.064][i])),q=[r*sin(s*a),y+s*.012,r*cos(a)],u=p[2],m=[mix(u[0],q[0],.45),mix(u[1],q[1],.55),mix(u[2],q[2],.45)];morceau(A,[...p,m,q],w,.05,pal,{forme:[.35,1,1,.7,.03],libre:.28,ao})}
@@ -98,8 +98,8 @@
   },
   bras(A,P,s){
    A.hull([[-.2,.04],[-.12,.078],[.02,.094],[.3,.098],[.62,.112],[.9,.126],[1.08,.108],[1.2,.05]].map(([y,r],j)=>A.ring(y,r,r*.95,j>3&&j<6?.012:0,0,8,j>3&&j<6?.05:.012,j+(s>0?2:0))),P.creme,{ao:(i,j)=>j===5&&i%2?.36:j===4&&i%4===1?.26:0});
-   // La pèlerine d'épaule, bordée d'orange, qui se soulève avec le bras. Côté buste, elle a la couleur de la doublure : on l'aperçoit par l'ouverture du manteau.
-   const C=[[-.33,.035],[-.29,.09],[-.12,.13],[.12,.147],[.2,.153],[.2,.128]];A.hull(C.map(([y,r],j)=>A.ring(y,r,r*.98,0,0,9)),(i,j)=>s*cos(i*TAU/9)<-.3?P.doublure:j===4?P.orange:j===5?P.nacre:P.creme,{haut:false,ao:(i,j)=>j===5?.5:0});
+   // La pèlerine d'épaule, bordée d'orange, qui se soulève avec le bras. Côté buste, elle reste unie : ce côté se voit quand le bras se lève.
+   const C=[[-.33,.035],[-.29,.09],[-.12,.13],[.12,.147],[.2,.153],[.2,.128]];A.hull(C.map(([y,r],j)=>A.ring(y,r,r*.98,0,0,9)),(i,j)=>s*cos(i*TAU/9)<-.3?P.creme:j===4?P.orange:j===5?P.nacre:P.creme,{haut:false,ao:(i,j)=>j===5?.5:0});
   },
   'avant-bras'(A,P,s){
    // La manche bouffe au coude ; un grand revers doublé tient le poignet. À sa droite, le cadran qui mesure le Spark.

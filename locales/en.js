@@ -2354,7 +2354,7 @@ locales.en={
  'story.poses':'Victory pose',
  'story.pose_0':'Joy',
  'story.pose_1':'Fists up',
- 'story.pose_2':'Arms crossed',
+ 'story.pose_2':'Hands on hips',
  'story.pose_3':'Dance step',
  'story.pose_4':'Juggle',
  'story.pose_5':'Big stretch',

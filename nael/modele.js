@@ -13,6 +13,9 @@
  let P=TENUE1;
  const uni=c=>[c,c,c,c],BLANC=[0xcdb8dc,0xf4e9f2,0xfaf2f6,0xfaf2f6],IRIS=uni(0x6a3d9e),NOIR=uni(0x25132f),REFLET=uni(0xffffff),SOURCIL=uni(0x2c1836),BOUCHE=uni(0x5e2430),LEVRE=uni(0xb4553c),PAUP=uni(0xa04a34),DENT=uni(0xfff4ea),GORGE=uni(0x47182a);
 
+ // Une teinte, dans l'espace de la lumière. Les mêmes reviennent sans cesse.
+ const teintes=new Map(),teinte=h=>{let c=teintes.get(h);if(!c)teintes.set(h,c=new T.Color(h).toArray());return c};
+
  function atelier(){
   let t=[],serie=0;const nu=()=>0;
   // Un triangle : trois sommets {p,uv,n,w}, sa matière, son étiquette (pour les découpes), son ombre peinte.
@@ -43,8 +46,14 @@
   const ruban=(pts,larg,ep,cote,pal,o)=>{const A=pts.map(p=>V(...p)),C=V(...cote).normalize();
    gaine(A.map((p,i)=>{const d=A[min(A.length-1,i+1)].clone().sub(A[max(0,i-1)]).normalize(),w=d.clone().cross(C).normalize();return [[1,0],[0,1],[-1,0],[0,-1]].map(([a,b])=>p.clone().addScaledVector(w,a*larg[i]).addScaledVector(C,b*ep))}),pal,o)};
   // Normales adoucies : à appeler avant les découpes, qui les partagent entre leurs morceaux.
-  const cle=p=>p.map(v=>v.toFixed(3)).join();
-  const lisser=()=>{const m=new Map();for(const x of t){const [a,b,c]=x.s.map(s=>V(...s.p)),N=b.sub(a).cross(c.sub(a));for(const s of x.s){const k=cle(s.p);if(!m.has(k))m.set(k,V());m.get(k).add(N)}}for(const x of t)for(const s of x.s)s.n??=m.get(cle(s.p)).clone().normalize().toArray()};
+  // Un sommet se reconnaît au millième : sa clé est un nombre, bien plus rapide à comparer qu'un texte.
+  const k3=v=>Math.round(v*1e3)+65536,cle=p=>(k3(p[0])*131072+k3(p[1]))*131072+k3(p[2]);
+  const normale=([{p:a},{p:b},{p:c}])=>{const x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2],X=c[0]-a[0],Y=c[1]-a[1],Z=c[2]-a[2];return [y*Z-z*Y,z*X-x*Z,x*Y-y*X]};
+  const lisser=()=>{
+   if(t.every(x=>x.s.every(s=>s.n)))return;const m=new Map();
+   for(const x of t){const N=normale(x.s);for(const s of x.s){const k=cle(s.p),n=m.get(k);if(n){n[0]+=N[0];n[1]+=N[1];n[2]+=N[2]}else m.set(k,[...N])}}
+   for(const n of m.values()){const l=Math.hypot(...n)||1;n[0]/=l;n[1]/=l;n[2]/=l}
+   for(const x of t)for(const s of x.s)s.n??=m.get(cle(s.p))};
   // Découpe au pochoir : la forme (polygones convexes dans le plan uv) change la matière des morceaux qu'elle couvre. Rien n'est posé par-dessus : aucune surface ne se superpose.
   const entre=(a,b,k)=>{const l=(x,y)=>x.map((v,i)=>mix(v,y[i],k));return {p:l(a.p,b.p),uv:l(a.uv,b.uv),n:l(a.n,b.n),w:mix(a.w,b.w,k)}};
   const decouper=(tag,formes,pal,{seul=null,ao=null}={})=>{
@@ -64,9 +73,9 @@
   };
   function geometrie(){
    lisser();
-   t=t.filter(x=>{const [a,b,c]=x.s.map(s=>V(...s.p));return b.sub(a).cross(c.sub(a)).lengthSq()>1e-13});
-   const n=t.length*3,F=()=>new Float32Array(n*3),pos=F(),mid=F(),cO=F(),cL=F(),cS=F(),nS=F(),surf=new Float32Array(n*2),q=new Float32Array(n*2),souple=[],c=new T.Color();
-   t.forEach((x,i)=>x.s.forEach((s,k)=>{const o=i*3+k;pos.set(s.p,o*3);nS.set(s.n,o*3);[cO,mid,cL,cS].forEach((A,h)=>{c.set(x.pal[h]);A.set([c.r,c.g,c.b],o*3)});surf[o*2]=.9;q.set([.5+.5*sin(x.al*12.9898),x.ao],o*2);if(s.w>.02)souple.push([o*3,s.w,s.p.brin])}));
+   t=t.filter(x=>{const [a,b,c]=normale(x.s);return a*a+b*b+c*c>1e-13});
+   const n=t.length*3,F=()=>new Float32Array(n*3),pos=F(),mid=F(),cO=F(),cL=F(),cS=F(),nS=F(),surf=new Float32Array(n*2).fill(.9),q=new Float32Array(n*2),souple=[];
+   t.forEach((x,i)=>{const tons=x.pal.map(teinte),g=.5+.5*sin(x.al*12.9898);x.s.forEach((s,k)=>{const o=(i*3+k)*3;for(let c=0;c<3;c++){pos[o+c]=s.p[c];nS[o+c]=s.n[c];cO[o+c]=tons[0][c];mid[o+c]=tons[1][c];cL[o+c]=tons[2][c];cS[o+c]=tons[3][c]}surf[o/3*2+1]=0;q[o/3*2]=g;q[o/3*2+1]=x.ao;if(s.w>.02)souple.push([o,s.w,s.p.brin])})});
    const g=new T.BufferGeometry(),set=(nom,A,s)=>g.setAttribute(nom,new T.BufferAttribute(A,s));
    set('position',pos,3);set('color',mid,3);set('cO',cO,3);set('cL',cL,3);set('cS',cS,3);set('nS',nS,3);set('surf',surf,2);set('aQ',q,2);set('aP',pos.slice(),3);g.computeVertexNormals();g.userData.mou=souple;return g;
   }

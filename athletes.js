@@ -83,7 +83,7 @@ const chargePoses=[
     const pose=(cx,cy,l,d)=>{const h=l*Z[3]/Z[2],o=pos.length/3;for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){
       const x=cx+d*(i/N-.5)*l,y=cy+(j/N-.5)*h;ray.set(new T.Vector3(x,y,d*2),new T.Vector3(0,0,-d));const t=ray.intersectObject(trunk)[0];if(!t){pos.length=o*3;uv.length=o*2;index.length=0;return}
       pos.push(x,y,t.point.z+d*.012);uv.push((Z[0]+Z[2]*i/N)/W,1-(Z[1]+Z[3]*(1-j/N))/H);if(i&&j){const a=o+j*(N+1)+i,b=a-1,c=a-N-1;index.push(c-1,c,a,c-1,a,b)}}};
-    trunk.updateMatrixWorld();const k=M.width*M.chest;for(const x of [.13,.1,.07,.04]){pose(-x*k,.45*M.torso,.24*min(1.15,k),1);if(index.length)break}if(DOS.has(M.look?-1:SIGNES.indexOf(signe)))pose(0,.36*M.torso,.36*k,-1);if(!index.length)return;
+    trunk.updateMatrixWorld();const k=M.width*M.chest;for(const x of [.13,.1,.07,.04]){pose(-x*k,.45*M.torso,.24*min(1.15,k),1);if(index.length)break}if(DOS.has(SIGNES.indexOf(signe)))pose(0,.36*M.torso,.36*k,-1);if(!index.length)return;
     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(index);g.computeVertexNormals();
     const m=new T.Mesh(g,brode??=new T.MeshStandardMaterial({map:art.tex('planche'),alphaTest:.5,roughness:.9,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,...pochoir}));m.name='ecusson';m.receiveShadow=true;trunk.add(m);
   }
@@ -363,7 +363,8 @@ const chargePoses=[
       const v=g.attributes.position,seen=new Map();
       // Une longueur de cheveux se pose par terre, elle ne soulève pas la tête.
       const pend=new Set((g.userData.souples||[]).filter(s=>s[2]).map(s=>s[0]/3));
-      for(let i=0;i<v.count;i++){if(pend.has(i))continue;const p=V().fromBufferAttribute(v,i);seen.set(p.toArray().map(q=>q.toFixed(3)).join(),p)}
+      // Deux sommets au même millième n'en font qu'un.
+      const k=v=>Math.round(v*1e3)+65536;for(let i=0;i<v.count;i++){if(pend.has(i))continue;const x=v.getX(i),y=v.getY(i),z=v.getZ(i),c=(k(x)*131072+k(y))*131072+k(z),p=seen.get(c);p?p.set(x,y,z):seen.set(c,V(x,y,z))}
       supports.set(g,[...seen.values()]);
     }
     return supports.get(g);
@@ -405,15 +406,15 @@ const chargePoses=[
         base==='bras'?radial(M.upperT,M.shoulderVolume):base==='avant-bras'?radial(M.foreT):
         base==='cuisse'?radial(M.thighT):base==='jambe'?radial(M.calfT,1,1):null;
       // Peau satinée, tissu mat, chaussures plus lisses, club en métal et bois verni.
-      const surface=V9?V9.surface(skin):base==='club'?col=>col===0xd9d3e6||col===0xffc46b?[.28,.85]:col===ink?[.8,0]:[.36,0]:col=>M.look&&wardrobe.surface(col)||[max(.12,(col===skin?.7:base==='pied'?.48:col===hair?.62:.86)-(col===skin?0:M.gloss)),0];
+      const surface=V9?V9.surface(skin):base==='club'?col=>col===0xd9d3e6||col===0xffc46b?[.28,.85]:col===ink?[.8,0]:[.36,0]:col=>[max(.12,(col===skin?.7:base==='pied'?.48:col===hair?.62:.86)-(col===skin?0:M.gloss)),0];
       // Ce qui dépasse du crâne flotte, d'autant plus que c'est loin ; la capuche et les pans de ceinture aussi. Un casque ou un bonnet, non.
-      const mou=M.look?wardrobe.mou(base,M.look):base==='visage'?(c,[x,y,z])=>c===hair||c===edge&&!rugby&&!nage&&!golf?smooth((Math.hypot(x/.24,(y-.02)/.28,z/.25)-1.02)/.9):0:null;
+      const mou=base==='visage'?(c,[x,y,z])=>c===hair||c===edge&&!rugby&&!nage&&!golf?smooth((Math.hypot(x/.24,(y-.02)/.28,z/.25)-1.02)/.9):0:null;
       return {warp,surface,mou,facets:M.facets,contrast:M.contrast,sides:M.parts[base]?.sides||0};
     };
-    // Un habitant de l'histoire garde le squelette et les gestes, mais chaque pièce est taillée d'après sa fiche (story/apparence.js).
+    // Un personnage de l'histoire garde le squelette et les gestes, mais chaque pièce est peinte d'après sa fiche (story/peint.js).
     const part=(name,fn)=>{
-      if(M.look)fn=wardrobe.piece(name,M)||fn;else if(V9)fn=V9.piece(name,c9);
-      const m=M.look&&wardrobe.peinte(M.look)?.piece(name,M)||sculpt(id+'-'+Number(alt)+'-'+name+'-'+key,fn,shape(name));
+      if(V9)fn=V9.piece(name,c9);
+      const m=M.look&&wardrobe.peinte(M.look).piece(name,M)||sculpt(id+'-'+Number(alt)+'-'+name+'-'+key,fn,shape(name));
       m.name=name; pivot.add(m); return m;
     };
     const head=part('visage',(L,O,R,F,facets)=>{
@@ -1878,7 +1879,7 @@ const chargePoses=[
     pivot.traverse(o=>{if(o.isMesh&&!/ballon|club|esprit/.test(o.name))solid.push(o)});
     const rawPose=pose;
     const parts={};pivot.traverse(o=>{if(o.isMesh)parts[o.name]=o});
-    ecusson(trunk,M.look?wardrobe.signe(M):kit===skin?null:SIGNES[id],M);
+    ecusson(trunk,M.look||kit===skin?null:SIGNES[id],M);
     const rig={id,root,body,pivot,parts,dims:window.sparkClips?.dimsOf(M),extras:pivot.children.filter(o=>/^ceinture|^esprit/.test(o.name))};
     pose=(p,t)=>{
       rawPose(p,t);
@@ -1901,14 +1902,12 @@ const chargePoses=[
     if(mains9){Object.assign(mains9,{pivot,mains:[parts['main-1'],parts.main1],pieds:[parts['pied-1'],parts.pied1],buste:parts.veste});const corps=pose;pose=(p,t)=>{corps(p,t);if(body.visible)G9.tenir(mains9,p,t)}}
     if(V9){V9.monter(rig,c9,M,mat);const corps=pose;pose=(p,t)=>{corps(p,t);if(body.visible)V9.poser(rig,p,t)}}
     pose({face:1,ground:true},0);
-    // Manteaux, jupes, ceintures : le tissu qui pend (story/etoffes.js).
-    rig.morph=M;const flotte=M.look&&!wardrobe.peinte(M.look)?etoffes.monter(rig,shape('veste').warp,mat):null;
+    rig.morph=M;
     // Mouvement secondaire : mèches, capuche et sac ont du retard sur le corps (locomotion.Ressort). À appeler une fois le corps placé dans le monde.
     const traine=[head,trunk].map((o,i)=>({o,geo:o.geometry,mou:o.geometry.userData.souples,at:i?V(0,.6,-.25):V(0,.1,-.2),r:new locomotion.Ressort(i?{raideur:260,amorti:13,air:.004,borne:.07}:{raideur:230,amorti:11,air:.0065,borne:.13})})).filter(q=>q.mou),
       sac={r:new locomotion.Ressort({raideur:340,amorti:12,air:.0008,borne:.055})},point=V(),inverse=new T.Matrix4();
     rig.suivre=function(t){
       if(V9)V9.suivre(rig,t);
-      flotte?.(t);
       const retard=(o,at,r)=>{point.copy(at).applyMatrix4(o.matrixWorld);const d=r.suivre(point.x,point.y,point.z,t);point.x+=d[0];point.y+=d[1];point.z+=d[2];return point.applyMatrix4(inverse.copy(o.matrixWorld).invert()).sub(at)};
       for(const q of traine){
         q.o.updateWorldMatrix(true,false);const d=retard(q.o,q.at,q.r);

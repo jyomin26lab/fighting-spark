@@ -69,16 +69,16 @@ const compagnons=(()=>{
  }
 
  // ── Kaï. Où il est, selon l'étape et l'heure : [lieu, x, z, direction, geste]. Le matin il est dans la cour, comme il l'a dit ; le soir, sur son pont.
- const AUBE=['residentiel',-70,76,E,'katas'],COUR=['academie',-44,92,S,'katas'],BANC=['toit',-3.4,6.72,S,'assis'],PONT=['scolaire',1.8,-57.4,S,'bras_croises'];
+ const AUBE=['residentiel',-70,76,E,'katas'],COUR=['academie',-44,92,S,'katas'],BANC=['toit',-3.4,6.72,S,'assis'],PONT=['scolaire',1.8,-57.4,S,'dos'];
  const ou=p=>({labo:AUBE,choix:AUBE,tuto:AUBE,coach:COUR,journee:BANC,libre:p.heure==='matin'?COUR:PONT})[p.etape];
  // Un vrai adversaire se rejoue. Il tient les comptes, duel du pont compris ; seule la première victoire rapporte beaucoup.
  const score=()=>({a:(flag('revanche_g')||0)+(flag('duel_kai')===2?1:0),b:(flag('revanche_p')||0)+(flag('duel_kai')===1?1:0)});
  function* revanche(h){
-  const K=h.id;if(yield* recit.choix({mot:'rev_offre',de:h},'rev_oui','rev_non')){yield* recit.say(K,'rev_attend',{geste:'bras_croises',humeur:'calme'});return}
+  const K=h.id;if(yield* recit.choix({mot:'rev_offre',de:h},'rev_oui','rev_non')){yield* recit.say(K,'rev_attend',{geste:'dos',humeur:'calme'});return}
   recit.joue(K,'garde','decide');recit.joue('hero','garde','decide');recit.shoot(h,recit.hero,'epaule');yield* recit.wait(30);
   const p=P(),g=flag('revanche_g')||0,r=yield* combat.duel({qui:K,look:h.look,nom:'story.nom_kai',style:5,arene:recit.L.id==='academie'?'cour':'riviere',niveau:1.7+.06*p.niveau,vies:2,xp:g?25:80,jetons:g?1:4});if(r.abandon)return;
   const f=r.gagne?'revanche_g':'revanche_p',n=(flag(f)||0)+1;flag(f,n);Partie.lier(p,K,3);
-  yield* recit.say(K,(r.gagne?'rev_g':'rev_p')+(n%2?1:2),{geste:r.gagne?'essouffle':'incline',humeur:r.gagne?'content':'decide'});yield* recit.say(K,'rev_compte',{geste:'bras_croises',humeur:'calme',mots:score()});
+  yield* recit.say(K,(r.gagne?'rev_g':'rev_p')+(n%2?1:2),{geste:r.gagne?'essouffle':'incline',humeur:r.gagne?'content':'decide'});yield* recit.say(K,'rev_compte',{geste:'dos',humeur:'calme',mots:score()});
  }
  return {BAVARDAGES,PROPOS,parler,ou,revanche,score,lire,dis,pas,lache,quitter,draw,get enCours(){return C}};
 })();

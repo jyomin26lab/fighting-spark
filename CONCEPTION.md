@@ -345,10 +345,9 @@ L’ordinateur appuie sur les mêmes boutons que le joueur. Il ne lit jamais ses
 - **Deux disciplines** — Après le chapitre 10, une technique apprise chez un coach (`tech_*`) peut remplacer un spécial. Règle dans `combat.js`, réservée à l’histoire.
 - `recit.js` : ce que les scènes savent faire (dire, demander, marcher, cadrer, fondre, changer de lieu), le moteur de dialogue et l’exploration. `cine.js` : les images du test et du passage depuis le menu. `montage.js` : les souvenirs du prologue, de vrais petits lieux filmés.
 - `monde.js` : décor, collisions, caméra, habitants. `hikari.js` : les zones, leur terrain, leurs rues, leur chargement par morceaux. `matieres.js` : les textures. `architecture.js`, `batiments.js` (commerces par métier, immeubles, fresques), `nature.js`, `objets.js`, `lieux/` : les décors. Dans `lieux/`, `scenes.js` garde les petites scènes de vie du dehors et `salles.js` ce que les gens ont laissé dans chaque pièce ; les autres fichiers bâtissent les murs et placent le tout. `habitants.js` : qui est où, et ce qu’il fait.
-- `apparence.js`, `creation.js` : le personnage du joueur. Une seule fiche (`P.fiche`) l’habille partout : exploration, scènes, duels, sauvegardes.
+- `apparence.js`, `creation.js` : la fiche d’un personnage et l’écran qui la règle. Une fiche (`P.fiche` pour le joueur, `look` pour un habitant) l’habille partout : exploration, scènes, duels, sauvegardes. Tout le monde est peint : `wardrobe.peinte` choisit entre un modèle de `story/modeles/` et la garde-robe commune (`heros.js`).
 - `coiffures.js` : les 14 coiffures. Une calotte qui épouse le crâne, des mèches par-dessus, et pour les longueurs des brins qui pèsent (`Chevelure`, réglages en tête de la classe). Contrôle : `node tests/coiffures.cjs`.
-- `corps.js` : tout ce qui est sous la tête, corps et vêtements ordinaires. Une pièce est une suite d’anneaux ; un membre roule toujours son +x vers le pli (`tourner`, athletes.js), donc une couture reste à sa place. `droit`, dans une pose, tient les hanches de face au lieu de la garde de trois quarts.
-- `costumes.js` : les tenues d’un seul personnage (Ren, Fiona, les agents de NULL). Pour en ajouter une : une entrée ici, son nom dans `haut` de la fiche.
+- `corps.js` : les listes de vêtements et les anneaux dont on taille une coque ou une étoffe. Un membre roule toujours son +x vers le pli (`tourner`, athletes.js), donc une couture reste à sa place. `droit`, dans une pose, tient les hanches de face au lieu de la garde de trois quarts.
 - `etoffes.js` : le tissu qui pend (manteaux, jupes, tabliers, bouts de ceinture). Une grille de points cousue au buste par son premier rang ; les jambes sont des murs qui la poussent vers l’extérieur. Il n’a aucun effet sur les zones de touche. Contrôle : `node tests/etoffes.cjs`.
 - `regles.js` (`Regles`) : santé, statistiques, objets, pin’s. Des nombres seuls, tous réglables en tête de fichier. Trois couches jamais mélangées : ce que le joueur a construit (`stats`), ce qu’il porte (`epingles`), ce qui passe (`effets`). Rien n’est stocké d’un bonus : `mods()` recalcule tout, dans des bornes, et seul un duel de l’histoire le reçoit.
 - `guide.js` (`guidage`) : la boussole, l’objectif rappelé, les leçons, les « ! ». Il ne décide de rien : le but vient de `acte1.but()`, les quêtes de `quetes.offre()`. `cap()` cherche la prochaine porte ou le prochain quartier entre deux lieux.
@@ -549,11 +548,22 @@ Images générées : elles entrent par `assets/atelier.py`, qui les range avec 1
 - `story/heros.js`, d'après les planches d'Alexandre : deux silhouettes (`SILHOUETTES`), choisies au début dans le scanner et modifiables au miroir. `P.fiche.heros` vaut 1 ou 2.
 - Fixes, propres à chaque silhouette : crâne, visage, yeux, sourcils, proportions. Au joueur (`wardrobe.FIELDS`) : peau, coiffure, vêtements, accessoire, couleurs, voix, sac.
 - `wardrobe.ALLURES` : la tenue de chaque planche. Changer de silhouette remplace seulement ce que le joueur n'a pas touché.
-- Chaque habit est dessiné une seule fois, pour les deux corps (`HAUTS`, `BAS`, `PIEDS`). Les habitants gardent leurs propres habits (`corps.js`), sans la surchemise ni le pantalon cargo.
+- Chaque habit est dessiné une seule fois, pour les deux corps (`HAUTS`, `BAS`, `PIEDS`). Les habitants portent les mêmes, à leur carrure.
 - Sacs : `wardrobe.SACS`, une forme (besace, sac à dos, sac à cordon : `FORMES`) et une couleur. Le premier est celui de maman. L'ordre des listes est enregistré dans les sauvegardes : ajouter à la fin seulement.
 - Boutique : prix dans `VITRINE` (`story/menus.js`). Ce qui n'y figure pas est offert, sauf les récompenses (`GAGNES`).
 - Une partie d'avant les silhouettes garde cheveux, peau et habits, sur la silhouette 1.
 - Ses zones de touche (`userData.corps`) suivent le corps, pas l'ampleur du tissu. Contrôle : `node tests/heros.cjs`.
+
+## Les habitants peints de l'Histoire
+
+- `story/tenues.js` : ce que la fiche d'un habitant change au corps peint du héros. `silhouette(d)` en tire carrure, mâchoire, yeux, sourcils et proportions, enfant ou adulte (`corps`, `tete`, `yeux`, `sourcils`, `age`, `taille`, `cils`, `rides`, `barbe`).
+- Les habits taillés pour le héros suivent chaque carrure par une déformation (`carrure`), étoffes comprises : un vêtement ne se dessine qu'une fois.
+- Un adulte porte la coupe longue des mêmes vêtements (`GRANDS`, heros.js). Seul le héros a la semelle jaune et les bandes blanches aux doigts.
+- Les habits de métier et ceux d'un seul personnage (tablier, blouse, costume, NULL, Ohm) s'ajoutent à `HAUTS`, `BAS` et `PIEDS` dans ce fichier ; leur nom va dans `haut`, `bas` ou `chaussures` de la fiche. Leurs options : `tete`, `bras`, `avant`, `fard`, `gant`, `nappes`.
+- Les visages se composent de listes, dans `tenues.js` : `VISAGES` (`tete`, 9 formes de crâne et de menton), `YEUX` (`yeux`, 9 types), `SOURCILS` (`sourcils`, 6), `NEZ` (`nez`, 5), et la couleur dans `EYES` d'`apparence.js` (`iris`, 14). Un passant ou un élève les tire au hasard, toujours les mêmes pour son numéro (`passant`, distribution.js). Le dessin de l'œil est dans `regard` (`peint.js`) : `forme` règle l'ouverture, `pupille` et `cils` le reste.
+- Barbe et rides sont découpées dans les facettes du visage (`fard`), pas posées dessus.
+- La foule est fondue en une seule pièce par personne (`monde.figure`), avec toutes les données de la peinture.
+- Contrôle : `node tests/etoffes.cjs` et `node tests/coiffures.cjs`.
 
 ## Les personnages peints de l'Histoire
 
@@ -561,7 +571,12 @@ Images générées : elles entrent par `assets/atelier.py`, qui les range avec 1
 - `story/modeles/kai.js` : Kaï. Corps mesuré sur la planche habillée, tête sur son gros plan ; les listes de points sont en pixels de ces planches, ce qui permet de les corriger en les comparant à l'image. Le manteau est une coque jusqu'à la taille, puis un tissu fendu dans le dos ; la sacoche se balance sur un ressort. `severe` (traits) garde son regard dur en toute humeur.
 - Pour en ajouter un : `peint.modele('nom',{proportions,profil,palette,traits,pieces,tissus})`, puis `modele:'nom'` dans sa fiche (`story/distribution.js`) et son fichier dans `index.html`. `wardrobe.peinte` fait l'aiguillage.
 - Ce qui pend est une toile (`story/toile.js`) habillée par `peint.patron`, avec les coupes d'`etoffes`. Contrôle : `node tests/etoffes.cjs`.
-- Docteur Kanda : `story/modeles/kanda.js`. Le gant, le cadran et le brassard sont à sa droite, les fioles et la sacoche à sa gauche. Avec sa tablette, il porte la sacoche sur la hanche : devant, elle la traverserait.
+- Docteur Kanda : `story/modeles/kanda.js`. Le gant, le cadran et le brassard sont à sa droite, les fioles et la sacoche à sa gauche. Avec sa tablette, il porte la sacoche sur la hanche : devant, elle la traverserait. Ses bras sont courts et sa coiffure large : il a ses propres gestes (`geste@kanda` dans `story/gestes.js`), contrôlés par `tests/etoffes.cjs`. Debout, la main qui tient une tablette ne suit aucun geste (`joue`, `story/monde.js`).
+
+### Alessia (`story/modeles/alessia.js`)
+
+- Copie de l'apparence de la combattante, en pause sur la branche `claude/project-thread-px4lm0` (`alessia/modele.js`) : ici, aucun de ses coups. Une retouche de l'une ne change pas l'autre.
+- Sa tête est petite pour le visage commun : elle est dessinée agrandie, `TETE` la ramène à sa taille et le cou compense. Le grand pinceau est porté dans le dos ; le lion, assis à côté d’elle, tourne la tête et remue la queue (`rig.suivre`).
 
 ### Fiona (`story/modeles/fiona.js`, identifiant interne `mei`)
 

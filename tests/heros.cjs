@@ -3,7 +3,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),read=f=>fs.readFileSync(__dirname+'/../'+f,'utf8').replace("'use strict';",'');
 global.window=global;require('../vendor/three.js');global.clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 require('../athletes.js');require('../nael/modele.js');
-new Function(['coiffures','corps','etoffes','toile','costumes','apparence','peint','heros'].map(f=>read('story/'+f+'.js')).join('\n')+'\nObject.assign(globalThis,{coiffures,corps,etoffes,wardrobe,heros});')();
+new Function(['coiffures','corps','etoffes','toile','apparence','peint','heros','tenues'].map(f=>read('story/'+f+'.js')).join('\n')+'\nObject.assign(globalThis,{coiffures,corps,etoffes,wardrobe,heros});')();
 const W=wardrobe,V=THREE.Vector3,tir=new THREE.Raycaster();
 const entier=(rig,nom)=>rig.root.traverse(o=>{const p=o.isMesh&&o.geometry.attributes.position;if(p)for(const v of p.array)assert(Number.isFinite(v)&&Math.abs(v)<4,nom+' : '+o.name+' a un point perdu')});
 let n=0,habits=0;

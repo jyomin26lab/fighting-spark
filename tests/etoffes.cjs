@@ -4,16 +4,15 @@ const fs=require('node:fs'),assert=require('node:assert/strict'),read=f=>fs.read
 global.window=global;require('../vendor/three.js');global.clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 require('../athletes.js');require('../venus/gestes.js');require('../venus/modele.js');require('../nael/modele.js');
 const lire=(...l)=>new Function(l.map(read).join('\n')+'\nObject.assign(globalThis,{coiffures,corps,etoffes,wardrobe,gestes,modeles});')();
-lire('story/coiffures.js','story/corps.js','story/etoffes.js','story/toile.js','story/costumes.js','story/apparence.js','story/peint.js',...fs.readdirSync(__dirname+'/../story/modeles').map(f=>'story/modeles/'+f),'story/gestes.js');
+lire('story/coiffures.js','story/corps.js','story/etoffes.js','story/toile.js','story/apparence.js','story/peint.js','story/heros.js','story/tenues.js',...fs.readdirSync(__dirname+'/../story/modeles').map(f=>'story/modeles/'+f),'story/gestes.js');
 const source=read('story/distribution.js'),gens=new Function("const A={adulte:true};return {"+source.slice(source.indexOf('const gens={')+12,source.indexOf(' // Les dix coachs')).replace(/\};\s*$/,'')+'}')();
 const W=wardrobe,V=THREE.Vector3,pas=1/60;
 const pose=(rig,t,geste='attente',marche=null)=>{const v=marche==null?gestes.G[geste](t):gestes.G.course(marche);rig.pose({id:rig.id,i:0,anim:'idle',ground:true,face:1,play:{v,droit:true,roule:marche!=null},ball:{},now:0},t);rig.root.updateMatrixWorld(true);rig.suivre(t)};
 const nappes=rig=>rig.parts.veste.children.filter(o=>o.name==='accessoire-etoffe'),monde=(rig,o)=>{o.updateWorldMatrix(true,false);const p=o.geometry.attributes.position,l=[];for(let i=0;i<p.count;i++)l.push(new V().fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld));return l};
 
-// 1. Chaque vêtement sur chaque carrure, et chaque personnage : des nombres partout, une taille humaine.
+// 1. Chaque vêtement sur chaque carrure, enfant et adulte, et chaque personnage : des nombres partout, une taille humaine.
 const entier=(rig,nom)=>rig.root.traverse(o=>{if(!o.isMesh||!o.geometry.attributes.surf)return;const a=o.geometry.attributes.position.array;for(const v of a)assert(Number.isFinite(v)&&Math.abs(v)<4,nom+' : '+o.name+' a un point perdu')});
-// La surchemise et le pantalon cargo n'existent que pour le joueur : ils sont contrôlés par heros.cjs.
-for(let c=0;c<5;c++){for(const haut of W.TOPS)if(haut!=='surchemise')entier(W.person({...W.fresh(),heros:0,corps:c,haut}),'haut '+haut);W.LOWS.forEach((bas,i)=>{if(bas!=='cargo')entier(W.person({...W.fresh(),heros:0,corps:c,bas,chaussures:i}),'bas '+bas)})}
+for(let c=0;c<5;c++)for(const adulte of [false,true]){const f=o=>W.person({...W.fresh(),heros:0,adulte,corps:c,...o});for(const haut of W.TOPS)entier(f({haut}),'haut '+haut);W.LOWS.forEach((bas,i)=>entier(f({bas,chaussures:i%W.SHOES.length}),'bas '+bas))}
 for(const [k,g] of Object.entries(gens)){const r=W.person(g.look);pose(r,0);entier(r,k)}
 
 // 2. Le tissu : il se calme debout, traîne à la course, revient, ne s'allonge pas, ne passe pas sous le sol.
@@ -38,6 +37,11 @@ for(const k of ['kanda','mei','kai','ren','null1','null2','maman','vera']){
   rouge.geometry.setAttribute('position',o.geometry.attributes.position);rouge.geometry.computeBoundingSphere();rouge.matrixWorld.copy(o.matrixWorld);
   for(const s of [-1,1])for(const q of ['cuisse','jambe'])for(const k of [.3,.6]){const p=new V(0,k,0).applyMatrix4(rig.parts[q+s].matrixWorld);ray.set(p,new V(-1,0,0));const h=ray.intersectObject(rouge);if(!h.length)continue;vu++;if(h[0].distance<.05)dehors++}}
  assert(vu>40,'le manteau ne couvre pas les jambes ('+vu+')');assert(dehors/vu<.04,'une jambe traverse le manteau ('+dehors+' sur '+vu+')')}
+// Kanda : quand il parle, aucun coude ne passe de l'autre côté de sa poitrine et aucun poignet n'entre dans sa tête.
+{const rig=W.person(gens.kanda.look);const p=new V(),tete=new V(),noms=['recule','nuque','enthousiaste','donne','pense','rit','explique','ecoute','main_visage','joie','salut','parle','attente','tablette','telephone','ouvre','tape','genou','montre','hausse','tend','paumes','ajuste','incline'];
+ for(const n of noms)for(let i=0;i<40;i++){pose(rig,i*.2,gestes.G[n+'@kanda']?n+'@kanda':n);tete.set(0,.06,0).applyMatrix4(rig.parts.visage.matrixWorld);
+  for(const s of [-1,1]){p.setFromMatrixPosition(rig.parts['avant-bras'+s].matrixWorld);assert(p.z*s>.06,n+' : le coude '+s+' croise la poitrine ('+p.z.toFixed(2)+' à '+(i*.2).toFixed(1)+' s)');
+   const d=p.setFromMatrixPosition(rig.parts['main'+s].matrixWorld).distanceTo(tete);assert(d>.2,n+' : le poignet '+s+' est dans la tête ('+d.toFixed(2)+')')}}}
 // 4. Aya, en duel : manches, jambes, basques, ceinture et rubans se calment debout, traînent à la course, ne s'étirent pas et retombent.
 require('../venus/gestes.js');require('../venus/modele.js');require('../nael/modele.js');require('../aya/modele.js');global.feel=new Function(read('moves.js')+';return feel')();
 {const cree=()=>{const rig=makeAthlete(1,false),p={id:1,i:0,anim:'idle',ground:true,face:1,ball:{},x:0,vx:0,now:0,stateT:0,meter:0,hp:0,stun:0},toiles=[];rig.root.traverse(o=>{if(o.name==='accessoire-toile')toiles.push(o)});assert.equal(toiles.length,9);

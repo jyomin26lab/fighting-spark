@@ -278,7 +278,8 @@ const monde=(()=>{
    const s=(rank%2?1:-1)*(L.def.interieur?.6:1.15)*this.cote,o={x:this.bx+sin(this.dir)*s,z:this.bz+cos(this.dir)*s,y:this.y};L.slide(o,.3,this.bx,this.bz);if(abs(L.ground(o.x,o.z,this.y+.4)-L.ground(this.bx,this.bz,this.y+.4))>.5){o.x=this.bx;o.z=this.bz}this.x+=(o.x-this.x)*.3;this.z+=(o.z-this.z)*.3;vie.ecart(this,L)
   }
   // Le geste demandé, à la manière de celui qui le fait ; un geste symétrique change de bras d'une phrase à l'autre.
-  joue(t){const n=this.arret&&this.path?this.arret:this.geste,v=(gestes.G[n+'@'+this.id]||gestes.G[n])(t+this.seed);return this.autre&&!this.outil&&gestes.SYMETRIQUES.has(n)?gestes.miroir(v):v}
+  // Debout, une tablette ne suit pas les gestes de la main gauche : elle reste devant le ventre, jamais dans la tête ni dans la cuisse.
+  joue(t){const n=this.arret&&this.path?this.arret:this.geste,v=(gestes.G[n+'@'+this.id]||gestes.G[n])(t+this.seed);if(this.outil==='tablette'&&v[1]>1)v.splice(6,3,.4,1.25,-.26);return this.autre&&!this.outil&&gestes.SYMETRIQUES.has(n)?gestes.miroir(v):v}
   // Clignements : irréguliers, parfois doubles. 1 : paupière à mi-course, 2 : fermée.
   cligne(t){const q=t*.4+this.seed,i=floor(q),u=(q-i)/.4,a=.3+1.7*noise(i*1.7+this.seed);let d=abs(u-a);if(noise(i*3.1+this.seed)>.74)d=min(d,abs(u-a-.27));return d<.045?2:d<.085?1:0}
   draw(t,near=true){
@@ -290,6 +291,7 @@ const monde=(()=>{
    else{
     if(!this.v||this.net){this.v=g.slice();this.net=false}else{const k=seul&&!this.furtif?1:1-(this.mime?.4:seul?.58:.8)**(dt*60);for(let i=0;i<g.length;i++)this.v[i]+=(g[i]-this.v[i])*k}
     const v=A?A.fondre(this.v):this.v.slice();if(this.charge&&this.moved>.012){const w=gestes.G.porte_sac(t);for(let i=6;i<12;i++)v[i]=w[i]}
+    if(this.outil==='tablette')for(let i=6;i<9;i++)v[i]=this.v[i];
     if(this.lx!=null){const a=atan2(-(this.lz-this.z),this.lx-this.x)-this.turn,q=atan2(sin(a),cos(a));this.hx=(this.hx||0)+(max(-1.1,min(1.1,-q))-(this.hx||0))*.14;this.oeil=-q-this.hx;
      // On regarde quelqu'un dans les yeux : plus petit, on baisse la tête ; plus grand, on la lève.
      const e=this.ly==null?0:atan2(this.y+1.95*K-this.ly,max(.7,hypot(this.lx-this.x,this.lz-this.z)));this.hy=(this.hy||0)+(max(-.3,min(.4,e*.8))-(this.hy||0))*.14}else{this.hx=(this.hx||0)*.86;this.hy=(this.hy||0)*.86;this.oeil=0}
@@ -322,7 +324,7 @@ const monde=(()=>{
  // Accessoires accrochés à une pièce du corps.
  const attach=(h,part,make,pos=[0,0,0],rot=[0,0,0])=>{const b=new Moule(),o=new T.Group();b.dessous=true;make(b);b.mesh(o);o.position.set(...pos);o.rotation.set(...rot);h.rig.parts[part].add(o);return o};
  const dress={
-  sac:(h,part='veste')=>h.rig.pack=h.rig.sac&&part==='veste'?h.rig.sac(h.sac):attach(h,part,b=>{const c=h.sac;b.box(0,-.02,-.3,.4,.5,.2,c,{tx:.86,tz:.8,top:shade(c,1.3)});b.box(0,.02,-.41,.28,.24,.05,shade(c,.8));b.at(0,.3,-.43,PI,()=>b.etoile(0,0,.02,.12,0xffffff,.03));for(const s of [-1,1]){b.bar([s*.17,.5,-.2],[s*.2,.62,.06],.07,shade(c,.7),.03);b.bar([s*.2,.62,.06],[s*.2,.2,.21],.07,shade(c,.7),.03)}}),
+  sac:h=>h.rig.pack=h.rig.sac(h.sac),
   // Tenue par le bord, dans la main gauche : inclinée vers le visage quand on la lit, le long de la jambe quand le bras retombe.
   tablette:h=>{const b=new Moule(),o=new T.Group(),v=new T.Vector3();b.dessous=true;b.box(0,-.016,0,.3,.032,.44,0x2a3040);b.box(0,-.018,0,.33,.022,.47,0xe8843a);b.lum(()=>{b.box(0,.017,0,.25,.003,.37,0x1c6a78);for(let i=0;i<5;i++)b.box(-.08+i*.04,.0195,-.04+.03*(i%3),.014,.003,.16+.05*(i%2),i%2?0x7af0ff:0xb8fff4)});b.mesh(o);o.name='tablette';h.rig.root.add(o);
    (h.suivent??=[]).push((h)=>{const r=h.rig;r.root.updateMatrixWorld(true);r.root.worldToLocal(v.setFromMatrixPosition(r.parts['main-1'].matrixWorld));const k=max(0,min(1,(v.y-1.05)/.22));o.position.set(v.x+.03*k,v.y+.05*k-.2*(1-k),v.z+.2*k+.0);o.rotation.set(0,0,mix(1.45,.95,k),'YZX')})},
@@ -351,15 +353,18 @@ const monde=(()=>{
  const baked=new Map();
  function figure(key,look,geste,{loop=3.2,id=5,fast,pace,taille,foulee,n=fast?12:8}={}){
   if(baked.has(key))return baked.get(key);if(typeof id!=='number')id=5; // le nom d'un passant n'est pas un numéro d'athlète
-  const rig=look.athlete!=null?makeAthlete(look.athlete):wardrobe.person(look,id),frames=[],v=new T.Vector3(),M=rig.morph,long=(M.thigh+M.calf)/2*M.height*(taille??(look.adulte||look.athlete!=null?1:.82)),vite=(pace||1.65)/long,pas=locomotion.cycle(vite,foulee,{pose:geste==='marche'})*long;let base;rig.mood?.(look.humeur||'joie');
+  const rig=look.athlete!=null?makeAthlete(look.athlete):wardrobe.person(look,id),frames=[],M=rig.morph,long=(M.thigh+M.calf)/2*M.height*(taille??(look.adulte||look.athlete!=null?1:.82)),vite=(pace||1.65)/long,pas=locomotion.cycle(vite,foulee,{pose:geste==='marche'})*long;let base;rig.mood?.(look.humeur||'joie');
   const p={id:rig.id,i:0,anim:'idle',ground:true,face:1,play:null,ball:look.athlete!=null?undefined:{},now:0},list=[];
   rig.root.traverse(o=>{if(o.isMesh&&!/ballon|esprit|ecusson/.test(o.name))list.push(o)});
+  // Une seule pièce, une seule matière : la place de chaque point à chaque pose, et ce que la matière y lit, relevé sur la première.
+  const vus=list.filter(o=>o.material===rig.skin&&visibleIn(o,rig.root)),compte=g=>(g.index||g.attributes.position).count,N=vus.reduce((s,o)=>s+compte(o.geometry),0),peau=Object.keys(rig.parts.veste.geometry.attributes).filter(n=>n!=='position'&&n!=='normal');
+  const releve=(nom,t,m)=>{const out=new Float32Array(N*t);let q=0;for(const o of vus){const g=o.geometry,A=g.attributes[nom].array,I=g.index?.array,e=o.matrixWorld.elements,d=m==='point'?1:0;for(let i=0,l=compte(g);i<l;i++){const k=(I?I[i]:i)*t;
+   if(m){const x=A[k],y=A[k+1],z=A[k+2];for(let c=0;c<3;c++)out[q++]=e[c]*x+e[4+c]*y+e[8+c]*z+d*e[12+c]}else for(let c=0;c<t;c++)out[q++]=A[k+c]}}return new T.BufferAttribute(out,t)};
   for(let f=0;f<n;f++){
    const u=f/n;if(geste){p.play={v:fast?gestes.G[geste](u,foulee,vite):gestes.G[geste](u*loop),droit:true,roule:!!fast}}else{p.phase=p.gesture=u;p.travelled=u*3}
    rig.pose(p,f*5);rig.pose(p,f*5+2);rig.root.updateMatrixWorld(true);rig.suivre(f*5+2);
-   const pos=[],col=[],surf=[];for(const o of list){if(!visibleIn(o,rig.root))continue;const g=o.geometry,P=g.attributes.position,I=g.index,N=I?I.count:P.count;for(let i=0;i<N;i++){const k=I?I.getX(i):i;v.fromBufferAttribute(P,k).applyMatrix4(o.matrixWorld);pos.push(v.x,v.y,v.z);if(!f){const C=g.attributes.color,S=g.attributes.surf;col.push(C.getX(k),C.getY(k),C.getZ(k));surf.push(S?S.getX(k):.8,S?S.getY(k):0)}}}
-   if(!f){base=new T.BufferGeometry();base.setAttribute('position',new T.Float32BufferAttribute(pos,3));base.setAttribute('color',new T.Float32BufferAttribute(col,3));base.setAttribute('surf',new T.Float32BufferAttribute(surf,2));base.computeVertexNormals();base.computeBoundingSphere();base.boundingSphere.radius+=.6}
-   frames.push(new T.Float32BufferAttribute(pos,3));
+   frames.push(releve('position',3,'point'));
+   if(!f){base=new T.BufferGeometry();base.setAttribute('position',frames[0].clone());for(const n of peau)base.setAttribute(n,releve(n,vus[0].geometry.attributes[n].itemSize,n==='nS'&&'sens'));base.computeVertexNormals();base.computeBoundingSphere();base.boundingSphere.radius+=.6}
   }
   base.morphAttributes.position=frames;const out={geo:base,n,loop:fast?0:loop,pas,mat:rig.skin};baked.set(key,out);return out;
  }

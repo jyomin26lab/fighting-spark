@@ -58,7 +58,7 @@ const cine=(()=>{
   t=>{eleves??=[0,1,2,3].map(i=>new monde.Figurant(monde.open('academie'),{look:distribution.eleve(i+3),geste:['garde','katas','tir','joie'][i],x:-3+i*2.3,z:104+(i%2),dir:-PI/2+.3*(i-1.5)}));ville(t,'academie','matin',[3-t*4,1.7,111],[1,1.4,100],42,0,eleves)},
   t=>ville(t,'academie','matin',[-34+t*24,13,132],[0,12,24],50,-.06),
   t=>ville(t,'academie','matin',[-96+t*12,9,-84],[-122,1,-116],46,.05),
-  t=>{debut();fond('#0a0416','#2a0f4a','#8a3df0a0',800,470,420);const h=acteur('ombre',{...distribution.un('null1'),geste:'bras_croises'});h.dir=h.turn=PI/2+.4;h.x=0;h.draw(t);vue([.5-t*1.2,1.5,4.4],[0,1.5,0],32);vfx.film(t,(q,s,M)=>{for(let i=0;i<9;i++)q(M.STREAK,(noise(i)-.5)*6,1.5+(noise(i+3)-.5)*3,-1.4,2.4,.07,5,.2,{seed:i})});fin('mental')},
+  t=>{debut();fond('#0a0416','#2a0f4a','#8a3df0a0',800,470,420);const h=acteur('ombre',{...distribution.un('null1'),geste:'dos'});h.dir=h.turn=PI/2+.4;h.x=0;h.draw(t);vue([.5-t*1.2,1.5,4.4],[0,1.5,0],32);vfx.film(t,(q,s,M)=>{for(let i=0;i<9;i++)q(M.STREAK,(noise(i)-.5)*6,1.5+(noise(i+3)-.5)*3,-1.4,2.4,.07,5,.2,{seed:i})});fin('mental')},
   t=>{debut();fond('#0a0830','#3a1a6a','#ffffffc0',800,450,520,60,t);const p=plateau('etoile',root=>({g:bloc(root,b=>b.lum(()=>b.etoile(0,0,0,1.5,0xfff4c8,.5)))}));p.g.rotation.y=.5*sin(t*6);p.g.scale.setScalar(.7+t*5);vue([0,0,5],[0,0,0],44);vfx.film(t,(q,s,M)=>{q(M.BURST,0,0,-.6,6+t*18,6+t*18,1,min(.9,t*2.4),{seed:3})});fin('mental')}
  ];
  // Les deux zones aperçues se construisent pendant que l'étincelle court, et dès que le curseur s'attarde sur la ligne du menu.

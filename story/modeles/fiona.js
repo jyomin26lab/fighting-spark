@@ -158,7 +158,7 @@
    // La cloche garde la direction du mollet ; la gravité la fait pendre. Un segment est étiré à la longueur de son os : elle se coud sur un repère jumeau, à l'échelle du corps.
    Cloche??=class extends etoffes.Toile{repere(E,K){return [0,4,8].map(c=>[E[c]/K,E[c+1]/K,E[c+2]/K])}};Cloche.prototype.pousse=etoffes.Etoffe.prototype.pousse;
    const peau=peauCloche(),jambes=['jambe-1','jambe1'].map(n=>{const os=rig.parts[n],g=new T.Group();g.name='couture-'+n;os.parent.add(g);return {os,g,toile:new Cloche(g,cloche,peau,m,rig.parts.visage)}});
-   const suivre=rig.suivre,v=V(),main=rig.parts['main-1'],ouverte=main.geometry;if(!poing){const A=window.peinture.atelier();mainFermee(A,-1);poing=peint.fini(A,1)}
+   const suivre=rig.suivre,v=V(),main=rig.parts['main-1'],ouverte=main.geometry;if(!poing){const A=window.peinture.atelier();mainFermee(A,-1);poing=peint.fini(A)}
    rig.suivre=function(t){
     suivre.call(this,t);main.geometry=rig.parts.veste.worldToLocal(main.getWorldPosition(v)).distanceTo(PRISE)<.14?poing:ouverte;const sol=rig.root.getWorldPosition(v).y+.02;
     for(const {os,g,toile} of jambes){g.position.copy(os.position);g.quaternion.copy(os.quaternion);g.updateWorldMatrix(true,false);
