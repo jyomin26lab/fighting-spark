@@ -413,7 +413,7 @@ const chargePoses=[
     // Un habitant de l'histoire garde le squelette et les gestes, mais chaque pièce est taillée d'après sa fiche (story/apparence.js).
     const part=(name,fn)=>{
       if(M.look)fn=wardrobe.piece(name,M)||fn;else if(V9)fn=V9.piece(name,c9);
-      const m=M.look?.modele&&wardrobe.peints[M.look.modele].piece(name,M)||sculpt(id+'-'+Number(alt)+'-'+name+'-'+key,fn,shape(name));
+      const m=sculpt(id+'-'+Number(alt)+'-'+name+'-'+key,fn,shape(name));
       m.name=name; pivot.add(m); return m;
     };
     const head=part('visage',(L,O,R,F,facets)=>{
@@ -1902,7 +1902,7 @@ const chargePoses=[
     if(V9){V9.monter(rig,c9,M,mat);const corps=pose;pose=(p,t)=>{corps(p,t);if(body.visible)V9.poser(rig,p,t)}}
     pose({face:1,ground:true},0);
     // Manteaux, jupes, ceintures : le tissu qui pend (story/etoffes.js).
-    rig.morph=M;const flotte=M.look&&!M.look.modele?etoffes.monter(rig,shape('veste').warp,mat):null;
+    rig.morph=M;const flotte=M.look?etoffes.monter(rig,shape('veste').warp,mat):null;
     // Mouvement secondaire : mèches, capuche et sac ont du retard sur le corps (locomotion.Ressort). À appeler une fois le corps placé dans le monde.
     const traine=[head,trunk].map((o,i)=>({o,geo:o.geometry,mou:o.geometry.userData.souples,at:i?V(0,.6,-.25):V(0,.1,-.2),r:new locomotion.Ressort(i?{raideur:260,amorti:13,air:.004,borne:.07}:{raideur:230,amorti:11,air:.0065,borne:.13})})).filter(q=>q.mou),
       sac={r:new locomotion.Ressort({raideur:340,amorti:12,air:.0008,borne:.055})},point=V(),inverse=new T.Matrix4();

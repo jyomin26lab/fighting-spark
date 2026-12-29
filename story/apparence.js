@@ -32,13 +32,11 @@ const wardrobe=(()=>{
  // Lecture d'une fiche venue d'un fichier : hors bornes ou d'un mauvais type, une valeur reprend celle de départ.
  function clean(d){const o=fresh();for(const [k,n] of FIELDS)if(Number.isInteger(d?.[k])&&d[k]>=0&&d[k]<n)o[k]=d[k];if([11,12,13,14].includes(d?.age))o.age=d.age;if([1,2,3].includes(d?.peint))o.peint=d.peint;return o}
 
- // Les corps peints (un fichier story/ chacun) s'inscrivent ici ; « modele » dans une fiche choisit le sien. {forme(fiche) → morphologie, piece(nom, M) → pièce ou null, habille(rig, M) → rig}
- const peints={};
  // ── De la fiche à la morphologie du moteur.
  const FRAMES={fin:{chest:.72,shoulders:.7,waist:.75,pelvis:.79,depth:.76,limb:.72},moyen:{chest:.8,shoulders:.78,waist:.82,pelvis:.86,depth:.84,limb:.8},costaud:{chest:.95,shoulders:.96,waist:.94,pelvis:.94,depth:1,limb:1},
   rond:{chest:.96,shoulders:.84,waist:1.1,pelvis:1.06,depth:1.12,limb:.96},elance:{chest:.74,shoulders:.76,waist:.73,pelvis:.79,depth:.76,limb:.7}};
  function shape(d){
-  if(d.M)return d.M;if(d.modele)return peints[d.modele].forme(d);
+  if(d.M)return d.M;
   const kid=!d.adulte,f=FRAMES[BUILDS[d.corps]||'moyen'],grow=kid?(d.age-11)/3:1,leg=(d.jambes??2)-2,sh=(d.epaules??2)-2,size=(d.taille??2)-2,long=d.corps===4?.05:0;
   const pal=PALETTES[d.palette||0],hue=d.teintes||{},t=f.limb;
   return {...morphology.BASE,look:d,belt:0,facets:.76,contrast:.7,parts:{},
@@ -215,9 +213,9 @@ const wardrobe=(()=>{
   return rig;
  }
  const build=window.makeAthlete;
- window.makeAthlete=(id,alt,M)=>{const rig=build(id,alt,M);return M?.look?.modele?peints[M.look.modele].habille(rig,M):M?.look?addFace(rig,M):rig};
- const signe=M=>{if(M.look.modele)return null;const h=M.look.haut;return {uniforme:'seicho',sport:'course',capuche:'etoile'}[typeof h==='number'?TOPS[h]:h]};
- return {peints,signe,surface:corps.surface,SACS,FIELDS,MOODS,LOOKS,TOPS,LOWS,SHOES,STYLES,EXTRAS,SKINS,HAIRS,EYES,PALETTES,fresh,clean,morphOf,tones,piece,mou,hex,dark,light,
+ window.makeAthlete=(id,alt,M)=>{const rig=build(id,alt,M);return M?.look?addFace(rig,M):rig};
+ const signe=M=>{const h=M.look.haut;return {uniforme:'seicho',sport:'course',capuche:'etoile'}[typeof h==='number'?TOPS[h]:h]};
+ return {signe,surface:corps.surface,SACS,FIELDS,MOODS,LOOKS,TOPS,LOWS,SHOES,STYLES,EXTRAS,SKINS,HAIRS,EYES,PALETTES,fresh,clean,morphOf,tones,piece,mou,hex,dark,light,
   // Un fighter habillé : son numéro donne les gestes et les coups, la fiche donne le corps.
   person:(d,id=5)=>makeAthlete(id,false,morphOf(d))};
 })();
