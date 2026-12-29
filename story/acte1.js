@@ -443,8 +443,8 @@ const acte1=(()=>{
  // ── Là où l'histoire se déclenche en marchant.
  const zone=(lieu,x0,x1,z0,z1,si,scene)=>({lieu,x0,x1,z0,z1,si,scene});
  // ── Les chapitres suivants, chacun dans son fichier : ses scènes, ses déclencheurs, ses gens, ses buts.
- const CH=[chapitreRentree(OUTILS),chapitreVoie(OUTILS),chapitreJournee(OUTILS),chapitreGymnase(OUTILS)],voieDe=CH[1];
- Object.assign(OUTILS,{voie:()=>voieDe,jour4:()=>CH[3].jour4(),soir:()=>soir(),festival:()=>CH[4].arriver()});
+ const CH=[chapitreRentree(OUTILS),chapitreVoie(OUTILS),chapitreJournee(OUTILS),chapitreGymnase(OUTILS),chapitreFestival(OUTILS),chapitreNaoki(OUTILS)],voieDe=CH[1];
+ Object.assign(OUTILS,{voie:()=>voieDe,jour4:()=>CH[3].jour4(),soir:()=>soir(),festival:()=>CH[4].arriver(),naoki:()=>CH[5].aube()});
  const parCh=(f,...a)=>{for(const c of CH){const v=c[f]?.(...a);if(v)return v}return null};
  const declencheurs=[
   zone('foyer',-3,8,-3.4,4,p=>p.etape==='maman',maman),
@@ -525,7 +525,7 @@ const acte1=(()=>{
  const demarre=function*(){R.rendre();yield* fade(0,1)};
 
  // ── Carte, objectif, liens, objets : ce que lit le menu d'aventure. Le journal est dans quetes.js.
- const DEHORS={chambre:['residentiel',-62,106],palier:['residentiel',-62,106],foyer:['residentiel',-62,106],labo_accueil:['residentiel',-104,-30],labo:['residentiel',-104,-34],labo_bureau:['residentiel',-106,-34],labo_recherche:['residentiel',-102,-34],essai:['residentiel',-104,-38],boutique:['centre',-66,-15],cafe:['centre',-46,8],librairie:['centre',51,-17],superette:['centre',116,-17],ecole:['academie',0,14],etage:['academie',0,10],toit:['academie',0,6],gymnase:['academie',130,4],galerie:['academie',-6,8],dojo:['academie',-130,12]};
+ const DEHORS={chambre:['residentiel',-62,106],palier:['residentiel',-62,106],foyer:['residentiel',-62,106],labo_accueil:['residentiel',-104,-30],labo:['residentiel',-104,-34],labo_bureau:['residentiel',-106,-34],labo_recherche:['residentiel',-102,-34],essai:['residentiel',-104,-38],festival:['centre',48,60],friche:['scolaire',88,-26],boutique:['centre',-66,-15],cafe:['centre',-46,8],librairie:['centre',51,-17],superette:['centre',116,-17],ecole:['academie',0,14],etage:['academie',0,10],toit:['academie',0,6],gymnase:['academie',130,4],galerie:['academie',-6,8],dojo:['academie',-130,12]};
  for(const [k,[zone,x,z]] of Object.entries(DEHORS))DEHORS[k]={zone,x,z,dir:S};
  const BUS={residentiel:[12,-30,O],centre:[8.4,-90,S],plage:[6,-70,O],route:[4.6,300,O],parc:[6.6,172,O],scolaire:[5,-34,O],academie:[0,160,N]};
  // Le but du moment, à sa vraie place (la boussole y mène) ; la carte, elle, montre le bâtiment.
@@ -540,6 +540,6 @@ const acte1=(()=>{
  function effets(t){habitants.eclats(R.L,t);sac.trouvailles(R.L,t);guidage.signaler(t);EP.traces();cacherBalle();dessinerBalle(t);if(R.L.id==='labo'&&!fx)cine.ecran(t);fx?.(t)}
  const musique=()=>musiqueDe!=null?musiqueDe:P()&&['piste','centre'].includes(P().etape)?'mystere':!R.L?'':R.L.id==='academie'||['ecole','etage','toit','gymnase','dojo','scolaire'].includes(R.L.id)?'academie':'ville';
  return {ouvrir,peuple,declencheurs,porte,spot,spotVisible,bloque,pas,effets,musique,garder:()=>story.garder(),menu:()=>menus.aventure(),carte:()=>menus.aventure('carte',true),
-  reveler:v=>v==='academie'&&est('pont')?arriver():null,rentree,lecon:()=>voieDe.lecon(),visiter:voieDe.visiter,grave,aligner,but,cible,liens,objets,reperes:habitants.reperes,voyage,prendreBus,BUS,DEHORS,films:p=>Object.keys(FILMS).filter(k=>p.vus.includes(k)),revoir,
+  reveler:v=>v==='academie'&&est('pont')?arriver():null,rentree,lecon:()=>voieDe.lecon(),visiter:voieDe.visiter,grave,fete:()=>!!P()&&CH[4].ouvert(),aligner,but,cible,liens,objets,reperes:habitants.reperes,voyage,prendreBus,BUS,DEHORS,films:p=>Object.keys(FILMS).filter(k=>p.vus.includes(k)),revoir,
   nomLieu:id=>hikari.all[id]?'zone_'+id:'lieu_'+({chambre:'foyer',palier:'foyer',labo_accueil:'labo',labo_bureau:'labo',labo_recherche:'labo',essai:'labo',etage:'ecole',toit:'ecole'}[id]||id),objectif:p=>'obj_'+p.etape,get ambiance(){return ambiance},BONDS,escorte,EP,essaiBalle:i=>{balle={i,t:0};bond(i)}};
 })();

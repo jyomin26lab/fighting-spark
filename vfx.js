@@ -292,6 +292,8 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
   if(p.reborn||p.protect)return rebirthView.glow(p,clock,palettes[hotOf(p)]);
   // Intouchable : la matière pâlit et bat doucement. Flashs réduits : elle pâlit sans battre.
   if(p.inv>0&&!p.act?.loadAt)return ['#ffffff',cfg.flash?.42+.3*sin(clock*.45):.4];
+  // Deux disciplines à la fois (Histoire) : le Spark ne sait plus quelle couleur prendre.
+  if(!p.i&&typeof game!=='undefined'&&game?.accord)return [palettes[game.accord.libre?floor(clock/9)%10:floor(clock/9)%2?game.accord.sien.id:game.accord.autre.id][2],.3+.12*sin(clock*.2)];
   const k=glowOf(p),pulse=p.act?.held>60?.85+.15*sin(p.act.held*.17):1;return [k?palettes[hotOf(p)][2]:0,k*pulse]}
  // Les effets suivent la taille du corps, athlète personnalisé compris.
  const build=p=>clamp(morphology.get(p.id).height,.75,1.2);

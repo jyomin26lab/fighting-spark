@@ -30,7 +30,7 @@ const wardrobe=(()=>{
   ['taille',5,2],['jambes',5,2],['epaules',5,2],['haut',TOPS.length,1],['bas',LOWS.length,1],['chaussures',SHOES.length,0],['accessoire',EXTRAS.length,0],['palette',PALETTES.length,0],['voix',4,0],['sac',SACS.length,0]];
  const fresh=()=>Object.fromEntries([...FIELDS.map(([k,,v])=>[k,v]),['age',12]]);
  // Lecture d'une fiche venue d'un fichier : hors bornes ou d'un mauvais type, une valeur reprend celle de départ.
- function clean(d){const o=fresh();for(const [k,n] of FIELDS)if(Number.isInteger(d?.[k])&&d[k]>=0&&d[k]<n)o[k]=d[k];if([11,12,13,14].includes(d?.age))o.age=d.age;return o}
+ function clean(d){const o=fresh();for(const [k,n] of FIELDS)if(Number.isInteger(d?.[k])&&d[k]>=0&&d[k]<n)o[k]=d[k];if([11,12,13,14].includes(d?.age))o.age=d.age;if([1,2,3].includes(d?.peint))o.peint=d.peint;return o}
 
  // ── De la fiche à la morphologie du moteur.
  const FRAMES={fin:{chest:.72,shoulders:.7,waist:.75,pelvis:.79,depth:.76,limb:.72},moyen:{chest:.8,shoulders:.78,waist:.82,pelvis:.86,depth:.84,limb:.8},costaud:{chest:.95,shoulders:.96,waist:.94,pelvis:.94,depth:1,limb:1},
@@ -84,6 +84,12 @@ const wardrobe=(()=>{
   const plate=(pts,col,lift)=>{const m=pts.reduce((s,p)=>[s[0]+p[0]/pts.length,s[1]+p[1]/pts.length],[0,0]);let area=0;pts.forEach((p,i)=>{const q=pts[(i+1)%pts.length];area+=p[0]*q[1]-q[0]*p[1]});const l=area<0?pts.slice().reverse():pts;l.forEach((p,i)=>F(at(m,lift),at(p,lift),at(l[(i+1)%l.length],lift),col))};
   const ribbon=(pts,w,col,lift)=>{const W=i=>Array.isArray(w)?mix(w[0],w[1],i/(pts.length-1)):w;for(let i=0;i<pts.length-1;i++){const [a,b]=[pts[i],pts[i+1]],n=hypot(b[0]-a[0],b[1]-a[1])||1,X=-(b[1]-a[1])/n,Y=(b[0]-a[0])/n;plate([[a[0]+X*W(i),a[1]+Y*W(i)],[a[0]-X*W(i),a[1]-Y*W(i)],[b[0]-X*W(i+1),b[1]-Y*W(i+1)],[b[0]+X*W(i+1),b[1]+Y*W(i+1)]],col,lift)}};
   return {plate,ribbon};
+ }
+ // Le maquillage de fête de Venus : un éclair sur une joue, des rayures de tigre, ou une fleur. Il tient jusqu'à la nuit.
+ function maquillage(n,{plate,ribbon}){
+  if(n===1){for(const [w,c,l] of [[.019,0x26346a,.007],[.012,0xffd23a,.01]])ribbon([[.155,.012],[.112,-.052],[.15,-.058],[.1,-.13]],w,c,l)}
+  else if(n===2){plate(ovalPts(0,-.085,.026,.016,7),0x3a2a2a,.04);for(const s of [-1,1])for(const [y,w] of [[-.052,.07],[-.086,.078],[-.12,.06]])ribbon([[s*.182,y+.012],[s*(.182-w),y]],[.012,.003],0xf08a2a,.007)}
+  else{for(let i=0;i<5;i++){const a=i*TAU/5+.3;plate(ovalPts(.134+.026*cos(a),-.07+.026*sin(a),.019,.013,7,a),0xf06aa8,.007)}plate(ovalPts(.134,-.07,.013,.013,7),0xffe28a,.012);for(const [x,y] of [[.17,-.005],[.08,-.115]])plate(ovalPts(x,y,.008,.008,6),0xf8b8d8,.007)}
  }
  // ── Regards et bouches. [ouverture, inclinaison du haut de la paupière, hauteur des sourcils, inclinaison des sourcils, taille de l'iris]
  const LOOKS={calme:[1,0,0,0,1],joie:['arc',0,.012,.1,1],rire:['arc',0,.022,.18,1],surprise:[1.18,0,.036,.1,.8],colere:[.78,-.5,-.022,-.42,.95],decide:[.88,-.26,-.01,-.26,1],triste:[.82,.3,.012,.4,1],inquiet:[1.05,.14,.018,.42,.88],
@@ -181,6 +187,7 @@ const wardrobe=(()=>{
    for(const s of [-1,1]){O(C.skin,s*.218,-.03,-.01,.03,.058,.038);O(dark(C.skin,.8),s*.234,-.03,-.004,.014,.032,.02)}
    const n=d.adulte?1.35:1,z=frontZ(S,0,-.075);F([-.018*n,-.092,z],[.018*n,-.092,z],[0,-.082,z+.034*n],dark(C.skin,.86));F([-.018*n,-.092,z],[0,-.082,z+.034*n],[0,-.045,z+.004],C.skin);F([0,-.082,z+.034*n],[.018*n,-.092,z],[0,-.045,z+.004],light(C.skin,.12));
    if(!d.adulte)for(const s of [-1,1])painter(S,F).plate(ovalPts(s*.142,-.092,.026,.013,7),new T.Color(C.skin).lerp(new T.Color(0xff6a5a),.32).getHex(),.004);
+   if(d.peint)maquillage(d.peint,painter(S,F));
    if(d.barbe){for(const s of [-1,1]){R(dark(C.hair,1),[s*.2,-.03,.04],[s*.185,-.14,.075],.026,.03,5);R(C.hair,[s*.185,-.13,.075],[s*.085,-.222,.13],.03,.036,5)}R(C.hair,[-.085,-.222,.13],[.085,-.222,.13],.036,.036,5);R(C.hair,[-.045,-.1,.2],[.045,-.1,.2],.011,.011,4)}
    hair(d,S,C,kit);headwear(d,S,C,kit);corps.COSTUMES[d.haut]?.tete?.({...kit,S,C,around});
   };

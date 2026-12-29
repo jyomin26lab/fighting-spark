@@ -123,6 +123,8 @@ const sud=(()=>{
    // Belvédère de l'ouest.
    Z.pose(-122,-108,.3,k=>{D.kiosque(k);k.put('banc',-7,2,S);k.put('lanterne',5.8,3.4)},{sol:[14,12],h:9,fondu:12,carte:'belvedere'});
    Z.pose(-22,-34.6,0,(k)=>D.affiche(k,0,0,0),{});
+   // L'arche du festival : montée pour lui, visible seulement quand il est là. La fresque, elle, reste au bord de la place une fois finie.
+   Z.pose(48,61,0,k=>k.live(0,0,0,b=>{for(const s of [-1,1]){b.box(s*3.4,0,0,.5,5,.5,0xe8583a);b.box(s*3.4,5,0,.7,.3,.7,0xffd23a)}b.box(0,4.4,0,7.4,1,.3,0x26346a);b.lum(()=>{for(let i=0;i<5;i++)b.etoile(-2.4+i*1.2,4.9,.2,.34,[0xffd23a,0xf48ab8,0x5ad0d8,0xff9a5a,0x9ae08a][i],.08)})},o=>o.scale.setScalar(acte1.fete()?1:.0001),120),{sol:[9,5]});Z.spot({x:48,z:62.4,r:1.8,vers:['festival',0,57,-S],porte:1,si:()=>acte1.fete()});
    // Trois cents jours, le soir où on l'allume. Il ne ment jamais : il suit le calendrier de la partie.
    Z.pose(-7.6,13.6,.32,k=>D.rebours(k,303-(recit.P?.jour||1)),{sol:[6,1.6]});
    // La place vit : le manège, le kiosque, les échecs, le peintre. Des haies basses la tiennent, percées à chaque rue.

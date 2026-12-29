@@ -76,6 +76,7 @@ const combat=(()=>{
  }
  function apres(){
   const o=cours;if(!o)return;const g=game;
+  if(o.perce&&!g.accord.cuirasse&&!fini){if(++o.f>50)terminer(true);return}
   if(!o.pas)return;if(o.repos>0){if(!--o.repos){o.i++;o.f=0;o.etat={};o.pas[o.i]?.entree?.(g);if(!o.pas[o.i])terminer(true)}return}
   const s=o.pas[o.i];if(!s)return;let ok;
   if(o.but){for(const e of g.events)if(e.type===s.type&&e.i===0&&(!s.avec||e[s.avec]))o.etat.n=(o.etat.n||0)+1;ok=(o.etat.n||0)>=s.n}else ok=s.vu(g,o.etat,g.events);
@@ -110,6 +111,8 @@ const combat=(()=>{
   const pas=o.tuto?PAS:o.mission!=null?MISSIONS[o.mission].but.map(([type,n,touches,tenir,avec])=>({type,n,touches,tenir,avec})):null;
   regles={level:o.niveau??.5,minutes:o.minutes??3,stocks:o.vies??2,seed:7+floor(P.temps)%9973,mode:pas?2:1,mods:[Partie.mods(P),o.mods||{}],bodies:[k0,k1],styles:[null,manieres(o)],...o.regles};
   if(pas)regles.minutes=0;cours={pas,gardien:o.gardien,but:o.mission!=null,style:o.mission,pilote:MISSIONS[o.mission]?.pilote,i:0,f:0,etat:{},repos:0};fini=null;
+  // La seconde discipline a son propre corps, bâti avant le premier coup.
+  if(o.accord){const k2=HK(o.accord.autre);corps(k2,o.accord.autre,P.fiche);regles.accord={sien:{id:sien,body:k0},autre:{id:o.accord.autre,body:k2},libre:!!o.accord.libre,cuirasse:o.accord.cuirasse||0};cours.perce=!!o.accord.cuirasse;yield}
   setupMatch();if(pas){game.ps[0].x=-2.4;game.ps[1].x=pas===PAS?5:1.6}yield;
  }
  // Corps, portraits et reflets de l'adversaire rendus après le combat : les rencontres ne s'accumulent pas en mémoire.

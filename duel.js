@@ -127,7 +127,7 @@ class Duel{
   // Match de ballon : toujours aux points, et sans chronomètre quand un filet sépare les camps.
   if(this.map.match)Object.assign(this.rules,{win:1,sport:1,two:rules.two??0});
   this.limit=this.map.match?.half?0:rules.minutes??5;this.stocks=rules.stocks??3;
-  this.bodies=rules.bodies;this.mods=rules.mods?.map((m,i)=>modded(m,bodies[ids[i]]));this.gravity=rules.gravity??1;this.clever=!!rules.clever;this.styles=rules.styles;
+  this.bodies=rules.bodies;this.mods=rules.mods?.map((m,i)=>modded(m,bodies[ids[i]]));this.gravity=rules.gravity??1;this.clever=!!rules.clever;this.styles=rules.styles;this.accord=rules.accord?{...rules.accord}:null;
   this.frame=0;this.clock=0;this.cine=null;this.seed=rules.seed??32181;this.time=this.limit*3600;this.stop=0;this.winner=-1;this.sudden=false;
   this.stats=[0,1].map(()=>({hits:0,damage:0,blocks:0,best:0,streak:0,lastHit:-999}));
   this.dummy=0;this.percent=0;this.boxes=false;this.events=[];this.things=[];this.match=null;this.reset();if(rules.boss)chimera.setup(this,rules.boss);
@@ -158,6 +158,9 @@ class Duel{
   if(u.guard&&!p.prev.guard&&(p.stun||p.tumble)&&!p.techLock){p.techWin=feel.techWindow+modOf(p,'tech',0);p.techLock=feel.techLockout}
   p.prev={...u};p.u=u;
  }
+ // Deux disciplines (Histoire) : le temps d'un spécial, le joueur prend les gestes et les couleurs d'une autre. accord : {sien,autre:{id,body},libre,cuirasse}.
+ // libre : son spécial, puis celui de l'autre s'il le redemande avant la fin du geste. Sinon tous ses spéciaux viennent de l'autre.
+ accorder(p,on){const o=this.accord[on?'autre':'sien'];if(p.id!==o.id){p.id=o.id;p.body=o.body;if(on)p.upUsed=p.upUsed&&!this.accord.libre}}
  start(p,key,charge=false){
   // Match à deux camps : les coups ordinaires deviennent des gestes de volley ou de tennis (courts.js).
   const court=this.match&&courtMove(this.match,key);
@@ -182,6 +185,7 @@ class Duel{
   if(p.id===BOSS&&!court)chimera.begin(this,p,key);
  }
  control(p){
+  const accord=!p.i&&this.accord;if(accord&&!p.act&&!p.ball&&!p.deep)this.accorder(p,false);
   const u=p.u,live=feel.flick&&u.flick!==undefined;let b=p.buf;const f=fighters[p.id], B=bodyOf(p), edge=this.map.edge;
   if(p.bubbled&&Object.keys(b).length){
    // Marteler les boutons perce la bulle plus vite.
@@ -233,6 +237,7 @@ class Duel{
    return;
   }
   // Malo choisit le moment où il retombe.
+  if(accord?.libre&&b.special&&!p.ball&&p.id===accord.sien.id&&/^(special|follow)/.test(p.act?.key)&&p.act.t>=p.act.m.prep+p.act.m.active){this.accorder(p,true);p.act=null}
   if(p.id===3&&p.act?.key==='specialU'&&b.special&&p.act.t>=9){this.start(p,'follow');return}
   // Un jab qui a touché enchaîne le suivant dès la fin de sa phase active : la série légère est garantie.
   const j=p.act;if(j?.hit&&(j.key==='jab'||j.key==='jab2')&&j.t>=j.m.prep+j.m.active&&b.light&&Math.abs(b.light.x)<.5&&Math.abs(b.light.y)<.5){this.start(p,j.key==='jab'?'jab2':'jab3');return}
@@ -291,6 +296,7 @@ class Duel{
    if(hor&&(p.ground||key==='special'))p.face=Math.sign(x);
    if(key==='ult'||key==='grab')this.start(p,key);
    else if(key==='special'){
+    if(accord&&!accord.libre)this.accorder(p,true);
     const s=vert?(y>0?'specialU':'specialD'):hor?'specialF':'special';
     if(s==='specialU'&&p.upUsed)return;
     // Bouteille en vol : le même spécial la fait éclater où elle est.
@@ -1105,7 +1111,9 @@ class Duel{
   // Tennis : chaque renvoi de l'autre joueur en moins de 3 s allonge l'échange et accélère les projections suivantes.
   if(this.map.rally){const live=this.clock-this.rallyAt<180;this.rally=!live?0:this.rallyBy!==p.i?this.rally+1:this.rally;if(live&&this.rallyBy!==p.i&&this.rally>1)this.emit('rally',p,this.rally,q.x,q.y+1);this.rallyBy=p.i;this.rallyAt=this.clock}
   // Les cordes amplifient la capoeira de Yara plus que les autres.
-  const power=feel.knockback*bodies[p.id].power*(anchored&&!ult&&m.kind!=='grab'&&m.kind!=='capture'?.33:1)*(m.base+m.growth*q.hp*this.map.launch)*factor*(p.ropeBoost?p.id===4?1.3:1.15:1)*(1+.08*Math.min(this.rally,6))/fighters[q.id].weight
+  // Brouilleur : seuls les gestes de l'autre discipline l'entament, une fois par geste.
+  const mur=q.i&&this.accord?.cuirasse;if(mur){if(p.id!==this.accord.autre.id)this.emit('block',q,1,q.x,q.y+1,{});else if(fresh){this.accord.cuirasse--;this.emit('break',q)}}
+  const power=(mur&&p.id!==this.accord.autre.id?.3:1)*feel.knockback*bodies[p.id].power*(anchored&&!ult&&m.kind!=='grab'&&m.kind!=='capture'?.33:1)*(m.base+m.growth*q.hp*this.map.launch)*factor*(p.ropeBoost?p.id===4?1.3:1.15:1)*(1+.08*Math.min(this.rally,6))/fighters[q.id].weight
    *modOf(p,'launch')*(key.startsWith('heavy')?1+(modOf(p,'smash')-1)*charge/60:1)*(thrown?modOf(p,'throws')*modOf(q,'anchor'):1)*(ult?modOf(p,'ult'):1)/modOf(q,'heavy');
   // Attribution des buts et paniers : dernier attaquant, instant et point de départ de la projection.
   q.launchedBy=p.i;q.launchedAt=this.clock;q.launchX=q.x;q.bounces=0;q.rope=null;q.lip=null;
