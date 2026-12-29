@@ -57,6 +57,8 @@ for(const s of Partie.STATS){const w=neuve({style:0,niveau:12,stats:{...Partie.n
  // Fichier retouché : ni pin's inconnu, ni emplacement fermé, ni doublon, ni santé au-dessus du plafond.
  a=lire({...neuve({}),pins:{foyer:true,triche:true,kai:1},epingles:['foyer','foyer','kai'],pv:9999,effets:{barre:9,pomme:3,isotonique:2,fragment:2}});assert.deepEqual([a.pins,a.epingles.filter(Boolean),a.pv],[{foyer:true},['foyer'],110]);assert(Object.keys(a.effets).length<=2&&!a.effets.pomme&&(a.effets.barre??0)<=2);
 }
+// Tout objet reçu se présente : un nom et un effet en français et en anglais, une forme pour sa vignette.
+{const lis=f=>fs.readFileSync(__dirname+'/../'+f,'utf8'),formes=lis('story/sac.js');for(const id in Regles.OBJETS){for(const l of ['fr','en'])for(const k of ['item_','item_effet_'])assert(lis('locales/'+l+'.js').includes("'story."+k+id+"':"),l+' '+k+id);assert(formes.includes('\n  '+id+':b=>'),'forme '+id)}}
 // Calendrier : une partie d'avant la refonte reprend là où l'histoire continue, sans rien perdre ; une partie récente garde son jour et son heure.
 {const avant=o=>{const v=neuve({style:4,speciaux:[4,4,4,4],niveau:4,points:3,drapeaux:{demo_terminee:true,kai_demain:true,duel_kai:2},objets:{jetons:9},...o});delete v.jour;delete v.album;return lire(v)};
  for(const e of ['soir','alarme','fin','libre']){const v=avant({etape:e,heure:'soir'});assert.deepEqual([v.etape,v.heure,v.jour,v.drapeaux.coach,v.drapeaux.demo_terminee,v.niveau,v.objets.jetons],['cours','apresmidi',3,5,true,4,9],e);assert.deepEqual(lire(v),v)}

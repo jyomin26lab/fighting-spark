@@ -123,7 +123,7 @@ const epreuves=o=>{
   yield* maman(n===REUSSI?'cinq_4':n===EXPLOIT?'cinq_5':'cinq_6');joue('hero',null,'dort');yield* fade(1,40);yield* wait(n>REUSSI?70:40);
   if(n===CRITIQUE){
    const M='maman';scene(un(M,{x:-2.15,z:-2.7,dir:O}));const m=R.who(M);m.body();const plat=objet(b=>{b.box(0,0,0,.62,.04,.4,0x9a5c30);for(const x of [-.14,.13]){b.tri([x-.12,.04,.05],[x+.12,.04,.05],[x,.27,.05],0xfffaf0);b.tri([x+.12,.04,-.05],[x-.12,.04,-.05],[x,.27,-.05],0xfffaf0);b.quad([x-.12,.04,-.05],[x-.12,.04,.05],[x,.27,.05],[x,.27,-.05],0xf0ece0);b.quad([x+.12,.04,.05],[x+.12,.04,-.05],[x,.27,-.05],[x,.27,.05],0xf0ece0);b.box(x,.04,.0,.1,.1,.13,0x20304a)}});
-   try{joue(M,'donne','joie');joue('hero',null,'surprise');plat.position.set(-2.72,1.02,-2.7);plat.rotation.y=PI/2;cut([-3.5,2,1.2],[-2.75,1.3,-2.9],39);glide([-3.45,1.9,.8],[-2.78,1.3,-2.9],38,240);yield* fade(0,30);yield* wait(40);yield* say(M,'cinq_6b',{cam:false,geste:'donne',humeur:'content',garde:true})}finally{plat.removeFromParent()}
+   try{joue(M,'donne','joie');joue('hero',null,'surprise');plat.position.set(-2.72,1.02,-2.7);plat.rotation.y=PI/2;cut([-3.5,2,1.2],[-2.75,1.3,-2.9],39);glide([-3.45,1.9,.8],[-2.78,1.3,-2.9],38,240);yield* fade(0,30);sac.annoncer('onigiri');yield* wait(40);yield* say(M,'cinq_6b',{cam:false,geste:'donne',humeur:'content',garde:true})}finally{plat.removeFromParent()}
    yield* fade(1,12);scene();lit();yield* fade(0,12);return}
   yield* fade(0,40);joue('hero',null,'content');yield* wait(20);
  }
@@ -247,7 +247,7 @@ const epreuves=o=>{
     // Le petit du fond fait signe ; ce qu'il tenait roule jusqu'aux pieds du héros.
     joue('hero','essouffle','triste');joue('passager','salut','joie');const [px,py,pz]=b.loc(-3.9,.3,.6),pomme=objet(B=>{B.blob(0,.13,0,.14,.13,.14,0xe03a2a,3,.05);B.box(0,.25,0,.03,.07,.03,0x6a4a2a)});
     try{const c=sur(v,k-2.6,-1);cut([c.x,sol(c.x,c.z)+1.7,c.z],[h.x+1,sol(h.x,h.z)+1.2,h.z-9],40);const dx=h.x+.1-px,dz=h.z-.75-pz;for(let i=0;i<96&&!R.skip;i++){b.s+=.17;b.met();const u=min(1,i/84),x=px+dx*ease(u),z=pz+dz*ease(u);pomme.position.set(x,sol(x,z)+max(0,py-sol(x,z))*(1-min(1,u*4))+.12*abs(sin(u*15))*(1-u),z);pomme.rotation.x=-u*18;yield}
-     joue('hero',null,'surprise');cut([h.x-1.7,h.y+1.1,h.z-2.8],[h.x,h.y+.95,h.z],36);yield* wait(40);joue('hero','prend');yield* wait(22);pomme.removeFromParent();joue('hero','mange','content');yield* wait(70)}finally{pomme.removeFromParent()}
+     joue('hero',null,'surprise');cut([h.x-1.7,h.y+1.1,h.z-2.8],[h.x,h.y+.95,h.z],36);yield* wait(40);joue('hero','prend');yield* wait(22);pomme.removeFromParent();yield* sac.lever('pomme',70)}finally{pomme.removeFromParent()}
     return}
    for(let i=0;i<30&&!R.skip;i++){vb*=.9;b.s+=vb;b.met();yield}
    const D=b.loc(2.7,2.2);if(n>=EXPLOIT){place('hero',D[0],D[2],b.g.rotation.y+PI/2);joue('hero','hanches','content');sound('hist',0,.6,'klaxon')}else{yield* va('hero',[D[0],D[2]],{run:true});h.dir=b.g.rotation.y+PI/2;joue('hero','essouffle','content')}

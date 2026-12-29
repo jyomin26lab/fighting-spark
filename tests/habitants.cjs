@@ -3,7 +3,7 @@
 // Les parler vraiment, dans leur quartier, se fait dans le jeu.
 const fs=require('node:fs'),assert=require('node:assert/strict'),read=f=>fs.readFileSync(__dirname+'/../'+f,'utf8');
 const recus=[],dits=[];let reponses=[],P;
-const recit={get P(){return P},L:{id:'parc'},hero:{},flag:(k,v)=>v===undefined?P.drapeaux[k]:P.drapeaux[k]=v,who:()=>null,say:function*(q,k){dits.push(k)},choix:function*(){return reponses.shift()??0},joue(){}};
+const recit={get P(){return P},L:{id:'parc'},hero:{},flag:(k,v)=>v===undefined?P.drapeaux[k]:P.drapeaux[k]=v,who:()=>null,say:function*(q,k){dits.push(k)},choix:function*(){return reponses.shift()??0},joue(){},shoot(){}};
 const nom=n=>new Function('recit','combat','sac','sound','wardrobe','localStorage','clamp','monde','distribution','habitants','THREE',read('langue.js').replace(/^'use strict';/,'')+`;const cfg={lang:'fr',voice:''},soundBank=new Set();
  ${['locales/fr.js','locales/en.js','locales/en-GB.js','story/regles.js','story/sauvegarde.js','story/causeries.js','story/quetes.js','story/paroles.js','story/population.js'].map(read).join('\n').replace(/'use strict';/g,'')}
  return {locales,Partie,Regles,causeries,quetes,paroles,population}`)(recit,{gains:function*(g){recus.push(g)}},{recevoir:function*(id){recus.push(id)},lever:function*(id){recus.push(id)},accrocher(){}},()=>{},{TOPS:[],PALETTES:[],fresh:()=>({voix:0}),clean:f=>f},{},(v,a,b)=>Math.min(b,Math.max(a,v)),

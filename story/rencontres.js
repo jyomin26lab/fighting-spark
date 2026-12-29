@@ -67,7 +67,7 @@ const rencontres=(()=>{
   // Trois gobelets, une bille, un vendeur trop sûr de lui.
   {id:'gobelets',lieu:'centre',ou:[25,17],si:p=>Partie.apres(p,'route')&&!De.issue(p,'gobelets'),gens:()=>[q('basile',25,17,passant(733,{adulte:true,corps:'costaud',haut:'chemise',bas:'pantalon',accessoire:'casquette',barbe:1}),{dir:S,geste:'enthousiaste',humeur:'content',parler:function*(h){
     yield* recit.say(h.id,'renc_gob_1',{geste:'enthousiaste',humeur:'content'});if((yield* recit.choix('renc_gob_oui','renc_gob_non'))===1){yield* recit.say(h.id,'renc_gob_4',{geste:'hausse',humeur:'content'});return}
-    const r=yield* sparkroll.jouer(GOBELETS,{x:h.x-1.4,z:h.z+1.8,angle:N});C.fini=true;if(r.gagne)P().objets.sandwich=(P().objets.sandwich||0)+1;yield* recit.say(h.id,r.gagne?'renc_gob_2':'renc_gob_3',{geste:r.gagne?'recule':'rit',humeur:r.gagne?'surprise':'rire'})}})],*fil(E){
+    const r=yield* sparkroll.jouer(GOBELETS,{x:h.x-1.4,z:h.z+1.8,angle:N});C.fini=true;if(r.gagne)Regles.donner(P(),'sandwich');yield* recit.say(h.id,r.gagne?'renc_gob_2':'renc_gob_3',{geste:r.gagne?'recule':'rit',humeur:r.gagne?'surprise':'rire'});if(r.gagne){recit.shoot('hero',null,'gros');yield* sac.lever('sandwich')}}})],*fil(E){
    const g=objet(b=>{b.box(0,0,0,1.5,.8,.7,0xb06a30);b.box(0,.8,0,1.7,.08,.9,0xf4e2b8);for(let i=0;i<3;i++)b.cyl(-.45+i*.45,.88,0,.12,.09,.24,10,0xe8402a)});g.position.set(25,sol(25,18.1),18.1);const h=qui('basile'),L=recit.L,s=L.addSolid({x:25,z:18.1,y:sol(25,18.1)-.5,h:1.4,a:.8,b:.42,c:1,s:0});E.solide=s;
    for(let i=0;i<60&&!E.fini;i++){h.geste=['enthousiaste','jongle','montre'][i%3];yield* attends(150)}yield* attends(500)}},
   // Quelqu'un regarde, au bout de la ruelle. Quand on approche, il n'y a plus personne.
