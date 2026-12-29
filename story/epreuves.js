@@ -24,7 +24,7 @@ const epreuves=o=>{
 
  // ── LE RACCOURCI. Le ballon de Ren a sauté la clôture du stade ; le portail est juste à côté.
  const RACCOURCI={id:'raccourci',
-  choix:[{cle:'sauter',stat:'agilite',diff:12,plus:p=>sport(p,0,2,4,7)?[['#'+p.style,2]]:[]},{cle:'forcer',stat:'puissance',diff:15,plus:p=>sport(p,1,3,5,6)?[['#'+p.style,2]]:[]},{cle:'tour'}],
+  choix:[{cle:'sauter',stat:'agilite',diff:12,plus:p=>sport(p,0,2,4,7,10)?[['#'+p.style,2]]:[]},{cle:'forcer',stat:'puissance',diff:15,plus:p=>sport(p,1,3,5,6)?[['#'+p.style,2]]:[]},{cle:'tour'}],
   effets(p,r){Partie.lier(p,'ren',[0,6,5,4,4,6,9,2][r.niveau])}};
  const X=-95,G=-33.6,PORTAIL=-90,HAUT=2.1;
  function* raccourci(){
@@ -331,12 +331,12 @@ const epreuves=o=>{
 
  // ── LE BALLON INCONTRÔLABLE. Ren sait le faire flotter. Le rappeler, c'est le chapitre suivant.
  // La voie du milieu est celle de la discipline du moment : son nom, son dessin et sa force changent avec elle.
- const FORCE=['agilite','puissance','agilite','puissance','agilite','puissance','vitesse','spark','spark','charisme'];
+ const FORCE=['agilite','puissance','agilite','puissance','agilite','puissance','vitesse','spark','spark','charisme','creativite'];
  const BALLON={id:'ballon',choix:[{cle:'rattraper',stat:'agilite',diff:12},{get cle(){return 'art_'+P().style},get stat(){return FORCE[P().style]},get sport(){return P().style},diff:10,si:p=>p.style!=null},{cle:'prevenir',stat:'charisme',diff:10},{cle:'laisser'}],
   effets(p,r){Partie.lier(p,'ren',[0,3,3,4,5,7,10,3][r.niveau]);if(r.c===2&&r.gagne)Partie.lier(p,'eleves',3)}};
  const /* shortcut: relevés sur le bâtiment et la statue, à reprendre s'ils changent. */VITRE=[-15.86,8.4,18.76],TETE=[-18.1,5.93,24.95];
  // Le geste de chaque discipline, bras et jambes ouverts vers le ballon.
- const ART=[pose({h:[0,1.1],b:[-.08,0],r:[0,.5],m0:[.2,2.1,-.24],m1:[.2,2.1,.24],p0:[.1,.3,-.2],p1:[-.3,.5,.2]}),pose({h:[0,1.1],b:[.1,.3],r:[0,.4],m0:[.55,1.8,-.3],m1:[.4,2,.4],p0:[.2,.4,-.3],p1:[-.3,.35,.3]}),pose({h:[-.1,1.15],b:[-.4,0],r:[0,.5],m0:[-.4,1.5,-.6],m1:[-.4,1.5,.6],p0:[.5,1.5,-.1],p1:[-.2,.3,.2]}),pose({h:[0,1.1],b:[.9,0],r:[0,.5],m0:[.8,1.7,-.2],m1:[.8,1.7,.2],p0:[-.6,.7,-.2],p1:[-.7,.6,.2]}),pose({h:[0,1.2],b:[-.9,.4],r:[0,.4],m0:[-.5,.8,-.4],m1:[-.4,1.5,.6],p0:[.4,2,-.1],p1:[-.1,.5,.3]}),POSE.epaule,pose({h:[.1,1.2],b:[-.1,.2],r:[0,.4],m0:[.3,1.6,-.3],m1:[-.2,1.3,.4],p0:[.45,1.1,-.1],p1:[-.3,.3,.2]}),pose({h:[0,1.15],b:[.6,0],r:[0,.5],m0:[.6,2.1,-.1],m1:[.6,2.1,.1],p0:[-.5,.6,-.15],p1:[-.5,.6,.15]}),pose({h:[0,1.1],b:[.1,.9],r:[.2,.4],m0:[-.2,2,.3],m1:[-.25,2,.4],p0:[.2,.35,-.3],p1:[-.3,.4,.3]}),pose({h:[0,1.1],b:[0,.5],r:[.2,.4],m0:[-.3,1.2,-.6],m1:[.5,2.1,.2],p0:[.1,.3,-.1],p1:[-.4,.8,.2]})];
+ const ART=[pose({h:[0,1.1],b:[-.08,0],r:[0,.5],m0:[.2,2.1,-.24],m1:[.2,2.1,.24],p0:[.1,.3,-.2],p1:[-.3,.5,.2]}),pose({h:[0,1.1],b:[.1,.3],r:[0,.4],m0:[.55,1.8,-.3],m1:[.4,2,.4],p0:[.2,.4,-.3],p1:[-.3,.35,.3]}),pose({h:[-.1,1.15],b:[-.4,0],r:[0,.5],m0:[-.4,1.5,-.6],m1:[-.4,1.5,.6],p0:[.5,1.5,-.1],p1:[-.2,.3,.2]}),pose({h:[0,1.1],b:[.9,0],r:[0,.5],m0:[.8,1.7,-.2],m1:[.8,1.7,.2],p0:[-.6,.7,-.2],p1:[-.7,.6,.2]}),pose({h:[0,1.2],b:[-.9,.4],r:[0,.4],m0:[-.5,.8,-.4],m1:[-.4,1.5,.6],p0:[.4,2,-.1],p1:[-.1,.5,.3]}),POSE.epaule,pose({h:[.1,1.2],b:[-.1,.2],r:[0,.4],m0:[.3,1.6,-.3],m1:[-.2,1.3,.4],p0:[.45,1.1,-.1],p1:[-.3,.3,.2]}),pose({h:[0,1.15],b:[.6,0],r:[0,.5],m0:[.6,2.1,-.1],m1:[.6,2.1,.1],p0:[-.5,.6,-.15],p1:[-.5,.6,.15]}),pose({h:[0,1.1],b:[.1,.9],r:[.2,.4],m0:[-.2,2,.3],m1:[-.25,2,.4],p0:[.2,.35,-.3],p1:[-.3,.4,.3]}),pose({h:[0,1.1],b:[0,.5],r:[.2,.4],m0:[-.3,1.2,-.6],m1:[.5,2.1,.2],p0:[.1,.3,-.1],p1:[-.4,.8,.2]}),pose({h:[0,1.1],b:[-.15,.5],r:[0,.5],m0:[.3,1.5,-.2],m1:[.45,2.15,.3],p0:[.25,.35,-.25],p1:[-.35,.4,.3]})];
  function* ballon(){
   const h=H(),Rn='ren',A=[-2.2,2.5,63];let trou=null;enCours=true;const col=cine.nues[P().style||0];yield* fade(1,8);
   scene(un('ren',{x:-2.2,z:63.6,dir:N}),el(1,{x:-9.4,z:34,dir:S,geste:'telephone'}),el(2,{x:6,z:58,dir:O,geste:'ecoute'}));place('hero',1.2,66,N+.6);regarde('hero',R.who(Rn));tourne('hero',Rn);

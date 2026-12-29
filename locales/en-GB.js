@@ -144,4 +144,10 @@ locales['en-GB']={
  'story.b_hilda_gagne':'There\'s a badge for Honourable Defeat. I just made it up.',
  'story.b_tamara_revu':'Resit exam! Consider it an honour!',
  // Fin du mode Histoire
+ 'story.mission_10_0':'Make your Colour Ball bounce',
+ 'story.app_mako_l10':'Frescoes! Water and colours. Did you know that stains the pool? I do. Worth it.',
+ 'story.app_alessia_l0':'Basketball! An orange ball on a blue sky. The two colours that fight the most. I love it.',
+ 'story.app_alessia_l2':'Football. One big curve, green everywhere. You all paint with your feet, and nobody says it.',
+ 'story.app_alessia_encore':'Ah, my favourite hands! They\'re clean. That\'s suspicious.',
+ 'story.voie_alessia_p':'My nonna had a grey wall outside her window. I was six and I had a bucket. She got a garden.',
 };

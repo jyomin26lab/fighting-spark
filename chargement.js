@@ -167,7 +167,7 @@ const loading=(()=>{
  // Le basket et le rugby sont les ballons de Naël et de Malo.
  const owned={basket:0,rugby:3};
  const shape=kind=>
-  kind==='tete'?(getPortrait(ids[1],1),models.get(modelKey(player(ids[1],casting?.[1]?1:0),false)).root.getObjectByName('visage').geometry):
+  kind==='tete'?(getPortrait(ids[1],1),models.get(modelKey(player(ids[1],casting?1:0),false)).root.getObjectByName('visage').geometry):
   owned[kind]!=null?makeBall(owned[kind]).geometry:
   sculpt('jongle-'+kind,forms[kind]||((L,O,R,F)=>ico(F,3,matchView.skins[kind])),{facets:1,contrast:1.5}).geometry;
  // Chaque forme est ramenée à une sphère de rayon 1 : la simulation ne connaît que ce rayon.

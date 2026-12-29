@@ -2031,6 +2031,25 @@
    }
   },
   {
+   "id": "pins-alessia",
+   "style": "imprime",
+   "refs": [],
+   "prompt": "On a flat plain mid-grey background, perfectly front-on, no shadow, no backing card, no frame: ONE single small collectible HARD ENAMEL LAPEL PIN from about 2003, centred, large. The pin is ONE compact chunky solid silhouette (no holes, no thin parts sticking out, no loose pieces), with a thick raised gold metal outline around it and thinner raised gold metal lines between flat enamel colours; one small hard-edged cream highlight at the upper left; must read at 40 pixels. Subject: the proud head of a lion in profile turned to the right, mouth closed, cream face made of flat angular facets, its big mane made of six flame-like jade green (#16C79A and #0A7A5C) paint brush strokes, one small cream feathered wing folded behind the mane. Only jade green, dark jade, cream and gold.",
+   "jeu": {
+    "type": "grille",
+    "famille": "pin's",
+    "emploi": "pin's d'Alessia, sur le sac",
+    "c": 1,
+    "r": 1,
+    "h": 160,
+    "planche": "epingles",
+    "noms": [
+     "pin-alessia"
+    ],
+    "detoure": 1
+   }
+  },
+  {
    "id": "carte-region",
    "refs": [
     "hikari-atlas.jpg",

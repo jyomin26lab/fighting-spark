@@ -2,10 +2,33 @@
 // HISTOIRE, SEICHŌ ACADEMY : une petite ville universitaire. Cour d'honneur au sud, terrains et jardins au nord ; chaque coach a son endroit à lui.
 const academie=(()=>{
  const {C,M}=mobilier,{noise,mix,Moule}=monde,{zone}=hikari,{sin,cos,PI,max,min,abs,floor,hypot}=Math,TAU=PI*2,S=PI/2,O=PI,N=-PI/2,D=pieces,{maison,auBord,arret,fleche,CAM,VOIT,MURS,T3,doux}=sud,CR=0xf8f0e2,OR=0xf08a2a;
- // Où chaque coach attend, dans l'ordre des dix combattants : [x, z, direction].
- const COACHS=[[92,-96,N],[-136,24,N],[-128,-84,N],[-8,-134,N],[-66,-62,N],[66,-58,N],[156,-32,N],[152,86,N],[118,-150,N],[93,33,N]];
+ // Où chaque coach attend, dans l'ordre des combattants : [x, z, direction].
+ const COACHS=[[92,-96,N],[-136,24,N],[-128,-84,N],[-8,-134,N],[-66,-62,N],[66,-58,N],[156,-32,N],[152,86,N],[118,-150,N],[93,33,N],[-92.4,27,S]];
  // Bassin : margelle, lignes d'eau, plots.
  const bassin=(k,w,d)=>{const b=k.b;b.rect(-w/2-4,-d/2-4,w/2+4,d/2+4,.05,0xf0e4d0);for(const s of [-1,1]){b.box(0,0,s*(d/2+.4),w+1.6,.3,.8,0xffffff);b.box(s*(w/2+.4),0,0,.8,.3,d,0xffffff)}const o=new Moule();const [X,Y,Z]=b.v([0,.16,0]);for(let i=0;i<12;i++)for(let j=0;j<6;j++)o.rect(X-w/2+w*i/12,Z-d/2+d*j/6,X-w/2+w*(i+1)/12,Z-d/2+d*(j+1)/6,0,[0x38c4e4,0x44d0ec,0x2eb4d8][floor(noise(i*3+j*5)*3)]);const m=new THREE.Mesh(o.geo(),monde.eau);m.position.y=Y;k.root.add(m);for(let i=1;i<5;i++)b.rect(-w/2,-d/2+d*i/5-.06,w/2,-d/2+d*i/5+.06,.24,i%2?0xf0583a:0xffffff);for(let i=0;i<5;i++){const z=-d/2+d*(i+.5)/5;b.box(w/2+1.4,0,z,1,.7,.9,0xf4f0ea);b.box(w/2+1.4,.7,z,1,.08,.9,0x2f6ad0)}k.solid(0,0,w+1.4,d+1.4,1.2,0,{clear:1});k.sound('piscine',0,0,30,.7)};
+ // Le mur d'Alessia : un pan resté debout, un lion à moitié peint, l'autre moitié encore au fusain. Dans le coin où l'enduit a sauté, les couleurs des fresques d'avant.
+ const murPeint=k=>{
+  const b=k.b,JADE=[0x0a7a5c,0x16a37c,0x3fd0a4],PL=0xf2e4c8,BOIS=0x9a6238,G=0x4a4038,cime=[7.1,7.1,7,7.1,6.9,6.5,5.5,4.3];
+  cime.forEach((h,i)=>{const x=-5.6+i*1.6;b.en('crepi',()=>b.box(x,0,0,1.6,h,.7,PL));b.en('brique',()=>{b.box(x,0,-.38,1.6,h,.06,0xa8603f);b.box(x,h,0,1.6-.2*(i%2),.22,.6,0xa8603f)})});
+  // Le lion, jusqu'où la journée de plâtre est allée : un bord en coups de brosse.
+  {const s=new THREE.Shape(),x0=-6.3,l=6.9,y0=.1,h=6.8,bord=8.6;s.moveTo(x0,y0);s.lineTo(x0+l*.86,y0);for(let i=0;i<=22;i++)s.lineTo(x0+l*(.8+.2*noise(i*1.7+.4)-.16*(i/22)**2),y0+h*i/22);s.lineTo(x0,y0+h);
+   const g=new THREE.ShapeGeometry(s),p=g.attributes.position,u=g.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,(p.getX(i)-x0)/l,(p.getY(i)-y0)/h);const o=new THREE.Mesh(g,monde.peinture('alessia-lion'));o.position.set(...b.v([0,0,.36]));o.rotation.y=Math.atan2(b.f[4],b.f[3]);o.receiveShadow=true;k.root.add(o)}
+  // La suite, au fusain : la grande aile qui s'ouvre, plume par plume, et le premier trait de son arête.
+  const trait=(P,w=.07)=>{for(let i=1;i<P.length;i++)b.bar([...P[i-1],.37],[...P[i],.37],w,G,.02)};
+  for(let i=0;i<7;i++){const a=1.02-i*.2,l=[4.3,4.3,4.1,3.8,3.4,2.9,2.3][i],x=1+i*.1,y=2.5-i*.12,q=(u,s)=>{const v=u*l,e=s*.24*sin(PI*min(1,u*.98+.02))**.6;return [x+v*cos(a)-e*sin(a)+.2*u*u,y+v*sin(a)+e*cos(a)-.5*u*u]};for(const s of [-1,1])trait([0,.25,.5,.75,.92,1].map(u=>q(u,s)));trait([q(.2,0),q(.85,0)],.035)}
+  // Le coin où l'enduit a sauté : les fresques d'avant, l'une sous l'autre, jusqu'à la brique.
+  [0xd8c49a,0x7a9a6a,0xc98a3a,0x4a7a8a,0xa8503a,0x8a3a2a].forEach((c,i)=>{const r=1.75-i*.24,f=q=>{const a=q*PI/12,w=r*(.86+.3*noise(q*2.3+i*.35+4));return [-6.38+w*cos(a),w*1.15*sin(a),.374+i*.004]};for(let j=0;j<6;j++)b.tri([-6.38,0,.374+i*.004],f(j),f(j+1),c)});
+  k.solid(0,0,12.8,.9,7);
+  // Derrière : trois étais.
+  for(const x of [-4.4,0,4.2]){b.bar([x,0,-2.6],[x,4,-.4],.2,BOIS);b.box(x,0,-2.7,.7,.16,.7,0x7a4a2c)}k.solid(0,-1.6,9.6,2.4,4);
+  const seau=(x,y,z,c,r=.2)=>{b.cyl(x,y,z,r*.85,r,r*1.7,9,0xd8dce4);b.cyl(x,y+r*1.7,z,r*.94,r*.94,.02,9,c)};
+  // L'échafaudage, au bout, là où l'aile finira.
+  b.at(5.5,0,1.5,0,()=>{b.en('bois',()=>{for(const x of [-1,1])for(const z of [-.7,.7])b.box(x,0,z,.13,4.4,.13,BOIS);for(const y of [1.9,3.6]){b.box(0,y,0,2.5,.1,1.6,0xc89a68)}b.box(0,4.3,-.7,2.2,.08,.08,BOIS);b.bar([-1,.2,.7],[1,1.9,.7],.08,BOIS);b.bar([1,2,.7],[-1,3.6,.7],.08,BOIS);for(const s of [-.24,.24])b.bar([1.5,0,s],[1.12,3.9,s],.07,BOIS);for(let i=0;i<8;i++)b.box(1.46-i*.043,.4+i*.44,0,.06,.06,.5,BOIS)});seau(-.5,2,.2,JADE[1]);seau(.5,3.7,.2,JADE[2])});k.solid(5.6,1.5,2.5,1.8,4.4);
+  // Au sol : la bâche, les pots, un tabouret à croquis, et des pas verts qui s'en vont en dansant. Yara n'a pas regardé où elle marchait.
+  b.sur(monde.SURFACE_LAYERS.PAVEMENT,()=>b.flat([[-6.2,.7],[1.8,.6],[2,4.3],[-1.4,5],[-6,4.5]],.07,0xe9dfca));b.sur(monde.SURFACE_LAYERS.ROAD_MARKING,()=>{for(let i=0;i<13;i++)b.disc(-5.6+noise(i)*6.6,1.2+noise(i+5)*2.8,.12+.24*noise(i+9),.085,i%4?JADE[i%3]:0xffc23a,8);b.disc(-4.6,3.4,.75,.09,JADE[1],12,.55);for(let i=0;i<12;i++){const u=i/11,x=-4.2+u*9.6+(i%2?.16:-.16),z=3.8+3.1*sin(u*2.6)+(i%2?.2:-.2),a=.4+cos(u*2.6)+(i%5===0?1.4:0);b.at(x,0,z,-a,()=>{b.disc(0,0,.17,.09,JADE[1],8,.09);b.disc(-.2,0,.08,.09,JADE[1],6)})}});
+  seau(-5.7,0,1.3,JADE[0],.28);seau(-5,0,1.05,JADE[1],.28);seau(-5.5,0,2.05,0xffc23a,.22);seau(-4.9,0,3.7,JADE[1],.24);for(const [x,z] of [[-5.7,1.3],[-5,1.05],[-5.5,2.05],[-4.9,3.7]])k.round(x,z,.3,.5,{clear:1});
+  b.at(.9,0,2.2,.4,()=>{b.cyl(0,.5,0,.3,.3,.08,10,0xc89a68);for(let i=0;i<3;i++)b.bar([.2*cos(i*2.1),0,.2*sin(i*2.1)],[.12*cos(i*2.1),.5,.12*sin(i*2.1)],.05,BOIS);b.box(0,.58,0,.42,.03,.34,0xfffaf0);b.bar([-.1,.62,-.08],[.12,.62,.09],.03,G)});k.round(.9,2.2,.32,.6,{clear:1});
+ };
  const etoileSol=(b,R)=>{b.disc(0,0,R,.075,0xf8ecd2,32);b.ring(0,0,R*.9,R*.97,.085,0xb89c7c,40);for(let i=0;i<8;i++){const p=j=>{const a=j*PI/4,r=R*(j%2?.22:.8);return [r*sin(a),-r*cos(a)]};b.flat([[0,0],p(i),p(i+1)],.09,i%2?0xf0a83a:0xffc85a)}};
  zone('academie',{vue:[[0,7,176],[0,12,60],[46,46,132],[0,8,0],50],bornes:[-204,-204,204,190],heures:HEURES,cam:{...CAM,dist:12.5,pitch:.27,fov:48},rebord:11,
   vues:[{x0:-58,x1:58,z0:34,z1:142,dist:16,pitch:.2,haut:3.6,fov:52},{x0:-24,x1:24,z0:-100,z1:-44,dist:14,pitch:.4,fov:48}],
@@ -14,7 +37,7 @@ const academie=(()=>{
   plan(Z){
    const al=Z.route('allee',10,[[0,252],[0,190],[0,140]],'dalle'),oo=Z.route('tour_o',5,[[-54,110],[-84,108],[-150,112],[-172,70],[-168,20],[-160,-30],[-170,-110],[-150,-176],[-70,-182],[0,-178]],'dalle'),ee=Z.route('tour_e',5,[[54,110],[84,108],[120,122],[172,124],[184,70],[176,10],[180,-60],[172,-130],[140,-178],[70,-182],[0,-178]],'dalle');
    const tr=Z.route('traverse',5,[[-164,-14],[-100,-18],[-60,-22],[0,-24],[60,-22],[100,-18],[178,-14]],'dalle'),no=Z.route('mail_nord',5,[[0,-24],[0,-55]],'dalle');Z.route('mail_nord2',5,[[0,-114.6],[0,-138.6]],'dalle');
-   Z.route('passage_o',5,[[-70,108],[-72,60],[-74,20],[-72,-20]],'dalle');Z.route('passage_e',5,[[70,108],[72,60],[74,20],[72,-20]],'dalle');Z.route('perron',14,[[0,24],[0,35]],'dalle');for(const s of [-1,1])Z.route('cours'+s,5,[[s*72,72],[s*85,72]],'dalle');Z.route('atelier',2.6,[[73.5,30],[88.8,32.2]],'dalle');Z.route('dojo',3.4,[[-130,40],[-131,62],[-128,109]],'dalle');Z.route('gym',4,[[130,14],[130,34],[131.6,53]],'dalle');Z.route('gym_e',3.4,[[130.6,40],[156,37],[180,38]],'dalle');
+   Z.route('passage_o',5,[[-70,108],[-72,60],[-74,20],[-72,-20]],'dalle');Z.route('passage_e',5,[[70,108],[72,60],[74,20],[72,-20]],'dalle');Z.route('perron',14,[[0,24],[0,35]],'dalle');for(const s of [-1,1])Z.route('cours'+s,5,[[s*72,72],[s*85,72]],'dalle');Z.route('atelier',2.6,[[73.5,30],[88.8,32.2]],'dalle');Z.route('mur',2.6,[[-73.5,30],[-86,30.6]],'dalle');Z.route('dojo',3.4,[[-130,40],[-131,62],[-128,109]],'dalle');Z.route('gym',4,[[130,14],[130,34],[131.6,53]],'dalle');Z.route('gym_e',3.4,[[130.6,40],[156,37],[180,38]],'dalle');
    Z.route('jardin_o',3,[[-60,-22],[-57,-44],[-57,-66],[-57,-82],[-40,-106],[0,-116]],'terre');Z.route('jardin_e',3,[[60,-22],[58,-44],[58.4,-66],[57,-82],[40,-106],[0,-116]],'terre');Z.route('stade',3.4,[[-57,-80],[-86,-81],[-102,-88],[-107,-100]],'dalle');const pq=Z.route('parquet',3.4,[[57,-80],[76,-82],[90,-90.6]],'dalle');Z.route('green',2.6,[[46,-101],[66,-117],[90,-120],[103,-138],[106,-158],[112,-180]],'terre');Z.route('ring',3,[[156,-15],[156,-36]],'dalle');Z.route('serre',2,[[-164,-56],[-188,-78],[-190,-126]],'terre');
    Z.sortie('scolaire',0,190,10,0,1);arret(Z,al,9,180);
    // Le portail : quatre piliers, une étoile, des grilles ouvertes.
@@ -55,6 +78,8 @@ const academie=(()=>{
    Z.pose(124,-156,0,(k,b)=>{b.disc(0,0,15,.05,0x6cc04a,28,10);b.disc(3,-1,8,.065,0x86d85a,24,5.6);b.disc(-8,4,3.4,.07,0xf4dca4,12,2.2);b.disc(9,6,2.8,.07,0xf4dca4,12,1.8);b.disc(5,-1.6,.22,.09,0x1a1a24,10);b.cyl(5,0,-1.6,.05,.05,3.2,5,0xffffff);b.quad([5,3.1,-1.6],[6.3,2.75,-1.6],[6.3,2.65,-1.6],[5,2.3,-1.6],0xf0483a);b.quad([5,2.3,-1.6],[6.3,2.65,-1.6],[6.3,2.75,-1.6],[5,3.1,-1.6],0xf0483a);k.put('banc',-12,-4,.8)},{sol:[34,24],fondu:12,carte:'green'});
    // L'atelier de Venus : une petite boutique de maquillage, son auvent fuchsia, un chevalet et un fauteuil devant la glace.
    Z.pose(92,24,0,(k,b)=>{M.maison(k,0,0,{w:12,d:8,etages:2,tons:[0x6a2a8a,0x52206c,0x8a4aa8],mur:0xfdeef6,boutique:{genre:'beaute'}});coins.seuil(b,13.6,3,9);b.sur(monde.SURFACE_LAYERS.PAVEMENT,()=>b.disc(0,8.6,3.5,.07,0xf8e6ee,28));b.ring(0,8.6,3.4,3.7,.085,0xd8a03a,32);for(let i=0;i<8;i++){const a=i*PI/4;b.flat([[0,8.6],[1.1*cos(a-.32),8.6+1.1*sin(a-.32)],[2.9*cos(a),8.6+2.9*sin(a)],[1.1*cos(a+.32),8.6+1.1*sin(a+.32)]],.1,i%2?0xff8ac4:0xf0489a)}for(const s of [-1,1])k.put('hortensia',s*6.6,3.4,s,1.1)},{sol:[15,19,3],carte:'commerce',masse:[12,6.6,8,0xfdeef6,0x6a2a8a,-4]});
+   // L'atelier d'Alessia, en plein air, en face : elle n'a pas demandé de pavillon, seulement un mur.
+   Z.pose(-92,24,0,murPeint,{sol:[15,13,2],carte:'commerce',masse:[12.8,6.4,.8,0xf2e4c8,0xa8603f]});
    // Internats au nord-ouest, serre cachée derrière le bosquet.
    for(const [x,z] of [[-60,-196],[60,-198]])Z.pose(x,z,0,k=>D.immeuble(k,{w:30,d:9,n:3,seed:3,style:'campus'}),{sol:[32,8,-1],carte:'residence',masse:[30,9.4,9,CR,0x3a5ab0,-4]});
    Z.pose(-190,-132,0,(k,b)=>{b.box(0,0,0,9,.6,6,0xe8dcc8);for(let i=0;i<=6;i++)for(const s of [-1,1]){b.bar([-4.5+i*1.5,.6,s*3],[-4.5+i*1.5,3,s*2.4],.12,0xffffff);b.bar([-4.5+i*1.5,3,s*2.4],[-4.5+i*1.5,4.2,0],.12,0xffffff)}for(const s of [-1,1])b.quad([-4.5*s,.6,s*2.94],[4.5*s,.6,s*2.94],[4.5*s,3,s*2.36],[-4.5*s,3,s*2.36],0xb8ecf0);for(let i=0;i<7;i++)k.put('hortensia',-3.6+i*1.2,3.8,i,.9);k.solid(0,0,9.2,6.2,4)},{sol:[14,12],fondu:6,carte:'serre'});Z.spot({x:-190,z:-127,r:1.8,y:1.8,id:'serre'});

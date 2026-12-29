@@ -94,7 +94,7 @@ const alessiaView=(()=>{
    if(h.key==='specialF'&&h.n>0){const s=expo(h.n/8);forme('gerbe-eau',h.pied??q.x,(h.sol??q.y)+.3,1.5*s,.8*s,{pal:JADE,z:1.25,t:pas(h.n,18,30)});forme('onde-sol',h.pied??q.x,(h.sol??q.y)+.08,2.2*s,.5*s,{pal:JADE,z:.6,t:0})}
    else if(h.jet&&h.d===2)for(let i=0;i<3;i++)anneau(q.x,q.y+.5+.5*i,.62,.16,h.n*.3+i,TAU*.8,.1)
   }
-  for(const o of g.things)if(!o.dead&&g.ps[o.i].id===ID)chose(g,o);
+  for(const o of g.things)if(!o.dead&&o.de===ID)chose(g,o);
  }
 
  // ── Événements. Vrai quand l'effet est entièrement dessiné ici.
@@ -126,7 +126,7 @@ const alessiaView=(()=>{
   for(const m of Object.values(volumes))m.visible=false;
   const v=(nom,i)=>{const m=volumes[nom+i]??=(()=>{const f=alessiaCorps.volume(nom);world.add(f);return f})();m.visible=true;return m};
   for(const o of g.things){
-   if(o.dead||g.ps[o.i].id!==ID||!NOMS[o.kind])continue;const m=v(NOMS[o.kind],o.i),a=o.age;
+   if(o.dead||o.de!==ID||!NOMS[o.kind])continue;const m=v(NOMS[o.kind],o.i),a=o.age;
    if(o.kind==='bille'){m.position.set(o.x,o.y,.12);m.scale.setScalar(.36);m.rotation.set(.35,.3,o.r)}
    else if(o.kind==='crochet'){const k=expo(a/5)*(1-pas(a,24,30));m.position.set(o.x,o.y,.02);m.scale.setScalar(1.05*k+.001);m.rotation.set(0,.25,.12*sin(a*.5)*(1-pas(a,4,16)))}
    else{

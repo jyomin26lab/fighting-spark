@@ -14,7 +14,7 @@ const alessia=(()=>{
  // Fresque : elle se dresse au premier pas actif, encaisse HP points de dégâts, puis le bras de pierre frappe et tout s'effrite.
  const MUR={devant:1.2,hp:15,bras:20,fin:36,portee:2.3};
  const rival=(g,p)=>g.ps[1-p.i];
- const put=(g,p,kind,o)=>{const t={kind,i:p.i,age:0,hit:false,...o};g.things.push(t);return t};
+ const put=(g,p,kind,o)=>{const t={kind,de:ID,i:p.i,age:0,hit:false,...o};g.things.push(t);return t};
  const mine=(g,p,kind)=>g.things.find(o=>o.i===p.i&&o.kind===kind&&!o.dead);
  const mur=(g,x0,x1,y)=>g.env.walls.find(w=>!w.broken&&!w.net&&y>w.bottom&&y<w.top&&(x0-w.x)*(x1-w.x)<0&&(x1-x0)*w.n<0);
  // ── Ses gestes, une fois l'action commune faite. on : pas depuis le début de la phase active.
@@ -97,8 +97,8 @@ const alessia=(()=>{
  }
  // ── Ce qui a quitté ses mains. Un pas à la fois, pour les deux joueurs depuis le même instant (g.both).
  function step(g){
-  if(!g.things.some(o=>g.ps[o.i].id===ID))return;
-  const list=g.things.slice();g.remote=true;g.both(p=>{if(p.id===ID)for(const o of list)if(o.i===p.i&&!o.dead&&o.pas!==g.clock){o.pas=g.clock;pas(g,p,rival(g,p),o)}});g.remote=false;
+  if(!g.things.some(o=>o.de===ID))return; // de : sa discipline, que le joueur de l'Histoire quitte dès le geste emprunté fini
+  const list=g.things.slice();g.remote=true;g.both(p=>{const sien=p.id;p.id=ID;for(const o of list)if(o.de===ID&&o.i===p.i&&!o.dead&&o.pas!==g.clock){o.pas=g.clock;pas(g,p,rival(g,p),o)}p.id=sien});g.remote=false;
   for(let i=g.things.length;i--;)if(g.things[i].dead)g.things.splice(i,1);
  }
  const eclate=(g,p,o,fort=1)=>{o.dead=1;g.emit('tache',p,fort+.5*(o.n>0),o.x,o.y,{key:'special'})};

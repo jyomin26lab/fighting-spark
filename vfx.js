@@ -835,8 +835,9 @@ void main(){gl_FragColor=vec4(scene(D.z,D.w),1.);}`});
   else if(hit){const z=hit.e.type==='ko'?1:0;quad(FRAME,hit.e.x,hit.e.y,-8.9,90,90,hit.e.source??(z?g.ps[1-hit.e.i].id:hit.e.id),0,{seed:hit.e.age>>1,extra:hit.dark?1:0})}
   g.ps.forEach((p,i)=>{if(!(g.exit&&g.winner!==p.i)&&!p.act?.m.quiet)fighter(g,p,g.ps[1-i])});
   if(g.things.length||g.ps.some(p=>p.id===BOSS))chimeraView.paint(g,tools9,kinds);
-  if(g.ps.some(p=>p.id===9))venusView.paint(g,tools9);
-  if(g.ps.some(p=>p.id===10))alessiaView.paint(g,tools9);
+  const la=id=>g.ps.some(p=>p.id===id)||g.things.some(o=>o.de===id);
+  if(la(9))venusView.paint(g,tools9);
+  if(la(10))alessiaView.paint(g,tools9);
   if(g.match?.camps)courtView.paint(g,tools9,kinds);
   globalThis.sparkMods?.paint(g,quad,kinds);
   // Sous le fond du zoom de KO, l'étincelle du coup (figée et grossie par le gel) cède la place à l'étoile d'impact de la séquence.

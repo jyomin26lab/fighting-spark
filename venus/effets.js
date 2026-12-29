@@ -144,7 +144,7 @@ const venusView=(()=>{
     if(h.jet&&h.d===2)forme('colonne',q.x,q.y+.4*(h.k||0),1.3,1.9*(h.k||0)+.3,{pal:JAUNE,z:-.5,seed:h.n>>2});
    }
   }
-  for(const o of g.things)if(!o.dead&&g.ps[o.i].id===ID)chose(g,o);
+  for(const o of g.things)if(!o.dead&&o.de===ID)chose(g,o);
  }
 
  // ── Événements. Vrai quand l'effet est entièrement dessiné ici.
@@ -192,7 +192,7 @@ const venusView=(()=>{
  const volumes={};
  function bodies(g,t){
   for(const o of g.things){
-   if(o.dead||g.ps[o.i].id!==ID||o.kind!=='toupie'&&o.kind!=='poudrier')continue;
+   if(o.dead||o.de!==ID||o.kind!=='toupie'&&o.kind!=='poudrier')continue;
    const m=volumes[o.kind+o.i]??=(()=>{const v=venusCorps.objet(o.kind==='toupie'?'flacon':'sentinelle');v.traverse(c=>{if(c.isMesh)c.castShadow=true});world.add(v);return v})();m.visible=true;
    if(o.kind==='toupie'){m.position.set(o.x,o.y-.05,.3);m.scale.setScalar(2.1*min(1,.35+o.age/8));m.rotation.set(.35*sin(o.age*.11),o.age*.42,-.5*clamp(o.vx*5,-1,1)+.12*sin(o.age*.3))}
    else{const eclos=o.etat==='eclos',k=eclos?min(1,o.t/9):o.etat==='arme'?.32+.04*sin(g.clock*.09):o.etat==='pose'?.32*(1-o.arme/28):0,fin=6+4*(o.pigment===4?5:7);

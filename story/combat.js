@@ -52,7 +52,8 @@ const combat=(()=>{
   {but:[['gain',3,['special']],['barrage',1,['stick','special']]]},
   {but:[['geyser',3,['special'],1]]},
   {but:[['flag',1,['bas','special']],['pot',1,['special']]]},
-  {but:[['lotus',1,['bas','special']],['eclos',1,['special']]]}
+  {but:[['lotus',1,['bas','special']],['eclos',1,['special']]]},
+  {but:[['bond',2,['special']],['bras',1,['bas','special']]]}
  ];
  // Une leçon compte des événements du joueur ; un défi (defis.js) a sa propre règle. Les deux donnent la même chose au match : des étapes et un pilote.
  const etapes=m=>typeof m==='string'?[defis[m]]:MISSIONS[m].but.map(([type,n,touches,tenir])=>({n,touches,tenir,vu:g=>g.events.some(e=>e.type===type&&e.i===0)}));

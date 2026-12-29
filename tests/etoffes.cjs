@@ -5,7 +5,7 @@ global.window=global;require('../vendor/three.js');global.clamp=(v,a,b)=>Math.mi
 require('../athletes.js');require('../venus/gestes.js');require('../venus/modele.js');require('../nael/modele.js');
 const lire=(...l)=>new Function(l.map(read).join('\n')+'\nObject.assign(globalThis,{coiffures,corps,etoffes,wardrobe,gestes,modeles});')();
 lire('story/coiffures.js','story/corps.js','story/etoffes.js','story/toile.js','story/apparence.js','story/peint.js','story/heros.js','story/tenues.js',...fs.readdirSync(__dirname+'/../story/modeles').map(f=>'story/modeles/'+f),'story/gestes.js');
-const source=read('story/distribution.js'),gens=new Function("const A={adulte:true};return {"+source.slice(source.indexOf('const gens={')+12,source.indexOf(' // Les dix coachs')).replace(/\};\s*$/,'')+'}')();
+const source=read('story/distribution.js'),gens=new Function("const A={adulte:true};return {"+source.slice(source.indexOf('const gens={')+12,source.indexOf(' // Les coachs gardent')).replace(/\};\s*$/,'')+'}')();
 const W=wardrobe,V=THREE.Vector3,pas=1/60;
 const pose=(rig,t,geste='attente',marche=null)=>{const v=marche==null?gestes.G[geste](t):gestes.G.course(marche);rig.pose({id:rig.id,i:0,anim:'idle',ground:true,face:1,play:{v,droit:true,roule:marche!=null},ball:{},now:0},t);rig.root.updateMatrixWorld(true);rig.suivre(t)};
 const nappes=rig=>rig.parts.veste.children.filter(o=>o.name==='accessoire-etoffe'),monde=(rig,o)=>{o.updateWorldMatrix(true,false);const p=o.geometry.attributes.position,l=[];for(let i=0;i<p.count;i++)l.push(new V().fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld));return l};

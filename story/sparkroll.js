@@ -85,7 +85,8 @@ void main(){vec2 p=(u-C.xy)*vec2(1.78,1.);float d=length((u-.5)*vec2(1.5,1.)),r=
   {fin:'heavyU',saut:0,vers:1,g:.009,sol:.55,jeu:()=>null},                                        // muay-thaï : le genou du tigre
   {fin:'heavy',saut:0,vers:1,g:.006,sol:.6,jeu:k=>/^jab|side/.test(k)?66:null},                    // natation : une vague le soulève
   {fin:'heavy',saut:0,vers:1,g:.0095,sol:.66,jeu:()=>null},                                        // golf : le swing
-  {fin:'heavy',saut:0,vers:1,g:.007,sol:.6,jeu:()=>null}                                           // cosmétique : la houppette
+  {fin:'heavy',saut:0,vers:1,g:.007,sol:.6,jeu:()=>null},                                          // cosmétique : la houppette
+  {fin:'heavy',saut:0,vers:1,g:.0088,sol:.6,jeu:()=>null}                                          // fresque : la lance
  ],NOVICE={...FACONS[6],fin:'side',vers:1};
  const TEMPS={frappes:180,montee:50};
 
