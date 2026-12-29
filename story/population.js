@@ -89,16 +89,16 @@ const population=(()=>{
    ['baigneur',8,50.5,S,'bras_croises','rond court c7 p0 debardeur short nageur #2a6ad8 #ffd23a #2a6ad8 #f0c8a0',{}],
    ['dormeur',-37,-27.1,S,'assis','moyen ebouriffe c3 p2 capuche bermuda sandales casquette #5ab0a0 #ffffff #c8a870 #6a4a3a',{humeur:'dort',nuit:1}],
    ['marin',38.6,82,S,'explique','costaud court c8 p3 barbe raye pantalon bottines bonnet #ffffff #26346a #26304a #20242e',{geste:'hanches',nuit:1}],
-   ['perdu2',60,8,N,'tablette','moyen court c4 p1 barbe chemise bermuda montantes lunettes #c8a05a #fff4e0 #5a6a4a #8a5a34',{extra:objets.carte,sac:0xc8623a,si:()=>q('perdu')>1}]],
+   ['perdu2',60,8,N,'tablette','moyen court c4 p1 barbe chemise bermuda montantes lunettes #c8a05a #fff4e0 #5a6a4a #8a5a34',{extra:objets.carte,sac:{forme:'dos',teinte:0xc8623a},si:()=>q('perdu')>1}]],
   route:p=>[
-   ['perdu',8.6,268,S,'tablette','moyen court c4 p1 barbe chemise bermuda montantes lunettes #c8a05a #fff4e0 #5a6a4a #8a5a34',{extra:objets.carte,sac:0xc8623a,si:()=>q('perdu')<2}],
+   ['perdu',8.6,268,S,'tablette','moyen court c4 p1 barbe chemise bermuda montantes lunettes #c8a05a #fff4e0 #5a6a4a #8a5a34',{extra:objets.carte,sac:{forme:'dos',teinte:0xc8623a},si:()=>q('perdu')<2}],
    ['retard',29.5,230,S,'bras_croises','14 fin ebouriffe c6 p1 cils uniforme jupe basses echarpe #f4f6ff #ff8a2a #26346a #ffffff',{geste:'hausse',jour:1}],
    ['routier',7.1,302.2,O,'telephone','costaud rase c1 p2 barbe bombers pantalon bottines casquette #5a6a3a #ffb02a #3a3a44 #2a2420',{outil:'telephone',nuit:1}],
    ['lise',-9.6,235,S,'rit','elance tresses c4 p2 cils tee short montantes #ffb03a #3a8a5a #3a6a5a #8a5a34',{geste:'explique'}],
    ['omar',-12,234.4,S,'assis_sol','moyen boucle c0 p5 barbe capuche jogging basses #4a7ab8 #fff4e0 #5a5a4a #fff4e0',{}],
    ['cartographe',-6,38,S,'peint','fin chignon c0 p3 cils technique pantalon montantes casquette #6a8a4a #ffe08a #4a4a3a #8a5a34',{outil:'crayon',extra:spark.toile,jour:1}],
    ['philippa',-60,84,S,'genou','rond long c11 p1 cils kimono pantalon bottines #8a5a9a #ffe0a0 #4a5a3a #5a3a2a',{geste:'jardine',extra:objets.champignons}],
-   ['champion_route',56,128,S,'bras_croises','costaud meche c7 p4 kimono pantalon sandales bandeau #f4ecd8 #b82a2a #f4ecd8 #6a4a3a',{sac:0x4a3a5a}]],
+   ['champion_route',56,128,S,'bras_croises','costaud meche c7 p4 kimono pantalon sandales bandeau #f4ecd8 #b82a2a #f4ecd8 #6a4a3a',{sac:{forme:'dos',teinte:0x4a3a5a}}]],
   parc:p=>[
    ['achiko',13.1,18.4,N,'assis','15 fin carre c0 p1 cils uniforme pantalon basses rondes #26346a #ffffff #3a3a4a #ffffff',{geste:'assis',dir:.95,extra:objets.echecs}],
    ['mirabelle',-19.4,33.4,S,'peint','12 fin couettes c3 p1 y4 cils blouse jupe sandales bonnet #fff4d8 #ff7a5a #5a7ad8 #c86a4a',{outil:'crayon',extra:spark.toile,jour:1}],
@@ -123,7 +123,7 @@ const population=(()=>{
    ['ines',-11.5,8,E,'explique','14 fin boucle c1 p3 cils uniforme jupe bottines rondes #26346a #ffd23a #26346a #6a3a2a',{outil:'tablette',geste:'lit'}],
    ['chats_dame',-50.5,101.4,S,'genou','fin chignon c12 p1 cils tee jupe sandales echarpe #c86aa0 #ffe8b0 #4a3a6a #6a4a3a',{geste:'attente',nuit:1}],
    ['papetier',-17.7,47.2,E,'attente','fin carre c4 p0 cils tablier pantalon basses rondes #3a6ad8 #fff4e0 #4a4a5a #3a2a20',{geste:'hanches'}],
-   ['marches',4.4,-96,S,'essouffle','rond boucle c2 p5 cils chemise pantalon sandales #ffb03a #ffffff #6a4a5a #8a5a3a',{sac:0x5a8a6a,jour:1}]],
+   ['marches',4.4,-96,S,'essouffle','rond boucle c2 p5 cils chemise pantalon sandales #ffb03a #ffffff #6a4a5a #8a5a3a',{sac:{forme:'dos',teinte:0x5a8a6a},jour:1}]],
   academie:p=>[
    ['hina',28,-6,S,'triste','11 fin queue c3 p1 y1 cils uniforme jupe basses barrettes #f4f6ff #ff8a2a #26346a #ffffff',{extra:spark.pousse,jour:1,...(q('pousse')===99?{x:36,z:-60,dir:S,geste:'jardine',outil:'arrosoir'}:{})}],
    ['goro',66,36,S,'bras_croises','14 costaud rase c1 p2 uniforme pantalon montantes #26346a #ff8a2a #26346a #1e1c2a',{geste:'poings',extra:objets.cactus,jour:1,...(q('pousse')===99?{x:38.4,z:-60.4,dir:S,geste:'jardine'}:{})}],

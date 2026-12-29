@@ -3,11 +3,11 @@
 // Une étoffe est une grille de points. Son premier rang est cousu au buste ; les autres vivent dans le monde et ne sont ramenés dans le repère du buste que pour être dessinés.
 const etoffes=(()=>{
  const T=THREE,{sin,cos,PI,min,max,abs,hypot,sqrt,exp}=Math,PAS=1/120,G=17,AIR=1.7;
- const {point,colonnes,MANTEAU}=corps;
+ const {point,colonnes}=corps;
  // ── Les coupes. grille : rangs de haut en bas, dans le repère du buste avant morphologie ; ferme : la dernière colonne rejoint la première ; fente : [colonne, rang] où le tissu s'ouvre, entre cette colonne
  // et la suivante ; col(i,j) : couleur d'une maille ; tenue : rappel vers la forme dessinée, 0 pour un ruban.
- // Un pan de manteau prolonge la coque du même nom : mêmes colonnes, même anneau de départ. bas(k) : [hauteur, ampleur] du rang k (0 à 1).
- function manteau({haut=MANTEAU()[0],ouvre=.5,ouvreBas=ouvre,bas=-.85,ample=1.35,n=13,rangs=7,fente=2,...o}){
+ // Un pan de manteau prolonge une coque (corps.js) : mêmes colonnes ; haut : l'anneau d'où il part. bas(k) : [hauteur, ampleur] du rang k (0 à 1).
+ function manteau({haut,ouvre=.5,ouvreBas=ouvre,bas=-.85,ample=1.35,n=13,rangs=7,fente=2,...o}){
   const [y,w,av,ar]=haut,grille=[];
   for(let j=0;j<=rangs;j++){const k=j/rangs,e=1+(ample-1)*k**.8,r=[y+(bas-y)*k,w*e,av*e,ar*e],a=colonnes(n,ouvre+(ouvreBas-ouvre)*k).map(a=>point(r,a));if(fente!=null)a.splice(n>>1,0,a[n>>1].slice());grille.push(a)}
   return {grille,fente:fente==null?null:[n>>1,fente],tenue:.02,...o};
@@ -35,7 +35,7 @@ const etoffes=(()=>{
    // La longueur de chaque fil vertical, qu'aucun à-coup n'allonge.
    this.brin=Float64Array.from({length:N},(_,k)=>k<n?0:1.04*L(k-n,k));
    // Triangles : endroit, doublure, et l'épaisseur du bord partout où une maille n'a pas de voisine. Un indice négatif (~k) désigne le point k de la doublure.
-   const tri=[],rgb=[],surf=[],c=new T.Color(),f=(a,b,d,teinte)=>{tri.push(a,b,d);c.set(teinte);c.multiplyScalar(1+.7*(.055*sin(tri.length*3.13)-.024));const s=corps.surface(teinte)||[.86,0];for(let i=0;i<3;i++){rgb.push(c.r,c.g,c.b);surf.push(...s)}};
+   const tri=[],rgb=[],surf=[],c=new T.Color(),f=(a,b,d,teinte)=>{tri.push(a,b,d);c.set(teinte);c.multiplyScalar(1+.7*(.055*sin(tri.length*3.13)-.024));for(let i=0;i<3;i++){rgb.push(c.r,c.g,c.b);surf.push(.86,0)}};
    for(let j=1;j<m;j++)for(let i=0;i<(ferme?n:n-1);i++){if(!maille(i,j))continue;const h=(j-1)*n+i,H=(j-1)*n+W(i+1),b=j*n+i,B=j*n+W(i+1),t=typeof col==='function'?col(i,j):col,d=typeof dedans==='function'?dedans(i,j):dedans,e=bord??t;
     f(b,B,h,t);f(h,B,H,t);f(~B,~b,~h,d);f(~B,~h,~H,d);
     if(!maille(i,j+1)){f(~b,~B,b,e);f(b,~B,B,e)}if(!maille(ferme?W(i-1):i-1,j)){f(~b,b,~h,e);f(~h,b,h,e)}if(!maille(ferme?W(i+1):i+1,j)){f(B,~B,H,e);f(H,~B,~H,e)}}
@@ -103,26 +103,8 @@ const etoffes=(()=>{
   }
  }
 
- // ── Ce que porte chacun : une liste d'étoffes d'après la fiche. Les tenues d'un seul personnage déclarent les leurs dans story/costumes.js.
- const {dark,light}=corps;
- const HAUTS={
-  blouse:({t})=>[manteau({ouvreBas:.62,bas:-.62,ample:1.3,rangs:5,fente:2,col:(i,j)=>j===5?dark(t,.93):t,dedans:dark(t,.8)})],
-  tablier:({e,V})=>[pan({y:-.03,z:.262+V,bas:-.5,larg:k=>.2+.03*k,n:6,rangs:4,col:(i,j)=>j===4?dark(e,.86):e,dedans:dark(e,.8)})],
-  kimono:()=>noeud(corps.INK)
- };
- // Les deux bouts d'une ceinture nouée devant.
- const noeud=(c,{z=.27,y=.05,long=.3,l=.034}={})=>[-1,1].map(s=>pan({x:s*.03,y,z,bas:y-long*(s>0?1:.86),biais:s*.07,larg:()=>l,n:2,rangs:4,avance:.05,tenue:.004,col:(i,j)=>j===4?light(c,.18):c,dedans:dark(c,.7),ep:.014}));
- // Une chemise se rentre dans la jupe ; une veste tombe par-dessus.
- const RENTRE=new Set(['tee','chemise','debardeur','raye','rugby']);
- const BAS={jupe:({low,e,haut})=>[jupe({...(RENTRE.has(haut)?{y:.06,w:.33,av:.25}:{w:.31,av:.23}),bas:-.52,ample:1.38,col:(i,j)=>j===5?e:i%2?low:dark(low,.9),dedans:dark(low,.6)})]};
  // L'épaisseur d'une cuisse et d'un mollet habillés, avant morphologie.
  const RAYONS={cuisse:.17,jambe:.148};
- // Coud les étoffes d'un corps. Rend de quoi les faire vivre, ou rien si sa tenue n'en a pas.
- function monter(rig,warp,mat){
-  const M=rig.morph,d=M.look,c=wardrobe.tones(d),haut=corps.nom(corps.TOPS,d.haut),bas=corps.nom(corps.LOWS,d.bas),x={t:c.top,e:c.edge,low:c.low,peau:c.skin,V:corps.ventreDe(d),d,haut};
-  const liste=[...((corps.COSTUMES[haut]?.etoffes||HAUTS[haut])?.(x)||[]),...(BAS[bas]?.(x)||[])];if(!liste.length)return null;
-  return vivre(rig,liste.map(s=>new Etoffe(rig,s,warp,mat)));
- }
  // Ce qui les fait vivre, image après image : les jambes et le buste sont des murs, le siège un plancher.
  function vivre(rig,nappes,rayons=RAYONS){
   const M=rig.morph,P=rig.parts,os=[-1,1].flatMap(s=>['cuisse','jambe'].map(q=>({o:P[q+s],r:rayons[q]*(q==='cuisse'?M.thighT:M.calfT)[0]+.034})));
@@ -136,5 +118,5 @@ const etoffes=(()=>{
    for(const f of nappes)f.suivre(t,jambes,sol,assis?{x:E[12],y:min(A.y,B.y)-.15*K,z:E[14],r:.36*K}:null);
   };
  }
- return {manteau,jupe,pan,noeud,monter,vivre,Etoffe};
+ return {manteau,jupe,pan,vivre,Etoffe};
 })();

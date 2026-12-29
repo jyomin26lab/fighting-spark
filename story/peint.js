@@ -42,7 +42,7 @@ const peint=(()=>{
   // Sourcil : une barre franche, épaisse vers le nez, cassée puis effilée vers la tempe.
   const y0=Y+H+.024+dy,n=[[.036,y0-sev*.024],[X+.024,y0+.026],[X+.078,y0-.002]];
   D([[[n[0][0],n[0][1]-e*.75],[n[1][0],n[1][1]-e],[n[1][0]-.004,n[1][1]+e],[n[0][0]+.002,n[0][1]+e*1.05]],[[n[1][0],n[1][1]-e],[n[2][0],n[2][1]],[n[1][0]-.004,n[1][1]+e]]],'sourcil');
-  for(const [f,p] of fard)A.decouper('face',f,p);return fini(A,1);
+  for(const [f,p] of fard)A.decouper('face',f,p);return fini(A);
  }
  // Le bas du visage, avec la bouche.
  function machoire(S,P,{levres:Y=-.137,repos=[[-.03,0],[0,-.0025],[.03,0]],fard=[]},etat){
@@ -54,7 +54,7 @@ const peint=(()=>{
   else if(etat==='o')U([Array.from({length:8},(_,i)=>[.019*cos((i+.5)*TAU/8),Y-.006+.025*sin((i+.5)*TAU/8)])],'gorge');
   else if(etat==='dents'){U([[[-.044,Y+.014],[.044,Y+.014],[.05,Y-.004],[.036,Y-.022],[-.036,Y-.022],[-.05,Y-.004]]],'gorge');U([[[-.038,Y+.009],[.038,Y+.009],[.04,Y-.003],[-.04,Y-.003]],[[-.036,Y-.007],[.036,Y-.007],[.03,Y-.017],[-.03,Y-.017]]],'blanc')}
   else{const g=etat==='cri',w=g?.054:.034,h=g?.05:.026;U([bol(w,h)],'gorge');U([[[-w*.8,Y+.009],[0,Y+.003],[w*.8,Y+.009],[w*.72,Y-.003],[-w*.72,Y-.003]]],'blanc');if(g)U([[[-.026,Y-.036],[.026,Y-.036],[.016,Y-.049],[-.016,Y-.049]]],'langue')}
-  for(const [f,p] of fard)A.decouper('face',f,p);return fini(A,1);
+  for(const [f,p] of fard)A.decouper('face',f,p);return fini(A);
  }
 
  // ── Cheveux.
@@ -85,23 +85,23 @@ const peint=(()=>{
 
  // ── Montage.
  const commune=matiere(),boite=(x,y0,y1,z0,z1)=>new T.Box3(V(-x,y0,z0),V(x,y1,z1));
- // Dernière étape : l'ampleur (corpulence) et la taille de la tête s'appliquent aux points.
- function fini(A,k,kz=k,ky=1){
-  const g=A.geometrie();if(k!==1||ky!==1){const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setXYZ(i,p.getX(i)*k,p.getY(i)*ky,p.getZ(i)*kz)}
+ // Dernière étape : la taille de la tête ou la carrure (forme : point => point) s'applique aux sommets.
+ function fini(A,forme){
+  const g=A.geometrie();if(forme){const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setXYZ(i,...forme([p.getX(i),p.getY(i),p.getZ(i)]))}
   // Le ton propre à chaque facette reste discret : ce sont les plis et la lumière qui dessinent.
   const q=g.attributes.aQ;for(let i=0;i<q.count;i++)q.setX(i,.5+.4*(q.getX(i)-.5));
   if(g.userData.mou.length)g.userData.souples=g.userData.mou;return g;
  }
  // proportions : ce qui change de morphology.BASE. profil : le crâne. palette : les tons ; le visage lit peau, rose, blanc, iris, noir, reflet, trait, sourcil, bouche, gorge et langue. traits : voir regard.
  // pieces : visage, veste, bras, 'avant-bras', main, cuisse, jambe, pied, chacune (atelier, palette, côté 1 ou -1). Buste en vraie grandeur, hanches à y 0, face à +z ; membres de l'articulation (0) à la suivante (1), +x devant la jambe et derrière le bras.
- // tissus : liste de {coupe, patron} (coupe d'etoffes.js, patron ci-dessus), cousus au buste. rayons : épaisseur des jambes pour le tissu. apres(rig, matière, palette) : ce qui reste à accrocher.
- function batir({proportions,profil:S,palette:P,traits={},pieces,tissus=[],rayons,apres}){
+ // tissus : liste de {coupe, patron} (coupe d'etoffes.js, patron ci-dessus), cousus au buste. rayons : épaisseur des jambes pour le tissu. apres(rig, matière, palette) : ce qui reste à accrocher. carrure : {pièce: point => point}, ce qui élargit ou allonge les pièces dessinées pour un autre corps.
+ function batir({proportions,profil:S,palette:P,traits={},pieces,tissus=[],rayons,apres,carrure={}}){
   const cache=new Map(),garde=(cle,fn)=>{if(!cache.has(cle))cache.set(cle,fn());return cache.get(cle)};
   const forme=d=>({...morphology.BASE,look:d,belt:0,facets:.76,contrast:.7,parts:{},colors:{},...proportions});
   // Ce que makeAthlete demande : une pièce, ou rien si elle n'est pas du corps (ballon, club).
   function piece(quoi,M){
    const base=quoi.replace(/-?1$/,''),f=pieces[base];if(!f)return null;
-   const g=garde(quoi,()=>{const A=atelier();f(A,P,quoi.endsWith('-1')?-1:1);const k=base==='visage'?M.head:1;return fini(A,k,k,k)}),o=new T.Mesh(g,commune);o.name=quoi;o.castShadow=true;return o;
+   const g=garde(quoi,()=>{const A=atelier();f(A,P,quoi.endsWith('-1')?-1:1);const k=M.head;return fini(A,base==='visage'?p=>p.map(v=>v*k):carrure[base])}),o=new T.Mesh(g,commune);o.name=quoi;o.castShadow=true;return o;
   }
   // Une fois le corps monté : sa propre matière, son visage mobile, ses zones de touche, son tissu.
   function habille(rig,M){
