@@ -285,6 +285,12 @@ SOUNDS = {
     "hist_spark": ("tiny magical spark of light appearing, warm delicate crystalline twinkle with a soft airy tail, gentle and full of wonder, single", 1.2, .1),
     "hist_choc": ("laboratory machine overloading then losing all power at once, electric burst, deep thump and turbine winding down into silence", 2.4, .2),
     "hist_porte": ("cozy wooden house door opening, soft latch click and light hinge, single", .8, .15),
+    "hist_cloche": ("japanese school chime bell from an outdoor speaker, four calm notes, slightly distant and warm, short", 3.6, .1),
+    "hist_murmure": ("large group of children in a hall whispering and murmuring in surprise, soft wave of hushed indistinct chatter, no clear words", 2.6, .05),
+    "hist_bravo": ("small outdoor festival crowd cheering and clapping warmly, a few happy whistles, indistinct, fading out", 3, .08),
+    "hist_photo": ("vintage film camera taking a picture, crisp shutter click followed by a short mechanical film winding, single", .8, .3),
+    "hist_plat": ("loud cartoon splat, wet food slapping hard on a wall, close and punchy, single hit", .7, .3),
+    "hist_brouille": ("electronic jamming interference pulse, warbling radio static swelling then cutting out, eerie, short", 1.8, .08),
     # Spark Roll : le grand dé de cristal, et ce que l'Acte 1 fait entendre autour de lui.
     "de_monte": ("twenty crystal shards flying in and locking together one after another into a solid gem, quick rising glassy clicks ending in a bright chime, magical, single", 1.2, .08),
     "de_frappe": ("punch landing on a huge solid crystal gem, tight thump with a bright clear glass ring, short, single hit", .7, .35),
