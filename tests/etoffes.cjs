@@ -12,7 +12,8 @@ const nappes=rig=>rig.parts.veste.children.filter(o=>o.name==='accessoire-etoffe
 
 // 1. Chaque vêtement sur chaque carrure, et chaque personnage : des nombres partout, une taille humaine.
 const entier=(rig,nom)=>rig.root.traverse(o=>{if(!o.isMesh||!o.geometry.attributes.surf)return;const a=o.geometry.attributes.position.array;for(const v of a)assert(Number.isFinite(v)&&Math.abs(v)<4,nom+' : '+o.name+' a un point perdu')});
-for(let c=0;c<5;c++){for(let i=0;i<W.TOPS.length;i++)entier(W.person({...W.fresh(),heros:0,corps:c,haut:i}),'haut '+W.TOPS[i]);for(let i=0;i<W.LOWS.length;i++)entier(W.person({...W.fresh(),heros:0,corps:c,bas:i,chaussures:i}),'bas '+W.LOWS[i])}
+// La surchemise et le pantalon cargo n'existent que pour le joueur : ils sont contrôlés par heros.cjs.
+for(let c=0;c<5;c++){for(const haut of W.TOPS)if(haut!=='surchemise')entier(W.person({...W.fresh(),heros:0,corps:c,haut}),'haut '+haut);W.LOWS.forEach((bas,i)=>{if(bas!=='cargo')entier(W.person({...W.fresh(),heros:0,corps:c,bas,chaussures:i}),'bas '+bas)})}
 for(const [k,g] of Object.entries(gens)){const r=W.person(g.look);pose(r,0);entier(r,k)}
 
 // 2. Le tissu : il se calme debout, traîne à la course, revient, ne s'allonge pas, ne passe pas sous le sol.
