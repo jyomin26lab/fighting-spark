@@ -108,7 +108,7 @@ const alessiaMoves={
  dash:{...move('move.underpainting',7,9,16,9,38,.21,.0022,1.35,.6,2.1,1.1),ghost:1},
  heavy:{...move('move.perspective',15,5,27,16,30,.255,.003,2.2,.9,3.4,.75),ghost:1},
  heavyU:{...move('move.dome',13,12,25,14,88,.31,.003,0,1.75,3.7,3.5),ghost:1},
- heavyD:{...move('move.first_coat',14,7,26,15,40,.25,.0028,.45,.65,4.3,1.3),ghost:1,shield:1.4},
+ heavyD:{...move('move.first_coat',14,6,27,15,40,.25,.0028,.45,.65,4.3,1.3),ghost:1,shield:1.4},
  air:{...move('move.whirl',6,15,11,8,44,.16,.0021,0,1.25,3.3,3),ghost:1},
  airF:{...move('move.level_lance',8,6,15,11,34,.19,.0026,1.9,1.3,2.8,.6),ghost:1},
  airB:{...move('move.back_lance',7,5,14,12,28,.22,.0026,-1.75,1.45,2.6,.6),ghost:1},
