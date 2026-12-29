@@ -561,7 +561,7 @@ Images générées : elles entrent par `assets/atelier.py`, qui les range avec 1
 - `story/modeles/kai.js` : Kaï. Corps mesuré sur la planche habillée, tête sur son gros plan ; les listes de points sont en pixels de ces planches, ce qui permet de les corriger en les comparant à l'image. Le manteau est une coque jusqu'à la taille, puis un tissu fendu dans le dos ; la sacoche se balance sur un ressort. `severe` (traits) garde son regard dur en toute humeur.
 - Pour en ajouter un : `peint.modele('nom',{proportions,profil,palette,traits,pieces,tissus})`, puis `modele:'nom'` dans sa fiche (`story/distribution.js`) et son fichier dans `index.html`. `wardrobe.peinte` fait l'aiguillage.
 - Ce qui pend est une toile (`story/toile.js`) habillée par `peint.patron`, avec les coupes d'`etoffes`. Contrôle : `node tests/etoffes.cjs`.
-- Docteur Kanda : `story/modeles/kanda.js`. Le gant, le cadran et le brassard sont à sa droite, les fioles et la sacoche à sa gauche. Avec sa tablette, il porte la sacoche sur la hanche : devant, elle la traverserait.
+- Docteur Kanda : `story/modeles/kanda.js`. Le gant, le cadran et le brassard sont à sa droite, les fioles et la sacoche à sa gauche. Avec sa tablette, il porte la sacoche sur la hanche : devant, elle la traverserait. Ses bras sont courts et sa coiffure large : il a ses propres gestes (`geste@kanda` dans `story/gestes.js`), contrôlés par `tests/etoffes.cjs`. Debout, la main qui tient une tablette ne suit aucun geste (`joue`, `story/monde.js`).
 
 ### Fiona (`story/modeles/fiona.js`, identifiant interne `mei`)
 

@@ -278,7 +278,8 @@ const monde=(()=>{
    const s=(rank%2?1:-1)*(L.def.interieur?.6:1.15)*this.cote,o={x:this.bx+sin(this.dir)*s,z:this.bz+cos(this.dir)*s,y:this.y};L.slide(o,.3,this.bx,this.bz);if(abs(L.ground(o.x,o.z,this.y+.4)-L.ground(this.bx,this.bz,this.y+.4))>.5){o.x=this.bx;o.z=this.bz}this.x+=(o.x-this.x)*.3;this.z+=(o.z-this.z)*.3;vie.ecart(this,L)
   }
   // Le geste demandé, à la manière de celui qui le fait ; un geste symétrique change de bras d'une phrase à l'autre.
-  joue(t){const n=this.arret&&this.path?this.arret:this.geste,v=(gestes.G[n+'@'+this.id]||gestes.G[n])(t+this.seed);return this.autre&&!this.outil&&gestes.SYMETRIQUES.has(n)?gestes.miroir(v):v}
+  // Debout, une tablette ne suit pas les gestes de la main gauche : elle reste devant le ventre, jamais dans la tête ni dans la cuisse.
+  joue(t){const n=this.arret&&this.path?this.arret:this.geste,v=(gestes.G[n+'@'+this.id]||gestes.G[n])(t+this.seed);if(this.outil==='tablette'&&v[1]>1)v.splice(6,3,.4,1.25,-.26);return this.autre&&!this.outil&&gestes.SYMETRIQUES.has(n)?gestes.miroir(v):v}
   // Clignements : irréguliers, parfois doubles. 1 : paupière à mi-course, 2 : fermée.
   cligne(t){const q=t*.4+this.seed,i=floor(q),u=(q-i)/.4,a=.3+1.7*noise(i*1.7+this.seed);let d=abs(u-a);if(noise(i*3.1+this.seed)>.74)d=min(d,abs(u-a-.27));return d<.045?2:d<.085?1:0}
   draw(t,near=true){
@@ -290,6 +291,7 @@ const monde=(()=>{
    else{
     if(!this.v||this.net){this.v=g.slice();this.net=false}else{const k=seul&&!this.furtif?1:1-(this.mime?.4:seul?.58:.8)**(dt*60);for(let i=0;i<g.length;i++)this.v[i]+=(g[i]-this.v[i])*k}
     const v=A?A.fondre(this.v):this.v.slice();if(this.charge&&this.moved>.012){const w=gestes.G.porte_sac(t);for(let i=6;i<12;i++)v[i]=w[i]}
+    if(this.outil==='tablette')for(let i=6;i<9;i++)v[i]=this.v[i];
     if(this.lx!=null){const a=atan2(-(this.lz-this.z),this.lx-this.x)-this.turn,q=atan2(sin(a),cos(a));this.hx=(this.hx||0)+(max(-1.1,min(1.1,-q))-(this.hx||0))*.14;this.oeil=-q-this.hx;
      // On regarde quelqu'un dans les yeux : plus petit, on baisse la tête ; plus grand, on la lève.
      const e=this.ly==null?0:atan2(this.y+1.95*K-this.ly,max(.7,hypot(this.lx-this.x,this.lz-this.z)));this.hy=(this.hy||0)+(max(-.3,min(.4,e*.8))-(this.hy||0))*.14}else{this.hx=(this.hx||0)*.86;this.hy=(this.hy||0)*.86;this.oeil=0}
