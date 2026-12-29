@@ -2001,6 +2001,76 @@
    "prompt": "ILLUSTRATED REGIONAL MAP BACKGROUND, bird's-eye oblique view from high above, north at the top, used under a transport network drawn later by the game. The whole picture is one continuous green valley between mountains and sea. Top 12%: a row of angular slate-blue mountains with a few cream snow facets, one summit split in two like a fork. Below, on a gentle green rise, a clearing. A narrow aquamarine river crosses the valley from left to right at about 28% of the height, and a second one at about 66%. Middle left: a dense forest of faceted round trees and firs with a small waterfall. Middle right: open meadows with clusters of pink cherry trees and a pond. Lower left: rolling lawns, a round pond, a few tiny vegetable gardens. Bottom 14%: a pale golden beach, then a calm aquamarine sea with a few angular white foam lines and one long wooden jetty near the centre right. Soft variation of leaf green, warm sunlit green and deep green in large flat patches; calm, low contrast in the middle so that icons stay readable on top. No roads, no railway, no buildings, no houses, no people, no vehicles, no icons, no labels, no compass, no frame, no paper texture.",
    "style": "peint",
    "jeu_note": "préparée par cartes.mjs (story/cartes-data.js), pas par atelier.py"
+  },
+  {
+   "id": "photo-equipe",
+   "refs": [
+    "photos.jpg",
+    "jeu-kanda.jpg",
+    "null.jpg"
+   ],
+   "format": "landscape 16:9",
+   "jeu": {
+    "type": "grille",
+    "famille": "photographies",
+    "emploi": "appel du docteur Kanda, fin de l’Acte 1",
+    "c": 1,
+    "r": 1,
+    "h": 440,
+    "planche": "recit",
+    "noms": [
+     "photo-equipe"
+    ]
+   },
+   "prompt": "One old photograph taken INSIDE the low-poly game world, full bleed inside a thin cream border, on a flat plain mid-grey background, faded early-1990s print colours, one soft crease across a corner, same style as the reference sheet: five young scientists in white coats lined up shoulder to shoulder in front of a half-built ring-shaped machine in a workshop laboratory, daylight from a round window, all happy and proud, waist-up. From left to right: a tall man with a short dark beard; a man with messy black hair, round glasses, light brown skin, turquoise shirt; in the exact centre a man with neat swept-back grey hair and a calm smile, wearing on his coat pocket a small pale violet four-pointed star badge split in two by a thin vertical crack; a woman with long straight SILVER-GREY hair, dark eyes and a plum shirt; a short young woman with a brown bun holding a spanner. All five faces fully visible. No text."
+  },
+  {
+   "id": "affiches-jeux",
+   "style": "imprime",
+   "refs": [
+    "affiche-athletes.jpg",
+    "hikari-rue.jpg",
+    "affiche-essai.jpg"
+   ],
+   "format": "landscape 3:2",
+   "jeu": {
+    "type": "grille",
+    "famille": "affiches",
+    "emploi": "rues de Hikari Town, académie, enquête",
+    "c": 4,
+    "r": 1,
+    "h": 320,
+    "noms": [
+     "affiche-jeux",
+     "affiche-festival",
+     "affiche-legende",
+     "tract-horizon"
+    ]
+   },
+   "prompt": "Four separate printed posters of the game world side by side on a flat plain mid-grey background, each exactly the same size, portrait 1:2, perfectly front-on, evenly spaced with clear gaps, not touching, square corners, no shadow, no frame, no letters. FIRST: a great international games poster: three athletes from different countries, a sprinter, a judoka and a swimmer, running side by side up a giant staircase towards one blazing golden four-pointed star, bright sky, tangerine and turquoise, NO interlaced rings. SECOND: a town festival poster: paper lanterns, a red striped tent, a child painting on a wall, a drummer and a football juggler dancing together in confetti, warm evening colours. THIRD: a sports magazine cover: heroic close portrait of a sixty-year-old champion with short grey hair, laughing wrinkles and a faded red headband, arms crossed, one small golden four-pointed star over the shoulder, cream background. FOURTH: a cold, very clean recruitment leaflet: a lone child seen from behind on a white road going to a pale violet horizon, a thin four-pointed star split by a vertical crack in the sky, a lot of empty space, grey, white and violet only."
+  },
+  {
+   "id": "pins-fete",
+   "style": "imprime",
+   "refs": [
+    "affiche-essai.jpg"
+   ],
+   "format": "landscape 3:2",
+   "jeu": {
+    "type": "grille",
+    "famille": "pin's",
+    "emploi": "pin's du Festival des Passions, sur le sac",
+    "c": 2,
+    "r": 1,
+    "h": 160,
+    "planche": "epingles",
+    "noms": [
+     "pin-festival",
+     "pin-fresque"
+    ],
+    "detoure": 1
+   },
+   "prompt": "On a flat plain mid-grey background, perfectly front-on, no shadow, no backing card, no frame: two separate small collectible HARD ENAMEL LAPEL PINS from about 2003 side by side, in a strict 2 columns by 1 row grid with a wide clear gap, about the same size. Each pin is ONE compact chunky solid silhouette (no holes, no thin parts sticking out, no loose pieces), with a thick raised gold metal outline around it and thinner raised metal lines between flat enamel colours; one small hard-edged cream highlight at the upper left; must read at 40 pixels. LEFT: a round vermilion and cream striped festival tent crowned by one gold four-pointed star. RIGHT: a very fat short paintbrush laid over a big round paint splash of four colours, tangerine, turquoise, pink and yellow."
   }
  ],
  "force": {

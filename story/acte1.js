@@ -430,7 +430,7 @@ const acte1=(()=>{
   if(roles){const h=H(),pris=new Set(roles.map(q=>q.id));return parCh('desert',id)?[...roles]:[...roles,...causeries.animer([...population.accueillir(id,habitants.dans(id,p),p),...bagarreurs.dans(id,p),...rencontres.dans(id)]).filter(q=>!pris.has(q.id)&&hypot(q.x-h.x,q.z-h.z)>(q.foule?3.5:9))]}
   const desert=parCh('desert',id),L=desert?[]:[...population.accueillir(id,habitants.dans(id,p),p),...bagarreurs.dans(id,p),...rencontres.dans(id)],e=p.etape,add=(q,o)=>L.push(un(q,o));
   if(id==='foyer')add('maman',{x:2.6,z:-1.8,dir:S,geste:e==='maman'?'hanches':'arrose',parler:Partie.apres(p,'route')?repos.maman:function*(){yield* say('maman','maman_8',{geste:'enthousiaste',humeur:'content'})}});
-  if(id==='labo')add('kanda',{x:2.6,z:Partie.apres(p,'tuto')?-4.6:.8,dir:S,geste:'tablette',outil:'tablette',...(e==='tuto'?{x:4.4,z:2.4,dir:O}:{}),parler:e==='tuto'?function*(){yield* say('kanda','tuto_1',{geste:'enthousiaste',humeur:'joie'});yield* entrainement()}:function*(){yield* say('kanda',e==='choix'?'labo_8':Partie.apres(p,'coach')?'kanda_apres2':'kanda_apres',{geste:'nuque',humeur:'content'})}});
+  if(id==='labo')add('kanda',{x:2.6,z:Partie.apres(p,'tuto')?-4.6:.8,dir:S,geste:'tablette',outil:'tablette',...(e==='tuto'?{x:4.4,z:2.4,dir:O}:{}),parler:e==='tuto'?function*(){yield* say('kanda','tuto_1',{geste:'enthousiaste',humeur:'joie'});yield* entrainement()}:e==='enquete'&&!p.drapeaux.ind_kanda?CH[6].docteur:function*(){yield* say('kanda',e==='choix'?'labo_8':Partie.apres(p,'coach')?'kanda_apres2':'kanda_apres',{geste:'nuque',humeur:'content'})}});
   if(id==='parc'&&e==='ren')add('ren',{x:3,z:141,dir:N,geste:'essouffle',parler:function*(){yield* say('ren','ren_3',{geste:'essouffle',humeur:'rire'});if(balle)yield* voirBalle()}});
   if(id==='ecole'&&e==='journee'){add('ren',{x:28,z:-3.88,dir:S,geste:'assis',humeur:'joie',portee:3.1,parler:cafeteria});add('mei',{x:29.15,z:-3.88,dir:S,geste:'assis',humeur:'content',portee:3.1,parler:cafeteria})}
   if(id==='ecole'&&['coach','journee'].includes(e))L.push(...EP.duHall());
@@ -443,8 +443,8 @@ const acte1=(()=>{
  // ── Là où l'histoire se déclenche en marchant.
  const zone=(lieu,x0,x1,z0,z1,si,scene)=>({lieu,x0,x1,z0,z1,si,scene});
  // ── Les chapitres suivants, chacun dans son fichier : ses scènes, ses déclencheurs, ses gens, ses buts.
- const CH=[chapitreRentree(OUTILS),chapitreVoie(OUTILS),chapitreJournee(OUTILS),chapitreGymnase(OUTILS),chapitreFestival(OUTILS),chapitreNaoki(OUTILS)],voieDe=CH[1];
- Object.assign(OUTILS,{voie:()=>voieDe,jour4:()=>CH[3].jour4(),soir:()=>soir(),festival:()=>CH[4].arriver(),naoki:()=>CH[5].aube()});
+ const CH=[chapitreRentree(OUTILS),chapitreVoie(OUTILS),chapitreJournee(OUTILS),chapitreGymnase(OUTILS),chapitreFestival(OUTILS),chapitreNaoki(OUTILS),chapitreEnquete(OUTILS),chapitreDevenir(OUTILS)],voieDe=CH[1];
+ Object.assign(OUTILS,{voie:()=>voieDe,jour4:()=>CH[3].jour4(),soir:()=>soir(),festival:()=>CH[4].arriver(),naoki:()=>CH[5].aube(),enquete:()=>CH[6].matin(),adulte:()=>CH[6].adulte(),climax:()=>CH[7]});
  const parCh=(f,...a)=>{for(const c of CH){const v=c[f]?.(...a);if(v)return v}return null};
  const declencheurs=[
   zone('foyer',-3,8,-3.4,4,p=>p.etape==='maman',maman),

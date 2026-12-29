@@ -8,7 +8,7 @@ const jeux=(()=>{
  // ── En marchant.
  let V=null;
  const lancer=(type,o)=>{V={type,lieu:R.L.id,i:0,n:0,pause:0,perdu:0,...o}},arreter=()=>{V=null};
- const finir=res=>{const v=V;V=null;const h=R.who(v.qui);if(h)h.geste='attente';R.lancer(v.fin,res)};
+ const finir=res=>{const v=V;V=null;const h=R.who(v.qui);if(h){h.geste='attente';h.driven=false;h.moved=0}R.lancer(v.fin,res)};
  const reste=h=>{let s=0,x=h.x,z=h.z;for(const p of V.chemin.slice(V.i)){s+=hypot(p[0]-x,p[1]-z);[x,z]=p}return s};
  function avancer(h,v){
   const p=V.chemin[V.i],x=h.x,z=h.z,d=hypot(p[0]-x,p[1]-z);if(d<.7){V.i++;V.pause=p[2]||0;return}
