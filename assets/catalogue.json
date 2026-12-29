@@ -1954,6 +1954,45 @@
    }
   },
   {
+   "id": "alessia-nef",
+   "format": "landscape 3:2",
+   "refs": [],
+   "prompt": "Interior background plate, EMPTY, no people, no scaffolding, no furniture. A vast Italian Renaissance domed church seen straight ahead at standing eye level, perfectly symmetrical, one-point perspective. In the exact centre a very large round-arched apse wall, completely BARE smooth cream plaster, unpainted, framed by a thick gold and stone arch moulding; this bare arched wall takes about 45 percent of the image width and 60 percent of its height. Left and right of it tall ivory Corinthian columns with gold capitals, and beyond them smaller panels with simple faded fresco shapes in peach and jade and tall windows with diagonal shafts of cream light. At the top the coffered dome with ribs and a bright round oculus. Low ivory balustrade far away on both sides. Polished pale marble floor with large lilac and cream squares filling the lowest fifth. Colours: ivory #FFF2D6, cream #F6E7C4, peach #F2B98A, gold #F4B52E, soft lilac shadow #B79AC8, small touches of jade #16C79A.",
+   "jeu": {
+    "type": "fond",
+    "famille": "cinématique",
+    "emploi": "Le Chef-d'œuvre et entrée d'Alessia : l'église à coupole",
+    "l": 1280,
+    "q": 82
+   }
+  },
+  {
+   "id": "alessia-lion",
+   "format": "square 1:1",
+   "refs": [],
+   "prompt": "A flat front-on FRESCO painted on a plaster wall, filling the whole image edge to edge, no arch, no frame, no architecture around it. Only two colour families: jade green (#0A7A5C, #16C79A, #7FEBCB) and cream plaster (#FFF2D6, #EBD3A8, #C9A97C). Subject: one COLOSSAL winged lion, heroic and proud, three-quarter view turned to the right, its head raised, mouth closed, looking up right. Its thick mane is made of big flame-like jade brush curls; face, chest and forelegs are cream plaster with flat angular facets; two huge cream feathered wings open wide to the left and to the right; the body dissolves at the bottom into sweeping jade brush strokes and acanthus scrolls. Behind the head, broad jade and cream sun rays. The lion's head is in the upper centre and very large. Visible dry-brush edges of a giant paint brush. A few fine plaster cracks.",
+   "jeu": {
+    "type": "fond",
+    "famille": "cinématique",
+    "emploi": "Le Chef-d'œuvre d'Alessia : la fresque du lion",
+    "l": 1024,
+    "q": 82
+   }
+  },
+  {
+   "id": "alessia-ornement",
+   "format": "square 1:1",
+   "refs": [],
+   "prompt": "A flat front-on ornamental FRESCO painted on a plaster wall, filling the whole image edge to edge, perfectly symmetrical left-right, no arch, no frame, no architecture around it. Jade green field (#0A7A5C, #16C79A, #7FEBCB) with large cream plaster acanthus leaf scrolls (#FFF2D6, #EBD3A8, #C9A97C) curling along the left, right, bottom and top edges. The CENTRE is empty: a pale jade glow with broad straight rays spreading from the middle, no figure, nothing on it. Visible dry-brush edges of a giant paint brush.",
+   "jeu": {
+    "type": "fond",
+    "famille": "cinématique",
+    "emploi": "Le Chef-d'œuvre d'Alessia : la fresque où le rival est pris",
+    "l": 768,
+    "q": 82
+   }
+  },
+  {
    "id": "venus-etoffe",
    "style": "matiere",
    "format": "exactly 3:1 landscape",

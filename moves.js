@@ -101,10 +101,10 @@ const venusMoves={
 const alessiaMoves={
  jab:{...move('move.quick_strokes',5,3,9,3,12,.065,.0004,1.35,1.38,1.9,.6),ghost:1},
  jab2:{...move('move.quick_strokes',5,3,10,3,16,.075,.0005,1.15,1.35,1.6,.75),ghost:1},
- jab3:{...move('move.quick_strokes',8,5,17,5,36,.19,.0021,1.4,1,1.8,1.3),ghost:1},
- side:{...move('move.lance_lunge',10,3,18,10,30,.2,.0024,1.95,.95,2.9,.6),ghost:1},
- up:{...move('move.spiral_ribbon',6,10,16,9,86,.24,.0023,.4,2.5,2,2.2),ghost:1},
- down:{...move('move.hammer_blow',13,4,20,11,68,.23,.0024,1.45,.8,1.5,1.6),ghost:1,shield:1.5},
+ jab3:{...move('move.quick_strokes',6,4,15,5,36,.19,.0021,1.4,1,1.8,1.3),ghost:1},
+ side:{...move('move.lance_lunge',8,3,18,10,30,.2,.0024,1.95,.95,2.9,.6),ghost:1},
+ up:{...move('move.spiral_ribbon',6,9,16,9,86,.24,.0023,.4,2.5,2,2.2),ghost:1},
+ down:{...move('move.hammer_blow',8,4,18,11,68,.23,.0024,1.45,.8,1.5,1.6),ghost:1,shield:1.5},
  dash:{...move('move.underpainting',8,9,19,9,38,.21,.0022,1.35,.6,2.1,1.1),ghost:1},
  heavy:{...move('move.perspective',18,4,31,16,30,.255,.003,2.2,.9,3.4,.75),ghost:1},
  heavyU:{...move('move.dome',14,12,28,14,88,.31,.003,0,1.75,3.7,3.5),ghost:1},
@@ -113,7 +113,7 @@ const alessiaMoves={
  airF:{...move('move.level_lance',10,4,18,11,34,.21,.0026,1.9,1.3,2.8,.6),ghost:1},
  airB:{...move('move.back_lance',9,4,18,12,28,.22,.0026,-1.75,1.45,2.6,.6),ghost:1},
  airU:{...move('move.rising_whip',7,9,16,9,86,.25,.0025,.35,2.75,2.2,2.1),ghost:1},
- airD:{...move('move.hammer_drop',13,24,20,13,-74,.24,.0024,.1,-.1,1.5,1.4),ghost:1,land:28,shield:1.4}
+ airD:{...move('move.hammer_drop',12,24,20,13,-74,.24,.0024,.1,-.1,1.5,1.4),ghost:1,land:28,shield:1.4}
 };
 // Attaques à plusieurs impacts, par athlète. Chaque impact : [pas depuis le début de la phase active, dégâts, réglages].
 // Le dernier impact est le finisher : il garde l'angle et la puissance du coup, sauf angle/base/growth donnés.
@@ -175,7 +175,7 @@ const wakes=[
 // D'où vient l'élan d'un coup. STATIONARY reste sur ses appuis, SMALL_STEP avance d'un pas court, les autres gardent leur course.
 // slide : part de la vitesse perdue par pas au sol, step : petite poussée au contact.
 // Portée réelle de chaque ultime, de l'athlète au centre de l'adversaire : derrière, devant. Mako : autour de l'ombre. Vérifiée par tests/ultime.cjs.
-const ultReach=[[-5.4,6],[-3.8,5.9],[0,8.2],[0,8],[-3.7,4.1],[0,2.9],[0,3.3],[-1.3,1.3],[-2.4,3.7],[0,3.9],[0,4.6],[0,7.6]];
+const ultReach=[[-5.4,6],[-3.8,5.9],[0,8.2],[0,8],[-3.7,4.1],[0,2.9],[0,3.3],[-1.3,1.3],[-2.4,3.7],[0,3.9],[0,4.9],[0,7.6]];
 const movementModes={STATIONARY:{slide:.36,step:0},SMALL_STEP:{slide:.24,step:.03},CUSTOM:{slide:.2,step:.02},MOMENTUM_BASED:{},LUNGE:{},FORWARD_ADVANCE:{},AERIAL_DRIFT:{},DASH:{}};
 const movementOf=k=>k.startsWith('jab')?'STATIONARY':/^(side|up|down|getup)$/.test(k)?'SMALL_STEP':k==='dash'?'MOMENTUM_BASED':k.startsWith('heavy')?'CUSTOM':k.startsWith('air')?'AERIAL_DRIFT':k==='dodge'?'DASH':k==='specialF'||k==='ult'?'LUNGE':k==='special'||k==='follow'?'FORWARD_ADVANCE':'CUSTOM';
 // Propriétés d'impact. trip : fait tomber même à 0 % (1 sur le dos, -1 sur le ventre), tumble : culbute assurée, bounce : écrase au sol

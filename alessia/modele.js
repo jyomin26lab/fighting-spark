@@ -228,7 +228,8 @@
    A.gaine([o(.07,.09,.09,.085),o(.14,.085,.082,.075),o(.2,.055,.052,.05),o(.245,.05,.034,.036)],SOIE,{ao:(k,j)=>(k+j)%3?0:.1});
    A.gaine([o(.235,.07,.018,.022,6),o(.256,.066,.01,.014,6)],uni(0x4a2a22));
    for(const s of [-1,1]){A.gaine([[0,.03],[.05,.004]].map(([h,r])=>Array.from({length:5},(_,i)=>{const a=i*TAU/5;return V(.05+r*cos(a),.21+h,s*.085+r*sin(a))})),SOIE);A.tube([[.17,.105,s*.05],[.195,.1,s*.05]],[.014,.012],5,uni(0x2a1812));A.tube([[.14,.13,s*.05],[.2,.118,s*.048]],[.012,.006],4,PEINTURE)}
-   A.tube([[-.02,.22,0],[-.07,.28,0],[-.05,.33,0]],[.06,.04,.002],5,PEINTURE);
+   // Ses mèches : deux couronnes de flammes couchées vers l'arrière, la plus haute en houppe.
+   for(let c=0;c<2;c++)for(let i=0;i<10;i++){const a=(i+c*.5)*TAU/10,h=sin(a),k=cos(a),r=c?.15:.13,l=.1+.05*abs(sin(i*2.3+c))+.05*max(0,h),p=(q,d)=>[.05-.08*c+d,.075+(r+l*q)*h,(r*.9+l*q*.75)*k];A.tube([p(-.3,.03),p(.4,-.02),p(.8,-.08),p(1.05,-.05)],[.045,.055,.035,.002],4,(i+c)%3?PEINTURE:[0x055c43,0x0a8f69,0x14b486,0x5fe0bb],{tour:i,ao:(k,j)=>k%2?.14:0})}
    return A.geometrie();
   },
   'lion-patte'(){const A=atelier();A.tube([[0,.02,0],[.005,-.1,0],[-.01,-.2,0],[.0,-.29,0]],[.055,.045,.03,.032],6,SOIE,{ao:(k,j)=>k%2?.1:0});A.tube([[-.02,-.295,0],[.03,-.3,0],[.065,-.305,0]],[.03,.034,.018],6,SOIE);return A.geometrie()},
@@ -265,6 +266,7 @@
  const forme=p=>{const a=p.act,k=p.hold?.key||a?.releaseKey,nom=FORMES[k==='specialF'?k:a?.m?a.key:''];if(!nom)return ['pinceau',1];const n=a?.t??99,P=a?.m?.prep||1,fin=a?.m?P+a.m.active+a.m.recovery*.55:999;if(n>fin)return ['pinceau',1];const c=a?.charging?a.charge/60:(a?.charge||0)/60;return n<P*.3?['pinceau',1]:[nom,(.35+.65*lisse((n-P*.3)/(P*.55)))*(1+.22*c)]};
 
  // ── Le lion. Il ne quitte pas sa peintre : posé derrière elle en garde, il passe devant pour frapper, au galop à la course, en vol dès qu'elle quitte le sol.
+ // Un film donne sa place lui-même : p.lion.
  // Rend sa place [x, y], son allure et son inclinaison, dans le repère du corps (x vers l'adversaire).
  // de : sa place quand le geste a commencé.
  function placeDuLion(p,t,de){
@@ -318,13 +320,13 @@
   {const g=(nom,hote,x,y,z,s=1)=>{const f=accroche(hote,nom,piece(nom));f.position.set(x,y,z);f.scale.z=s;return f};L.c=g('lion-corps',lion,0,0,0);L.t=g('lion-tete',L.c,.19,.42,0);L.q=g('lion-queue',L.c,-.25,.34,0);L.a=[1,-1].map(s=>g('lion-aile',L.c,.05,.41,s*.06,s));L.p=[[.12,1],[.12,-1],[-.17,1],[-.17,-1]].map(([x,s])=>g('lion-patte',L.c,x,.3,s*.065,s))}
   let suivi=null;
   const poserLion=(p,t)=>{
-   lion.visible=!p.court&&!o.sansLion;if(!lion.visible)return;
+   lion.visible=!p.court&&!o.sansLion&&p.lion!==false;if(!lion.visible)return;
    if(suivi&&suivi.a!==p.anim){suivi.a=p.anim;suivi.de=suivi.x}
-   const b=placeDuLion(p,t,suivi?.de??-1.5),dt=suivi?t-suivi.t:1,neuf=!suivi||dt<0||dt>.3,k=neuf||b.net?1:1-Math.exp(-dt*(b.mode==='vol'?7:9));if(neuf)suivi={x:b.x,y:b.y,face:p.face,tour:0};
+   const b=p.lion||placeDuLion(p,t,suivi?.de??-1.5),dt=suivi?t-suivi.t:1,neuf=!suivi||dt<0||dt>.3,k=neuf||b.net?1:1-Math.exp(-dt*(b.mode==='vol'?7:9));if(neuf)suivi={x:b.x,y:b.y,face:p.face,tour:0};
    if(p.face!==suivi.face){suivi.face=p.face;suivi.x*=-1;suivi.tour=PI}
    const avance=neuf?0:(b.x-suivi.x)*k;suivi.t=t;suivi.x+=(b.x-suivi.x)*k;suivi.y+=(b.y-suivi.y)*k;suivi.tour*=neuf?0:Math.exp(-dt*14);
    const vole=lisse(suivi.y/.3),mode=b.mode,pas=mode==='galop'?t*13:abs(avance)>.004&&!b.net?t*15:0,s=sin(t*2.3);
-   lion.position.set(suivi.x,suivi.y+.03+(mode==='galop'?.07*abs(sin(pas)):0),-.16);lion.rotation.set(0,suivi.tour,0);L.c.rotation.set(0,0,0);L.c.position.set(0,0,0);
+   lion.position.set(suivi.x,suivi.y+.03+(mode==='galop'?.07*abs(sin(pas)):0),b.z??-.16);lion.scale.setScalar(b.s??1);lion.rotation.set(0,suivi.tour,0);L.c.rotation.set(0,0,0);L.c.position.set(0,0,0);
    const pattes=(a,c,e,g)=>[a,c,e,g].forEach((v,i)=>L.p[i].rotation.set(0,0,v)),ailes=(ouvre,bat)=>L.a.forEach((o3,i)=>{o3.rotation.set((i?-1:1)*(ouvre+bat),0,0)});
    L.t.rotation.set(0,0,.03*s);L.q.rotation.set(.3*sin(t*3.1),0,.12*sin(t*2.4));
    if(mode==='bond'){pattes(1.35*b.k,.9*b.k,-1.1*b.k,-.8*b.k);ailes(.5,.5*sin(t*24));L.c.rotation.z=.18*b.k;L.t.rotation.z=.1}

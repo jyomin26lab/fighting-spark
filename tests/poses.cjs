@@ -101,11 +101,13 @@ function checkContact(rig,p,m){
  assert(reaches,p.id+' '+p.anim+' sans appui dans la zone déclarée');
  contacts++;
 }
+// Le point le plus bas de ce qui se voit : le pinceau d'Alessia porte aussi ses formes cachées, lance et marteau.
+function bas(mesh){let y=Infinity;mesh.traverseVisible(o=>{const a=o.geometry?.attributes.position;for(let i=0;i<(a?.count||0);i++)y=Math.min(y,vec.fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld).y)});return y}
 function ground(rig,p,n){
  let floor=Infinity,contact;
  for(const mesh of Object.values(rig.parts)){
   if(!mesh.visible)continue;
-  const y=box.setFromObject(mesh,true).min.y;
+  const y=bas(mesh);
   if(y<floor){floor=y;contact=mesh.name}
  }
  assert(Math.abs(floor)<.06,p.id+' '+p.anim+' '+n+' '+contact+' y='+floor);
@@ -149,7 +151,8 @@ for(const f of roster){
   // Les bras et les jambes doivent suivre le miroir sur l'axe du duel.
   const p={...player(id,0),face};
   pose(rig,p,0);
-  assert(vec.setFromMatrixPosition(rig.parts['pied-1'].matrixWorld).x*face>0);
+  // Alessia attend de dos : ses pieds sont croisés d'autant.
+  assert(vec.setFromMatrixPosition(rig.parts['pied-1'].matrixWorld).x*face*(id===10?-1:1)>0,'miroir '+id);
   const ball=rig.parts.ballon;
   if([0,2,3].includes(id)){
    assert(ball.visible);p.ball={};pose(rig,p,1/60);

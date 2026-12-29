@@ -931,7 +931,7 @@ const chargePoses=[
       const rest=(a==='idle'||poster||win), weight=power?.28:.137;
       let y=(judo||lin?1.039:rugby?1.074:1.101)+idle,x=shift,lean=(lin?.078:rugby?.288:.188), yaw=.94;
       let turnHead=1.026, headTilt=.023,roll=0;
-      let tour=0,libre=null,eveil=0,hipTurn=p.play?.bassin||0,rolling=run||!!p.play?.roule,handAngle=null,toeLift=[0,0],ouvert=false,tranche=0,ballHand=1,club=V(.1,-1,.06),joint=0,sling=false,pin=false,sink=0;
+      let tour=0,libre=null,eveil=0,hipTurn=p.play?.bassin||0,rolling=run||!!p.play?.roule,handAngle=null,toeLift=[0,0],ouvert=false,tranche=0,ballHand=1,club=V(.1,-1,.06),joint=p.play?.joint||0,sling=false,pin=false,sink=0;
       let feet=[
         V(judo?.471:.391,.119,-.211),
         V(judo?-.457:-.394,.119,.211)
@@ -1030,11 +1030,11 @@ const chargePoses=[
         }
       }
       else if(fresque){
-        // La garde demandée par Alexandre : de dos, très large, le pinceau en diagonale derrière elle, les poils près du sol devant. Tous ses gestes partent de là.
+        // La garde demandée par Alexandre : de dos, très large, le pinceau en diagonale derrière elle, les poils près du sol devant. Tous ses gestes partent de là, sauf les relevées et le rebord : genoux et coudes y demandent un buste de face.
         if(a!==repos.a||!same)repos.t=t;repos.a=a;
-        const q=alessiaGestes.garde(t);({x,y,lean,yaw}=q);turnHead=q.turn;headTilt=q.tilt;
+        const sol=/^(rise|riseroll|tech|techroll|getup|ledge)$/.test(a),q=sol?alessiaGestes.face():alessiaGestes.garde(t);({x,y,lean,yaw}=q);turnHead=q.turn;headTilt=q.tilt;
         for(let i=0;i<2;i++){hands[i].set(...q.h[i]);feet[i].set(...q.f[i])}
-        club.set(...q.club);joint=q.joint;ouvert=!p.play;
+        club.set(...q.club);joint=q.joint;ouvert=!p.play&&!sol;
       }
       if(run){
         // La foulée commune (locomotion.js), au profil et aux jambes de l'athlète ; la distance courue donne la phase, le pied d'appui ne glisse donc pas.

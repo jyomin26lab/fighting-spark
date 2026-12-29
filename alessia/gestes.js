@@ -11,6 +11,8 @@ window.alessiaGestes=(()=>{
   const s=sin(t*2),c=sin(t*2-.8),h=[[-.62,1.8+.014*s,-.24],[.7,.76+.012*c,-.2]];
   return {x:-.02+.008*s,y:.71+.012*s,lean:.02+.008*s,yaw:2.66,turn:1.3,tilt:-.02,h,f:[[-.72,.119,-.06],[.74,.119,.06]],club:axe(h[1],h[0]),joint:2};
  }
+ // De face, pour se relever.
+ function face(){const h=[[.52,1.68,.04],[-.5,1.05,.42]];return {x:-.04,y:.93,lean:-.03,yaw:.74,turn:1.05,tilt:.02,h,f:[[.6,.119,-.2],[-.64,.119,.24]],club:axe(...h),joint:1}}
  // Au repos, elle juge son œuvre sans quitter ses appuis : le pinceau dressé derrière elle, le bras tendu pour prendre la mesure de l'adversaire.
  const REPOS=6,DUREE=3.2,mesure=calme=>{const c=calme-REPOS;if(c<0)return 0;const k=(c%(DUREE+5))/DUREE;return k>1?0:lisse(k*6)*lisse((1-k)*6)};
  // Fin de match, d'après p.fin : 0 elle signe dans l'air, 1 elle caresse le lion, 2 elle s'appuie sur son pinceau. p.depuis : secondes depuis l'écran de résultat.
@@ -69,11 +71,11 @@ window.alessiaGestes=(()=>{
   if(a==='riseroll'||a==='techroll'){const u=de(f,.55,.9);hands[0].lerp(new THREE.Vector3(.25,1.55,-.6),1-u);vers(.1+.5*u,mix(-.1,.55,u),mix(-.99,-.05,u));regle({joint:u});return}
   if(a==='tech'){vers(.7,.5,-.1);regle({joint:de(f,.5,.9)});return}
   // Elle se relève en poussant sur son pinceau planté.
-  if(a==='rise'){const u=de(f,.55,.95);target(0,.42,mix(.9,1.62,u),-.02,lisse(f*3));vers(mix(.05,.7,u),1,-.05);regle({joint:u});return}
+  if(a==='rise'){const u=de(f,.55,.95);target(0,.42,mix(.9,1.62,u),-.02,lisse(f*3));vers(mix(.05,.85,u),mix(1,.53,u),mix(-.05,-.32,u));regle({joint:u});return}
   if(a==='getup'){
    // Un trait de pinceau tout autour d'elle, à ras de terre.
    const P=m?.prep||17,q=sat((frame-P)/(m?.active||6)),w=lisse((frame-P*.35)/(P*.65))*(1-lisse((frame-P-8)/16)),T=TAU*lisse(q);
-   stance(0,.7,.42,1.2,w);regle({tour:-T*Number(w>.02),joint:1});pieds(.5,.119,-.56,.119,w);deux([.8,.86,.02],[.2,1.1,.34],w);return;
+   vers((p.act?.side==='prone'?1:-1)*.2,-1,-.1,1-w);stance(0,.7,.42,1.2,w);regle({tour:-T*Number(w>.02),joint:w});pieds(.5,.119,-.56,.119,w);deux([.8,.86,.02],[.2,1.1,.34],w);return;
   }
   if(a==='ledge'){vers(-.5,-.85,-.2);regle({joint:0});return}
   if(a==='throw'){
@@ -95,5 +97,5 @@ window.alessiaGestes=(()=>{
   }
   if(a==='rebirth'){vers(.3,.95,0);regle({joint:0});return}
  }
- return {garde,pose};
+ return {garde,face,pose};
 })();
