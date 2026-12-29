@@ -13,7 +13,7 @@ const heros=(()=>{
  const SILHOUETTES={
   1:{profil:CRANE,iris:0x5a3420,oreille:1,nez:1,traits:{},proportions:{height:.99,head:1.077,neck:.97,neckW:.7,torso:.94,shoulders:.6,chest:.6,waist:.6,pelvis:.84,depth:.8,upper:.8,fore:.8,thigh:.95,calf:1.02}},
   // Joues plus rondes, yeux en amande posés plus bas, un coin de sourire ; les jambes sont un peu plus courtes.
-  2:{profil:CRANE.map(([y,h],j)=>[j===3?-.082:y,h.map(([x,z])=>[x*[1.15,1.02,1.01,1.01,1,1,1,1][j],z])]),iris:0x3a2620,oreille:.8,nez:.72,traits:{y:-.038,oeil:[1.08,.94],sourcil:.0165,cils:true,repos:[[-.032,.003],[-.004,-.004],[.036,.008]]},
+  2:{profil:CRANE.map(([y,h],j)=>[j===3?-.082:y,h.map(([x,z])=>[x*[1.15,1.02,1.01,1.01,1,1,1,1][j],z])]),iris:0x3a2620,oreille:.8,nez:.72,traits:{haut:-.038,oeil:[1.08,.94],sourcil:.0165,cils:true,repos:[[-.032,.003],[-.004,-.004],[.036,.008]]},
    proportions:{height:.99,head:1.13,neck:.95,neckW:.68,torso:.94,shoulders:.57,chest:.6,waist:.6,pelvis:.84,depth:.8,upper:.8,fore:.8,thigh:.86,calf:.97}}};
  // Le même crâne dans la forme attendue par coiffures.js et les accessoires : [hauteur, demi-largeur, avant, arrière]. Un rien plus large : son tour est moins rond que celui des habitants, il percerait les coupes rases.
  const anneaux=S=>S.map(([y,h])=>[y,h[3][0]+.012,h[0][1],h[6][1]-.014]);
@@ -279,7 +279,7 @@ const heros=(()=>{
   const cle=JSON.stringify(CLE.map(k=>d[k]??0));let m=montes.get(cle);
   if(!m){
    const F=SILHOUETTES[d.heros],P=palette(d),H=HAUTS[nom(TOPS,d.haut)],B=BAS[nom(LOWS,d.bas)];
-   m=batir({proportions:F.proportions,profil:F.profil,palette:P,traits:{...F.traits,fard:FARDS[d.peint]?.map(([l,p])=>[l.map(f=>f.map(([x,y])=>[x,y+(F.traits.y||0)])),p])},pieces:pieces(d,F),tissus:[...(H.nappes?.(P)||[]),...(B.nappes?.(P)||[])],rayons:nom(LOWS,d.bas)==='jupe'?{cuisse:.09,jambe:.07}:{cuisse:.12,jambe:.1},
+   m=batir({proportions:F.proportions,profil:F.profil,palette:P,traits:{...F.traits,fard:FARDS[d.peint]?.map(([l,p])=>[l.map(f=>f.map(([x,y])=>[x,y+(F.traits.haut||0)])),p])},pieces:pieces(d,F),tissus:[...(H.nappes?.(P)||[]),...(B.nappes?.(P)||[])],rayons:nom(LOWS,d.bas)==='jupe'?{cuisse:.09,jambe:.07}:{cuisse:.12,jambe:.1},
     // Ce qu'il porte ne se lit pas dans la fiche mais dans la partie : voir dress.sac (monde.js).
     apres(rig,mat){rig.sac=sac=>{
      const [tenu,g]=couture(sac),{k,x,y,z}=FORMES[sac.forme].cadre,cadre=new T.Group(),pack=new T.Group(),o=new T.Mesh(g,mat),l=new T.Mesh(tenu,mat);cadre.scale.setScalar(k);cadre.position.set(x,y,z);

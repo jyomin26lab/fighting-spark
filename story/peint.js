@@ -20,11 +20,11 @@ const peint=(()=>{
  const REGARDS={calme:[.92,.32,0],decide:[.84,.66,-.007],colere:[.74,1.05,-.014],surprise:[1.22,-.35,.032,0,0,.8],triste:[.8,-.85,.012],inquiet:[1,-.7,.016],doux:[.88,-.02,.007],malin:[.72,.45,.006],plisse:[.5,.35,-.009],cote:[.92,.2,.002,.024],bas:[.62,-.05,0,0,-.016],
   joie:['arc',-.1,.016],rire:['arc',-.2,.024],ferme:['trait',.1,-.004]};
  // Le haut du visage : le regard y est découpé dans les facettes, rien n'est posé dessus.
- // S : le crâne ; traits : oeil [largeur, hauteur] en part de l'œil commun, y : sa hauteur, sourcil : demi-épaisseur, cils, repos : la bouche au repos, fard : le maquillage, liste de [polygones, tons].
- function regard(S,P,{oeil:[kw,kh]=[1,1],y:Y=-.002,sourcil:e=.0135,cils=false,fard=[]},etat,g=0,mi=0,haut=0){
-  const A=atelier(),D=deuxCotes(A,P);let [o,sev,dy,ix=0,iy=0,ki=1]=REGARDS[etat];if(mi&&typeof o==='number')o*=.42;if(haut){dy+=.012;iy+=.012}
+ // S : le crâne ; traits : oeil [largeur, hauteur] en part de l'œil commun, ecart et haut : sa place, sourcil : demi-épaisseur, cils, severe : ce qui s'ajoute à la sévérité du regard, levres : hauteur de la bouche, repos : son tracé au repos, fard : le maquillage, liste de [polygones, tons].
+ function regard(S,P,{oeil:[kw,kh]=[1,1],sourcil:e=.0135,cils=false,ecart:X=.098,haut:Y=-.002,severe=0,fard=[]},etat,g=0,mi=0,haut=0){
+  const A=atelier(),D=deuxCotes(A,P);let [o,sev,dy,ix=0,iy=0,ki=1]=REGARDS[etat];sev=min(1.05,sev+severe);if(mi&&typeof o==='number')o*=.42;if(haut){dy+=.012;iy+=.012}
   A.hull(S.slice(3).map(boucle),(i,j)=>P.peau,{bas:false,uv:xy,tag:face});A.lisser();
-  const X=.098,W=.06*kw,H=.043*kh,m=(x,y)=>[X+x*W,Y+y];
+  const W=.06*kw,H=.043*kh,m=(x,y)=>[X+x*W,Y+y];
   if(typeof o==='string'){
    const l=[-1,-.5,0,.5,1].map(u=>m(u,o==='arc'?H*(.75-1.05*u*u):-H*(.45-.5*u*u)));D(trait(l,.0068),'trait');if(o==='trait')D(trait([m(1,H*.05),m(1.25,H*.25)],.004),'trait');
   }else{
@@ -45,8 +45,8 @@ const peint=(()=>{
   for(const [f,p] of fard)A.decouper('face',f,p);return fini(A,1);
  }
  // Le bas du visage, avec la bouche.
- function machoire(S,P,{repos=[[-.03,0],[0,-.0025],[.03,0]],fard=[]},etat){
-  const A=atelier(),U=(l,p,o)=>A.decouper('face',l,P[p],o),Y=-.137,ligne=(l,e=.0036)=>U(trait(l.map(([x,y])=>[x,Y+y]),e),'bouche'),bol=(w,h,k=1)=>[[-w,Y+.012],[0,Y+.005],[w,Y+.012],[w*.8,Y-h*.6],[w*.36,Y-h],[-w*.36,Y-h],[-w*.8,Y-h*.6]].map(([x,y])=>[x*k,y]);
+ function machoire(S,P,{levres:Y=-.137,repos=[[-.03,0],[0,-.0025],[.03,0]],fard=[]},etat){
+  const A=atelier(),U=(l,p,o)=>A.decouper('face',l,P[p],o),ligne=(l,e=.0036)=>U(trait(l.map(([x,y])=>[x,Y+y]),e),'bouche'),bol=(w,h,k=1)=>[[-w,Y+.012],[0,Y+.005],[w,Y+.012],[w*.8,Y-h*.6],[w*.36,Y-h],[-w*.36,Y-h],[-w*.8,Y-h*.6]].map(([x,y])=>[x*k,y]);
   A.hull(S.slice(0,4).map(boucle),(i,j)=>P.peau,{haut:false,uv:xy,tag:face,ao:(i,j)=>j===1?.18:0});A.lisser();
   deuxCotes(A,P)([[[.11,-.078],[.13,-.062],[.158,-.062],[.17,-.078],[.15,-.092],[.125,-.092]]],'rose');
   if(etat==='neutre')ligne(repos);else if(etat==='coin')ligne([[-.032,-.004],[.012,-.004],[.044,.012]]);else if(etat==='petit')ligne([[-.015,0],[.015,0]]);
