@@ -4672,7 +4672,7 @@ locales.fr={
  'story.lecon_course':'Courir jusqu\'au but (maintenir)',
  'story.lecon_carte':'Carte',
  'story.lecon_pins':'Accrocher un pin\'s',
- 'story.lecon_soin':'Manger pour se soigner',
+ 'story.lecon_encas':'Manger (maintenir : choisir)',
  'story.cap_n':'N',
  'story.cap_e':'E',
  'story.cap_s':'S',

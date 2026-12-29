@@ -57,6 +57,7 @@ Première ligne du menu. Tu crées ton personnage, tu découvres ton Spark chez 
 - **Combats** — Les autres duels de la route se refusent. Perdre ne bloque rien, même contre Kaï. Chaque niveau fait grandir un peu tes six statistiques, et tu en choisis une à pousser davantage ; l’écart reste volontairement petit.
 - **Ta santé** — Un vrai duel fatigue : une part des dégâts reçus, un peu plus en cas de défaite, rien si l’on ne te touche pas. Les entraînements et les sports ne coûtent rien. La jauge passe en haut à gauche quand elle change, puis s’efface ; une option la garde affichée. À zéro, tu te réveilles au lit ou à l’infirmerie, sans rien perdre.
 - **Se soigner** — Parler à maman, dormir dans ton lit, l’infirmerie et la cantine de l’académie, ou manger ce que tu as dans le sac.
+- **Manger sans s’arrêter** — U, LT ou le bouton onigiri : ton personnage croque ce qui convient le mieux, même en courant, à vélo ou pendant la course automatique. Il choisit l’aliment qui rend le plus sans rien gaspiller. Garde le bouton : une étoile de Spark s’ouvre autour de lui, un aliment au bout de chaque branche. Vise avec le stick ou les flèches, relâche, il le mange ; B, Échap ou pause referme sans manger.
 - **Ton sac à dos** — Menu d’aventure, Sac à dos : soins, améliorations de quelques combats, vêtements, Spark Pins, objets importants, collection. Quand tu reçois de la nourriture ou un objet, son nom et son effet s’affichent quelques secondes à gauche. Les pin’s équipés s’accrochent vraiment au sac. Un emplacement de plus aux niveaux 2, 4, 6, 8 et 10.
 - **À quoi sert un pin’s** — C’est un badge à accrocher à ton sac. Tant que tu le portes, il donne un petit bonus : courir plus vite, avoir plus de PV… La page Pin’s du menu montre les tiens, ce que chacun fait et les emplacements à débloquer.
 - **Trouver des pin’s** — L’histoire, des duels, des recoins, le festival, et les dix coachs : réussis leur défi, partage un moment avec eux, puis reviens un autre jour. Ils ont quelque chose à te raconter.
@@ -65,7 +66,7 @@ Première ligne du menu. Tu crées ton personnage, tu découvres ton Spark chez 
 - **Quêtes et devinettes** — Seize histoires à vivre en ville et quinze devinettes, toutes facultatives. Un « ! » flotte au-dessus de ceux qui ont une quête, un duel ou un jeu à proposer ; les devinettes, elles, se trouvent en parlant. Se tromper ou refuser ne coûte rien. Le menu Objectifs garde celles que tu connais ; Entrée ou A sur l’une d’elles ajoute une étoile bleue sur la carte et sur la boussole.
 - **À côté** — Volley, tennis, tirs au but, jongles, duels, vêtements, objets perdus, éclats à ramasser et quelques endroits que la carte ne montre pas.
 
-Au doigt : le stick à gauche ; à droite, valider, sprinter, le vélo, la carte et le menu. Pendant une scène, touche l’image pour continuer et garde le bouton pause pour passer.
+Au doigt : le stick à gauche ; à droite, valider, sprinter, le vélo, manger, la carte et le menu. Pendant une scène, touche l’image pour continuer et garde le bouton pause pour passer.
 
 ## Mode Arcade
 

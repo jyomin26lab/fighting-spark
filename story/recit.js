@@ -143,6 +143,7 @@ const recit=(()=>{
  // ── Un pas de 1/60 s.
  function step(u,taps){
   if(!P)return;
+  if(over||scene)encas.poser();
   if(over&&!scene){navigation.lacher();over.age=(over.age||0)+1;over.step?.();return}
   if(titre&&++titre.t>titre.n)titre=null;
   if(veil.k!==veil.to)veil.k=veil.k<veil.to?min(veil.to,veil.k+veil.by):max(veil.to,veil.k-veil.by);
@@ -174,7 +175,7 @@ const recit=(()=>{
  }
  // Le joueur marche : stick à fond ou clavier, il court ; à moitié ou bouclier tenu, il marche.
  function bouger(u){
-  u=navigation.conduire(u);
+  u=encas.pas(navigation.conduire(u));
   const X=u?.x||0,Y=u?.y||0,m=min(1,hypot(X,Y)),w=eye.yaw;eye.orbit=mix(eye.orbit,(u?.rx||0)*-.7,.08);if(abs(eye.orbit)<.004)eye.orbit=0;
   if(!velo.rouler(u,X,Y,m,w)){hero.driven=true;const px=hero.x,pz=hero.z,top=m<.12||veil.k>.5?0:m<.72||u.guard?WALK*max(.55,min(1,m/.6)):(L.def.interieur?RUN*.74:u.sprint?SPRINT:RUN)*Regles.allure(P);
   hero.elan=(hero.elan||0)+(top-(hero.elan||0))*(top?.16:.3);if(hero.elan<.004)hero.elan=0;
@@ -232,6 +233,7 @@ const recit=(()=>{
   if(histo){if(cmd==='up')histo.i=min(max(0,log.length-6),histo.i+1);else if(cmd==='down')histo.i=max(0,histo.i-1);else if(cmd!=='left'&&cmd!=='right')histo=null;return}
   if(over){over.nav(cmd,d);return}
   if(ask){if(ask.age<10)return;if(cmd==='up'||cmd==='down'){ask.i=wrap(ask.i+(cmd==='up'?-1:1),ask.list.length);sound('menu')}else if(cmd==='ok'){ask.pick=ask.i;sound('go')}return}
+  if(encas.ouvert){if(cmd==='back'||cmd==='pause')encas.fermer();return}
   if(cmd==='ok')press.ok=true;
   else if(scene){if(cmd==='info'&&log.length&&dial){histo={i:0};sound('menu')}else if(cmd==='reset'&&dial){opts.auto=!opts.auto;sound('menu')}}
   else if(cmd==='pause'||cmd==='back'&&d<0)act.menu();
@@ -265,7 +267,7 @@ const recit=(()=>{
   if(veil.k>0){c.globalAlpha=ease(veil.k);box(0,0,1600,900,veil.c);c.globalAlpha=1}
   if(!scene&&!over&&cible&&veil.k<.3)icone(cible,t);
   if(titre)titrer();guidage.draw(t);compagnons.draw();
-  progres.sante(t);sac.gagnes(t);if(over)over.draw(t);
+  progres.sante(t);sac.gagnes(t);encas.draw(t);if(over)over.draw(t);
   if(dial&&!over)parole(t);if(ask&&!over){if(ask.mot){dial=ask.mot;parole(t);dial=null}reponses(t)}
   if(hold>3&&scene){const k=min(1,hold/42);c.strokeStyle=ink;c.lineWidth=15;c.beginPath();c.arc(1510,90,26,0,7);c.stroke();c.strokeStyle=paper;c.lineWidth=7;c.beginPath();c.arc(1510,90,26,-PI/2,-PI/2+k*2*PI);c.stroke();for(const x of [-10,2])poly([1510+x,80,1510+x+11,90,1510+x,100],paper)}
   if(histo)memoire();
@@ -308,6 +310,6 @@ const recit=(()=>{
   // Vide la scène : retour au menu principal.
   // Fin du passage accéléré : ce qui suit se joue (combat, choix).
   tenir(v=true){skip=false;hold=0;serre=v},
-  quitter(){if(!hero)return;guidage.quitter();sac.quitter();navigation.quitter();velo.quitter();bagarreurs.lache();compagnons.quitter();meneur.arret();rencontres.finir();for(const h of every.values())h.hide();if(L)L.root.visible=false;foule.forEach(f=>{if(f.o)f.o.visible=false});for(const h of [hero,...every.values()])if(h?.rig)world.remove(h.rig.root);every.clear();heads.clear();gens=[];foule=[];suite=[];scene=dial=ask=over=decor=rail=titre=histo=null;skip=false;L=monde.here=null;monde.shot=null;log.length=0;veil.k=veil.to=1;libreCam=true;opts.auto=false}};
+  quitter(){if(!hero)return;guidage.quitter();encas.poser();sac.quitter();navigation.quitter();velo.quitter();bagarreurs.lache();compagnons.quitter();meneur.arret();rencontres.finir();for(const h of every.values())h.hide();if(L)L.root.visible=false;foule.forEach(f=>{if(f.o)f.o.visible=false});for(const h of [hero,...every.values()])if(h?.rig)world.remove(h.rig.root);every.clear();heads.clear();gens=[];foule=[];suite=[];scene=dial=ask=over=decor=rail=titre=histo=null;skip=false;L=monde.here=null;monde.shot=null;log.length=0;veil.k=veil.to=1;libreCam=true;opts.auto=false}};
  return api;
 })();

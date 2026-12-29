@@ -65,6 +65,13 @@ const gestes=(()=>{
   // Manger, boire, montrer ce qu'on a en main : la droite monte à la bouche, la mâchoire suit, le buste accompagne.
   mange:t=>{const k=ease(up(wave(t,.95)));return pose({h:[0,1.2],b:[.03+.03*k,.04],r:[.02,.1-.05*k],m0:[.2,1.12+br(t),-.24],m1:[.3-.05*k,1.5+.33*k,.12-.06*k]})},
   boit:t=>{const k=ease(min(1,max(0,t%2.2*2.4)));return pose({h:[0,1.2],b:[.02-.12*k,.03],r:[.02,.05-.34*k],m0:[.16,1.02,-.32],m1:[.27-.02*k,1.52+.4*k,.13-.05*k]})},
+  // Le bol dans la main gauche, les baguettes vont du plat à la bouche.
+  baguettes:t=>{const k=ease(up(wave(t,.95)));return pose({h:[0,1.2],b:[.05+.03*k,.02],r:[-.04,.14-.08*k],m0:[.36,1.3+br(t),-.2],m1:[.42+.08*k,1.7+.14*k,.26+.24*k]})},
+  croque:t=>{const k=ease(up(wave(t,.95)));return pose({h:[0,1.2],b:[.03+.03*k,.04],r:[.02,.1-.05*k],m0:[.06,.95+br(t),-.4],m1:[.42+.07*k,1.5+.43*k,.18]})},
+  gorgee:t=>{const k=ease(min(1,max(0,t%2.2*2.4)));return pose({h:[0,1.2],b:[.02-.1*k,.03],r:[.02,.05-.26*k],m0:[.1,.97,-.38],m1:[.44+.08*k,1.45+.56*k,.2-.1*k]})},
+  // Ce qu'il vient de gagner : dans la main droite levée ; à deux mains pour ce qui est large.
+  brandit:t=>pose({h:[.02,1.2],b:[-.02,-.12],r:[-.16,.04],m0:[.06,.95,-.41],m1:[.46,1.62+.02*wave(t,1.9),.42],p0:[.06,.119,-.18],p1:[-.04,.119,.18]}),
+  presente:t=>pose({h:[.02,1.2],b:[.02,.03*wave(t,3)],r:[0,.16],m0:[.42,1.34+.02*wave(t,1.9),-.2],m1:[.42,1.34+.02*wave(t,1.9),.2],p0:[.06,.119,-.17],p1:[-.04,.119,.17]}),
   montre_objet:t=>pose({h:[0,1.2],b:[.02,.03*wave(t,3)],r:[0,.2],m0:[.4,1.36+.03*wave(t,1.9),-.13],m1:[.4,1.38+.03*wave(t,1.9),.13]}),
   // À bout de forces : le souffle court, un genou qui cède, puis les deux.
   epuise:t=>pose({h:[-.02+.02*wave(t,1.3),1.1+.02*wave(t,.9)],b:[.34+.04*wave(t,.9),.06*wave(t,1.6)],r:[.05*wave(t,2.1),.34],m0:[.2,.94+.02*wave(t,.9),-.2],m1:[.14,.86,.34],p0:[.1,.119,-.17],p1:[-.1,.119,.18]}),

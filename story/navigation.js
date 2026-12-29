@@ -102,7 +102,7 @@ const navigation=(()=>{
   if(demande&&!recit.scene){if(C&&but_){if(demande.q==='guide'){if(!G||G.etat==='rentre')appeler()}else lancerAuto();demande=null}else if(++demande.n>200)demande=null}
   if(G&&!recit.scene)animer();if(h.sparkSac>0)h.sparkSac-=.03;
   if(!A)return u;
-  if(hypot(u?.x||0,u?.y||0)>.25||u&&(u.jump||u.light||u.guard||u.grab||u.pause||u.heavy||u.special)||veto()){lacher();return u}
+  if(hypot(u?.x||0,u?.y||0)>.25||u&&(u.jump||u.light||u.guard||u.pause||u.heavy||u.special)||veto()){lacher();return u}
   const d=piloter(h);if(!d)return u;const w=monde.eye.yaw,[dx,dz]=d;
   return {...u,x:cos(w)*dx-sin(w)*dz,y:-sin(w)*dx-cos(w)*dz,sprint:A.file,special:false,heavy:false,auto:true}}
  // Demandé depuis la carte : le menu se ferme, puis le guide sort ou la course part dès que le chemin est connu.
