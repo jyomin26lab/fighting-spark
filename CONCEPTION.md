@@ -348,7 +348,7 @@ L’ordinateur appuie sur les mêmes boutons que le joueur. Il ne lit jamais ses
 - `apparence.js`, `creation.js` : le personnage du joueur. Une seule fiche (`P.fiche`) l’habille partout : exploration, scènes, duels, sauvegardes.
 - `coiffures.js` : les 13 coiffures. Une calotte qui épouse le crâne, des mèches par-dessus, et pour les longueurs des brins qui pèsent (`Chevelure`, réglages en tête de la classe). Contrôle : `node tests/coiffures.cjs`.
 - `corps.js` : tout ce qui est sous la tête, corps et vêtements ordinaires. Une pièce est une suite d’anneaux ; un membre roule toujours son +x vers le pli (`tourner`, athletes.js), donc une couture reste à sa place. `droit`, dans une pose, tient les hanches de face au lieu de la garde de trois quarts.
-- `costumes.js` : les tenues d’un seul personnage (docteur Kanda, Ren, Fiona, Kaï, les agents de NULL). Pour en ajouter une : une entrée ici, son nom dans `haut` de la fiche.
+- `costumes.js` : les tenues d’un seul personnage (docteur Kanda, Ren, Fiona, les agents de NULL). Pour en ajouter une : une entrée ici, son nom dans `haut` de la fiche.
 - `etoffes.js` : le tissu qui pend (manteaux, jupes, tabliers, bouts de ceinture). Une grille de points cousue au buste par son premier rang ; les jambes sont des murs qui la poussent vers l’extérieur. Il n’a aucun effet sur les zones de touche. Contrôle : `node tests/etoffes.cjs`.
 - `regles.js` (`Regles`) : santé, statistiques, objets, pin’s. Des nombres seuls, tous réglables en tête de fichier. Trois couches jamais mélangées : ce que le joueur a construit (`stats`), ce qu’il porte (`epingles`), ce qui passe (`effets`). Rien n’est stocké d’un bonus : `mods()` recalcule tout, dans des bornes, et seul un duel de l’histoire le reçoit.
 - `guide.js` (`guidage`) : la boussole, l’objectif rappelé, les leçons, les « ! ». Il ne décide de rien : le but vient de `acte1.but()`, les quêtes de `quetes.offre()`. `cap()` cherche la prochaine porte ou le prochain quartier entre deux lieux.
@@ -554,6 +554,7 @@ Images générées : elles entrent par `assets/atelier.py`, qui les range avec 1
 ## Les personnages peints de l'Histoire
 
 - `story/peint.js` : ce qu'ils ont en commun (tons peints, regard et bouche découpés dans le visage, mèches, tissu, montage). Un fichier par personnage dans `story/modeles/`, d'après les planches d'Alexandre.
+- `story/modeles/kai.js` : Kaï. Corps mesuré sur la planche habillée, tête sur son gros plan ; les listes de points sont en pixels de ces planches, ce qui permet de les corriger en les comparant à l'image. Le manteau est une coque jusqu'à la taille, puis un tissu fendu dans le dos ; la sacoche se balance sur un ressort. `severe` (traits) garde son regard dur en toute humeur.
 - Pour en ajouter un : `peint.modele('nom',{proportions,profil,palette,traits,pieces,tissus})`, puis `modele:'nom'` dans sa fiche (`story/distribution.js`) et son fichier dans `index.html`. `wardrobe.peinte` fait l'aiguillage.
 - Ce qui pend est une toile (`story/toile.js`) habillée par `peint.patron`, avec les coupes d'`etoffes`. Contrôle : `node tests/etoffes.cjs`.
 

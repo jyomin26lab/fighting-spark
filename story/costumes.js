@@ -93,32 +93,6 @@
    ...[-1,1].map(s=>pan({x:s*.035,y:.05,z:.29+V,bas:-.42-(s>0?.1:0),biais:s*.08,larg:()=>.036,n:2,rangs:5,avance:.05,tenue:.003,ep:.014,col:(i,j)=>j===5?OR:INK,dedans:0x2c2a3c}))]}
  };
 
- // ── KAÏ. Le rival : manteau nuit à col montant fendu en deux queues, doublure glace, une seule épaulière d'acier, les avant-bras bandés.
- const GLACE=0x9ad8ff;
- COSTUMES.kai={
-  cou:0x0e1424,
-  haut({F,t,e,V}){
-   const N=0x0e1424,B=dessous(V);tube(F,B,(i,j)=>j===9?N:j===7&&(i<2||i>9)?dark(t,1.5):N);const p=painter(relief(B),F);p.plate([[-.1,.46],[0,.3],[.1,.46],[.1,.52],[0,.37],[-.1,.52]],GLACE,.012);p.ribbon([[-.06,.24],[0,.17],[.06,.24]],.014,dark(GLACE,.6),.012);
-   tube(F,[[-.08,.31,.232+V,.22],[-.07,.316,.238+V,.226],[-.01,.31,.232+V,.22],[0,.3,.222+V,.21]],0x2a3350,{bas:false,haut:false});barre(F,ACIER,[-.045,-.04,.24+V],[.045,-.04,.24+V],[.04,.018]);
-   const M=MANTEAU(1.05),q=painter(relief(M),F),dos=painter(relief(M),F,-1),o=[.62,.56,.5,.46,.5,.6,.7];coque(F,M,o,(i,j)=>j>=5?dark(t,.8):i===1||i===10?light(t,.06):t,GLACE,{lisere:ACIER});
-   // Le col monte jusqu'à la joue, plus haut derrière.
-   coque(F,[[.6,.27,.18,.215,0,-.015],[.72,.262,.2,.22,0,-.03],[.9,.305,.215,.29,0,-.055]],[.66,.58,.82],(i,j)=>j===1?dark(t,.8):t,GLACE,{n:11,ep:.03,lisere:ACIER});
-   for(const s of [-1,1]){revers(F,M,s,dark(t,.7),.16,.08);q.ribbon([[s*.3,.58],[s*.27,.3],[s*.3,.0]],.01,GLACE,.012)}
-   // Dans le dos, un seul trait de glace : une chute d'étoile.
-   dos.plate([[0,.56],[.05,.4],[0,-.02],[-.05,.4]],GLACE,.014);dos.plate([[-.15,.42],[0,.45],[.15,.42],[0,.39]],GLACE,.018);
-  },
-  bras({F,s,t}){
-   tube(F,manche(1.06),(i,j)=>dehors(i,s)&&j>2?dark(t,1.5):t);if(s<0)return bague(F,.3,.36,.166,.164,GLACE);
-   // L'épaulière : trois lames qui se chevauchent.
-   for(let k=0;k<3;k++){const y=-.21+k*.12,r=.176+k*.012-(k?0:.02);tube(F,[[y-.02,r*.62],[y+.05,r*1.04],[y+.15,r*1.12],[y+.155,r*.8]],(i,j)=>j===3?GLACE:(i+k)%3?ACIER:dark(ACIER,.84),{haut:false})}
-  },
-  avantBras({F,s,t}){tube(F,avant(.95),(i,j)=>j>=2?((i+j*2)%4?0xe8ecf6:0xc4cce0):t,{haut:false});for(const y of [.12,.3,.48,.66])bague(F,y,y+.05,.136-y*.02,.133-y*.02,0xf6f8ff);bague(F,.8,.88,.118,.112,GLACE)},
-  gant:()=>0x1a2036,
-  cuisse({F,s,C}){tube(F,pantalon(1),i=>dehors(i,-s)?light(C.low,.12):C.low);if(s<0){bague(F,.42,.5,.182,.18,0x2a3350);barre(F,0x2a3350,[.02,.4,.19],[.02,.6,.185],[.06,.035],[.055,.03],[1,0,0])}},
-  jambe({F,C}){tube(F,[[-.2,.04],[-.13,.095],[0,.132],[.18,.138],[.3,.13]],C.low);tube(F,[[.16,.12],[.17,.156],[.24,.158],[.5,.146,.146,.146,-.01],[.8,.126],[1.05,.12]],(i,j)=>j<3?ACIER:i===2||i===3?0x2e3a5a:0x161c30,{bas:false,haut:false});plaque(F,.2,.62,PI/2,.62,.152,0xdfe6f4,dark(ACIER,.6))},
-  etoffes:({t})=>[manteau({haut:MANTEAU(1.05)[0],ouvre:.62,ouvreBas:1.15,bas:-1.02,ample:1.55,rangs:8,n:13,fente:1,tenue:.012,ep:.016,bord:ACIER,col:(i,j)=>j===8?GLACE:i===0||i===12?dark(t,1.4):i%3===1?light(t,.05):t,dedans:(i,j)=>j===8?dark(GLACE,.7):GLACE})]
- };
-
  // ── NULL. Leur Spark a été arraché : noir de pierre, tissu déchiré, la lueur violette passe par les fentes.
  const V1=neon(0xa040ff,2.6),V2=neon(0x6a2ad0,1.7),PIERRE=[0x23232e,0x2d2d3a,0x1a1a24,0x343444];
  const masque=({F,around,S},fentes)=>{const at=(x,y,l=.045)=>{const a=Math.asin(max(-1,min(1,x/.2)));const p=around(S,y,a,l);return p};for(const [x0,y0,x1,y1,l] of fentes){const A=at(x0,y0),B=at(x1,y1);barre(F,V1,A,B,[l,.012],[l*.5,.01])}};

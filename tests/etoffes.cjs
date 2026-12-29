@@ -16,14 +16,16 @@ for(let c=0;c<5;c++){for(let i=0;i<W.TOPS.length;i++)entier(W.person({...W.fresh
 for(const [k,g] of Object.entries(gens)){const r=W.person(g.look);pose(r,0);entier(r,k)}
 
 // 2. Le tissu : il se calme debout, traîne à la course, revient, ne s'allonge pas, ne passe pas sous le sol.
+// Kaï : son manteau finit en pointes qui s'envolent, elles ne sont alors plus le point le plus bas. On suit donc les points du bas choisis au repos.
+const traine=(rig,o)=>{const l=monde(rig,o),y=Math.min(...l.map(p=>p.y)),k=[...l.keys()].filter(i=>l[i].y<y+.25),x=l=>k.reduce((s,i)=>s+l[i].x,0)/k.length-rig.root.position.x,x0=x(l);return l=>x(l)-x0};
 const bas=(rig,o)=>{const l=monde(rig,o),y=Math.min(...l.map(p=>p.y)),b=l.filter(p=>p.y<y+.25);return b.reduce((s,p)=>s.add(p),new V()).divideScalar(b.length)};
 for(const k of ['kanda','mei','kai','ren','null1','null2','maman','vera']){
  const rig=W.person(gens[k].look),o=nappes(rig)[0];assert(o,k+' : pas d’étoffe');let t=0;const va=(n,f)=>{for(let i=0;i<n;i++){t+=pas;f(i)}};
  va(150,()=>pose(rig,t));const repos=bas(rig,o).x-rig.root.position.x;let agite=0,avant=monde(rig,o);va(60,()=>{pose(rig,t);const l=monde(rig,o);l.forEach((p,i)=>agite=Math.max(agite,p.distanceTo(avant[i])));avant=l});
  assert(agite<.012,k+' : le tissu ne se calme pas ('+agite.toFixed(3)+' par image)');
- const hauteur=l=>Math.max(...l.map(p=>p.y))-Math.min(...l.map(p=>p.y)),H=hauteur(avant);let long=0,sol=9,retard=0;
+ const hauteur=l=>Math.max(...l.map(p=>p.y))-Math.min(...l.map(p=>p.y)),H=hauteur(avant);let long=0,sol=9,retard=0;const recul=traine(rig,o);
  // Un tablier, retenu par les cuisses, traîne moins qu'un manteau.
- va(120,i=>{rig.root.position.x+=.11;pose(rig,t,'',i*pas*1.9);const l=monde(rig,o);sol=Math.min(sol,...l.map(p=>p.y));long=Math.max(long,...l.map(p=>p.distanceTo(new V(rig.root.position.x,1.2,0))));if(i>60)retard+=(bas(rig,o).x-rig.root.position.x-repos)/59});
+ va(120,i=>{rig.root.position.x+=.11;pose(rig,t,'',i*pas*1.9);const l=monde(rig,o);sol=Math.min(sol,...l.map(p=>p.y));long=Math.max(long,...l.map(p=>p.distanceTo(new V(rig.root.position.x,1.2,0))));if(i>60)retard+=(k==='kai'?recul(l):bas(rig,o).x-rig.root.position.x-repos)/59});
  assert(retard<(k==='maman'?-.02:-.05),k+' : ne traîne pas en courant ('+retard.toFixed(2)+')');assert(sol>-.03,k+' : passe sous le sol ('+sol.toFixed(2)+')');assert(long<1.9,k+' : s’étire ('+long.toFixed(2)+')');
  va(150,()=>pose(rig,t));assert(Math.abs(bas(rig,o).x-rig.root.position.x-repos)<.12&&Math.abs(hauteur(monde(rig,o))-H)<.15,k+' : ne retombe pas en place');
  // Emporté d'un coup à l'autre bout du monde, il suit.
