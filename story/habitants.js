@@ -55,16 +55,8 @@ const habitants=(()=>{
   yield* dire(h,['nana_1 triste triste','nana_2 montre inquiet']);flag('barrette',1);
  };
  // Observer les autres disciplines : chaque coach laisse regarder, et l'on en retient un peu.
- // Revenir le voir, c'est relever son défi. Un autre jour, quand la confiance est là, il s'assoit et raconte ; c'est là qu'il donne le pin's de son art.
- const ARENES=['basket','dojo','foot','cour','roda','cour','ring','piscine','cour','cour'],TENUES=['haut_11','palette_12','palette_13','haut_12','palette_14','palette_15','palette_16','accessoire_10','accessoire_9','palette_18'];
- const visite=i=>function*(h){
-  const id=COACHS[i],k='observe_'+i,P=recit.P;
-  if(!flag(k)){yield* acte1.visiter(i)(h);return}
-  if(Partie.confie(P,id)&&(yield* confidence(i,h)))return;
-  const deja=!!P.garde[TENUES[i]];yield* dire(h,[deja?'coach_'+id+'_visite explique content':'defi_'+id+' garde decide']);if(yield* recit.choix('duel_oui','duel_non')){yield* dire(h,['coach_plus_tard hausse content']);return}
-  const c=TENUES[i],r=yield* combat.duel({qui:id,nom:null,style:i,arene:ARENES[i],niveau:1.15,vies:2,...(id==='venus'?{mission:'lotus'}:{}),xp:deja?20:70,jetons:deja?0:4,maitrise:[i,deja?6:20],garde:deja?[]:[c],objets:deja?[]:[c.startsWith('haut')?'gain_tenue':c.startsWith('pal')?'gain_couleurs':'gain_accessoire']});
-  if(r.abandon){yield* dire(h,['coach_plus_tard hausse content']);return}Partie.lier(P,id,r.gagne?12:7);yield* dire(h,['coach_'+id+'_fin salut content']);if(!deja&&(r.gagne||P.relations[id]>=24))P.garde[c]=true;if(r.gagne)Partie.nouer(P,id,min(3,Partie.lien(P,id)+1));
- };
+ // Revenir le voir, c'est lui demander un geste, relever son défi ou se mesurer à lui (story/apprendre.js). Un autre jour, quand la confiance est là, il s'assoit et raconte ; c'est là qu'il donne le pin's de son art.
+ const visite=i=>function*(h){if(!flag('observe_'+i))yield* acte1.visiter(i)(h);else if(!Partie.confie(recit.P,COACHS[i])||!(yield* confidence(i,h)))yield* acte1.retrouver(i)(h)};
  // Cinq phrases, pas une de plus : ce qu'il ne dit pas devant les caméras. On peut le laisser tranquille ; il attendra.
  const CONFIDENCES=[['salut content','explique calme','pense doux','nuque triste','ecoute content'],['incline calme','pense malin','explique doux','triste triste','hausse content'],['jongle surprise','explique content','pense triste','nuque triste','enthousiaste content'],['montre content','explique calme','triste triste','pense calme','donne malin'],['hausse calme','explique content','triste triste','montre_haut surprise','enthousiaste joie'],['dos ferme','explique calme','incline triste','pense calme','hausse content'],['pense surprise','explique calme','triste triste','incline doux','salut content'],['hanches malin','explique doux','pense inquiet','triste triste','hausse content'],['swing content','hausse malin','explique calme','rit content','swing doux'],['recule inquiet','explique calme','montre doux','triste triste','ecoute doux']];
  function* confidence(i,h){

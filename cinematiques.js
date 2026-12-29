@@ -60,7 +60,7 @@ const film=(()=>{
  function prop(name,make){if(!props.has(name)){const o=make();world.add(o.root||o);props.set(name,o)}const o=props.get(name);(o.root||o).visible=true;return o}
  // Un corps : key + t rejouent un coup du jeu au pas voulu, hold une prise, anim une attitude. Les rotations tournent autour du bassin.
  function body(i,{key,t=0,hold,anim,x=0,y=0,z=0,s=1,turn=0,roll=0,pitch=0,glow=0,...more}={}){
-  const g=game,id=g.ids[i],p={...player(id,i),face:1,x,y,ground:!y,...more};
+  const g=game,id=i===F.by?F.id:g.ids[i],p={...player(id,i),face:1,x,y,ground:!y,...more};
   if(key){const m=books[id][key];p.act={key,t,m,charge:0,...more.act}}
   if(hold!=null)p.hold={key:'ult',n:hold,m:books[id].ult,dir:0,x:0,y:0};
   Duel.prototype.pose.call({clock:F.T,shown:a=>a.t,gesture:Duel.prototype.gesture},p);
@@ -490,7 +490,7 @@ const film=(()=>{
  }
  const trigger=e=>e.key==='ult'&&(e.type==='grip'||e.type==='finish');
  function start(g,by){
-  const id=g.ids[by];seq={by,id,t:-1,end:length(id),last:null};
+  const id=g.ps[by].id;seq={by,id,t:-1,end:length(id),last:null};
   duck(seq.end/60,reels[id].duck||9);
  }
  // Événements d'un pas de duel : vrai quand la cinématique les prend en charge (elle rendra le coup final à la fin).
@@ -518,7 +518,7 @@ const film=(()=>{
  // Un rendu de chaque plan avant le duel, un par étape : accessoires et matières sont prêts, le premier ultime ne saccade pas.
  function warm(g){
   const jobs=[];if(!cfg.films)return jobs;
-  for(const enter of intro>countdown?[true,false]:[false])for(const by of [0,1]){const id=g.ids[by],list=enter?entrances:reels;let t=0;for(const [n] of list[id].shots){const s={by,id,t:t+n-6,end:length(id,list),enter};jobs.push(()=>voir(s));t+=n}}
+  for(const enter of intro>countdown?[true,false]:[false])for(const [by,id] of [[0,g.ids[0]],[1,g.ids[1]],...(g.emprunts?.gestes[4]?[[0,g.emprunts.gestes[4].id]]:[])]){const list=enter?entrances:reels;let t=0;for(const [n] of list[id].shots){const s={by,id,t:t+n-6,end:length(id,list),enter};jobs.push(()=>voir(s));t+=n}}
   if(g.boss)for(const reel of Object.values(scenes)){let t=0;const end=reel.shots.reduce((n,[l])=>n+l,0);for(const [n] of reel.shots){const s={by:g.boss.i,id:BOSS,t:t+n-6,end,reel};jobs.push(()=>voir(s));t+=n}}
   return jobs;
  }

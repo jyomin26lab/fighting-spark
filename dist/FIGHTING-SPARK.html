@@ -57361,6 +57361,7 @@ const smooth=x=>{const t=clamp(x,0,1);return t*t*(3-2*t)};
 // jamais, donc l'image de contact tombe toujours sur le premier pas actif.
 const paced=(u,speeds)=>{let sum=0,at=0;speeds.forEach((v,i)=>{sum+=v;at+=v*clamp(u*speeds.length-i,0,1)});return u+(at/sum-u)*Math.min(feel.remap,1.5)};
 // smash : impulsion du stick + attaque ; tilt : stick droit réglé sur les directionnels.
+const gestesAppris=['special','specialF','specialU','specialD','ult'];
 const actions=['smash','tilt','jump','light','special','heavy','guard','grab','ult','stick'];
 const bufferOf={jump:'bufJump',light:'bufAttack',tilt:'bufAttack',smash:'bufSmash',heavy:'bufSmash',stick:'bufSmash',special:'bufSpecial',ult:'bufSpecial',guard:'bufGuard',grab:'bufGrab'};
 const attacks=['light','tilt','smash','heavy','stick'];
@@ -57447,7 +57448,7 @@ class Duel{
   // Match de ballon : toujours aux points, et sans chronomètre quand un filet sépare les camps.
   if(this.map.match)Object.assign(this.rules,{win:1,sport:1,two:rules.two??0});
   this.limit=this.map.match?.half?0:rules.minutes??5;this.stocks=rules.stocks??3;
-  this.bodies=rules.bodies;this.mods=rules.mods?.map((m,i)=>modded(m,bodies[ids[i]]));this.gravity=rules.gravity??1;this.clever=!!rules.clever;this.styles=rules.styles;this.accord=rules.accord?{...rules.accord}:null;
+  this.bodies=rules.bodies;this.mods=rules.mods?.map((m,i)=>modded(m,bodies[ids[i]]));this.gravity=rules.gravity??1;this.clever=!!rules.clever;this.styles=rules.styles;this.accord=rules.accord?{...rules.accord}:null;this.emprunts=rules.emprunts??null;
   this.frame=0;this.clock=0;this.cine=null;this.seed=rules.seed??32181;this.time=this.limit*3600;this.stop=0;this.winner=-1;this.sudden=false;
   this.stats=[0,1].map(()=>({hits:0,damage:0,blocks:0,best:0,streak:0,lastHit:-999}));
   this.dummy=0;this.percent=0;this.boxes=false;this.events=[];this.things=[];this.match=null;this.reset();if(rules.boss)chimera.setup(this,rules.boss);
@@ -57481,6 +57482,8 @@ class Duel{
  // Deux disciplines (Histoire) : le temps d'un spécial, le joueur prend les gestes et les couleurs d'une autre. accord : {sien,autre:{id,body},libre,cuirasse}.
  // libre : son spécial, puis celui de l'autre s'il le redemande avant la fin du geste. Sinon tous ses spéciaux viennent de l'autre.
  accorder(p,on){const o=this.accord[on?'autre':'sien'];if(p.id!==o.id){p.id=o.id;p.body=o.body;if(on)p.upUsed=p.upUsed&&!this.accord.libre}}
+ // Techniques apprises (Histoire) : chaque direction du spécial, puis l'Ultime, peut venir d'un coach. emprunts : {sien:{id,body},gestes:[{id,body}|null ×5]}. Une balle lancée garde sa discipline jusqu'à son retour.
+ emprunter(p,key){const e=this.emprunts;if(!e||p.i)return;const o=e.gestes[gestesAppris.indexOf(key)]||e.sien;p.id=o.id;p.body=o.body}
  start(p,key,charge=false){
   // Match à deux camps : les coups ordinaires deviennent des gestes de volley ou de tennis (courts.js).
   const court=this.match&&courtMove(this.match,key);
@@ -57506,6 +57509,7 @@ class Duel{
  }
  control(p){
   const accord=!p.i&&this.accord;if(accord&&!p.act&&!p.ball&&!p.deep)this.accorder(p,false);
+  if(!p.act&&!p.hold&&!p.deep&&!(p.ball&&p.ball.de===p.id))this.emprunter(p);
   const u=p.u,live=feel.flick&&u.flick!==undefined;let b=p.buf;const f=fighters[p.id], B=bodyOf(p), edge=this.map.edge;
   if(p.bubbled&&Object.keys(b).length){
    // Marteler les boutons perce la bulle plus vite.
@@ -57536,7 +57540,7 @@ class Duel{
    const next=y&&Math.abs(y)>=Math.abs(x)?(y>0?'specialU':'specialD'):x?'specialF':'special';
    if(!used.includes(next)&&!(next==='specialU'&&p.upUsed)){
     if(next==='specialF')p.face=Math.sign(x);
-    this.start(p,next);p.links=p.act.links=used;p.rhythm=0;
+    this.emprunter(p,next);this.start(p,next);p.links=p.act.links=used;p.rhythm=0;
     this.emit('rhythm',p,used.length+1);return;
    }
   }
@@ -57614,11 +57618,12 @@ class Duel{
    if(feel.flick&&Math.hypot(b[key].x,b[key].y)<feel.tiltAt)b[key].x=b[key].y=0;
    const {x,y}=b[key],vert=key==='special'?y!==0&&Math.abs(y)>=Math.abs(x):upright(b[key]), hor=!vert&&x;
    if(hor&&(p.ground||key==='special'))p.face=Math.sign(x);
-   if(key==='ult'||key==='grab')this.start(p,key);
+   if(key==='ult'||key==='grab'){if(key==='ult')this.emprunter(p,key);this.start(p,key)}
    else if(key==='special'){
     if(accord&&!accord.libre)this.accorder(p,true);
     const s=vert?(y>0?'specialU':'specialD'):hor?'specialF':'special';
     if(s==='specialU'&&p.upUsed)return;
+    if(!(s==='special'&&p.ball))this.emprunter(p,s);
     // Bouteille en vol : le même spécial la fait éclater où elle est.
     if(s==='specialF'&&p.id===9&&venus.detonate(this,p)){p.buf={};return}
     if(s==='specialF'&&p.id===0&&!p.ground){
@@ -58094,7 +58099,7 @@ class Duel{
   p.pull=g*lift*lift;p.vy=Math.max(Math.min(-cap,p.vy+feel.release),p.vy-g*lift);
  }
  shoot(p,a){
-  p.ball={x:p.x+p.face*.58,y:p.y+1.3,vx:p.face*.198,vy:-.197,age:0,bounces:0,hit:false,returning:false};
+  p.ball={de:p.id,x:p.x+p.face*.58,y:p.y+1.3,vx:p.face*.198,vy:-.197,age:0,bounces:0,hit:false,returning:false};
   if(p.id===2){
    // Maître de l'effet : neutre = tir tendu, haut = enroulé en cloche, bas = trivela qui plonge puis remonte, arrière = flottant.
    const s=p.u||{},effect=s.y>.5?'curve':s.y<-.5?'trivela':s.x*p.face<-.5?'knuckle':'normal';
@@ -58752,7 +58757,7 @@ class Duel{
    if(p.protectMax&&!p.protect){p.protectMax=0;this.emit('rebirth',p,1,p.x,p.y+1.1,{key:'end'})}
    if(p.reborn&&!rebirthTick(this,p))continue;
    if(p.bubbled&&!--p.bubbled)this.emit('pop',p,1,p.x,p.y+1.1,{source:7});
-   if(p.id===7&&!p.deep&&p.air<3&&++p.breath>=110){p.breath=0;p.air++}
+   if((p.id===7||!p.i&&this.emprunts?.gestes.some(o=>o?.id===7))&&!p.deep&&p.air<3&&++p.breath>=110){p.breath=0;p.air++}
    if(!p.guard)p.shield=Math.min(100,p.shield+.42*modOf(p,'regen'));
    if(p.mods?.flow&&p.meter<50)p.meter=Math.min(50,p.meter+p.mods.flow/60);
    this.control(p);
@@ -72434,7 +72439,7 @@ locales.fr={
  'story.mission_8_1':'Envoie la balle au trou',
  'story.mission_9_0':'Pose un lotus',
  'story.mission_9_1':'Fais-le éclore avec ton rayon',
- 'story.mission_lotus_0':'Garde juste quand le rayon arrive',
+ 'story.mission_venus_0':'Garde juste quand le rayon arrive',
  // Choix courants
  'story.duel_oui':'On y va !',
  'story.duel_non':'Une autre fois.',
@@ -73458,16 +73463,329 @@ locales.fr={
  'story.infirmier_reveil':'Tes amis t\'ont ramené. Ton Spark avait juste besoin de dormir.',
  'story.cuisinier_sert':'Tu as une tête à sauter le déjeuner, toi. Tiens, c\'est brûlant !',
  'story.cuisinier_pin':'Trois plateaux ! Toi, je t\'aime bien. Porte ça, la cuisine te reconnaîtra.',
- 'story.defi_nael':'Te revoilà. Alors on joue ? Premier arrivé là-haut !',
- 'story.defi_aya':'Tu as regardé. Maintenant, tombe avec moi.',
- 'story.defi_teo':'Mes hanches, tu les as bien regardées ? On va vérifier !',
- 'story.defi_malo':'Pousse-moi. Si tu peux.',
- 'story.defi_yara':'La roda est ouverte. Entre, je t\'attends !',
- 'story.defi_lin':'Franchis la distance. Une seule fois suffit.',
- 'story.defi_arun':'Cette fois, c\'est toi qui comptes en esquivant.',
- 'story.defi_mako':'L\'eau est bonne. Viens voir le fond.',
- 'story.defi_ewan':'Un seul beau coup, et je te donne mon secret. Tu essaies ?',
+ 'story.defi_nael':'Te revoilà ! Je saute, tu sautes. Touche-moi trois fois en plein vol, et c\'est gagné.',
+ 'story.defi_aya':'Je te fais tomber. Toi, tu lèves ta garde à l\'instant où tu touches le sol. Trois fois.',
+ 'story.defi_teo':'Regarde mes hanches, pas mes pieds. Attrape-moi trois fois !',
+ 'story.defi_malo':'Pousse-moi hors du terrain. Si tu peux.',
+ 'story.defi_yara':'La roda est ouverte ! Cinq coups, jamais deux fois le même. Et on ne s\'arrête pas !',
+ 'story.defi_lin':'Ma garde ne cède pas. Attends que j\'attaque. Une seule fois suffit.',
+ 'story.defi_arun':'Huit coups, toujours au même rythme. Esquive-les. Cette fois, c\'est toi qui comptes.',
+ 'story.defi_mako':'Je t\'envoie au large, tu reviens. Trois fois, de plus en plus loin. L\'eau est bonne !',
+ 'story.defi_ewan':'Un seul beau coup. Chargé jusqu\'au bout, sans te presser. Attends le vent.',
  'story.defi_venus':'Trois rayons. Tu lèves ta garde à l’instant où ils arrivent. Montre-moi ta précision, et ce lotus est à toi.',
+ // Apprendre chez les coachs (story/apprendre.js) : q demande, l0 à l9 le lien entre son Spark et celui du joueur, p sa question, a et b les réponses, oui, non, rg et rr après le Spark Roll.
+ 'story.app_nael_q':'« {move} » ? Tu as l\'œil. Attends... c\'est quoi, ton Spark, à toi ?',
+ 'story.app_nael_l1':'Le judo ! Tu fais tomber les gens, moi je fais tomber le ballon. On se ressemble.',
+ 'story.app_nael_l2':'Le foot ! Un ballon qui ne revient que si on lui parle bien. Pareil ici.',
+ 'story.app_nael_l3':'Le rugby ? Donc tu sais foncer sans lâcher la balle. Il me manque toujours quelqu\'un comme ça.',
+ 'story.app_nael_l4':'La capoeira, c\'est un rythme. Un dribble aussi. Écoute : poum, poum. Tu vois ?',
+ 'story.app_nael_l5':'Le bajiquan ? Un seul pas, et tout part. C\'est mon dernier appui avant le dunk, ça !',
+ 'story.app_nael_l6':'Le muay-thaï ! Le genou qui monte... Mets un panier au-dessus, et c\'est un tir en course.',
+ 'story.app_nael_l7':'La natation ? Tu retiens ton souffle. Moi aussi. Juste avant le dernier tir.',
+ 'story.app_nael_l8':'Le golf ! Une balle, un trou, et du silence autour. Mon trou à moi est juste un peu plus haut.',
+ 'story.app_nael_l9':'Le maquillage ? Tout se joue au poignet. Comme un tir. Regarde : le même geste !',
+ 'story.app_nael_p':'Et pourquoi tu veux l\'apprendre ?',
+ 'story.app_nael_a':'Parce que ça a l\'air drôle.',
+ 'story.app_nael_b':'Pour gagner.',
+ 'story.app_nael_oui':'Ça me va. Toutes les raisons me vont. Allez, viens !',
+ 'story.app_nael_loin':'Celui-là, je ne le montre qu\'aux amis. Reviens jouer avec moi, un de ces jours.',
+ 'story.app_nael_jour':'Doucement ! Un geste par jour. Laisse celui-là rentrer.',
+ 'story.app_nael_encore':'Encore un ? Ma grand-mère dirait que tu manges trop vite. Allez !',
+ 'story.app_nael_ult':'Mon Ultime... Je ne l\'ai jamais appris à personne. Bats-moi d\'abord. Sans caméra.',
+ 'story.app_nael_perd':'Pas encore. Mais tu m\'as fait transpirer, et ça, d\'habitude, ça n\'arrive qu\'en finale.',
+ 'story.app_nael_fin':'Ce coup-là est à toi aussi, maintenant. Abîme-le un peu, qu\'il te ressemble.',
+ 'story.app_nael_maitre':'Voilà. Je n\'ai plus rien à cacher. C\'est bizarre. C\'est bien.',
+ 'story.app_nael_tout':'Tu sais tout ce que je sais. Maintenant, c\'est toi qui m\'apprends.',
+ 'story.defi_nael_ok':'Trois fois ! Et personne n\'a filmé. ...C\'est peut-être pour ça que c\'était bien.',
+ 'story.mission_nael_0':'Touche Naël en plein vol, sans avoir les pieds au sol',
+ 'story.app_aya_q':'« {move} ». Bien. Avant de poser les mains, je regarde les appuis. Quel est ton Spark ?',
+ 'story.app_aya_l0':'Le basket. Tu sais déjà rebondir. Il ne reste qu\'à apprendre à tomber.',
+ 'story.app_aya_l2':'Le football. Tu tiens longtemps sur un seul pied. Nous passons notre vie à enlever ce pied-là.',
+ 'story.app_aya_l3':'Le rugby. Vous saisissez avec tout le corps. Nous aussi. Nous nous excusons après.',
+ 'story.app_aya_l4':'La capoeira. Tu poses les mains au sol sans en avoir peur. C\'est la moitié du judo.',
+ 'story.app_aya_l5':'Le bajiquan. Tout part du talon. Lin me le répète à chaque thé.',
+ 'story.app_aya_l6':'Le muay-thaï. Vous tenez la nuque, nous tenons le col. C\'est une question de tissu.',
+ 'story.app_aya_l7':'La natation. L\'eau cède, et pourtant elle te porte. C\'est exactement une projection.',
+ 'story.app_aya_l8':'Le golf. Tu tournes les hanches, et tu laisses partir. Moi, c\'est quelqu\'un que je laisse partir.',
+ 'story.app_aya_l9':'Le maquillage. Tu sais poser la main sans appuyer. Peu de judokas savent faire cela.',
+ 'story.app_aya_p':'Si je te l\'apprends et que tu me fais tomber avec, que feras-tu ?',
+ 'story.app_aya_a':'Je te rattrape.',
+ 'story.app_aya_b':'Je gagne.',
+ 'story.app_aya_oui':'Alors tu as compris avant la leçon. Viens sur le tapis.',
+ 'story.app_aya_non':'Gagner, c\'est ce qui arrive après. Commence par tomber.',
+ 'story.app_aya_rg':'...Tu te relèves bien. D\'accord. Un geste.',
+ 'story.app_aya_rr':'Non. Mais c\'était joliment tenté. Je le note au crayon.',
+ 'story.roll_app_aya':'Convaincre Aya',
+ 'story.roll_app_aya_a':'Tomber, se relever',
+ 'story.roll_app_aya_b':'Vouloir comprendre',
+ 'story.roll_app_aya_c':'Blaguer sur les chutes',
+ 'story.app_aya_loin':'Ce geste demande de la confiance, pas de la force. Reviens me voir un autre jour.',
+ 'story.app_aya_jour':'Un geste par jour. Le corps apprend la nuit, quand on le laisse tranquille.',
+ 'story.app_aya_encore':'Tu reviens. C\'est déjà une technique, revenir. Voici la suivante.',
+ 'story.app_aya_ult':'Mon Ultime porte le nom de ma famille. Fais-moi tomber, et je te le confie.',
+ 'story.app_aya_perd':'Pas aujourd\'hui. Mais j\'ai senti mon talon se lever. Presque personne n\'y arrive.',
+ 'story.app_aya_fin':'C\'est juste. Et déjà un peu à toi. Ne corrige pas ça.',
+ 'story.app_aya_maitre':'Sept générations l\'ont gardé. Moi, je l\'ai prêté. Je crois que je préfère.',
+ 'story.app_aya_tout':'Je n\'ai plus rien à t\'apprendre. Prends un thé.',
+ 'story.defi_aya_ok':'Trois chutes, et presque pas un bruit. Mon petit frère a mis deux ans.',
+ 'story.mission_aya_0':'Laisse-toi projeter, puis garde en touchant le sol',
+ 'story.app_teo_q':'« {move} » ? Ha, tu vises haut ! Et toi, ton Spark, c\'est quoi ? Montre, montre !',
+ 'story.app_teo_l0':'Le basket ! Donc toi, tu triches : tu as le droit aux mains.',
+ 'story.app_teo_l1':'Le judo ! Tu vois partir les hanches avant tout le monde. C\'est le secret du dribble, ça !',
+ 'story.app_teo_l3':'Le rugby ! Un ballon qui rebondit n\'importe comment. Avec le mien, tu vas t\'ennuyer.',
+ 'story.app_teo_l4':'La capoeira ! Yara m\'a appris à perdre avec. Enfin, elle a gagné. Et moi, j\'ai appris.',
+ 'story.app_teo_l5':'Le bajiquan ! Un pas, un seul, au bon moment. Un vrai crochet dans la surface !',
+ 'story.app_teo_l6':'Le muay-thaï ! Des tibias pareils, et tu ne joues pas au foot ? Quel gâchis !',
+ 'story.app_teo_l7':'La natation ! Tu fais tout avec les jambes, et personne ne les voit. La feinte parfaite !',
+ 'story.app_teo_l8':'Le golf ! Toi aussi, tu parles à ta balle ? Rassure-moi.',
+ 'story.app_teo_l9':'Le maquillage ! Un trait, une courbe... Tu dessines sur les gens, moi sur la pelouse.',
+ 'story.app_teo_p':'Question piège. Combien de jongles, pour être vraiment fort ?',
+ 'story.app_teo_a':'Mille.',
+ 'story.app_teo_b':'Un de plus qu\'hier.',
+ 'story.app_teo_oui':'Oh, elle est bonne, celle-là ! Je te la vole. Allez, en place !',
+ 'story.app_teo_non':'Mille ? J\'en ai fait mille à douze ans. Et regarde... Bref. Non. Fais-moi rire, plutôt.',
+ 'story.app_teo_rg':'Ha ! D\'accord, d\'accord ! Tu as gagné, je montre !',
+ 'story.app_teo_rr':'Mouais. J\'ai souri, mais c\'était par politesse.',
+ 'story.roll_app_teo':'Convaincre Téo',
+ 'story.roll_app_teo_a':'Lui piquer le ballon',
+ 'story.roll_app_teo_b':'Le faire rire',
+ 'story.roll_app_teo_c':'Réciter ses statistiques',
+ 'story.app_teo_loin':'Celui-là, je le garde pour les copains. On joue ensemble, et on en reparle ?',
+ 'story.app_teo_jour':'Un par jour ! Sinon demain tu me dépasses, et je fais quoi, moi ?',
+ 'story.app_teo_encore':'Encore ? Deux, trois, quatre... Tu comptes tes gestes comme moi mes jongles !',
+ 'story.app_teo_ult':'Mon Ultime ? Il m\'a fait champion à dix-sept ans. Bats-moi, et on verra qui vieillit.',
+ 'story.app_teo_perd':'Eh non ! Il reste du jus dans ces jambes-là !',
+ 'story.app_teo_fin':'Regarde-moi ça ! Avec ton accent à toi, en plus. Magnifique.',
+ 'story.app_teo_maitre':'Je croyais que ça me ferait mal, de le donner. En fait, c\'est comme une passe.',
+ 'story.app_teo_tout':'J\'ai plus rien ! Tu m\'as vidé les poches ! Il me reste un chewing-gum.',
+ 'story.defi_teo_ok':'Trois fois ! Moi, au même âge, je... non, rien. Bien joué. Vraiment.',
+ 'story.mission_teo_0':'Saisis Téo pendant sa course',
+ 'story.app_malo_q':'« {move} ». Hm. ...Ton Spark ?',
+ 'story.app_malo_l0':'Basket. Tu passes la balle. Bien.',
+ 'story.app_malo_l1':'Judo. Comme Aya. Tu retiens ceux qui tombent.',
+ 'story.app_malo_l2':'Football. Ça tombe beaucoup, chez vous. Moi, je ramasse.',
+ 'story.app_malo_l4':'Capoeira. Ça tourne. Moi, non. Il faut bien un arbre, au milieu.',
+ 'story.app_malo_l5':'Bajiquan. Tu pousses avec le sol. On parle la même langue.',
+ 'story.app_malo_l6':'Muay-thaï. Tu encaisses. Arun aussi. Un peu trop.',
+ 'story.app_malo_l7':'Natation. Porter quelqu\'un, dans l\'eau, c\'est plus léger. Mais il faut y aller.',
+ 'story.app_malo_l8':'Golf. Tu remets la motte de terre, après ? ...Bien.',
+ 'story.app_malo_l9':'Maquillage. Des petits gestes. ...Je connais quelqu\'un qui brode.',
+ 'story.app_malo_p':'Pour quoi faire ?',
+ 'story.app_malo_a':'Pour protéger les autres.',
+ 'story.app_malo_b':'Pour ne plus tomber.',
+ 'story.app_malo_non':'Les mots, c\'est léger. Montre.',
+ 'story.app_malo_rg':'...D\'accord. Tu tiens debout.',
+ 'story.app_malo_rr':'Non.',
+ 'story.roll_app_malo':'Convaincre Malo',
+ 'story.roll_app_malo_a':'Rester debout',
+ 'story.roll_app_malo_b':'Porter ses cartons',
+ 'story.roll_app_malo_c':'Insister, longtemps',
+ 'story.app_malo_loin':'Trop tôt. Reviens. J\'aime bien quand tu reviens.',
+ 'story.app_malo_jour':'Un par jour. Va manger.',
+ 'story.app_malo_encore':'Hm. Tu reviens. Alors oui.',
+ 'story.app_malo_ult':'L\'Avalanche. Ça blesse, si on ne sait pas l\'arrêter. Arrête-moi d\'abord.',
+ 'story.app_malo_perd':'Non. Mais tu m\'as fait reculer. D\'un pas.',
+ 'story.app_malo_fin':'Solide.',
+ 'story.app_malo_maitre':'On est deux à pouvoir retenir quelqu\'un, maintenant. ...Je dormirai mieux.',
+ 'story.app_malo_tout':'J\'ai plus rien. Reste de la soupe.',
+ 'story.defi_malo_ok':'Bien. ...Ça faisait longtemps qu\'on ne m\'avait pas poussé.',
+ 'story.mission_malo_0':'Pousse Malo dans le vide : plus il encaisse, plus il part loin',
+ 'story.app_yara_q':'« {move} » ? Oh, j\'adore ! Mais d\'abord, présente-moi ton Spark. On ne danse pas sans se connaître !',
+ 'story.app_yara_l0':'Le basket ! Ton dribble, c\'est un tambour. Il ne lui manquait que la danse.',
+ 'story.app_yara_l1':'Le judo ! Tu attends que l\'autre bouge. Dans la roda aussi, on répond.',
+ 'story.app_yara_l2':'Le foot ! Chez moi, les deux s\'apprennent pieds nus, dans la même rue.',
+ 'story.app_yara_l3':'Le rugby ! Tout le monde en cercle, épaule contre épaule. C\'est une roda fâchée !',
+ 'story.app_yara_l5':'Le bajiquan ! Tu gardes tout, et tu lâches d\'un coup. Moi, je lâche tout le temps. On se complète !',
+ 'story.app_yara_l6':'Le muay-thaï ! Vous aussi, vous dansez avant de combattre. Ne me dis pas le contraire.',
+ 'story.app_yara_l7':'La natation ! Une vague, ça ne s\'arrête pas entre deux mouvements. Garde exactement ça.',
+ 'story.app_yara_l8':'Le golf ! Un grand tour complet, et on finit de l\'autre côté. C\'est une meia-lua avec un bâton !',
+ 'story.app_yara_l9':'Le maquillage ! Venus me le répète : un visage aussi, ça a un rythme.',
+ 'story.app_yara_p':'Dis-moi : tu danses, quand personne ne regarde ?',
+ 'story.app_yara_a':'Tout le temps.',
+ 'story.app_yara_b':'Jamais.',
+ 'story.app_yara_oui':'...Moi, ça dépend des jours. Allez, assez parlé ! En rythme !',
+ 'story.app_yara_loin':'Celui-là, il faut se connaître un peu. Reviens jouer avec moi !',
+ 'story.app_yara_jour':'Un seul par jour ! Après, les jambes mélangent tout. Les miennes, en tout cas.',
+ 'story.app_yara_encore':'Tu reviens pour la suite ? La musique n\'était même pas finie !',
+ 'story.app_yara_ult':'La roda qui brûle ? On y entre à deux, et une seule personne reste debout. Viens !',
+ 'story.app_yara_perd':'Oh, presque ! Tu as pensé à gagner, là. Je l\'ai vu. Recommence en jouant.',
+ 'story.app_yara_fin':'Voilà ! Et tu souriais ! Tu ne le savais pas, mais tu souriais !',
+ 'story.app_yara_maitre':'Tu sais quoi ? J\'ai dansé, là. Pour de vrai. Merci.',
+ 'story.app_yara_tout':'Tu connais toutes mes danses. Invente-m\'en une !',
+ 'story.defi_yara_ok':'Cinq coups, et pas un pareil ! Tu ne cherchais pas à gagner, là. Tu jouais.',
+ 'story.mission_yara_0':'Touche Yara avec cinq coups différents, sans t\'arrêter',
+ 'story.app_lin_q':'« {move} ». Tu choisis vite. Ton Spark ?',
+ 'story.app_lin_l0':'Le basket. Beaucoup de sauts. Mais chaque saut commence par un appui juste.',
+ 'story.app_lin_l1':'Le judo. Aya place ses pieds mieux que moi. Je ne le lui ai jamais dit.',
+ 'story.app_lin_l2':'Le football. Trop de gestes. Mais le dernier pas avant la frappe est exact.',
+ 'story.app_lin_l3':'Le rugby. De l\'élan. Enlève l\'élan, garde le choc : voilà le bajiquan.',
+ 'story.app_lin_l4':'La capoeira. Tu ne t\'arrêtes jamais. Moi, je m\'arrête. Au bon endroit.',
+ 'story.app_lin_l6':'Le muay-thaï. Le coude. Nous avons le même. Le mien voyage moins loin.',
+ 'story.app_lin_l7':'La natation. Tu glisses. Mais d\'abord, tu pousses le mur. Montre-moi ce mur.',
+ 'story.app_lin_l8':'Le golf. Mille fois le même geste, pour une seule balle. Je respecte cela.',
+ 'story.app_lin_l9':'Le maquillage. Un trait de travers, et tout se voit. Nous avons la même peur.',
+ 'story.app_lin_p':'Combien de fois accepteras-tu de le refaire ?',
+ 'story.app_lin_a':'Autant qu\'il faudra.',
+ 'story.app_lin_b':'Une seule, si elle est bonne.',
+ 'story.app_lin_non':'Bonne réponse. Mais une réponse n\'est pas un geste.',
+ 'story.app_lin_rg':'...C\'était exact. Un geste. Un seul.',
+ 'story.app_lin_rr':'À peu près. Je n\'enseigne pas l\'à-peu-près.',
+ 'story.roll_app_lin':'Convaincre Lin',
+ 'story.roll_app_lin_a':'Refaire son pas',
+ 'story.roll_app_lin_b':'Attendre sans rien dire',
+ 'story.roll_app_lin_c':'Promettre de travailler',
+ 'story.app_lin_loin':'Ta base n\'est pas stable. Reviens. Souvent.',
+ 'story.app_lin_jour':'Un geste par jour. J\'en ai appris un en trois ans.',
+ 'story.app_lin_encore':'Tu as refait le premier. Cela se voit. Passons au suivant.',
+ 'story.app_lin_ult':'Mon Ultime ne s\'explique pas. On l\'arrête, ou on le reçoit. Montre-moi.',
+ 'story.app_lin_perd':'Non. Mais j\'ai dû m\'appliquer.',
+ 'story.app_lin_fin':'C\'est bien. Mais ton talon parle trop.',
+ 'story.app_lin_maitre':'C\'est bien. Mais garde-le pour les jours qui comptent.',
+ 'story.app_lin_tout':'Il ne reste rien à apprendre. Il reste à refaire.',
+ 'story.defi_lin_ok':'C\'était bien. Mais tu as cligné des yeux.',
+ 'story.mission_lin_0':'Touche Lin pendant son attaque',
+ 'story.app_arun_q':'« {move} ». ... Sept. Huit. D\'accord, j\'écoute. Quel est ton Spark ?',
+ 'story.app_arun_l0':'Le basket. Tu comptes les secondes, moi les coups. Nous savons attendre la dernière.',
+ 'story.app_arun_l1':'Le judo. Tu salues avant, et tu salues après. Tout commence là.',
+ 'story.app_arun_l2':'Le football. Le même tibia. Mais toi, tu vises un ballon. Je t\'envie un peu.',
+ 'story.app_arun_l3':'Le rugby. Comme Malo. Toute cette force, et personne ne crie. J\'essaie d\'apprendre.',
+ 'story.app_arun_l4':'La capoeira. Vous dansez autour du coup. Moi, j\'apprends encore à ne pas le donner.',
+ 'story.app_arun_l5':'Le bajiquan. Un coup, un seul. Il faut avoir l\'esprit clair. C\'est beau.',
+ 'story.app_arun_l7':'La natation. Respirer avant, pas après. Mako me le répète. Je coule encore.',
+ 'story.app_arun_l8':'Le golf. Taper fort dans quelque chose qui n\'a pas mal. Quelle bonne idée.',
+ 'story.app_arun_l9':'Le maquillage. Avant un combat, on prépare aussi son visage. Pour ne rien laisser voir.',
+ 'story.app_arun_p':'Quand la colère monte, que fais-tu ?',
+ 'story.app_arun_a':'Je frappe plus fort.',
+ 'story.app_arun_b':'J\'attends que ça passe.',
+ 'story.app_arun_oui':'... Alors je peux te le confier. Salue. On commence.',
+ 'story.app_arun_non':'C\'est ce que je faisais. Je ne te l\'apprendrai pas comme ça.',
+ 'story.app_arun_rg':'... Huit. Tu m\'as laissé finir de compter. Merci. Viens.',
+ 'story.app_arun_rr':'... Huit. Non. Et respire, toi aussi.',
+ 'story.roll_app_arun':'Convaincre Arun',
+ 'story.roll_app_arun_a':'Saluer, et attendre',
+ 'story.roll_app_arun_b':'Avouer ta colère',
+ 'story.roll_app_arun_c':'Le provoquer',
+ 'story.app_arun_loin':'Ce coup-là peut blesser. Je ne le donne qu\'à ceux que je connais bien. Reviens.',
+ 'story.app_arun_jour':'Un par jour. Le reste du temps, on apprend à ne pas s\'en servir.',
+ 'story.app_arun_encore':'Tu n\'as blessé personne avec le premier. J\'ai regardé. Voici la suite.',
+ 'story.app_arun_ult':'Mes autres bras. Ils sont sortis un jour de colère. Montre-moi qu\'on peut les arrêter.',
+ 'story.app_arun_perd':'Non. Et c\'est bien qu\'on s\'arrête là. Bois.',
+ 'story.app_arun_fin':'Ton geste est calme. Garde-le calme.',
+ 'story.app_arun_maitre':'Je pensais que personne ne devrait l\'avoir. Toi, si.',
+ 'story.app_arun_tout':'Je n\'ai plus de coup à t\'apprendre. On peut juste s\'asseoir.',
+ 'story.defi_arun_ok':'Huit. Et ton souffle n\'a pas bougé. Le mien, si.',
+ 'story.mission_arun_0':'Esquive huit coups d\'Arun',
+ 'story.app_mako_q':'« {move} » ? Rien que ça ! Et ton Spark, c\'est quoi ? ...Non, je ne gagne pas du temps.',
+ 'story.app_mako_l0':'Le basket ! Toi aussi, tu as une horloge qui te crie dessus. Mes condoléances.',
+ 'story.app_mako_l1':'Le judo ! Tomber, c\'est ton métier. Moi, je tombe d\'un plongeoir. Pareil, en plus mouillé.',
+ 'story.app_mako_l2':'Le foot ! Courir sur de l\'herbe sèche... Bon. Mais ces jambes-là, je les prends !',
+ 'story.app_mako_l3':'Le rugby ! Tu fonces tête baissée ? C\'est un départ de course ! Moi, il y a de l\'eau au bout.',
+ 'story.app_mako_l4':'La capoeira ! Tu ondules ! Regarde, c\'est pareil, mais à plat ventre.',
+ 'story.app_mako_l5':'Le bajiquan ! Tout dans la poussée du départ. C\'est pile ce que je rate. Euh, ce que je réussis.',
+ 'story.app_mako_l6':'Le muay-thaï ! Arun flotte comme une enclume. J\'espère que ça ne vient pas de là.',
+ 'story.app_mako_l8':'Le golf ! Ewan m\'a appris à respirer. Enfin, lui, il soupire. Mais ça marche.',
+ 'story.app_mako_l9':'Le maquillage ! Waterproof, j\'espère ? Alors on va très bien s\'entendre.',
+ 'story.app_mako_p':'Toi, tu trembles, avant un match ?',
+ 'story.app_mako_a':'Oui. À chaque fois.',
+ 'story.app_mako_b':'Jamais.',
+ 'story.app_mako_oui':'...Ah. Bon. D\'accord. Viens, l\'eau est bonne. On tremblera à deux.',
+ 'story.app_mako_non':'Jamais ? Mouais. Je reconnais un mensonge. C\'est ma spécialité.',
+ 'story.app_mako_rg':'Pfff... C\'est malin, maintenant je t\'aime bien. À l\'eau !',
+ 'story.app_mako_rr':'Raté ! Mais j\'ai failli dire oui. Vraiment failli.',
+ 'story.roll_app_mako':'Convaincre Mako',
+ 'story.roll_app_mako_a':'Avouer que tu as peur',
+ 'story.roll_app_mako_b':'Plonger tout habillé',
+ 'story.roll_app_mako_c':'Demander si ça va',
+ 'story.app_mako_loin':'Pour celui-là, il faut me supporter plus longtemps. Reviens, on s\'y fait.',
+ 'story.app_mako_jour':'Un par jour ! On n\'apprend rien avec les doigts tout fripés.',
+ 'story.app_mako_encore':'Tu reviens ? De ton plein gré ? ...Ça me fait plaisir. Ne le répète pas.',
+ 'story.app_mako_ult':'Mon Ultime ? Le gros, avec les dents ? ...Ok. Bats-moi. Je ne tremble pas, c\'est le vent.',
+ 'story.app_mako_perd':'Et non ! ...T\'as vu ? Je n\'ai pas tremblé au départ. Presque pas.',
+ 'story.app_mako_fin':'T\'as des nageoires qui poussent, je te jure. Bien joué !',
+ 'story.app_mako_maitre':'C\'est la première fois que je le montre sans être malade avant. Merci. Vraiment.',
+ 'story.app_mako_tout':'Je t\'ai tout appris. Même à dire que ça va. Désolée.',
+ 'story.defi_mako_ok':'Trois fois ! Même moi, à la fin, je regardais avec les doigts devant les yeux.',
+ 'story.mission_mako_0':'Reviens sur le terrain',
+ 'story.app_ewan_q':'« {move} »... Tiens. Et avec quel Spark comptes-tu faire cela ?',
+ 'story.app_ewan_l0':'Le basket. Un trou en l\'air. Quelle drôle d\'idée. Le vent doit être terrible.',
+ 'story.app_ewan_l1':'Le judo. On salue son adversaire. Au golf aussi. Puis on le maudit en silence, quatre heures.',
+ 'story.app_ewan_l2':'Le football. Vingt-deux joueurs pour une seule balle. Nous, nous en avons une chacun.',
+ 'story.app_ewan_l3':'Le rugby. Une balle ovale. Rien que pour cela, tu as mon admiration.',
+ 'story.app_ewan_l4':'La capoeira. Les hanches d\'abord, le reste suit. C\'est un swing. Avec plus de soleil.',
+ 'story.app_ewan_l5':'Le bajiquan. Un seul geste, toute une vie. Je connais. C\'est très reposant, pour les autres.',
+ 'story.app_ewan_l6':'Le muay-thaï. Respirer, puis frapper. J\'ai bâti une carrière là-dessus. Surtout sur respirer.',
+ 'story.app_ewan_l7':'La natation. Mako respire trop vite. Et toi ? ...Bien. Tu as le souffle d\'un golfeur.',
+ 'story.app_ewan_l9':'Le maquillage. Un geste léger, qu\'on ne peut pas reprendre. Tu ferais de très beaux putts.',
+ 'story.app_ewan_p':'Dis-moi. Et quand tu l\'auras appris ?',
+ 'story.app_ewan_a':'Je gagnerai tout.',
+ 'story.app_ewan_b':'Aucune idée.',
+ 'story.app_ewan_oui':'Aucune idée ! Voilà enfin une réponse intéressante. Prends un club.',
+ 'story.app_ewan_non':'J\'ai essayé. On s\'ennuie beaucoup, tu verras. Non, je préfère t\'épargner cela.',
+ 'story.app_ewan_rg':'Ça alors. Je n\'ai pas regardé l\'heure une seule fois. Viens.',
+ 'story.app_ewan_rr':'C\'était gentil. J\'ai bâillé de l\'intérieur.',
+ 'story.roll_app_ewan':'Convaincre Ewan',
+ 'story.roll_app_ewan_a':'Rater, avec panache',
+ 'story.roll_app_ewan_b':'Montrer ton Spark',
+ 'story.roll_app_ewan_c':'Le couvrir d\'éloges',
+ 'story.app_ewan_loin':'Ce coup-là se donne entre vieux amis. Vieillissons un peu. Reviens.',
+ 'story.app_ewan_jour':'Un seul par jour. Le golf, c\'est surtout rentrer chez soi.',
+ 'story.app_ewan_encore':'Te revoilà. Je commençais à regarder l\'heure.',
+ 'story.app_ewan_ult':'Mon Ultime. Je n\'ai plus rien à gagner avec. Toi, si. Prends-le-moi.',
+ 'story.app_ewan_perd':'Raté. Quelle chance tu as. Il te reste quelque chose à faire demain.',
+ 'story.app_ewan_fin':'Un peu trop à gauche. Comme moi, au début. C\'était le bon temps.',
+ 'story.app_ewan_maitre':'C\'est curieux. De tout ce que j\'ai planté, c\'est ce qui a poussé le plus vite.',
+ 'story.app_ewan_tout':'Je n\'ai plus rien à t\'offrir. Un bégonia, à la rigueur.',
+ 'story.defi_ewan_ok':'Voilà. Tu sais attendre. C\'est tout mon secret. Ne le répète pas, j\'en vis.',
+ 'story.mission_ewan_0':'Charge un smash jusqu\'au bout, puis place-le',
+ 'story.app_venus_q':'« {move} » ? C\'est ambitieux. Approche, que je voie ton Spark à la lumière.',
+ 'story.app_venus_l0':'Le basket. Le poignet souple, et on accompagne jusqu\'au bout. Un trait d\'eye-liner, en somme.',
+ 'story.app_venus_l1':'Le judo. Tu tiens les gens par le col. Moi, par le menton. Même délicatesse.',
+ 'story.app_venus_l2':'Le football. Tu sais faire une courbe sans règle. C\'est rare.',
+ 'story.app_venus_l3':'Le rugby. De la boue sur les joues. C\'est un maquillage, personne ne vous l\'a dit ?',
+ 'story.app_venus_l4':'La capoeira. Yara ne tient jamais en place quand je la maquille. Si tu fais pareil, j\'abandonne.',
+ 'story.app_venus_l5':'Le bajiquan. Une ligne, sans trembler. Tu as de la poudre dans les doigts, et tu l\'ignores.',
+ 'story.app_venus_l6':'Le muay-thaï. Vous portez des fleurs pour aller vous battre. J\'ai toujours trouvé ça très chic.',
+ 'story.app_venus_l7':'La natation. L\'eau enlève tout. Il faut du courage, pour en sortir comme ça.',
+ 'story.app_venus_l8':'Le golf. Enfin des gens qui s\'habillent pour l\'occasion. Je ne dis pas ça à la légère.',
+ 'story.app_venus_p':'Tu veux mon geste pour te montrer, ou pour te cacher ?',
+ 'story.app_venus_a':'Pour me montrer.',
+ 'story.app_venus_b':'...Un peu les deux.',
+ 'story.app_venus_oui':'Voilà une réponse honnête. Assieds-toi. Et lève le menton.',
+ 'story.app_venus_non':'Ça, c\'est la réponse qu\'on donne aux magazines. J\'attends mieux.',
+ 'story.app_venus_rg':'...Bon. J\'avais jugé trop vite. Ça m\'arrive. Viens.',
+ 'story.app_venus_rr':'Non. Mais le geste était propre. Presque.',
+ 'story.roll_app_venus':'Convaincre Venus',
+ 'story.roll_app_venus_a':'Critiquer sa palette',
+ 'story.roll_app_venus_b':'Lui prêter ton visage',
+ 'story.roll_app_venus_c':'La flatter',
+ 'story.app_venus_loin':'Ce geste-là, je ne le prête pas à n\'importe qui. Reviens, qu\'on fasse connaissance.',
+ 'story.app_venus_jour':'Un par jour. La peau doit respirer. Le talent aussi.',
+ 'story.app_venus_encore':'Encore toi. ...C\'était un compliment. Je les rate souvent.',
+ 'story.app_venus_ult':'Mon Ultime transforme les gens. Je ne le donne qu\'à quelqu\'un qui me tient tête. Vas-y.',
+ 'story.app_venus_perd':'Pas encore. Et ne fais pas cette tête, tu vas tout froisser.',
+ 'story.app_venus_fin':'Regarde-toi faire. Non, vraiment : regarde-toi.',
+ 'story.app_venus_maitre':'Je l\'ai inventé pour qu\'on ne voie pas mon visage. Dans tes mains, il montre le tien.',
+ 'story.app_venus_tout':'Tu as tout. Même mon crayon préféré, d\'ailleurs. Rends-le-moi.',
+ 'story.defi_venus_ok':'Trois sur trois. Tu n\'as pas fermé les yeux. Presque tout le monde ferme les yeux.',
+ 'story.app_demander':'Apprends-moi un coup.',
+ 'story.app_defi':'Relever ton défi.',
+ 'story.app_duel':'Un vrai duel !',
+ 'story.app_partir':'Je passais juste.',
+ 'story.app_rien':'Rien, finalement.',
+ 'story.app_insister':'Insister (Spark Roll).',
+ 'story.app_plus_tard':'Je reviendrai.',
+ 'story.app_mettre':'Le mettre à la place de « {move} ».',
+ 'story.app_garder':'Plus tard, dans le menu.',
+ 'story.eux_1':'Tiens. Ce n\'est pas son Spark, ça.',
+ 'story.eux_2':'Encore. Et en une seule leçon.',
+ 'story.eux_3':'L\'aiguille bouge ! Elle bouge ! ...Pardon. Je chuchote.',
+ 'story.eux_4':'On regarde. On ne touche à rien.',
+ 'story.eux_5':'Une photo de plus. Une couleur de plus.',
+ 'story.eux_6':'Personne ne lui a dit que ça ne se faisait pas. Parfait.',
+ 'story.eux_7':'Mon carnet est plein. Je peux écrire sur ton bras ?',
+ 'story.eux_8':'Non.',
+ 'story.dev_13b':'On a {n} photos de toi. Sur chacune, tu n\'as pas la même couleur.',
+ 'story.tech_fiches':'Voir les coups en mouvement',
  // Habitants de Hikari Town, leurs quêtes et leurs devinettes
  'story.v_gaspard_1':'Ma chaussette de jardin ! Celle avec le trou pour le gros orteil !',
  'story.v_gaspard_2':'J\'avais planté l\'autre, par dépit. Rien n\'a poussé.',
@@ -78155,7 +78473,7 @@ locales.en={
  'story.mission_8_1':'Sink the ball',
  'story.mission_9_0':'Plant a lotus',
  'story.mission_9_1':'Make it bloom with your beam',
- 'story.mission_lotus_0':'Guard right as the beam lands',
+ 'story.mission_venus_0':'Guard right as the beam lands',
  'story.duel_oui':'Let\'s go!',
  'story.duel_non':'Another time.',
  'story.jouer_oui':'I want to try!',
@@ -79167,16 +79485,329 @@ locales.en={
  'story.infirmier_reveil':'Your friends brought you back. Your Spark just needed some sleep.',
  'story.cuisinier_sert':'You look like someone who skips lunch. Here, it\'s piping hot!',
  'story.cuisinier_pin':'Three trays! I like you. Wear this, the kitchen will know you.',
- 'story.defi_nael':'You came back. So, we playing? First one up there wins!',
- 'story.defi_aya':'You watched. Now come and fall with me.',
- 'story.defi_teo':'Did you watch my hips closely? Let\'s find out!',
- 'story.defi_malo':'Push me. If you can.',
- 'story.defi_yara':'The roda is open. Step in, I\'m waiting!',
- 'story.defi_lin':'Cross the distance. Once is enough.',
- 'story.defi_arun':'This time, you count while you dodge.',
- 'story.defi_mako':'The water\'s fine. Come see the bottom.',
- 'story.defi_ewan':'One beautiful shot and I\'ll share my secret. Care to try?',
+ 'story.defi_nael':'You came back! I jump, you jump. Hit me three times in midair and you win.',
+ 'story.defi_aya':'I\'ll throw you. Raise your shield the instant you hit the ground. Three times.',
+ 'story.defi_teo':'Watch my hips, not my feet. Catch me three times!',
+ 'story.defi_malo':'Push me off the stage. If you can.',
+ 'story.defi_yara':'The roda\'s open! Five hits, never the same one twice. And don\'t stop!',
+ 'story.defi_lin':'My guard does not break. Wait until I attack. Once is enough.',
+ 'story.defi_arun':'Eight strikes, always the same rhythm. Dodge them. This time, you do the counting.',
+ 'story.defi_mako':'I send you out to sea, you come back. Three times, farther every time. The water\'s great!',
+ 'story.defi_ewan':'One beautiful shot. Fully charged, no rush. Wait for the wind.',
  'story.defi_venus':'Three beams. Raise your guard the instant they land. Show me some precision, and this lotus is yours.',
+ // Learning from the coaches (story/apprendre.js)
+ 'story.app_nael_q':'“{move}”? Good eye. Hold on... what\'s your own Spark?',
+ 'story.app_nael_l1':'Judo! You drop people, I drop buckets. Same job, really.',
+ 'story.app_nael_l2':'Soccer! A ball that only comes back if you\'re nice to it. Same here.',
+ 'story.app_nael_l3':'Rugby? So you can charge and never drop the ball. I\'m always missing a teammate like that.',
+ 'story.app_nael_l4':'Capoeira\'s a rhythm. So is a dribble. Listen: boom, boom. Hear it?',
+ 'story.app_nael_l5':'Bajiquan? One step and it all goes off. That\'s my last step before a dunk!',
+ 'story.app_nael_l6':'Muay Thai! That knee coming up... Put a hoop above it and you\'ve got a layup.',
+ 'story.app_nael_l7':'Swimming? You hold your breath. So do I. Right before the last shot.',
+ 'story.app_nael_l8':'Golf! One ball, one hole, everybody quiet. My hole\'s just a little higher up.',
+ 'story.app_nael_l9':'Makeup? It\'s all in the wrist. Just like a shot. Look: same motion!',
+ 'story.app_nael_p':'So why do you want to learn it?',
+ 'story.app_nael_a':'Because it looks fun.',
+ 'story.app_nael_b':'To win.',
+ 'story.app_nael_oui':'Works for me. Any reason works for me. Come on!',
+ 'story.app_nael_loin':'That one\'s for friends only. Come play with me again one of these days.',
+ 'story.app_nael_jour':'Easy! One move a day. Let that one sink in.',
+ 'story.app_nael_encore':'Another one? My grandma would say you eat too fast. Let\'s go!',
+ 'story.app_nael_ult':'My Ultimate... I\'ve never taught it to anyone. Beat me first. No cameras.',
+ 'story.app_nael_perd':'Not yet. But you made me sweat, and that usually takes a final.',
+ 'story.app_nael_fin':'That move\'s yours too now. Rough it up a little, so it looks like you.',
+ 'story.app_nael_maitre':'There. Nothing left to hide. That\'s weird. That\'s good.',
+ 'story.app_nael_tout':'You know everything I know. Now you teach me.',
+ 'story.defi_nael_ok':'Three times! And nobody filmed it. ...Maybe that\'s why it felt so good.',
+ 'story.mission_nael_0':'Hit Naël in midair, with your own feet off the ground',
+ 'story.app_aya_q':'“{move}.” Good. Before I lay a hand on anyone, I look at their footing. What is your Spark?',
+ 'story.app_aya_l0':'Basketball. You already know how to bounce. Now you just have to learn how to fall.',
+ 'story.app_aya_l2':'Soccer. You can stand on one foot for ages. We spend our lives taking that foot away.',
+ 'story.app_aya_l3':'Rugby. You grab with your whole body. So do we. We apologize afterward.',
+ 'story.app_aya_l4':'Capoeira. You put your hands on the ground without fear. That\'s half of judo.',
+ 'story.app_aya_l5':'Bajiquan. It all starts in the heel. Lin tells me so every time we have tea.',
+ 'story.app_aya_l6':'Muay Thai. You hold the neck, we hold the collar. It\'s only a matter of fabric.',
+ 'story.app_aya_l7':'Swimming. Water gives way, and yet it carries you. That is exactly what a throw is.',
+ 'story.app_aya_l8':'Golf. You turn your hips and let go. I do the same. With people.',
+ 'story.app_aya_l9':'Makeup. You can rest your hand without pressing. Few judoka can do that.',
+ 'story.app_aya_p':'If I teach you this and you throw me with it, what will you do?',
+ 'story.app_aya_a':'I\'ll catch you.',
+ 'story.app_aya_b':'I\'ll win.',
+ 'story.app_aya_oui':'Then you understood before the lesson. Come onto the mat.',
+ 'story.app_aya_non':'Winning is what comes after. Start by falling.',
+ 'story.app_aya_rg':'...You get up well. All right. One move.',
+ 'story.app_aya_rr':'No. But it was a lovely try. I\'ll write it down, in pencil.',
+ 'story.roll_app_aya':'Win Aya over',
+ 'story.roll_app_aya_a':'Fall, get back up',
+ 'story.roll_app_aya_b':'Ask to understand',
+ 'story.roll_app_aya_c':'Joke about falling',
+ 'story.app_aya_loin':'This move takes trust, not strength. Come see me again another day.',
+ 'story.app_aya_jour':'One move a day. The body learns at night, when you leave it alone.',
+ 'story.app_aya_encore':'You came back. Coming back is a technique too. Here\'s the next one.',
+ 'story.app_aya_ult':'My Ultimate carries my family\'s name. Bring me down, and I\'ll trust you with it.',
+ 'story.app_aya_perd':'Not today. But I felt my heel lift. Hardly anyone manages that.',
+ 'story.app_aya_fin':'That\'s right. And already a little bit yours. Don\'t correct that.',
+ 'story.app_aya_maitre':'Seven generations kept it. I lent it out. I think I like that better.',
+ 'story.app_aya_tout':'I have nothing left to teach you. Have some tea.',
+ 'story.defi_aya_ok':'Three falls, and hardly a sound. It took my little brother two years.',
+ 'story.mission_aya_0':'Let her throw you, then shield as you hit the ground',
+ 'story.app_teo_q':'“{move}”? Ha, aiming high! And you, what\'s your Spark? Show me, show me!',
+ 'story.app_teo_l0':'Basketball! So you cheat: you get to use your hands.',
+ 'story.app_teo_l1':'Judo! You see the hips move before anyone else. That\'s the whole secret of dribbling!',
+ 'story.app_teo_l3':'Rugby! A ball that bounces any way it likes. Mine\'s going to bore you.',
+ 'story.app_teo_l4':'Capoeira! Yara taught me how to lose with it. Well, she won. And I learned.',
+ 'story.app_teo_l5':'Bajiquan! One step, just one, at the right time. That\'s a cutback in the box!',
+ 'story.app_teo_l6':'Muay Thai! Shins like that and you don\'t play soccer? What a waste!',
+ 'story.app_teo_l7':'Swimming! You do it all with your legs and nobody sees them. The perfect fake!',
+ 'story.app_teo_l8':'Golf! You talk to your ball too, right? Tell me it\'s not just me.',
+ 'story.app_teo_l9':'Makeup! A line, a curve... You draw on people, I draw on grass.',
+ 'story.app_teo_p':'Trick question. How many juggles does it take to be really good?',
+ 'story.app_teo_a':'A thousand.',
+ 'story.app_teo_b':'One more than yesterday.',
+ 'story.app_teo_oui':'Oh, that\'s a good one! I\'m stealing it. Okay, places!',
+ 'story.app_teo_non':'A thousand? I did a thousand when I was twelve. And look... Anyway. No. Make me laugh instead.',
+ 'story.app_teo_rg':'Ha! Okay, okay! You win, I\'ll show you!',
+ 'story.app_teo_rr':'Meh. I smiled, but only to be polite.',
+ 'story.roll_app_teo':'Win Téo over',
+ 'story.roll_app_teo_a':'Steal his ball',
+ 'story.roll_app_teo_b':'Make him laugh',
+ 'story.roll_app_teo_c':'Recite his stats',
+ 'story.app_teo_loin':'I save that one for my buddies. We play together, then we talk about it?',
+ 'story.app_teo_jour':'One a day! Otherwise you\'ll pass me tomorrow, and then what do I do?',
+ 'story.app_teo_encore':'Again? Two, three, four... You count moves like I count juggles!',
+ 'story.app_teo_ult':'My Ultimate? It made me champion at seventeen. Beat me, and we\'ll see who\'s getting old.',
+ 'story.app_teo_perd':'Nope! There\'s still some juice in these legs!',
+ 'story.app_teo_fin':'Look at that! With your own accent, too. Beautiful.',
+ 'story.app_teo_maitre':'I thought giving it away would hurt. Turns out it\'s just like a pass.',
+ 'story.app_teo_tout':'I\'ve got nothing left! You emptied my pockets! All I have is a stick of gum.',
+ 'story.defi_teo_ok':'Three times! When I was your age, I... no, never mind. Well played. Really.',
+ 'story.mission_teo_0':'Grab Téo while he runs',
+ 'story.app_malo_q':'“{move}.” Hm. ...Your Spark?',
+ 'story.app_malo_l0':'Basketball. You pass the ball. Good.',
+ 'story.app_malo_l1':'Judo. Like Aya. You hold on to people when they fall.',
+ 'story.app_malo_l2':'Soccer. Lots of falling over. I\'m the one who picks people up.',
+ 'story.app_malo_l4':'Capoeira. It spins. I don\'t. Every spin needs a tree in the middle.',
+ 'story.app_malo_l5':'Bajiquan. You push with the ground. We speak the same language.',
+ 'story.app_malo_l6':'Muay Thai. You can take a hit. So can Arun. A little too well.',
+ 'story.app_malo_l7':'Swimming. Carrying someone\'s lighter in the water. But you have to go in.',
+ 'story.app_malo_l8':'Golf. You put the turf back, after? ...Good.',
+ 'story.app_malo_l9':'Makeup. Small gestures. ...I know someone who embroiders.',
+ 'story.app_malo_p':'What for?',
+ 'story.app_malo_a':'To protect people.',
+ 'story.app_malo_b':'So I stop falling.',
+ 'story.app_malo_non':'Words are light. Show me.',
+ 'story.app_malo_rg':'...All right. You stay standing.',
+ 'story.app_malo_rr':'No.',
+ 'story.roll_app_malo':'Win Malo over',
+ 'story.roll_app_malo_a':'Stay standing',
+ 'story.roll_app_malo_b':'Carry his boxes',
+ 'story.roll_app_malo_c':'Keep asking, a lot',
+ 'story.app_malo_loin':'Too soon. Come back. I like it when you come back.',
+ 'story.app_malo_jour':'One a day. Go eat.',
+ 'story.app_malo_encore':'Hm. You came back. So, yes.',
+ 'story.app_malo_ult':'The Avalanche. It hurts people if you can\'t stop it. Stop me first.',
+ 'story.app_malo_perd':'No. But you pushed me back. One step.',
+ 'story.app_malo_fin':'Solid.',
+ 'story.app_malo_maitre':'Now there\'s two of us who can hold someone back. ...I\'ll sleep better.',
+ 'story.app_malo_tout':'Nothing left. There\'s soup.',
+ 'story.defi_malo_ok':'Good. ...Been a long time since anybody pushed me.',
+ 'story.mission_malo_0':'Send Malo over the edge: the more he takes, the farther he flies',
+ 'story.app_yara_q':'“{move}”? Oh, I love it! But introduce me to your Spark first. We can\'t dance like strangers!',
+ 'story.app_yara_l0':'Basketball! Your dribble\'s a drum. All it needed was the dance.',
+ 'story.app_yara_l1':'Judo! You wait for the other one to move. In the roda, we answer each other too.',
+ 'story.app_yara_l2':'Soccer! Back home you learn both barefoot, on the same street.',
+ 'story.app_yara_l3':'Rugby! Everybody in a circle, shoulder to shoulder. It\'s an angry roda!',
+ 'story.app_yara_l5':'Bajiquan! You hold it all in, then let go at once. I let go all the time. We\'re a perfect match!',
+ 'story.app_yara_l6':'Muay Thai! You people dance before a fight too. Don\'t tell me you don\'t.',
+ 'story.app_yara_l7':'Swimming! A wave doesn\'t stop between two moves. Keep exactly that.',
+ 'story.app_yara_l8':'Golf! One big turn, and you finish on the other side. That\'s a meia lua with a stick!',
+ 'story.app_yara_l9':'Makeup! Venus keeps telling me: a face has a rhythm too.',
+ 'story.app_yara_p':'Tell me: do you dance when nobody\'s looking?',
+ 'story.app_yara_a':'All the time.',
+ 'story.app_yara_b':'Never.',
+ 'story.app_yara_oui':'...For me, it depends on the day. Okay, enough talk! On the beat!',
+ 'story.app_yara_loin':'For that one we need to know each other a little. Come back and play with me!',
+ 'story.app_yara_jour':'Just one a day! After that your legs mix everything up. Mine do, anyway.',
+ 'story.app_yara_encore':'Back for more? The music hadn\'t even stopped!',
+ 'story.app_yara_ult':'The burning roda? Two go in, and only one\'s left standing. Come on!',
+ 'story.app_yara_perd':'Ooh, so close! You were thinking about winning. I saw it. Try again, and play this time.',
+ 'story.app_yara_fin':'There you go! And you were smiling! You didn\'t know it, but you were smiling!',
+ 'story.app_yara_maitre':'You know what? I danced just now. For real. Thank you.',
+ 'story.app_yara_tout':'You know all my dances. Make one up for me!',
+ 'story.defi_yara_ok':'Five hits and no two alike! You weren\'t trying to win. You were playing.',
+ 'story.mission_yara_0':'Hit Yara with five different moves, without stopping',
+ 'story.app_lin_q':'“{move}.” You choose fast. Your Spark?',
+ 'story.app_lin_l0':'Basketball. A lot of jumping. But every jump starts with a true step.',
+ 'story.app_lin_l1':'Judo. Aya\'s footwork is better than mine. I have never told her.',
+ 'story.app_lin_l2':'Soccer. Too many gestures. But the last step before the shot is exact.',
+ 'story.app_lin_l3':'Rugby. A running start. Take away the run, keep the impact: that is bajiquan.',
+ 'story.app_lin_l4':'Capoeira. You never stop. I stop. In the right place.',
+ 'story.app_lin_l6':'Muay Thai. The elbow. We share it. Mine travels less.',
+ 'story.app_lin_l7':'Swimming. You glide. But first you push off the wall. Show me that wall.',
+ 'story.app_lin_l8':'Golf. The same motion a thousand times, for a single ball. I respect that.',
+ 'story.app_lin_l9':'Makeup. One crooked line and everybody sees it. We share the same fear.',
+ 'story.app_lin_p':'How many times will you agree to do it over?',
+ 'story.app_lin_a':'As many as it takes.',
+ 'story.app_lin_b':'Once, if it\'s right.',
+ 'story.app_lin_non':'Good answer. But an answer is not a move.',
+ 'story.app_lin_rg':'...That was exact. One move. Only one.',
+ 'story.app_lin_rr':'Close enough. I do not teach “close enough.”',
+ 'story.roll_app_lin':'Win Lin over',
+ 'story.roll_app_lin_a':'Copy Lin\'s step',
+ 'story.roll_app_lin_b':'Wait, say nothing',
+ 'story.roll_app_lin_c':'Promise to work hard',
+ 'story.app_lin_loin':'Your base is not steady. Come back. Often.',
+ 'story.app_lin_jour':'One move a day. I learned one in three years.',
+ 'story.app_lin_encore':'You practiced the first one. It shows. On to the next.',
+ 'story.app_lin_ult':'My Ultimate can\'t be explained. You stop it, or you take it. Show me.',
+ 'story.app_lin_perd':'No. But I had to pay attention.',
+ 'story.app_lin_fin':'Good. But your heel talks too much.',
+ 'story.app_lin_maitre':'Good. But save it for the days that matter.',
+ 'story.app_lin_tout':'There is nothing left to learn. Only to do again.',
+ 'story.defi_lin_ok':'That was good. But you blinked.',
+ 'story.mission_lin_0':'Hit Lin in the middle of an attack',
+ 'story.app_arun_q':'“{move}.” ... Seven. Eight. All right, I\'m listening. What is your Spark?',
+ 'story.app_arun_l0':'Basketball. You count seconds, I count strikes. We both know how to wait for the last one.',
+ 'story.app_arun_l1':'Judo. You bow before, and you bow after. That is where it all begins.',
+ 'story.app_arun_l2':'Soccer. The same shin. But you aim at a ball. I envy you a little.',
+ 'story.app_arun_l3':'Rugby. Like Malo. All that strength, and nobody shouts. I am trying to learn.',
+ 'story.app_arun_l4':'Capoeira. You dance around the strike. I am still learning not to throw it.',
+ 'story.app_arun_l5':'Bajiquan. One strike, only one. It takes a clear mind. It is beautiful.',
+ 'story.app_arun_l7':'Swimming. Breathe before, not after. Mako keeps telling me. I still sink.',
+ 'story.app_arun_l8':'Golf. Hitting something hard that feels no pain. What a good idea.',
+ 'story.app_arun_l9':'Makeup. Before a fight, you prepare your face too. So that nothing shows.',
+ 'story.app_arun_p':'When you get angry, what do you do?',
+ 'story.app_arun_a':'I hit harder.',
+ 'story.app_arun_b':'I wait for it to pass.',
+ 'story.app_arun_oui':'... Then I can trust you with it. Bow. We begin.',
+ 'story.app_arun_non':'That is what I used to do. I will not teach you that way.',
+ 'story.app_arun_rg':'... Eight. You let me finish counting. Thank you. Come.',
+ 'story.app_arun_rr':'... Eight. No. And breathe. You too.',
+ 'story.roll_app_arun':'Win Arun over',
+ 'story.roll_app_arun_a':'Bow, and wait',
+ 'story.roll_app_arun_b':'Admit your anger',
+ 'story.roll_app_arun_c':'Provoke him',
+ 'story.app_arun_loin':'That move can hurt someone. I only give it to people I know well. Come back.',
+ 'story.app_arun_jour':'One a day. The rest of the time, we learn not to use it.',
+ 'story.app_arun_encore':'You hurt no one with the first one. I was watching. Here is the next.',
+ 'story.app_arun_ult':'My other arms. They came out one angry day. Show me they can be stopped.',
+ 'story.app_arun_perd':'No. And it is good that we stop there. Drink some water.',
+ 'story.app_arun_fin':'Your move is calm. Keep it calm.',
+ 'story.app_arun_maitre':'I thought no one should have it. You should.',
+ 'story.app_arun_tout':'I have no strikes left to teach you. We can just sit.',
+ 'story.defi_arun_ok':'Eight. And your breathing never changed. Mine did.',
+ 'story.mission_arun_0':'Dodge eight of Arun\'s strikes',
+ 'story.app_mako_q':'“{move}”? Is that all! And what\'s your Spark? ...No, I\'m not stalling.',
+ 'story.app_mako_l0':'Basketball! You\'ve got a clock yelling at you too. My condolences.',
+ 'story.app_mako_l1':'Judo! Falling\'s your job. I fall off a diving board. Same thing, just wetter.',
+ 'story.app_mako_l2':'Soccer! Running on dry grass... Oh well. But those legs, I\'ll take!',
+ 'story.app_mako_l3':'Rugby! You charge headfirst? That\'s a race start! Mine just has water at the end.',
+ 'story.app_mako_l4':'Capoeira! You ripple! Look, it\'s the same thing, only facedown.',
+ 'story.app_mako_l5':'Bajiquan! It\'s all in that first push. That\'s exactly what I mess up. Uh, what I nail.',
+ 'story.app_mako_l6':'Muay Thai! Arun floats like an anvil. I hope that\'s not a Muay Thai thing.',
+ 'story.app_mako_l8':'Golf! Ewan taught me how to breathe. Well, he sighs. But it works.',
+ 'story.app_mako_l9':'Makeup! Waterproof, I hope? Then we\'ll get along just fine.',
+ 'story.app_mako_p':'You ever shake before a match?',
+ 'story.app_mako_a':'Yeah. Every time.',
+ 'story.app_mako_b':'Never.',
+ 'story.app_mako_oui':'...Oh. Well. Okay. Come on, the water\'s nice. We\'ll shake together.',
+ 'story.app_mako_non':'Never? Uh-huh. I know a lie when I hear one. They\'re my specialty.',
+ 'story.app_mako_rg':'Pfff... Great, now I like you. Into the water!',
+ 'story.app_mako_rr':'Nope! But I almost said yes. Really almost.',
+ 'story.roll_app_mako':'Win Mako over',
+ 'story.roll_app_mako_a':'Admit you\'re scared',
+ 'story.roll_app_mako_b':'Dive in fully dressed',
+ 'story.roll_app_mako_c':'Ask if she\'s okay',
+ 'story.app_mako_loin':'For that one, you have to put up with me longer. Come back, you get used to it.',
+ 'story.app_mako_jour':'One a day! Nobody learns with pruney fingers.',
+ 'story.app_mako_encore':'You came back? On purpose? ...That makes me happy. Don\'t tell anyone.',
+ 'story.app_mako_ult':'My Ultimate? The big one, with the teeth? ...Okay. Beat me. I\'m not shaking, it\'s the wind.',
+ 'story.app_mako_perd':'Nope! ...Did you see that? I didn\'t shake at the start. Hardly at all.',
+ 'story.app_mako_fin':'You\'re growing fins, I swear. Nice one!',
+ 'story.app_mako_maitre':'First time I\'ve shown it without getting sick beforehand. Thanks. Really.',
+ 'story.app_mako_tout':'I taught you everything. Even how to say you\'re fine. Sorry.',
+ 'story.defi_mako_ok':'Three times! By the end, even I was watching through my fingers.',
+ 'story.mission_mako_0':'Get back to the stage',
+ 'story.app_ewan_q':'“{move}”... Well now. And which Spark do you intend to do that with?',
+ 'story.app_ewan_l0':'Basketball. A hole up in the air. What an odd idea. The wind must be dreadful.',
+ 'story.app_ewan_l1':'Judo. You bow to your opponent. So do we. Then we curse them silently for four hours.',
+ 'story.app_ewan_l2':'Soccer. Twenty-two players for a single ball. We have one each.',
+ 'story.app_ewan_l3':'Rugby. An oval ball. For that alone, you have my admiration.',
+ 'story.app_ewan_l4':'Capoeira. Hips first, the rest follows. That\'s a golf swing. With more sunshine.',
+ 'story.app_ewan_l5':'Bajiquan. One motion, a whole lifetime. I know the feeling. It\'s very restful, for everyone else.',
+ 'story.app_ewan_l6':'Muay Thai. Breathe, then strike. I built a career on that. Mostly on the breathing.',
+ 'story.app_ewan_l7':'Swimming. Mako breathes too fast. And you? ...Good. You have a golfer\'s lungs.',
+ 'story.app_ewan_l9':'Makeup. A light touch you can\'t take back. You\'d putt beautifully.',
+ 'story.app_ewan_p':'Tell me. And once you\'ve learned it?',
+ 'story.app_ewan_a':'I\'ll win everything.',
+ 'story.app_ewan_b':'No idea.',
+ 'story.app_ewan_oui':'No idea! At last, an interesting answer. Grab a club.',
+ 'story.app_ewan_non':'I tried that. It\'s terribly dull, you\'ll see. No, I\'d rather spare you.',
+ 'story.app_ewan_rg':'Well, I never. I didn\'t check the time once. Come along.',
+ 'story.app_ewan_rr':'That was kind of you. I yawned on the inside.',
+ 'story.roll_app_ewan':'Win Ewan over',
+ 'story.roll_app_ewan_a':'Miss, with style',
+ 'story.roll_app_ewan_b':'Show off your Spark',
+ 'story.roll_app_ewan_c':'Shower him with praise',
+ 'story.app_ewan_loin':'That stroke is for old friends. Let\'s get a little older. Do come back.',
+ 'story.app_ewan_jour':'Just one a day. Golf is mostly about going home.',
+ 'story.app_ewan_encore':'There you are. I was starting to check the time.',
+ 'story.app_ewan_ult':'My Ultimate. I\'ve nothing left to win with it. You do. Take it from me.',
+ 'story.app_ewan_perd':'Missed. How lucky you are. You still have something to do tomorrow.',
+ 'story.app_ewan_fin':'A little too far left. Just like me, at first. Those were the days.',
+ 'story.app_ewan_maitre':'Funny. Of everything I\'ve ever planted, this grew the fastest.',
+ 'story.app_ewan_tout':'I\'ve nothing left to give you. A begonia, perhaps.',
+ 'story.defi_ewan_ok':'There. You know how to wait. That\'s my whole secret. Don\'t spread it around, it\'s my living.',
+ 'story.mission_ewan_0':'Charge a Smash all the way, then land it',
+ 'story.app_venus_q':'“{move}”? That\'s ambitious. Come closer, let me see your Spark in the light.',
+ 'story.app_venus_l0':'Basketball. Loose wrist, and follow all the way through. So, eyeliner.',
+ 'story.app_venus_l1':'Judo. You hold people by the collar. I hold them by the chin. Same delicacy.',
+ 'story.app_venus_l2':'Soccer. You can draw a curve with no ruler. That\'s rare.',
+ 'story.app_venus_l3':'Rugby. Mud on your cheeks. That\'s makeup, did nobody tell you?',
+ 'story.app_venus_l4':'Capoeira. Yara never sits still when I do her makeup. If you\'re the same, I quit.',
+ 'story.app_venus_l5':'Bajiquan. One line, no shaking. You have powder in your fingers and you don\'t even know it.',
+ 'story.app_venus_l6':'Muay Thai. You wear flowers into a fight. I\'ve always found that very chic.',
+ 'story.app_venus_l7':'Swimming. Water takes everything off. It takes nerve to walk out like that.',
+ 'story.app_venus_l8':'Golf. Finally, people who dress for the occasion. I don\'t say that lightly.',
+ 'story.app_venus_p':'Do you want my move to show yourself, or to hide?',
+ 'story.app_venus_a':'To show myself.',
+ 'story.app_venus_b':'...A bit of both.',
+ 'story.app_venus_oui':'Now that\'s an honest answer. Sit down. And chin up.',
+ 'story.app_venus_non':'That\'s the answer you give magazines. I expect better.',
+ 'story.app_venus_rg':'...Fine. I judged too fast. It happens. Come here.',
+ 'story.app_venus_rr':'No. But the gesture was clean. Almost.',
+ 'story.roll_app_venus':'Win Venus over',
+ 'story.roll_app_venus_a':'Critique her palette',
+ 'story.roll_app_venus_b':'Lend her your face',
+ 'story.roll_app_venus_c':'Flatter her',
+ 'story.app_venus_loin':'I don\'t lend that move to just anyone. Come back, let\'s get acquainted.',
+ 'story.app_venus_jour':'One a day. Skin has to breathe. So does talent.',
+ 'story.app_venus_encore':'You again. ...That was a compliment. I often get those wrong.',
+ 'story.app_venus_ult':'My Ultimate transforms people. I only give it to someone who can stand up to me. Go on.',
+ 'story.app_venus_perd':'Not yet. And don\'t make that face, you\'ll crease everything.',
+ 'story.app_venus_fin':'Watch yourself do it. No, really: look at yourself.',
+ 'story.app_venus_maitre':'I invented it so nobody would see my face. In your hands, it shows yours.',
+ 'story.app_venus_tout':'You\'ve got everything. Including my favorite pencil, by the way. Give it back.',
+ 'story.defi_venus_ok':'Three out of three. You didn\'t close your eyes. Almost everyone closes their eyes.',
+ 'story.app_demander':'Teach me a move.',
+ 'story.app_defi':'Take on your challenge.',
+ 'story.app_duel':'A real match!',
+ 'story.app_partir':'Just passing by.',
+ 'story.app_rien':'Never mind.',
+ 'story.app_insister':'Push your luck (Spark Roll).',
+ 'story.app_plus_tard':'I\'ll come back.',
+ 'story.app_mettre':'Put it in place of “{move}.”',
+ 'story.app_garder':'Later, in the menu.',
+ 'story.eux_1':'Well. That\'s not their own Spark.',
+ 'story.eux_2':'Again. And in a single lesson.',
+ 'story.eux_3':'The needle\'s moving! It\'s moving! ...Sorry. Whispering.',
+ 'story.eux_4':'We watch. We don\'t touch anything.',
+ 'story.eux_5':'One more photo. One more color.',
+ 'story.eux_6':'Nobody told that kid it can\'t be done. Perfect.',
+ 'story.eux_7':'My notebook\'s full. Can I write on your arm?',
+ 'story.eux_8':'No.',
+ 'story.dev_13b':'We have {n} photos of you. You\'re a different color in every one.',
+ 'story.tech_fiches':'See the moves in action',
  // Habitants de Hikari Town, leurs quêtes et leurs devinettes
  'story.v_gaspard_1':'My gardening sock! The one with the hole for my big toe!',
  'story.v_gaspard_2':'I planted the other one out of spite. Nothing grew.',
@@ -84996,7 +85627,7 @@ function fightScene(g,t,advance){
   drawBall(p,t);drawShark(p);
  }
  if(g.things.length||g.ids.includes(BOSS))chimeraView.bodies(g,t);
- if(g.things.length&&g.ids.includes(9))venusView.bodies(g,t);
+ if(g.things.length&&(g.ids.includes(9)||g.emprunts?.gestes.some(o=>o?.id===9)))venusView.bodies(g,t);
  if(screenId!=='pause')remember(g);ghosts(g);matchView.draw(g);
  inkWorld(vfx.draw(g,fx,tilt,false,yaw));lighting.sparks(g,fx);
  retro.warp(choc.moderne?choc.deformations(g,fx).map(o=>o.k?[...project(o.x,o.y),o.r/vw,o.k]:null):[]);
@@ -88654,7 +89285,7 @@ function fighterPanel(g,p,t){
  if(full)slab(-9-3*beat,118+3*beat,742-3*beat,122+6*beat,cfg.flash?glow:paper);
  slab(-4,113,747,112,ink);slab(0,109,751,104,col);if(jolt>.02){c.globalAlpha=Math.min(1,jolt)*(cfg.flash?1:.5);slab(0,109,751,104,red);c.globalAlpha=1}
  const w=full?128+4*beat:126;
- c.save();c.beginPath();for(const [d,y] of [[20,700],[129,700],[123,751],[109,855],[0,855],[14,751]])c.lineTo(at(d),y);c.clip();portrait(p.id,at(62)-w/2,855-w*.985,w,!!p.i);c.restore();
+ c.save();c.beginPath();for(const [d,y] of [[20,700],[129,700],[123,751],[109,855],[0,855],[14,751]])c.lineTo(at(d),y);c.clip();portrait(g.ids[p.i],at(62)-w/2,855-w*.985,w,!!p.i);c.restore();
  outlined(who(p.i),at(3),844,24,paper,side,60);
  // Ressource propre à l'athlète, sur le bord du portrait.
  const stock=[p.ball?p.bonus?3:2:p.bonus?3:1,p.flow,p.ball?.level||0,p.rocks,p.rhythm?(p.beatLinks?.length||0)+1:p.act?.links?.length||0,g.ps[1-p.i].mark?g.ps[1-p.i].seals:0,p.arms,p.air,p.hole?.n||0][p.id];
@@ -88672,7 +89303,7 @@ function fighterPanel(g,p,t){
  if(camps){if(rich())matchTouches(g,p,at,838)}
  else if(g.mode!==2&&g.rules?.win!==1){
   // Une tête par vie, grise une fois perdue. Au-delà de trois, elles rapetissent et le nom se resserre.
-  const n=g.sudden?1:g.stocks+modOf(p,'lives',0),[step,z]=n>3?[Math.min(27,108/(n-1)),38]:[37,50],tetes=getPortrait(p.id,p.i).tetes;
+  const n=g.sudden?1:g.stocks+modOf(p,'lives',0),[step,z]=n>3?[Math.min(27,108/(n-1)),38]:[37,50],tetes=getPortrait(g.ids[p.i],p.i).tetes;
   for(let i=n;i-->0;){c.save();c.translate(at((n>3?159:162)+i*step),834);c.scale(s,1);c.drawImage(tetes[i<p.lives?p.i:2],-z/2,-z/2,z,z);c.restore()}
  }
  if(cfg.hud&&!camps)outlined(nameOf(p).toUpperCase(),at(392),836,25,paper,p.i?'left':'right',g.stocks+modOf(p,'lives',0)>3?100:130);
@@ -89824,7 +90455,7 @@ const film=(()=>{
  function prop(name,make){if(!props.has(name)){const o=make();world.add(o.root||o);props.set(name,o)}const o=props.get(name);(o.root||o).visible=true;return o}
  // Un corps : key + t rejouent un coup du jeu au pas voulu, hold une prise, anim une attitude. Les rotations tournent autour du bassin.
  function body(i,{key,t=0,hold,anim,x=0,y=0,z=0,s=1,turn=0,roll=0,pitch=0,glow=0,...more}={}){
-  const g=game,id=g.ids[i],p={...player(id,i),face:1,x,y,ground:!y,...more};
+  const g=game,id=i===F.by?F.id:g.ids[i],p={...player(id,i),face:1,x,y,ground:!y,...more};
   if(key){const m=books[id][key];p.act={key,t,m,charge:0,...more.act}}
   if(hold!=null)p.hold={key:'ult',n:hold,m:books[id].ult,dir:0,x:0,y:0};
   Duel.prototype.pose.call({clock:F.T,shown:a=>a.t,gesture:Duel.prototype.gesture},p);
@@ -90254,7 +90885,7 @@ const film=(()=>{
  }
  const trigger=e=>e.key==='ult'&&(e.type==='grip'||e.type==='finish');
  function start(g,by){
-  const id=g.ids[by];seq={by,id,t:-1,end:length(id),last:null};
+  const id=g.ps[by].id;seq={by,id,t:-1,end:length(id),last:null};
   duck(seq.end/60,reels[id].duck||9);
  }
  // Événements d'un pas de duel : vrai quand la cinématique les prend en charge (elle rendra le coup final à la fin).
@@ -90282,7 +90913,7 @@ const film=(()=>{
  // Un rendu de chaque plan avant le duel, un par étape : accessoires et matières sont prêts, le premier ultime ne saccade pas.
  function warm(g){
   const jobs=[];if(!cfg.films)return jobs;
-  for(const enter of intro>countdown?[true,false]:[false])for(const by of [0,1]){const id=g.ids[by],list=enter?entrances:reels;let t=0;for(const [n] of list[id].shots){const s={by,id,t:t+n-6,end:length(id,list),enter};jobs.push(()=>voir(s));t+=n}}
+  for(const enter of intro>countdown?[true,false]:[false])for(const [by,id] of [[0,g.ids[0]],[1,g.ids[1]],...(g.emprunts?.gestes[4]?[[0,g.emprunts.gestes[4].id]]:[])]){const list=enter?entrances:reels;let t=0;for(const [n] of list[id].shots){const s={by,id,t:t+n-6,end:length(id,list),enter};jobs.push(()=>voir(s));t+=n}}
   if(g.boss)for(const reel of Object.values(scenes)){let t=0;const end=reel.shots.reduce((n,[l])=>n+l,0);for(const [n] of reel.shots){const s={by:g.boss.i,id:BOSS,t:t+n-6,end,reel};jobs.push(()=>voir(s));t+=n}}
   return jobs;
  }
@@ -94897,7 +95528,7 @@ const academie=(()=>{
    // Bâtiments de cours et bibliothèque, tournés vers la cour.
    for(const [s,c] of [[-1,'sciences'],[1,'bibliotheque']])Z.pose(s*92,72,s<0?S:N,(k,b)=>{D.immeuble(k,{w:44,d:14,n:4,seed:2,style:'campus'});b.box(0,3.1,1.3,7,.4,2.8,0xffffff);b.box(0,3.5,1.3,6.4,.16,2.4,OR);for(const x of [-2.9,2.9]){b.cyl(x,0,2.3,.3,.26,3.1,10,0xffffff);k.round(x,2.3,.32,3,{clear:1})}for(const x of [-14.8,14.8]){b.box(x,3.4,.4,1.7,7,.08,0x3a5ab0);b.tri([x-.85,3.4,.45],[x,2.7,.45],[x+.85,3.4,.45],0x3a5ab0);b.at(x,8.2,.46,0,()=>b.etoile(0,0,.02,.7,0xffffff,.03))}for(const x of [-9,9])k.put('hortensia',x,1.4,x,1.1);scenes.dallage(b,-21,1.4,21,7.6,.05,s);k.put('banc',-13,2.4);k.put('banc',13,2.4);coins.velos(k,-18.4,3,4,N);for(const [x,i] of [[7.4,1],[12.6,3],[17.6,4]])b.at(x,0,5.4,.1*(i-2),()=>scenes.etude(k,i));for(const x of [-6,6])b.at(x,0,6,0,()=>k.put('vasque',0,0,0,1.1));b.at(-10,0,5.4,0,()=>scenes.bancRond(k,'petit',1.3,1.4))},{sol:[46,24,-3],h:0,carte:c,masse:[44,12.6,14,CR,OR,-7]});
    // Dojo d'Aya, gymnase, ring d'Arun, bassin de Mako.
-   Z.pose(-130,18,0,(k,b)=>{b.at(0,0,0,0,()=>D.dojo(k),1.25);b.disc(0,12,8,.05,0xeed8a8,20,5);k.put('lanterne',-14,5);k.put('lanterne',14,5);for(const [x,z] of [[-10.6,6.4],[-11.6,5.2],[10.8,6.2],[11.9,5]])b.plante('v-bambou',x,z,3.6,{n:2,ry:x});k.put('cerisier',-15,-8,1,1.3);k.put('cerisier',15.5,-9,2,1.2)},{sol:[34,34,1],carte:'dojo',masse:[25,5,12,0xf8f0dc,C.bleu[0],-6]});Z.spot({x:-130,z:17.7,r:1.4,vers:['dojo',0,4.6,-S],porte:1});
+   Z.pose(-130,18,0,(k,b)=>{b.at(0,0,0,0,()=>D.dojo(k),1.25);b.disc(0,12,8,.05,0xeed8a8,20,5);k.put('lanterne',-14,5);k.put('lanterne',14,5);for(const [x,z] of [[-13.2,1.8],[-14.2,.6],[10.8,6.2],[11.9,5]])b.plante('v-bambou',x,z,3.6,{n:2,ry:x});k.put('cerisier',-15,-8,1,1.3);k.put('cerisier',15.5,-9,2,1.2)},{sol:[34,34,1],carte:'dojo',masse:[25,5,12,0xf8f0dc,C.bleu[0],-6]});Z.spot({x:-130,z:17.7,r:1.4,vers:['dojo',0,4.6,-S],porte:1});
    Z.pose(130,2,0,(k,b)=>{b.at(0,0,0,0,()=>D.gymnase(k),1.35);for(const s of [-1,1])k.put('lampe',s*7,10.6)},{sol:[42,26],carte:'gymnase',masse:[38,12,16,CR,OR,8]});Z.spot({x:130,z:10.9,r:1.6,vers:['gymnase',0,6.4,-S],porte:1});
    Z.pose(156,-42,0,(k,b)=>{b.box(0,0,0,9,.9,9,0x26304a);b.box(0,.9,0,8.8,.08,8.8,0xf4efe4);for(const i of [-1,1])for(const j of [-1,1])b.box(i*4.2,.9,j*4.2,.26,1.9,.26,i===j?0xe8402a:0x2f6ad0);for(const y of [1.5,2,2.5])for(const s of [-1,1]){b.bar([-4.2,y,s*4.2],[4.2,y,s*4.2],.08,0xffffff);b.bar([s*4.2,y,-4.2],[s*4.2,y,4.2],.08,0xffffff)}k.solid(0,0,9,9,2.6,0,{clear:1});for(const x of [-8,8]){b.box(x,0,3,.2,3.6,.2,C.fonte);b.box(x*.93,3.5,3,1.4,.16,.16,C.fonte);k.live(x*.87,3.5,3,b=>{b.bar([0,0,0],[0,-.8,0],.05,C.fonte);b.cyl(0,-2.6,0,.36,.36,1.8,8,0xc8402a)},(o,t)=>{o.rotation.z=.06*sin(t*1.6+x)},60);k.round(x,3,.5,3,{clear:1})}k.b.at(0,0,-8,0,()=>D.gradins(k,14,3))},{sol:[24,26],carte:'ring'});
    Z.pose(146,66,0,k=>{bassin(k,34,16);for(let i=0;i<4;i++)k.put('chaise_longue',-15+i*4,-10.6,0);k.put('parasol',10,-11);k.b.at(20.4,0,0,N,()=>D.gradins(k,14,3))},{sol:[46,30],h:0,fondu:8,carte:'piscine'});
@@ -96104,7 +96735,7 @@ const Partie=(()=>{
   const out={};for(const [k,r] of court(v,30)){const h={};for(const [w,t] of court(obj(r).h,12)){const l=court(t,20).filter(([,x])=>Number.isFinite(x)&&x>=.3&&x<=99);if(l.length)h[w]=Object.fromEntries(l.map(([a,x])=>[a,Math.round(x*10)/10]))}out[k]={n:whole(obj(r).n,0,999,0),g:whole(obj(r).g,0,999,0),h}}
   return out;
  }
- const neuve=()=>({v:V,acte:1,nom:'',fiche:wardrobe.fresh(),style:null,xp:0,niveau:1,points:0,stats:Object.fromEntries(STATS.map(k=>[k,0])),maitrise:Array(10).fill(0),speciaux:[null,null,null,null],
+ const neuve=()=>({v:V,acte:1,nom:'',fiche:wardrobe.fresh(),style:null,xp:0,niveau:1,points:0,stats:Object.fromEntries(STATS.map(k=>[k,0])),maitrise:Array(10).fill(0),speciaux:[null,null,null,null,null],
   etape:'reveil',drapeaux:{},relations:{},garde:{},objets:{},pv:Regles.SANTE.depart,pins:{},epingles:Array(Regles.SEUILS.length).fill(null),effets:{},chance:false,repos:'maison',lieu:{id:'chambre',x:-2.2,z:-1.4,dir:0},heure:'aube',jour:1,album:[],temps:0,le:0,pose:0,vus:[],rivaux:{}});
  function lire(d){
   d=obj(d);if(d.v>V||!whole(d.v,1,V,0))return null; // une partie d'une version future n'est pas abîmée : elle est refusée
@@ -96115,9 +96746,11 @@ const Partie=(()=>{
   // Chaque niveau vaut un point : le total se vérifie, un fichier retouché ne donne pas plus fort que prévu.
   while(STATS.reduce((s,k)=>s+p.stats[k],0)>p.niveau-1){const k=STATS.reduce((a,b)=>p.stats[b]>p.stats[a]?b:a);p.stats[k]--}
   p.points=p.niveau-1-STATS.reduce((s,k)=>s+p.stats[k],0);
-  if(Array.isArray(d.maitrise))p.maitrise=p.maitrise.map((_,i)=>whole(d.maitrise[i],0,999,0));if(Array.isArray(d.speciaux))p.speciaux=p.speciaux.map((_,i)=>whole(d.speciaux[i],0,9,p.style));
+  if(Array.isArray(d.maitrise))p.maitrise=p.maitrise.map((_,i)=>whole(d.maitrise[i],0,999,0));
   const vieille=d.jour==null,tard=vieille&&ANCIENNE_FIN.includes(d.etape);p.etape=tard?'cours':ETAPES.includes(d.etape)?d.etape:'reveil';if(p.style==null&&ETAPES.indexOf(p.etape)>ETAPES.indexOf('choix'))p.etape='labo';
   p.drapeaux=table(d.drapeaux,x=>x===true||Number.isInteger(x));p.relations=table(d.relations,x=>whole(x,-20,100,null)!=null);p.garde=table(d.garde,x=>x===true);p.objets=table(d.objets,x=>whole(x,1,99,null)!=null);
+  // Un geste d'une autre discipline ne reste en place que si un coach l'a appris au joueur.
+  p.speciaux=p.speciaux.map((_,n)=>{const i=whole((Array.isArray(d.speciaux)?d.speciaux:[])[n],0,9,p.style);return sait(p,i,n)?i:p.style});
   p.lieu={id:word(L.id,'chambre'),x:fin(L.x)?clamp(L.x,-420,420):0,z:fin(L.z)?clamp(L.z,-420,420):0,dir:fin(L.dir)?L.dir:0};p.heure=tard?'apresmidi':HEURES.includes(d.heure)?d.heure:'matin';
   p.jour=whole(d.jour,1,JOURS,p.etape==='coach'?2:apres(p,'journee')?3:1);if(vieille&&p.style!=null&&apres(p,'journee'))p.drapeaux.coach??=p.style+1;
   // Une photo : son nom et une petite image JPEG prise dans le jeu. Rien d'autre n'entre.
@@ -96162,7 +96795,9 @@ const Partie=(()=>{
  const lien=(p,id)=>p.drapeaux['lien_'+id]|0,nouer=(p,id,n)=>{if(n>lien(p,id)){p.drapeaux['lien_'+id]=min(5,n);p.drapeaux['lienj_'+id]=p.jour}},
   // Son histoire ne se raconte pas le jour même : il faut revenir.
   confie=(p,id)=>lien(p,id)===3&&p.jour>(p.drapeaux['lienj_'+id]|0);
- return {souvenirs,KEY,V,SLOTS,TOP,STATS,ETAPES,HEURES,PALIERS,nom,neuve,lire,tout,poser,exporter,importer,xpPour,gagner,placer,palier,mods,lier,apres,sombre,demain,photo,lien,nouer,confie,oublier(){memoire=null}};
+ // Les cinq gestes d'une discipline : quatre spéciaux, puis l'Ultime. Les siens sont acquis ; ceux des autres s'apprennent un par un chez leur coach (story/apprendre.js), et l'affinité ouvre les suivants.
+ const GESTES=['special','specialF','specialU','specialD','ult'],AFFINITE=[0,24,36,48,60],sait=(p,i,n)=>i===p.style||!!p.drapeaux['geste_'+i+'_'+n],appris=(p,i)=>GESTES.filter((_,n)=>i!==p.style&&sait(p,i,n)).length;
+ return {GESTES,AFFINITE,sait,appris,souvenirs,KEY,V,SLOTS,TOP,STATS,ETAPES,HEURES,PALIERS,nom,neuve,lire,tout,poser,exporter,importer,xpPour,gagner,placer,palier,mods,lier,apres,sombre,demain,photo,lien,nouer,confie,oublier(){memoire=null}};
 })();
 
 </script>
@@ -96875,14 +97510,14 @@ const menus=(()=>{
   const lignes=()=>{const p=P();switch(PAGES[i]){
    case 'profil':return p.points?Partie.STATS:[];
    case 'objectifs':return quetes.journal(p);
+   case 'techniques':return p.style==null?[]:[...Partie.GESTES,'tech_fiches'];
    case 'sauvegarde':return ['save_maintenant','save_quitter'];
    default:return []}};
   const entrer=ok=>{const id=PAGES[i];
    if(id==='carte'||lignes().length){dans=true;j=0;sound('go')}
    else if(!ok)return;
    else if(id==='options'){pausedOption=false;optionPage='';go('options')}
-   else if(id in SAC){if(id==='pins'&&!P().drapeaux.sac_recu)return;fermer();sac.menu(SAC[id],()=>aventure(id))}
-   else if(id==='techniques'&&P().style!=null){ids[0]=P().style;openTechniques(-1);ficheId=P().style}};
+   else if(id in SAC){if(id==='pins'&&!P().drapeaux.sac_recu)return;fermer();sac.menu(SAC[id],()=>aventure(id))}};
   const pan={
    get etat(){return {page:PAGES[i],dans}},
    nav(cmd){
@@ -96895,6 +97530,8 @@ const menus=(()=>{
     else if(cmd==='ok'){
      if(id==='profil'){if(Partie.placer(P(),l[j])){sound('upgrade');fait=age;recit.hero.geste='joie';recit.hero.humeur='content';story.garder();if(!P().points)dans=false}}
      else if(id==='objectifs'){const p=P(),q=l[j];if(q.etat==='faite')return;const o=quetes.lieu(p,q.id);sound('go');if(!o){if(p.suivie===q.id)delete p.suivie;else p.suivie=q.id;delete p.nav;story.garder()}else sous=cartes.choix({lieu:o.zone,x:o.x,z:o.z,X:o.x,Z:o.z,type:'quete',id:q.id},fermer)}
+     // Une direction, un geste : le sien, ou l'un de ceux qu'un coach lui a appris pour cette direction.
+     else if(id==='techniques'){const p=P();if(j===5){ids[0]=p.style;openTechniques(-1);ficheId=p.style}else{const s=connus(p,j),q=s[(s.indexOf(p.speciaux[j]??p.style)+1)%s.length];sound(s.length>1?'go':'menu');p.speciaux[j]=q;story.garder()}}
      else if(id==='sauvegarde'){if(j){fermer();story.versSauvegardes()}else{recit.garder();fait=age;note=story.garder()?'save_ok':'save_refus';sound('upgrade')}}}
    },
    step(){age++;map.step();const h=recit.hero;h.step(recit.L);const id=PAGES[i];if(id==='carte'&&age>30)guidage.apprendre('carte')},
@@ -96917,13 +97554,22 @@ const menus=(()=>{
       jauge(x+44,y+134,w-94,p.niveau>=Partie.TOP?1:p.xp/Partie.xpPour(p.niveau));progres.stats(p,x+44,y+166,dans?j:-1,w-94,58);progres.plaque(p,x+24,y+h-122,p.pv,p.pv,Regles.pvMax(p),t);if(p.points)mot(txt('points',{n:p.points}),x+w-44,y+h-62,26,OR,'right',250)}
      else if(id==='objectifs'){journal(p,x,y,w,h,dans?j:-1,t);if(sous){zones=[];box(x-16,y,w+32,h,'rgba(8,6,20,.45)');sous.draw(x+w-400,y+230,360)}}
      else if(id==='disciplines')fighters.slice(0,10).forEach((f,n)=>{const Y=y+52+n*64,m=Partie.palier(p,n),on=n===p.style;if(on)poly([x+24,Y-29,x+w-20,Y-29,x+w-28,Y+29,x+16,Y+29],'rgba(255,255,255,.1)');star(x+60,Y,15,cine.nues[n],on?t*.6:0);mot(tr(f.sport),x+98,Y,30,on?'#fff':'#c8bedc');for(let q=0;q<3;q++)star(x+w-150+q*44,Y,12,q<m?OR:'#3a3456');if(m<3){box(x+400,Y-4,150,8,'rgba(255,255,255,.14)',4);const a=Partie.PALIERS[m],b=Partie.PALIERS[m+1];box(x+400,Y-4,150*min(1,((p.maitrise[n]||0)-a)/(b-a)),8,cine.nues[n],4)}});
-     else if(id==='techniques'){if(p.style==null)texte(txt('pas_encore'),x+44,y+70,w-100,28,PALE);else ['special','specialF','specialU','specialD'].forEach((s,n)=>{const q=p.speciaux[n]??p.style,Y=y+84+n*150;poly([x+36,Y-46,x+w-36,Y-46,x+w-48,Y+64,x+24,Y+64],'rgba(255,255,255,.07)');fleche(x+88,Y+9,n);star(x+w-90,Y+9,18,cine.nues[q],t*.4);mot(tr(books[q][s].name),x+148,Y-8,33,'#fff','left',430);mot(tr(fighters[q].sport),x+148,Y+34,23,PALE)})}
+     else if(id==='techniques'){if(p.style==null)texte(txt('pas_encore'),x+44,y+70,w-100,28,PALE);else techniques(p,x,y,w,h,dans?j:-1,t)}
      else if(id==='relations'){const l=acte1.liens(p);if(!l.length)texte(txt('pas_encore'),x+44,y+70,w-100,28,PALE);l.slice(0,11).forEach((q,n)=>{const Y=y+52+n*58,v=p.relations[q]||0;disk(x+62,Y,17,distribution.gens[q].coul);mot(txt('nom_'+q)[0],x+62,Y+1,21,ink,'center');mot(txt('nom_'+q),x+98,Y,28);for(let s=0;s<5;s++)coeur(x+w-230+s*40,Y,v>=(s+1)*12?'#ff6a8a':'rgba(255,255,255,.16)')})}
      else if(id==='sauvegarde'){outlined(p.nom,x+40,y+60,50,paper);mot(txt('niveau',{n:p.niveau})+'  ·  '+heure(p.temps),x+44,y+112,26,PALE);mot(txt(acte1.nomLieu(p.lieu.id)),x+44,y+150,26,PALE);liste(lignes().map(s=>txt(s)),dans?j:-1,x+44,y+220,w-110,64);if(fait&&age-fait<160&&!j){c.globalAlpha=min(k,(160-age+fait)/30);star(x+66,y+400,13,OR,t);mot(txt(note),x+94,y+400,27,OR)}}
     }
-    c.restore();const agir=dans?id==='carte'||lignes().length:id==='carte'||id==='options'||id in SAC&&(id!=='pins'||p.drapeaux.sac_recu)||id==='techniques'&&p.style!=null||lignes().length;directions([...(agir?[['Enter','A','menu.confirm']]:[]),backHelp],84);
+    c.restore();const agir=dans?id==='carte'||lignes().length:id==='carte'||id==='options'||id in SAC&&(id!=='pins'||p.drapeaux.sac_recu)||lignes().length;directions([...(agir?[['Enter','A','menu.confirm']]:[]),backHelp],84);
    }};
   let note='save_ok';recit.over=pan;sound('go');return pan;
+ }
+ // Les disciplines connues pour un geste (0 à 3 les spéciaux, 4 l'Ultime) : la sienne d'abord.
+ const connus=(p,n)=>[p.style,...Array(10).keys()].filter((i,k)=>(!k||i!==p.style)&&Partie.sait(p,i,n));
+ function techniques(p,x,y,w,h,j,t){
+  Partie.GESTES.forEach((s,n)=>{const q=p.speciaux[n]??p.style,Y=y+66+n*106,l=connus(p,n),on=n===j;poly([x+36,Y-42,x+w-36,Y-42,x+w-46,Y+50,x+26,Y+50],on?'rgba(255,255,255,.17)':'rgba(255,255,255,.07)');
+   if(n<4)fleche(x+88,Y+4,n);else star(x+88,Y+4,24,OR,t);mot(tr(books[q][s].name),x+148,Y-12,31,'#fff','left',w-200);mot(tr(fighters[q].sport),x+148,Y+26,22,PALE,'left',250);
+   // Une étoile par discipline connue pour ce geste ; la grande est en place.
+   l.forEach((i,k)=>star(x+w-76-(l.length-1-k)*32,Y+26,i===q?16:8,cine.nues[i],i===q?t*.4:0));zones.push({x:x+20,y:Y-44,w:w-40,h:96,ligne:n,cmd:'ok'})});
+  const Y=y+66+530,on=j===5;poly([x+36,Y-34,x+w-36,Y-34,x+w-44,Y+34,x+28,Y+34],on?FEU:'rgba(255,255,255,.07)');mot(txt('tech_fiches'),x+68,Y,27,'#fff','left',w-130);zones.push({x:x+20,y:Y-34,w:w-40,h:68,ligne:5,cmd:'ok'});
  }
  // Ses pin's : à quoi ils servent, puis un emplacement par ligne, avec ce qu'il fait.
  function mesPins(p,x,y,w,h){
@@ -97875,6 +98521,40 @@ void main(){vec2 p=(u-C.xy)*vec2(1.78,1.);float d=length((u-.5)*vec2(1.5,1.)),r=
 
 </script><script>
 'use strict';
+// HISTOIRE, LES DÉFIS DES COACHS. Un par coach, avec sa règle à lui : on ne le bat pas, on fait ce qu'il demande. Le joueur garde sa discipline, donc tout se réussit avec les dix.
+// n : combien de fois ; touches : ce que la consigne montre ; vu(g,s) : vrai à l'instant où ça compte (s : mémoire du joueur, s.n le compte) ; place(g,k) : où l'on repart après k réussites.
+// pilote(g,f,m) : ce que fait le coach (f : images depuis le début, m : sa mémoire) ; usure : jusqu'où montent ses dégâts, 60 sans rien dire.
+const defis=(()=>{
+ const {sin,abs,sign}=Math,bord=g=>g.map.edge;
+ const vers=(a,b,v)=>sign(b.x-a.x)*v,libre=q=>!q.act&&!q.stun&&!q.down&&!q.tumble&&q.ground,face=(q,p)=>{if(libre(q))q.face=sign(p.x-q.x)||1};
+ // Un coup du joueur qui porte, une seule fois par geste même s'il frappe à répétition.
+ const touche=(g,s,ok)=>{const e=g.events.find(e=>e.type==='hit'&&e.i===1&&ok(e));if(!e||g.clock-(s.at??-99)<24)return false;s.at=g.clock;return true};
+ return {
+  // Premier arrivé là-haut : il saute sans arrêt, on le touche en plein vol, sans avoir les pieds au sol.
+  nael:{n:3,touches:['jump','light'],vu(g,s){const [p,q]=g.ps,haut=s.haut;s.haut=!q.ground;return haut&&touche(g,s,()=>!p.ground)},pilote(g,f){const q=g.ps[1],x=sin(f/46)*.7;return {x:abs(q.x)>bord(g)-2.5?-sign(q.x)*.7:x,y:0,jump:f%84===40}}},
+  // Tombe avec moi : elle saisit et projette vers le milieu ; on se rattrape en gardant à l'instant de toucher le sol.
+  aya:{n:3,touches:['guard'],vu:g=>g.events.some(e=>e.type==='dodge'&&e.i===0&&/^tech/.test(e.key||'')),pilote(g,f){const [p,q]=g.ps;if(q.hold)return {x:-sign(q.x)||1,y:0};if(p.stun||p.tumble||p.down||p.act||!libre(q))return {x:0,y:0};face(q,p);if(abs(p.x-q.x)>1.15)return {x:vers(q,p,.6),y:0};return {x:0,y:0,grab:f%50===0}}},
+  // Regarde mes hanches : il file d'un bout à l'autre, jongle un instant, repart. On l'attrape.
+  teo:{n:3,touches:['grab'],vu:g=>g.events.some(e=>e.type==='grip'&&e.i===0&&e.key==='grab'),pilote(g,f,m){const [p,q]=g.ps,but=(m.cote??=1)*(bord(g)-3);if(!libre(q)&&q.ground)return {x:0,y:0};if(abs(but-q.x)<.6){if((m.pause=(m.pause||0)+1)>64){m.pause=0;m.cote*=-1;m.tours=(m.tours||0)+1}face(q,p);return {x:0,y:0}}return {x:sign(but-q.x),y:0,jump:m.tours%2===1&&q.ground&&abs(p.x-q.x)<2.4&&f%12===0}}},
+  // Pousse-moi, si tu peux : il revient toujours au milieu. Plus il encaisse, moins il tient.
+  malo:{n:1,usure:140,touches:['heavy'],vu:g=>abs(g.ps[1].x)>bord(g)+.2,pilote(g,f){const [p,q]=g.ps;if(!libre(q))return {x:q.ground?0:-sign(q.x),y:0};face(q,p);if(abs(p.x-q.x)<1.7)return {x:0,y:0,light:f%130===0};return abs(q.x)>.5?{x:-sign(q.x)*.45,y:0}:{x:0,y:0}}},
+  // La roda : cinq coups, tous différents. S'arrêter trop longtemps, et l'on recommence.
+  yara:{n:5,touches:['light','heavy','special'],vu(g,s){s.vus??=new Set();if(g.clock-(s.at??g.clock)>330){s.vus.clear();s.n=0;s.at=undefined}let k='';if(!touche(g,s,e=>!s.vus.has(k=(e.key||'').replace(/\d$/,''))))return false;s.vus.add(k);return true},pilote(g,f){const [p,q]=g.ps;face(q,p);const d=abs(p.x-q.x);return {x:abs(q.x)>bord(g)-2?-sign(q.x)*.6:d>3.4?vers(q,p,.6):sin(f/19)*.45,y:0,light:d<2&&f%150===0}}},
+  // Une seule fois suffit : sa garde ne cède pas. Il n'est ouvert que pendant qu'il frappe, et son coup ne porte pas loin.
+  lin:{n:1,touches:['light'],vu(g,s){const q=g.ps[1],ouvert=s.ouvert;s.ouvert=!!q.act;return ouvert&&touche(g,s,()=>true)},pilote(g,f,m){const [p,q]=g.ps,d=abs(p.x-q.x);q.shield=100;if(q.act||!q.ground)return {x:0,y:0};if(d>4.2)return {x:vers(q,p,.45),y:0};m.t=d<2.6?(m.t||0)+1:0;if(m.t<58)return {x:0,y:0,guard:true};if(m.t<66)return {x:0,y:0};m.t=0;return {x:0,y:1,heavy:true}}},
+  // C'est toi qui comptes en esquivant : huit coups, toujours la même cadence.
+  arun:{n:8,touches:['guard','stick'],vu(g,s){const [p,q]=g.ps,a=q.act;if(!active(a)||a===s.vu||!p.inv||p.act?.key!=='dodge'||!strikeContact(q,p))return false;s.vu=a;return true},pilote(g,f){const [p,q]=g.ps,d=abs(p.x-q.x);if(!libre(q))return {x:0,y:0};if(f%80===0&&d<2.6)return {x:vers(q,p,1),y:0,heavy:true};face(q,p);return {x:d>1.5?vers(q,p,.6):0,y:0}}},
+  // Viens voir le fond : chaque fois plus loin, chaque fois plus bas. On remonte.
+  mako:{n:3,touches:['jump','special'],place(g,k){const s=k%2?1:-1;Object.assign(g.ps[0],{x:s*(bord(g)+2.4+.5*k),y:.6-1.5*k,vx:0,vy:.1,ground:false,jumps:1,upUsed:false,act:null,stun:0,tumble:false,down:null,ledge:0,hp:0,face:-s})},vu(g,s){const p=g.ps[0];if(p.y<-9||abs(p.x)>bord(g)+8||p.reborn){this.place(g,s.n||0);s.t=0}s.t=p.ground&&abs(p.x)<bord(g)-.2&&p.y>-.2?(s.t||0)+1:0;return s.t>14},pilote:(g)=>{face(g.ps[1],g.ps[0]);return {x:abs(g.ps[1].x)>.4?-sign(g.ps[1].x)*.4:0,y:0}}},
+  // Un seul beau coup : un smash chargé jusqu'au bout. Il se promène, il attend le vent.
+  ewan:{n:1,touches:['heavy'],tenir:1,vu:(g,s)=>touche(g,s,e=>/^heavy/.test(e.key||'')&&e.charge>.98),pilote(g,f){const [p,q]=g.ps;face(q,p);const d=abs(p.x-q.x);if(f%200>110)return {x:0,y:0};return {x:abs(q.x)>bord(g)-2.5?-sign(q.x)*.5:d<3.4?-vers(q,p,.4):0,y:0}}},
+  // Trois rayons : elle garde ses distances et tire à intervalles réguliers. Le miroir s'ouvre toujours pareil avant le rayon.
+  venus:{n:3,touches:['guard'],vu:g=>g.events.some(e=>e.type==='block'&&e.i===0&&e.juste),pilote(g,f){face(g.ps[1],g.ps[0]);return f%130===60?{x:0,y:0,special:true}:{x:0,y:0}}}
+ };
+})();
+
+</script><script>
+'use strict';
 // HISTOIRE, LES COMBATS. Du monde au duel et retour : face à face, choc des Sparks, préparation du match, puis récompenses.
 // Le duel est celui du jeu (duel.js) avec d'autres corps, d'autres noms, et les petits écarts de la progression.
 const combat=(()=>{
@@ -97930,24 +98610,22 @@ const combat=(()=>{
   {but:[['flag',1,['bas','special']],['pot',1,['special']]]},
   {but:[['lotus',1,['bas','special']],['eclos',1,['special']]]}
  ];
- // Le défi de Venus : ses rayons ne se gardent qu'à l'instant où ils arrivent. Quatrième valeur d'une étape : ce que l'événement doit porter en plus.
- MISSIONS.lotus={but:[['block',3,['guard'],0,'juste']],pilote:'rayon'};
+ // Une leçon compte des événements du joueur ; un défi (defis.js) a sa propre règle. Les deux donnent la même chose au match : des étapes et un pilote.
+ const etapes=m=>typeof m==='string'?[defis[m]]:MISSIONS[m].but.map(([type,n,touches,tenir])=>({n,touches,tenir,vu:g=>g.events.some(e=>e.type===type&&e.i===0)}));
  // Le partenaire attaque lentement, de près, et s'arrête : de quoi garder, esquiver ou encaisser.
  function attaque(g,f){const p=g.ps[0],q=g.ps[1],d=p.x-q.x;if(abs(d)>1.7)return {x:Math.sign(d)*.7};if(q.act||f%(p.act?.charging?24:95))return {};q.face=Math.sign(d)||1;return {light:true}}
  // Le gardien ne quitte pas sa cage : il suit la balle du regard, saute et la repousse.
  function gardien(g){const p=g.ps[1],b=g.match?.ball,but=g.env.goals.find(z=>z.s>0);if(!b||!but)return vide();const tout=b.x>but.mouth-7,x=but.mouth-(tout?2.2:1.4)-p.x,pres=hypot(b.x-p.x,b.y-1.2-p.y)<2.1,relache=g.clock%14<7;return {x:abs(x)>.35?Math.sign(x)*.8:tout?-.3:0,y:0,jump:tout&&b.y>p.y+2.4&&b.x>but.mouth-4&&p.ground&&relache,light:pres&&!p.act&&relache}}
- // Elle garde ses distances et tire à intervalles réguliers : le miroir s'ouvre toujours pareil avant le rayon.
- const tireuse=(g,f)=>{const p=g.ps[0],q=g.ps[1];if(!q.act)q.face=Math.sign(p.x-q.x)||1;return f%130===60?{special:true}:{}};
- const pilotes={attaque,rayon:tireuse},vide=()=>({x:0,y:0});
+ const pilotes={attaque},vide=()=>({x:0,y:0});
 
  // ── Pendant le match.
  function avant(inputs){
   const o=cours;if(!o)return;if(o.gardien)inputs[1]=gardien(game);if(!o.pas)return;const g=game,s=o.pas[o.i];o.f++;
   if(!s){inputs[1]=vide();return}
-  if(o.but)inputs[1]={...vide(),...pilotes[o.pilote]?.(g,o.f)};
+  if(o.but)inputs[1]={...vide(),...o.pilote?.(g,o.f,o.memoire)};
   else inputs[1]={...vide(),...(s.demo(o.f)||{})};
   // Le modèle reste à sa place, face au joueur, et ne prend pas de coups perdus.
-  const q=g.ps[1];if(!o.but&&!q.act&&q.ground&&s.id!=='bouge'){q.x+=(5-q.x)*.2;q.face=-1}if(o.but&&q.hp>60)q.hp=60;g.ps[0].hp=min(g.ps[0].hp,40);
+  const q=g.ps[1];if(!o.but&&!q.act&&q.ground&&s.id!=='bouge'){q.x+=(5-q.x)*.2;q.face=-1}if(o.but)q.hp=min(q.hp,s.usure??60);g.ps[0].hp=min(g.ps[0].hp,40);
   if(o.but&&o.style===6)g.ps[0].meter=max(g.ps[0].meter,0);
  }
  function apres(){
@@ -97955,7 +98633,7 @@ const combat=(()=>{
   if(o.perce&&!g.accord.cuirasse&&!fini){if(++o.f>50)terminer(true);return}
   if(!o.pas)return;if(o.repos>0){if(!--o.repos){o.i++;o.f=0;o.etat={};o.pas[o.i]?.entree?.(g);if(!o.pas[o.i])terminer(true)}return}
   const s=o.pas[o.i];if(!s)return;let ok;
-  if(o.but){for(const e of g.events)if(e.type===s.type&&e.i===0&&(!s.avec||e[s.avec]))o.etat.n=(o.etat.n||0)+1;ok=(o.etat.n||0)>=s.n}else ok=s.vu(g,o.etat,g.events);
+  if(o.but){if(s.vu(g,o.etat)){o.etat.n=(o.etat.n||0)+1;if(o.etat.n<s.n)s.place?.(g,o.etat.n)}ok=(o.etat.n||0)>=s.n}else ok=s.vu(g,o.etat,g.events);
   if(ok){o.repos=46;sound('ready');vibrate(0,8,90)}
  }
  function terminer(gagne,abandon=false){if(fini)return;fini={gagne,abandon,subi:game?.stats[1].damage||0};film.stop();ko.reset();recit.veil.k=recit.veil.to=1;recit.veil.c='#fff';go('aventure')}
@@ -97984,12 +98662,14 @@ const combat=(()=>{
   const P=recit.P,sien=o.joueur??P.style,k0=HK(sien),look1=o.look||null,k1=look1?'pnj:'+(o.qui||o.id||'x')+JSON.stringify(look1):null;
   casting=[{key:k0,look:P.fiche,name:P.nom},look1?{key:k1,look:look1,name:tr(o.nom)}:null];corps(k0,sien,P.fiche);yield;if(look1){corps(k1,o.style,look1);yield}
   avantIds??=[ids.slice(),arena,mode];ids=[sien,o.style];arena=ARENES[o.arene]??o.arene;mode=1;score=[0,0];
-  const pas=o.tuto?PAS:o.mission!=null?MISSIONS[o.mission].but.map(([type,n,touches,tenir,avec])=>({type,n,touches,tenir,avec})):null;
+  const pas=o.tuto?PAS:o.mission!=null?etapes(o.mission):null;
   regles={level:o.niveau??.5,minutes:o.minutes??3,stocks:o.vies??2,seed:7+floor(P.temps)%9973,mode:pas?2:1,mods:[Partie.mods(P),o.mods||{}],bodies:[k0,k1],styles:[null,manieres(o)],...o.regles};
-  if(pas)regles.minutes=0;cours={pas,gardien:o.gardien,but:o.mission!=null,style:o.mission,pilote:MISSIONS[o.mission]?.pilote,i:0,f:0,etat:{},repos:0};fini=null;
+  if(pas)regles.minutes=0;cours={pas,gardien:o.gardien,but:o.mission!=null,style:o.mission,pilote:defis[o.mission]?.pilote||pilotes[MISSIONS[o.mission]?.pilote],memoire:{},i:0,f:0,etat:{},repos:0};fini=null;
   // La seconde discipline a son propre corps, bâti avant le premier coup.
   if(o.accord){const k2=HK(o.accord.autre);corps(k2,o.accord.autre,P.fiche);regles.accord={sien:{id:sien,body:k0},autre:{id:o.accord.autre,body:k2},libre:!!o.accord.libre,cuirasse:o.accord.cuirasse||0};cours.perce=!!o.accord.cuirasse;yield}
-  setupMatch();if(pas){game.ps[0].x=-2.4;game.ps[1].x=pas===PAS?5:1.6}yield;
+  // Les gestes appris chez les coachs, là où le joueur les a placés (menu Techniques). Une leçon, un sport ou un brouilleur imposent leurs propres règles.
+  else if(o.joueur==null&&!o.tuto&&!o.regles?.sport&&P.speciaux.some(i=>i!=null&&i!==sien)){const L={};for(const i of new Set(P.speciaux))if(i!=null&&i!==sien){L[i]={id:i,body:HK(i)};corps(L[i].body,i,P.fiche);yield}regles.emprunts={sien:{id:sien,body:k0},gestes:P.speciaux.map(i=>L[i]||null)}}
+  setupMatch();if(pas){game.ps[0].x=-2.4;game.ps[1].x=pas===PAS?5:1.6;pas[0].place?.(game,0)}yield;
  }
  // Corps, portraits et reflets de l'adversaire rendus après le combat : les rencontres ne s'accumulent pas en mémoire.
  function vider(){
@@ -98180,16 +98860,8 @@ const habitants=(()=>{
   yield* dire(h,['nana_1 triste triste','nana_2 montre inquiet']);flag('barrette',1);
  };
  // Observer les autres disciplines : chaque coach laisse regarder, et l'on en retient un peu.
- // Revenir le voir, c'est relever son défi. Un autre jour, quand la confiance est là, il s'assoit et raconte ; c'est là qu'il donne le pin's de son art.
- const ARENES=['basket','dojo','foot','cour','roda','cour','ring','piscine','cour','cour'],TENUES=['haut_11','palette_12','palette_13','haut_12','palette_14','palette_15','palette_16','accessoire_10','accessoire_9','palette_18'];
- const visite=i=>function*(h){
-  const id=COACHS[i],k='observe_'+i,P=recit.P;
-  if(!flag(k)){yield* acte1.visiter(i)(h);return}
-  if(Partie.confie(P,id)&&(yield* confidence(i,h)))return;
-  const deja=!!P.garde[TENUES[i]];yield* dire(h,[deja?'coach_'+id+'_visite explique content':'defi_'+id+' garde decide']);if(yield* recit.choix('duel_oui','duel_non')){yield* dire(h,['coach_plus_tard hausse content']);return}
-  const c=TENUES[i],r=yield* combat.duel({qui:id,nom:null,style:i,arene:ARENES[i],niveau:1.15,vies:2,...(id==='venus'?{mission:'lotus'}:{}),xp:deja?20:70,jetons:deja?0:4,maitrise:[i,deja?6:20],garde:deja?[]:[c],objets:deja?[]:[c.startsWith('haut')?'gain_tenue':c.startsWith('pal')?'gain_couleurs':'gain_accessoire']});
-  if(r.abandon){yield* dire(h,['coach_plus_tard hausse content']);return}Partie.lier(P,id,r.gagne?12:7);yield* dire(h,['coach_'+id+'_fin salut content']);if(!deja&&(r.gagne||P.relations[id]>=24))P.garde[c]=true;if(r.gagne)Partie.nouer(P,id,min(3,Partie.lien(P,id)+1));
- };
+ // Revenir le voir, c'est lui demander un geste, relever son défi ou se mesurer à lui (story/apprendre.js). Un autre jour, quand la confiance est là, il s'assoit et raconte ; c'est là qu'il donne le pin's de son art.
+ const visite=i=>function*(h){if(!flag('observe_'+i))yield* acte1.visiter(i)(h);else if(!Partie.confie(recit.P,COACHS[i])||!(yield* confidence(i,h)))yield* acte1.retrouver(i)(h)};
  // Cinq phrases, pas une de plus : ce qu'il ne dit pas devant les caméras. On peut le laisser tranquille ; il attendra.
  const CONFIDENCES=[['salut content','explique calme','pense doux','nuque triste','ecoute content'],['incline calme','pense malin','explique doux','triste triste','hausse content'],['jongle surprise','explique content','pense triste','nuque triste','enthousiaste content'],['montre content','explique calme','triste triste','pense calme','donne malin'],['hausse calme','explique content','triste triste','montre_haut surprise','enthousiaste joie'],['dos ferme','explique calme','incline triste','pense calme','hausse content'],['pense surprise','explique calme','triste triste','incline doux','salut content'],['hanches malin','explique doux','pense inquiet','triste triste','hausse content'],['swing content','hausse malin','explique calme','rit content','swing doux'],['recule inquiet','explique calme','montre doux','triste triste','ecoute doux']];
  function* confidence(i,h){
@@ -100365,10 +101037,12 @@ const chapitreVoie=o=>{
  // On prend un pas de recul : un adulte se regarde d'un peu plus loin.
  function* recul(h,d=2.9,a=.45){const q=h.dir+a,to={x:h.x+d*cos(q),z:h.z-d*sin(q),y:H().y};R.L.slide(to,.34,h.x,h.z);if(Math.hypot(H().x-h.x,H().z-h.z)<2.4)yield* va('hero',[to.x,to.z]);tourne('hero',h.id);tourne(h.id,'hero')}
 
+ // Le Spark d'une discipline autour de quelqu'un : une lueur, puis des éclats.
+ const lueur=(h,i)=>{const {x,z}=h,y=h.y+1.2;let t0=null;return t=>{t0??=t;const k=t-t0,e=min(1,k*1.6);vfx.film(t,(q,s,M)=>{q(M.GLOW,x,y,z,3*e,3*e,i%10,0,{alpha:.7});if(k>.8)q(M.BURST,x,y,z,min(6,(k-.8)*10),min(6,(k-.8)*10),i%10,min(1,(k-.8)*1.5));for(let j=0;j<10;j++){const a=j*.63+k*4,r=.7+e*.8;q(M.SHARD,x+r*cos(a),y-.6+1.6*((j*.37+k*.6)%1),z+r*sin(a),.11,.18,i%10,0,{rot:a})}})}};
  // Sa démonstration : un seul geste, à sa couleur, et le silence d'après.
  function* demonstration(i,id){
-  const h=R.who(id),G=GESTES[i],dir=h.dir,x=h.x,z=h.z;let t0=null;joue(id,G.down,'decide');const de=(r,a)=>[x+r*cos(dir+a),h.y+1.75,z-r*sin(dir+a)];cut(de(5.8,-.3),[x,h.y+1.4,z],40);glide(de(5,-.62),[x,h.y+1.45,z],38,150);yield* wait(34);joue(id,G.left,'decide');h.teinte=cine.nues[i];sound('hist',0,.8,'spark');
-  o.fx(t=>{t0??=t;const k=t-t0,e=min(1,k*1.6),y=h.y+1.2;vfx.film(t,(q,s,M)=>{q(M.GLOW,x,y,z,3*e,3*e,i%10,0,{alpha:.7});if(k>.8)q(M.BURST,x,y,z,min(6,(k-.8)*10),min(6,(k-.8)*10),i%10,min(1,(k-.8)*1.5));for(let j=0;j<10;j++){const a=j*.63+k*4,r=.7+e*.8;q(M.SHARD,x+r*cos(a),y-.6+1.6*((j*.37+k*.6)%1),z+r*sin(a),.11,.18,i%10,0,{rot:a})}})});
+  const h=R.who(id),G=GESTES[i],dir=h.dir,x=h.x,z=h.z;joue(id,G.down,'decide');const de=(r,a)=>[x+r*cos(dir+a),h.y+1.75,z-r*sin(dir+a)];cut(de(5.8,-.3),[x,h.y+1.4,z],40);glide(de(5,-.62),[x,h.y+1.45,z],38,150);yield* wait(34);joue(id,G.left,'decide');h.teinte=cine.nues[i];sound('hist',0,.8,'spark');
+  o.fx(lueur(h,i));
   for(let n=0;n<96&&!R.skip;n++){h.eclat=.5*sin(n/96*PI);if(n===48){joue(id,G.right);sound('hist',0,.6,'choc')}yield}h.eclat=0;o.fx(null);joue(id,'attente',TON[i]);tourne(id,'hero');yield* wait(16);
  }
  // Refaire son geste. Réussi presque sans erreur, le coach s'arrête : ce n'est pas normal. Personne ne dit ce que c'est.
@@ -100407,7 +101081,111 @@ const chapitreVoie=o=>{
   yield* say('ren','voie_6',{geste:'enthousiaste',humeur:'surprise',mots:{coach:nom(n)}});yield* say('mei','voie_7',{geste:'tablette',humeur:'content'});yield* say('ren','voie_8',{geste:'essouffle',humeur:'rire',a:'mei'});yield* fade(1,30);finScene();
   yield* nuitee();P().heure='journee';etape('journee');P().repos='infirmerie';yield* R.aller('academie',0,44,N);yield* fade(0,24);
  }
- return {visiter,lecon,GESTES,demonstration};
+ return {recul,visiter,lecon,GESTES,demonstration,lueur};
+};
+
+</script><script>
+'use strict';
+// HISTOIRE, APPRENDRE CHEZ LES COACHS. Revenir voir un coach : lui demander un geste, relever son défi (defis.js) ou se mesurer à lui.
+// La première fois, il veut savoir quel est le Spark du joueur, trouve ce que les deux ont en commun, puis pose sa question. Il dit oui ou non selon son caractère ; un non se discute au Spark Roll ou se gagne à son défi.
+// Un geste à la fois, un par jour et par coach ; l'affinité ouvre les suivants (Partie.AFFINITE), l'Ultime ferme la marche. À chaque leçon, quelqu'un regarde.
+// Drapeaux : geste_<i>_<n> appris, gestej_<i> jour du dernier, accepte_<i>, defi_ok_<i>, eux_vus combien de fois on a été vu.
+const apprentissage=o=>{
+ const R=recit,{un,COACHS}=distribution,{wait,cut,glide,say,choix,joue,tourne,regarde}=R,{flag,H,P,scene,finScene}=o,{sin,cos,hypot,PI}=Math;
+ const ARENES=['basket','dojo','foot','cour','roda','cour','ring','piscine','cour','cour'],TENUES=['haut_11','palette_12','palette_13','haut_12','palette_14','palette_15','palette_16','accessoire_10','accessoire_9','palette_18'];
+ // Leur façon de se tenir : quand ils demandent, quand ils acceptent, quand ils refusent.
+ const TONS=[['levite joie','enthousiaste joie'],['ecoute calme','incline doux','incline calme'],['jongle joie','enthousiaste rire','nuque triste'],['dos calme','montre content','dos ferme'],['danse joie','enthousiaste joie'],['ecoute plisse','incline calme','pense ferme'],['pense calme','incline doux','pense triste'],['hanches malin','rit joie','hausse plisse'],['swing content','enthousiaste joie','hausse calme'],['montre plisse','incline content','recule ferme']];
+ // La bonne réponse à sa question : 0 ou 1. Naël et Yara disent toujours oui ; Malo et Lin ne croient que ce qu'ils voient.
+ const PLAIT=['tout',0,1,null,'tout',null,1,0,1,0];
+ // Trois façons de le convaincre, de la plus juste à la plus maladroite.
+ const ROLL=[null,[['agilite',11],['intuition',12],['creativite',16]],[['vitesse',13],['creativite',10],['charisme',16]],[['puissance',13],['agilite',12],['charisme',17]],null,[['agilite',13],['intuition',11],['charisme',16]],[['intuition',11],['charisme',13],['puissance',17]],[['charisme',12],['agilite',13],['intuition',11]],[['creativite',11],['spark',13],['charisme',17]],[['intuition',14],['creativite',11],['charisme',16]]];
+ const EUX=['visiteur','null1','ohm','null2','visiteur','null1','ohm','null2'];
+ const coup=(i,n)=>tr(books[i][Partie.GESTES[n]].name),dire=(i,k,ton,q)=>{const [geste,humeur]=ton.split(' ');return say(COACHS[i],'app_'+COACHS[i]+'_'+k,{geste,humeur,...q})};
+ const attendre=i=>say(COACHS[i],'coach_plus_tard',{geste:'hausse',humeur:'content'});
+ // Le relais de Naël répond à son ballon : sans le ballon, il ne fait rien.
+ const reste=i=>[0,1,2,3].filter(n=>!Partie.sait(P(),i,n)&&(i||n!==3||Partie.sait(P(),0,0)));
+ // Il l'a déjà vu à l'œuvre : son défi réussi, ou un vrai duel gagné du temps où il était son coach.
+ const prouve=i=>flag('defi_ok_'+i)||P().garde[TENUES[i]]||flag('mission_coach')&&flag('coach')===i+1;
+
+ function* duel(i,mission){
+  const p=P(),id=COACHS[i],c=TENUES[i],deja=!!p.garde[c];
+  const r=yield* combat.duel({qui:id,nom:null,style:i,arene:ARENES[i],niveau:1.15,vies:2,...mission,xp:deja?20:70,jetons:deja?0:4,maitrise:[i,deja?6:20],garde:deja?[]:[c],objets:deja?[]:[c.startsWith('haut')?'gain_tenue':c.startsWith('pal')?'gain_couleurs':'gain_accessoire']});
+  if(r.abandon){yield* attendre(i);return r}
+  Partie.lier(p,id,r.gagne?12:7);if(!deja&&(r.gagne||p.relations[id]>=24))p.garde[c]=true;if(r.gagne)Partie.nouer(p,id,Math.min(3,Partie.lien(p,id)+1));return r;
+ }
+ // Rend vrai si le défi est réussi : il n'y a pas d'échec, on recommence ou on s'arrête.
+ function* defi(i){
+  const id=COACHS[i];yield* say(id,'defi_'+id,{geste:'garde',humeur:'decide'});const r=yield* duel(i,{mission:id});if(r.abandon)return false;
+  if(!flag('defi_ok_'+i)){flag('defi_ok_'+i,true);yield* say(id,'defi_'+id+'_ok',{geste:'incline',humeur:'content',plan:'gros'})}else yield* say(id,'coach_'+id+'_fin',{geste:'salut',humeur:'content'});return true;
+ }
+ // Les deux de profil, vus du côté dégagé.
+ function deux(i,f=36){const h=H(),c=R.who(COACHS[i]),d=hypot(h.x-c.x,h.z-c.z)||1,mx=(h.x+c.x)/2,mz=(h.z+c.z)/2,u=(h.x-c.x)/d,w=(h.z-c.z)/d,r=4.8+2.4*(c.K||c.size||1),vue=s=>[[mx,mz],[h.x,h.z],[c.x,c.z]].filter(q=>vie.libre(R.L,...q,mx-w*r*s,mz+u*r*s)).length,s=vue(1)>=vue(-1)?1:-1;cut([mx-w*r*s,h.y+2,mz+u*r*s],[mx,h.y+1.35,mz],f)}
+ // Ren et Fiona sortent du champ pendant que le joueur et le coach travaillent.
+ const seul=v=>{for(const g of R.suite)g.visible=!v};
+ // « Mais c'est quoi, ton Spark ? » Le joueur ne le dit pas : il le montre.
+ function* montrer(){
+  const h=H(),s=P().style,de=(r,a)=>[h.x+r*cos(h.dir+a),h.y+1.7,h.z-r*sin(h.dir+a)],a=vie.libre(R.L,h.x,h.z,...de(5,1).filter((_,k)=>k!==1))?1:-1;h.teinte=cine.nues[s];seul(true);cut(de(5,a),[h.x,h.y+1.3,h.z],36);glide(de(4.2,a*1.25),[h.x,h.y+1.35,h.z],35,90);
+  joue('hero','garde','decide');sound('hist',0,.8,'spark');o.fx(o.voie().lueur(h,s));for(let n=0;n<76&&!R.skip;n++){h.eclat=.5*sin(n/76*PI);yield}h.eclat=0;o.fx(null);joue('hero','attente','content');seul(false);
+ }
+ // La rencontre des deux Sparks. Rend vrai s'il accepte d'enseigner.
+ function* rencontre(i,n){
+  const id=COACHS[i],T=TONS[i];yield* dire(i,'q',T[0],{mots:{move:coup(i,n)}});yield* montrer();yield* dire(i,'l'+P().style,'pense surprise');yield* dire(i,'p','explique calme');
+  const k=yield* choix('app_'+id+'_a','app_'+id+'_b');joue('hero',k?'hausse':'montre','content');
+  if(PLAIT[i]==='tout'||PLAIT[i]===k)yield* dire(i,'oui',T[1]);
+  else if(prouve(i))yield* dire(i,'rg',T[1]);
+  else{yield* dire(i,'non',T[2]);if(!(yield* insister(i)))return false}
+  flag('accepte_'+i,true);Partie.lier(P(),id,3);return true;
+ }
+ // Un non n'est jamais la fin : un seul jet de dé, et son défi tant qu'on veut.
+ function* insister(i){
+  const id=COACHS[i],ev={id:'app_'+id,choix:ROLL[i].map(([stat,diff],n)=>({cle:'abc'[n],stat,diff})),effets:(p,r)=>Partie.lier(p,id,r.gagne?5:1)};
+  for(;;){
+   const L=[...(De.issue(P(),ev)?[]:['app_insister']),'app_defi','app_plus_tard'],k=L[yield* choix(...L)];
+   if(k==='app_plus_tard'){yield* attendre(i);return false}
+   if(k==='app_defi'){if(!(yield* defi(i)))return false}
+   else{const h=H(),r=yield* sparkroll.jouer(ev,{x:h.x,z:h.z,angle:h.dir});deux(i);if(!r.gagne){yield* dire(i,'rr',TONS[i][2]);continue}}
+   yield* dire(i,'rg',TONS[i][1]);return true;
+  }
+ }
+ // Quelqu'un regarde, de loin. L'endroit dégagé le plus long derrière le joueur, la caméra dans le dos de celui qui note.
+ function guet(h,c){
+  const x=(h.x+c.x)/2,z=(h.z+c.z)/2;let m=null;
+  for(let k=0;k<24;k++){const a=k*PI/12;let d=0;while(d<12&&vie.libre(R.L,x,z,x+(d+1)*cos(a),z+(d+1)*sin(a)))d++;if(!m||d>m.d)m={a,d}}
+  const d=m.d-2.4;return {x:x+d*cos(m.a),z:z+d*sin(m.a),u:cos(m.a),w:sin(m.a)};
+ }
+ function* eux(i){
+  const h=H(),id=COACHS[i],c=R.who(id),vus=flag('eux_vus')||0,q=EUX[vus%8],g=guet(h,c),{x,z,u,w}=g;flag('eux_vus',vus+1);
+  scene(un(id,{x:c.x,z:c.z,dir:c.dir}),un(q,{x,z,geste:'telephone'}));const y=R.who(q).y;tourne(q,'hero');regarde(q,'hero');
+  cut([x+u*2.2-w*1.1,y+1.95,z+w*2.2+u*1.1],[h.x,h.y+1.1,h.z],36);yield* wait(44);sound('hist',0,.8,'photo');yield* wait(26);
+  if(vus<8)yield* say(q,'eux_'+(vus+1),{nom:'nom_voix',cam:false,geste:'telephone',lent:true});
+  finScene();tourne('hero',{x,z});cut([h.x-u*3+w*1.2,h.y+1.9,h.z-w*3-u*1.2],[x,y+1.3,z],38);joue('hero','ecoute','surprise');yield* wait(60);regarde('hero',null);tourne('hero',id);joue('hero','attente','content');
+ }
+ function* lecon(i,n){
+  const id=COACHS[i],h=H(),V=o.voie(),G=V.GESTES[i];seul(true);yield* V.demonstration(i,id);
+  deux(i);joue(id,'attente','calme');h.teinte=cine.nues[P().style];joue('hero',G.down,'decide');yield* wait(26);joue('hero',G.left,'decide');sound('hist',0,.7,'spark');o.fx(V.lueur(h,i));
+  for(let k=0;k<84&&!R.skip;k++){if(k===30)h.teinte=cine.nues[i];if(k===48){joue('hero',G.right);sound('hist',0,.6,'choc');vibrate(0,8,90)}h.eclat=.55*sin(k/84*PI);yield}h.eclat=0;o.fx(null);joue('hero','attente','joie');
+  flag('geste_'+i+'_'+n,true);flag('gestej_'+i,P().jour);yield* eux(i);seul(false);
+  yield* dire(i,n===4?'maitre':'fin',TONS[i][1],{plan:'gros'});Partie.lier(P(),id,4);yield* combat.gains({xp:30,maitrise:[i,14]},true);
+  const S=P().speciaux,k=yield* choix('='+R.txt('app_mettre',{move:coup(S[n]??P().style,n)}),'app_garder');if(!k){S[n]=i;sound('upgrade')}story.garder();
+ }
+ function* demander(i){
+  const p=P(),id=COACHS[i],n=Partie.appris(p,i),T=TONS[i];
+  if(n===5){yield* dire(i,'tout',T[1]);return}
+  if(flag('gestej_'+i)===p.jour){yield* dire(i,'jour','hausse content');return}
+  if((p.relations[id]||0)<Partie.AFFINITE[n]){yield* dire(i,'loin','pense calme');return}
+  let k=4;const L=reste(i);if(L.length){k=L[yield* choix(...L.map(q=>'='+coup(i,q)),'app_rien')];if(k==null){yield* attendre(i);return}}
+  if(!flag('accepte_'+i)){if(!(yield* rencontre(i,k)))return}
+  else if(k<4)yield* dire(i,'encore',T[1]);
+  else{yield* dire(i,'ult','garde decide',{plan:'gros'});const r=yield* duel(i);if(r.abandon)return;if(!r.gagne){yield* dire(i,'perd','essouffle content');return}}
+  yield* lecon(i,k);
+ }
+ const revoir=i=>function*(h){
+  yield* o.voie().recul(h);
+  const id=COACHS[i],L=[...(i===P().style?[]:['app_demander']),'app_defi','app_duel','app_partir'];yield* say(id,'coach_'+id+'_visite',{geste:'explique',humeur:'content'});
+  const k=L[yield* choix(...L)];if(k==='app_demander')yield* demander(i);else if(k==='app_defi')yield* defi(i);
+  else if(k==='app_duel'){const r=yield* duel(i);if(!r.abandon)yield* say(id,'coach_'+id+'_fin',{geste:'salut',humeur:'content'})}else yield* attendre(i);
+ };
+ return {revoir,demander,guet};
 };
 
 </script><script>
@@ -100899,6 +101677,8 @@ const chapitreDevenir=o=>{
   sound('hist',0,.8,'porte');yield* fade(1,5);scene(...petits(),...masques(),un('mei',{x:1.7,z:-9.2,dir:S}),un('ren',{x:-1.6,z:-9.2,dir:S}));place('hero',.1,-9.4,S);cut([1.5,1.75,-11.8],[0,1.35,-6],46);yield* fade(0,6);
   yield* dit(A,'10','dos','calme',{cam:false});yield* dit(A,'11','explique','calme',{plan:'epaule'});const i=yield* choix('dev_a','dev_b');flag('null_question',i+1);
   if(i){yield* dit(A,'12b','attente','calme',{plan:'gros',lent:true});yield* dit(A,'13','incline','calme')}else yield* dit(A,'12a','explique','calme');
+  // Chaque geste appris chez un autre coach a été vu (apprendre.js).
+  if(flag('eux_vus')>1)yield* say(A,'dev_13b',{geste:'montre',humeur:'calme',mots:{n:flag('eux_vus')}});
   yield* dit(B,'14','porte','calme');joue('ren','poings','decide');yield* dit('ren','15','poings','decide',{a:B});yield* dit(B,'16','garde','calme',{a:'hero'});yield* combats();
  }
  const duel=(id,style,q)=>combat.duel({qui:id,look:gens[id].look,nom:'story.nom_'+id,style,arene:'dojo',recit:true,vies:1,xp:80,jetons:3,...q}),autres=n=>n===P().style||n===9;
@@ -100924,7 +101704,7 @@ const chapitreDevenir=o=>{
   yield* dit(C,'25','recule','surprise',{plan:null,cam:false});yield* say(A,'ruelle_5',{geste:'scanne',humeur:'surprise',plan:'gros',lent:true});yield* say(A,'ruelle_6',{geste:'recule',humeur:'surprise',plan:'gros',lent:true});yield* dit('ren','26','recule','joie',{plan:'gros'});joue('mei','attente','surprise');R.shoot('mei',null,'gros');yield* wait(56);yield* dit(A,'27','garde','decide',{a:'hero'});o.fx(null);h.eclat=0;
   const r3=yield* duel(A,[5,6,7].find(s=>s!==P().style&&s!==n),{niveau:1.35,vies:2,xp:140,jetons:6,accord:{autre:n,libre:true}});if(r3.abandon)return;flag('duel_vesper',r3.gagne?2:1);yield* reprendre();yield* dit(A,r3.gagne?'28a':'28b',r3.gagne?'essouffle':'attente',r3.gagne?'surprise':'calme');yield* secours();
  }
- const souvenir=n=>(flag('coach')===n+1?8:0)+(flag('tech_'+n)?4:0)+(flag('essai_'+n)||0)+(flag('observe_'+n)?1:0);
+ const souvenir=n=>(flag('coach')===n+1?8:0)+(flag('tech_'+n)?4:0)+(flag('essai_'+n)||0)+(flag('observe_'+n)?1:0)+Partie.appris(P(),n)*6;
  const etapes=n=>{flag('climax',n);story.garder()};
  function* reprendre(){joue('mei','attente','inquiet');joue('ren','poings','decide');yield* wait(10)}
  const brouille=on=>o.ambiance(on?'veille':null);
@@ -101195,7 +101975,7 @@ const acte1=(()=>{
  function* laboTest(){
   yield* test();vu('test');musiqueDe=null;flag('indice_test',true);
   // Il choisit : les neuf passions reviennent autour de lui.
-  yield* fade(1,20,'#fff');const pan=cine.choisir(P().fiche,P().style??0);R.decor=pan.decor;R.veil.to=0;R.veil.by=.05;const n=yield* R.ouvrir(pan);P().style=n;P().speciaux=[n,n,n,n];flag('discipline_choisie',true);
+  yield* fade(1,20,'#fff');const pan=cine.choisir(P().fiche,P().style??0);R.decor=pan.decor;R.veil.to=0;R.veil.by=.05;const n=yield* R.ouvrir(pan);P().style=n;P().speciaux=[n,n,n,n,n];flag('discipline_choisie',true);
   yield* fade(1,8,'#fff');R.decor=null;fx=t=>cine.ecran(t);cine.dalle.mode='veille';const h=H(),K='kanda',sport=tr(fighters[n].sport);h.sansTete=false;h.visible=true;place('hero',0,1.3,S);place(K,1.5,2.6,O);tourne(K,'hero');tourne('hero',K);h.turn=h.dir;regarde('hero',K);joue('hero','poings','decide');h.teinte=cine.nues[n];h.eclat=.5;R.shoot('hero',K,'gros');yield* fade(0,24,'#fff');
   for(let i=0;i<40&&!R.skip;i++){h.eclat=.5*(1-i/40);yield}h.eclat=0;joue('hero','attente','content');const D={mots:{sport}};
   yield* say(K,'choix_1',{...D,geste:'recule',humeur:'surprise'});yield* say(K,'choix_2',{geste:'pense',humeur:'joie'});yield* say(K,'choix_3',{geste:'tablette',humeur:'content'});yield* say(K,'choix_4',{geste:'joie',humeur:'joie'});yield* say(K,'choix_5',{geste:'enthousiaste',humeur:'joie'});
@@ -101407,7 +102187,7 @@ const acte1=(()=>{
  // ── Là où l'histoire se déclenche en marchant.
  const zone=(lieu,x0,x1,z0,z1,si,scene)=>({lieu,x0,x1,z0,z1,si,scene});
  // ── Les chapitres suivants, chacun dans son fichier : ses scènes, ses déclencheurs, ses gens, ses buts.
- const CH=[chapitreRentree(OUTILS),chapitreVoie(OUTILS),chapitreJournee(OUTILS),chapitreGymnase(OUTILS),chapitreFestival(OUTILS),chapitreNaoki(OUTILS),chapitreEnquete(OUTILS),chapitreDevenir(OUTILS)],voieDe=CH[1];
+ const CH=[chapitreRentree(OUTILS),chapitreVoie(OUTILS),chapitreJournee(OUTILS),chapitreGymnase(OUTILS),chapitreFestival(OUTILS),chapitreNaoki(OUTILS),chapitreEnquete(OUTILS),chapitreDevenir(OUTILS)],voieDe=CH[1],coachs=apprentissage(OUTILS);
  Object.assign(OUTILS,{voie:()=>voieDe,jour4:()=>CH[3].jour4(),soir:()=>soir(),festival:()=>CH[4].arriver(),naoki:()=>CH[5].aube(),enquete:()=>CH[6].matin(),adulte:()=>CH[6].adulte(),climax:()=>CH[7]});
  const parCh=(f,...a)=>{for(const c of CH){const v=c[f]?.(...a);if(v)return v}return null};
  const declencheurs=[
@@ -101504,7 +102284,7 @@ const acte1=(()=>{
  function effets(t){habitants.eclats(R.L,t);sac.trouvailles(R.L,t);guidage.signaler(t);EP.traces();cacherBalle();dessinerBalle(t);if(R.L.id==='labo'&&!fx)cine.ecran(t);fx?.(t)}
  const musique=()=>musiqueDe!=null?musiqueDe:P()&&['piste','centre'].includes(P().etape)?'mystere':!R.L?'':R.L.id==='academie'||['ecole','etage','toit','gymnase','dojo','scolaire'].includes(R.L.id)?'academie':'ville';
  return {ouvrir,peuple,declencheurs,porte,spot,spotVisible,bloque,pas,effets,musique,garder:()=>story.garder(),menu:()=>menus.aventure(),carte:()=>menus.aventure('carte',true),
-  reveler:v=>v==='academie'&&est('pont')?arriver():null,rentree,lecon:()=>voieDe.lecon(),visiter:voieDe.visiter,grave,fete:()=>!!P()&&CH[4].ouvert(),aligner,but,cible,liens,objets,reperes:habitants.reperes,voyage,decouverte,busA:(x,z)=>EP.garer(EP.voie(x,z,4),0),BUS,DEHORS,films:p=>Object.keys(FILMS).filter(k=>p.vus.includes(k)),revoir,
+  reveler:v=>v==='academie'&&est('pont')?arriver():null,rentree,lecon:()=>voieDe.lecon(),visiter:voieDe.visiter,retrouver:coachs.revoir,demander:coachs.demander,grave,fete:()=>!!P()&&CH[4].ouvert(),aligner,but,cible,liens,objets,reperes:habitants.reperes,voyage,decouverte,busA:(x,z)=>EP.garer(EP.voie(x,z,4),0),BUS,DEHORS,films:p=>Object.keys(FILMS).filter(k=>p.vus.includes(k)),revoir,
   nomLieu:id=>hikari.all[id]?'zone_'+id:'lieu_'+({chambre:'foyer',palier:'foyer',labo_accueil:'labo',labo_bureau:'labo',labo_recherche:'labo',essai:'labo',etage:'ecole',toit:'ecole'}[id]||id),objectif:p=>'obj_'+p.etape,get ambiance(){return ambiance},BONDS,escorte,EP,essaiBalle:i=>{balle={i,t:0};bond(i)}};
 })();
 
@@ -102300,6 +103080,8 @@ function matchJobs(){
    const swim=game.match?.camps?[...sharks.values()]:[];for(const o of swim){courtView.spectral(o,.5);o.root.visible=true}present(world,cam);for(const o of swim)o.root.visible=false})],
   ['SONS ET MUSIQUE',()=>Promise.all([soundsReady,doublage.prepare(ids)]),true],['IMAGES',()=>art.pret(),true],['EFFETS SPÉCIAUX',()=>Promise.all([compileShaders(),compileFilms()]),true],
   ...film.warm(game).map(fn=>['CINÉMATIQUES',off(fn)]),
+  // Histoire : le corps du joueur dans chaque discipline dont il a appris un geste, sinon son premier emprunt saccade.
+  ...[...new Set(game.emprunts?.gestes.filter(Boolean))].map(o=>['ANIMATIONS',off(()=>{const p=game.ps[0];[0,1,2,3].forEach(k=>ghostModel(k,0,o.id));if(o.id===7)getShark(0);if(o===game.emprunts.gestes[4])getCloseUp(o.id,0);Object.assign(p,o);fightScene(game,0,1);Object.assign(p,game.emprunts.sien)})]),
   ['ENTRÉE EN SCÈNE',off(()=>{fightScene(game,0,1);resetCamera()})]
  ];
 }

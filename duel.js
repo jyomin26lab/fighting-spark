@@ -41,6 +41,7 @@ const smooth=x=>{const t=clamp(x,0,1);return t*t*(3-2*t)};
 // jamais, donc l'image de contact tombe toujours sur le premier pas actif.
 const paced=(u,speeds)=>{let sum=0,at=0;speeds.forEach((v,i)=>{sum+=v;at+=v*clamp(u*speeds.length-i,0,1)});return u+(at/sum-u)*Math.min(feel.remap,1.5)};
 // smash : impulsion du stick + attaque ; tilt : stick droit réglé sur les directionnels.
+const gestesAppris=['special','specialF','specialU','specialD','ult'];
 const actions=['smash','tilt','jump','light','special','heavy','guard','grab','ult','stick'];
 const bufferOf={jump:'bufJump',light:'bufAttack',tilt:'bufAttack',smash:'bufSmash',heavy:'bufSmash',stick:'bufSmash',special:'bufSpecial',ult:'bufSpecial',guard:'bufGuard',grab:'bufGrab'};
 const attacks=['light','tilt','smash','heavy','stick'];
@@ -127,7 +128,7 @@ class Duel{
   // Match de ballon : toujours aux points, et sans chronomètre quand un filet sépare les camps.
   if(this.map.match)Object.assign(this.rules,{win:1,sport:1,two:rules.two??0});
   this.limit=this.map.match?.half?0:rules.minutes??5;this.stocks=rules.stocks??3;
-  this.bodies=rules.bodies;this.mods=rules.mods?.map((m,i)=>modded(m,bodies[ids[i]]));this.gravity=rules.gravity??1;this.clever=!!rules.clever;this.styles=rules.styles;this.accord=rules.accord?{...rules.accord}:null;
+  this.bodies=rules.bodies;this.mods=rules.mods?.map((m,i)=>modded(m,bodies[ids[i]]));this.gravity=rules.gravity??1;this.clever=!!rules.clever;this.styles=rules.styles;this.accord=rules.accord?{...rules.accord}:null;this.emprunts=rules.emprunts??null;
   this.frame=0;this.clock=0;this.cine=null;this.seed=rules.seed??32181;this.time=this.limit*3600;this.stop=0;this.winner=-1;this.sudden=false;
   this.stats=[0,1].map(()=>({hits:0,damage:0,blocks:0,best:0,streak:0,lastHit:-999}));
   this.dummy=0;this.percent=0;this.boxes=false;this.events=[];this.things=[];this.match=null;this.reset();if(rules.boss)chimera.setup(this,rules.boss);
@@ -161,6 +162,8 @@ class Duel{
  // Deux disciplines (Histoire) : le temps d'un spécial, le joueur prend les gestes et les couleurs d'une autre. accord : {sien,autre:{id,body},libre,cuirasse}.
  // libre : son spécial, puis celui de l'autre s'il le redemande avant la fin du geste. Sinon tous ses spéciaux viennent de l'autre.
  accorder(p,on){const o=this.accord[on?'autre':'sien'];if(p.id!==o.id){p.id=o.id;p.body=o.body;if(on)p.upUsed=p.upUsed&&!this.accord.libre}}
+ // Techniques apprises (Histoire) : chaque direction du spécial, puis l'Ultime, peut venir d'un coach. emprunts : {sien:{id,body},gestes:[{id,body}|null ×5]}. Une balle lancée garde sa discipline jusqu'à son retour.
+ emprunter(p,key){const e=this.emprunts;if(!e||p.i)return;const o=e.gestes[gestesAppris.indexOf(key)]||e.sien;p.id=o.id;p.body=o.body}
  start(p,key,charge=false){
   // Match à deux camps : les coups ordinaires deviennent des gestes de volley ou de tennis (courts.js).
   const court=this.match&&courtMove(this.match,key);
@@ -186,6 +189,7 @@ class Duel{
  }
  control(p){
   const accord=!p.i&&this.accord;if(accord&&!p.act&&!p.ball&&!p.deep)this.accorder(p,false);
+  if(!p.act&&!p.hold&&!p.deep&&!(p.ball&&p.ball.de===p.id))this.emprunter(p);
   const u=p.u,live=feel.flick&&u.flick!==undefined;let b=p.buf;const f=fighters[p.id], B=bodyOf(p), edge=this.map.edge;
   if(p.bubbled&&Object.keys(b).length){
    // Marteler les boutons perce la bulle plus vite.
@@ -216,7 +220,7 @@ class Duel{
    const next=y&&Math.abs(y)>=Math.abs(x)?(y>0?'specialU':'specialD'):x?'specialF':'special';
    if(!used.includes(next)&&!(next==='specialU'&&p.upUsed)){
     if(next==='specialF')p.face=Math.sign(x);
-    this.start(p,next);p.links=p.act.links=used;p.rhythm=0;
+    this.emprunter(p,next);this.start(p,next);p.links=p.act.links=used;p.rhythm=0;
     this.emit('rhythm',p,used.length+1);return;
    }
   }
@@ -294,11 +298,12 @@ class Duel{
    if(feel.flick&&Math.hypot(b[key].x,b[key].y)<feel.tiltAt)b[key].x=b[key].y=0;
    const {x,y}=b[key],vert=key==='special'?y!==0&&Math.abs(y)>=Math.abs(x):upright(b[key]), hor=!vert&&x;
    if(hor&&(p.ground||key==='special'))p.face=Math.sign(x);
-   if(key==='ult'||key==='grab')this.start(p,key);
+   if(key==='ult'||key==='grab'){if(key==='ult')this.emprunter(p,key);this.start(p,key)}
    else if(key==='special'){
     if(accord&&!accord.libre)this.accorder(p,true);
     const s=vert?(y>0?'specialU':'specialD'):hor?'specialF':'special';
     if(s==='specialU'&&p.upUsed)return;
+    if(!(s==='special'&&p.ball))this.emprunter(p,s);
     // Bouteille en vol : le même spécial la fait éclater où elle est.
     if(s==='specialF'&&p.id===9&&venus.detonate(this,p)){p.buf={};return}
     if(s==='specialF'&&p.id===0&&!p.ground){
@@ -774,7 +779,7 @@ class Duel{
   p.pull=g*lift*lift;p.vy=Math.max(Math.min(-cap,p.vy+feel.release),p.vy-g*lift);
  }
  shoot(p,a){
-  p.ball={x:p.x+p.face*.58,y:p.y+1.3,vx:p.face*.198,vy:-.197,age:0,bounces:0,hit:false,returning:false};
+  p.ball={de:p.id,x:p.x+p.face*.58,y:p.y+1.3,vx:p.face*.198,vy:-.197,age:0,bounces:0,hit:false,returning:false};
   if(p.id===2){
    // Maître de l'effet : neutre = tir tendu, haut = enroulé en cloche, bas = trivela qui plonge puis remonte, arrière = flottant.
    const s=p.u||{},effect=s.y>.5?'curve':s.y<-.5?'trivela':s.x*p.face<-.5?'knuckle':'normal';
@@ -1432,7 +1437,7 @@ class Duel{
    if(p.protectMax&&!p.protect){p.protectMax=0;this.emit('rebirth',p,1,p.x,p.y+1.1,{key:'end'})}
    if(p.reborn&&!rebirthTick(this,p))continue;
    if(p.bubbled&&!--p.bubbled)this.emit('pop',p,1,p.x,p.y+1.1,{source:7});
-   if(p.id===7&&!p.deep&&p.air<3&&++p.breath>=110){p.breath=0;p.air++}
+   if((p.id===7||!p.i&&this.emprunts?.gestes.some(o=>o?.id===7))&&!p.deep&&p.air<3&&++p.breath>=110){p.breath=0;p.air++}
    if(!p.guard)p.shield=Math.min(100,p.shield+.42*modOf(p,'regen'));
    if(p.mods?.flow&&p.meter<50)p.meter=Math.min(50,p.meter+p.mods.flow/60);
    this.control(p);

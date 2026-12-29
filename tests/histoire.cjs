@@ -8,7 +8,7 @@ const {Partie,Regles}=new Function('localStorage','clamp','wardrobe',['regles','
 const lire=p=>Partie.lire(JSON.parse(JSON.stringify(p))),neuve=o=>Object.assign(Partie.neuve(),{nom:'Zoé'},o);
 
 // Une partie bien formée revient à l'identique ; une version future ou sans prénom est refusée, pas abîmée.
-const p=neuve({style:4,speciaux:[4,1,4,8],etape:'kai',niveau:3,points:2,xp:12,drapeaux:{sac_recu:true,duel_kai:2},relations:{ren:18},pins:{foyer:true,kai:true},epingles:['foyer',null,null,null,null,null],pv:61,objets:{pomme:2,jetons:4},effets:{barre:1},chance:true,repos:'infirmerie',lieu:{id:'parc',x:3.5,z:-20,dir:1}});
+const p=neuve({style:4,speciaux:[4,1,4,8,4],etape:'kai',niveau:3,points:2,xp:12,drapeaux:{geste_1_1:true,geste_8_3:true,sac_recu:true,duel_kai:2},relations:{ren:18},pins:{foyer:true,kai:true},epingles:['foyer',null,null,null,null,null],pv:61,objets:{pomme:2,jetons:4},effets:{barre:1},chance:true,repos:'infirmerie',lieu:{id:'parc',x:3.5,z:-20,dir:1}});
 assert.deepEqual(lire(p),p);assert.equal(lire({...p,v:Partie.V+1}),null);assert.equal(lire({...p,nom:'<>'}),null);assert.equal(lire(null),null);
 // Un fichier retouché : rien d'inconnu n'entre, et on n'en sort pas plus fort que son niveau.
 const louche=lire({...p,niveau:2,points:99,stats:{puissance:11,defense:9,triche:5},etape:'acte9',style:44,lieu:{id:'../x y',x:1e9,z:'a'},drapeaux:{'<script>':true,ok:'oui',bon:true},objets:{jetons:1e6,carte:1},heure:'minuit',jour:-3,album:[{id:'x',img:'javascript:1'},{id:'<b>',img:'data:image/jpeg;base64,AA=='},{id:'ok',img:'data:image/jpeg;base64,AA=="><b>'}]});
@@ -26,7 +26,7 @@ const file=Partie.exporter(2);assert.equal(Partie.importer(file).nom,'Max');for(
 store[Partie.KEY]='cassé';Partie.oublier();assert.deepEqual(Partie.tout(),[null,null,null]);
 
 // Chaque niveau donne un point, que le joueur place ; au sommet, tout s'arrête.
-const q=neuve({style:0,speciaux:[0,0,0,0]});assert.equal(Partie.gagner(q,Partie.xpPour(1)+Partie.xpPour(2)+5),2);assert.deepEqual([q.niveau,q.xp,q.points],[3,5,2]);
+const q=neuve({style:0,speciaux:[0,0,0,0,0]});assert.equal(Partie.gagner(q,Partie.xpPour(1)+Partie.xpPour(2)+5),2);assert.deepEqual([q.niveau,q.xp,q.points],[3,5,2]);
 assert(Partie.placer(q,'defense'));assert(!Partie.placer(q,'triche'));assert(Partie.placer(q,'puissance'));assert(!Partie.placer(q,'puissance'));
 Partie.gagner(q,1e6);assert.equal(q.niveau,Partie.TOP);while(Partie.placer(q,'puissance'));assert.equal(Partie.gagner(q,1e6),0);assert.deepEqual(lire(q),q);
 // Le niveau ne remplace jamais la main : tout miser au même endroit change un coup de moins d'un dixième.
@@ -62,10 +62,10 @@ for(const s of Partie.STATS){const w=neuve({style:0,niveau:12,stats:{...Partie.n
 // Tout objet reçu se présente : un nom et un effet en français et en anglais, une forme pour sa vignette.
 {const lis=f=>fs.readFileSync(__dirname+'/../'+f,'utf8'),formes=lis('story/sac.js');for(const id in Regles.OBJETS){for(const l of ['fr','en'])for(const k of ['item_','item_effet_'])assert(lis('locales/'+l+'.js').includes("'story."+k+id+"':"),l+' '+k+id);assert(['b','(b,servi)'].some(a=>formes.includes('\n  '+id+':'+a+'=>')),'forme '+id)}}
 // Calendrier : une partie d'avant la refonte reprend là où l'histoire continue, sans rien perdre ; une partie récente garde son jour et son heure.
-{const avant=o=>{const v=neuve({style:4,speciaux:[4,4,4,4],niveau:4,points:3,drapeaux:{demo_terminee:true,kai_demain:true,duel_kai:2},objets:{jetons:9},...o});delete v.jour;delete v.album;return lire(v)};
+{const avant=o=>{const v=neuve({style:4,speciaux:[4,4,4,4,4],niveau:4,points:3,drapeaux:{demo_terminee:true,kai_demain:true,duel_kai:2},objets:{jetons:9},...o});delete v.jour;delete v.album;return lire(v)};
  for(const e of ['soir','alarme','fin','libre']){const v=avant({etape:e,heure:'soir'});assert.deepEqual([v.etape,v.heure,v.jour,v.drapeaux.coach,v.drapeaux.demo_terminee,v.niveau,v.objets.jetons],['cours','apresmidi',3,5,true,4,9],e);assert.deepEqual(lire(v),v)}
  assert.deepEqual(['kai','academie','coach','journee'].map(e=>{const v=avant({etape:e});return [v.etape,v.jour,v.drapeaux.coach??0]}),[['kai',1,0],['academie',1,0],['coach',2,0],['journee',3,5]]);
- const n=neuve({style:1,speciaux:[1,1,1,1],etape:'libre',jour:10,heure:'nuit'});Partie.photo(n,'copains','data:image/jpeg;base64,AA==');Partie.photo(n,'copains','data:image/jpeg;base64,BB==');assert.equal(n.album.length,1);assert.deepEqual(lire(n),n);
+ const n=neuve({style:1,speciaux:[1,1,1,1,1],etape:'libre',jour:10,heure:'nuit'});Partie.photo(n,'copains','data:image/jpeg;base64,AA==');Partie.photo(n,'copains','data:image/jpeg;base64,BB==');assert.equal(n.album.length,1);assert.deepEqual(lire(n),n);
  assert(Partie.sombre(n));Partie.demain(n);assert.deepEqual([n.jour,n.heure,Partie.sombre(n)],[11,'matin',false]);Partie.nouer(n,'aya',3);Partie.nouer(n,'aya',1);assert.equal(Partie.lien(n,'aya'),3)}
 Partie.lier(q,'ren',500);assert.equal(q.relations.ren,100);
 // Mémoire des adversaires : gardée par partie, nettoyée à la relecture, absente des anciennes sauvegardes.

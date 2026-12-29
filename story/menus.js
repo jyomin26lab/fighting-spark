@@ -83,14 +83,14 @@ const menus=(()=>{
   const lignes=()=>{const p=P();switch(PAGES[i]){
    case 'profil':return p.points?Partie.STATS:[];
    case 'objectifs':return quetes.journal(p);
+   case 'techniques':return p.style==null?[]:[...Partie.GESTES,'tech_fiches'];
    case 'sauvegarde':return ['save_maintenant','save_quitter'];
    default:return []}};
   const entrer=ok=>{const id=PAGES[i];
    if(id==='carte'||lignes().length){dans=true;j=0;sound('go')}
    else if(!ok)return;
    else if(id==='options'){pausedOption=false;optionPage='';go('options')}
-   else if(id in SAC){if(id==='pins'&&!P().drapeaux.sac_recu)return;fermer();sac.menu(SAC[id],()=>aventure(id))}
-   else if(id==='techniques'&&P().style!=null){ids[0]=P().style;openTechniques(-1);ficheId=P().style}};
+   else if(id in SAC){if(id==='pins'&&!P().drapeaux.sac_recu)return;fermer();sac.menu(SAC[id],()=>aventure(id))}};
   const pan={
    get etat(){return {page:PAGES[i],dans}},
    nav(cmd){
@@ -103,6 +103,8 @@ const menus=(()=>{
     else if(cmd==='ok'){
      if(id==='profil'){if(Partie.placer(P(),l[j])){sound('upgrade');fait=age;recit.hero.geste='joie';recit.hero.humeur='content';story.garder();if(!P().points)dans=false}}
      else if(id==='objectifs'){const p=P(),q=l[j];if(q.etat==='faite')return;const o=quetes.lieu(p,q.id);sound('go');if(!o){if(p.suivie===q.id)delete p.suivie;else p.suivie=q.id;delete p.nav;story.garder()}else sous=cartes.choix({lieu:o.zone,x:o.x,z:o.z,X:o.x,Z:o.z,type:'quete',id:q.id},fermer)}
+     // Une direction, un geste : le sien, ou l'un de ceux qu'un coach lui a appris pour cette direction.
+     else if(id==='techniques'){const p=P();if(j===5){ids[0]=p.style;openTechniques(-1);ficheId=p.style}else{const s=connus(p,j),q=s[(s.indexOf(p.speciaux[j]??p.style)+1)%s.length];sound(s.length>1?'go':'menu');p.speciaux[j]=q;story.garder()}}
      else if(id==='sauvegarde'){if(j){fermer();story.versSauvegardes()}else{recit.garder();fait=age;note=story.garder()?'save_ok':'save_refus';sound('upgrade')}}}
    },
    step(){age++;map.step();const h=recit.hero;h.step(recit.L);const id=PAGES[i];if(id==='carte'&&age>30)guidage.apprendre('carte')},
@@ -125,13 +127,22 @@ const menus=(()=>{
       jauge(x+44,y+134,w-94,p.niveau>=Partie.TOP?1:p.xp/Partie.xpPour(p.niveau));progres.stats(p,x+44,y+166,dans?j:-1,w-94,58);progres.plaque(p,x+24,y+h-122,p.pv,p.pv,Regles.pvMax(p),t);if(p.points)mot(txt('points',{n:p.points}),x+w-44,y+h-62,26,OR,'right',250)}
      else if(id==='objectifs'){journal(p,x,y,w,h,dans?j:-1,t);if(sous){zones=[];box(x-16,y,w+32,h,'rgba(8,6,20,.45)');sous.draw(x+w-400,y+230,360)}}
      else if(id==='disciplines')fighters.slice(0,10).forEach((f,n)=>{const Y=y+52+n*64,m=Partie.palier(p,n),on=n===p.style;if(on)poly([x+24,Y-29,x+w-20,Y-29,x+w-28,Y+29,x+16,Y+29],'rgba(255,255,255,.1)');star(x+60,Y,15,cine.nues[n],on?t*.6:0);mot(tr(f.sport),x+98,Y,30,on?'#fff':'#c8bedc');for(let q=0;q<3;q++)star(x+w-150+q*44,Y,12,q<m?OR:'#3a3456');if(m<3){box(x+400,Y-4,150,8,'rgba(255,255,255,.14)',4);const a=Partie.PALIERS[m],b=Partie.PALIERS[m+1];box(x+400,Y-4,150*min(1,((p.maitrise[n]||0)-a)/(b-a)),8,cine.nues[n],4)}});
-     else if(id==='techniques'){if(p.style==null)texte(txt('pas_encore'),x+44,y+70,w-100,28,PALE);else ['special','specialF','specialU','specialD'].forEach((s,n)=>{const q=p.speciaux[n]??p.style,Y=y+84+n*150;poly([x+36,Y-46,x+w-36,Y-46,x+w-48,Y+64,x+24,Y+64],'rgba(255,255,255,.07)');fleche(x+88,Y+9,n);star(x+w-90,Y+9,18,cine.nues[q],t*.4);mot(tr(books[q][s].name),x+148,Y-8,33,'#fff','left',430);mot(tr(fighters[q].sport),x+148,Y+34,23,PALE)})}
+     else if(id==='techniques'){if(p.style==null)texte(txt('pas_encore'),x+44,y+70,w-100,28,PALE);else techniques(p,x,y,w,h,dans?j:-1,t)}
      else if(id==='relations'){const l=acte1.liens(p);if(!l.length)texte(txt('pas_encore'),x+44,y+70,w-100,28,PALE);l.slice(0,11).forEach((q,n)=>{const Y=y+52+n*58,v=p.relations[q]||0;disk(x+62,Y,17,distribution.gens[q].coul);mot(txt('nom_'+q)[0],x+62,Y+1,21,ink,'center');mot(txt('nom_'+q),x+98,Y,28);for(let s=0;s<5;s++)coeur(x+w-230+s*40,Y,v>=(s+1)*12?'#ff6a8a':'rgba(255,255,255,.16)')})}
      else if(id==='sauvegarde'){outlined(p.nom,x+40,y+60,50,paper);mot(txt('niveau',{n:p.niveau})+'  ·  '+heure(p.temps),x+44,y+112,26,PALE);mot(txt(acte1.nomLieu(p.lieu.id)),x+44,y+150,26,PALE);liste(lignes().map(s=>txt(s)),dans?j:-1,x+44,y+220,w-110,64);if(fait&&age-fait<160&&!j){c.globalAlpha=min(k,(160-age+fait)/30);star(x+66,y+400,13,OR,t);mot(txt(note),x+94,y+400,27,OR)}}
     }
-    c.restore();const agir=dans?id==='carte'||lignes().length:id==='carte'||id==='options'||id in SAC&&(id!=='pins'||p.drapeaux.sac_recu)||id==='techniques'&&p.style!=null||lignes().length;directions([...(agir?[['Enter','A','menu.confirm']]:[]),backHelp],84);
+    c.restore();const agir=dans?id==='carte'||lignes().length:id==='carte'||id==='options'||id in SAC&&(id!=='pins'||p.drapeaux.sac_recu)||lignes().length;directions([...(agir?[['Enter','A','menu.confirm']]:[]),backHelp],84);
    }};
   let note='save_ok';recit.over=pan;sound('go');return pan;
+ }
+ // Les disciplines connues pour un geste (0 à 3 les spéciaux, 4 l'Ultime) : la sienne d'abord.
+ const connus=(p,n)=>[p.style,...Array(10).keys()].filter((i,k)=>(!k||i!==p.style)&&Partie.sait(p,i,n));
+ function techniques(p,x,y,w,h,j,t){
+  Partie.GESTES.forEach((s,n)=>{const q=p.speciaux[n]??p.style,Y=y+66+n*106,l=connus(p,n),on=n===j;poly([x+36,Y-42,x+w-36,Y-42,x+w-46,Y+50,x+26,Y+50],on?'rgba(255,255,255,.17)':'rgba(255,255,255,.07)');
+   if(n<4)fleche(x+88,Y+4,n);else star(x+88,Y+4,24,OR,t);mot(tr(books[q][s].name),x+148,Y-12,31,'#fff','left',w-200);mot(tr(fighters[q].sport),x+148,Y+26,22,PALE,'left',250);
+   // Une étoile par discipline connue pour ce geste ; la grande est en place.
+   l.forEach((i,k)=>star(x+w-76-(l.length-1-k)*32,Y+26,i===q?16:8,cine.nues[i],i===q?t*.4:0));zones.push({x:x+20,y:Y-44,w:w-40,h:96,ligne:n,cmd:'ok'})});
+  const Y=y+66+530,on=j===5;poly([x+36,Y-34,x+w-36,Y-34,x+w-44,Y+34,x+28,Y+34],on?FEU:'rgba(255,255,255,.07)');mot(txt('tech_fiches'),x+68,Y,27,'#fff','left',w-130);zones.push({x:x+20,y:Y-34,w:w-40,h:68,ligne:5,cmd:'ok'});
  }
  // Ses pin's : à quoi ils servent, puis un emplacement par ligne, avec ce qu'il fait.
  function mesPins(p,x,y,w,h){

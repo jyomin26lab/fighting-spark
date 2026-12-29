@@ -11,4 +11,10 @@ for(let a=0;a<10;a++)for(const x of [-3,-1.2]){const b=a===6?1:6,g=partie(a,b,{l
 // Toutes les paires, commandes au hasard, deux façons.
 let s=7;const h=()=>(s=Math.imul(s,1103515245)+12345>>>0)/4294967296,K=['special','special','light','heavy','jump','guard','grab'];
 for(let a=0;a<10;a++)for(let b=0;b<9;b++)if(a!==b)for(const libre of [true,false]){const g=partie(a,b,{libre,cuirasse:libre?0:3});for(let i=0;i<900&&g.winner<0;i++){const u=()=>i%5?rien:{x:Math.round(h()*2-1),y:Math.round(h()*2-1),[K[Math.floor(h()*K.length)]]:true};g.tick([u(),u()]);for(const p of g.ps)assert(Number.isFinite(p.x+p.y+p.hp),a+'+'+b)}}
-console.log('Accord OK • 90 paires × 2'+(seul.length?' ; au contact, pas d’enchaînement pour '+seul:''));
+// Une technique apprise chez un coach : seule sa direction change de discipline, l'Ultime compris, et la sienne revient dès le geste fini.
+const D=[{},{x:1},{y:1},{y:-1}],emprunt=(a,b,n)=>{const g=new Duel([a,3],0,0,1,{size:0,stocks:9,emprunts:{sien:{id:a},gestes:[0,1,2,3,4].map(k=>n.includes(k)?{id:b}:null)}});g.ps[0].x=-.6;g.ps[1].x=.6;return g};
+for(let a=0;a<10;a++)for(let b=0;b<10;b++)if(a!==b)for(let n=0;n<5;n++)for(const k of [n,(n+1)%4]){
+ const g=emprunt(a,b,[n]),p=g.ps[0],nom='discipline '+a+', geste '+n+' de '+b+', commande '+k;p.meter=100;g.ps[1].hp=30;for(let i=0;i<20;i++)g.tick([rien,rien]);g.tick([k===4?{...rien,ult:true}:{...rien,...D[k],special:true},rien]);let vu=p.act&&p.id;for(let i=0;i<12&&!vu&&vu!==0;i++){g.tick([rien,rien]);vu=p.act&&p.id}
+ assert.equal(vu,k===n?b:a,nom);for(let i=0;i<420&&(p.id!==a||p.act||p.hold);i++)g.tick([rien,rien]);assert.equal(p.id,a,nom+' : la discipline ne revient pas')}
+for(let a=0;a<10;a++)for(let b=0;b<10;b++)if(a!==b)for(const n of [[0,1,2,3,4],[(a+b)%4]]){const g=emprunt(a,b,n);for(let i=0;i<600&&g.winner<0;i++){if(i%200===0)g.ps[0].meter=100;const u=()=>i%5?rien:{x:Math.round(h()*2-1),y:Math.round(h()*2-1),[[...K,'ult'][Math.floor(h()*8)]]:true};g.tick([u(),u()]);for(const p of g.ps)assert(Number.isFinite(p.x+p.y+p.hp),a+'+'+b)}}
+console.log('Accord OK • 90 paires × 2, cinq gestes empruntés un par un'+(seul.length?' ; au contact, pas d’enchaînement pour '+seul:''));
