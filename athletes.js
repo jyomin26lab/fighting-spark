@@ -760,7 +760,7 @@ const chargePoses=[
       ...sides.flatMap(l=>[[l.thigh,[0,.1,0],[0,.95,0],.22],[l.shin,[0,0,0],[0,1,0],.11],[l.shoe,[-.02,-.04,0],[.2,-.06,0],.1],[l.upper,[0,0,0],[0,1,0],.075],[l.lower,[0,0,0],[0,.8,0],.065]])]
       .map(([o,a,b,r])=>({o,a:V(...a),b:V(...b),r}));
     // Tourne le club autour de la main du plus petit angle qui le sort du corps, surtout en profondeur : vu de côté, le geste garde son dessin.
-    function contourner(from,dir,sauf,queue=-.16,bout=CLUB){
+    function contourner(from,dir,sauf,queue=.16,bout=CLUB){
       const caps=corps.filter(c=>!sauf.includes(c.o)).map(({o,a,b,r})=>{const at=v=>v.clone().multiply(o.scale).applyQuaternion(o.quaternion).add(o.position);return {a:at(a),b:at(b),r}});
       const q=V(),axis=V(),n=V();
       for(let i=0;i<14;i++){
@@ -1030,11 +1030,11 @@ const chargePoses=[
         }
       }
       else if(fresque){
-        // La garde de sa planche : très large, le pinceau en travers du corps, les poils vers l'adversaire. Toutes ses poses partent de là.
+        // La garde demandée par Alexandre : de dos, très large, le pinceau en diagonale derrière elle, les poils près du sol devant. Tous ses gestes partent de là.
         if(a!==repos.a||!same)repos.t=t;repos.a=a;
         const q=alessiaGestes.garde(t);({x,y,lean,yaw}=q);turnHead=q.turn;headTilt=q.tilt;
         for(let i=0;i<2;i++){hands[i].set(...q.h[i]);feet[i].set(...q.f[i])}
-        club.set(...q.club);joint=1;
+        club.set(...q.club);joint=q.joint;ouvert=!p.play;
       }
       if(run){
         // La foulée commune (locomotion.js), au profil et aux jambes de l'athlète ; la distance courue donne la phase, le pied d'appui ne glisse donc pas.
@@ -1789,7 +1789,7 @@ const chargePoses=[
         reach(toe,hip,fold(K1,K2),(wheel?1.247/1.122:1.03)*(K1+K2));
         // Le genou suit l'avant de la jambe ; s'il passait sous le sol (fente basse, jambe arrière), la hanche
         // tourne la jambe du plus petit angle qui le garde au-dessus (.24 : épaisseur d'une cuisse en pantalon large).
-        const kneeTo=(ouvert&&i?toe.clone().add(muay?V(-.3,.5,.4):V(-.4,.5,0)):front(toe,hip)).add(V(0,.131,s*.346)),legAxis=toe.clone().sub(hip).normalize();
+        const kneeTo=(ouvert&&(fresque?!i:i)?toe.clone().add(muay?V(-.3,.5,.4):V(-.4,.5,0)):front(toe,hip)).add(V(0,.131,s*.346)),legAxis=toe.clone().sub(hip).normalize();
         let best=kneeTo.clone(),high=-Infinity;
         for(const turn of [0,.5,-.5,1,-1,1.6,-1.6]){
           const t=kneeTo.clone().applyAxisAngle(legAxis,turn),y=bendAt(hip,toe,t,K1,K2).y;
@@ -1800,8 +1800,8 @@ const chargePoses=[
         kneeTo.copy(best);
         chain(limb.thigh,limb.shin,hip,toe,kneeTo,K1,K2);
         if(fresque&&i&&!p.court){
-          // joint : 1, les deux mains sur le manche ; 0, la main avant seule ; -1, la main arrière seule.
-          poing(grip,sides[0].fingers);if(joint<0)grip.lerp(wrist,min(1,-joint));club.normalize();
+          // joint : 1, les deux mains sur le manche ; 0, la main 0 seule ; -1, la main 1 seule ; 2, les deux, et c'est la main 1 qui est près des poils.
+          poing(grip,sides[0].fingers);const tete=saturate(joint-1);grip.lerp(wrist,joint<0?min(1,-joint):tete);club.normalize();
           const lourd=a==='down'||a==='heavyD',up=V(sin(roll),cos(roll),0),haut=()=>pivot.position.y+grip.dot(up);
           // Le bas du manche rencontre le sol : le pinceau coulisse dans la main au lieu de le traverser. Les poils, eux, restent au-dessus.
           const glisse=()=>{const c=club.dot(up);decale=p.ground&&c>.05?max(0,min(1.35,QUEUE-(haut()-.02)/c)):0};
@@ -1810,9 +1810,9 @@ const chargePoses=[
           glisse();
           if(joint>0){
             // La main arrière glisse le long du manche jusqu'au point le plus proche de sa pose.
-            let l=max(-1.4,min(.8,wrist.clone().sub(grip).dot(club)));if(abs(l)<.24)l=l>0?.24:-.24;
+            let l=max(-1.4,min(.8,wrist.clone().sub(grip).dot(club)));if(!tete&&abs(l)<.24)l=l>0?.24:-.24;
             const hold=grip.clone().addScaledVector(club,l);
-            wrist.lerp(hold.addScaledVector(hold.clone().sub(shoulder).normalize(),-.07),joint);reach(wrist,shoulder,fold(L1,L2),1.03*(L1+L2));
+            wrist.lerp(hold.addScaledVector(hold.clone().sub(shoulder).normalize(),-.07),min(1,joint));reach(wrist,shoulder,fold(L1,L2),1.03*(L1+L2));
           }
         }
         if(golf&&i&&!p.court){
@@ -1858,7 +1858,7 @@ const chargePoses=[
         chain(limb.upper,limb.lower,shoulder,wrist,elbow,L1,L2);
         limb.shoe.position.copy(toe);
         const toeAngle=mix(rolling||toe.y>-.975?toeLift[i]:0,i?rotation-TAU:rotation,support);
-        limb.shoe.rotation.set(0,i?ouvert?muay?-1.9:-2.75:-.34:ouvert&&muay?-.5:.169,toeAngle,'ZXY');
+        limb.shoe.rotation.set(0,i?ouvert&&!fresque?muay?-1.9:-2.75:-.34:ouvert&&muay?-.5:ouvert&&fresque?2.8:.169,toeAngle,'ZXY');
         limb.fingers.position.copy(wrist);
         const angle=handAngle!==null&&ballHand===i?handAngle:Math.atan2(wrist.y-knee.y,wrist.x-knee.x);
         const flat=rotation+(i?0:PI);

@@ -6,11 +6,12 @@
 window.alessiaGestes=(()=>{
  const {sin,cos,PI,min,max,abs,hypot}=Math,TAU=PI*2,sat=x=>min(1,max(0,x)),lisse=x=>{x=sat(x);return x*x*(3-2*x)},mix=(a,b,k)=>a+(b-a)*k,de=(d,a,b)=>lisse((d-a)/(b-a));
  const axe=(a,b)=>{const d=a.map((v,n)=>v-b[n]),l=hypot(...d);return d.map(v=>v/l)};
+ // De dos, le soleil de son gilet face à la caméra : la main 0 haut derrière, au bout du manche ; la main 1 bas devant, près des poils (joint 2).
  function garde(t){
-  const s=sin(t*2),c=sin(t*2-.8),h=[[.52,1.68+.016*s,.04],[-.5,1.05+.01*c,.42]];
-  return {x:-.04+.008*s,y:.93+.011*s,lean:-.03-.008*s,yaw:.74,turn:1.05,tilt:.02,h,f:[[.6,.119,-.2],[-.64,.119,.24]],club:axe(...h)};
+  const s=sin(t*2),c=sin(t*2-.8),h=[[-.62,1.8+.014*s,-.24],[.7,.76+.012*c,-.2]];
+  return {x:-.02+.008*s,y:.71+.012*s,lean:.02+.008*s,yaw:2.66,turn:1.3,tilt:-.02,h,f:[[-.72,.119,-.06],[.74,.119,.06]],club:axe(h[1],h[0]),joint:2};
  }
- // Au repos, elle juge son œuvre : le pinceau planté, un pouce tendu pour prendre la mesure de l'adversaire.
+ // Au repos, elle juge son œuvre sans quitter ses appuis : le pinceau dressé derrière elle, le bras tendu pour prendre la mesure de l'adversaire.
  const REPOS=6,DUREE=3.2,mesure=calme=>{const c=calme-REPOS;if(c<0)return 0;const k=(c%(DUREE+5))/DUREE;return k>1?0:lisse(k*6)*lisse((1-k)*6)};
  // Fin de match, d'après p.fin : 0 elle signe dans l'air, 1 elle caresse le lion, 2 elle s'appuie sur son pinceau. p.depuis : secondes depuis l'écran de résultat.
  function victoire(p,t,{stance,target,aim,regle},vers){
@@ -47,7 +48,7 @@ window.alessiaGestes=(()=>{
   }
   if(a==='idle'){
    const w=mesure(o.calme);
-   if(w){stance(-.04,1.1,-.06,.72,w);pieds(.34,.119,-.36,.119,w);target(1,-.42,1.42,.42,w);target(0,.94,1.78+.012*sin(t*3),.02,w);vers(.03,1,0,w);regle({joint:1-2*w,tilt:.02+.09*w})}
+   if(w){stance(-.12,.76,-.04,2.3,w);target(0,-.56,1.3,-.3,w);target(1,.9,1.62+.012*sin(t*3),.02,w);vers(-.05,1,-.05,w);regle({joint:2-2*w,tilt:-.02+.1*w})}
    return;
   }
   if(run){

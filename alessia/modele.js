@@ -243,13 +243,14 @@
  const FORMES={side:'lance',heavy:'lance',airF:'lance',airB:'lance',specialF:'lance',up:'ruban',heavyU:'ruban',airU:'ruban',specialU:'ruban',down:'marteau',heavyD:'marteau',airD:'marteau'};
  const forme=p=>{const a=p.act,k=p.hold?.key||a?.releaseKey,nom=FORMES[k==='specialF'?k:a?.m?a.key:''];if(!nom)return ['pinceau',1];const n=a?.t??99,P=a?.m?.prep||1,fin=a?.m?P+a.m.active+a.m.recovery*.55:999;if(n>fin)return ['pinceau',1];const c=a?.charging?a.charge/60:(a?.charge||0)/60;return n<P*.3?['pinceau',1]:[nom,(.35+.65*lisse((n-P*.3)/(P*.55)))*(1+.22*c)]};
 
- // ── Le lion. Il ne quitte pas sa peintre : posé devant son pied avant en garde, au galop à la course, en vol dès qu'elle quitte le sol.
+ // ── Le lion. Il ne quitte pas sa peintre : posé derrière elle en garde, il passe devant pour frapper, au galop à la course, en vol dès qu'elle quitte le sol.
  // Rend sa place [x, y], son allure et son inclinaison, dans le repère du corps (x vers l'adversaire).
- function placeDuLion(p,t){
+ // de : sa place quand le geste a commencé.
+ function placeDuLion(p,t,de){
   const a=p.anim,A=p.act,n=A?.t??0,m=A?.m,P=m?.prep||0;
-  if(a==='jab3'&&m){const k=n<P?lisse((n-P*.35)/(P*.75)):1-lisse((n-P-m.active-1)/(m.recovery*.8));return {x:mix(.78,1.55,k),y:mix(0,.62,k)+.12*sin(PI*k),mode:k>.05?'bond':'garde',k,net:true}}
-  if(a==='special'&&m){const k=n<P?lisse(n/(P*.7)):1-lisse((n-P-4)/14);return {x:mix(.78,n<P?.62:.98,k),y:0,mode:'pousse',k,net:true}}
-  if(p.act?.releaseKey==='grab'&&p.act.releaseDirection===-2){const k=1-lisse((n-10)/16);return {x:mix(.78,.95,k),y:.45*k,mode:k>.05?'bond':'garde',k,net:true}}
+  if(a==='jab3'&&m){const k=n<P?lisse((n-P*.35)/(P*.75)):1-lisse((n-P-m.active-1)/(m.recovery*.8));return {x:mix(n<P?de:.78,1.55,k),y:mix(0,.62,k)+.12*sin(PI*k),mode:k>.05?'bond':'garde',k,net:true}}
+  if(a==='special'&&m){const k=n<P?lisse(n/(P*.7)):1-lisse((n-P-4)/14);return {x:n<P?mix(de,.62,k):mix(.78,.98,k),y:0,mode:'pousse',k,net:true}}
+  if(p.act?.releaseKey==='grab'&&p.act.releaseDirection===-2){const k=1-lisse((n-10)/16);return {x:mix(de,.95,k),y:.45*k,mode:k>.05?'bond':'garde',k,net:true}}
   if(a==='win'&&p.fin===0)return {x:-.42,y:0,mode:'assis',k:1};
   if(a==='win'&&p.fin===1)return {x:.92,y:0,mode:'assis',k:1};
   if(a==='poster'||a==='win'||a==='defaite')return {x:a==='poster'?.86:.8,y:0,mode:'assis',k:1};
@@ -257,8 +258,9 @@
   if(!p.ground||p.held||/^(hurt|tumble|ledge|double|specialU|rebirth)/.test(a))return {x:-.62,y:.95+.06*sin(t*5),mode:'vol',k:1};
   if(/^(lying|rise|tech|getup|techroll|riseroll|dodge|heavyD|down|dash)/.test(a))return {x:-1.05,y:0,mode:'garde',k:1};
   if(/^(side|heavy$|specialF|throw|grab|ult)/.test(a))return {x:-.2,y:0,mode:'garde',k:1};
+  if(/^(jab2?|up|heavyU)$/.test(a))return {x:.78,y:0,mode:'garde',k:1};
   if(a==='specialD')return {x:.1,y:0,mode:'assis',k:1};
-  return {x:.95,y:0,mode:'garde',k:1};
+  return {x:-1.5,y:0,mode:'garde',k:1};
  }
 
  const origine=window.makeAthlete;
@@ -287,6 +289,7 @@
   const serrer=s=>{const h=parts['main'+s],b=parts['avant-bras'+s];y.set(0,-1,0).applyQuaternion(club.quaternion);x.set(0,1,0).applyQuaternion(b.quaternion);
    const k=y.dot(x),PLI=.72;w.copy(y).addScaledVector(x,-k);if(w.lengthSq()<1e-4)w.set(0,1,0).applyQuaternion(h.quaternion);w.normalize();
    const a=max(-PLI,min(PLI,Math.asin(borne(k,-1,1))));y.copy(w).multiplyScalar(cos(a)).addScaledVector(x,sin(a));x.multiplyScalar(cos(a)).addScaledVector(w,-sin(a));h.quaternion.setFromRotationMatrix(mat.makeBasis(x,y,q.crossVectors(x,y)));h.geometry=poings[s]};
+  const tourne=new T.Quaternion(),paume=s=>V().copy(creux).applyQuaternion(parts['main'+s].quaternion).add(parts['main'+s].position);
   // Distance de la paume au manche.
   const loin=s=>{const h=parts['main'+s];d.copy(creux).applyQuaternion(h.quaternion).add(h.position).sub(club.position);y.set(0,1,0).applyQuaternion(club.quaternion);const l=d.dot(y);return l>.7&&l<3.2?d.addScaledVector(y,-l).length():9};
 
@@ -295,7 +298,8 @@
   let suivi=null;
   const poserLion=(p,t)=>{
    lion.visible=!p.court&&!o.sansLion;if(!lion.visible)return;
-   const b=placeDuLion(p,t),dt=suivi?t-suivi.t:1,neuf=!suivi||dt<0||dt>.3,k=neuf||b.net?1:1-Math.exp(-dt*(b.mode==='vol'?7:9));if(neuf)suivi={x:b.x,y:b.y,face:p.face,tour:0};
+   if(suivi&&suivi.a!==p.anim){suivi.a=p.anim;suivi.de=suivi.x}
+   const b=placeDuLion(p,t,suivi?.de??-1.5),dt=suivi?t-suivi.t:1,neuf=!suivi||dt<0||dt>.3,k=neuf||b.net?1:1-Math.exp(-dt*(b.mode==='vol'?7:9));if(neuf)suivi={x:b.x,y:b.y,face:p.face,tour:0};
    if(p.face!==suivi.face){suivi.face=p.face;suivi.x*=-1;suivi.tour=PI}
    const avance=neuf?0:(b.x-suivi.x)*k;suivi.t=t;suivi.x+=(b.x-suivi.x)*k;suivi.y+=(b.y-suivi.y)*k;suivi.tour*=neuf?0:Math.exp(-dt*14);
    const vole=lisse(suivi.y/.3),mode=b.mode,pas=mode==='galop'?t*13:abs(avance)>.004&&!b.net?t*15:0,s=sin(t*2.3);
@@ -311,13 +315,15 @@
   };
 
   let vole=0;const pose=o.pose;o.pose=(p,t)=>{
-   pose(p,t);vole=p.anim==='run'||!p.ground||p.act?.m||p.anim==='dodge'?1:p.anim==='idle'||p.anim==='guard'?.3:0;
+   pose(p,t);vole=p.anim==='run'||!p.ground||p.act?.m||p.anim==='dodge'?1:p.anim==='idle'?.8:p.anim==='guard'?.3:0;
    for(const s of ['1','-1']){tourner(parts['cuisse'+s],parts['jambe'+s]);tourner(parts['bras'+s],parts['avant-bras'+s]);parts['main'+s].geometry=mains[s]}
    const h=humeur(p);for(const k in faces)faces[k].visible=k===h;
    if(club.visible){
     const [nom,k]=forme(p);for(const n in bouts){const b=bouts[n];b.visible=n===nom;if(b.visible){b.scale.set(n==='lance'?1:n==='marteau'&&p.anim==='airD'?k*1.35:k,n==='marteau'?k:1,n==='lance'?1:k);if(n==='lance'){const l=k;b.scale.y=l;b.position.y=.58*(1-l)}else b.position.y=n==='marteau'?.4*(1-k):0}}
     const e={'-1':loin('-1'),1:loin('1')},prise=e['-1']<=e[1]?'-1':'1',autre=prise==='1'?'-1':'1';
-    if(e[prise]<.3){w.copy(creux).applyQuaternion(parts['main'+prise].quaternion);const avant=w.clone();serrer(prise);club.position.add(d.copy(creux).applyQuaternion(parts['main'+prise].quaternion).sub(avant));if(loin(autre)<.17)serrer(autre)}
+    if(e[prise]<.3){w.copy(creux).applyQuaternion(parts['main'+prise].quaternion);const avant=w.clone();serrer(prise);club.position.add(d.copy(creux).applyQuaternion(parts['main'+prise].quaternion).sub(avant));
+     // Les deux mains écartées : le manche pivote un peu dans la première pour passer aussi dans la seconde.
+     const A=paume(prise),B=paume(autre),e=loin(autre);if(e<.34&&A.distanceTo(B)>.7){const bout=club.position.clone().sub(A);y.set(0,1,0).applyQuaternion(club.quaternion);w.copy(B).sub(A).normalize();if(w.dot(y)<0)w.negate();tourne.setFromUnitVectors(y,w);club.quaternion.premultiply(tourne);club.position.copy(bout.applyQuaternion(tourne).add(A));serrer(prise);serrer(autre)}else if(e<.17)serrer(autre)}
    }
    poserLion(p,t);
   };
