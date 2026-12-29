@@ -261,7 +261,7 @@ function fighterPanel(g,p,t){
  if(full)slab(-9-3*beat,118+3*beat,742-3*beat,122+6*beat,cfg.flash?glow:paper);
  slab(-4,113,747,112,ink);slab(0,109,751,104,col);if(jolt>.02){c.globalAlpha=Math.min(1,jolt)*(cfg.flash?1:.5);slab(0,109,751,104,red);c.globalAlpha=1}
  const w=full?128+4*beat:126;
- c.save();c.beginPath();for(const [d,y] of [[20,700],[129,700],[123,751],[109,855],[0,855],[14,751]])c.lineTo(at(d),y);c.clip();portrait(p.id,at(62)-w/2,855-w*.985,w,!!p.i);c.restore();
+ c.save();c.beginPath();for(const [d,y] of [[20,700],[129,700],[123,751],[109,855],[0,855],[14,751]])c.lineTo(at(d),y);c.clip();portrait(g.ids[p.i],at(62)-w/2,855-w*.985,w,!!p.i);c.restore();
  outlined(who(p.i),at(3),844,24,paper,side,60);
  // Ressource propre à l'athlète, sur le bord du portrait.
  const stock=[p.ball?p.bonus?3:2:p.bonus?3:1,p.flow,p.ball?.level||0,p.rocks,p.rhythm?(p.beatLinks?.length||0)+1:p.act?.links?.length||0,g.ps[1-p.i].mark?g.ps[1-p.i].seals:0,p.arms,p.air,p.hole?.n||0][p.id];
@@ -279,7 +279,7 @@ function fighterPanel(g,p,t){
  if(camps){if(rich())matchTouches(g,p,at,838)}
  else if(g.mode!==2&&g.rules?.win!==1){
   // Une tête par vie, grise une fois perdue. Au-delà de trois, elles rapetissent et le nom se resserre.
-  const n=g.sudden?1:g.stocks+modOf(p,'lives',0),[step,z]=n>3?[Math.min(27,108/(n-1)),38]:[37,50],tetes=getPortrait(p.id,p.i).tetes;
+  const n=g.sudden?1:g.stocks+modOf(p,'lives',0),[step,z]=n>3?[Math.min(27,108/(n-1)),38]:[37,50],tetes=getPortrait(g.ids[p.i],p.i).tetes;
   for(let i=n;i-->0;){c.save();c.translate(at((n>3?159:162)+i*step),834);c.scale(s,1);c.drawImage(tetes[i<p.lives?p.i:2],-z/2,-z/2,z,z);c.restore()}
  }
  if(cfg.hud&&!camps)outlined(nameOf(p).toUpperCase(),at(392),836,25,paper,p.i?'left':'right',g.stocks+modOf(p,'lives',0)>3?100:130);

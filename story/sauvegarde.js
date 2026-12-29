@@ -18,7 +18,7 @@ const Partie=(()=>{
   const out={};for(const [k,r] of court(v,30)){const h={};for(const [w,t] of court(obj(r).h,12)){const l=court(t,20).filter(([,x])=>Number.isFinite(x)&&x>=.3&&x<=99);if(l.length)h[w]=Object.fromEntries(l.map(([a,x])=>[a,Math.round(x*10)/10]))}out[k]={n:whole(obj(r).n,0,999,0),g:whole(obj(r).g,0,999,0),h}}
   return out;
  }
- const neuve=()=>({v:V,acte:1,nom:'',fiche:wardrobe.fresh(),style:null,xp:0,niveau:1,points:0,stats:Object.fromEntries(STATS.map(k=>[k,0])),maitrise:Array(10).fill(0),speciaux:[null,null,null,null],
+ const neuve=()=>({v:V,acte:1,nom:'',fiche:wardrobe.fresh(),style:null,xp:0,niveau:1,points:0,stats:Object.fromEntries(STATS.map(k=>[k,0])),maitrise:Array(10).fill(0),speciaux:[null,null,null,null,null],
   etape:'reveil',drapeaux:{},relations:{},garde:{},objets:{},pv:Regles.SANTE.depart,pins:{},epingles:Array(Regles.SEUILS.length).fill(null),effets:{},chance:false,repos:'maison',lieu:{id:'chambre',x:-2.2,z:-1.4,dir:0},heure:'aube',jour:1,album:[],temps:0,le:0,pose:0,vus:[],rivaux:{}});
  function lire(d){
   d=obj(d);if(d.v>V||!whole(d.v,1,V,0))return null; // une partie d'une version future n'est pas abîmée : elle est refusée
@@ -29,9 +29,11 @@ const Partie=(()=>{
   // Chaque niveau vaut un point : le total se vérifie, un fichier retouché ne donne pas plus fort que prévu.
   while(STATS.reduce((s,k)=>s+p.stats[k],0)>p.niveau-1){const k=STATS.reduce((a,b)=>p.stats[b]>p.stats[a]?b:a);p.stats[k]--}
   p.points=p.niveau-1-STATS.reduce((s,k)=>s+p.stats[k],0);
-  if(Array.isArray(d.maitrise))p.maitrise=p.maitrise.map((_,i)=>whole(d.maitrise[i],0,999,0));if(Array.isArray(d.speciaux))p.speciaux=p.speciaux.map((_,i)=>whole(d.speciaux[i],0,9,p.style));
+  if(Array.isArray(d.maitrise))p.maitrise=p.maitrise.map((_,i)=>whole(d.maitrise[i],0,999,0));
   const vieille=d.jour==null,tard=vieille&&ANCIENNE_FIN.includes(d.etape);p.etape=tard?'cours':ETAPES.includes(d.etape)?d.etape:'reveil';if(p.style==null&&ETAPES.indexOf(p.etape)>ETAPES.indexOf('choix'))p.etape='labo';
   p.drapeaux=table(d.drapeaux,x=>x===true||Number.isInteger(x));p.relations=table(d.relations,x=>whole(x,-20,100,null)!=null);p.garde=table(d.garde,x=>x===true);p.objets=table(d.objets,x=>whole(x,1,99,null)!=null);
+  // Un geste d'une autre discipline ne reste en place que si un coach l'a appris au joueur.
+  p.speciaux=p.speciaux.map((_,n)=>{const i=whole((Array.isArray(d.speciaux)?d.speciaux:[])[n],0,9,p.style);return sait(p,i,n)?i:p.style});
   p.lieu={id:word(L.id,'chambre'),x:fin(L.x)?clamp(L.x,-420,420):0,z:fin(L.z)?clamp(L.z,-420,420):0,dir:fin(L.dir)?L.dir:0};p.heure=tard?'apresmidi':HEURES.includes(d.heure)?d.heure:'matin';
   p.jour=whole(d.jour,1,JOURS,p.etape==='coach'?2:apres(p,'journee')?3:1);if(vieille&&p.style!=null&&apres(p,'journee'))p.drapeaux.coach??=p.style+1;
   // Une photo : son nom et une petite image JPEG prise dans le jeu. Rien d'autre n'entre.
@@ -76,5 +78,7 @@ const Partie=(()=>{
  const lien=(p,id)=>p.drapeaux['lien_'+id]|0,nouer=(p,id,n)=>{if(n>lien(p,id)){p.drapeaux['lien_'+id]=min(5,n);p.drapeaux['lienj_'+id]=p.jour}},
   // Son histoire ne se raconte pas le jour même : il faut revenir.
   confie=(p,id)=>lien(p,id)===3&&p.jour>(p.drapeaux['lienj_'+id]|0);
- return {souvenirs,KEY,V,SLOTS,TOP,STATS,ETAPES,HEURES,PALIERS,nom,neuve,lire,tout,poser,exporter,importer,xpPour,gagner,placer,palier,mods,lier,apres,sombre,demain,photo,lien,nouer,confie,oublier(){memoire=null}};
+ // Les cinq gestes d'une discipline : quatre spéciaux, puis l'Ultime. Les siens sont acquis ; ceux des autres s'apprennent un par un chez leur coach (story/apprendre.js), et l'affinité ouvre les suivants.
+ const GESTES=['special','specialF','specialU','specialD','ult'],AFFINITE=[0,24,36,48,60],sait=(p,i,n)=>i===p.style||!!p.drapeaux['geste_'+i+'_'+n],appris=(p,i)=>GESTES.filter((_,n)=>i!==p.style&&sait(p,i,n)).length;
+ return {GESTES,AFFINITE,sait,appris,souvenirs,KEY,V,SLOTS,TOP,STATS,ETAPES,HEURES,PALIERS,nom,neuve,lire,tout,poser,exporter,importer,xpPour,gagner,placer,palier,mods,lier,apres,sombre,demain,photo,lien,nouer,confie,oublier(){memoire=null}};
 })();

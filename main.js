@@ -76,6 +76,8 @@ function matchJobs(){
    const swim=game.match?.camps?[...sharks.values()]:[];for(const o of swim){courtView.spectral(o,.5);o.root.visible=true}present(world,cam);for(const o of swim)o.root.visible=false})],
   ['SONS ET MUSIQUE',()=>Promise.all([soundsReady,doublage.prepare(ids)]),true],['IMAGES',()=>art.pret(),true],['EFFETS SPÉCIAUX',()=>Promise.all([compileShaders(),compileFilms()]),true],
   ...film.warm(game).map(fn=>['CINÉMATIQUES',off(fn)]),
+  // Histoire : le corps du joueur dans chaque discipline dont il a appris un geste, sinon son premier emprunt saccade.
+  ...[...new Set(game.emprunts?.gestes.filter(Boolean))].map(o=>['ANIMATIONS',off(()=>{const p=game.ps[0];[0,1,2,3].forEach(k=>ghostModel(k,0,o.id));if(o.id===7)getShark(0);if(o===game.emprunts.gestes[4])getCloseUp(o.id,0);Object.assign(p,o);fightScene(game,0,1);Object.assign(p,game.emprunts.sien)})]),
   ['ENTRÉE EN SCÈNE',off(()=>{fightScene(game,0,1);resetCamera()})]
  ];
 }

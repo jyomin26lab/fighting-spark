@@ -54,24 +54,22 @@ const combat=(()=>{
   {but:[['flag',1,['bas','special']],['pot',1,['special']]]},
   {but:[['lotus',1,['bas','special']],['eclos',1,['special']]]}
  ];
- // Le défi de Venus : ses rayons ne se gardent qu'à l'instant où ils arrivent. Quatrième valeur d'une étape : ce que l'événement doit porter en plus.
- MISSIONS.lotus={but:[['block',3,['guard'],0,'juste']],pilote:'rayon'};
+ // Une leçon compte des événements du joueur ; un défi (defis.js) a sa propre règle. Les deux donnent la même chose au match : des étapes et un pilote.
+ const etapes=m=>typeof m==='string'?[defis[m]]:MISSIONS[m].but.map(([type,n,touches,tenir])=>({n,touches,tenir,vu:g=>g.events.some(e=>e.type===type&&e.i===0)}));
  // Le partenaire attaque lentement, de près, et s'arrête : de quoi garder, esquiver ou encaisser.
  function attaque(g,f){const p=g.ps[0],q=g.ps[1],d=p.x-q.x;if(abs(d)>1.7)return {x:Math.sign(d)*.7};if(q.act||f%(p.act?.charging?24:95))return {};q.face=Math.sign(d)||1;return {light:true}}
  // Le gardien ne quitte pas sa cage : il suit la balle du regard, saute et la repousse.
  function gardien(g){const p=g.ps[1],b=g.match?.ball,but=g.env.goals.find(z=>z.s>0);if(!b||!but)return vide();const tout=b.x>but.mouth-7,x=but.mouth-(tout?2.2:1.4)-p.x,pres=hypot(b.x-p.x,b.y-1.2-p.y)<2.1,relache=g.clock%14<7;return {x:abs(x)>.35?Math.sign(x)*.8:tout?-.3:0,y:0,jump:tout&&b.y>p.y+2.4&&b.x>but.mouth-4&&p.ground&&relache,light:pres&&!p.act&&relache}}
- // Elle garde ses distances et tire à intervalles réguliers : le miroir s'ouvre toujours pareil avant le rayon.
- const tireuse=(g,f)=>{const p=g.ps[0],q=g.ps[1];if(!q.act)q.face=Math.sign(p.x-q.x)||1;return f%130===60?{special:true}:{}};
- const pilotes={attaque,rayon:tireuse},vide=()=>({x:0,y:0});
+ const pilotes={attaque},vide=()=>({x:0,y:0});
 
  // ── Pendant le match.
  function avant(inputs){
   const o=cours;if(!o)return;if(o.gardien)inputs[1]=gardien(game);if(!o.pas)return;const g=game,s=o.pas[o.i];o.f++;
   if(!s){inputs[1]=vide();return}
-  if(o.but)inputs[1]={...vide(),...pilotes[o.pilote]?.(g,o.f)};
+  if(o.but)inputs[1]={...vide(),...o.pilote?.(g,o.f,o.memoire)};
   else inputs[1]={...vide(),...(s.demo(o.f)||{})};
   // Le modèle reste à sa place, face au joueur, et ne prend pas de coups perdus.
-  const q=g.ps[1];if(!o.but&&!q.act&&q.ground&&s.id!=='bouge'){q.x+=(5-q.x)*.2;q.face=-1}if(o.but&&q.hp>60)q.hp=60;g.ps[0].hp=min(g.ps[0].hp,40);
+  const q=g.ps[1];if(!o.but&&!q.act&&q.ground&&s.id!=='bouge'){q.x+=(5-q.x)*.2;q.face=-1}if(o.but)q.hp=min(q.hp,s.usure??60);g.ps[0].hp=min(g.ps[0].hp,40);
   if(o.but&&o.style===6)g.ps[0].meter=max(g.ps[0].meter,0);
  }
  function apres(){
@@ -79,7 +77,7 @@ const combat=(()=>{
   if(o.perce&&!g.accord.cuirasse&&!fini){if(++o.f>50)terminer(true);return}
   if(!o.pas)return;if(o.repos>0){if(!--o.repos){o.i++;o.f=0;o.etat={};o.pas[o.i]?.entree?.(g);if(!o.pas[o.i])terminer(true)}return}
   const s=o.pas[o.i];if(!s)return;let ok;
-  if(o.but){for(const e of g.events)if(e.type===s.type&&e.i===0&&(!s.avec||e[s.avec]))o.etat.n=(o.etat.n||0)+1;ok=(o.etat.n||0)>=s.n}else ok=s.vu(g,o.etat,g.events);
+  if(o.but){if(s.vu(g,o.etat)){o.etat.n=(o.etat.n||0)+1;if(o.etat.n<s.n)s.place?.(g,o.etat.n)}ok=(o.etat.n||0)>=s.n}else ok=s.vu(g,o.etat,g.events);
   if(ok){o.repos=46;sound('ready');vibrate(0,8,90)}
  }
  function terminer(gagne,abandon=false){if(fini)return;fini={gagne,abandon,subi:game?.stats[1].damage||0};film.stop();ko.reset();recit.veil.k=recit.veil.to=1;recit.veil.c='#fff';go('aventure')}
@@ -108,12 +106,14 @@ const combat=(()=>{
   const P=recit.P,sien=o.joueur??P.style,k0=HK(sien),look1=o.look||null,k1=look1?'pnj:'+(o.qui||o.id||'x')+JSON.stringify(look1):null;
   casting=[{key:k0,look:P.fiche,name:P.nom},look1?{key:k1,look:look1,name:tr(o.nom)}:null];corps(k0,sien,P.fiche);yield;if(look1){corps(k1,o.style,look1);yield}
   avantIds??=[ids.slice(),arena,mode];ids=[sien,o.style];arena=ARENES[o.arene]??o.arene;mode=1;score=[0,0];
-  const pas=o.tuto?PAS:o.mission!=null?MISSIONS[o.mission].but.map(([type,n,touches,tenir,avec])=>({type,n,touches,tenir,avec})):null;
+  const pas=o.tuto?PAS:o.mission!=null?etapes(o.mission):null;
   regles={level:o.niveau??.5,minutes:o.minutes??3,stocks:o.vies??2,seed:7+floor(P.temps)%9973,mode:pas?2:1,mods:[Partie.mods(P),o.mods||{}],bodies:[k0,k1],styles:[null,manieres(o)],...o.regles};
-  if(pas)regles.minutes=0;cours={pas,gardien:o.gardien,but:o.mission!=null,style:o.mission,pilote:MISSIONS[o.mission]?.pilote,i:0,f:0,etat:{},repos:0};fini=null;
+  if(pas)regles.minutes=0;cours={pas,gardien:o.gardien,but:o.mission!=null,style:o.mission,pilote:defis[o.mission]?.pilote||pilotes[MISSIONS[o.mission]?.pilote],memoire:{},i:0,f:0,etat:{},repos:0};fini=null;
   // La seconde discipline a son propre corps, bâti avant le premier coup.
   if(o.accord){const k2=HK(o.accord.autre);corps(k2,o.accord.autre,P.fiche);regles.accord={sien:{id:sien,body:k0},autre:{id:o.accord.autre,body:k2},libre:!!o.accord.libre,cuirasse:o.accord.cuirasse||0};cours.perce=!!o.accord.cuirasse;yield}
-  setupMatch();if(pas){game.ps[0].x=-2.4;game.ps[1].x=pas===PAS?5:1.6}yield;
+  // Les gestes appris chez les coachs, là où le joueur les a placés (menu Techniques). Une leçon, un sport ou un brouilleur imposent leurs propres règles.
+  else if(o.joueur==null&&!o.tuto&&!o.regles?.sport&&P.speciaux.some(i=>i!=null&&i!==sien)){const L={};for(const i of new Set(P.speciaux))if(i!=null&&i!==sien){L[i]={id:i,body:HK(i)};corps(L[i].body,i,P.fiche);yield}regles.emprunts={sien:{id:sien,body:k0},gestes:P.speciaux.map(i=>L[i]||null)}}
+  setupMatch();if(pas){game.ps[0].x=-2.4;game.ps[1].x=pas===PAS?5:1.6;pas[0].place?.(game,0)}yield;
  }
  // Corps, portraits et reflets de l'adversaire rendus après le combat : les rencontres ne s'accumulent pas en mémoire.
  function vider(){

@@ -17,6 +17,8 @@ const chapitreDevenir=o=>{
   sound('hist',0,.8,'porte');yield* fade(1,5);scene(...petits(),...masques(),un('mei',{x:1.7,z:-9.2,dir:S}),un('ren',{x:-1.6,z:-9.2,dir:S}));place('hero',.1,-9.4,S);cut([1.5,1.75,-11.8],[0,1.35,-6],46);yield* fade(0,6);
   yield* dit(A,'10','dos','calme',{cam:false});yield* dit(A,'11','explique','calme',{plan:'epaule'});const i=yield* choix('dev_a','dev_b');flag('null_question',i+1);
   if(i){yield* dit(A,'12b','attente','calme',{plan:'gros',lent:true});yield* dit(A,'13','incline','calme')}else yield* dit(A,'12a','explique','calme');
+  // Chaque geste appris chez un autre coach a été vu (apprendre.js).
+  if(flag('eux_vus')>1)yield* say(A,'dev_13b',{geste:'montre',humeur:'calme',mots:{n:flag('eux_vus')}});
   yield* dit(B,'14','porte','calme');joue('ren','poings','decide');yield* dit('ren','15','poings','decide',{a:B});yield* dit(B,'16','garde','calme',{a:'hero'});yield* combats();
  }
  const duel=(id,style,q)=>combat.duel({qui:id,look:gens[id].look,nom:'story.nom_'+id,style,arene:'dojo',recit:true,vies:1,xp:80,jetons:3,...q}),autres=n=>n===P().style||n===9;
@@ -42,7 +44,7 @@ const chapitreDevenir=o=>{
   yield* dit(C,'25','recule','surprise',{plan:null,cam:false});yield* say(A,'ruelle_5',{geste:'scanne',humeur:'surprise',plan:'gros',lent:true});yield* say(A,'ruelle_6',{geste:'recule',humeur:'surprise',plan:'gros',lent:true});yield* dit('ren','26','recule','joie',{plan:'gros'});joue('mei','attente','surprise');R.shoot('mei',null,'gros');yield* wait(56);yield* dit(A,'27','garde','decide',{a:'hero'});o.fx(null);h.eclat=0;
   const r3=yield* duel(A,[5,6,7].find(s=>s!==P().style&&s!==n),{niveau:1.35,vies:2,xp:140,jetons:6,accord:{autre:n,libre:true}});if(r3.abandon)return;flag('duel_vesper',r3.gagne?2:1);yield* reprendre();yield* dit(A,r3.gagne?'28a':'28b',r3.gagne?'essouffle':'attente',r3.gagne?'surprise':'calme');yield* secours();
  }
- const souvenir=n=>(flag('coach')===n+1?8:0)+(flag('tech_'+n)?4:0)+(flag('essai_'+n)||0)+(flag('observe_'+n)?1:0);
+ const souvenir=n=>(flag('coach')===n+1?8:0)+(flag('tech_'+n)?4:0)+(flag('essai_'+n)||0)+(flag('observe_'+n)?1:0)+Partie.appris(P(),n)*6;
  const etapes=n=>{flag('climax',n);story.garder()};
  function* reprendre(){joue('mei','attente','inquiet');joue('ren','poings','decide');yield* wait(10)}
  const brouille=on=>o.ambiance(on?'veille':null);

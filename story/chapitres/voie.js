@@ -11,10 +11,12 @@ const chapitreVoie=o=>{
  // On prend un pas de recul : un adulte se regarde d'un peu plus loin.
  function* recul(h,d=2.9,a=.45){const q=h.dir+a,to={x:h.x+d*cos(q),z:h.z-d*sin(q),y:H().y};R.L.slide(to,.34,h.x,h.z);if(Math.hypot(H().x-h.x,H().z-h.z)<2.4)yield* va('hero',[to.x,to.z]);tourne('hero',h.id);tourne(h.id,'hero')}
 
+ // Le Spark d'une discipline autour de quelqu'un : une lueur, puis des éclats.
+ const lueur=(h,i)=>{const {x,z}=h,y=h.y+1.2;let t0=null;return t=>{t0??=t;const k=t-t0,e=min(1,k*1.6);vfx.film(t,(q,s,M)=>{q(M.GLOW,x,y,z,3*e,3*e,i%10,0,{alpha:.7});if(k>.8)q(M.BURST,x,y,z,min(6,(k-.8)*10),min(6,(k-.8)*10),i%10,min(1,(k-.8)*1.5));for(let j=0;j<10;j++){const a=j*.63+k*4,r=.7+e*.8;q(M.SHARD,x+r*cos(a),y-.6+1.6*((j*.37+k*.6)%1),z+r*sin(a),.11,.18,i%10,0,{rot:a})}})}};
  // Sa démonstration : un seul geste, à sa couleur, et le silence d'après.
  function* demonstration(i,id){
-  const h=R.who(id),G=GESTES[i],dir=h.dir,x=h.x,z=h.z;let t0=null;joue(id,G.down,'decide');const de=(r,a)=>[x+r*cos(dir+a),h.y+1.75,z-r*sin(dir+a)];cut(de(5.8,-.3),[x,h.y+1.4,z],40);glide(de(5,-.62),[x,h.y+1.45,z],38,150);yield* wait(34);joue(id,G.left,'decide');h.teinte=cine.nues[i];sound('hist',0,.8,'spark');
-  o.fx(t=>{t0??=t;const k=t-t0,e=min(1,k*1.6),y=h.y+1.2;vfx.film(t,(q,s,M)=>{q(M.GLOW,x,y,z,3*e,3*e,i%10,0,{alpha:.7});if(k>.8)q(M.BURST,x,y,z,min(6,(k-.8)*10),min(6,(k-.8)*10),i%10,min(1,(k-.8)*1.5));for(let j=0;j<10;j++){const a=j*.63+k*4,r=.7+e*.8;q(M.SHARD,x+r*cos(a),y-.6+1.6*((j*.37+k*.6)%1),z+r*sin(a),.11,.18,i%10,0,{rot:a})}})});
+  const h=R.who(id),G=GESTES[i],dir=h.dir,x=h.x,z=h.z;joue(id,G.down,'decide');const de=(r,a)=>[x+r*cos(dir+a),h.y+1.75,z-r*sin(dir+a)];cut(de(5.8,-.3),[x,h.y+1.4,z],40);glide(de(5,-.62),[x,h.y+1.45,z],38,150);yield* wait(34);joue(id,G.left,'decide');h.teinte=cine.nues[i];sound('hist',0,.8,'spark');
+  o.fx(lueur(h,i));
   for(let n=0;n<96&&!R.skip;n++){h.eclat=.5*sin(n/96*PI);if(n===48){joue(id,G.right);sound('hist',0,.6,'choc')}yield}h.eclat=0;o.fx(null);joue(id,'attente',TON[i]);tourne(id,'hero');yield* wait(16);
  }
  // Refaire son geste. Réussi presque sans erreur, le coach s'arrête : ce n'est pas normal. Personne ne dit ce que c'est.
@@ -53,5 +55,5 @@ const chapitreVoie=o=>{
   yield* say('ren','voie_6',{geste:'enthousiaste',humeur:'surprise',mots:{coach:nom(n)}});yield* say('mei','voie_7',{geste:'tablette',humeur:'content'});yield* say('ren','voie_8',{geste:'essouffle',humeur:'rire',a:'mei'});yield* fade(1,30);finScene();
   yield* nuitee();P().heure='journee';etape('journee');P().repos='infirmerie';yield* R.aller('academie',0,44,N);yield* fade(0,24);
  }
- return {visiter,lecon,GESTES,demonstration};
+ return {recul,visiter,lecon,GESTES,demonstration,lueur};
 };

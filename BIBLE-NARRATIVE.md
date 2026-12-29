@@ -225,7 +225,7 @@ Chacun suit cinq étapes de lien : **1** première rencontre, **2** apprentissag
 | Étape | Ce qui la donne | Ce qu’elle ouvre |
 | --- | --- | --- |
 | 1 | Aller le voir | Sa démonstration |
-| 2 | Réussir son défi | Sa technique, à échanger dans le menu (après le chapitre 10) ; son conseil |
+| 2 | Réussir son défi | Il accepte d’enseigner : ses techniques une par une, à choisir dans le menu, son Ultime en dernier ; son conseil. À chaque leçon, un membre de NULL regarde de loin |
 | 3 | Un moment vécu avec lui (festival, service rendu, réponse sincère) | Une scène, une remarque pendant les duels du récit |
 | 4 | Revenir l’écouter, un autre jour | Son histoire, son pin’s signature |
 | 5 | Actes 3 et 4 | Sa tenue, son héritage |
