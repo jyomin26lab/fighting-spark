@@ -28,16 +28,17 @@ const sud=(()=>{
  // ── 01. QUARTIER RÉSIDENTIEL.
  zone('residentiel',{vue:[[-40,34,176],[-30,4,60],[-8,26,128],[-20,6,0],48],bornes:[-172,-188,172,186],heures:HEURES,cam:CAM,
   relief:(x,z)=>4.6*doux((40-z)/210)+1.6*sin(x*.021+1)*cos(z*.016)+2.4*doux((abs(x)-90)/90),
-  horizon(b,p){p.plaine(b);p.mer(b,.15,PI-.15);p.monts(b,PI+.2,TAU-.2,{h:86,n:13});p.collines(b,PI,TAU,{n:16});p.academie(b,-PI/2+.16,{R:300,s:.8});p.ville(b,-PI/2-.12,{R:225,L:120,h:30,n:18});p.collines(b,-.5,.3,{h:18,n:6});p.collines(b,PI-.3,PI+.4,{h:20,n:6})},
+  horizon(b,p){p.plaine(b);p.mer(b,.15,PI-.15);p.monts(b,PI+.2,TAU-.2,{h:86,n:13});p.collines(b,PI,TAU,{n:16});p.academie(b,-PI/2+.16,{R:300,s:.8});p.ville(b,-PI/4,{R:225,L:120,h:30,n:18});p.collines(b,-.5,.3,{h:18,n:6});p.collines(b,PI-.3,PI+.4,{h:20,n:6})},
   plan(Z){
-   const av=Z.route('avenue',6,[[0,252],[0,186],[-2,140],[-6,100],[2,50],[4,6],[-2,-50],[8,-110],[10,-188],[10,-250]],'route');
+   const av=Z.route('avenue',6,[[0,252],[0,186],[-2,140],[-6,100],[2,50],[4,6],[-2,-50],[8,-110],[9,-148]],'route');
    const rm=Z.route('rue_maison',4,[[-4,114],[-36,118],[-62,119.8],[-90,121],[-130,117],[-150,92],[-152,60],[-146,20],[-138,-6],[-136.5,-9]],'rue');
    const rl=Z.route('rue_labo',5,[[4,6],[-30,10],[-66,6],[-106,-4],[-138,-6]],'dalle');
    const re=Z.route('rue_est',4,[[2,52],[40,56],[84,50],[126,44],[146,16],[142,-30],[120,-66],[78,-84],[36,-92],[5,-96]],'rue');
+   const rc=Z.route('rue_centre',5,[[118,-68],[146,-75],[172,-78],[236,-78]],'rue');
    const rp=Z.route('rue_parc',4.4,[[-3,112],[40,116],[90,112],[132,98],[142,70],[136,50],[131,41.5]],'dalle');
    Z.route('venelle_o',2.6,[[-83,117.6],[-80,96],[-74,70],[-78,40],[-70,8]],'terre');Z.route('venelle_e',2.6,[[72,113],[70,92],[78,74],[74,52]],'dalle');Z.route('venelle_n',2.6,[[-2,-50],[-36,-58],[-70,-66],[-104,-74],[-140,-60],[-146,-30],[-139,-8]],'terre');
    Z.route('allee_labo',5.4,[[-104,-5],[-104,-27.5]],'dalle');Z.route('sentier_mer',2.4,[[-128,116],[-142,136],[-128,158],[-84,166],[-36,164],[-2,158]],'terre');Z.route('jeux',2.6,[[44,56],[46,32],[43,11]],'dalle');Z.route('basket',2.6,[[100,48],[98,28],[92,5]],'dalle');Z.route('potager',2,[[122,-96.5],[119,-82],[114.5,-69]],'terre');Z.route('oratoire',2,[[-74.5,69],[-66.8,71]],'terre');Z.route('etang',2.4,[[-44,9],[-46,-8],[-40,-26],[-22,-40],[-3,-46]],'terre');
-   Z.sortie('centre',10,-188,7,0,-1);Z.sortie('plage',0,186,7,0,1);
+   Z.sortie('centre',172,-78,7,1,0);Z.sortie('plage',0,186,7,0,1);
    // La maison du joueur : toit orange, vélo jaune, boîte rouge, jardin derrière.
    Z.pose(-62,110,0,(k,b)=>{
     maisonnee.exterieur(k);
@@ -57,7 +58,7 @@ const sud=(()=>{
    Z.rangee([20,45],[36,47],1,i=>maison(70));Z.rangee([56,44],[88,41],2,i=>maison(72+i));Z.rangee([118,34],[134,16],1,i=>maison(76));Z.rangee([156,-34],[158,26],3,i=>maison(80+i));
    Z.rangee([20,106],[62,107],3,i=>maison(90+i));Z.rangee([84,104],[122,92],2,i=>maison(94+i));Z.rangee([125,113.5],[30,130],6,i=>i===2?null:maison(100+i));
    Z.rangee([128,-44],[96,-70],2,i=>maison(110+i));Z.rangee([28,-103],[86,-94],4,i=>maison(114+i));Z.rangee([70,-74],[24,-82],3,i=>maison(120+i));
-   Z.rangee([-8,-104],[-6,-172],4,i=>maison(130+i));Z.rangee([22,-170],[20,-112],3,i=>maison(140+i));Z.rangee([-14,-64],[-10,-90],1,i=>maison(146));
+   Z.rangee([-8,-104],[-7,-154],3,i=>maison(130+i));Z.rangee([22,-152],[20,-112],2,i=>maison(140+i));Z.rangee([140,-90],[158,-92.4],1,i=>maison(133));Z.rangee([160,-64],[143,-61],1,i=>maison(142));Z.rangee([-14,-64],[-10,-90],1,i=>maison(146));
    // Le long du chemin qui mène au laboratoire : la placette, le verger et son étal, le terrain improvisé, les tournesols, le petit sanctuaire.
    Z.pose(-90.6,108.4,0,k=>coins.placette(k),{sol:[11,11],carte:'place'});Z.pose(-101,72,0,k=>coins.verger(k),{sol:[28,25],fondu:8,carte:'potager'});Z.pose(-81,57,S,k=>coins.etal(k),{sol:[4,3],carte:0});
    Z.ligne('barriere',[[-86,84],[-85.4,62]],{pas:6});Z.ligne('barriere',[[-86,84],[-115,84]],{pas:6});Z.ligne('haie',[[-115.6,84],[-115.6,60]],{pas:8});
@@ -73,12 +74,12 @@ const sud=(()=>{
    for(const [r,x,z] of [[av,-10,146],[av,10,-30],[av,2,-128],[av,10,84],[rl,-114,-9.8]])arret(Z,r,x,z);
    for(const z of [108,14,58,-90])passage(Z,av,0,z);
    [[av,-10,70],[av,9,30],[av,6,-70],[av,14,-140],[av,-6,164],[rm,-41,110],[re,63,60],[re,150,-14],[rp,85,118]].forEach(([r,x,z],i)=>garer(Z,r,x,z,VOIT[i%6]));
-   Z.bordure(av,'lampe',26,3.4);Z.bordure(rm,'lampe',28,1.4,1,10);Z.bordure(re,'lampe',28,1.4,-1,14);ligneElec(Z,rm,24,-1,40);ligneElec(Z,re,26,1,6);Z.bordure(rl,'lampe',24,1.1,1,6);Z.bordure(rp,'lampe',30,1,-1,12);
+   Z.bordure(av,'lampe',26,3.4);Z.bordure(rm,'lampe',28,1.4,1,10);Z.bordure(rc,'lampe',28,1.4,1,14);Z.bordure(re,'lampe',28,1.4,-1,14);ligneElec(Z,rm,24,-1,40);ligneElec(Z,re,26,1,6);Z.bordure(rl,'lampe',24,1.1,1,6);Z.bordure(rp,'lampe',30,1,-1,12);
    Z.bordure(av,['arbre2','cerisier','arbre'],19,5.4,0,8);for(const [r,x,z] of [[rm,-18,110],[re,30,60],[rl,-17,14],[av,9,-54],[re,105,43],[rm,-131,110]])auBord(Z,r,'distributeur',x,z,x>0?0x9ad0ff:undefined);
    for(const [r,x,z] of [[rm,-20,110],[re,32,60],[rl,-119,-10],[av,-9,-44]])auBord(Z,r,'poubelle',x,z);for(const [x,z,r] of [[-116,-13,0],[-92,-13,0],[-60,-16.6,O],[-81.5,-28,S],[24,10,-S]])Z.met('banc',x,z,r);
-   {const P=[[-11,132],[-13,104],[-9,76],[-6,48],[-5,20],[-9,-8],[-12,-36],[-9,-64],[-4,-92],[-2,-120],[0,-150],[1,-180]];for(const [x,z] of P)Z.met('poteau',x,z,.1);for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];Z.items.push({x:(a[0]+b[0])/2,z:(a[1]+b[1])/2,ry:0,fn:(k,q)=>{const [X,Y]=q.v([0,0,0]),x0=(a[0]+b[0])/2,z0=(a[1]+b[1])/2;D.fils(q,[[a[0]-x0,Z.sol(...a)-Y,a[1]-z0],[b[0]-x0,Z.sol(...b)-Y,b[1]-z0]])}})}}
-   Z.pose(10,-182,0,k=>D.arche(k,{l:12}),{});Z.pose(0,178,0,k=>D.arche(k,{l:12,tons:C.bleu}),{});
-   reperes.panneau(Z,-9.4,.4,{o:'labo',n:'fontaine',s:'mer'});
+   {const P=[[-11,132],[-13,104],[-9,76],[-6,48],[-5,20],[-9,-8],[-12,-36],[-9,-64],[-4,-92],[-2,-120],[0,-150]];for(const [x,z] of P)Z.met('poteau',x,z,.1);for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];Z.items.push({x:(a[0]+b[0])/2,z:(a[1]+b[1])/2,ry:0,fn:(k,q)=>{const [X,Y]=q.v([0,0,0]),x0=(a[0]+b[0])/2,z0=(a[1]+b[1])/2;D.fils(q,[[a[0]-x0,Z.sol(...a)-Y,a[1]-z0],[b[0]-x0,Z.sol(...b)-Y,b[1]-z0]])}})}}
+   Z.pose(163,-77,S,k=>D.arche(k,{l:12}),{});Z.pose(9,-157,0,k=>scenes.bancRond(k,'cerisier',1.4,2.2),{sol:[7,7]});Z.pose(0,178,0,k=>D.arche(k,{l:12,tons:C.bleu}),{});
+   reperes.panneau(Z,-9.4,.4,{o:'labo',n:'fontaine',s:'mer'});reperes.panneau(Z,-3.6,-88,{e:'fontaine',s:'maison'});
    Z.pose(20,-13,0,k=>reperes.cerisier(k),{sol:[12,12],fondu:8,carte:'place',loin:reperes.cerisierLoin});
    // Ce qui pousse. Les bois de l'ouest et du sud cachent les sentiers.
    Z.semer(['arbre','arbre2','chene','cerisier'],[-166,-180,166,176],330,5,{marge:2.6});Z.semer(['massif0','massif1','massif2','buisson','hortensia'],[-166,-180,166,176],520,2,{marge:1.7});Z.semer(['touffe','hautes','fleurs','touffe','hautes'],[-166,-180,166,180],2100,6,{marge:.5,occupe:0});Z.semer(['chene','sapin','arbre2'],[-166,-150,-70,-84],70,8,{marge:2.6});Z.semer(['rocher','galet','rocher2'],[-160,-170,160,176],60,9,{marge:2.4});Z.semer(['palmier'],[-120,150,120,180],22,12,{marge:2.4});Z.semer(['roseau'],[-84,-48,-42,-18],60,14,{marge:.4,si:(x,z)=>abs(Math.hypot((x+62)/17,(z+32)/12)-1.12)<.16});
@@ -92,17 +93,17 @@ const sud=(()=>{
   horizon(b,p){p.plaine(b);p.monts(b,PI+.2,TAU-.2,{h:92,n:13});p.collines(b,PI-.2,TAU+.2,{n:18,h:28});p.academie(b,-PI/2+.1,{R:285,s:.92});p.mer(b,.35,PI-.35,{R:260,k:.3});p.collines(b,.0,.4,{h:18,n:5});p.collines(b,PI-.4,PI,{h:18,n:5})},
   plan(Z){
    Z.riviere([[-240,104],[-160,100],[-80,92],[0,96],[70,100],[130,90],[240,92]],15,-1.7,{fond:1.5,berge:5});
-   const as=Z.route('avenue_sud',6,[[0,276],[0,212],[0,170],[0,128],[0,112]],'route');
+   const as=Z.route('avenue_sud',6,[[0,160],[0,128],[0,112]],'route');
    const mail=Z.route('mail',8,[[0,82],[0,62],[0,34]],'dalle');
    const com=Z.route('rue_commerces',12.6,[[-158,-4],[-118,-2],[-80,-6],[-36,-6]],'dalle'),com2=Z.route('rue_commerces_e',12.6,[[36,-6],[80,-6],[118,-6.6],[156,-6.4]],'dalle');
-   const an=Z.route('avenue_nord',6,[[0,-40],[-2,-80],[6,-124],[2,-170],[0,-216],[0,-280]],'route');
+   const an=Z.route('avenue_nord',6,[[0,-40],[-2,-80],[5,-118],[-1,-142],[-30,-154],[-90,-150],[-162,-150],[-226,-150]],'route');
    const qs=Z.route('quai_sud',4,[[-130,119.4],[-80,112],[-8,115],[8,115],[70,121],[134,113.4]],'dalle'),qn=Z.route('quai_nord',4,[[-150,82],[-80,72],[-8,77],[8,77],[70,80],[150,70]],'dalle');
    Z.route('rue_o',4.6,[[-80,72],[-84,40],[-80,-4],[-86,-50],[-70,-96],[-2,-100]],'dalle');Z.route('rue_e',4.6,[[80,79],[86,40],[80,-6],[88,-56],[70,-104],[4,-110]],'dalle');
    Z.route('ruelle_o',2.8,[[-120,-2],[-122,-36],[-112,-66],[-84,-60]],'dalle');Z.route('ruelle_e',2.8,[[122,-8],[123,-44],[108,-72],[86,-62]],'dalle');Z.route('ruelle_place',2.6,[[-36,17.5],[-58,26],[-84,30]],'dalle');Z.route('rue_marche',4,[[36,14],[58,26],[85,34]],'dalle');
-   const so=Z.route('rue_sud_o',4.4,[[0,160],[-46,156],[-100,160],[-132,142],[-128,119]],'dalle');const se=Z.route('rue_sud_e',4.4,[[0,160],[50,158],[104,162],[136,144],[132,114]],'dalle');
+   const so=Z.route('rue_sud_o',5,[[0,160],[-46,156],[-100,159],[-134,152],[-162,150],[-226,150]],'rue');const se=Z.route('rue_sud_e',4.4,[[0,160],[50,158],[104,162],[136,144],[132,114]],'dalle');
    Z.route('belvedere',2.4,[[-157,-4],[-158,-30],[-154,-50],[-142,-92],[-122,-99],[-100,-108],[-68,-98]],'terre');
    Z.route('berge_o',2.4,[[-149,82],[-147,54],[-152,26],[-150,2]],'terre');Z.route('berge_e',2.4,[[149,70],[147,46],[151,22],[149,-1]],'terre');
-   Z.sortie('residentiel',0,212,7,0,1);Z.sortie('route',0,-216,7,0,-1);
+   Z.sortie('residentiel',-162,150,7,-1,0);Z.sortie('route',-162,-150,7,-1,0);
    // Le grand pont rouge et ses deux petits frères.
    Z.enjambe(0,96,0,24,10,k=>{D.pont(k,{L:24,l:10,A:1.9});for(const z of [13.6,-13.6])for(const s of [-1,1])k.put('lampe',s*7.4,z);k.sound('riviere',0,0,40,.8)});
    Z.enjambe(-80,92,0,22,5,k=>{D.pont(k,{L:22,l:5,A:1.2,genre:'bois'});k.sound('riviere',0,0,34,.7)});Z.enjambe(76,100,0,22,5,k=>{D.pont(k,{L:22,l:5,A:1.2,genre:'bois'});k.sound('riviere',0,0,34,.7)});
@@ -120,11 +121,11 @@ const sud=(()=>{
    Z.spot({x:-66,z:-12.1,r:.95,vers:['boutique',0,3,-S],porte:1});Z.spot({x:-46,z:5.1,r:.95,vers:['cafe',0,3.4,-S],porte:1,dx:0});Z.spot({x:51-12*.0,z:-14.1,r:.95,vers:['librairie',0,3.4,-S],porte:1});Z.spot({x:112.4+3.6,z:-14.1,r:.95,vers:['superette',0,3.4,-S],porte:1});
    // Immeubles du nord et du sud, autour des avenues.
    const im=(x,z,ry,n,o={})=>Z.pose(x,z,ry,k=>{D.immeuble(k,{w:o.w||13,d:10,n,mur:MURS[abs(floor(x*3+z))%5],tons:T3[abs(floor(x+z))%4],seed:abs(floor(x*2+z)),boutique:o.b});scenes.parvis(k,o.w||13,6.4,abs(floor(x*2+z)))},{sol:[(o.w||13)+1,16.8,-1.8],carte:'immeuble',masse:[o.w||13,n*3+.6,10,MURS[abs(floor(x*3+z))%5],0xc8bcac,-5]});
-   [[-13,-62,S,4],[-13,-80,S,5],[-11,-126,S,4],[-13,-146,S,3],[-14,-166,S,4]].forEach(a=>im(...a));[[14,-58,N,5],[14,-78,N,4],[20,-134,N,5],[17,-154,N,4],[15,-174,N,3]].forEach(a=>im(...a));
-   [[-13,142,S,3],[-13,184,S,4],[14,138,N,4],[14,182,N,3]].forEach(a=>im(...a));[[-34,-109.5,0,4],[-52,-111,0,3],[38,-120,0,4],[56,-120,0,3]].forEach(a=>im(...a));[[-75,-38,N,3],[-93.5,28,S,4],[-93.5,47,S,3],[95,30,N,4],[95.5,50,N,3],[97.6,-40,N,4]].forEach(a=>im(...a));
+   [[-13,-62,S,4],[-13,-80,S,5],[-11,-122,S,4],[-13,-168,0,3],[-33,-172,0,4],[-37,-139,O,3]].forEach(a=>im(...a));[[14,-58,N,5],[14,-78,N,4],[20,-134,N,5],[14,-157,N,4]].forEach(a=>im(...a));
+   [[-13,142,S,3],[-9.4,173,O,4],[14,138,N,4],[9.4,173,O,3]].forEach(a=>im(...a));[[-34,-109.5,0,4],[-52,-111,0,3],[38,-120,0,4],[56,-120,0,3]].forEach(a=>im(...a));[[-75,-38,N,3],[-93.5,28,S,4],[-93.5,47,S,3],[95,30,N,4],[95.5,50,N,3],[97.6,-40,N,4]].forEach(a=>im(...a));
    [[-44,146,0,3],[-66,146,0,4],[-88,148,0,3],[44,148,0,4],[66,148,0,3],[92,150,0,4]].forEach(a=>im(...a));
    Z.rangee([-28,170],[-108,174],5,i=>maison(210+i));Z.rangee([112,176],[28,170],5,i=>maison(220+i));
-   Z.rangee([-130,-26],[-127,-62],2,i=>maison(230+i));Z.rangee([128,-62],[131,-26],2,i=>maison(234+i));
+   Z.rangee([-130,-26],[-127,-62],2,i=>maison(230+i));Z.rangee([-132,-163],[-48,-166],5,i=>maison(240+i));Z.rangee([-56,-139],[-90,-137],2,i=>maison(246+i));Z.rangee([128,-62],[131,-26],2,i=>maison(234+i));
    // Marché couvert, à l'est de la place ; port et barques sur le quai.
    Z.place(43,30.6,73,49);Z.pose(58,40,0,k=>{for(const [x,z,c,q] of [[-8,-3,0xf0483a,[0xe8402a,0xff8a3a,0xffd23a]],[-2,-3,0x1fa89a,[0x7ac23a,0x3a8a3a,0xb4d844]],[4,-3,0xf07a2a,[0xb87ae0,0xf08ac0,0xffffff]],[10,-3,0x2f6ad0,[0x9ad0e8,0xd0e0ea,0xf0b0a0]]])k.b.at(x,0,z,0,()=>D.etal(k,c,q));for(const [x,z] of [[-7,5],[1,6],[8,5]])k.put('caisse',x,z,x,1);k.put('carton',3,6,.4);k.sound('marche',0,0,34,.9)},{sol:[30,18],carte:'marche'});
    for(const [x,z,r] of [[-40,95,.2],[38,99,-.1],[-110,96,.1]])Z.pose(x,z,r,(k,b)=>k.live(0,0,0,b=>{b.box(0,-.1,0,4.6,.7,1.7,0xffffff,{tx:1.1,tz:1.25,top:0xc08a52});b.box(-.8,.6,0,1.4,.8,1.1,0xe8602a);b.bar([1.2,.6,0],[1.2,2.4,0],.09,0x8a5a30)},(o,t)=>{o.position.y=-1.72+.07*sin(t*1.1+x);o.rotation.z=.03*sin(t*.9+x)},140),{y:0});
@@ -147,15 +148,17 @@ const sud=(()=>{
    Z.pose(-70,2.4,O,k=>scenes.cour(k,0),{sol:[8,10,-1.5]});Z.pose(70,2.8,O,k=>scenes.cour(k,1),{sol:[8,10,-1.5]});Z.pose(-118.4,6,0,k=>scenes.bancRond(k,'cerisier',1.1,1.9),{sol:[5,5]});Z.pose(-114.6,-14,0,k=>{coins.velos(k,0,0,5,0);k.put('poubelle',3.2,0)},{sol:[7,4]});
    // Au milieu de la rue piétonne, entre deux carrefours : un arbre à banc rond, ou deux bancs dos à dos sous un lampadaire.
    [[com,-58],[com,-97],[com,-112],[com,-138],[com2,56],[com2,96],[com2,108],[com2,134]].forEach(([r,x],i)=>{const [X,Y]=Z.bordDe(r,x,-6,-r.larg/2);Z.pose(X,Y,0,k=>{if(i%2)scenes.bancRond(k,'petit',1.35,1.5);else{k.put('jardiniere',-1.4,0);k.put('jardiniere',1.4,0);k.put('banc',0,1,0);k.put('banc',0,-1,O);k.put('lampe',0,0);k.solid(0,0,1.6,1.6,1,0,{clear:1})}},{})});
-   for(const [r,x,z,n,g] of [[as,-9,169.6,4,1],[as,9,168.6,4,3],[an,-5,-110.7,5,4],[an,9,-188,4,2]])Z.pose(...Z.bordDe(r,x,z,2.7),k=>scenes.parking(k,n,g),{sol:[n*2.6+.6,5.4]});
+   for(const [r,x,z,n,g] of [[so,-122,165,4,1],[an,-5,-107,4,4],[an,-104,-140,4,2]])Z.pose(...Z.bordDe(r,x,z,2.7),k=>scenes.parking(k,n,g),{sol:[n*2.6+.6,5.4]});
    // Les quais : les bouquinistes au nord, la pêche au sud.
    for(const [x,n] of [[-28,5],[30,4]])Z.pose(...Z.bordDe(qn,x,84,.75),k=>scenes.bouquinistes(k,n),{sol:[n*2.5+1,1.6],niveler:false});for(const x of [-46,44])Z.pose(...Z.bordDe(qs,x,106,.9),k=>scenes.quai(k),{sol:[7,1.8],niveler:false});
-   for(const [r,x,z] of [[as,-9,196],[an,9,-92],[an,-9,-200]])arret(Z,r,x,z);passage(Z,as,0,164);passage(Z,an,0,-46);passage(Z,an,1,-105);
-   [[as,5,188],[as,-5,140],[an,-5,-172],[an,9,-140],[so,-60,163],[se,70,163]].forEach(([r,x,z],i)=>garer(Z,r,x,z,VOIT[i]));
-   Z.pose(0,-208,0,k=>D.arche(k,{l:13,h:6,tons:C.bleu}),{sol:[17,4],niveler:false,carte:0});Z.bordure(as,'lampe',24,3.4);Z.bordure(an,'lampe',24,3.4);Z.bordure(an,['cerisier','arbre'],18,5,0,9);Z.bordure(as,['arbre','arbre2'],18,5,0,9);for(const r of [qs,qn])Z.bordure(r,'lampe',26,.9,1,6);Z.bordure(qn,['cerisier','cerisier','arbre'],15,3,-1,5);Z.bordure(qs,['cerisier','arbre2'],17,3,1,9);Z.bordure(com,'lampe',22,-1.1,0,9);Z.bordure(com2,'lampe',22,-1.1,0,9);
+   for(const [r,x,z] of [[so,-30,150],[an,9,-92],[an,-122,-140]])arret(Z,r,x,z);passage(Z,as,0,148);passage(Z,an,0,-46);passage(Z,an,1,-105);
+   [[so,-24,163],[as,-5,136],[an,-60,-155],[an,9,-128],[so,-60,163],[se,70,163]].forEach(([r,x,z],i)=>garer(Z,r,x,z,VOIT[i]));
+   Z.pose(-153,-150,S,k=>D.arche(k,{l:13,h:6,tons:C.bleu}),{sol:[17,4],niveler:false,carte:0});Z.bordure(as,'lampe',24,3.4);Z.bordure(so,'lampe',28,1.4,-1,14);Z.bordure(an,'lampe',24,3.4);Z.bordure(an,['cerisier','arbre'],18,5,0,9);Z.bordure(as,['arbre','arbre2'],18,5,0,9);for(const r of [qs,qn])Z.bordure(r,'lampe',26,.9,1,6);Z.bordure(qn,['cerisier','cerisier','arbre'],15,3,-1,5);Z.bordure(qs,['cerisier','arbre2'],17,3,1,9);Z.bordure(com,'lampe',22,-1.1,0,9);Z.bordure(com2,'lampe',22,-1.1,0,9);
+   // Deux haies tiennent l'avenue : sans elles, on coupait par le quai et le belvédère sans croiser Ren ni le bus.
+   Z.ligne('haie',[[-172,-128],[-100,-130],[-59,-121]],{pas:4});Z.ligne('haie',[[-46,-118],[-39,-117]]);Z.ligne('haie',[[-28,-119],[-20,-123]]);Z.ligne('haie',[[-172,130],[-60,128],[-6,128]]);Z.pose(-137,119.4,0,k=>scenes.bancRond(k,'cerisier',1.4,2.2),{sol:[7,7]});
    garde(Z,qn,1);garde(Z,qs,-1);
    for(const [r,x,z] of [[com,-41,-14],[com2,41,-14],[com,-75,-14],[com2,76,2],[com2,87,-14],[qs,-20,119],[qs,24,120]])auBord(Z,r,'distributeur',x,z,x>0?0x9ad0ff:undefined);for(const [r,x,z] of [[com,-42.6,-14],[com2,42.6,-14],[com,-75.6,2],[com2,87,2]])auBord(Z,r,'poubelle',x,z);for(const [r,x,z] of [[qn,-60,68],[qn,-30,72],[qn,30,74],[qn,56,74],[qs,-40,119],[qs,44,122]])auBord(Z,r,'banc',x,z);
-   reperes.panneau(Z,8.4,-44.4,{n:'arbre',s:'maison'});reperes.panneau(Z,8.6,71.5,{n:'fontaine',s:'maison'});
+   reperes.panneau(Z,8.4,-44.4,{n:'arbre',s:'maison'});reperes.panneau(Z,8.6,71.5,{n:'fontaine',s:'maison'});reperes.panneau(Z,7,153,{n:'fontaine',o:'maison'});
    Z.pose(-12.4,-47.4,0,k=>reperes.horloge(k),{sol:[7,7],carte:'horloge',loin:reperes.horlogeLoin});
    Z.semer(['arbre','arbre2','chene','cerisier'],[-156,-208,156,204],300,31,{marge:2.6});Z.semer(['massif0','massif1','massif2','buisson','hortensia'],[-156,-208,156,204],430,32,{marge:1.6});Z.semer(['touffe','hautes','fleurs','touffe','hautes'],[-156,-208,156,204],1900,33,{marge:.5,occupe:0});Z.semer(['rocher','galet'],[-156,80,156,112],70,34,{marge:.6});Z.semer(['roseau'],[-156,82,156,110],90,35,{marge:.4});
    Z.sons=[['oiseaux',-120,-90,50,.5],['oiseaux',110,-90,50,.5],['riviere',-130,98,40,.6],['riviere',125,92,40,.6],['marche',-70,-4,40,.5]];

@@ -438,11 +438,12 @@ Le monde n’est pas une maquette. Un quartier est une zone à part, assez grand
 | Trajet | Visé | Mesuré |
 | --- | --- | --- |
 | Maison → laboratoire | 20–40 s | 21 s |
-| Traversée du centre-ville | 45–75 s | 52 s |
-| Route 01 de bout en bout | 1–2 min | 80 s |
-| Parc, puis quartier scolaire | 45–90 s | 86 s |
+| Traversée du centre-ville | 45–75 s | 54 s |
+| Route 01 de bout en bout | 1–2 min | 64 s |
+| Parc par le grand cerisier, puis quartier scolaire | 45–90 s | 80 s |
 | Toute la région | 5–8 min | environ 5 min, passages compris |
 
+- **On ne traverse pas la région en ligne droite.** Le chemin de l’histoire zigzague comme les gares de la carte : le quartier résidentiel s’ouvre à l’est, le centre à l’ouest, la Route 01 à l’est, le parc à l’ouest, puis l’escalier monte au nord. Deux quartiers voisins se touchent par des côtés opposés (`nx`), pour garder le cap au passage.
 - On n’allonge pas un trajet en ralentissant le personnage, ni en ajoutant un chargement. Le passage d’une zone à l’autre garde le pas et la direction ; la zone voisine se prépare à l’approche.
 - Première visite d’une zone : trois secondes de vue d’ensemble (`vue`) et son nom. Ensuite, le passage est immédiat.
 - Un morceau de décor proche est détaillé, un morceau lointain n’est qu’une silhouette. Tout ce qui se répète est instancié. Un passant ne coûte qu’un dessin.
