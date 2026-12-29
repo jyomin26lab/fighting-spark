@@ -236,6 +236,7 @@ const recit=(()=>{
   else if(scene){if(cmd==='info'&&log.length&&dial){histo={i:0};sound('menu')}else if(cmd==='reset'&&dial){opts.auto=!opts.auto;sound('menu')}}
   else if(cmd==='pause'||cmd==='back'&&d<0)act.menu();
   else if(cmd==='reset')act.carte?.();
+  else if(cmd==='info')velo.appeler();
  }
  // ── Image.
  const DEHORS={fincours:[1,.84,.66],soir:[.86,.5,.46],nuit:[.13,.17,.4]};

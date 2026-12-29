@@ -4665,6 +4665,7 @@ locales.fr={
  'story.lecon_agir':'Parler, agir',
  'story.lecon_courir':'Sprinter (maintenir)',
  'story.lecon_guide':'Appeler l\'étincelle',
+ 'story.lecon_appel':'Appeler son vélo',
  'story.lecon_velo':'Descendre du vélo',
  'story.lecon_course':'Courir jusqu\'au but (maintenir)',
  'story.lecon_carte':'Carte',

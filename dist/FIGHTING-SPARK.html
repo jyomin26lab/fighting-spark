@@ -74657,6 +74657,7 @@ locales.fr={
  'story.lecon_agir':'Parler, agir',
  'story.lecon_courir':'Sprinter (maintenir)',
  'story.lecon_guide':'Appeler l\'étincelle',
+ 'story.lecon_appel':'Appeler son vélo',
  'story.lecon_velo':'Descendre du vélo',
  'story.lecon_course':'Courir jusqu\'au but (maintenir)',
  'story.lecon_carte':'Carte',
@@ -80363,6 +80364,7 @@ locales.en={
  'story.lecon_agir':'Talk, act',
  'story.lecon_courir':'Sprint (hold)',
  'story.lecon_guide':'Call the Spark',
+ 'story.lecon_appel':'Call your bike',
  'story.lecon_velo':'Get off the bike',
  'story.lecon_course':'Run to your goal (hold)',
  'story.lecon_carte':'Map',
@@ -82134,24 +82136,25 @@ const castImages=[['data:image/webp;base64,UklGRo4oAQBXRUJQVlA4WAoAAAAQAAAAbwEAM
 
 </script><script>
 'use strict';
-// Icônes de commande : une forme et une couleur par action, dans l'ordre de la planche (accueil/icones-data.js). tap, le doigt, est tracé ici.
-const iconNames=['jump','light','heavy','special','guard','grab','ult','pause','ok','back','info','reset','tap'],iconSheet=new Image();iconSheet.src=iconImage;
+// Icônes de commande : une forme et une couleur par action, dans l'ordre de la planche (accueil/icones-data.js). tap, le doigt, et velo sont tracés ici.
+const iconNames=['jump','light','heavy','special','guard','grab','ult','pause','ok','back','info','reset','tap','velo'],iconSheet=new Image();iconSheet.src=iconImage;
 const finger='M8.500 3.500a2.200 2.200 0 0 1 4.400 0V10l5 1.200c1.600.400 2.600 1.700 2.400 3.300l-.800 5.500c-.300 2-1.700 3-3.500 3H11.500c-1.500 0-2.500-.600-3.500-2L3.800 15.200c-1.200-1.800 1-3.600 2.600-2.200l2.100 1.800Z';
+const bike='M10 15.500a4 4 0 1 1-8 0a4 4 0 1 1 8 0M22 15.500a4 4 0 1 1-8 0a4 4 0 1 1 8 0M6 15.500L9.500 9H15.500L18 15.500M8.500 7H10.500M9 7.500L12 15.500L15.500 9L14.500 6H17.500';
 // Dans un texte du jeu, une icône est un caractère privé : label (ui.js) la dessine à sa place.
 const iconChar=name=>String.fromCharCode(0xE000+iconNames.indexOf(name)),iconSplit=/([\uE000-\uE01F])/;
 function drawIcon(g,name,x,y,r){
- if(name!=='tap'){const S=iconSheet.naturalHeight;if(S)g.drawImage(iconSheet,iconNames.indexOf(name)*S,0,S,S,x-r,y-r,2*r,2*r);return}
- const k=r*1.25/24;g.save();g.fillStyle='#f6ead2';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.translate(x-12*k,y-12*k);g.scale(k,k);g.fillStyle='#151520';g.fill(new Path2D(finger));g.restore();
+ if(name!=='tap'&&name!=='velo'){const S=iconSheet.naturalHeight;if(S)g.drawImage(iconSheet,iconNames.indexOf(name)*S,0,S,S,x-r,y-r,2*r,2*r);return}
+ const k=r*1.25/24;g.save();g.fillStyle='#f6ead2';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.translate(x-12*k,y-12*k);g.scale(k,k);g.fillStyle=g.strokeStyle='#151520';if(name==='tap')g.fill(new Path2D(finger));else{g.lineWidth=1.7;g.lineCap=g.lineJoin='round';g.stroke(new Path2D(bike))}g.restore();
 }
 // Commandes au doigt : une manette de plus, dessinée par-dessus le jeu. Tout le reste (menus, duel, réglages) la lit comme une vraie.
 // Elle naît au premier contact d'un doigt et s'efface dès qu'un clavier ou une autre manette sert.
 const touch=(()=>{
  const INDEX=9,pad={index:INDEX,id:'tactile',connected:true,mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:32},()=>({pressed:false,value:0}))};
- let box=null,shown=null;const faces=[],MENU={ok:0,back:1,info:2,reset:3};
+ let box=null,shown=null;const faces=[],MENU={ok:0,back:1,info:2,velo:2,reset:3};
  // [action en combat, commande dans les menus, droite, bas, petit] en unités de bouton, aux places d'une manette.
  const layout=[['jump','ok',2,.9],['special','back',1.05,1.85],['light','info',2.95,1.85],['heavy','reset',2,2.8],['guard','',4.1,.9,1],['grab','',4.1,2.05,1],['ult','',3.2,3.1,1],['pause','',.9,3.6,1]];
- // Mode Histoire. En promenade : agir, sprinter, la carte, le menu. Pendant une scène ou un panneau, on touche l'image ; il reste un bouton, tenu pour passer ou touché pour revenir.
- const PLACES={route:{jump:'ok',special:'special',heavy:'reset',ult:'ult',pause:'pause'},scene:{pause:'pause'},retour:{pause:'back'}};
+ // Mode Histoire. En promenade : agir, sprinter, le vélo, la carte, le menu. Pendant une scène ou un panneau, on touche l'image ; il reste un bouton, tenu pour passer ou touché pour revenir.
+ const PLACES={route:{jump:'ok',special:'special',light:'velo',heavy:'reset',ult:'ult',pause:'pause'},scene:{pause:'pause'},retour:{pause:'back'}};
  const nameOf=(mode,field,menu)=>mode==='fight'?field:mode==='menu'?menu:PLACES[mode]?.[field]||'';
  const context=()=>{
   if(lastDevice!==INDEX||['boot','intro'].includes(screenId))return '';if(screenId==='fight'||screenId==='setup'&&setup.trying)return 'fight';
@@ -82160,6 +82163,7 @@ const touch=(()=>{
   if(screenId==='aventure'&&recit.over?.choisir)return '';
   if(screenId==='aventure'&&!recit.over)return recit.scene?'scene':'route';
   return innerHeight>innerWidth?'menu':story.handles(screenId)?'retour':''};
+ const bikeFace=`center/100% url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 30 30"><circle cx="12" cy="12" r="15" fill="#f6ead2"/><path d="${bike}" fill="none" stroke="#151520" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`)}")`;
  // Une action suit son bouton, même réattribué dans Options › Touches.
  const buttonOf=field=>cfg.binds[2][fields.indexOf(field)];
  const press=(i,on)=>{pad.buttons[i]={pressed:on,value:+on}};
@@ -82206,10 +82210,12 @@ const touch=(()=>{
    if(!box)return;const next=context();
    if(next!==shown){
     shown=next;box.style.display=next?'':'none';box.firstChild.style.display=PLACES[next]&&next!=='route'?'none':'';if(!next||PLACES[next]){pad.axes.fill(0);pad.buttons.forEach((_,i)=>press(i,false))}
-    for(const {b,field,menu} of faces){const name=nameOf(next,field,menu);b.style.display=name?'':'none';if(name){b.style.backgroundPositionX=iconNames.indexOf(name)/11*100+'%';b.dataset.k=name;b.setAttribute('aria-label',tr({ok:'menu.confirm',back:'menu.back',info:'touch.info',reset:next==='route'?'story.page_carte':'touch.other'}[name]||bindNames[fields.indexOf(name)]))}}
+    for(const {b,field,menu} of faces){const name=nameOf(next,field,menu);b.style.display=name?'':'none';if(name){b.style.background=name==='velo'?bikeFace:'';if(name!=='velo')b.style.backgroundPositionX=iconNames.indexOf(name)/11*100+'%';b.dataset.k=name;b.setAttribute('aria-label',tr({ok:'menu.confirm',back:'menu.back',info:'touch.info',velo:'story.lecon_appel',reset:next==='route'?'story.page_carte':'touch.other'}[name]||bindNames[fields.indexOf(name)]))}}
    }
    // « Fiche » et « autre choix » n'apparaissent que sur les écrans qui s'en servent.
    if(shown==='menu')for(const {b,menu} of faces)if(menu==='info'||menu==='reset')b.style.display=zones.some(z=>z.cmd===menu)?'':'none';
+   // Le vélo s'éteint là où il ne peut pas venir.
+   if(shown==='route')for(const {b,field} of faces)if(field==='light')b.classList.toggle('off',!velo.possible());
    // L'ultime reste éteint tant que la jauge Spark n'est pas pleine, comme son étoile dans le HUD.
    // Au volley et au tennis, l'adversaire joue derrière les boutons : ils s'éclaircissent.
    box.classList.toggle('court',shown==='fight'&&!!game?.match?.camps);
@@ -96383,6 +96389,7 @@ const recit=(()=>{
   else if(scene){if(cmd==='info'&&log.length&&dial){histo={i:0};sound('menu')}else if(cmd==='reset'&&dial){opts.auto=!opts.auto;sound('menu')}}
   else if(cmd==='pause'||cmd==='back'&&d<0)act.menu();
   else if(cmd==='reset')act.carte?.();
+  else if(cmd==='info')velo.appeler();
  }
  // ── Image.
  const DEHORS={fincours:[1,.84,.66],soir:[.86,.5,.46],nuit:[.13,.17,.4]};
@@ -101531,6 +101538,7 @@ const guidage=(()=>{
   {id:'bouger',touche:()=>doigt()?iconChar('tap'):pad()?txt('stick'):'← ↑ ↓ →',n:1e9,si:()=>true,fait:()=>marche>4},
   {id:'agir',touche:()=>pad()?touch.menu('A'):keyName('Enter'),n:1e9,si:()=>!!recit.cible},
   {id:'courir',touche:()=>keyName(cfg.binds[bindingBank(lastDevice)][fields.indexOf('special')]),n:480,si:dehors,fait:()=>sprint>40},
+  {id:'appel',touche:()=>pad()?doigt()?iconChar('velo'):touch.menu('X'):keyName('KeyJ'),n:480,si:()=>dehors()&&velo.possible()&&!velo.etat},
   {id:'carte',touche:()=>pad()?touch.menu('Y'):keyName('KeyR'),n:480,si:p=>dehors()&&Partie.apres(p,'labo')},
   {id:'guide',touche:()=>keyName(cfg.binds[bindingBank(lastDevice)][fields.indexOf('ult')]),n:540,si:p=>dehors()&&navigation.possible()&&!navigation.guide},
   {id:'course',touche:()=>keyName(cfg.binds[bindingBank(lastDevice)][fields.indexOf('ult')]),n:480,si:p=>dehors()&&!!navigation.guide&&flag('appris_guide')},
@@ -101934,7 +101942,7 @@ const navigation=(()=>{
 
 </script><script>
 'use strict';
-// HISTOIRE, LE VÉLO. Celui qui attend devant la maison : on monte, on pédale, on se penche dans les virages, on saute les bosses, on le laisse où l'on veut.
+// HISTOIRE, LE VÉLO. Il attend devant la maison et vient dès qu'on l'appelle : on monte, on pédale, on se penche dans les virages, on saute les bosses, on le laisse où l'on veut.
 // Il ne remplace que le pas du joueur (recit.bouger) : collisions, passages entre quartiers et course automatique restent les mêmes. Il n'entre dans aucun bâtiment.
 // D'autres montures viendront se ranger dans ENGINS : leurs réglages de conduite, leur pose et leur modèle.
 const velo=(()=>{
@@ -101949,6 +101957,13 @@ const velo=(()=>{
  // Pose du corps : le pédalier commande les pieds ; lancé, on se couche sur le guidon, en danseuse on se lève.
  function mime(){const a=M.u,d=M.danse||0,k=M.etat==='monte'?monde.ease(min(1,M.n/26)):M.etat==='descend'?1-monde.ease(min(1,M.n/18)):1,q=gestes.G.velo(a/TAU*.9),r=gestes.G.attente(0);q[1]+=.13*d;q[0]+=.1*d;q[2]+=.12*d+.1*min(1,M.v/.3);q[8]-=.05-.12*M.guidon;q[11]+=.05-.12*M.guidon;return k>=1?q:q.map((v,i)=>r[i]+(v-r[i])*k)}
  function monter(){const h=recit.hero,q=ici();if(occupe()||q.lieu!==L().id)return;Object.assign(M,{etat:'monte',n:0,v:0,h:0,vh:0,penche:0,guidon:0,de:[h.x,h.z],a:[q.x,q.z,q.dir]});h.roule=true;h.mime=mime;h.elan=0;sound('hist',0,.35,'elan')}
+ // Le bouton du vélo : dessus, on descend ; sinon il vient sous le joueur, d'où qu'il soit. Resté à portée de main, il ne bouge pas.
+ // Ni à l'intérieur, ni pendant une course à pied ou une filature : elles se gagnent avec les jambes.
+ const possible=()=>!!L().def.vaste&&!jeux.actif;
+ function appeler(){
+  if(occupe()){poser();return}if(!possible())return;const h=recit.hero,q=ici();guidage.apprendre('appel');
+  if(q.lieu!==L().id||hypot(q.x-h.x,q.z-h.z)>1.7){Object.assign(q,{lieu:L().id,x:h.x,z:h.z,dir:h.dir});M.surgit=true;monde.poussiere(hikari.matiere(L(),h.x,h.z,h.y),h.x,h.y,h.z,h.dir+PI,6,.9);sound('hist',0,.4,'spark');vibrate(0,12,70)}
+  monter()}
  // Le laisser là : à sa droite, sur sa béquille. Vite : une scène commence, une porte s'ouvre.
  function poser(vite){
   if(!occupe())return;const h=recit.hero,q=ici();if(M.etat!=='roule'&&!vite)return;guidage.apprendre('velo');
@@ -101991,12 +102006,12 @@ const velo=(()=>{
  function creer(){
   const J=0xffae1a,N=0x1e1c2a,A=0xd8dce4,piece=f=>{const g=new T.Group(),b=new monde.Moule();f(b);b.mesh(g);return g};
   const roue=()=>piece(b=>{for(let i=0;i<14;i++){const a=i/14*TAU,c=(i+1)/14*TAU;b.bar([.36*cos(a),.36*sin(a),0],[.36*cos(c),.36*sin(c),0],.075,N);b.bar([.31*cos(a),.31*sin(a),0],[.31*cos(c),.31*sin(c),0],.03,A)}for(let i=0;i<5;i++){const a=i*PI/5;b.bar([.31*cos(a),.31*sin(a),0],[-.31*cos(a),-.31*sin(a),0],.016,A)}b.cyl(0,0,0,.05,.05,.1,8,N)});
-  const root=new T.Group(),corps=new T.Group(),K=recit.hero.size||.85;root.add(corps);
+  const root=new T.Group(),corps=new T.Group();root.add(corps);
   corps.add(piece(b=>{for(const [p,q,e] of [[[-.56,.37,0],[-.22,.84,0],.055],[[-.22,.84,0],[.38,.92,0],.075],[[.04,.38,0],[.4,.8,0],.085],[[.04,.38,0],[-.26,.92,0],.075],[[-.56,.37,0],[.04,.38,0],.06]])b.bar(p,q,e,J);b.box(-.27,.93,0,.34,.07,.18,N,{tx:.8});b.bar([-.5,.74,0],[-.86,.74,0],.05,N);b.bar([-.82,.74,0],[-.6,.38,0],.03,N);b.box(-.68,.77,0,.36,.25,.36,0xc89a5c,{tx:1.1,tz:1.1});b.box(-.68,1.02,0,.08,.012,.38,0xf4e2b8);for(let i=0;i<5;i++){const a=.5+i*.5,c=a+.5;b.quad([-.56+.45*cos(a),.37+.45*sin(a),-.06],[-.56+.45*cos(a),.37+.45*sin(a),.06],[-.56+.45*cos(c),.37+.45*sin(c),.06],[-.56+.45*cos(c),.37+.45*sin(c),-.06],J)}b.bar([-.2,.34,.06],[-.36,.02,.28],.035,A)}));
   const av=new T.Group();av.position.set(.38,.9,0);corps.add(av);av.add(piece(b=>{b.bar([.24,-.53,0],[0,0,0],.06,J);b.bar([0,0,0],[.02,.22,0],.05,N);b.bar([.02,.22,-.3],[.02,.22,.3],.045,N);for(const s of [-1,1])b.bar([.02,.22,s*.3],[.12,.23,s*.32],.055,0xe8402a);b.lum(()=>b.box(.12,.02,0,.1,.13,.14,0xfff0b0));b.cyl(.04,.25,-.14,.04,.03,.05,6,0xffd23a)}));
   const r1=roue();r1.position.set(-.56,.37,0);corps.add(r1);const r0=roue();r0.position.set(.24,-.53,0);av.add(r0);
   const ped=piece(b=>{for(const s of [-1,1]){b.bar([0,0,s*.09],[s*.17,0,s*.09],.035,A);b.box(s*.17,-.02,s*.15,.14,.04,.12,N)}b.cyl(0,-.02,.05,.1,.1,.03,10,A)});ped.position.set(.09,.37,0);corps.add(ped);
-  root.scale.setScalar(K);root.traverse(o=>{if(o.isMesh)o.castShadow=true});world.add(root);return V={root,corps,av,r0,r1,ped}}
+  root.traverse(o=>{if(o.isMesh)o.castShadow=true});world.add(root);return V={root,corps,av,r0,r1,ped}}
  function dessiner(t){
   const p=P(),l=L();if(!p||!l){if(V)V.root.visible=false;return}suivre();const q=ici(),h=recit.hero,sur=M.etat==='monte'||M.etat==='roule';
   if(!l.def.vaste||!sur&&(q.lieu!==l.id||hypot(q.x-monde.eye.x,q.z-monde.eye.z)>95)||recit.over){if(V)V.root.visible=false;return}
@@ -102005,13 +102020,15 @@ const velo=(()=>{
    const g=(d)=>l.ground(h.x+cos(h.turn)*d,h.z-sin(h.turn)*d,h.y+.5),a=g(.5),b=g(-.5),pente=abs(a-b)<.7?Math.atan2(a-b,1):0;M.pente=(M.pente||0)+(pente-(M.pente||0))*.2;
    root.position.set(h.x,h.y+(h.haut||0),h.z);root.rotation.set(-M.penche,h.turn,M.pente+M.h*.25,'YXZ');h.rig.root.rotation.set(-M.penche,h.turn,M.pente+M.h*.25,'YXZ');corps.rotation.x=0}
   else{const y=l.ground(q.x,q.z,(q.y??h.y)+2),k=M.etat==='monte'?1-min(1,M.n/20):M.etat==='descend'?min(1,M.n/16):1;root.position.set(q.x,y,q.z);root.rotation.set(0,q.dir,0,'YXZ');corps.rotation.x=.13*k}
+  // Appelé, il grandit d'un coup sous le joueur.
+  if(M.etat!=='monte')M.surgit=false;root.scale.setScalar((recit.hero.size||.85)*(M.surgit?monde.ease(min(1,(M.n+1)/14)):1));
   av.rotation.y=(M.etat==='roule'?M.guidon:.35);r0.rotation.z=r1.rotation.z=-M.roue;ped.rotation.z=-M.u}
  // L'endroit où l'on monte : le vélo lui-même, comme un objet du décor.
  const spot=()=>{const q=P()&&ici();if(!q||occupe()||q.lieu!==L().id||!L().def.vaste)return null;return {x:q.x,z:q.z,r:1.15,y:.9,type:'velo',agir:monter}};
  // On rentre chez soi : quelqu'un a rangé le vélo devant la maison.
  const rentrer=()=>{if(!occupe()&&P())P().velo={...CHEZ}};
  const quitter=()=>{if(occupe())libere(recit.hero);Object.assign(M,{etat:null,v:0,h:0});if(V)V.root.visible=false};
- return {ENGINS,CHEZ,monter,poser,rouler,dessiner,spot,rentrer,quitter,get etat(){return M.etat},get vitesse(){return M.v},M};
+ return {ENGINS,CHEZ,possible,appeler,monter,poser,rouler,dessiner,spot,rentrer,quitter,get etat(){return M.etat},get vitesse(){return M.v},M};
 })();
 
 </script><script>
