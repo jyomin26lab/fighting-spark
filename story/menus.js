@@ -15,7 +15,7 @@ const menus=(()=>{
  const sauvegardes=(()=>{
   let i=0,sous=null,age=0,note='',noteAge=0,corps=[];
   const X=n=>150+n*450,lieu=p=>txt(acte1.nomLieu(p.lieu.id));
-  function ouvrir(){sous=null;age=0;note='';for(const h of corps)if(h?.rig)world.remove(h.rig.root);corps=Partie.tout().map((p,n)=>p&&new monde.Habitant({look:p.fiche,sac:story.sacDe(p),x:(n-1)*2.68,z:0,dir:-PI/2,geste:'attente'}));const vif=Partie.tout().reduce((a,p,n)=>p&&(a<0||p.le>Partie.tout()[a].le)?n:a,-1);i=max(0,vif)}
+  function ouvrir(){sous=null;age=0;note='';for(const h of corps)if(h?.rig)world.remove(h.rig.root);corps=Partie.tout().map((p,n)=>p&&new monde.Habitant({look:p.fiche,sac:story.sacDe(p),x:(n-1)*3.06,z:0,dir:-PI/2,geste:'attente'}));const vif=Partie.tout().reduce((a,p,n)=>p&&(a<0||p.le>Partie.tout()[a].le)?n:a,-1);i=max(0,vif)}
   const dire=k=>{note=k;noteAge=0};
   function importer(){const f=document.createElement('input');f.type='file';f.accept='.json,application/json';const n=i;f.onchange=async()=>{const q=f.files[0]&&f.files[0].size<2e6?Partie.importer(await f.files[0].text()):null;if(!q){dire('save_illisible');return}if(!Partie.tout()[n]){Partie.poser(n,q);ouvrir();i=n;dire('save_importee')}};f.click()}
   function exporter(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([Partie.exporter(i)],{type:'application/json'}));a.download='fighting-spark-'+(i+1)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);dire('save_exportee')}
@@ -34,7 +34,7 @@ const menus=(()=>{
    const L=Partie.tout();cine.debut();c=bg;printed();for(let n=0;n<3;n++){const on=n===i,k=settle((age-n*5)/18),y=178+60*(1-k);c.globalAlpha=k;const g=c.createLinearGradient(0,y,0,y+590);g.addColorStop(0,on?'rgba(255,106,58,.95)':'rgba(70,50,120,.7)');g.addColorStop(1,on?'rgba(110,30,90,.92)':'rgba(24,16,48,.85)');c.fillStyle=g;c.beginPath();c.roundRect(X(n),y,400,590,18);c.fill();c.lineWidth=on?6:3;c.strokeStyle=on?'#fff4d8':'rgba(255,255,255,.18)';c.stroke();c.globalAlpha=1}c=ctx;retro.backdrop=true;
    // Le personnage choisi salue, puis prend sa pose ; les autres attendent.
    corps.forEach((h,n)=>{if(!h)return;const a=age-(h.debut||0),p=L[n];h.geste=n!==i?'attente':a<100?'salut':POSES[p.pose];h.humeur=n===i?'content':'calme';h.dir=-PI/2+(n===i?.25*sin(t*.8):0);h.step(null);h.draw(t)});
-   cine.vue([0,1.25,10],[0,.82,0],30);cine.fin('matin');
+   cine.vue([0,1.5,10],[0,1.07,0],34);cine.fin('matin');
    outlined(txt('titre'),800,96,86,paper,'center');
    for(let n=0;n<3;n++){const p=L[n],x=X(n),on=n===i;if(!p){star(x+200,400,34,on?OR:'#8a80b0',on?t*.6:0);poly([x+194,372,x+206,372,x+206,394,x+228,394,x+228,406,x+206,406,x+206,428,x+194,428,x+194,406,x+172,406,x+172,394,x+194,394],'#1a1030');for(const [j,s] of txt('save_nouvelle').split('\n').entries())outlined(s,x+200,500+j*44,38,on?paper:'#b8aed8','center',360)}
     else{outlined(p.nom,x+200,222,54,paper,'center',360);mot(txt('act_n',{n:p.acte}),x+200,266,22,'#ffe8b0','center');const y=626;cadre(x+22,y,356,122,'rgba(12,8,24,.82)');mot(txt('niveau',{n:p.niveau})+(p.style!=null?'  ·  '+tr(fighters[p.style].sport):''),x+200,y+28,25,'#fdf6e6','center',330);mot(lieu(p),x+200,y+62,23,PALE,'center',330);mot(heure(p.temps),x+200,y+94,23,PALE,'center',330)}
