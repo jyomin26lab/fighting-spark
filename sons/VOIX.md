@@ -55,6 +55,13 @@ Aucune de ces voix n’est enregistrée, sauf celles des coachs. Ces fiches serv
 | Fiona, 12 ans | Calme, observatrice, déterminée. Voit la couleur des gens et l’écrit au lieu de la dire ; drôle sans le chercher | Posé, une pause avant ce qui compte ; jamais ironique, elle constate | Phrases complètes, peu de contractions |
 | Kaï, 14 ans | Fier, discipliné, un peu arrogant. Compte tout ; a attendu quatre ans son étincelle ; dit « toi » jusqu’au soir où il prononce le prénom | Sec, bref, ne hausse jamais le ton ; sur le toit, plus bas encore, presque pour lui | Constats courts ; le respect s’entend, il ne se dit pas |
 | Mme Hoshi (accueil) | Efficace, souriante | Net, enchaîne les renseignements | Formules d’accueil simples |
+| Mme Aoki (Ms. Aoki), directrice, 60 ans | Ancienne arbitre. Discours très courts ; a déjà vu tous les tours | Grave, posée, une pause au lieu d’un point d’exclamation | Phrases de cinq mots |
+| Genji Tendo, 46 ans | Exigeant, maladroit ; croit que se taire, c’est faire confiance | Bas, lent, s’arrête avant la phrase qui compte | Aucune contraction |
+| Naoki, 12 ans | Dormant, court chaque matin, donne l’heure exacte de tout | Précis, un peu essoufflé ; se tait quand on parle de Spark | Chiffres et faits, puis une phrase nue |
+| Alessia Moretti, artiste, invitée du festival | Grande voix, grands gestes, fait peindre ceux qui « ne savent pas » | Rit avant la fin de ses phrases ; se pose net devant le mur fini | Chaleureuse, léger chant italien, jamais caricatural |
+| Le visiteur | Le plus poli de la ville ; pose des questions et écoute vraiment | Doux, égal ; ce n’est jamais une menace | Vouvoiement rendu par des formules soignées |
+| L’agent au brouilleur (???) | Vingt ans, génie, veut voir ce que ça fait | Vif, ravi, tête ailleurs ; pas méchant | Coupe ses phrases |
+| Solène (Solene), Basile, élèves du club de course | Elle lit le règlement et le regrette ; lui sprinte et s’écroule | Elle nette, puis basse ; lui à bout de souffle | Dry ; breathless |
 | Agents masqués | Professionnels, sans colère | Bas, plat, légèrement filtré par le masque | Vocabulaire technique, aucune menace criée |
 | Léo (Leo), l’élève de la ruelle, 11 ans | Effrayé d’abord, puis reconnaissant et fier d’avoir tenu bon | Court, voix qui casse ; le souffle revient quand on l’aide | « Help! », puis des phrases d’enfant, simples |
 | Le chauffeur du bus scolaire (Bus Driver) | Bonhomme, a tout vu, attend rarement et ne le regrette jamais | Grave, chantant, par-dessus le moteur | « Hop in, hop in! », rond et tranquille |

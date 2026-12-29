@@ -1,25 +1,32 @@
-// node tests/histoire.mjs [discipline 0-8] [réponse 0-2] [perd] [saute] [dist] — joue l'Acte 1 du début à la fin dans Chrome, avec le stick et les boutons.
+// node tests/histoire.mjs [discipline 0-8] [réponse 0-2] [perd] [saute] [dist] [firefox] — joue l'Acte 1 du début à la fin dans Chrome ou Firefox, avec le stick et les boutons.
 // À chaque étape la partie est rangée, relue et comparée. « perd » : le duel contre Kaï est perdu ; « saute » : toutes les scènes sont passées.
 import {spawn} from 'node:child_process'
 import fs from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import assert from 'node:assert/strict'
-const args=process.argv.slice(2),has=k=>args.includes(k),[style=2,reponse=0]=args.filter(a=>/^\d$/.test(a)).map(Number),vainqueur=!has('perd'),SAUTE=has('saute')
+const args=process.argv.slice(2),has=k=>args.includes(k),[style=2,reponse=0]=args.filter(a=>/^\d$/.test(a)).map(Number),vainqueur=!has('perd'),SAUTE=has('saute'),fox=has('firefox')
 const wait=ms=>new Promise(r=>setTimeout(r,ms))
-const proc=spawn(process.env.CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless=new','--remote-debugging-port=0','--user-data-dir='+fs.mkdtempSync(join(tmpdir(),'fs-')),'--no-first-run','--disable-background-networking','--enable-unsafe-swiftshader','--disable-extensions','about:blank'],{windowsHide:true})
+const proc=fox?spawn(process.env.FIREFOX||'C:/Program Files/Mozilla Firefox/firefox.exe',['--headless','--no-remote','--remote-debugging-port=0','--profile',fs.mkdtempSync(join(tmpdir(),'fs-')),'about:blank'],{windowsHide:true,env:{...process.env,MOZ_HEADLESS_WIDTH:1280,MOZ_HEADLESS_HEIGHT:720}}):spawn(process.env.CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless=new','--remote-debugging-port=0','--user-data-dir='+fs.mkdtempSync(join(tmpdir(),'fs-')),'--no-first-run','--disable-background-networking','--enable-unsafe-swiftshader','--disable-extensions','about:blank'],{windowsHide:true})
 const limit=setTimeout(()=>{console.log('trop long');proc.kill();process.exit(2)},has('long')?1500000:560000)
 try{
 const end=await new Promise((ok,no)=>{proc.on('exit',c=>no(Error('Chrome '+c)));proc.on('error',no);proc.stderr.on('data',d=>{const m=String(d).match(/ws:\/\/[^\s]+/);if(m)ok(m[0])})})
-const ws=new WebSocket(end),pending=new Map(),errors=[];let seq=0,sessionId;await new Promise((ok,no)=>{ws.onopen=ok;ws.onerror=no})
-ws.onmessage=({data})=>{const r=JSON.parse(data);if(r.method==='Runtime.exceptionThrown')errors.push(r.params.exceptionDetails.exception?.description);if(r.method==='Runtime.consoleAPICalled'&&r.params.type==='error')errors.push(r.params.args.map(a=>a.value||a.description).join(' ').slice(0,200));pending.get(r.id)?.(r);pending.delete(r.id)}
-const send=(method,params={})=>new Promise((ok,no)=>{const id=++seq;pending.set(id,r=>r.error?no(Error(r.error.message)):ok(r.result));ws.send(JSON.stringify({id,method,params,sessionId}))})
+const ws=new WebSocket(fox?end.replace(/\/$/,'')+'/session':end),pending=new Map(),errors=[];let seq=0,sessionId;await new Promise((ok,no)=>{ws.onopen=ok;ws.onerror=no})
+ws.onmessage=({data})=>{const r=JSON.parse(data);if(r.method==='log.entryAdded'&&r.params.level==='error')errors.push(r.params.text);if(r.method==='Runtime.exceptionThrown')errors.push(r.params.exceptionDetails.exception?.description);if(r.method==='Runtime.consoleAPICalled'&&r.params.type==='error')errors.push(r.params.args.map(a=>a.value||a.description).join(' ').slice(0,200));pending.get(r.id)?.(r);pending.delete(r.id)}
+const send=(method,params={})=>new Promise((ok,no)=>{const id=++seq;pending.set(id,r=>r.error?no(Error(r.error.message||r.message)):ok(r.result));ws.send(JSON.stringify({id,method,params,sessionId}))})
+let run
+if(fox){
+ await send('session.new',{capabilities:{}});const context=(await send('browsingContext.getTree')).contexts[0].context;await send('session.subscribe',{events:['log.entryAdded']})
+ await send('script.addPreloadScript',{functionDeclaration:'()=>{navigator.getGamepads=()=>[]}'});await send('browsingContext.navigate',{context,url:new URL(has('dist')?'../dist/FIGHTING-SPARK.html':'../index.html',import.meta.url).href+'#menu',wait:'complete'})
+ run=async e=>{const r=await send('script.evaluate',{expression:`Promise.resolve((0,eval)(${JSON.stringify(e)})).then(v=>JSON.stringify(v))`,target:{context},awaitPromise:true});if(r.type==='exception')throw Error(r.exceptionDetails.text);return r.result.value===undefined?undefined:JSON.parse(r.result.value)}
+}else{
 sessionId=(await send('Target.attachToTarget',{targetId:(await send('Target.getTargets')).targetInfos.find(t=>t.type==='page').targetId,flatten:true})).sessionId
 await send('Runtime.enable');await send('Page.enable');await send('Emulation.setDeviceMetricsOverride',{width:1280,height:720,mobile:false,deviceScaleFactor:1})
 // Une vraie manette branchée sur le PC jouerait à la place du robot.
 await send('Page.addScriptToEvaluateOnNewDocument',{source:'navigator.getGamepads=()=>[]'})
 await send('Page.navigate',{url:new URL(has('dist')?'../dist/FIGHTING-SPARK.html':'../index.html',import.meta.url).href+'#menu'})
-const run=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description);return r.result.value}
+run=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description);return r.result.value}
+}
 const R=async f=>JSON.parse(await run('(async()=>JSON.stringify(await (async()=>{'+f+'})())??"null")()'))
 for(let i=0;i<120&&!await run('typeof story!=="undefined"&&typeof frames!=="undefined"&&frames>3').catch(()=>0);i++)await wait(200)
 await run(fs.readFileSync(new URL('pilote.js',import.meta.url),'utf8'))

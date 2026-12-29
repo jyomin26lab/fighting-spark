@@ -99,6 +99,11 @@ L’anglais est américain, court et oral. Les différences britanniques (Footba
 | Étoile en carton | Cardboard Star | `story.pin_carton` | Le faux prodige |
 | Lueur d'Emi | Emi's Glow | `story.pin_lanterne` | La disparition |
 | Hibou des énigmes | Riddle Owl | `story.pin_hibou` | Toutes les devinettes |
+| Chapiteau | Big Top | `story.pin_festival` | Le tournoi du festival, gagné ou perdu |
+| Trente-troisième main | Thirty-Third Hand | `story.pin_fresque` | La fresque du festival |
+| les Spark Olympiques, les Jeux | the Spark Olympics, the Games | | Tous les quatre ans ; jamais « JO » |
+| Festival des Passions | Festival of Passions | `story.zone_festival` | |
+| « Chaque être humain possède une passion qui le définit. » | “Every human being has one passion that defines them.” | | La grande phrase de l’acte, toujours mot pour mot |
 | Spark Roll | Spark Roll | `options.roll` | Jamais traduit ; le dé à vingt faces de l’Histoire |
 | DÉSASTRE ! | DISASTER! | `story.roll_issue_1` | Résultat du Spark Roll |
 | RATÉ ! | MISSED! | `story.roll_issue_2` | Résultat du Spark Roll |
@@ -110,7 +115,7 @@ L’anglais est américain, court et oral. Les différences britanniques (Footba
 | Surcharge | Overload | | |
 | Le noyau | The Core | | |
 
-Ne se traduisent pas : Hikari, Seichō Academy, Route 01, NULL (jamais prononcé dans l’Acte 1) ; Kanda, Ren, Fiona, Kaï ; FIGHTING SPARK, Spark, Spark Rebirth, Spark Studio, Spark Arcade, Overspark, Spark Assimilation, Spark Singularity ; Naël, Aya, Téo, Malo, Yara, Lin, Arun, Mako, Ewan, Venus, accents compris.
+Ne se traduisent pas : Hikari, Seichō Academy, Route 01, NULL (jamais prononcé dans l’Acte 1) ; Kanda, Ren, Fiona (Mei jusqu’en décembre 2026 ; `mei` reste son nom dans le code), Kaï, Naoki, Genji Tendo ; FIGHTING SPARK, Spark, Spark Rebirth, Spark Studio, Spark Arcade, Overspark, Spark Assimilation, Spark Singularity ; Naël, Aya, Téo, Malo, Yara, Lin, Arun, Mako, Ewan, Venus, accents compris.
 
 Disciplines : Basketball, Judo, Soccer (Football en britannique), Rugby, Capoeira, Bajiquan, Muay Thai, Swimming, Golf, Cosmetic Magic.
 
