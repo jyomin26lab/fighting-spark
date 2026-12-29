@@ -53,6 +53,10 @@ const chargePoses=[
   heavyU:{s:[0,.72,.3,1],h:[[.42,.92,-.06],[.18,.84,.32]],f:[[.5,.119,-.22],[-.5,.119,.24]],part:'main-1'},            // le poudrier fermé, tout près du sol
   heavyD:{s:[-.04,.98,-.16,1.3],h:[[.22,2.3,-.22],[-.02,2.3,.26]],f:[[.58,.119,-.24],[-.56,.119,.28]],part:'main1'},   // la houppette géante soulevée à deux mains
   ult:{s:[-.05,1.1,-.22,1.1],h:[[.45,2.42,-.2],[-.95,1.72,.42]],f:[[.5,.119,-.22],[-.3,.119,.24]]}},                    // le relooking : un bras au ciel, l'autre grand ouvert
+ {heavy:{s:[-.4,.7,-.08,2.05],h:[[.14,1.06,.02],[-.94,.98,.34]],f:[[.62,.119,-.2],[-.86,.119,.24]],b:1,part:'club'},      // Alessia : assise sur la jambe arrière, de dos, la lance à la hanche qui s'allonge
+  heavyU:{s:[-.06,.7,.36,1.1],h:[[.1,1.02,.2],[-.42,.78,.44]],f:[[.5,.119,-.2],[-.5,.119,.24]],b:-1,part:'club'},       // le ruban lové autour des chevilles
+  heavyD:{s:[-.1,.84,-.14,.85],h:[[.36,2.16,.02],[-.34,2.22,.24]],f:[[.66,.119,-.2],[-.66,.119,.24]],b:-1,part:'club'}, // le manche à l'horizontale au-dessus de la tête, le bloc derrière
+  ult:{s:[-.14,.98,-.12,.75],h:[[.12,2.02,.06],[-.46,1.7,.34]],f:[[.46,.119,-.2],[-.5,.119,.24]],b:1}},                   // le pinceau levé, chargé de vert
  {heavy:{part:'main1'},heavyU:{part:'main-1'},heavyD:{part:'main1'}} // Chimère-09 : ses poses sont dans chimere/gestes.js
 ];
 // Anatomie en facettes. Une géométrie colorée par segment mobile.
@@ -336,7 +340,9 @@ const chargePoses=[
       upperT:[.45,.4],foreT:[.5,.4],thighT:[.8,.75],calfT:[.6,.5],hand:1,foot:1}),
     // Venus, cosmétique : longues jambes sous un pantalon ample, taille marquée, port de tête haut. Aucune autre silhouette n'a cette traîne.
     mix2('balanced',{height:1.06,head:.94,neck:1.3,neckW:.78,torso:.98,shoulders:.92,shoulderVolume:.9,chest:.86,depth:.82,waist:.78,pelvis:.92,thigh:1.17,calf:1.17,upper:1.08,fore:1.08,
-      upperT:[.78,.7],foreT:[.78,.7],thighT:[.86,.86],calfT:[.84,.95],hand:.98,foot:1.08,facets:.55,contrast:1.1,lean:-.02})
+      upperT:[.78,.7],foreT:[.78,.7],thighT:[.86,.86],calfT:[.84,.95],hand:.98,foot:1.08,facets:.55,contrast:1.1,lean:-.02}),
+    // Alessia, fresque : longueurs relevées sur les pivots de la planche du corps d'Alexandre. Buste long, taille fine, avant-bras longs ; les volumes viennent d'alessia/modele.js.
+    mix2({height:1.06,torso:1.213,chest:.8,shoulders:.745,shoulderVolume:.8,depth:.95,waist:.65,pelvis:.985,neck:1.046,neckW:.75,head:.93,upper:.952,fore:1.015,upperT:[.8,.7],foreT:[.8,.7],thigh:1.111,calf:1.187,thighT:[1,.8],calfT:[1.1,.65],hand:1,foot:1,cog:.064,belt:0})
   ];
   let overrides={};const lent={}; // lent : gabarits livrés avec le jeu par SPARK STUDIO
   const stored=()=>{try{return JSON.parse(localStorage.getItem('hors-cadre-morph'))||{}}catch{return {}}};
@@ -374,14 +380,14 @@ const chargePoses=[
     const V9=id===9&&!M.look&&window.venusCorps,c9=V9?V9.tons(alt):null;
     // Sa discipline sur un autre corps (Histoire) : ses gestes et ses objets, sans sa coiffure ni son étoffe.
     const G9=id===9&&window.venusCorps,mains9=G9&&!V9?{objets:{}}:null;
-    const basket=id===0,judo=id===1,foot=id===2,rugby=id===3,roda=id===4,lin=id===5,muay=id===6,nage=id===7,golf=id===8;
-    let skin=[0xb8683b,0xf5b183,0xd58455,0xbb6a45,0x90412f,0xf2bc93,0xc77d4b,0xb87650,0xf3b48f][id];
-    let hair=[0x221926,0x231b34,0x16131c,0x422329,0x3a1c24,0x12162a,0x1c1420,0x141a2c,0xc04a19][id];
-    let kit=(alt?[0xffe6c6,0x2a449b,0xeef1f6,0xb52337,0x512558,0xf6d8bc,skin,0xe9eef2,0xb53a2c]:
-      [0x303172,ivory,0x2147d6,0x115337,0xf5ebca,0x056378,0x1c1b22,0x1f4080,0x7a62ad])[id];
-    let pants=alt?[0xaf282c,0x273375,0x1b2f8f,0x562436,0xa12348,0x173b4c,0x20308c,0x2d6fa8,0xeadbbd][id]:
-      [0x28275b,0xf7dfbf,0x15151c,0x15402e,0xffad23,0x113046,0xb8121e,0x1a3468,0x41364c][id];
-    let edge=[ochre,0xe51e33,alt?0x2147d6:0xc6f21a,ivory,0x10aa99,0xf7bf50,0xffc02e,0xff6657,alt?0x2b2340:0xffc46b][id];
+    const basket=id===0,judo=id===1,foot=id===2,rugby=id===3,roda=id===4,lin=id===5,muay=id===6,nage=id===7,golf=id===8,fresque=id===10,manche=golf||fresque; // manche : une arme longue tenue dans les mains
+    let skin=[0xb8683b,0xf5b183,0xd58455,0xbb6a45,0x90412f,0xf2bc93,0xc77d4b,0xb87650,0xf3b48f,,0xf0935a][id];
+    let hair=[0x221926,0x231b34,0x16131c,0x422329,0x3a1c24,0x12162a,0x1c1420,0x141a2c,0xc04a19,,0x7d3120][id];
+    let kit=(alt?[0xffe6c6,0x2a449b,0xeef1f6,0xb52337,0x512558,0xf6d8bc,skin,0xe9eef2,0xb53a2c,,0x2b4fa8]:
+      [0x303172,ivory,0x2147d6,0x115337,0xf5ebca,0x056378,0x1c1b22,0x1f4080,0x7a62ad,,0x0a9a60])[id];
+    let pants=alt?[0xaf282c,0x273375,0x1b2f8f,0x562436,0xa12348,0x173b4c,0x20308c,0x2d6fa8,0xeadbbd,,0xf0e2c8][id]:
+      [0x28275b,0xf7dfbf,0x15151c,0x15402e,0xffad23,0x113046,0xb8121e,0x1a3468,0x41364c,,0xf7941d][id];
+    let edge=[ochre,0xe51e33,alt?0x2147d6:0xc6f21a,ivory,0x10aa99,0xf7bf50,0xffc02e,0xff6657,alt?0x2b2340:0xffc46b,,0xffb51c][id];
     if(c9)({skin,hair,kit,pants,edge}=c9);
     // Couleurs choisies dans l'éditeur de morphologie (tenue principale seulement).
     const C=alt&&!M.look?{}:M.colors||{},hex=v=>parseInt(String(v).replace('#',''),16);
@@ -734,7 +740,8 @@ const chargePoses=[
       ball=makeBall(id); ball.name='ballon'; pivot.add(ball); ball.scale.setScalar(M.ballSize/M.height);
     }
     // Club : origine dans la tête, manche vers le haut.
-    const CLUB=1.06,racketRest=V(.62,.74,.26).normalize();let racket;
+    // Le pinceau d'Alessia va plus loin, et son manche dépasse derrière la main de QUEUE.
+    const CLUB=fresque?1.25:1.06,QUEUE=1.85,racketRest=V(.62,.74,.26).normalize();let racket;
     let stick;
     if(golf){
       stick=part('club',(L,O,R)=>{
@@ -745,6 +752,7 @@ const chargePoses=[
         R(0xffc46b,[.2,-.05,.108],[.12,.045,.1],.02);R(0xffc46b,[.2,-.05,-.108],[.12,.045,-.1],.02);
       });
     }
+    if(fresque)stick=part('club',(L,O,R)=>R(0x6b2f1c,[0,.6,0],[0,CLUB+QUEUE,0],.034,.034,6)); // la pièce peinte vient d'alessia/modele.js
     // Le manche passe au creux du poing, pas au poignet.
     const poing=(p,main)=>p.set(.1,0,0).applyQuaternion(main.quaternion).add(main.position);
     // Le corps que le club doit contourner, en capsules : pièce, axe dans son repère, rayon.
@@ -752,15 +760,16 @@ const chargePoses=[
       ...sides.flatMap(l=>[[l.thigh,[0,.1,0],[0,.95,0],.22],[l.shin,[0,0,0],[0,1,0],.11],[l.shoe,[-.02,-.04,0],[.2,-.06,0],.1],[l.upper,[0,0,0],[0,1,0],.075],[l.lower,[0,0,0],[0,.8,0],.065]])]
       .map(([o,a,b,r])=>({o,a:V(...a),b:V(...b),r}));
     // Tourne le club autour de la main du plus petit angle qui le sort du corps, surtout en profondeur : vu de côté, le geste garde son dessin.
-    function contourner(from,dir,sauf){
+    function contourner(from,dir,sauf,queue=-.16,bout=CLUB){
       const caps=corps.filter(c=>!sauf.includes(c.o)).map(({o,a,b,r})=>{const at=v=>v.clone().multiply(o.scale).applyQuaternion(o.quaternion).add(o.position);return {a:at(a),b:at(b),r}});
       const q=V(),axis=V(),n=V();
       for(let i=0;i<14;i++){
         let worst=.004,push=null;
-        for(const c of caps)for(let s=.16;s<=CLUB+.01;s+=.075){
+        for(const c of caps)for(let s=queue;s<=bout+.01;s+=.075){
+          if(abs(s)<.155)continue;
           q.copy(from).addScaledVector(dir,s);axis.subVectors(c.b,c.a);
           axis.multiplyScalar(saturate(n.subVectors(q,c.a).dot(axis)/axis.lengthSq())).add(c.a);n.subVectors(q,axis);
-          const far=n.length(),miss=c.r+(s>.9?.14:.045)-far;
+          const far=n.length(),miss=c.r+(s>.9&&golf?.14:.045)-far;
           if(miss>worst){worst=miss;const out=n.clone().multiplyScalar(1/max(far,.001)),way=V(out.x*.35,out.y*.35,abs(out.z)<.15?(out.z<0?-.15:.15):out.z).normalize();push=way.multiplyScalar(miss/max(.3,way.dot(out))/s)}
         }
         if(!push)return;
@@ -879,7 +888,8 @@ const chargePoses=[
         {coil:.55,snap:3,over:.12,inertia:8},  // Arun : frappe en rythme, retour immédiat en garde haute
         {coil:.7,snap:4,over:.1,inertia:10},   // Mako : ondulation de prédatrice, la gueule se referme
         {coil:.5,snap:4,over:.05,inertia:16},  // Ewan : calme, le geste reste suspendu par sa gravité
-        {coil:.8,snap:3,over:.12,inertia:11}   // Venus : un geste large qui s'arrondit, puis la pose tenue
+        {coil:.8,snap:3,over:.12,inertia:11},  // Venus : un geste large qui s'arrondit, puis la pose tenue
+        {coil:.6,snap:4,over:.07,inertia:15}   // Alessia : le manche est long, il part tard et met du temps à revenir
       ][id];
       const armPose=m&&(chargePoses[id]?.[a]);
       // Une pose d'armé se tient plus longtemps : la détente part plus tard et plus sec.
@@ -1018,6 +1028,13 @@ const chargePoses=[
           hands[1].lerp(V(-.52+.034*balance-.07*tape,1.9+.028*souffle+.03*tape,.32),k);hands[1].z+=.22*sin(PI*k);
           feet[0].lerp(V(.28,.119,-.14),k);feet[1].lerp(V(-.45,.119,.14),k);
         }
+      }
+      else if(fresque){
+        // La garde de sa planche : très large, le pinceau en travers du corps, les poils vers l'adversaire. Toutes ses poses partent de là.
+        if(a!==repos.a||!same)repos.t=t;repos.a=a;
+        const q=alessiaGestes.garde(t);({x,y,lean,yaw}=q);turnHead=q.turn;headTilt=q.tilt;
+        for(let i=0;i<2;i++){hands[i].set(...q.h[i]);feet[i].set(...q.f[i])}
+        club.set(...q.club);joint=1;
       }
       if(run){
         // La foulée commune (locomotion.js), au profil et aux jambes de l'athlète ; la distance courue donne la phase, le pied d'appui ne glisse donc pas.
@@ -1258,11 +1275,11 @@ const chargePoses=[
       if(geste){
         // Un smash chargé garde son armé (plus bas) : la détente part de lui.
         const charge=charging&&power,loadAt=power?p.act.loadAt||round(m.prep*.35):round(m.prep*.45);
-        const q=attaques.jouer(geste,attaques.pose(armPose),{x,y,lean,yaw,r:roll,v:0,t:toeLift,turn:turnHead,tilt:headTilt,h:hands.map(v=>v.toArray()),f:feet.map(v=>v.toArray()),club:golf?club.toArray():null,j:0},
+        const q=attaques.jouer(geste,attaques.pose(armPose),{x,y,lean,yaw,r:roll,v:0,t:toeLift,turn:turnHead,tilt:headTilt,h:hands.map(v=>v.toArray()),f:feet.map(v=>v.toArray()),club:manche?club.toArray():null,j:fresque?joint:0},
           {t:charge?min(frame,loadAt):frame,prep:m.prep,active:m.active,recovery:m.recovery,snap:max(2,min(sig.snap,3,m.prep*.5-1)+1),arme:loadAt,impacts:l,over:sig.over});prendre(q);
       }
       // Les techniques qui suivent l'état du duel (roue, plongées, contres) se calculent ici, en deux temps.
-      if(poseAttack&&!geste&&!G9&&!golf){
+      if(poseAttack&&!geste&&!G9&&!manche){
         // Contre-mouvement : le bassin recule et tourne à l'opposé du coup, les poings reviennent vers la poitrine.
         const c=predict*sig.coil*1.4;
         x-=c*.081;y-=c*.093;lean-=c*.07;yaw+=c*.256;
@@ -1328,7 +1345,7 @@ const chargePoses=[
           }
         }
       }
-      if(timed&&poseAttack&&!geste&&!golf&&!G9){
+      if(timed&&poseAttack&&!geste&&!manche&&!G9){
         // Le style de chaque athlète passe aussi par ce qui entoure la technique.
         const after=striking>=m.active?sin(PI*saturate(1-hit)):0,hold=min(hit,1);
         if(foot)yaw+=.65*after; // Vent : la rotation continue après l'impact et ne s'éteint qu'au retour.
@@ -1552,6 +1569,9 @@ const chargePoses=[
         venusGestes.pose(p,t,{a,f,m,hit,predict,impact,striking,stroke,run,air,idle,beat,stride,calme:t-repos.t,x,y,lean,yaw,hands,feet,toeLift},
           {stance,plant,arm,target,aim,kick,regle:o=>{if('roll' in o)roll=o.roll;if('head' in o)turnHead=o.head;if('tilt' in o)headTilt=o.tilt;if('x' in o)x+=o.x;if('y' in o)y+=o.y;if('lean' in o)lean+=o.lean;if('yaw' in o)yaw+=o.yaw;if('tour' in o)tour=o.tour;if('sink' in o)sink=o.sink}});
       }
+      // Alessia : de même, dans alessia/gestes.js ; club et joint placent le pinceau.
+      if(fresque&&!p.play&&!geste&&!double)alessiaGestes.pose(p,t,{a,f,m,hit,frame,striking,run,air,stride,calme:t-repos.t,x,y,lean,yaw,hands,feet,toeLift,club},
+        {stance,plant,arm,target,aim,kick,regle:o=>{if('roll' in o)roll=o.roll;if('head' in o)turnHead=o.head;if('tilt' in o)headTilt=o.tilt;if('tour' in o)tour=o.tour;if('joint' in o)joint=o.joint;if('ouvert' in o)ouvert=o.ouvert}});
       // POSE DE CHARGE d'un smash : bassin bas, appuis ancrés, membre qui frappera armé loin derrière. Elle se prend pendant la
       // préparation, se tient tant que la commande est tenue, puis cède d'un coup à la détente. Seul le haut du corps vibre : les pieds restent.
       const armed=p.act?.loadAt||(charging&&power?1:armPose&&!a.startsWith('heavy')?round(m.prep*.35):0),load=armed&&striking<0?smooth((frame+1)/armed)*(1-min(1,hit)):0;
@@ -1559,7 +1579,7 @@ const chargePoses=[
         const c=armPose,rel=p.act.held&&!charging?saturate((p.act.t-p.act.loadAt)/5):0;
         // La puissance se lit dans le corps : il s'écrase, se vrille, respire, puis tremble. À la libération il se tasse encore, puis explose.
         const breath=sin(t*(4+5*tension)),shake=load*tension*.02;
-        y-=load*(.075*tension+.055*sin(PI*rel)+.012*breath);lean+=load*(.07*tension+.012*breath);if(!golf)yaw-=load*.2*tension;
+        y-=load*(.075*tension+.055*sin(PI*rel)+.012*breath);lean+=load*(.07*tension+.012*breath);if(!manche)yaw-=load*.2*tension;
         for(let i=0;i<2;i++){hands[i].x+=shake*sin(t*61+i*2);hands[i].y+=shake*sin(t*53+i)+load*.014*breath}
         headTilt+=load*.05*tension;x+=load*.007*tension*sin(t*57);
       }
@@ -1714,9 +1734,9 @@ const chargePoses=[
         return A.clone().addScaledVector(d,x).addScaledVector(dir.clone().addScaledVector(d,-dir.dot(d)).normalize(),sqrt(max(.002,l1*l1-x*x)))};
       // Deux mains passées chacune du côté de l'autre épaule (le buste a tourné sous des cibles fixes) : les bras se
       // croiseraient à travers la poitrine, chaque main reprend donc son côté. Pas pour un objet tenu, le club, ni une main posée au sol.
-      const crossed=!(holds&&!foot)&&!golf&&!(muay&&(win||ult))&&min(hands[0].y,hands[1].y)>.6&&local(hands[0].clone().setY(hands[0].y-1.152)).x<-.1&&local(hands[1].clone().setY(hands[1].y-1.152)).x>.1;
+      const crossed=!(holds&&!foot)&&!manche&&!(muay&&(win||ult))&&min(hands[0].y,hands[1].y)>.6&&local(hands[0].clone().setY(hands[0].y-1.152)).x<-.1&&local(hands[1].clone().setY(hands[1].y-1.152)).x>.1;
       const tendre=(w,from,L)=>{const d=w.clone().sub(from),n=d.length();if(n<L)w.addScaledVector(d,min(.28,L-n)/n);if(p.ground&&!roll)w.y=max(w.y,.165-1.152)};
-      const grip=V();
+      const grip=V();let decale=0;
       for(let i=0;i<2;i++){
         const s=i?1:-1, limb=sides[i], {L1,L2,K1,K2,armK,legK}=own[i];
         const shoulder=V(-s*.314*width*M.shoulders,.564*M.torso,.015).applyQuaternion(trunk.quaternion).add(hips);
@@ -1779,6 +1799,22 @@ const chargePoses=[
         }
         kneeTo.copy(best);
         chain(limb.thigh,limb.shin,hip,toe,kneeTo,K1,K2);
+        if(fresque&&i&&!p.court){
+          // joint : 1, les deux mains sur le manche ; 0, la main avant seule ; -1, la main arrière seule.
+          poing(grip,sides[0].fingers);if(joint<0)grip.lerp(wrist,min(1,-joint));club.normalize();
+          const lourd=a==='down'||a==='heavyD',up=V(sin(roll),cos(roll),0),haut=()=>pivot.position.y+grip.dot(up);
+          // Le bas du manche rencontre le sol : le pinceau coulisse dans la main au lieu de le traverser. Les poils, eux, restent au-dessus.
+          const glisse=()=>{const c=club.dot(up);decale=p.ground&&c>.05?max(0,min(1.35,QUEUE-(haut()-.02)/c)):0};
+          glisse();contourner(grip,club,joint>.5?[sides[0].lower,limb.upper,limb.lower]:joint<0?[limb.lower]:[sides[0].lower],-(QUEUE-decale),CLUB+decale);
+          if(p.ground)for(let k=0;k<4;k++){const low=min(.95,((lourd?.42:.05)-haut())/CLUB),now=club.dot(up);if(now<low)club.addScaledVector(up,-now).setLength(sqrt(1-low*low)).addScaledVector(up,low)}
+          glisse();
+          if(joint>0){
+            // La main arrière glisse le long du manche jusqu'au point le plus proche de sa pose.
+            let l=max(-1.4,min(.8,wrist.clone().sub(grip).dot(club)));if(abs(l)<.24)l=l>0?.24:-.24;
+            const hold=grip.clone().addScaledVector(club,l);
+            wrist.lerp(hold.addScaledVector(hold.clone().sub(shoulder).normalize(),-.07),joint);reach(wrist,shoulder,fold(L1,L2),1.03*(L1+L2));
+          }
+        }
         if(golf&&i&&!p.court){
           // Le club se place une fois les jambes, le buste et le bras qui le tient connus.
           if(sling)grip.set(.25,.79*M.torso,-.25).applyQuaternion(trunk.quaternion).add(hips);else poing(grip,sides[0].fingers);
@@ -1837,12 +1873,12 @@ const chargePoses=[
           else if(rugby)ball.position.lerp(pris,porte);else ball.position.copy(pris);
           if(p.ground)ball.position.y=max(ball.position.y,.215/height-1.152);
         }
-        const tail=tails[i];tail.visible=!foot&&!rugby&&!lin&&!muay&&!nage&&!golf&&!V9&&M.belt>0;tail.scale.y=M.belt||1;
+        const tail=tails[i];tail.visible=!foot&&!rugby&&!lin&&!muay&&!nage&&!manche&&!V9&&M.belt>0;tail.scale.y=M.belt||1;
         tail.position.copy(hips).add(V(-.103,.052,s*.156*M.pelvis));
         tail.rotation.set(0,s*.394,(run?-.631:.091)+s*.208+beat*.149);
       }
-      if(golf){
-        stick.visible=!p.court;stick.position.copy(grip).addScaledVector(club,CLUB);
+      if(manche){
+        stick.visible=!p.court;stick.position.copy(grip).addScaledVector(club,CLUB+decale);
         stick.rotation.set(Math.asin(max(-1,min(1,-club.z))),0,Math.atan2(club.x,-club.y),'ZXY');
       }
       if(p.racket&&!racket){racket=courtMoves.racket(p.i);racket.name='club-raquette';racket.castShadow=true;pivot.add(racket)}

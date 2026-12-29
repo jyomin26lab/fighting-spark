@@ -7,7 +7,7 @@
 const gardes=(()=>{
  const {P}=attaques,{min,max}=Math;
  const S=(t,p,plus={})=>[t,{v:0,...p,...plus}],boucle=(...l)=>[...l,[1,l[0][1]]];
- const DUREE=[44,96,30,70,76,96,24,52,110,84,80];
+ const DUREE=[44,96,30,70,76,96,24,52,110,84,100,80];
  const GARDES=[
  // NAËL, décontracté : la défense basse du basket, un bras qui gêne, et le ballon qui tourne au bout des doigts comme si de rien n'était.
  {tenue:boucle(
@@ -74,7 +74,13 @@ const gardes=(()=>{
    S(0,P(-.08,1.08,-.14,.8,[.66,1.76,.04],[-.46,2.14,.36],[.34,.119],[-.36,.119],{l:[.95,.1]})),
    S(.3,P(-.04,1.06,-.12,.82,[.66,1.74,.04],[-.56,2.02,.42],[.34,.119],[-.36,.119],{t:[0,-.2],l:[.98,.02]})),
    S(.55,P(-.1,1.08,-.18,.77,[.64,1.8,.06],[-.4,2.2,.34],[.34,.119],[-.36,.119],{l:[.9,.18]}))),
-  choc:S(0,P(-.2,1,-.3,.95,[.86,1.6,-.06],[-.6,2,.4],[.34,.119],[-.36,.119],{l:[.35,.22]}))[1]}
+  choc:S(0,P(-.2,1,-.3,.95,[.86,1.6,-.06],[-.6,2,.4],[.34,.119],[-.36,.119],{l:[.35,.22]}))[1]},
+ // ALESSIA, patiente : le manche dressé entre elle et l'autre, les deux mains loin l'une de l'autre, et elle regarde par-dessus comme on juge une toile.
+ {tenue:boucle(
+   S(0,P(-.16,.9,-.04,.72,[.5,1.78,.1],[.3,1.02,.4],[.5,.119],[-.56,.119],{b:1,t:[0,-.15],l:[1.05,.05]})),
+   S(.35,P(-.13,.88,-.02,.76,[.52,1.75,.1],[.31,1,.4],[.5,.119],[-.56,.119],{b:1,t:[0,-.15],l:[1.12,.1]})),
+   S(.7,P(-.18,.9,-.06,.68,[.48,1.8,.1],[.3,1.03,.4],[.5,.119],[-.56,.119],{b:1,t:[0,-.15],l:[1,.01]}))),
+  choc:S(0,P(-.3,.8,-.16,.86,[.24,1.7,.14],[.12,.94,.4],[.5,.119],[-.56,.119],{b:1,t:[0,-.2],l:[1.1,-.08]}))[1]}
  ];
  const pistes=GARDES.map(g=>({tenue:sauts.piste(g.tenue,true),choc:sauts.plat(g.choc)}));
  // n : pas écoulés garde levée ; bloc : pas restants d'un coup encaissé (p.block). Le choc se prend en une image et se relâche sur les dernières.

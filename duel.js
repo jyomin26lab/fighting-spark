@@ -504,6 +504,7 @@ class Duel{
   }
   if(p.id===BOSS&&!m.court)chimera.act(this,p,a);
   if(p.id===9&&!m.court)venus.act(this,p,a);
+  if(p.id===10&&!m.court)alessia.act(this,p,a);
   // Déplacement dessiné dans SPARK STUDIO : la vitesse de chaque pas est l'écart entre deux images.
   if(m.path?.[t]){const [dx,dy]=m.path[t];p.vx=p.face*dx;a.fly=!!dy;if(dy){p.vy=dy;if(dy>0)p.ground=false}}
  }
@@ -731,6 +732,7 @@ class Duel{
     // Atterrir coupe une attaque aérienne. Plus elle est lourde, plus la réception est longue.
     if(p.id===BOSS&&p.act?.key==='airD'&&!p.act.m.court)chimera.crash(this,p,p.act);
     if(p.id===9&&p.act?.key==='airD'&&!p.act.m.court)venus.crash(this,p,p.act);
+    if(p.id===10&&p.act?.key==='airD'&&!p.act.m.court)alessia.crash(this,p,p.act);
     if(p.act?.key.startsWith('air')){const a=p.act,{m,t}=a,l=m.impacts;p.lag=Math.min(m.land??Math.round((m.damage+2)*feel.landLag*(m.air?m.air.lag:1)),m.prep+m.active+m.recovery-1-t);
      // Un aérien à plusieurs impacts qui a déjà touché frappe son finisher en se posant, si la cible est encore dans la zone.
      // Le contact est résolu avec celui de l'adversaire, dans resolveContacts, pour ne pas dépendre de l'ordre des joueurs.
@@ -982,6 +984,7 @@ class Duel{
   }
   if(p.id===BOSS)m=chimera.sweet(p,q,a,m);
   if(p.id===9)m=venus.sweet(p,q,a,m);
+  if(p.id===10)m=alessia.sweet(p,q,a,m);
   // Le second balayage du double tacle frappe derrière : la cible part du côté où elle est.
   const dir=p.id===2&&key==='heavyD'?Math.sign(q.x-p.x)||face:face*(key==='airB'?-1:1);
   this.hit(p,q,weak?{...m,damage:7,base:.149,growth:.00185}:m,dir,a.charge,key==='ult');
@@ -994,6 +997,7 @@ class Duel{
   const h=p.hold;if(!h)return;
   if(p.id===BOSS){chimera.carry(this,p,q,h);return}
   if(p.id===9){venus.carry(this,p,q,h);return}
+  if(p.id===10){alessia.carry(this,p,q,h);return}
   const n=++h.n,ult=h.key==='ult', manual=h.key==='grab';
   if(n>2&&(p.u.x||p.u.y))h.dir=Math.abs(p.u.y)>Math.abs(p.u.x)?2*Math.sign(p.u.y):Math.sign(p.u.x);
   let d=h.dir||p.face;
@@ -1037,6 +1041,7 @@ class Duel{
   // Une charge pleine (60 pas) donne +40 % de dégâts mais seulement +25 % de puissance : chargée, une frappe reste une frappe.
   // Usure : un coup parmi les 4 derniers touchés perd 10, 7, 5 ou 3 % selon sa fraîcheur (75 % au moins). Varier répare.
   // Les touches suivantes d'une même action gardent l'usure de la première.
+  if(alessia.pare(this,p,q,m,dir))return;
   if(p.id===9)m=venus.teinte(p,m,m.key||p.act?.key||'');
   const usage=p.usage||[],fresh=!(p.act&&p.usedAct===p.act&&usage[0]===m.name);
   const usure=ult?1:fresh?Math.max(.75,1-usage.reduce((s,k,i)=>s+(k===m.name?[.1,.07,.05,.03][i]:0),0)):p.usure;
@@ -1387,7 +1392,7 @@ class Duel{
    // En partie aux points, sortir du cadre ne coûte rien : seuls les buts et paniers marquent.
    if(this.mode!==2&&!points)p.lives--;
    const q=this.ps[1-p.i];q.hold=null;q.held=false;q.mark=q.seals=0;
-   if(p.id===9)for(const o of this.things)if(o.i===p.i)o.dead=1;
+   if(p.id===9||p.id===10)for(const o of this.things)if(o.i===p.i)o.dead=1;
   }
   if(dead.length&&this.rules.walls===2){for(const w of this.env.walls)if(w.hp!=null&&w.broken)this.rebuild(w);for(const k of this.env.planks)if(k.s[5])this.replank(k)}
   if(this.ps.every(p=>!p.lives)){this.suddenDeath();return}
@@ -1451,7 +1456,7 @@ class Duel{
   for(const p of this.ps)if(p.act?.landed)p.act=null;
   const launch=p=>{const q=this.target(p,true);this.projectile(p,q);this.fields(p,q)};
   if(this.ps.some(p=>p.ball||p.wave||p.quake||p.bolt||p.bubble||p.hole)){this.remote=true;this.both(launch);this.remote=false}
-  if(this.things.length){if(this.ids.includes(BOSS))chimera.step(this);venus.step(this)}
+  if(this.things.length){if(this.ids.includes(BOSS))chimera.step(this);venus.step(this);alessia.step(this)}
   if(this.match){for(const p of this.ps)keepSide(this,p);matchTick(this)}
   for(const p of this.ps){
    // Charge interrompue (coup, saisie, sortie) : un seul endroit pour toutes les causes. Un smash relâché garde la même action.
