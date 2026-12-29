@@ -1,4 +1,4 @@
-// node tests/histoire.mjs [discipline 0-8] [réponse 0-2] [perd] [saute] [dist] [firefox] — joue l'Acte 1 du début à la fin dans Chrome ou Firefox, avec le stick et les boutons.
+// node tests/histoire.mjs [discipline 0-8] [réponse 0-2] [perd] [saute] [un|vingt] [dist] [firefox] — joue l'Acte 1 du début à la fin dans Chrome ou Firefox, avec le stick et les boutons.
 // À chaque étape la partie est rangée, relue et comparée. « perd » : le duel contre Kaï est perdu ; « saute » : toutes les scènes sont passées.
 import {spawn} from 'node:child_process'
 import fs from 'node:fs'
@@ -68,7 +68,8 @@ window.SUIVRE=async()=>{if(jeux.actif&&recit.P.etape==='piste')return FILER();co
  // Celui qu'on est venu voir, sinon la chose à examiner.
  const g=recit.gens.filter(h=>h.visible!==false&&h.parler&&!recit.suite.includes(h)&&Math.hypot(h.x-b.x,h.z-b.z)<3.4).sort((p,q)=>Math.hypot(p.x-b.x,p.z-b.z)-Math.hypot(q.x-b.x,q.z-b.z))[0];
  const r=g?await PIL.voir(g.id):await PIL.agit();return r.fail?{fail:e+' '+JSON.stringify(b)+' : '+r.fail}:r};1`);
-await run('story.open(-1);cine.passage.passer();story.commencer(2,Partie.neuve());1');
+// « un » et « vingt » : le tout premier dé tombe sur 1 ou 20, avec une scène de maman dans la chambre avant celle de la cuisine.
+await run(`story.open(-1);cine.passage.passer();{const p=Partie.neuve();${has('un')||has('vingt')?`p.drapeaux.jet_cinq=${has('un')?1:20};`:''}story.commencer(2,p)}1`);
 // Rangée, relue : tout ce que le joueur a construit doit revenir à l'identique.
 const relire=()=>R("const vu=()=>{const {temps,le,lieu,...p}=recit.P;return JSON.stringify({...p,ou:lieu.id},(k,v)=>v===false?undefined:v)};story.garder();const avant=vu();Partie.oublier();const p=Partie.tout()[2];story.versSauvegardes();story.commencer(2,JSON.parse(JSON.stringify(p)));await PIL.libre();return [avant,vu(),JSON.stringify(recit.hero.look)===JSON.stringify(recit.P.fiche)]")
 let der='',meme=0;const vues=[]

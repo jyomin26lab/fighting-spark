@@ -83,7 +83,7 @@ const acte1=(()=>{
   yield* maman('reveil_3');joue('hero','hausse','surprise');yield* wait(40);
   yield* fade(1,16);h.mime=h.oeilMi=null;drap('leve');story.habiller();place('hero',-1.9,-1.7,S,{haut:0});joue('hero','attente','content');R.rendre();yield* fade(0,18);
  }
- function* ouverture(){yield* survol();vu('ouverture');yield* lever();etape('maman')}
+ function* ouverture(){yield* survol();vu('ouverture');yield* lever();etape('maman');finScene()}
 
  // ── 3. MAMAN.
  function* maman(){
