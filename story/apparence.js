@@ -22,7 +22,9 @@ const wardrobe=(()=>{
   // Celle du héros sur sa planche : crème, bleu ciel, denim.
   ['#fbe3d0','#a9c9f2','#6676b2','#fbe3d0'],
   // Celle de la seconde silhouette : nuit brune, corail, olive.
-  ['#4a4038','#dc7462','#6c6e40','#fbe3c8']];
+  ['#4a4038','#dc7462','#6c6e40','#fbe3c8'],
+  // Celle d'Alessia : le jade, l'or et le plâtre.
+  ['#0ea366','#ffbd28','#5a2a1c','#f4e6cc']];
  // Les sacs du joueur : sa forme (story/heros.js) et sa couleur. Le premier est celui que maman lui donne.
  const SACS=[['besace',0x52629b],['dos',0xd8402f],['dos',0x1f8f6c],['dos',0x2b2636],['dos',0xf0a21c],['besace',0x5a6b3a],['besace',0xd8604a],['cordon',0xf2dcc0],['cordon',0x2f8f9a],['cordon',0x8a5ad0]].map(([forme,teinte])=>({forme,teinte}));
  // Tenues de personnages (non proposées telles quelles) : une fiche peut porter ses propres couleurs dans « teintes ».

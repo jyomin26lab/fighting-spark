@@ -1,11 +1,11 @@
-// node tests/histoire.mjs [discipline 0-8] [réponse 0-2] [perd] [saute] [un|vingt] [dist] [firefox] — joue l'Acte 1 du début à la fin dans Chrome ou Firefox, avec le stick et les boutons.
+// node tests/histoire.mjs [discipline 0-10] [réponse 0-2] [perd] [saute] [un|vingt] [dist] [firefox] — joue l'Acte 1 du début à la fin dans Chrome ou Firefox, avec le stick et les boutons.
 // À chaque étape la partie est rangée, relue et comparée. « perd » : le duel contre Kaï est perdu ; « saute » : toutes les scènes sont passées.
 import {spawn} from 'node:child_process'
 import fs from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import assert from 'node:assert/strict'
-const args=process.argv.slice(2),has=k=>args.includes(k),[style=2,reponse=0]=args.filter(a=>/^\d$/.test(a)).map(Number),vainqueur=!has('perd'),SAUTE=has('saute'),fox=has('firefox')
+const args=process.argv.slice(2),has=k=>args.includes(k),[style=2,reponse=0]=args.filter(a=>/^\d+$/.test(a)).map(Number),vainqueur=!has('perd'),SAUTE=has('saute'),fox=has('firefox')
 const wait=ms=>new Promise(r=>setTimeout(r,ms))
 const proc=fox?spawn(process.env.FIREFOX||'C:/Program Files/Mozilla Firefox/firefox.exe',['--headless','--no-remote','--remote-debugging-port=0','--profile',fs.mkdtempSync(join(tmpdir(),'fs-')),'about:blank'],{windowsHide:true,env:{...process.env,MOZ_HEADLESS_WIDTH:1280,MOZ_HEADLESS_HEIGHT:720}}):spawn(process.env.CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless=new','--remote-debugging-port=0','--user-data-dir='+fs.mkdtempSync(join(tmpdir(),'fs-')),'--no-first-run','--disable-background-networking','--enable-unsafe-swiftshader','--disable-extensions','about:blank'],{windowsHide:true})
 const limit=setTimeout(()=>{console.log('trop long');proc.kill();process.exit(2)},has('long')?1500000:560000)

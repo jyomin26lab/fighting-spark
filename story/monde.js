@@ -42,6 +42,8 @@ const monde=(()=>{
   net=m=>{const was=m.onBeforeCompile;m.onBeforeCompile=function(s,r){was.call(this,s,r);s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','diffuseColor*=texture2D(map,vMapUv,-.7);')};return m},
   // Vue de loin, la transparence d'un feuillage se moyenne et il s'amincit : on lui rend sa densité, d'autant plus que l'image est réduite.
   touffu=m=>{const was=m.onBeforeCompile;m.onBeforeCompile=function(s,r){was.call(this,s,r);s.fragmentShader=s.fragmentShader.replace('#include <alphatest_fragment>','{vec2 px=vMapUv*vec2(textureSize(map,0));vec2 gx=dFdx(px),gy=dFdy(px);diffuseColor.a*=1.+.25*max(0.,.5*log2(max(max(dot(gx,gx),dot(gy,gy)),1.)));}\n#include <alphatest_fragment>')};return m};
+ // Une grande image peinte sur un mur du dehors : elle prend la lumière de l'heure et s'ajoure comme lui.
+ const peinture=nom=>image('mur-'+nom,()=>net(new T.MeshStandardMaterial({map:art.tex(nom),roughness:.95,userData:{gain,front,sheen:{value:.1}}})),SURFACE_LAYERS.DECAL)();
  const papier=image('papier',()=>net(Object.assign(new T.MeshStandardMaterial(carte({roughness:.95})),{userData:{gain,front,sheen:{value:.1}}})),SURFACE_LAYERS.DECAL),// Ce qu'on voit par une fenêtre a l'heure du dehors ; un écran allumé, sur la même matière, garde la sienne.
   dehors={value:new T.Color(1,1,1)},ciel_=m=>{const was=m.onBeforeCompile,z=art.zone('vue-ville')||[0,0,0,0];m.onBeforeCompile=function(s,r){was.call(this,s,r);s.uniforms.uDehors=dehors;s.uniforms.uVue={value:new T.Vector4(...z)};s.fragmentShader='uniform vec3 uDehors;uniform vec4 uVue;\n'+s.fragmentShader.replace('#include <alphatest_fragment>','{vec2 q=vMapUv*vec2(textureSize(map,0));q.y=float(textureSize(map,0).y)-q.y;vec2 e=step(uVue.xy,q)*step(q,uVue.xy+uVue.zw);diffuseColor.rgb*=mix(vec3(1.),uDehors,e.x*e.y);}\n#include <alphatest_fragment>')};return m},
   vitre=image('vitre',()=>ciel_(net(new T.MeshBasicMaterial(carte()))),SURFACE_LAYERS.DECORATION);
@@ -435,6 +437,6 @@ const monde=(()=>{
   if(soleil){const [a,h,c]=soleil;b.at(350*cos(a),h,350*sin(a),-a-PI/2,()=>{b.disc?.call;const q=[...Array(18)].map((_,i)=>[17*cos(i/18*TAU),17*sin(i/18*TAU)]);for(let i=0;i<18;i++){const e=q[i],f=q[(i+1)%18];b.tri([0,0,0],[e[0],e[1],0],[f[0],f[1],0],c);b.tri([0,0,0],[f[0],f[1],0],[e[0],e[1],0],c)}})}
   const m=new T.Mesh(b.geo(),basic);m.renderOrder=-4;g.add(m);g.visible=false;world.add(g);return domes[key]=g;
  }
- return {T,Moule,Kit,instances,Habitant,Figurant,figure,poussiere,vole,uPas,dehors,cuit:f=>baked.has(f.key||JSON.stringify([f.look,f.geste,f.id])),props,prop,lieu,places,connu,open,lens,eye,cadre,pres,percer,suivre,vueAt,ciel,emprunte,venir,partir,SURFACE_LAYERS,vent,houle,attach,dress,shade,noise,mix,ease,uT,pierre,terre,lueur,feuille,papier,vitre,eau,coupe,fiche,WALK,RUN,SPRINT,
+ return {T,Moule,Kit,instances,Habitant,Figurant,figure,poussiere,vole,uPas,dehors,cuit:f=>baked.has(f.key||JSON.stringify([f.look,f.geste,f.id])),props,prop,lieu,places,connu,open,lens,eye,cadre,pres,percer,suivre,vueAt,ciel,emprunte,venir,partir,SURFACE_LAYERS,vent,houle,attach,dress,shade,noise,mix,ease,uT,pierre,terre,lueur,feuille,papier,peinture,vitre,eau,coupe,fiche,WALK,RUN,SPRINT,
   get here(){return here},set here(v){here=v},get shot(){return shot},set shot(v){shot=v}};
 })();

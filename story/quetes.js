@@ -33,7 +33,7 @@ const quetes=(()=>{
  const resolues=p=>Object.keys(DEVINETTES).filter(k=>p.drapeaux['dv_'+k]===2).length,croise=p=>ZONES.filter(z=>p.drapeaux['ou_joggeur_'+z]).length;
 
  // ── Journal : en cours, puis connues, puis faites. Rien de ce que le joueur n'a pas encore appris n'y figure.
- const etat=(p,id)=>{const f=p.drapeaux,a=ANCIENNES[id];if(a)return f[a[0]]?(a[1](f[a[0]])?'faite':'cours'):null;if(id==='observer')return !Partie.apres(p,'coach')?null:[...Array(9)].every((_,i)=>i===p.style||f['observe_'+i])?'faite':'cours';const v=f['q_'+id]||0;return v===99?'faite':v>0?'cours':v<0?'connue':null};
+ const etat=(p,id)=>{const f=p.drapeaux,a=ANCIENNES[id];if(a)return f[a[0]]?(a[1](f[a[0]])?'faite':'cours'):null;if(id==='observer')return !Partie.apres(p,'coach')?null:Partie.observes(p)>7?'faite':'cours';const v=f['q_'+id]||0;return v===99?'faite':v>0?'cours':v<0?'connue':null};
  const pas=(p,id)=>{const q=QUETES[id],v=p.drapeaux['q_'+id];return !q?1:v<0?0:v===99?0:max(v,q.pas?.(p)||0)};
  const journal=p=>{const l=[...Object.keys(ANCIENNES),'observer',...Object.keys(QUETES)].map(id=>({id,etat:etat(p,id)})).filter(q=>q.etat);return ['cours','connue','faite'].flatMap(e=>l.filter(q=>q.etat===e))};
  // Ce que quelqu'un a à proposer : une quête jamais acceptée, ou une rencontre que le journal ne connaît pas encore.

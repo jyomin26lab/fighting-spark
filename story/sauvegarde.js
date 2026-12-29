@@ -18,12 +18,12 @@ const Partie=(()=>{
   const out={};for(const [k,r] of court(v,30)){const h={};for(const [w,t] of court(obj(r).h,12)){const l=court(t,20).filter(([,x])=>Number.isFinite(x)&&x>=.3&&x<=99);if(l.length)h[w]=Object.fromEntries(l.map(([a,x])=>[a,Math.round(x*10)/10]))}out[k]={n:whole(obj(r).n,0,999,0),g:whole(obj(r).g,0,999,0),h}}
   return out;
  }
- const neuve=()=>({v:V,acte:1,nom:'',fiche:wardrobe.fresh(),style:null,xp:0,niveau:1,points:0,stats:Object.fromEntries(STATS.map(k=>[k,0])),maitrise:Array(10).fill(0),speciaux:[null,null,null,null,null],
+ const neuve=()=>({v:V,acte:1,nom:'',fiche:wardrobe.fresh(),style:null,xp:0,niveau:1,points:0,stats:Object.fromEntries(STATS.map(k=>[k,0])),maitrise:Array(11).fill(0),speciaux:[null,null,null,null,null],
   etape:'reveil',drapeaux:{},relations:{},garde:{},objets:{},pv:Regles.SANTE.depart,pins:{},epingles:Array(Regles.SEUILS.length).fill(null),effets:{},chance:false,repos:'maison',lieu:{id:'chambre',x:-2.2,z:-1.4,dir:0},heure:'aube',jour:1,album:[],temps:0,le:0,pose:0,vus:[],rivaux:{}});
  function lire(d){
   d=obj(d);if(d.v>V||!whole(d.v,1,V,0))return null; // une partie d'une version future n'est pas abîmée : elle est refusée
   const p=neuve(),L=obj(d.lieu),fin=Number.isFinite;p.acte=whole(d.acte,1,9,1);p.nom=nom(d.nom);if(!p.nom)return null;
-  p.fiche=wardrobe.clean(d.fiche);p.style=whole(d.style,0,9,null);p.niveau=whole(d.niveau,1,TOP,1);p.xp=whole(d.xp,0,xpPour(p.niveau)-1,0);
+  p.fiche=wardrobe.clean(d.fiche);p.style=whole(d.style,0,10,null);p.niveau=whole(d.niveau,1,TOP,1);p.xp=whole(d.xp,0,xpPour(p.niveau)-1,0);
   // Les cinq statistiques d'avant deviennent six : chaque point placé reste un point placé.
   const S=obj(d.stats),n0=k=>whole(S[k],0,TOP-1,0),vieux='mobilite' in S;for(const k of STATS)p.stats[k]=n0(k);if(vieux){p.stats.vitesse=Math.ceil(n0('mobilite')/2);p.stats.agilite=floor(n0('mobilite')/2);p.stats.spark=min(TOP-1,n0('maitrise')+n0('energie'))}
   // Chaque niveau vaut un point : le total se vérifie, un fichier retouché ne donne pas plus fort que prévu.
@@ -33,7 +33,7 @@ const Partie=(()=>{
   const vieille=d.jour==null,tard=vieille&&ANCIENNE_FIN.includes(d.etape);p.etape=tard?'cours':ETAPES.includes(d.etape)?d.etape:'reveil';if(p.style==null&&ETAPES.indexOf(p.etape)>ETAPES.indexOf('choix'))p.etape='labo';
   p.drapeaux=table(d.drapeaux,x=>x===true||Number.isInteger(x));p.relations=table(d.relations,x=>whole(x,-20,100,null)!=null);p.garde=table(d.garde,x=>x===true);p.objets=table(d.objets,x=>whole(x,1,99,null)!=null);
   // Un geste d'une autre discipline ne reste en place que si un coach l'a appris au joueur.
-  p.speciaux=p.speciaux.map((_,n)=>{const i=whole((Array.isArray(d.speciaux)?d.speciaux:[])[n],0,9,p.style);return sait(p,i,n)?i:p.style});
+  p.speciaux=p.speciaux.map((_,n)=>{const i=whole((Array.isArray(d.speciaux)?d.speciaux:[])[n],0,10,p.style);return sait(p,i,n)?i:p.style});
   p.lieu={id:word(L.id,'chambre'),x:fin(L.x)?clamp(L.x,-420,420):0,z:fin(L.z)?clamp(L.z,-420,420):0,dir:fin(L.dir)?L.dir:0};p.heure=tard?'apresmidi':HEURES.includes(d.heure)?d.heure:'matin';
   p.jour=whole(d.jour,1,JOURS,p.etape==='coach'?2:apres(p,'journee')?3:1);if(vieille&&p.style!=null&&apres(p,'journee'))p.drapeaux.coach??=p.style+1;
   // Une photo : son nom et une petite image JPEG prise dans le jeu. Rien d'autre n'entre.
@@ -65,6 +65,8 @@ const Partie=(()=>{
  const min=Math.min;
  function placer(p,k){if(p.points<1||!STATS.includes(k))return false;const pv=Regles.pvMax(p);p.points--;p.stats[k]++;if(p.pv)p.pv+=Regles.pvMax(p)-pv;return true}
  // Maîtrise d'une discipline : quatre paliers, chacun ouvre une amélioration de ses techniques.
+ // Combien d'autres coachs il a regardés s'entraîner.
+ const observes=p=>[...Array(11).keys()].filter(i=>i!==p.style&&p.drapeaux['observe_'+i]).length;
  const PALIERS=[0,40,110,220],palier=(p,id)=>PALIERS.findLastIndex(n=>(p.maitrise[id]||0)>=n);
  const mods=(p,effets)=>Regles.mods(p,palier(p,p.style??0),effets);
  const floor=Math.floor;
@@ -80,5 +82,5 @@ const Partie=(()=>{
   confie=(p,id)=>lien(p,id)===3&&p.jour>(p.drapeaux['lienj_'+id]|0);
  // Les cinq gestes d'une discipline : quatre spéciaux, puis l'Ultime. Les siens sont acquis ; ceux des autres s'apprennent un par un chez leur coach (story/apprendre.js), et l'affinité ouvre les suivants.
  const GESTES=['special','specialF','specialU','specialD','ult'],AFFINITE=[0,24,36,48,60],sait=(p,i,n)=>i===p.style||!!p.drapeaux['geste_'+i+'_'+n],appris=(p,i)=>GESTES.filter((_,n)=>i!==p.style&&sait(p,i,n)).length;
- return {GESTES,AFFINITE,sait,appris,souvenirs,KEY,V,SLOTS,TOP,STATS,ETAPES,HEURES,PALIERS,nom,neuve,lire,tout,poser,exporter,importer,xpPour,gagner,placer,palier,mods,lier,apres,sombre,demain,photo,lien,nouer,confie,oublier(){memoire=null}};
+ return {GESTES,AFFINITE,sait,appris,souvenirs,KEY,V,SLOTS,TOP,STATS,ETAPES,HEURES,PALIERS,nom,neuve,lire,tout,poser,exporter,importer,xpPour,gagner,placer,palier,mods,lier,apres,sombre,demain,photo,lien,nouer,confie,observes,oublier(){memoire=null}};
 })();

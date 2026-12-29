@@ -1392,7 +1392,7 @@ class Duel{
    // En partie aux points, sortir du cadre ne coûte rien : seuls les buts et paniers marquent.
    if(this.mode!==2&&!points)p.lives--;
    const q=this.ps[1-p.i];q.hold=null;q.held=false;q.mark=q.seals=0;
-   if(p.id===9||p.id===10)for(const o of this.things)if(o.i===p.i)o.dead=1;
+   for(const o of this.things)if(o.de&&o.i===p.i)o.dead=1;
   }
   if(dead.length&&this.rules.walls===2){for(const w of this.env.walls)if(w.hp!=null&&w.broken)this.rebuild(w);for(const k of this.env.planks)if(k.s[5])this.replank(k)}
   if(this.ps.every(p=>!p.lives)){this.suddenDeath();return}

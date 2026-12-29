@@ -21,7 +21,7 @@ const chapitreDevenir=o=>{
   if(flag('eux_vus')>1)yield* say(A,'dev_13b',{geste:'montre',humeur:'calme',mots:{n:flag('eux_vus')}});
   yield* dit(B,'14','porte','calme');joue('ren','poings','decide');yield* dit('ren','15','poings','decide',{a:B});yield* dit(B,'16','garde','calme',{a:'hero'});yield* combats();
  }
- const duel=(id,style,q)=>combat.duel({qui:id,look:gens[id].look,nom:'story.nom_'+id,style,arene:'dojo',recit:true,vies:1,xp:80,jetons:3,...q}),autres=n=>n===P().style||n===9;
+ const duel=(id,style,q)=>combat.duel({qui:id,look:gens[id].look,nom:'story.nom_'+id,style,arene:'dojo',recit:true,vies:1,xp:80,jetons:3,...q}),autres=n=>n===P().style||n>8;
 
  function* combats(){
   // Un : Basalte. Il range avant, il range après. climax : le nombre de combats déjà faits, pour reprendre au bon endroit après avoir quitté.

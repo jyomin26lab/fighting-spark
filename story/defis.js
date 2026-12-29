@@ -1,5 +1,5 @@
 'use strict';
-// HISTOIRE, LES DÉFIS DES COACHS. Un par coach, avec sa règle à lui : on ne le bat pas, on fait ce qu'il demande. Le joueur garde sa discipline, donc tout se réussit avec les dix.
+// HISTOIRE, LES DÉFIS DES COACHS. Un par coach, avec sa règle à lui : on ne le bat pas, on fait ce qu'il demande. Le joueur garde sa discipline, donc tout se réussit avec toutes.
 // n : combien de fois ; touches : ce que la consigne montre ; vu(g,s) : vrai à l'instant où ça compte (s : mémoire du joueur, s.n le compte) ; place(g,k) : où l'on repart après k réussites.
 // pilote(g,f,m) : ce que fait le coach (f : images depuis le début, m : sa mémoire) ; usure : jusqu'où montent ses dégâts, 60 sans rien dire.
 const defis=(()=>{
@@ -27,6 +27,8 @@ const defis=(()=>{
   // Un seul beau coup : un smash chargé jusqu'au bout. Il se promène, il attend le vent.
   ewan:{n:1,touches:['heavy'],tenir:1,vu:(g,s)=>touche(g,s,e=>/^heavy/.test(e.key||'')&&e.charge>.98),pilote(g,f){const [p,q]=g.ps;face(q,p);const d=abs(p.x-q.x);if(f%200>110)return {x:0,y:0};return {x:abs(q.x)>bord(g)-2.5?-sign(q.x)*.5:d<3.4?-vers(q,p,.4):0,y:0}}},
   // Trois rayons : elle garde ses distances et tire à intervalles réguliers. Le miroir s'ouvre toujours pareil avant le rayon.
-  venus:{n:3,touches:['guard'],vu:g=>g.events.some(e=>e.type==='block'&&e.i===0&&e.juste),pilote(g,f){face(g.ps[1],g.ps[0]);return f%130===60?{x:0,y:0,special:true}:{x:0,y:0}}}
+  venus:{n:3,touches:['guard'],vu:g=>g.events.some(e=>e.type==='block'&&e.i===0&&e.juste),pilote(g,f){face(g.ps[1],g.ps[0]);return f%130===60?{x:0,y:0,special:true}:{x:0,y:0}}},
+  // Dans le dos : elle se tourne vers le joueur, dresse son mur, et ne regarde plus derrière elle. s.dos : ce qu'il en était juste avant le coup, qui la retourne.
+  alessia:{n:3,touches:['jump','light'],vu(g,s){const [p,q]=g.ps,dos=s.dos;s.dos=(p.x-q.x)*q.face<0;return !!dos&&touche(g,s,()=>true)},pilote(g,f,m){const [p,q]=g.ps;if(!libre(q))return {x:0,y:0};if(f%170===40){face(q,p);m.peint=f+3}return f===m.peint?{x:0,y:-1,special:true}:{x:0,y:0}}}
  };
 })();

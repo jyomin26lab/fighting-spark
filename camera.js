@@ -39,7 +39,7 @@ const facePose=id=>({1:'crouch',5:'crouch'})[id]||'poster',stance=id=>facePose(i
 // i : place dans le duel, qui compte seulement quand une distribution remplace l'athlète.
 const faceKey=(id,i)=>casting?.[i]?id+'/'+casting[i].key:id;
 function getPortrait(id,i=0){
- if(!casting?.[i])i=0;
+ if(!casting)i=0;
  const key=faceKey(id,i);if(portraits[key])return portraits[key];
  clearWorld();const p=player(id,i);p.anim=facePose(id);
  actor(p,1,0,0,1,false,-.37);
@@ -73,7 +73,7 @@ function headIcons(root){
 // Plan serré du regard pour l'annonce d'ultime, rendu une fois au lancement du duel.
 const closeUps=[];
 function getCloseUp(id,i=0){
- if(!casting?.[i])i=0;
+ if(!casting)i=0;
  const key=faceKey(id,i);if(closeUps[key])return closeUps[key];
  getPortrait(id,i);clearWorld();const p=player(id,i);p.anim=facePose(id);
  actor(p,1,0,0,1,false,-.62);
@@ -293,8 +293,8 @@ function fightScene(g,t,advance){
   drawBall(p,t);drawShark(p);
  }
  if(g.things.length||g.ids.includes(BOSS))chimeraView.bodies(g,t);
- if(g.things.length&&(g.ids.includes(9)||g.emprunts?.gestes.some(o=>o?.id===9)))venusView.bodies(g,t);
- if(g.ids.includes(10))alessiaView.bodies(g);
+ const la=id=>g.ids.includes(id)||g.emprunts?.gestes.some(o=>o?.id===id);if(g.things.length&&la(9))venusView.bodies(g,t);
+ if(la(10))alessiaView.bodies(g);
  if(screenId!=='pause')remember(g);ghosts(g);matchView.draw(g);
  inkWorld(vfx.draw(g,fx,tilt,false,yaw));lighting.sparks(g,fx);
  retro.warp(choc.moderne?choc.deformations(g,fx).map(o=>o.k?[...project(o.x,o.y),o.r/vw,o.k]:null):[]);

@@ -5,13 +5,13 @@
 // Drapeaux : geste_<i>_<n> appris, gestej_<i> jour du dernier, accepte_<i>, defi_ok_<i>, eux_vus combien de fois on a été vu.
 const apprentissage=o=>{
  const R=recit,{un,COACHS}=distribution,{wait,cut,glide,say,choix,joue,tourne,regarde}=R,{flag,H,P,scene,finScene}=o,{sin,cos,hypot,PI}=Math;
- const ARENES=['basket','dojo','foot','cour','roda','cour','ring','piscine','cour','cour'],TENUES=['haut_11','palette_12','palette_13','haut_12','palette_14','palette_15','palette_16','accessoire_10','accessoire_9','palette_18'];
+ const ARENES=['basket','dojo','foot','cour','roda','cour','ring','piscine','cour','cour','cour'],TENUES=['haut_11','palette_12','palette_13','haut_12','palette_14','palette_15','palette_16','accessoire_10','accessoire_9','palette_18','palette_21'];
  // Leur façon de se tenir : quand ils demandent, quand ils acceptent, quand ils refusent.
- const TONS=[['levite joie','enthousiaste joie'],['ecoute calme','incline doux','incline calme'],['jongle joie','enthousiaste rire','nuque triste'],['dos calme','montre content','dos ferme'],['danse joie','enthousiaste joie'],['ecoute plisse','incline calme','pense ferme'],['pense calme','incline doux','pense triste'],['hanches malin','rit joie','hausse plisse'],['swing content','enthousiaste joie','hausse calme'],['montre plisse','incline content','recule ferme']];
+ const TONS=[['levite joie','enthousiaste joie'],['ecoute calme','incline doux','incline calme'],['jongle joie','enthousiaste rire','nuque triste'],['dos calme','montre content','dos ferme'],['danse joie','enthousiaste joie'],['ecoute plisse','incline calme','pense ferme'],['pense calme','incline doux','pense triste'],['hanches malin','rit joie','hausse plisse'],['swing content','enthousiaste joie','hausse calme'],['montre plisse','incline content','recule ferme'],['montre_haut joie','enthousiaste rire','hausse plisse']];
  // La bonne réponse à sa question : 0 ou 1. Naël et Yara disent toujours oui ; Malo et Lin ne croient que ce qu'ils voient.
- const PLAIT=['tout',0,1,null,'tout',null,1,0,1,0];
+ const PLAIT=['tout',0,1,null,'tout',null,1,0,1,0,1];
  // Trois façons de le convaincre, de la plus juste à la plus maladroite.
- const ROLL=[null,[['agilite',11],['intuition',12],['creativite',16]],[['vitesse',13],['creativite',10],['charisme',16]],[['puissance',13],['agilite',12],['charisme',17]],null,[['agilite',13],['intuition',11],['charisme',16]],[['intuition',11],['charisme',13],['puissance',17]],[['charisme',12],['agilite',13],['intuition',11]],[['creativite',11],['spark',13],['charisme',17]],[['intuition',14],['creativite',11],['charisme',16]]];
+ const ROLL=[null,[['agilite',11],['intuition',12],['creativite',16]],[['vitesse',13],['creativite',10],['charisme',16]],[['puissance',13],['agilite',12],['charisme',17]],null,[['agilite',13],['intuition',11],['charisme',16]],[['intuition',11],['charisme',13],['puissance',17]],[['charisme',12],['agilite',13],['intuition',11]],[['creativite',11],['spark',13],['charisme',17]],[['intuition',14],['creativite',11],['charisme',16]],[['creativite',11],['agilite',13],['charisme',17]]];
  const EUX=['visiteur','null1','ohm','null2','visiteur','null1','ohm','null2'];
  const coup=(i,n)=>tr(books[i][Partie.GESTES[n]].name),dire=(i,k,ton,q)=>{const [geste,humeur]=ton.split(' ');return say(COACHS[i],'app_'+COACHS[i]+'_'+k,{geste,humeur,...q})};
  const attendre=i=>say(COACHS[i],'coach_plus_tard',{geste:'hausse',humeur:'content'});

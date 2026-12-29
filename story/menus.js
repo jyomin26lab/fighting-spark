@@ -126,7 +126,7 @@ const menus=(()=>{
      else if(id==='profil'){outlined(p.nom,x+40,y+54,58,paper,'left',420);mot(txt('niveau',{n:p.niveau}),x+w-50,y+42,32,OR,'right');mot(heure(p.temps),x+w-50,y+80,23,PALE,'right');mot((p.style!=null?tr(fighters[p.style].sport)+'  ·  ':'')+txt('ans',{n:p.fiche.age}),x+44,y+104,26,PALE);
       jauge(x+44,y+134,w-94,p.niveau>=Partie.TOP?1:p.xp/Partie.xpPour(p.niveau));progres.stats(p,x+44,y+166,dans?j:-1,w-94,58);progres.plaque(p,x+24,y+h-122,p.pv,p.pv,Regles.pvMax(p),t);if(p.points)mot(txt('points',{n:p.points}),x+w-44,y+h-62,26,OR,'right',250)}
      else if(id==='objectifs'){journal(p,x,y,w,h,dans?j:-1,t);if(sous){zones=[];box(x-16,y,w+32,h,'rgba(8,6,20,.45)');sous.draw(x+w-400,y+230,360)}}
-     else if(id==='disciplines')fighters.slice(0,10).forEach((f,n)=>{const Y=y+52+n*64,m=Partie.palier(p,n),on=n===p.style;if(on)poly([x+24,Y-29,x+w-20,Y-29,x+w-28,Y+29,x+16,Y+29],'rgba(255,255,255,.1)');star(x+60,Y,15,cine.nues[n],on?t*.6:0);mot(tr(f.sport),x+98,Y,30,on?'#fff':'#c8bedc');for(let q=0;q<3;q++)star(x+w-150+q*44,Y,12,q<m?OR:'#3a3456');if(m<3){box(x+400,Y-4,150,8,'rgba(255,255,255,.14)',4);const a=Partie.PALIERS[m],b=Partie.PALIERS[m+1];box(x+400,Y-4,150*min(1,((p.maitrise[n]||0)-a)/(b-a)),8,cine.nues[n],4)}});
+     else if(id==='disciplines')fighters.slice(0,11).forEach((f,n)=>{const Y=y+52+n*60,m=Partie.palier(p,n),on=n===p.style;if(on)poly([x+24,Y-29,x+w-20,Y-29,x+w-28,Y+29,x+16,Y+29],'rgba(255,255,255,.1)');star(x+60,Y,15,cine.nues[n],on?t*.6:0);mot(tr(f.sport),x+98,Y,30,on?'#fff':'#c8bedc','left',284);for(let q=0;q<3;q++)star(x+w-150+q*44,Y,12,q<m?OR:'#3a3456');if(m<3){box(x+400,Y-4,150,8,'rgba(255,255,255,.14)',4);const a=Partie.PALIERS[m],b=Partie.PALIERS[m+1];box(x+400,Y-4,150*min(1,((p.maitrise[n]||0)-a)/(b-a)),8,cine.nues[n],4)}});
      else if(id==='techniques'){if(p.style==null)texte(txt('pas_encore'),x+44,y+70,w-100,28,PALE);else techniques(p,x,y,w,h,dans?j:-1,t)}
      else if(id==='relations'){const l=acte1.liens(p);if(!l.length)texte(txt('pas_encore'),x+44,y+70,w-100,28,PALE);l.slice(0,11).forEach((q,n)=>{const Y=y+52+n*58,v=p.relations[q]||0;disk(x+62,Y,17,distribution.gens[q].coul);mot(txt('nom_'+q)[0],x+62,Y+1,21,ink,'center');mot(txt('nom_'+q),x+98,Y,28);for(let s=0;s<5;s++)coeur(x+w-230+s*40,Y,v>=(s+1)*12?'#ff6a8a':'rgba(255,255,255,.16)')})}
      else if(id==='sauvegarde'){outlined(p.nom,x+40,y+60,50,paper);mot(txt('niveau',{n:p.niveau})+'  ·  '+heure(p.temps),x+44,y+112,26,PALE);mot(txt(acte1.nomLieu(p.lieu.id)),x+44,y+150,26,PALE);liste(lignes().map(s=>txt(s)),dans?j:-1,x+44,y+220,w-110,64);if(fait&&age-fait<160&&!j){c.globalAlpha=min(k,(160-age+fait)/30);star(x+66,y+400,13,OR,t);mot(txt(note),x+94,y+400,27,OR)}}
@@ -136,12 +136,12 @@ const menus=(()=>{
   let note='save_ok';recit.over=pan;sound('go');return pan;
  }
  // Les disciplines connues pour un geste (0 à 3 les spéciaux, 4 l'Ultime) : la sienne d'abord.
- const connus=(p,n)=>[p.style,...Array(10).keys()].filter((i,k)=>(!k||i!==p.style)&&Partie.sait(p,i,n));
+ const connus=(p,n)=>[p.style,...Array(11).keys()].filter((i,k)=>(!k||i!==p.style)&&Partie.sait(p,i,n));
  function techniques(p,x,y,w,h,j,t){
   Partie.GESTES.forEach((s,n)=>{const q=p.speciaux[n]??p.style,Y=y+66+n*106,l=connus(p,n),on=n===j;poly([x+36,Y-42,x+w-36,Y-42,x+w-46,Y+50,x+26,Y+50],on?'rgba(255,255,255,.17)':'rgba(255,255,255,.07)');
    if(n<4)fleche(x+88,Y+4,n);else star(x+88,Y+4,24,OR,t);mot(tr(books[q][s].name),x+148,Y-12,31,'#fff','left',w-200);mot(tr(fighters[q].sport),x+148,Y+26,22,PALE,'left',250);
    // Une étoile par discipline connue pour ce geste ; la grande est en place.
-   l.forEach((i,k)=>star(x+w-76-(l.length-1-k)*32,Y+26,i===q?16:8,cine.nues[i],i===q?t*.4:0));zones.push({x:x+20,y:Y-44,w:w-40,h:96,ligne:n,cmd:'ok'})});
+   l.forEach((i,k)=>star(x+w-76-(l.length-1-k)*28,Y+26,i===q?16:8,cine.nues[i],i===q?t*.4:0));zones.push({x:x+20,y:Y-44,w:w-40,h:96,ligne:n,cmd:'ok'})});
   const Y=y+66+530,on=j===5;poly([x+36,Y-34,x+w-36,Y-34,x+w-44,Y+34,x+28,Y+34],on?FEU:'rgba(255,255,255,.07)');mot(txt('tech_fiches'),x+68,Y,27,'#fff','left',w-130);zones.push({x:x+20,y:Y-34,w:w-40,h:68,ligne:5,cmd:'ok'});
  }
  // Ses pin's : à quoi ils servent, puis un emplacement par ligne, avec ce qu'il fait.
@@ -173,7 +173,7 @@ const menus=(()=>{
 
  // ── Boutique : le personnage essaie devant nous, un jeton par pièce au moins. Un rayon par sorte : [prix de chaque pièce].
  const VITRINE={haut:{6:4,7:3,8:5,9:6,10:6},sac:{1:3,2:3,3:3,4:3,5:3,6:3,7:3,8:3,9:3},accessoire:{5:3,7:3,8:3},palette:{8:2,9:2,10:3,11:4}},RAYON=Object.entries(VITRINE).flatMap(([k,l])=>Object.entries(l).map(([v,prix])=>[k,+v,prix]));
- const cleHabit=(k,v)=>k+'_'+v,GAGNES={haut:[11,12],accessoire:[9,10],palette:[12,13,14,15,16,17,18]},possede=(k,v)=>!RAYON.some(r=>r[0]===k&&r[1]===v)&&!GAGNES[k]?.includes(v)||!!P().garde[cleHabit(k,v)];
+ const cleHabit=(k,v)=>k+'_'+v,GAGNES={haut:[11,12],accessoire:[9,10],palette:[12,13,14,15,16,17,18,21]},possede=(k,v)=>!RAYON.some(r=>r[0]===k&&r[1]===v)&&!GAGNES[k]?.includes(v)||!!P().garde[cleHabit(k,v)];
  function boutique(){
   const p=P(),h=recit.hero,W=6,rangs=Object.keys(VITRINE).flatMap(k=>{const l=RAYON.filter(r=>r[0]===k);return Array.from({length:ceil(l.length/W)},(_,n)=>l.slice(n*W,n*W+W))});let i=0,j=0,age=0;
   const essai=()=>{const [k,v]=rangs[i][j];h.look={...p.fiche,[k]:v};h.sac=story.sacDe({...p,fiche:h.look});h.dir=k==='sac'?PI/2-.5:-PI/2;if(h.rig){world.remove(h.rig.root);h.rig=null}h.net=true},vise=(a,b)=>{i=a;j=min(b,rangs[a].length-1);essai()};essai();
@@ -196,7 +196,7 @@ const menus=(()=>{
     directions([['Enter','A',p.garde[cleHabit(...rangs[i][j])]?'story.porter':'story.acheter'],backHelp],84)}};
   return pan;
  }
- const nomHabit=(k,v)=>k==='sac'?txt('sac_c'+v):k==='palette'?v===17?txt('teinte_champion'):v===18?txt('teinte_venus'):txt('teinte',{n:v+1}):txt(k==='haut'?'haut_'+wardrobe.TOPS[v]:k==='bas'?'bas_'+wardrobe.LOWS[v]:k==='chaussures'?'chauss_'+wardrobe.SHOES[v]:'acc_'+wardrobe.EXTRAS[v]);
+ const nomHabit=(k,v)=>k==='sac'?txt('sac_c'+v):k==='palette'?v===17?txt('teinte_champion'):v===18?txt('teinte_venus'):v===21?txt('teinte_alessia'):txt('teinte',{n:v+1}):txt(k==='haut'?'haut_'+wardrobe.TOPS[v]:k==='bas'?'bas_'+wardrobe.LOWS[v]:k==='chaussures'?'chauss_'+wardrobe.SHOES[v]:'acc_'+wardrobe.EXTRAS[v]);
 
  // ── Concours de jongle : vingt touches sans que le ballon tombe. Même ballon, mêmes règles que l'écran de chargement.
  function jongle(but=15){

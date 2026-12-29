@@ -286,36 +286,13 @@
   return {x:-1.5,y:0,mode:'garde',k:1};
  }
 
- const origine=window.makeAthlete;
- window.makeAthlete=(id,alt,M)=>{
-  const o=origine(id,alt,M);if(id!==10||M?.look)return o;
-  P=alt?TENUE2:TENUE1;const m=matiere(),parts=o.parts,cle=Number(alt),tete=parts.visage,buste=parts.veste,club=parts.club,piece=(nom,s='',...a)=>geo(nom+s+cle,()=>PIECES[nom](s,...a)),souples=[];
-  buste.children.filter(c=>c.name==='ecusson').forEach(c=>c.removeFromParent());
+ // Son pinceau, qui change de forme, et son lion : sur elle, ou sur le héros de l'Histoire qui a appris sa discipline.
+ function compagnie(o,m,cle){
+  const {visage:tete,club}=o.parts,piece=(nom,s='',...a)=>geo(nom+s+cle,()=>PIECES[nom](s,...a));
   const accroche=(hote,nom,g)=>{const f=new T.Mesh(g,m);f.name=nom;f.castShadow=true;f.onBeforeRender=(hote.onBeforeRender!==T.Object3D.prototype.onBeforeRender?hote:tete).onBeforeRender;hote.add(f);return f};
-  for(const [nom,o3] of Object.entries(parts)){
-   const base=nom.replace(/-?1$/,''),s=nom.endsWith('-1')?-1:1,B=CORPS[base];
-   if(base==='club'){o3.material=m;o3.geometry=piece('club');continue}if(!B)continue;
-   const k=(v,i)=>i%3===1&&OS.test(base)?v:v*U;o3.userData.corps=new T.Box3(V(...B.slice(0,3).map(k)),V(...B.slice(3).map(k)));
-   o3.material=m;o3.geometry=base==='pied'?geo('pied'+s+cle,()=>PIECES.pied(U/o3.scale.y)):base==='visage'?piece('oreilles'):piece(base,s);
-  }
-  // Un vêtement souple suit un point du corps avec le retard d'un ressort.
-  const tissu=(o3,ressort,at,sol)=>{const b=o3.geometry;o3.geometry=b.clone();o3.frustumCulled=false;souples.push({o:o3,b:b.attributes.position.array,a:o3.geometry.attributes.position,mou:b.userData.mou,r:new locomotion.Ressort(ressort),at,sol});return souples.at(-1)};
-  const faces=Object.fromEntries(Object.entries(HUMEURS).map(([k,h])=>[k,accroche(tete,'humeur-'+k,geo('humeur-'+k+cle,()=>visage(h)))]));
-  accroche(tete,'cheveux',geo('cheveux'+cle,cheveux));tissu(accroche(tete,'meche',geo('meche'+cle,meche)),{raideur:120,amorti:8,air:.012,borne:.16},V(.19,-.2,.07));
-  for(const s of [1,-1])tissu(accroche(parts[s<0?'jambe-1':'jambe1'],'evase',piece('evase',s)),{raideur:170,amorti:11,air:.012,borne:.11},V(0,.85,0),true);
-  const basques=tissu(accroche(buste,'basques',piece('basques')),{raideur:210,amorti:12,air:.008,borne:.06},V(0,.1,0));
+  club.material=m;club.geometry=piece('club');
   const bouts=Object.fromEntries(['pinceau','lance','ruban','marteau'].map(n=>[n,accroche(club,'club-'+n,piece('club-'+n))]));
-  const poings={'-1':piece('poing',-1),1:piece('poing',1)},mains={'-1':piece('main',-1),1:piece('main',1)};
-
-  // Les mains prennent le manche pour de bon : le poing s'aligne dessus sans casser le poignet, puis le manche revient dans la paume.
-  const d=V(),x=V(),y=V(),q=V(),w=V(),mat=new T.Matrix4(),creux=V(.1,0,0);
-  const serrer=s=>{const h=parts['main'+s],b=parts['avant-bras'+s];y.set(0,-1,0).applyQuaternion(club.quaternion);x.set(0,1,0).applyQuaternion(b.quaternion);
-   const k=y.dot(x),PLI=.72;w.copy(y).addScaledVector(x,-k);if(w.lengthSq()<1e-4)w.set(0,1,0).applyQuaternion(h.quaternion);w.normalize();
-   const a=max(-PLI,min(PLI,Math.asin(borne(k,-1,1))));y.copy(w).multiplyScalar(cos(a)).addScaledVector(x,sin(a));x.multiplyScalar(cos(a)).addScaledVector(w,-sin(a));h.quaternion.setFromRotationMatrix(mat.makeBasis(x,y,q.crossVectors(x,y)));h.geometry=poings[s]};
-  const tourne=new T.Quaternion(),paume=s=>V().copy(creux).applyQuaternion(parts['main'+s].quaternion).add(parts['main'+s].position);
-  // Distance de la paume au manche.
-  const loin=s=>{const h=parts['main'+s];d.copy(creux).applyQuaternion(h.quaternion).add(h.position).sub(club.position);y.set(0,1,0).applyQuaternion(club.quaternion);const l=d.dot(y);return l>.7&&l<3.2?d.addScaledVector(y,-l).length():9};
-
+  const brosse=p=>{const [nom,k]=forme(p);for(const n in bouts){const b=bouts[n];b.visible=n===nom;if(b.visible){b.scale.set(n==='lance'?1:n==='marteau'&&p.anim==='airD'?k*1.35:k,n==='marteau'?k:1,n==='lance'?1:k);if(n==='lance'){const l=k;b.scale.y=l;b.position.y=.58*(1-l)}else b.position.y=n==='marteau'?.4*(1-k):0}}};
   const lion=new T.Group(),L={};lion.name='lion';o.body.add(lion);
   {const g=(nom,hote,x,y,z,s=1)=>{const f=accroche(hote,nom,piece(nom));f.position.set(x,y,z);f.scale.z=s;return f};L.c=g('lion-corps',lion,0,0,0);L.t=g('lion-tete',L.c,.19,.42,0);L.q=g('lion-queue',L.c,-.25,.34,0);L.a=[1,-1].map(s=>g('lion-aile',L.c,.05,.41,s*.06,s));L.p=[[.12,1],[.12,-1],[-.17,1],[-.17,-1]].map(([x,s])=>g('lion-patte',L.c,x,.3,s*.065,s))}
   let suivi=null;
@@ -336,13 +313,44 @@
    else if(mode==='assis'){L.c.rotation.z=.62;L.c.position.set(-.02,-.02,0);pattes(-.6,-.62,.5,.5);L.t.rotation.z=-.5+.03*s;ailes(.12,0)}
    else{pattes(.06,-.08,-.06,.1);ailes(.16+.03*s,0);L.c.scale.y=1+.012*s}
   };
+  return {accroche,piece,brosse,poserLion,lion};
+ }
+ const origine=window.makeAthlete;
+ window.makeAthlete=(id,alt,M)=>{
+  const o=origine(id,alt,M);if(id!==10)return o;
+  if(M?.look){const {brosse,poserLion}=compagnie(o,matiere(),0),pose=o.pose;o.pose=(p,t)=>{pose(p,t);brosse(p);poserLion(p,t)};return o}
+  P=alt?TENUE2:TENUE1;const m=matiere(),parts=o.parts,cle=Number(alt),tete=parts.visage,buste=parts.veste,club=parts.club,souples=[];
+  const {accroche,piece,brosse,poserLion,lion}=compagnie(o,m,cle);
+  buste.children.filter(c=>c.name==='ecusson').forEach(c=>c.removeFromParent());
+  for(const [nom,o3] of Object.entries(parts)){
+   const base=nom.replace(/-?1$/,''),s=nom.endsWith('-1')?-1:1,B=CORPS[base];
+   if(!B)continue;
+   const k=(v,i)=>i%3===1&&OS.test(base)?v:v*U;o3.userData.corps=new T.Box3(V(...B.slice(0,3).map(k)),V(...B.slice(3).map(k)));
+   o3.material=m;o3.geometry=base==='pied'?geo('pied'+s+cle,()=>PIECES.pied(U/o3.scale.y)):base==='visage'?piece('oreilles'):piece(base,s);
+  }
+  // Un vêtement souple suit un point du corps avec le retard d'un ressort.
+  const tissu=(o3,ressort,at,sol)=>{const b=o3.geometry;o3.geometry=b.clone();o3.frustumCulled=false;souples.push({o:o3,b:b.attributes.position.array,a:o3.geometry.attributes.position,mou:b.userData.mou,r:new locomotion.Ressort(ressort),at,sol});return souples.at(-1)};
+  const faces=Object.fromEntries(Object.entries(HUMEURS).map(([k,h])=>[k,accroche(tete,'humeur-'+k,geo('humeur-'+k+cle,()=>visage(h)))]));
+  accroche(tete,'cheveux',geo('cheveux'+cle,cheveux));tissu(accroche(tete,'meche',geo('meche'+cle,meche)),{raideur:120,amorti:8,air:.012,borne:.16},V(.19,-.2,.07));
+  for(const s of [1,-1])tissu(accroche(parts[s<0?'jambe-1':'jambe1'],'evase',piece('evase',s)),{raideur:170,amorti:11,air:.012,borne:.11},V(0,.85,0),true);
+  const basques=tissu(accroche(buste,'basques',piece('basques')),{raideur:210,amorti:12,air:.008,borne:.06},V(0,.1,0));
+  const poings={'-1':piece('poing',-1),1:piece('poing',1)},mains={'-1':piece('main',-1),1:piece('main',1)};
+
+  // Les mains prennent le manche pour de bon : le poing s'aligne dessus sans casser le poignet, puis le manche revient dans la paume.
+  const d=V(),x=V(),y=V(),q=V(),w=V(),mat=new T.Matrix4(),creux=V(.1,0,0);
+  const serrer=s=>{const h=parts['main'+s],b=parts['avant-bras'+s];y.set(0,-1,0).applyQuaternion(club.quaternion);x.set(0,1,0).applyQuaternion(b.quaternion);
+   const k=y.dot(x),PLI=.72;w.copy(y).addScaledVector(x,-k);if(w.lengthSq()<1e-4)w.set(0,1,0).applyQuaternion(h.quaternion);w.normalize();
+   const a=max(-PLI,min(PLI,Math.asin(borne(k,-1,1))));y.copy(w).multiplyScalar(cos(a)).addScaledVector(x,sin(a));x.multiplyScalar(cos(a)).addScaledVector(w,-sin(a));h.quaternion.setFromRotationMatrix(mat.makeBasis(x,y,q.crossVectors(x,y)));h.geometry=poings[s]};
+  const tourne=new T.Quaternion(),paume=s=>V().copy(creux).applyQuaternion(parts['main'+s].quaternion).add(parts['main'+s].position);
+  // Distance de la paume au manche.
+  const loin=s=>{const h=parts['main'+s];d.copy(creux).applyQuaternion(h.quaternion).add(h.position).sub(club.position);y.set(0,1,0).applyQuaternion(club.quaternion);const l=d.dot(y);return l>.7&&l<3.2?d.addScaledVector(y,-l).length():9};
 
   let vole=0;const pose=o.pose;o.pose=(p,t)=>{
    pose(p,t);vole=p.anim==='run'||!p.ground||p.act?.m||p.anim==='dodge'?1:p.anim==='idle'?.8:p.anim==='guard'?.3:0;
    for(const s of ['1','-1']){tourner(parts['cuisse'+s],parts['jambe'+s]);tourner(parts['bras'+s],parts['avant-bras'+s]);parts['main'+s].geometry=mains[s]}
    const h=humeur(p);for(const k in faces)faces[k].visible=k===h;
    if(club.visible){
-    const [nom,k]=forme(p);for(const n in bouts){const b=bouts[n];b.visible=n===nom;if(b.visible){b.scale.set(n==='lance'?1:n==='marteau'&&p.anim==='airD'?k*1.35:k,n==='marteau'?k:1,n==='lance'?1:k);if(n==='lance'){const l=k;b.scale.y=l;b.position.y=.58*(1-l)}else b.position.y=n==='marteau'?.4*(1-k):0}}
+    brosse(p);
     const e={'-1':loin('-1'),1:loin('1')},prise=e['-1']<=e[1]?'-1':'1',autre=prise==='1'?'-1':'1';
     if(e[prise]<.3){w.copy(creux).applyQuaternion(parts['main'+prise].quaternion);const avant=w.clone();serrer(prise);club.position.add(d.copy(creux).applyQuaternion(parts['main'+prise].quaternion).sub(avant));
      // Les deux mains écartées : le manche pivote un peu dans la première pour passer aussi dans la seconde.
