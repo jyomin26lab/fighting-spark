@@ -7,7 +7,7 @@ const meneur=(()=>{
  const APPELS=[
   ['men_ren','etape:mei',null,'ren>men_ren_1 enthousiaste joie'],
   ['men_mei','etape:pont','scolaire','mei>men_mei_1 montre content'],
-  ['men_kai','duel_kai',null,'kai>men_kai_1 bras_croises plisse'],
+  ['men_kai','duel_kai',null,'kai>men_kai_1 dos plisse'],
   ['men_libre','etape:libre',null,'ren>men_ren_2 enthousiaste content']];
  let M=null,repos=0;
  const arret=()=>{if(M){const h=M.h;h.ouvre=null;h.at=null;h.geste='attente';M=null}};

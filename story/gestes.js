@@ -24,7 +24,6 @@ const gestes=(()=>{
   salut:t=>pose({h:[0,1.2],b:[0,.1],r:[-.06,.05*wave(t,.9)],m1:[.2,2.12,.52+.2*wave(t,.52)]}),
   etire:t=>pose({h:[0,1.21+.02*wave(t,2)],b:[-.18,.08*wave(t,2.4)],r:[0,-.22],m0:[-.04,2.3,-.5+.03*wave(t,1.7)],m1:[-.02,2.34,.46+.03*wave(t,1.7)]}),
   hanches:t=>pose({h:[.02,1.2],b:[-.02,.04*wave(t,5)],r:[.05*wave(t,4),0],m0:[.13,1.27,-.33],m1:[.13,1.27,.33],p0:[.04,.119,-.22],p1:[-.02,.119,.22]}),
-  bras_croises:t=>pose({h:[0,1.2],b:[-.03,.05],r:[.04*wave(t,6),.02],m0:[.31,1.5+br(t),.12],m1:[.36,1.42+br(t),-.12],p0:[.05,.119,-.2],p1:[-.03,.119,.2]}),
   pense:t=>pose({h:[0,1.2],b:[.05,.1],r:[.12*wave(t,6),.1],m0:[.3,1.36,.08],m1:[.26,1.72+br(t),.05]}),
   timide:t=>pose({h:[0,1.19],b:[.12,.1*wave(t,2.2)],r:[.22,.2],m0:[.28,1.1,-.06+.02*wave(t,.7)],m1:[.28,1.08,.06],p0:[.04,.119,-.1],p1:[.0,.119,.1],o:[0,0]}),
   // Deux plateaux que l'on soupèse, l'un après l'autre.
@@ -102,11 +101,25 @@ const gestes=(()=>{
  // Une même intention, le corps de chacun : ce que l'on fait de ses mains quand on n'y pense pas. Clé : geste@personne.
  Object.assign(G,{
   // Kanda : penché vers les gens, les doigts qui comptent les idées, les lunettes qui glissent.
-  'attente@kanda':t=>{const u=t%7.5,k=u<1.6?ease(min(1,u*3,(1.6-u)*3)):0;return pose({h:[.015*wave(t,4.6),1.19],b:[.09,.05*wave(t,6)],r:[.1*wave(t,8),.04-.05*k],m0:[.1,.96+br(t),-.38],m1:[mix(.1,.27,k),mix(.97,1.9,k),mix(.38,.05,k)]})},
-  'parle@kanda':t=>pose({h:[.02*wave(t,2.7),1.19],b:[.12,.1*wave(t,3.7)],r:[.06*wave(t,2.3),.03*wave(t,1.4)],m0:[.12,.98,-.37],m1:[.4+.06*wave(t,1.1),1.46+.07*wave(t,.75),.12+.12*wave(t,1.9)]}),
-  'explique@kanda':t=>pose({h:[.02*wave(t,2.4),1.18],b:[.13,.09*wave(t,2.9)],r:[.08*wave(t,3.3),.05*wave(t,1.5)],m0:[.38,1.28+.04*wave(t,1.5),-.2],m1:[.46+.15*wave(t,1.7),1.5+.17*wave(t,1.7,.25),.2]}),
-  'enthousiaste@kanda':t=>pose({h:[.05,1.2+.04*abs(wave(t,.8))],b:[.14,.12*wave(t,1.6)],r:[0,-.08],m0:[.4,1.45+.12*wave(t,.8),-.36],m1:[.24,2.06+.07*wave(t,.8,.2),.26],p0:[.1,.119,-.15],p1:[-.1,.17,.15],o:[0,-.3]}),
-  'pense@kanda':t=>pose({h:[-.02,1.2],b:[-.03,.12],r:[.2*wave(t,7),-.1],m0:[.24,1.32,.12],m1:[.22,1.86+.02*wave(t,.6),.09]}),
+  'attente@kanda':t=>{const u=t%7.5,k=u<1.6?ease(min(1,u*3,(1.6-u)*3)):0;return pose({h:[.015*wave(t,4.6),1.19],b:[.09,.05*wave(t,6)],r:[.1*wave(t,8),.04-.05*k],m0:[.1,.96+br(t),-.38],m1:[mix(.1,.3,k),mix(.97,1.93,k),mix(.38,.36,k)]})},
+  'parle@kanda':t=>pose({h:[.02*wave(t,2.7),1.19],b:[.12,.1*wave(t,3.7)],r:[.06*wave(t,2.3),.03*wave(t,1.4)],m0:[.12,.98,-.37],m1:[.4+.06*wave(t,1.1),1.46+.07*wave(t,.75),.36+.08*wave(t,1.9)]}),
+  'explique@kanda':t=>pose({h:[.02*wave(t,2.4),1.18],b:[.13,.09*wave(t,2.9)],r:[.08*wave(t,3.3),.05*wave(t,1.5)],m0:[.38,1.28+.04*wave(t,1.5),-.2],m1:[.46+.12*wave(t,1.7),1.5+.12*wave(t,1.7,.25),.4]}),
+  // Sa main levée reste loin de la tête : ses bras sont courts et sa coiffure large.
+  'enthousiaste@kanda':t=>pose({h:[.05,1.2+.04*abs(wave(t,.8))],b:[.14,.12*wave(t,1.6)],r:[0,-.08],m0:[.4,1.45+.12*wave(t,.8),-.36],m1:[.36,1.55+.07*wave(t,.8,.2),.62],p0:[.1,.119,-.15],p1:[-.1,.17,.15],o:[0,-.3]}),
+  'salut@kanda':t=>pose({h:[0,1.2],b:[0,.1],r:[-.06,.05*wave(t,.9)],m1:[.24,2.02,.68+.1*wave(t,.52)]}),
+  'joie@kanda':t=>{const j=up(wave(t,.7));return pose({h:[0,1.16+.2*j],b:[-.06,0],r:[0,-.14],m0:[.2,2.1,-.7],m1:[.2,2.1,.7],p0:[.05,.119+.2*j,-.18],p1:[-.05,.119+.24*j,.18],o:[-.5*j,-.5*j]})},
+  'pense@kanda':t=>pose({h:[-.02,1.2],b:[-.03,.12],r:[.2*wave(t,7),-.1],m0:[.24,1.32,.12],m1:[.36,1.7+.02*wave(t,.6),.1]}),
+  'main_visage@kanda':t=>pose({h:[0,1.18],b:[.16,0],r:[.1,.3],m1:[.42,1.78,.2]}),
+  // À genoux, il lève sa tablette devant lui et cherche au sol de l'autre main.
+  'genou@kanda':t=>pose({h:[-.05,.68],b:[.22,.05],r:[0,.3],m0:[.42,1.16,-.26],m1:[.42,.5+.03*wave(t,.8,.5),.2],p0:[.34,.119,-.14],p1:[-.34,.16,.14],o:[0,-.9]}),
+  'telephone@kanda':t=>pose({h:[.02*wave(t,3),1.2],b:[.05,.1*wave(t,4)],r:[.12*wave(t,5),.08],m1:[.14,1.95,.4],m0:[.3+.08*wave(t,1.3),1.25+.08*wave(t,.9),-.32]}),
+  'nuque@kanda':t=>pose({h:[0,1.2],b:[-.05,-.1],r:[.12,.06],m1:[-.2,1.94+.03*wave(t,.6),.24],m0:[.08,.95,-.41]}),
+  'ouvre@kanda':t=>pose({h:[0,1.2],b:[-.02,0],r:[0,-.05],m0:[.42,1.72+.14*wave(t,2.4),-.5],m1:[.42,1.72+.14*wave(t,2.4),.5]}),
+  'tape@kanda':t=>pose({h:[0,1.18],b:[.14,.1],r:[0,.2],m1:[.52,1.5+.12*abs(wave(t,.42)),.3],m0:[.4,1.12,-.12]}),
+  'ajuste@kanda':t=>pose({h:[0,1.2],b:[.12,0],r:[0,.12],m0:[.62,1.32+.02*wave(t,.9),-.22],m1:[.6,1.36+.03*wave(t,.8),.3]}),
+  'donne@kanda':t=>pose({h:[.04,1.19],b:[.12,0],r:[0,.12],m0:[.62,1.34,-.13],m1:[.6,1.38,.34],p0:[.12,.119,-.14],p1:[-.06,.119,.15]}),
+  // La gauche tient la tablette : il tend l'oreille droite.
+  'ecoute@kanda':t=>pose({h:[.02,1.19],b:[.1,-.35],r:[-.5,.06],m0:[.08,.96,-.4],m1:[-.05,1.93,.5]}),
   // Maman : les mains se rejoignent sur le tablier, elle se penche pour être à ta hauteur.
   'attente@maman':t=>pose({h:[.012*wave(t,5),1.2],b:[.04,.05*wave(t,6.4)],r:[.06*wave(t,7.7),.03],m0:[.27,1.13+br(t),-.05],m1:[.28,1.15+br(t),.04]}),
   'parle@maman':t=>pose({h:[.01*wave(t,3.4),1.19],b:[.1,.05*wave(t,4.1)],r:[.05*wave(t,3.2),.03*wave(t,1.8)],m0:[.25,1.14,-.06],m1:[.42+.05*wave(t,1.7),1.24+.08*wave(t,1.4),.2]}),

@@ -17,13 +17,13 @@ const chapitreGymnase=o=>{
   cut([-13.4,1.4,2.6],[-6.4,1.2,-1.6],36);glide([-11.6,1.35,1.8],[-6.2,1.2,-1.6],33,260);for(let i=0;i<3;i++){yield* wait(34);sound('hist',0,.5,'choc');yield* wait(26)}yield* dit(1,'katas','decide',{cam:false,garde:true});sound('hist',0,.5,'choc');yield* wait(40);yield* dit(2,'essouffle','plisse',{cam:false});
   va('hero',[-2.4,.4],{wait:false}).next();yield* wait(40);tourne(K,'hero');tourne('hero',K);yield* dit(3,'attente','plisse');const i=yield* choix('gym_a','gym_b');yield* dit(i?'4b':'4a','incline','calme');yield* dit(5,'garde','calme',{regard:false,lent:true});
   // Le pas. On le regarde faire, une fois, en entier.
-  tourne(K,{x:-20,z:-1.6});yield* pas(K,-6,-1.6,O,.55);tourne(K,'hero');yield* dit(6,'essouffle','plisse');const j=yield* choix('gym_c','gym_d');if(j){yield* dit('7d','bras_croises','ferme');R.shoot(K,h,'gros');yield* wait(120);yield* dit('7e','attente','bas',{plan:'gros',lent:true})}else yield* dit('7c','hausse','plisse');Partie.lier(P(),K,j?3:1);
+  tourne(K,{x:-20,z:-1.6});yield* pas(K,-6,-1.6,O,.55);tourne(K,'hero');yield* dit(6,'essouffle','plisse');const j=yield* choix('gym_c','gym_d');if(j){yield* dit('7d','dos','ferme');R.shoot(K,h,'gros');yield* wait(120);yield* dit('7e','attente','bas',{plan:'gros',lent:true})}else yield* dit('7c','hausse','plisse');Partie.lier(P(),K,j?3:1);
   // Les gradins vides, et samedi.
   regarde(K,{x:-6,z:-9});cut([-5,1.4,2.6],[-6.6,1.75,-6],48);yield* dit(8,'attente','bas',{cam:false,regard:false});yield* wait(50);yield* dit(9,'attente','bas',{cam:false,regard:false,lent:true});regarde(K,'hero');yield* wait(20);yield* dit(10,'garde','decide');yield* dit(11,'poings','decide',{plan:'gros'});
   const r=yield* combat.duel({qui:K,look:distribution.gens.kai.look,nom:'story.nom_kai',style:5,arene:'basket',niveau:1.7,vies:2,recit:true,xp:110,jetons:5,garde:['haut_8'],objets:['gain_tenue']});if(r.abandon){place('hero',0,5.4,S);finScene();return}
   flag('duel_kai_termine',true);flag('duel_kai',r.gagne?2:1);place(K,-6,-1.4,E);place('hero',-3.2,-1.4,O);
   if(r.gagne){joue(K,'genou','surprise');cut([-4.5,1.5,3.8],[-4.7,1.15,-1.4],38);yield* wait(50);yield* dit('g1','genou','surprise',{cam:false});yield* dit('g2','genou','bas',{cam:false,lent:true});joue('hero','tend','content');yield* wait(30);joue(K,'attente','calme');yield* wait(20);yield* sac.recevoir(K)}
-  else{joue('hero','genou','fatigue');cut([-4.5,1.5,3.8],[-4.6,1.2,-1.4],38);yield* wait(50);yield* va(K,[-4.7,-1.4],{});yield* dit('p1','tend','calme',{cam:false});joue('hero','attente','content');yield* wait(16);yield* dit('p2','bras_croises','plisse',{cam:false})}
+  else{joue('hero','genou','fatigue');cut([-4.5,1.5,3.8],[-4.6,1.2,-1.4],38);yield* wait(50);yield* va(K,[-4.7,-1.4],{});yield* dit('p1','tend','calme',{cam:false});joue('hero','attente','content');yield* wait(16);yield* dit('p2','dos','plisse',{cam:false})}
   Partie.lier(P(),K,r.gagne?8:5);yield* centimetre(dit)
  }
  // Un pas d'épaule du bajiquan : l'appui frappe, le corps suit, l'air se plie. k : à quel point il est juste.

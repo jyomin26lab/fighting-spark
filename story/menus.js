@@ -46,7 +46,7 @@ const menus=(()=>{
   return {ouvrir,nav,step,draw,hover(z){if(z.carte!=null&&!sous&&z.carte!==i){i=z.carte;corps[i]&&(corps[i].debut=age)}if(z.ligne!=null&&sous)sous.j=z.ligne}};
  })();
  // Poses de victoire : la première est à tout le monde, les autres se gagnent.
- const POSES=['joie','poings','bras_croises','danse','jongle','etire'];
+ const POSES=['joie','poings','hanches','danse','jongle','etire'];
 
  // Les quartiers, du nord au sud. Les cartes elles-mêmes sont dans carte.js.
  const ORDRE=['academie','scolaire','parc','route','centre','residentiel','plage'];

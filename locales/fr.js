@@ -2358,7 +2358,7 @@ locales.fr={
  'story.poses':'Pose de victoire',
  'story.pose_0':'Joie',
  'story.pose_1':'Poings levés',
- 'story.pose_2':'Bras croisés',
+ 'story.pose_2':'Mains sur les hanches',
  'story.pose_3':'Pas de danse',
  'story.pose_4':'Jongle',
  'story.pose_5':'Grand étirement',

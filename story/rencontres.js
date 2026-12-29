@@ -62,7 +62,7 @@ const rencontres=(()=>{
    son('bus',5,-34,.8);let v=0;for(let i=0;i<220;i++){v=min(.26,v+.003);b.s+=v;b.met();yield}}},
   // Elle filme sa vie, et la vôtre si vous passez.
   {id:'video',lieu:'plage',ou:[-20,-12],gens:()=>[q('zoe',-20,-12,passant(640,{corps:'elance',haut:'debardeur',bas:'short',coiffure:'long',cheveux:5,accessoire:'rondes'}),{dir:S,geste:'telephone',humeur:'joie',parler:function*(h){
-    yield* recit.say(h.id,'renc_video_1',{geste:'telephone',humeur:'joie'});const r=yield* recit.choix('renc_video_salut','renc_video_garde','renc_video_non');C.fini=true;recit.joue('hero',['salut','garde','bras_croises'][r],['joie','decide','plisse'][r]);yield* recit.wait(50);yield* recit.say(h.id,'renc_video_'+(r+2),{geste:['joie','enthousiaste','rit'][r],humeur:['joie','surprise','rire'][r]});if(r<2)acte1.decouverte(5)}})],*fil(E){
+    yield* recit.say(h.id,'renc_video_1',{geste:'telephone',humeur:'joie'});const r=yield* recit.choix('renc_video_salut','renc_video_garde','renc_video_non');C.fini=true;recit.joue('hero',['salut','garde','hanches'][r],['joie','decide','plisse'][r]);yield* recit.wait(50);yield* recit.say(h.id,'renc_video_'+(r+2),{geste:['joie','enthousiaste','rit'][r],humeur:['joie','surprise','rire'][r]});if(r<2)acte1.decouverte(5)}})],*fil(E){
    const h=qui('zoe');for(let i=0;i<40&&!E.fini;i++){h.geste=['telephone','pense','salut','telephone','main_visage'][i%5];h.dir=S+.5*sin(i*1.7);yield* attends(130)}h.geste='telephone';yield* attends(400)}},
   // Trois gobelets, une bille, un vendeur trop sûr de lui.
   {id:'gobelets',lieu:'centre',ou:[25,17],si:p=>Partie.apres(p,'route')&&!De.issue(p,'gobelets'),gens:()=>[q('basile',25,17,passant(733,{adulte:true,corps:'costaud',haut:'chemise',bas:'pantalon',accessoire:'casquette',barbe:1}),{dir:S,geste:'enthousiaste',humeur:'content',parler:function*(h){
@@ -71,7 +71,7 @@ const rencontres=(()=>{
    const g=objet(b=>{b.box(0,0,0,1.5,.8,.7,0xb06a30);b.box(0,.8,0,1.7,.08,.9,0xf4e2b8);for(let i=0;i<3;i++)b.cyl(-.45+i*.45,.88,0,.12,.09,.24,10,0xe8402a)});g.position.set(25,sol(25,18.1),18.1);const h=qui('basile'),L=recit.L,s=L.addSolid({x:25,z:18.1,y:sol(25,18.1)-.5,h:1.4,a:.8,b:.42,c:1,s:0});E.solide=s;
    for(let i=0;i<60&&!E.fini;i++){h.geste=['enthousiaste','jongle','montre'][i%3];yield* attends(150)}yield* attends(500)}},
   // Quelqu'un regarde, au bout de la ruelle. Quand on approche, il n'y a plus personne.
-  {id:'ombre',lieu:'centre',ou:[-24,-99],si:p=>Partie.apres(p,'soir')&&!flag('renc_ombre'),gens:()=>[{...un('null1'),id:'renc_ombre',nom:'nom_voix',x:-34,z:-99,dir:E,geste:'bras_croises',humeur:'plisse',furtif:false}],*fil(){
+  {id:'ombre',lieu:'centre',ou:[-24,-99],si:p=>Partie.apres(p,'soir')&&!flag('renc_ombre'),gens:()=>[{...un('null1'),id:'renc_ombre',nom:'nom_voix',x:-34,z:-99,dir:E,geste:'dos',humeur:'plisse',furtif:false}],*fil(){
    const h=qui('ombre');yield* jusqu(()=>{h.face(recit.hero.x,recit.hero.z);const a=h.x-recit.hero.x,b=h.z-recit.hero.z,d=hypot(a,b)||1,w=monde.eye.yaw;return d<10||d<27&&(-sin(w)*a-cos(w)*b)/d>.86},4000);if(loin(h.x,h.z)>=27)return;yield* attends(24);son('disjoncteur',h.x,h.z,1);for(let i=0;i<34;i++){h.visible=i%7<4-i/12;h.eclat=1;yield}h.visible=false;h.eclat=0;son('spark',h.x,h.z,.5);yield* attends(60)}}
  ];
  const ENVOL={id:'envol',choix:[{cle:'souffler',stat:'charisme',diff:11},{cle:'tirer',stat:'agilite',diff:13},{cle:'spark',stat:'spark',diff:12}],effets(p,r){Partie.lier(p,'eleves',r.gagne?5:2)}};

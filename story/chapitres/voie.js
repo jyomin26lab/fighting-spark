@@ -36,12 +36,12 @@ const chapitreVoie=o=>{
  };
  function* choisir(i,id){
   const autre=i!==P().style;flag('coach',i+1);
-  if(autre){yield* say(id,'voie_autre_1',{geste:'pense',humeur:'surprise',mots:{sport:sport(P().style)}});const k=yield* choix('voie_autre_a','voie_autre_b');joue('hero',k?'timide':'poings',k?'inquiet':'decide');yield* say(id,'voie_autre_2',{geste:'bras_croises',humeur:'calme'});yield* wait(30);yield* say(id,'voie_autre_3',{geste:'hausse',humeur:'content'})}
+  if(autre){yield* say(id,'voie_autre_1',{geste:'pense',humeur:'surprise',mots:{sport:sport(P().style)}});const k=yield* choix('voie_autre_a','voie_autre_b');joue('hero',k?'timide':'poings',k?'inquiet':'decide');yield* say(id,'voie_autre_2',{geste:'dos',humeur:'calme'});yield* wait(30);yield* say(id,'voie_autre_3',{geste:'hausse',humeur:'content'})}
   yield* lecon(i);
  }
  const ARENES=['basket','dojo','foot','cour','roda','cour','ring','piscine','cour','cour'];
  function* lecon(n=(flag('coach')||P().style+1)-1){
-  const id=COACHS[n],k='coach_'+id+'_';tourne('hero',id);const g=[['levite','salut','enthousiaste'],['incline','explique','montre'],['jongle','enthousiaste','montre'],['bras_croises','rit','poings'],['danse','enthousiaste','montre'],['ecoute','pense','garde'],['garde','bras_croises','poings'],['hanches','rit','montre'],['swing','pense','montre'],['incline','explique','rit']][n];
+  const id=COACHS[n],k='coach_'+id+'_';tourne('hero',id);const g=[['levite','salut','enthousiaste'],['incline','explique','montre'],['jongle','enthousiaste','montre'],['dos','rit','poings'],['danse','enthousiaste','montre'],['ecoute','pense','garde'],['garde','dos','poings'],['hanches','rit','montre'],['swing','pense','montre'],['incline','explique','rit']][n];
   for(let i=1;i<4;i++)yield* say(id,k+i,{geste:g[i-1],humeur:['content','calme','decide'][i-1]});
   const r=yield* combat.duel({qui:id,nom:null,style:n,joueur:n,arene:ARENES[n],mission:n,xp:90,jetons:4,maitrise:[n,30],garde:['pose_1'],objets:['gain_pose']});
   if(r.abandon){yield* say(id,'coach_plus_tard',{geste:'hausse',humeur:'content'});return}

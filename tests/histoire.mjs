@@ -46,6 +46,8 @@ await run(`PIL.vic=${vainqueur};PIL.fl=20;PIL.HIST=[];
   s0(u);
   // Personne dans l'anneau de la machine pendant le test.
   const gene=recit.scene&&recit.L?.id==='labo'&&!recit.decor&&[recit.hero,...recit.gens].find(h=>h.visible&&Math.abs(h.x)<2.1&&Math.abs(h.z+1.4)<.65)?.id;if(gene&&!PIL.errs.includes(gene+' traverse la machine'))PIL.errs.push(gene+' traverse la machine');
+  // À la cérémonie, on est assis sur le gradin, pas dedans, ni dans le vide sur l'estrade.
+  if(recit.L?.id==='academie'&&recit.scene&&recit.veil.k<.1&&/^assis/.test(recit.hero.geste)&&recit.hero.z<-60&&recit.hero.y<.4&&!PIL.errs.includes('jambes dans le gradin'))PIL.errs.push('jambes dans le gradin');
   const e=recit.P&&recit.P.etape;if(e!==der){der=e;PIL.HIST.push([e,PIL.n])}};}
 window.PORTE=async v=>{const s=recit.L.spots.find(s=>s.vers&&s.vers[0]===v);if(!s)return {fail:'pas de porte '+v+' dans '+recit.L.id};const r=await PIL.va(s.x,s.z,.5,{fin:[s.x,s.z]});await PIL.libre();return r};
 window.SORTIE=async v=>{const s=hikari.plans(recit.L.id).sorties.find(s=>s.vers===v||s.vers&&s.vers[0]===v);if(!s)return {fail:'pas de sortie '+v+' dans '+recit.L.id};const r=await PIL.va(s.x,s.z,2.5,{fin:[s.x+(s.nx||0)*7,s.z+(s.nz||0)*7]});await PIL.libre();return r};

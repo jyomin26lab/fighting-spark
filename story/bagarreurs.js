@@ -19,12 +19,12 @@ const bagarreurs=(()=>{
   jiro:['route',58,-96,S,'jongle','14 moyen epis c12 p2 basket short course casquette #2a9a4a #ffffff #26346a #ffffff',2,'foot',.7,[54,-82]],
   hilda:['route',-26,68,E,'montre_haut','16 costaud tresses c4 p1 cils chemise bermuda montantes echarpe #c8a05a #e8402a #5a6a4a #6a3a2a',5,'riviere',.9,[-29,57]],
   hector:['parc',-58,14,E,'hanches','16 rond rase c0 p6 kimono pantalon sandales #4a6a3a #c8e08a #5a4a34 #4a3a2a',1,'parc',.9],
-  roxy:['parc',-40,134,E,'bras_croises','15 fin meche c10 p1 cils capuche short montantes casque #26202e #8ae04a #5a3ad8 #ffffff',0,'cour',.8,[-54,138]],
+  roxy:['parc',-40,134,E,'dos','15 fin meche c10 p1 cils capuche short montantes casque #26202e #8ae04a #5a3ad8 #ffffff',0,'cour',.8,[-54,138]],
   shun:['parc',62,-24,O,'katas','14 fin chignon c0 p1 kimono pantalon sandales bandeau #26346a #ffffff #26346a #e8402a',5,'dojo',.85],
   denis:['scolaire',7,34,N,'nuque','14 moyen ebouriffe c4 p1 uniforme bermuda montantes #26346a #ff8a2a #5a5a6a #e8402a',2,'cour',.9,[-6,22]],
   moka:['scolaire',-72,96,E,'timide','13 fin carre c2 p5 cils uniforme jupe basses rondes #f4f6ff #b06aff #26346a #ffffff',7,'piscine',.6],
   aurele:['academie',-58,102,E,'dos','16 elance court c5 p0 uniforme pantalon bottines lunettes #26346a #ffc85a #26346a #20242e',8,'cour',1.1,[-66,94]],
-  tamara:['academie',68,106,O,'bras_croises','15 costaud boucle c1 p6 cils sport jogging course bandeau #ff6a2a #ffffff #26346a #ffffff',4,'roda',1.1,[68,95]]
+  tamara:['academie',68,106,O,'dos','15 costaud boucle c1 p6 cils sport jogging course bandeau #ff6a2a #ffffff #26346a #ffffff',4,'roda',1.1,[68,95]]
  };
  const libreA=p=>Partie.apres(p,'route')&&!acte1.grave(p)&&!['incidents','enquete'].includes(p.etape);
  const pret=id=>flag('repos_'+id)==null||P().temps-flag('repos_'+id)>=REPOS;
@@ -55,7 +55,7 @@ const bagarreurs=(()=>{
   const [,x,z,dir,geste]=GENS[h.id],dispo=pret(h.id);if(h.reprise)return;
   if(h.egare&&hypot(H.x-h.x,H.z-h.z)>46&&hypot(H.x-x,H.z-z)>46){recit.place(h.id,x,z,dir);h.egare=false}
   if(!dispo||h.egare)h.path=null;else if(!h.path&&ronde(h.id)){h.path=ronde(h.id);h.leg=0;h.pace=.05;h.once=false}
-  h.geste=!dispo?'essouffle':h.egare?'bras_croises':geste;
+  h.geste=!dispo?'essouffle':h.egare?'dos':geste;
  }
  // À chaque pas du joueur.
  function pas(H){
