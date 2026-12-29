@@ -39,7 +39,7 @@ for(const k of ['kanda','mei','kai','ren','null1','null2','maman','vera']){
   for(const s of [-1,1])for(const q of ['cuisse','jambe'])for(const k of [.3,.6]){const p=new V(0,k,0).applyMatrix4(rig.parts[q+s].matrixWorld);ray.set(p,new V(-1,0,0));const h=ray.intersectObject(rouge);if(!h.length)continue;vu++;if(h[0].distance<.05)dehors++}}
  assert(vu>40,'le manteau ne couvre pas les jambes ('+vu+')');assert(dehors/vu<.04,'une jambe traverse le manteau ('+dehors+' sur '+vu+')')}
 // Kanda : quand il parle, aucun coude ne passe de l'autre côté de sa poitrine et aucun poignet n'entre dans sa tête.
-{const rig=W.person(gens.kanda.look);const p=new V(),tete=new V(),noms=['recule','nuque','enthousiaste','donne','pense','rit','explique','ecoute','main_visage','joie','salut','parle','attente','tablette'];
+{const rig=W.person(gens.kanda.look);const p=new V(),tete=new V(),noms=['recule','nuque','enthousiaste','donne','pense','rit','explique','ecoute','main_visage','joie','salut','parle','attente','tablette','telephone','ouvre','tape','genou','montre','hausse','tend','paumes','ajuste','incline'];
  for(const n of noms)for(let i=0;i<40;i++){pose(rig,i*.2,gestes.G[n+'@kanda']?n+'@kanda':n);tete.set(0,.06,0).applyMatrix4(rig.parts.visage.matrixWorld);
   for(const s of [-1,1]){p.setFromMatrixPosition(rig.parts['avant-bras'+s].matrixWorld);assert(p.z*s>.06,n+' : le coude '+s+' croise la poitrine ('+p.z.toFixed(2)+' à '+(i*.2).toFixed(1)+' s)');
    const d=p.setFromMatrixPosition(rig.parts['main'+s].matrixWorld).distanceTo(tete);assert(d>.2,n+' : le poignet '+s+' est dans la tête ('+d.toFixed(2)+')')}}}
