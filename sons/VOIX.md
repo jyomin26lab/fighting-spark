@@ -107,6 +107,13 @@ Une ligne par habitant, ou par duo quand l’un répond à l’autre. L’humour
 | Boris, Agathe | En retard avec assurance ; bavarde juridique | Agathe : énumérations |
 | Colette, Raoul, Ondine | Voyante de comptoir ; mari patient ; romancière sèche | Ondine : ironie basse |
 | Noé (Noe), Gisèle (Gisele) | Lecteur absorbé ; cliente bavarde | Noé chuchote |
+| **Rencontrés en chemin** | | |
+| Tim | 8 ans, court après son ballon, essoufflé, poli quand il y pense | Petite voix, phrases courtes |
+| Livreur | La trentaine, trop de colis, garde le moral | Essoufflé, bonne humeur têtue |
+| Aki, Sora | Deux rivaux de trottoir : elle provoque, il compte les points | Se répondent du tac au tac |
+| Monsieur Paul (Mr. Paul) | La soixantaine, gourmand, prend les gobelets très au sérieux | Digne, un peu forain |
+| Luna | 9 ans, rêveuse, son cerf-volant d’abord | Douce, vite émerveillée |
+| Zoé (Zoe), Basile (Basil) | Elle filme et dirige ; il recommence sans se plaindre | Zoé : énergie de tournage |
 | **Plage de Hikari** | | |
 | Barnabé (Barnabe) | Pêcheur au grand cœur, s’excuse auprès des poissons, puis s’ouvre | Tendre, grave, fragile au début |
 | Noa | Sauveteuse, franche, ironique | Phrases courtes, pro |
