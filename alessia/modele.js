@@ -234,7 +234,28 @@
   'lion-patte'(){const A=atelier();A.tube([[0,.02,0],[.005,-.1,0],[-.01,-.2,0],[.0,-.29,0]],[.055,.045,.03,.032],6,SOIE,{ao:(k,j)=>k%2?.1:0});A.tube([[-.02,-.295,0],[.03,-.3,0],[.065,-.305,0]],[.03,.034,.018],6,SOIE);return A.geometrie()},
   // Une aile : trois rangs de plumes. Elle s'ouvre autour de x.
   'lion-aile'(){const A=atelier();for(let i=0;i<7;i++){const k=i/6,a=mix(2.62,1.72,k),l=mix(.5,.3,abs(k-.35)),b=[mix(-.07,.05,k),0,0],p=q=>[b[0]+l*q*cos(a),l*q*sin(a),.012*i];A.ruban([p(0),p(.45),p(.85),p(1)],[.03,.05,.042,.004],.009,[0,0,1],SOIE,{ao:(i%2)*.16})}for(let i=0;i<5;i++){const k=i/4,a=mix(2.5,1.8,k),b=[mix(-.06,.05,k),0,0],p=q=>[b[0]+.24*q*cos(a),.24*q*sin(a),.075];A.ruban([p(0),p(.6),p(1)],[.03,.042,.006],.01,[0,0,1],SOIE,{ao:.08+(i%2)*.12})}A.tube([[-.06,-.01,.03],[.05,.0,.03],[.08,.1,.03]],[.03,.036,.012],5,SOIE);return A.geometrie()},
-  'lion-queue'(){const A=atelier();A.tube([[0,0,0],[-.1,-.02,0],[-.18,.04,0],[-.2,.14,0]],[.022,.017,.015,.014],5,SOIE);A.gaine([[.1,.02],[.16,.055],[.22,.05],[.31,.002]].map(([y,r],j)=>Array.from({length:6},(_,i)=>{const a=(i+j*.5)*TAU/6;return V(-.2+r*cos(a),y,r*sin(a))})),PEINTURE,{ao:(k,j)=>k%2?.16:0});return A.geometrie()}
+  'lion-queue'(){const A=atelier();A.tube([[0,0,0],[-.1,-.02,0],[-.18,.04,0],[-.2,.14,0]],[.022,.017,.015,.014],5,SOIE);A.gaine([[.1,.02],[.16,.055],[.22,.05],[.31,.002]].map(([y,r],j)=>Array.from({length:6},(_,i)=>{const a=(i+j*.5)*TAU/6;return V(-.2+r*cos(a),y,r*sin(a))})),PEINTURE,{ao:(k,j)=>k%2?.16:0});return A.geometrie()},
+  // ── Ce qui quitte ses mains (alessia/effets.js). La bille de peinture, rayon 1, une bande claire pour la voir rouler.
+  bille(){const A=atelier();A.gaine([-.98,-.75,-.3,.25,.7,.98].map(y=>Array.from({length:9},(_,i)=>{const a=i*TAU/9,r=(1-y*y)**.5;return V(r*cos(a),r*sin(a),y)})),(k,j)=>(k+j)%4===0?uni(0xa2f7da):(k*3+j)%5===1?uni(0x077a56):PEINTURE,{ao:(k,j)=>k%3?0:.12});return A.geometrie()},
+  // Le pan de fresque, posé au sol, face à la caméra : marbre vert, cadre de plâtre, une sentinelle en bas-relief.
+  fresque(){
+   const A=atelier(),MARBRE=[0x04563f,0x077a56,0x0b8f67,0x14a87c],PLATRE=[0x7f9c80,0xb9cfa8,0xe3ebc9,0xf8f8e4],CADRE=[0x0a7354,0x12936c,0x2fb78c,0x7fdcba],pave=(x,y,w,h,z,e,pal,b=.03)=>{const r=(q,i)=>[[-w+i,-h+i],[w-i,-h+i],[w-i,h-i],[-w+i,h-i]].map(([a,c])=>V(x+a,y+c,q));A.gaine([r(z-e,0),r(z+e-b,0),r(z+e,b)],pal,{ao:(k,j)=>[.16,.04,0,.08][k%4]})};
+   pave(0,.09,.62,.09,0,.26,CADRE);pave(0,1.32,.52,1.16,0,.16,MARBRE);pave(0,2.55,.6,.08,0,.24,CADRE);pave(0,2.68,.36,.07,0,.18,PLATRE);
+   for(const s of [-1,1])pave(s*.47,1.32,.055,1.14,.1,.12,CADRE);pave(0,.26,.42,.055,.12,.1,PLATRE);pave(0,2.36,.42,.055,.12,.1,PLATRE);
+   const o=(x,y,rx,rz,n=8)=>Array.from({length:n},(_,i)=>{const a=(i+.5)*TAU/n;return V(x+rx*cos(a),y,.17+rz*sin(a))}),g=(l,pal=PLATRE)=>A.gaine(l.map(q=>o(...q)),pal,{ao:(k,j)=>(k+j)%3?0:.14});
+   for(const s of [-1,1]){g([[s*.13,.34,.08,.09],[s*.12,.62,.055,.08],[s*.1,.95,.085,.1]]);g([[s*.24,1.72,.075,.09],[s*.29,1.42,.06,.09],[s*.24,1.16,.05,.1]])}
+   g([[0,.88,.24,.12],[0,1.18,.17,.12]],MARBRE);g([[0,1.14,.17,.13],[0,1.4,.2,.15],[0,1.68,.26,.15],[0,1.8,.12,.11]]);
+   g([[0,1.8,.07,.09],[0,1.92,.1,.12],[0,2.04,.11,.13],[0,2.14,.07,.09]]);g([[0,2.06,.13,.14],[0,2.16,.1,.12],[0,2.27,.03,.06]],MARBRE);
+   A.gaine([[.0,.02],[.2,.05],[.21,.02]].map(([r,e])=>Array.from({length:9},(_,i)=>{const a=i*TAU/9;return V(-.26+r*cos(a),1.2+r*1.15*sin(a),.26+e)})),PEINTURE,{ao:(k,j)=>k%2?.12:0});A.tube([[.29,.4,.24],[.29,2.2,.24]],[.02,.02],5,PLATRE);
+   return A.geometrie();
+  },
+  // Le bras de statue, le long de +x depuis l'épaule : la manche d'abord, étirée quand il sort, puis le poing.
+  'pierre-bras'(){const A=atelier(),P0=[0x7f9c80,0xb9cfa8,0xe3ebc9,0xf8f8e4],o=(x,r,n=8)=>Array.from({length:n},(_,i)=>{const a=(i+.5)*TAU/n;return V(x,r*cos(a),r*.9*sin(a))});A.gaine([o(-.05,.36),o(.2,.38),o(.45,.29),o(.7,.31),o(1,.22)],(k,j)=>j===1&&k%2?PEINTURE:P0,{ao:(k,j)=>(k+j)%3?0:.16});return A.geometrie()},
+  'pierre-poing'(){const A=atelier(),P0=[0x7f9c80,0xb9cfa8,0xe3ebc9,0xf8f8e4],o=(x,y,z,h,l)=>[[-1,-.6],[-.6,-1],[.6,-1],[1,-.6],[1,.6],[.6,1],[-.6,1],[-1,.6]].map(([a,b])=>V(x,y+a*h,z+b*l));
+   A.gaine([o(-.08,0,0,.2,.18),o(.08,.02,0,.27,.23),o(.34,.02,0,.29,.25),o(.42,.02,0,.24,.2)],P0,{ao:(k,j)=>(k+j)%3?0:.12});for(let i=0;i<4;i++)A.gaine([o(.3,.2-.13*i,.06,.058,.2),o(.5,.2-.13*i,.06,.06,.2),o(.56,.2-.13*i,.06,.04,.15)],P0,{ao:(i%2)*.12});A.tube([[.12,.24,.18],[.34,.2,.27],[.48,.06,.28]],[.08,.075,.05],6,P0);return A.geometrie()},
+  // La pierre d'accroche : une volute arrachée à une corniche.
+  volute(){const A=atelier(),P0=[0xb79c78,0xe2cda6,0xf6e6c4,0xfff7e2],b=[[-.28,.1],[-.16,.28],[.18,.3],[.34,.12],[.26,-.12],[-.2,-.1]];A.gaine([-.17,.17].map((z,j)=>b.map(([x,y],i)=>V(x+.03*sin(i*3+j),y+.02*cos(i*2+j),z))),P0,{ao:(k,j)=>k%2?.14:0});
+   A.tube(Array.from({length:9},(_,i)=>{const a=-.4+i*.72,r=.2-.018*i;return [-.02+r*cos(a),-.12+r*sin(a),.03]}),[.075,.075,.07,.065,.06,.055,.05,.045,.04],6,P0,{ao:(k,j)=>k%2?.12:0});return A.geometrie()}
  };
 
  const cache={},geo=(nom,fn)=>cache[nom]??=fn();
@@ -351,4 +372,7 @@
   };
   o.lion=lion;o.glow=(c,k)=>{m.U.uForce.value=k;if(k)m.U.uTeinte.value.set(c)};o.skin=m;return o;
  };
+ // Un volume détaché d'elle, peint comme elle.
+ let pate=null;
+ window.alessiaCorps={volume(nom){const f=new T.Mesh(geo('volume-'+nom,PIECES[nom]),pate??=matiere());f.castShadow=true;return f},get matiere(){return pate}};
 })();

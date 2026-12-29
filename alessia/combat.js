@@ -36,11 +36,12 @@ const alessia=(()=>{
  }
  // Le ruban d'envol : lancé vers le haut et l'avant, il s'accroche à une pierre dans le vide, elle le suit, puis lâche.
  function envol(g,p,a,on){
+  // accroche : la pierre dessinée, à bout de pinceau au-dessus du point où elle se hisse.
   const u=p.u;
   if(on<0){p.vx*=.8;p.vy=max(p.vy,0)*.7;a.fly=true;return}
   if(on===0){
    const s=u.x*p.face,dx=p.face*(s>.3?2.9:s<-.3?.5:1.7);
-   a.pierre=[p.x+dx,min(p.y+5.1,g.map.blast.top-3.4)];put(g,p,'crochet',{x:a.pierre[0],y:a.pierre[1],act:a});g.emit('ruban',p,1,p.x,p.y+1.6);
+   a.pierre=[p.x+dx,min(p.y+5.1,g.map.blast.top-3.4)];a.accroche=[a.pierre[0]+p.face*.5,a.pierre[1]+2.65];put(g,p,'crochet',{x:a.accroche[0],y:a.accroche[1],act:a});g.emit('ruban',p,1,p.x,p.y+1.6);
   }
   if(on<a.m.active-2){
    const dx=a.pierre[0]-p.face*.35-p.x,dy=a.pierre[1]-1.1-p.y,d=hypot(dx,dy)||1,v=min(.31,.11+.045*on,d*.4);

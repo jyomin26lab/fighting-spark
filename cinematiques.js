@@ -200,7 +200,7 @@ const film=(()=>{
    [36,t=>{const u=t/36,y=out(u)*5.4,a=u*4.4;mood(1);view([sin(a)*4,mix(.4,2.6,u),cos(a)*4],[0,y+1.1,0],72,mix(-.1,.25,u));
     me({key:'specialU',t:contact(4,'specialU')+2,y,turn:t*.85,roll:.2*sin(t*.5),glow:.8});caught((t%30)/30,{x:cos(t*.6)*1.3,z:sin(t*.6)*1.3,y:y+.3,turn:t*.4});
     for(let i=0;i<4;i++)fx(M.TORNADO,0,1.6+i*2.3,0,3.4+i*1.3,4.6,i%2?10:4,.05,{near:-1.8+i*.1,seed:i});
-    for(let i=0;i<26;i++){const b=t*.3+i*.9,q=1+i*.11,h=(i*.37+t*.13)%9;fx(M.AURA,cos(b)*q,h,sin(b)*q,.9,1.7,i%3?4:10,0,{seed:i})}word(5,28,'轟',1220,320,300,.06)}],
+    for(let i=0;i<26;i++){const b=t*.3+i*.9,q=1+i*.11,h=(i*.37+t*.13)%9;fx(M.AURA,cos(b)*q,h,sin(b)*q,.9,1.7,i%3?4:BOSS,0,{seed:i})}word(5,28,'轟',1220,320,300,.06)}],
    [34,t=>{const f=span(t,0,6),land=t>=6,q=(t-6)/26;mood(1);flash(6,7);hit(6,.45,22);view(mix3([-2.4,.35,3.7],[-3,.5,4.5],out(t/34)),[.8,1.7,0],72,mix(.25,.05,f));
     me({key:'heavy',t:contact(4,'heavy')+(land?2:-4+f*4),y:mix(3,0,into(f)),glow:.8});hurt({x:1.5,y:mix(2.6,.1,into(f)),roll:-.9*f,vx:.9});shade(0);shade(1.5);
     if(land){burst(1.4,1.3,.4,7.5,q,4);for(let s=-1;s<=1;s+=2)for(let i=0;i<9;i++){const b=.2+i*.17,r=1.4+i*.55*out(min(1,q*2.5));fx(M.AURA,.4+s*cos(b)*r*1.35,1.2+sin(b)*r*.95+q,-1.2,1.7,3.4*(1-q*.5),i%3===2?10:4,0,{rot:-s*(1.15-i*.12),seed:i,alpha:min(1,(1-q)*2)})}fx(M.RING,1,.05,0,15,-15,4,min(1,q))}
@@ -370,15 +370,15 @@ const film=(()=>{
    [100,t=>{const n=floor(t/32),v=t%32;mood(.45);cam([0,.25,2.4,.22,0,.32,0,60,.14],[56,1.3,2.3,.4,0,.6,0,58,-.1],[100,1.75,4.2,1.1,0,1.4,0,56,.04]);me({glow:.2});shade(0);
     fx(M.RING,n%2?-.4:.4,.05,0,.6+v*.12,-(.6+v*.12),4,v/32);for(let i=0;i<9;i++){const a=i*TAU/9+n*.35,k=sin(PI*v/32);fx(M.AURA,cos(a)*1.6,.45*k,sin(a)*1.6-.2,.5*k,.95*k,4,0,{seed:i,near:-.3})}},[[0,'berimbau',1],[32,'enchaine',.35],[64,'enchaine',.35,1.12]]],
    [58,t=>{const u=t/58,x=mix(-9.4,1.4,u);mood(.35+.5*u);cam([0,1.45,5,.5,-8.4,1.3,0,66,.35],[28,1.75,4.2,1.6,-3.6,1.3,0,64,-.3],[58,1.2,5.4,.7,1.2,1.3,0,60,.12]);me({key:'specialF',t:arrive(4,'specialF'),x,y:.12+.18*abs(sin(t*.15)),roll:-t*.29,glow:.35});shade(x);
-    for(let i=0;i<30;i++){const p=-9.8+i*.38,on=span(x-p,.2,1.6);if(on)fx(M.AURA,p,.75*on,-.1,.95*on,1.7*on*(1-.35*span(x-p,4,9)),i%4?4:10,0,{seed:i})}fx(M.SLASH,x,1.25,0,3.3,3.3,4,.2,{rot:-t*.29,near:-.4})},[[0,'souffle',.7],[16,'souffle',.7,1.1],[34,'souffle',.8,1.2],[50,'feu_choc',.4]]],
+    for(let i=0;i<30;i++){const p=-9.8+i*.38,on=span(x-p,.2,1.6);if(on)fx(M.AURA,p,.75*on,-.1,.95*on,1.7*on*(1-.35*span(x-p,4,9)),i%4?4:BOSS,0,{seed:i})}fx(M.SLASH,x,1.25,0,3.3,3.3,4,.2,{rot:-t*.29,near:-.4})},[[0,'souffle',.7],[16,'souffle',.7,1.1],[34,'souffle',.8,1.2],[50,'feu_choc',.4]]],
    [76,t=>{const u=t/76;mood(1);cam([0,.1,2.2,10,0,.4,0,58,.9],[40,1.8,4.6,5,0,.8,0,60,.2],[76,2.6,2.9,.9,0,1.3,0,66,-.08]);me({key:'specialD',t:5+t*.14,turn:t*.34,glow:.5});shade(0);
     for(let i=0;i<28;i++){const a=i*TAU/28,on=span(u*1.8-i/28,0,.3);if(on)fx(M.AURA,cos(a)*3.3,1.05*on,sin(a)*3.3,1.3*on,2.4*on,4,0,{seed:i})}fx(M.SPIRAL,0,.05,0,5.8,-5.8,4,.2,{rot:t*.1});word(6,40,'ボゥッ',360,250,150,-.12)},[[2,'feu_appel',.8],[30,'souffle',.6,1.2],[50,'berimbau',.7,1.12]]],
    [226,t=>{const clap=.06+.3*abs(sin(t*.098)),s=.13*sin(t*.098),k=[[.5,1.36,-clap],[.5,1.36,clap]],j=stand({s:[s,1.06-.05*abs(sin(t*.098)),.06+s*.5,1.15],look:[.95,s*.9],h:k}),inv=stand({s:[.06,1.04,.16,1.05],look:[.9,.05],h:[[.8,1.14+.05*sin(t*.2),-.34],[-.1,1.15,.52]]}),b=io(span(t,122,150));mood(.8);
     cam([0,1.05,3.7,1.1,0,1.5,0,54,.09],[34,.55,3.3,1.3,0,1.55,0,52,-.08],[68,1,3.3,1.5,0,1.75,0,50,.08],[104,.55,3.1,1.6,0,1.8,0,50,-.07],[150,.32,2.9,1.6,.1,1.82,0,56,.03],[226,.18,2.3,1.65,.2,1.85,0,64,.09]);
-    me({play:{v:j.map((v,i)=>mix(v,inv[i],b))},legs:0,glow:.25});shade(0);for(let i=0;i<16;i++){const a=PI+(i-7.5)*.2,h=1.5+.8*abs(sin(t*.098+i*.5));fx(M.AURA,cos(a)*4,h*.42,sin(a)*4,1.3,h*1.3,i%4?4:10,0,{seed:i})}
+    me({play:{v:j.map((v,i)=>mix(v,inv[i],b))},legs:0,glow:.25});shade(0);for(let i=0;i<16;i++){const a=PI+(i-7.5)*.2,h=1.5+.8*abs(sin(t*.098+i*.5));fx(M.AURA,cos(a)*4,h*.42,sin(a)*4,1.3,h*1.3,i%4?4:BOSS,0,{seed:i})}
     say(12,86,'line.yara_1');say(130,88,'line.yara_2')},[[0,'berimbau',.35,1.12],[8,'dit_yara',1]]],
    [116,t=>{const u=out(t/60);mood(1);hit(0,.18,12);cam([0,2.6,6,1.8,0,1.6,0,70,.3],[30,1.05,4.6,.5,-.1,1.55,0,60,-.05],[116,.84,4.2,.8,-.1,1.55,0,57,.02]);me({anim:'win',glow:.35});shade(0,0,1.8);
-    for(let i=0;i<12;i++){const s=i%2?1:-1,k=floor(i/2),h=mix(5.2,3.2,k/6)*out(span(t,k*1.5,8+k*1.5));if(h>.1)fx(M.AURA,s*(1.6+k*.75),h*.45,-1.2-k*.25,1.6,h,i%3?4:10,0,{seed:i})}fx(M.RING,0,.05,0,12,-12,4,min(1,t/24));
+    for(let i=0;i<12;i++){const s=i%2?1:-1,k=floor(i/2),h=mix(5.2,3.2,k/6)*out(span(t,k*1.5,8+k*1.5));if(h>.1)fx(M.AURA,s*(1.6+k*.75),h*.45,-1.2-k*.25,1.6,h,i%3?4:BOSS,0,{seed:i})}fx(M.RING,0,.05,0,12,-12,4,min(1,t/24));
     for(let i=0;i<20;i++){const c=(rand(i)+t*.016)%1;fx(M.SHARD,(rand(i+3)-.5)*7,c*5,(rand(i+6)-.5)*3,.12*(1-c)+.03,.06,4,0,{rot:i+t*.1})}},[[0,'feu_ultime',.8],[12,'voix_yara',1]]]]},
  {// Lin : l'économie. Presque rien ne bouge, et le seul geste qu'il fait fend le sol.
   shots:[

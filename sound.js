@@ -93,7 +93,7 @@ const {audioOn,sound,music,duck,reelSound,vocal,fadeVocal}=(()=>{
  // Un coup raté ne déclenche jamais le corps du choc.
  const elements=['foudre','eau','vent','roche','feu','ombre','esprit','abysse','gravite','fard','chimere'];
  const signals={ready:.34,ult:1,finish:.8,ko:.8,sudden:.9,win:3.2,start:.5,announce:1.2,quake:.46,slam:.3,bolt:.4,detonate:.6,barrage:.5,geyser:.4,pot:.45};
- const pace=[1.12,1,1.18,.84,1.06,1.26,.96,1.02,.9,1.1,.72];
+ const pace=[1.12,1,1.18,.84,1.06,1.26,.96,1.02,.9,1.1,.94,.72];
  const juggles={foot:['frappe_ballon',1],basket:['rebond',1],volley:['manchette',1.05],tennis:['balle',1.05],rugby:['frappe_ballon',.82],medecine:['reception',.7],spark:['renait_lache',1.25],pasteque:['pasteque',1],bombe:['boing',.85],haltere:['poteau',.75],poulet:['poulet',1],tete:['boing',1.2]};
  // VOLLEY ET TENNIS. La main ou la raquette, puis la matière touchée : panneau, vitre, verrière, sable, court, filet.
  // Plus c'est fort, plus c'est ample et grave. Le public réagit au point selon ce qu'il vient de voir.

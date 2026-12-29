@@ -21,6 +21,8 @@ const choc=(()=>{
  let reglages={};try{reglages=propre(JSON.parse(localStorage.getItem(CLE)))}catch{}
  // Avant Venus, CHIMÈRE-09 portait le numéro 9 : ses réglages la suivent au numéro 10, une seule fois.
  try{if(!localStorage.getItem(CLE+'-dix')){for(const k of Object.keys(reglages))if(k.startsWith('9/')){reglages['10'+k.slice(1)]=reglages[k];delete reglages[k]}localStorage.setItem(CLE+'-dix','1');localStorage.setItem(CLE,JSON.stringify(reglages))}}catch{}
+ // Avec Alessia, il passe au numéro 11.
+ try{if(!localStorage.getItem(CLE+'-onze')){for(const k of Object.keys(reglages))if(k.startsWith('10/')){reglages['11'+k.slice(2)]=reglages[k];delete reglages[k]}localStorage.setItem(CLE+'-onze','1');localStorage.setItem(CLE,JSON.stringify(reglages))}}catch{}
  const ranger=()=>{try{localStorage.setItem(CLE,JSON.stringify(reglages))}catch{}};
  const NEUTRE=neutre();let essai=null; // essai : réglages en cours dans le studio, prioritaires et jamais enregistrés d'eux-mêmes
  const reglage=(id,key)=>essai?.id===id?essai:reglages[id+'/'+key]||reglages[id+'/*']||NEUTRE;
@@ -95,6 +97,12 @@ const choc=(()=>{
     c('element','couronne',1.5,{n:4,a:3,p:7,d:9,f:20,y:.45,droit:1,g:.25,pal:42}),jet('etincelles','verre',8,{a:1,f:17,ouv:5.6,long:.3,v:.9,pal:42}),jet('etincelles','paillettes',7,{a:1,f:20,ouv:5.8,long:.28,pal:'a'})],
    [c('coeur','scintille',.85,{f:4,d:2,p:1,gain:2.1,z:1.62}),c('etoile','soie',1.55,{f:13,d:5,x:.15,g:.15,gain:1.25,trace:[2,3]}),c('encre','encre-gerbe',1.15,{n:3,a:1,p:3,d:5,f:13,x:.3,s:ENCRE,z:1.2}),c('element','lotus',1.2,{n:3,a:2,p:6,d:9,f:20,droit:1,y:.15,g:.3,z:-.6}),
     c('onde','mandala',1.7,{n:4,a:3,p:9,d:9,f:20,g:.35,tour:.03,pal:'a',s:ADD,creux:1}),jet('etincelles','petales',8,{a:1,f:26,ouv:2.6,long:.34,v:1.1}),jet('etincelles','paillettes',5,{n:2,a:2,f:20,ouv:2,long:.26,pal:'a'})]],
+  // ALESSIA : la fresque. 0 le trait de pinceau qui éclabousse, 1 la lance, étoile à la pointe et longue coulée, 2 le marteau, vagues et plâtre arraché, 3 la bille qui crève et le ruban.
+  [[c('coeur','etoile-jab',.8,{f:3,d:2,p:1,gain:1.8,z:1.6}),c('etoile','coup-pinceau',1.35,{f:11,d:4,x:.15,g:.12,gain:1.25,trace:[0,2]}),c('encre','encre-gerbe',1.15,{n:3,a:1,p:3,d:5,f:13,x:.3,s:ENCRE,z:1.2}),c('element','gerbe-eau',1.1,{n:2,a:1,p:5,d:6,f:16,x:.45,y:.2,r:-.35,g:.3}),
+    c('onde','onde-pinceau',1.2,{n:4,a:3,p:8,d:7,f:15,g:.45,creux:1}),jet('etincelles','gouttes',8,{a:1,f:18,ouv:1.7,long:.32,ep:.11,v:1.15}),jet('etincelles','eclats',4,{n:3,a:1,f:22,ouv:2,long:.2,v:1,pal:'a'})],
+   [c('coeur','spark',.95,{f:5,d:2,p:1,gain:2.3,z:1.62}),c('etoile','coup-pinceau',1.85,{f:12,d:4,x:.35,h:.6,g:.15,gain:1.35,trace:[0,2]}),c('encre','encre-griffe',1.3,{n:3,a:1,p:3,d:5,f:13,s:ENCRE,z:1.2}),c('element','ruban-eau',1.4,{n:3,a:2,p:6,d:7,f:16,x:.7,g:.3,h:.7}),jet('etincelles','gouttes',9,{a:1,f:17,ouv:.8,long:.38,ep:.1,v:1.3}),jet('etincelles','aiguilles',5,{n:3,ouv:.5,long:.8,ep:.04,pal:'a'})],
+   [c('coeur','etoile-lourde',.85,{f:5,d:3,p:1,gain:1.8,z:1.6}),c('encre','encre-eclat',1.35,{n:2,a:1,p:3,d:6,f:14,s:ENCRE,z:1.15}),c('etoile','gerbe-eau',1.3,{f:13,d:5,y:.25,g:.25,droit:1,gain:1.2}),c('element','rochers',1,{n:3,a:2,p:7,d:14,f:23,x:.35,y:.2,g:.5,pal:'a',s:MATIERE}),jet('sol','fissure',1,{n:3,a:1,f:28}),jet('sol','poussiere',2,{n:3,a:3,f:24}),jet('etincelles','gouttes',11,{a:1,f:20,ouv:2.6,long:.34,ep:.12,v:1.2}),jet('etincelles','eclats',7,{n:2,a:1,f:23,ouv:2.4,long:.24,v:1.1,pal:'a'})],
+   [c('coeur','etoile-jab',.75,{f:3,d:2,p:1,gain:1.7,z:1.6}),c('etoile','gerbe-eau',1.25,{f:12,d:4,g:.35,gain:1.2}),c('encre','encre-dechire',1.15,{n:3,a:1,p:3,d:5,f:13,s:ENCRE,z:1.2}),c('element','ruban-eau',1.25,{n:2,a:2,p:6,d:7,f:16,x:.4,y:.3,r:.6,g:.3,h:.8}),c('onde','onde-pinceau',1.3,{n:2,a:2,p:7,d:6,f:14,g:.4,creux:1}),jet('etincelles','gouttes',12,{a:1,f:19,ouv:5.8,long:.32,ep:.12,v:1.1})]],
   // CHIMÈRE-09 : la dimension. Une longue entaille blanche et bleue, des lames de verre noir croisées, braises, et des éclats volés aux autres.
   [[c('coeur','spark',.8,{f:4,d:2,p:1,gain:2,z:1.62,r:.5}),c('encre','encre-dechire',1.45,{n:2,a:0,p:3,d:6,f:15,s:ENCRE,z:1.2}),c('etoile','dechirure',1.7,{f:12,d:6,h:.85,r:.35,g:.12,pal:'a',gain:1.7,trace:[0,2]}),c('element','verre',1.35,{n:2,a:1,p:4,d:7,f:17,r:-.35,g:.12,s:VERRE,pal:'a',devant:4}),
     c('element','eclats-inverses',1.5,{n:3,a:2,p:7,d:8,f:19,g:-.3,s:VERRE,pal:'a',creux:1}),c('element','silhouette-dechiree',1.5,{n:4,a:3,p:7,d:9,f:20,x:.45,g:.2,z:-.6}),jet('etincelles','braises',9,{a:1,f:20,ouv:1.6,long:.4,pal:31}),jet('etincelles','voles',6,{n:3,a:2,f:20,ouv:5.8,long:.26})],
@@ -105,7 +113,7 @@ const choc=(()=>{
  // Chaque coup a sa mise en scène : une recette par direction de smash, une autre pour les gestes tournants ou plongeants.
  const CHOIX=[{base:0,heavy:3,heavyU:1,heavyD:2,airD:3,specialF:3,jab3:3},{base:0,heavyU:1,heavyD:0,airF:1,airB:1,side:1,specialF:1},{base:0,heavy:1,side:1,dash:1,special:1,ult:1},{base:0,heavyU:3,heavyD:1,airD:1,specialD:1,dash:2,specialU:3},{base:0,heavy:2,heavyU:3,heavyD:1,airF:2,airU:3,up:3,down:1,specialF:1,specialU:3,dash:2},
   {base:0,heavy:1,side:1,airF:1,airB:1,specialF:1,specialU:1},{base:0,heavy:1,jab3:1,dash:1,airU:1,specialF:1,ult:1},{base:0,heavyU:1,heavyD:1,airU:1,dash:1,airB:1,specialU:1},{base:0,heavyU:1,heavyD:1,special:1,ult:1},{base:0,heavyU:3,heavyD:1,airF:1,jab:2,jab2:2,side:2,specialF:3}];
- CHOIX.splice(9,0,{base:0,side:1,airF:1,heavy:1,up:0,airU:2,heavyU:2,special:2,down:3,airB:3,specialD:3,throw:3,grab:3,ult:0});
+ CHOIX.splice(9,0,{base:0,side:1,airF:1,heavy:1,up:0,airU:2,heavyU:2,special:2,down:3,airB:3,specialD:3,throw:3,grab:3,ult:0},{base:0,side:1,airF:1,airB:1,heavy:1,specialF:1,heavyD:2,airD:2,specialD:2,special:3,specialU:3,heavyU:3,ult:2});
  const recette=(id,key,v)=>RECETTES[id][v>=0?v%RECETTES[id].length:CHOIX[id][key]??CHOIX[id].base];
 
  // Étincelles, gouttes, éclats : peu, toutes tournées vers la vraie direction du coup, longueurs et vitesses inégales.
@@ -185,7 +193,7 @@ const choc=(()=>{
   const z=p.showZone;if(!M.choix&&z&&p.act){let best=1e9;for(const m of MEMBRES){const b=M.p[m],i=M.n-1;if(Number.isNaN(b[i*2]))continue;const e=hypot(b[i*2]-z.x,b[i*2+1]-z.y)-portee(m);if(e<best){best=e;M.choix=m}}}
   return M;
  }
- const RUBAN=[E.R.FOUDRE,E.R.EAU,E.R.VENT,E.R.TRAIT,E.R.FEU,E.R.ENCRE,E.R.FEU,E.R.EAU,E.R.TRAIT,E.R.EAU,E.R.ENCRE],LARGE=[.75,1.2,1.15,1.35,1.5,.8,1.05,1.25,.9,1.2,1.25];
+ const RUBAN=[E.R.FOUDRE,E.R.EAU,E.R.VENT,E.R.TRAIT,E.R.FEU,E.R.ENCRE,E.R.FEU,E.R.EAU,E.R.TRAIT,E.R.EAU,E.R.EAU,E.R.ENCRE],LARGE=[.75,1.2,1.15,1.35,1.5,.8,1.05,1.25,.9,1.2,1.4,1.25];
  // Lisse les positions en une courbe (Catmull-Rom, quatre points par pas) et retire celles de plus de « duree » pas.
  function courbe(M,m,clock,duree){
   const b=M.p[m];let k=0,i0=0;while(i0<M.n&&(clock-M.t[i0]>duree||Number.isNaN(b[i0*2])))i0++;
@@ -199,7 +207,8 @@ const choc=(()=>{
  }
  const tete=u=>sqrt(max(0,1-u**7)); // bout arrondi, sans coupe droite
  function trainee(g,p,limb,pal){
-  const M=retenir(g,p,limb),a=p.act,id=p.id;if(!cfg.trails||!a||!M.choix||a.t<a.m.prep-2)return;
+  const M=retenir(g,p,limb),a=p.act,id=p.id;if(id===10&&!g.match?.camps)return; // la peinture d'Alessia est dessinée coup par coup (alessia/effets.js)
+  if(!cfg.trails||!a||!M.choix||a.t<a.m.prep-2)return;
   const key=a.key||'',R=reglage(id,key);if(R.sans.includes('trainee')||R.longueur<=0)return;
   const fin=a.m.prep+a.m.active,rest=a.t>fin?1-(a.t-fin)/7:1;if(rest<=0)return;
   const lourd=key.startsWith('heavy'),special=key==='ult'||key==='follow'||key.startsWith('special'),k=lourd?1.5+.9*(a.charge||0)/60:special?1.35:key==='jab3'||key.startsWith('air')||key==='dash'?1:.68;
@@ -234,7 +243,8 @@ const choc=(()=>{
 
  // ── Charge des smashs, en trois temps : l'énergie se rassemble, l'élément se montre et bat, puis tout se fige, clair et stable.
  // Les grandes formes restent derrière le corps ; devant, seulement de fines aiguilles et l'étincelle du membre.
- const ELEMENT=['foudre-etoile','tourbillon','tourne-ballon','pics','flamme-couronne','sceau','flamme-doree','aileron','anneau-gravite','mandala','silhouette-dechiree'];
+ // Alessia n'en a pas : sa lance, son ruban et son bloc grossissent d'eux-mêmes (alessia/effets.js).
+ const ELEMENT=['foudre-etoile','tourbillon','tourne-ballon','pics','flamme-couronne','sceau','flamme-doree','aileron','anneau-gravite','mandala','','silhouette-dechiree'];
  function charge(g,p,o){
   const a=p.act,k=a.charge/60,id=p.id,f=p.face,t=g.clock,R=reglage(id,a.key),pal=R.teinte?teinteLibre(R.teinte):o.pal,acc=accent(id),plein=k>=1,bat=plein?.5+.5*sin((a.held-60)*.16):0,off=n=>R.sans.includes(n);
   const [cx,cy]=o.foyer,sol=o.sol,B=o.corps*R.taille,L=R.lumiere,mi=pas(k,.3,.75),x=p.x,y=p.y,eclat=plein?max(0,1-(a.held-60)/9):0;
@@ -243,7 +253,7 @@ const choc=(()=>{
   // Aspirées vers le membre : longues au loin, courtes à l'arrivée.
   if(!off('etincelles')){const nb=round((5+11*k)*R.quantite*[.6,.8,1,1.2][retro.S.quality]);
    for(let i=0;i<nb;i++){const c=(t*(.018+.022*k)*(.8+.5*rand(i))+rand(i*3+p.i*40))%1,d=(1.1+1.5*k)*(1-c*c)*(.7+.5*rand(i+7))*B,v=TAU*rand(i*5+p.i*9)+1.2*c*c*(i%2?1:-1),w=v+PI-(i%2?1:-1)*.5*(1-c),l=(.2+.55*k)*(1-c*.6)*B;
-    if(id===1||id===7)goutte(cx+cos(v)*d,cy+sin(v)*d*.85,l*.7,.12*B,w+PI,pal,min(1,c*7),i%3?1.35:-.7);else aiguille(cx+cos(v)*d,cy+sin(v)*d*.85,l,.055*B*(1+k),w,i%4?pal:acc,min(1,c*7),i%3?1.35:-.7,L)}}
+    if(id===1||id===7||id===10)goutte(cx+cos(v)*d,cy+sin(v)*d*.85,l*.7,.12*B,w+PI,pal,min(1,c*7),i%3?1.35:-.7);else aiguille(cx+cos(v)*d,cy+sin(v)*d*.85,l,.055*B*(1+k),w,i%4?pal:acc,min(1,c*7),i%3?1.35:-.7,L)}}
   // L'élément se dresse derrière le corps, et bat de plus en plus vite.
   if(!off('element')&&k>.22){
    const s=(1.9+1.7*mi+.18*bat+.9*eclat)*B,n=ELEMENT[id],bas=['pics','flamme-doree','aileron','flamme-couronne'].includes(n),v=.5+.5*sin(t*(.18+.3*k)),usure=max(0,.62-1.5*mi)+(plein?0:.1*v);
@@ -285,6 +295,7 @@ const choc=(()=>{
    forme('aileron',x+sin(a)*.65*s,y-.35*s,(cos(a)>0?1:-1)*1.7*s,1.7*s,{...o,alpha:.9})}
   else if(id===8)forme('orbites',x,y,w,w,{...o,tour:-t*.012});
   else if(id===9)forme('mandala',x,y,w,w,{...o,rot:v});
+  else if(id===10)for(const c of [0,PI])ruban(Float32Array.from({length:32},(_,i)=>i%2?y+sin(c-t*.05*f+(i>>1)*.16)*1.12*s:x+cos(c-t*.05*f+(i>>1)*.16)*1.12*s),q=>.17*s*sin(PI*q)**.6,{pal:P,style:E.R.PEINTURE,z,alpha:.8,gain:o.gain}); // deux traits de pinceau tournent dans le cercle
   else forme('eclats-inverses',x,y,w,w,{...o,style:VERRE,tour:-t*.02});
   cercle(x,y,d,P,{choc:coup,angle,devant:true});
  }
@@ -383,11 +394,11 @@ const choc=(()=>{
 
  // ── Anciens effets redessinés. Tout ce qui parle encore en primitives (spéciaux, cinématiques, terrains de balle, Spark Rebirth, Chimère-09)
  // passe ici : chaque primitive prend une forme peinte, choisie d'après l'élément de sa palette.
- const elementDe=pal=>pal===BLUE?4:pal>=11&&pal<=19?pal-11:pal===37||pal>=39?9:pal<=BOSS?pal:-1;
- const ONDE=['onde-foudre','onde-pinceau','tourne-ballon','onde-pinceau','flamme-couronne','onde-pinceau','onde-pinceau','tourbillon','lentille','eclats-inverses'],
-  ECLAT=['foudre-etoile','gerbe-eau','etoile-coup','etoile-lourde','flamme-gerbe','trait-croix','etoile-coup','gerbe-eau','eclats-aspires','eclats-inverses'],
-  FILE=['eclair-long','ruban-eau','lame-vent','coup-pinceau','flamme-ruban','coup-pinceau','flamme-ruban','ruban-eau','coup-pinceau','dechirure'],
-  AURA=['foudre-fissure','vague','spirale-vent','bouffee','flamme-langue','encre-dechire','flamme-langue','vague','orbites','silhouette-dechiree'],
+ const elementDe=pal=>pal===BLUE?4:pal===45?0:pal>45?10:pal>BOSS&&pal<=19?pal-11:pal===37||pal>=39?9:pal<=BOSS?pal:-1;
+ const ONDE=['onde-foudre','onde-pinceau','tourne-ballon','onde-pinceau','flamme-couronne','onde-pinceau','onde-pinceau','tourbillon','lentille','eclats-inverses','onde-pinceau','eclats-inverses'],
+  ECLAT=['foudre-etoile','gerbe-eau','etoile-coup','etoile-lourde','flamme-gerbe','trait-croix','etoile-coup','gerbe-eau','eclats-aspires','eclats-inverses','gerbe-eau','eclats-inverses'],
+  FILE=['eclair-long','ruban-eau','lame-vent','coup-pinceau','flamme-ruban','coup-pinceau','flamme-ruban','ruban-eau','coup-pinceau','dechirure','coup-pinceau','dechirure'],
+  AURA=['foudre-fissure','vague','spirale-vent','bouffee','flamme-langue','encre-dechire','flamme-langue','vague','orbites','silhouette-dechiree','vague','silhouette-dechiree'],
   PEINT={poing:'etoile-coup',pied:'etoile-pied',fumee:'bouffee',flamme:'flamme-langue',arc:'croissant',foudre:'foudre-etoile',eclabousse:'gerbe-eau',poussiere:'poussiere-sol',spark:'spark',anneau:'onde-pinceau',fissure:'fissure-sol',trait:'lignes'};
  function traduire(m,K,x,y,z,w,h,pal,t,rot,seed,alpha,extra,planche,T){
   const el=elementDe(pal),mat=pal===DUST,style=mat?MATIERE:LUMIERE,q=el<0?3:el,plat=abs(h)<abs(w)*.45;
@@ -425,7 +436,7 @@ const choc=(()=>{
  }
  function dessinerImage(h,pal){
   // Chaque athlète a son éclat et son inclinaison : jamais deux fois la même silhouette blanche.
-  const {e}=h,x=e.cx??e.x,y=e.cy??e.y,s=e.type==='finish'||e.type==='ko'?15:9.5,d=e.dir||1,q=pal<10?pal:0,r=(q*.73)%1.2-.5;
+  const {e}=h,x=e.cx??e.x,y=e.cy??e.y,s=e.type==='finish'||e.type==='ko'?15:9.5,d=e.dir||1,q=pal<BOSS?pal:0,r=(q*.73)%1.2-.5;
   forme(['encre-eclat','encre-dechire','encre-griffe'][q%3],x,y,s*1.35,s*1.05,{pal:h.dark?CRAIE:pal,style:h.dark?LUMIERE:ENCRE,z:-3.2,rot:r*d,seed:q,boil:0,gain:2,contour:3});
   forme(['etoile-lourde','etoile-coup','trait-croix','etoile-lourde','etoile-pied'][q%5],x+d*s*.12,y,d*s*.95,s*.95,{pal:h.dark?pal:CRAIE,style:h.dark?ENCRE:LUMIERE,z:-3.1,rot:(e.ang!=null&&d>0?e.ang*.5:0)-r*.5*d,boil:0,gain:2,contour:3});
  }
