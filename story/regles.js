@@ -10,7 +10,7 @@ const Regles=(()=>{
  const SEUILS=[1,2,4,6,8,10],emplacements=n=>SEUILS.filter(s=>n>=s).length;
 
  // ── Objets du sac. soin : points rendus (1e3 : tout). Un effet dure « duels » combats ; on n'en porte que deux à la fois.
- const OBJETS={pomme:{soin:10,prix:1},onigiri:{soin:20,prix:2},sandwich:{soin:35,prix:3},bento:{soin:60,prix:5},repas:{soin:1e3},
+ const OBJETS={pomme:{soin:10,prix:1},onigiri:{soin:20,prix:2},sandwich:{soin:35,prix:3},bento:{soin:60,prix:5},repas:{soin:1e3},plat:{soin:1e3},
   isotonique:{duels:2,prix:2,mods:{guard:.93,regen:1.1}},barre:{duels:2,prix:3,mods:{damage:1.05}},chaussures:{duels:3,prix:4,mods:{speed:1.05,accel:1.08,air:1.05}},serviette:{duels:1,prix:2,fatigue:.75},fragment:{duels:2,prix:4,mods:{meter:1.1}}};
  const EFFETS_MAX=2,soins=Object.keys(OBJETS).filter(k=>OBJETS[k].soin),boosts=Object.keys(OBJETS).filter(k=>OBJETS[k].duels);
 

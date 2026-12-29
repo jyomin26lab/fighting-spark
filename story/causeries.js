@@ -31,7 +31,7 @@ const causeries=(()=>{
  };
 
  // ── Donner, proposer, avancer, conclure. Tout passe par un drapeau : rien ne se reçoit deux fois.
- const don=(...ids)=>function*(){for(const id of ids){Regles.donner(P(),id);sound('hist',0,.6,'spark');yield* sac.lever(id)}};
+ const don=(...ids)=>function*(){for(const id of ids){Regles.donner(P(),id);sound('hist',0,.6,'spark');R.shoot('hero',null,'gros');yield* sac.lever(id)}};
  const gagner=function*(g){if(g.xp||g.jetons)yield* combat.gains({xp:g.xp,jetons:g.jetons,garde:g.garde,maitrise:[P().style??0,0],objets:g.objets},true);yield* don(...(g.sac||[]))();if(g.pin)yield* sac.recevoir(g.pin)};
  const propose=id=>function*(h){for(;;){
   const i=yield* R.choix({mot:'q_'+id+'_demande',de:h},'q_accepter','q_raconte','q_refuser');

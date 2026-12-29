@@ -114,12 +114,12 @@ const acte1=(()=>{
  }
  // Son étoile, qu'elle accroche elle-même dans son dos ; puis de quoi tenir la journée. Il ne voit rien : nous, si.
  function* etoileDuFoyer(){
-  const M=R.who('maman'),h=H();for(const k of ['pomme','onigiri','repas'])if(!P().objets[k])Regles.donner(P(),k);if(!Regles.obtenir(P(),'foyer'))return;
+  const M=R.who('maman'),h=H();const recus=['pomme','onigiri','repas'].filter(k=>!P().objets[k]);for(const k of recus)Regles.donner(P(),k);if(!Regles.obtenir(P(),'foyer'))return;
   const a=h.dir,c1=cos(a),s1=-sin(a),K=h.K||.82;joue('hero','attente','content');regarde('hero',null);h.dir=a;yield* va(M.id,[[h.x+1.1*s1-.3*c1,h.z-1.1*c1-.3*s1],[h.x-1.02*c1,h.z-1.02*s1]],{pace:.05});M.dir=a;regarde(M.id,{x:h.x,z:h.z,y:h.y+1.2});
   cut([h.x-.9*c1+3.3*s1,h.y+1.7,h.z-.9*s1-3.3*c1],[h.x-.5*c1,h.y+1.35,h.z-.5*s1],33);joue(M.id,'ajuste','content');joue('hero',null,'surprise');yield* wait(58);
   Regles.equiper(P(),'foyer');sac.accrocher(h);sound('upgrade');cut([h.x-1.7*c1+1.1*s1,h.y+1.6*K,h.z-1.7*s1-1.1*c1],[h.x-.2*c1,h.y+1.35*K,h.z-.2*s1],27);M.visible=false;for(let i=0;i<30&&!R.skip;i++){const o=h.broches?.children[0];if(o)o.scale.setScalar(.105*(1+.9*sin(i/30*PI)*(1-i/30)));yield}joue(M.id,'attente','joie');joue('hero',null,'joie');
   M.visible=false;if(!R.skip)yield* R.ouvrir(sac.decouvrir('foyer'));M.visible=true;
-  yield* va(M.id,[[h.x-.3*c1+1.1*s1,h.z-.3*s1-1.1*c1],[h.x+1.1*c1,h.z+1.1*s1]],{pace:.05});tourne(M.id,'hero');regarde(M.id,'hero');regarde('hero',M.id);R.shoot(M.id,h,'deux');joue(M.id,'donne','content');yield* wait(26);joue(M.id,'attente','joie');yield* sac.lever('repas',70);
+  yield* va(M.id,[[h.x-.3*c1+1.1*s1,h.z-.3*s1-1.1*c1],[h.x+1.1*c1,h.z+1.1*s1]],{pace:.05});tourne(M.id,'hero');regarde(M.id,'hero');regarde('hero',M.id);R.shoot(M.id,h,'deux');joue(M.id,'donne','content');yield* wait(26);joue(M.id,'attente','joie');sac.annoncer(...recus.filter(k=>k!=='repas'));yield* sac.lever('repas',70);
  }
  // Premier pas dehors : la zone se dévoile, puis le regard glisse jusqu'au dôme du laboratoire.
  function* dehors(s){

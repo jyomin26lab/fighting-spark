@@ -73377,6 +73377,7 @@ locales.fr={
  'story.item_sandwich':'Sandwich',
  'story.item_bento':'Bento maison',
  'story.item_repas':'Repas de maman',
+ 'story.item_plat':'Bol du festival',
  'story.item_isotonique':'Boisson isotonique',
  'story.item_barre':'Barre énergétique',
  'story.item_chaussures':'Chaussures légères',
@@ -73387,6 +73388,7 @@ locales.fr={
  'story.item_effet_sandwich':'Rend 35 PV.',
  'story.item_effet_bento':'Rend 60 PV.',
  'story.item_effet_repas':'Rend tous les PV.',
+ 'story.item_effet_plat':'Rend tous les PV.',
  'story.item_effet_isotonique':'2 combats : ta garde tient mieux.',
  'story.item_effet_barre':'2 combats : tes coups font plus mal.',
  'story.item_effet_chaussures':'3 combats : tu bouges plus vite.',
@@ -79083,6 +79085,7 @@ locales.en={
  'story.item_sandwich':'Sandwich',
  'story.item_bento':'Homemade bento',
  'story.item_repas':'Mom\'s meal',
+ 'story.item_plat':'Festival bowl',
  'story.item_isotonique':'Sports drink',
  'story.item_barre':'Energy bar',
  'story.item_chaussures':'Light trainers',
@@ -79093,6 +79096,7 @@ locales.en={
  'story.item_effet_sandwich':'Restores 35 HP.',
  'story.item_effet_bento':'Restores 60 HP.',
  'story.item_effet_repas':'Restores all HP.',
+ 'story.item_effet_plat':'Restores all HP.',
  'story.item_effet_isotonique':'2 fights: your guard holds better.',
  'story.item_effet_barre':'2 fights: your hits hurt more.',
  'story.item_effet_chaussures':'3 fights: you move faster.',
@@ -95965,7 +95969,7 @@ const Regles=(()=>{
  const SEUILS=[1,2,4,6,8,10],emplacements=n=>SEUILS.filter(s=>n>=s).length;
 
  // ── Objets du sac. soin : points rendus (1e3 : tout). Un effet dure « duels » combats ; on n'en porte que deux à la fois.
- const OBJETS={pomme:{soin:10,prix:1},onigiri:{soin:20,prix:2},sandwich:{soin:35,prix:3},bento:{soin:60,prix:5},repas:{soin:1e3},
+ const OBJETS={pomme:{soin:10,prix:1},onigiri:{soin:20,prix:2},sandwich:{soin:35,prix:3},bento:{soin:60,prix:5},repas:{soin:1e3},plat:{soin:1e3},
   isotonique:{duels:2,prix:2,mods:{guard:.93,regen:1.1}},barre:{duels:2,prix:3,mods:{damage:1.05}},chaussures:{duels:3,prix:4,mods:{speed:1.05,accel:1.08,air:1.05}},serviette:{duels:1,prix:2,fatigue:.75},fragment:{duels:2,prix:4,mods:{meter:1.1}}};
  const EFFETS_MAX=2,soins=Object.keys(OBJETS).filter(k=>OBJETS[k].soin),boosts=Object.keys(OBJETS).filter(k=>OBJETS[k].duels);
 
@@ -96411,7 +96415,7 @@ const recit=(()=>{
   if(veil.k>0){c.globalAlpha=ease(veil.k);box(0,0,1600,900,veil.c);c.globalAlpha=1}
   if(!scene&&!over&&cible&&veil.k<.3)icone(cible,t);
   if(titre)titrer();guidage.draw(t);compagnons.draw();
-  progres.sante(t);if(over)over.draw(t);
+  progres.sante(t);sac.gagnes(t);if(over)over.draw(t);
   if(dial&&!over)parole(t);if(ask&&!over){if(ask.mot){dial=ask.mot;parole(t);dial=null}reponses(t)}
   if(hold>3&&scene){const k=min(1,hold/42);c.strokeStyle=ink;c.lineWidth=15;c.beginPath();c.arc(1510,90,26,0,7);c.stroke();c.strokeStyle=paper;c.lineWidth=7;c.beginPath();c.arc(1510,90,26,-PI/2,-PI/2+k*2*PI);c.stroke();for(const x of [-10,2])poly([1510+x,80,1510+x+11,90,1510+x,100],paper)}
   if(histo)memoire();
@@ -96454,7 +96458,7 @@ const recit=(()=>{
   // Vide la scène : retour au menu principal.
   // Fin du passage accéléré : ce qui suit se joue (combat, choix).
   tenir(v=true){skip=false;hold=0;serre=v},
-  quitter(){if(!hero)return;guidage.quitter();navigation.quitter();velo.quitter();bagarreurs.lache();compagnons.quitter();meneur.arret();rencontres.finir();for(const h of every.values())h.hide();if(L)L.root.visible=false;foule.forEach(f=>{if(f.o)f.o.visible=false});for(const h of [hero,...every.values()])if(h?.rig)world.remove(h.rig.root);every.clear();heads.clear();gens=[];foule=[];suite=[];scene=dial=ask=over=decor=rail=titre=histo=null;skip=false;L=monde.here=null;monde.shot=null;log.length=0;veil.k=veil.to=1;libreCam=true;opts.auto=false}};
+  quitter(){if(!hero)return;guidage.quitter();sac.quitter();navigation.quitter();velo.quitter();bagarreurs.lache();compagnons.quitter();meneur.arret();rencontres.finir();for(const h of every.values())h.hide();if(L)L.root.visible=false;foule.forEach(f=>{if(f.o)f.o.visible=false});for(const h of [hero,...every.values()])if(h?.rig)world.remove(h.rig.root);every.clear();heads.clear();gens=[];foule=[];suite=[];scene=dial=ask=over=decor=rail=titre=histo=null;skip=false;L=monde.here=null;monde.shot=null;log.length=0;veil.k=veil.to=1;libreCam=true;opts.auto=false}};
  return api;
 })();
 
@@ -97137,6 +97141,7 @@ const sac=(()=>{
   sandwich:b=>{const t=k=>[[-.17*k,0],[.17*k,0],[-.17*k,.3*k]];for(const [z,h,c,k] of [[-.075,.04,PAIN,1],[-.034,.016,0x7cc84e,1.06],[-.018,.02,0xf04a3a,.98],[.002,.016,0xffd23a,1.05],[.018,.02,0xf4a0a0,1],[.038,.04,PAIN,1]])prisme(b,t(k),z,z+h,c,c===PAIN?MIE:c)},
   bento:b=>{b.box(0,0,0,.42,.12,.3,0xc8283a,{tx:1.04,tz:1.04});b.box(0,.1,0,.38,.03,.26,0x2a1c24);b.box(-.1,.11,0,.17,.05,.24,RIZ);b.blob(-.1,.17,0,.028,.02,.028,0xe8392c,1,0);for(const z of [-.07,.02])b.blob(.06,.14,z,.05,.035,.045,PAIN,2,.1);b.box(.14,.11,-.05,.07,.045,.1,0xffd84a);b.blob(.13,.14,.07,.05,.04,.045,0x5cb84a,4,.2);b.bar([-.22,.16,.17],[.22,.17,.19],.016,BOIS);b.bar([-.22,.16,.2],[.22,.17,.21],.016,BOIS)},
   repas:b=>{b.cyl(0,0,0,.1,.2,.13,12,0x2a6fb8);b.cyl(0,.128,0,.185,.185,.012,12,0xf0c070);b.blob(-.06,.15,.02,.09,.04,.08,RIZ,2,.1);b.blob(.08,.155,-.03,.07,.04,.06,0xb8603a,3,.12);b.blob(.05,.16,.08,.045,.035,.04,0xffffff,1,.03);b.blob(.05,.185,.08,.02,.014,.02,0xffb02a,1,0);b.blob(-.05,.16,-.09,.05,.035,.035,0x62bc4c,5,.2);b.bar([.12,.13,.12],[.3,.3,.2],.014,BOIS);b.bar([.15,.13,.09],[.33,.29,.17],.014,BOIS)},
+  plat:b=>FORMES.repas(b),
   isotonique:b=>{b.cyl(0,0,0,.075,.08,.2,10,0x38b8f0);b.cyl(0,.2,0,.08,.035,.06,10,0x38b8f0);b.cyl(0,.07,0,.082,.083,.09,10,0xfdf8ea,{open:1});b.at(0,.115,.083,0,()=>b.etoile(0,0,0,.04,0xff6a3a,.008));b.cyl(0,.26,0,.04,.04,.05,8,0xff6a3a)},
   barre:b=>{b.at(0,.02,0,0,()=>{b.box(0,0,0,.34,.07,.13,0xff8a2a,{tz:.8});b.box(0,.012,0,.4,.02,.12,0xffd23a);b.box(.1,.004,0,.09,.072,.132,0x4a2a1c,{tz:.8})})},
   chaussures:b=>{for(const s of [-1,1])b.at(0,0,s*.085,s*-.12,()=>{b.box(.02,0,0,.3,.035,.12,0xffffff);b.box(.05,.035,0,.22,.06,.11,0x2ad0c0,{tx:.8,tz:.8});b.box(-.06,.035,0,.12,.13,.11,0x2ad0c0,{tz:.8});b.box(-.06,.16,0,.08,.012,.07,0x1a2a3a);b.tri([-.1,.12,s*.058],[-.24,.2,s*.075],[-.09,.06,s*.06],0xfff4d8);b.tri([-.09,.06,s*.06],[-.24,.2,s*.075],[-.1,.12,s*.058],0xfff4d8)})},
@@ -97207,10 +97212,19 @@ const sac=(()=>{
  };
  // Un objet levé devant soi, dans les deux mains, puis rangé.
  const lever=function*(id,n=54){
-  const h=recit.hero,o=objet(id,1.15),v=new T.Vector3(),w=new T.Vector3(),mains=()=>{const p=h.rig.parts;if(!o.parent)return;h.rig.root.updateMatrixWorld(true);v.setFromMatrixPosition(p['main-1'].matrixWorld);w.setFromMatrixPosition(p.main1.matrixWorld);v.add(w).multiplyScalar(.5);o.position.set(v.x+.1*cos(h.turn),v.y+.02,v.z-.1*sin(h.turn));o.rotation.y=h.turn+PI/2};
+  annoncer(id);const h=recit.hero,o=objet(id,1.15),v=new T.Vector3(),w=new T.Vector3(),mains=()=>{const p=h.rig.parts;if(!o.parent)return;h.rig.root.updateMatrixWorld(true);v.setFromMatrixPosition(p['main-1'].matrixWorld);w.setFromMatrixPosition(p.main1.matrixWorld);v.add(w).multiplyScalar(.5);o.position.set(v.x+.1*cos(h.turn),v.y+.02,v.z-.1*sin(h.turn));o.rotation.y=h.turn+PI/2};
   if(recit.skip)return;if(!(monde.shot?.k>=1)){const q=h.K||.82,a=cos(h.turn),b=-sin(h.turn);recit.cut([h.x+3.7*q*a-1.5*q*b,h.y+1.9*q,h.z+3.7*q*b+1.5*q*a],[h.x,h.y+1.42*q,h.z],34)}recit.L.root.add(o);recit.joue('hero','montre_objet','content');(h.suivent??=[]).push(mains);
   try{yield* recit.wait(n)}finally{h.suivent=h.suivent.filter(f=>f!==mains);o.removeFromParent();o.traverse(q=>q.geometry?.dispose());recit.joue('hero','attente','content')}
  };
+
+ // ── Ce qu'il vient de gagner : l'image, le nom, l'effet. Une petite plaque par objet, qui s'efface seule sans retenir le joueur. Elle attend la fin d'un panneau ou d'un fondu.
+ const TENUE=3.6;let gains=[],vu=0;
+ const annoncer=(...ids)=>{gains.push(...ids.map(id=>({id,age:0})))};
+ function gagnes(t){
+  const dt=min(.1,max(0,t-vu));vu=t;if(recit.over||recit.decor||recit.veil.k>.3)return;gains=gains.filter(g=>(g.age+=dt)<TENUE);
+  gains.forEach((g,i)=>{g.y=g.y==null?i:g.y+(i-g.y)*min(1,dt*9);const k=settle(g.age*4)*min(1,(TENUE-g.age)*3),x=70-40*(1-k),y=330+g.y*104;c.save();c.globalAlpha=k;menus.cadre(x,y,476,92,'rgba(16,11,30,.78)');c.drawImage(photo(g.id),x+14,y,92,92);menus.mot(txt('item_'+g.id),x+116,y+30,29,'#fdf6e6','left',340);menus.mot(txt('item_effet_'+g.id),x+116,y+65,24,'#cfc4e8','left',340);c.restore()});
+ }
+ const quitter=()=>{gains=[]};
 
  // ── Recevoir un pin's : il tourne en grand devant l'objectif, son nom, son effet en une phrase. Déjà possédé, il ne se passe rien.
  const recevoir=function*(id,{porte}={}){
@@ -97258,7 +97272,7 @@ const sac=(()=>{
   const refuse=()=>{sound('fizzle');h.geste='hausse';h.humeur='calme';rafale=40};
   function agir(){
    const p=P(),q=liste()[i];if(!q)return;
-   if(id()==='soins'||id()==='boosts'){if(!R.utile(p,q)){refuse();return}const o=objet(q,q==='bento'||q==='repas'?.55:.7);h.rig.parts.main1.add(o);o.position.set(.08,-.02,0);mange={q,o,n:0,boit:q==='isotonique',mains:['chaussures','serviette','fragment'].includes(q)};return}
+   if(id()==='soins'||id()==='boosts'){if(!R.utile(p,q)){refuse();return}const o=objet(q,['bento','repas','plat'].includes(q)?.55:.7);h.rig.parts.main1.add(o);o.position.set(.08,-.02,0);mange={q,o,n:0,boit:q==='isotonique',mains:['chaussures','serviette','fragment'].includes(q)};return}
    if(id()==='pins'){
     if(place>=0){R.equiper(p,q,place);place=-1;sound('upgrade');accrocher(h);rafale=30;return}
     if(p.epingles.includes(q)){R.retirer(p,q);sound('menu');accrocher(h);return}
@@ -97335,7 +97349,7 @@ const sac=(()=>{
     mot(txt('jetons',{n:p.objets.jetons||0}),x+W-30,y+34,27,'#ffd23a','right');const q=rayon[i],Y=y+H-104;outlined(txt('item_'+q),x+32,Y,38,paper,'left',W-70);menus.texte(txt('item_effet_'+q),x+32,Y+42,W-60,23,'#cfc4e8');c.restore();directions([backHelp],84)}};
   return pan;
  }
- return {objet,epingle,accrocher,decouvrir,trouvailles,ramasser,prendre,lever,recevoir,menu,etal,photo,dessine,CACHES,CATS,GLYPHES,FORMES,METAL,PLACES,image,reste,cle};
+ return {objet,epingle,accrocher,decouvrir,trouvailles,ramasser,prendre,lever,annoncer,gagnes,quitter,recevoir,menu,etal,photo,dessine,CACHES,CATS,GLYPHES,FORMES,METAL,PLACES,image,reste,cle};
 })();
 
 </script><script>
@@ -98288,7 +98302,7 @@ const causeries=(()=>{
  };
 
  // ── Donner, proposer, avancer, conclure. Tout passe par un drapeau : rien ne se reçoit deux fois.
- const don=(...ids)=>function*(){for(const id of ids){Regles.donner(P(),id);sound('hist',0,.6,'spark');yield* sac.lever(id)}};
+ const don=(...ids)=>function*(){for(const id of ids){Regles.donner(P(),id);sound('hist',0,.6,'spark');R.shoot('hero',null,'gros');yield* sac.lever(id)}};
  const gagner=function*(g){if(g.xp||g.jetons)yield* combat.gains({xp:g.xp,jetons:g.jetons,garde:g.garde,maitrise:[P().style??0,0],objets:g.objets},true);yield* don(...(g.sac||[]))();if(g.pin)yield* sac.recevoir(g.pin)};
  const propose=id=>function*(h){for(;;){
   const i=yield* R.choix({mot:'q_'+id+'_demande',de:h},'q_accepter','q_raconte','q_refuser');
@@ -99515,7 +99529,7 @@ const rencontres=(()=>{
   // Trois gobelets, une bille, un vendeur trop sûr de lui.
   {id:'gobelets',lieu:'centre',ou:[25,17],si:p=>Partie.apres(p,'route')&&!De.issue(p,'gobelets'),gens:()=>[q('basile',25,17,passant(733,{adulte:true,corps:'costaud',haut:'chemise',bas:'pantalon',accessoire:'casquette',barbe:1}),{dir:S,geste:'enthousiaste',humeur:'content',parler:function*(h){
     yield* recit.say(h.id,'renc_gob_1',{geste:'enthousiaste',humeur:'content'});if((yield* recit.choix('renc_gob_oui','renc_gob_non'))===1){yield* recit.say(h.id,'renc_gob_4',{geste:'hausse',humeur:'content'});return}
-    const r=yield* sparkroll.jouer(GOBELETS,{x:h.x-1.4,z:h.z+1.8,angle:N});C.fini=true;if(r.gagne)P().objets.sandwich=(P().objets.sandwich||0)+1;yield* recit.say(h.id,r.gagne?'renc_gob_2':'renc_gob_3',{geste:r.gagne?'recule':'rit',humeur:r.gagne?'surprise':'rire'})}})],*fil(E){
+    const r=yield* sparkroll.jouer(GOBELETS,{x:h.x-1.4,z:h.z+1.8,angle:N});C.fini=true;if(r.gagne)Regles.donner(P(),'sandwich');yield* recit.say(h.id,r.gagne?'renc_gob_2':'renc_gob_3',{geste:r.gagne?'recule':'rit',humeur:r.gagne?'surprise':'rire'});if(r.gagne){recit.shoot('hero',null,'gros');yield* sac.lever('sandwich')}}})],*fil(E){
    const g=objet(b=>{b.box(0,0,0,1.5,.8,.7,0xb06a30);b.box(0,.8,0,1.7,.08,.9,0xf4e2b8);for(let i=0;i<3;i++)b.cyl(-.45+i*.45,.88,0,.12,.09,.24,10,0xe8402a)});g.position.set(25,sol(25,18.1),18.1);const h=qui('basile'),L=recit.L,s=L.addSolid({x:25,z:18.1,y:sol(25,18.1)-.5,h:1.4,a:.8,b:.42,c:1,s:0});E.solide=s;
    for(let i=0;i<60&&!E.fini;i++){h.geste=['enthousiaste','jongle','montre'][i%3];yield* attends(150)}yield* attends(500)}},
   // Quelqu'un regarde, au bout de la ruelle. Quand on approche, il n'y a plus personne.
@@ -99835,7 +99849,7 @@ const epreuves=o=>{
   yield* maman(n===REUSSI?'cinq_4':n===EXPLOIT?'cinq_5':'cinq_6');joue('hero',null,'dort');yield* fade(1,40);yield* wait(n>REUSSI?70:40);
   if(n===CRITIQUE){
    const M='maman';scene(un(M,{x:-2.15,z:-2.7,dir:O}));const m=R.who(M);m.body();const plat=objet(b=>{b.box(0,0,0,.62,.04,.4,0x9a5c30);for(const x of [-.14,.13]){b.tri([x-.12,.04,.05],[x+.12,.04,.05],[x,.27,.05],0xfffaf0);b.tri([x+.12,.04,-.05],[x-.12,.04,-.05],[x,.27,-.05],0xfffaf0);b.quad([x-.12,.04,-.05],[x-.12,.04,.05],[x,.27,.05],[x,.27,-.05],0xf0ece0);b.quad([x+.12,.04,.05],[x+.12,.04,-.05],[x,.27,-.05],[x,.27,.05],0xf0ece0);b.box(x,.04,.0,.1,.1,.13,0x20304a)}});
-   try{joue(M,'donne','joie');joue('hero',null,'surprise');plat.position.set(-2.72,1.02,-2.7);plat.rotation.y=PI/2;cut([-3.5,2,1.2],[-2.75,1.3,-2.9],39);glide([-3.45,1.9,.8],[-2.78,1.3,-2.9],38,240);yield* fade(0,30);yield* wait(40);yield* say(M,'cinq_6b',{cam:false,geste:'donne',humeur:'content',garde:true})}finally{plat.removeFromParent()}
+   try{joue(M,'donne','joie');joue('hero',null,'surprise');plat.position.set(-2.72,1.02,-2.7);plat.rotation.y=PI/2;cut([-3.5,2,1.2],[-2.75,1.3,-2.9],39);glide([-3.45,1.9,.8],[-2.78,1.3,-2.9],38,240);yield* fade(0,30);sac.annoncer('onigiri');yield* wait(40);yield* say(M,'cinq_6b',{cam:false,geste:'donne',humeur:'content',garde:true})}finally{plat.removeFromParent()}
    yield* fade(1,12);scene();lit();yield* fade(0,12);return}
   yield* fade(0,40);joue('hero',null,'content');yield* wait(20);
  }
@@ -99959,7 +99973,7 @@ const epreuves=o=>{
     // Le petit du fond fait signe ; ce qu'il tenait roule jusqu'aux pieds du héros.
     joue('hero','essouffle','triste');joue('passager','salut','joie');const [px,py,pz]=b.loc(-3.9,.3,.6),pomme=objet(B=>{B.blob(0,.13,0,.14,.13,.14,0xe03a2a,3,.05);B.box(0,.25,0,.03,.07,.03,0x6a4a2a)});
     try{const c=sur(v,k-2.6,-1);cut([c.x,sol(c.x,c.z)+1.7,c.z],[h.x+1,sol(h.x,h.z)+1.2,h.z-9],40);const dx=h.x+.1-px,dz=h.z-.75-pz;for(let i=0;i<96&&!R.skip;i++){b.s+=.17;b.met();const u=min(1,i/84),x=px+dx*ease(u),z=pz+dz*ease(u);pomme.position.set(x,sol(x,z)+max(0,py-sol(x,z))*(1-min(1,u*4))+.12*abs(sin(u*15))*(1-u),z);pomme.rotation.x=-u*18;yield}
-     joue('hero',null,'surprise');cut([h.x-1.7,h.y+1.1,h.z-2.8],[h.x,h.y+.95,h.z],36);yield* wait(40);joue('hero','prend');yield* wait(22);pomme.removeFromParent();joue('hero','mange','content');yield* wait(70)}finally{pomme.removeFromParent()}
+     joue('hero',null,'surprise');cut([h.x-1.7,h.y+1.1,h.z-2.8],[h.x,h.y+.95,h.z],36);yield* wait(40);joue('hero','prend');yield* wait(22);pomme.removeFromParent();yield* sac.lever('pomme',70)}finally{pomme.removeFromParent()}
     return}
    for(let i=0;i<30&&!R.skip;i++){vb*=.9;b.s+=vb;b.met();yield}
    const D=b.loc(2.7,2.2);if(n>=EXPLOIT){place('hero',D[0],D[2],b.g.rotation.y+PI/2);joue('hero','hanches','content');sound('hist',0,.6,'klaxon')}else{yield* va('hero',[D[0],D[2]],{run:true});h.dir=b.g.rotation.y+PI/2;joue('hero','essouffle','content')}
@@ -100521,7 +100535,7 @@ const chapitreFestival=o=>{
  // ── Les stands.
  // Le « Plat des Passions » : on goûte sans savoir. Ren a déjà goûté les trois.
  const plat=function*(){
-  yield* dit('marchand','plat_1','explique','content');const i=yield* choix('fete_plat_a','fete_plat_b','fete_plat_c');joue('marchand','donne','content');yield* wait(26);joue('hero','mange','surprise');yield* wait(70);joue('hero',['main_visage','rit','boit'][i],['surprise','joie','content'][i]);sound('hist',0,.7,i?'bravo':'souffle');yield* dit('marchand','plat_2'+'abc'[i],i?'rit':'recule',i?'rire':'surprise');if(!flag('fete_plat')){flag('fete_plat',i+1);Regles.donner(P(),'repas');yield* sac.lever('repas')}joue('hero','attente','content');
+  yield* dit('marchand','plat_1','explique','content');const i=yield* choix('fete_plat_a','fete_plat_b','fete_plat_c');joue('marchand','donne','content');yield* wait(26);joue('hero','mange','surprise');yield* wait(70);joue('hero',['main_visage','rit','boit'][i],['surprise','joie','content'][i]);sound('hist',0,.7,i?'bravo':'souffle');yield* dit('marchand','plat_2'+'abc'[i],i?'rit':'recule',i?'rire':'surprise');if(!flag('fete_plat')){flag('fete_plat',i+1);Regles.donner(P(),'plat');R.shoot('hero',null,'gros');yield* sac.lever('plat')}joue('hero','attente','content');
  };
  // Le tir : des boîtes qui passent sur trois étagères. Le patron a l'air de souhaiter qu'on échoue.
  const TIR=(x,y,z)=>[24+x*cos(.6)-z*sin(.6),y,28+x*sin(.6)+z*cos(.6)];
@@ -101004,7 +101018,7 @@ const acte1=(()=>{
   yield* maman('reveil_3');joue('hero','hausse','surprise');yield* wait(40);
   yield* fade(1,16);h.mime=h.oeilMi=null;drap('leve');story.habiller();place('hero',-1.9,-1.7,S,{haut:0});joue('hero','attente','content');R.rendre();yield* fade(0,18);
  }
- function* ouverture(){yield* survol();vu('ouverture');yield* lever();etape('maman')}
+ function* ouverture(){yield* survol();vu('ouverture');yield* lever();etape('maman');finScene()}
 
  // ── 3. MAMAN.
  function* maman(){
@@ -101035,12 +101049,12 @@ const acte1=(()=>{
  }
  // Son étoile, qu'elle accroche elle-même dans son dos ; puis de quoi tenir la journée. Il ne voit rien : nous, si.
  function* etoileDuFoyer(){
-  const M=R.who('maman'),h=H();for(const k of ['pomme','onigiri','repas'])if(!P().objets[k])Regles.donner(P(),k);if(!Regles.obtenir(P(),'foyer'))return;
+  const M=R.who('maman'),h=H();const recus=['pomme','onigiri','repas'].filter(k=>!P().objets[k]);for(const k of recus)Regles.donner(P(),k);if(!Regles.obtenir(P(),'foyer'))return;
   const a=h.dir,c1=cos(a),s1=-sin(a),K=h.K||.82;joue('hero','attente','content');regarde('hero',null);h.dir=a;yield* va(M.id,[[h.x+1.1*s1-.3*c1,h.z-1.1*c1-.3*s1],[h.x-1.02*c1,h.z-1.02*s1]],{pace:.05});M.dir=a;regarde(M.id,{x:h.x,z:h.z,y:h.y+1.2});
   cut([h.x-.9*c1+3.3*s1,h.y+1.7,h.z-.9*s1-3.3*c1],[h.x-.5*c1,h.y+1.35,h.z-.5*s1],33);joue(M.id,'ajuste','content');joue('hero',null,'surprise');yield* wait(58);
   Regles.equiper(P(),'foyer');sac.accrocher(h);sound('upgrade');cut([h.x-1.7*c1+1.1*s1,h.y+1.6*K,h.z-1.7*s1-1.1*c1],[h.x-.2*c1,h.y+1.35*K,h.z-.2*s1],27);M.visible=false;for(let i=0;i<30&&!R.skip;i++){const o=h.broches?.children[0];if(o)o.scale.setScalar(.105*(1+.9*sin(i/30*PI)*(1-i/30)));yield}joue(M.id,'attente','joie');joue('hero',null,'joie');
   M.visible=false;if(!R.skip)yield* R.ouvrir(sac.decouvrir('foyer'));M.visible=true;
-  yield* va(M.id,[[h.x-.3*c1+1.1*s1,h.z-.3*s1-1.1*c1],[h.x+1.1*c1,h.z+1.1*s1]],{pace:.05});tourne(M.id,'hero');regarde(M.id,'hero');regarde('hero',M.id);R.shoot(M.id,h,'deux');joue(M.id,'donne','content');yield* wait(26);joue(M.id,'attente','joie');yield* sac.lever('repas',70);
+  yield* va(M.id,[[h.x-.3*c1+1.1*s1,h.z-.3*s1-1.1*c1],[h.x+1.1*c1,h.z+1.1*s1]],{pace:.05});tourne(M.id,'hero');regarde(M.id,'hero');regarde('hero',M.id);R.shoot(M.id,h,'deux');joue(M.id,'donne','content');yield* wait(26);joue(M.id,'attente','joie');sac.annoncer(...recus.filter(k=>k!=='repas'));yield* sac.lever('repas',70);
  }
  // Premier pas dehors : la zone se dévoile, puis le regard glisse jusqu'au dôme du laboratoire.
  function* dehors(s){

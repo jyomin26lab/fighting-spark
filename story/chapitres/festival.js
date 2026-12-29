@@ -12,7 +12,7 @@ const chapitreFestival=o=>{
  // ── Les stands.
  // Le « Plat des Passions » : on goûte sans savoir. Ren a déjà goûté les trois.
  const plat=function*(){
-  yield* dit('marchand','plat_1','explique','content');const i=yield* choix('fete_plat_a','fete_plat_b','fete_plat_c');joue('marchand','donne','content');yield* wait(26);joue('hero','mange','surprise');yield* wait(70);joue('hero',['main_visage','rit','boit'][i],['surprise','joie','content'][i]);sound('hist',0,.7,i?'bravo':'souffle');yield* dit('marchand','plat_2'+'abc'[i],i?'rit':'recule',i?'rire':'surprise');if(!flag('fete_plat')){flag('fete_plat',i+1);Regles.donner(P(),'repas');yield* sac.lever('repas')}joue('hero','attente','content');
+  yield* dit('marchand','plat_1','explique','content');const i=yield* choix('fete_plat_a','fete_plat_b','fete_plat_c');joue('marchand','donne','content');yield* wait(26);joue('hero','mange','surprise');yield* wait(70);joue('hero',['main_visage','rit','boit'][i],['surprise','joie','content'][i]);sound('hist',0,.7,i?'bravo':'souffle');yield* dit('marchand','plat_2'+'abc'[i],i?'rit':'recule',i?'rire':'surprise');if(!flag('fete_plat')){flag('fete_plat',i+1);Regles.donner(P(),'plat');R.shoot('hero',null,'gros');yield* sac.lever('plat')}joue('hero','attente','content');
  };
  // Le tir : des boîtes qui passent sur trois étagères. Le patron a l'air de souhaiter qu'on échoue.
  const TIR=(x,y,z)=>[24+x*cos(.6)-z*sin(.6),y,28+x*sin(.6)+z*cos(.6)];
