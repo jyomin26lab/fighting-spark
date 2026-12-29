@@ -5,8 +5,8 @@ const lire=f=>fs.readFileSync(path.join(__dirname,'..','story',f),'utf8')
 const ch=vm.runInNewContext(lire('chemins-data.js')+lire('chemins.js')+';chemins',{atob})
 const p={drapeaux:{}},V8=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]]
 // [lieu, départ, arrivée, longueur la plus grande admise]
-const TRAJETS=[['foyer',[0,1],[2.6,-1.8],8],['residentiel',[-62,113],[-104,-27.9],260],['residentiel',[-62,113],[10,-186],380],['centre',[0,209],[0,-213],460],['centre',[0,209],[-66,-11],280],
- ['route',[0,325],[0,-325],840],['parc',[0,185],[0,-185],420],['scolaire',[0,161],[0,-167],350],['academie',[0,185],[0,14],200],['plage',[0,-89],[40,118],240],['ecole',[0,3],[28,-2.6],45]]
+const TRAJETS=[['foyer',[0,1],[2.6,-1.8],8],['residentiel',[-62,113],[-104,-27.9],260],['residentiel',[-62,113],[169,-78],420],['centre',[-159,150],[-159,-150],720],['centre',[-159,150],[-66,-11],380],
+ ['route',[149,262],[149,-300],960],['parc',[-193,114],[-193,2],185],['parc',[-193,114],[0,-40],460],['scolaire',[149,98],[0,-167],480],['academie',[0,185],[0,14],200],['plage',[0,-89],[40,118],240],['ecole',[0,3],[28,-2.6],45]]
 for(const [id,a,b,m] of TRAJETS){
  const C=ch.vers(id,...b,p);assert(C,id+' : pas de but');const t=performance.now();C.avancer();const ms=performance.now()-t,l=C.suite(...a),G=C.G
  assert(l.length>2,`${id} ${a} → ${b} : aucun chemin`);const fin=l.at(-1);assert(Math.hypot(fin[0]-b[0],fin[1]-b[1])<9,id+' : arrive ailleurs')
