@@ -103600,13 +103600,15 @@ const chapitreDevenir=o=>{
  }
 
  // ── Quatre bols sur la jetée. Fiona n'avait pas noté que l'heure.
+ let seuls=false;
  function* bols(){
-  const X=40,Z=92,ici=(id,k,m,q)=>dit(id,k,'assis_sol',m,{cam:false,garde:true,...q}),L=[];P().heure='nuit';R.suivreMoi();yield* R.aller('plage',X,Z,S);scene(un('ren',{x:X+1,z:Z,dir:S,geste:'assis_sol',humeur:'content'}),un('mei',{x:X-1,z:Z,dir:S,geste:'assis_sol',humeur:'calme'}));joue('hero','assis_sol','fatigue');for(const h of R.gens)if(h.id!=='ren'&&h.id!=='mei')h.visible=false;
+  seuls=true;
+  const X=40,Z=92,ici=(id,k,m,q)=>dit(id,k,'assis_sol',m,{cam:false,garde:true,...q}),L=[];P().heure='nuit';R.suivreMoi();yield* R.aller('plage',X,Z,S);scene(un('ren',{x:X+1,z:Z,dir:S,geste:'assis_sol',humeur:'content'}),un('mei',{x:X-1,z:Z,dir:S,geste:'assis_sol',humeur:'calme'}));joue('hero','assis_sol','fatigue');
   for(const x of [-1.45,-.45,.5,1.5]){const g=sac.objet('repas');g.position.set(X+x,H().y,Z+.25);R.L.root.add(g);L.push(g)}
   const large=()=>cut([X+5.4,3.5,Z+5.6],[X-.1,2.3,Z-.2],36),fiona=()=>cut([X+.8,2.7,Z+2.8],[X-.9,2.1,Z],32),ren=()=>cut([X-.8,2.7,Z+2.8],[X+.9,2.1,Z],32);
   try{large();glide([X+4.2,3.2,Z+4.8],[X-.1,2.2,Z-.2],34,400);yield* fade(0,40);yield* wait(60);yield* ici('ren','50','joie');yield* wait(70);fiona();yield* ici('mei','51','bas');regarde('ren','mei');regarde('hero','mei');yield* wait(30);ren();yield* ici('ren','52','surprise');fiona();yield* ici('mei','53','calme',{lent:true});ren();yield* ici('ren','54','surprise');fiona();yield* ici('mei','55','inquiet');
    const i=yield* choix('dev_e','dev_f');fiona();yield* ici('mei',i?'56f':'56e','bas');yield* wait(30);ren();yield* ici('ren','57','calme');fiona();yield* ici('mei','58','calme');ren();yield* wait(30);yield* ici('ren','59','doux');regarde('ren',null);regarde('mei',null);regarde('hero',null);cut([X-.1,3.4,Z-6],[X,2.4,Z+9],48);glide([X-.1,4,Z-8],[X,2.6,Z+9],46,220,{e:k=>k});yield* wait(150);yield* fade(1,40)}
-  finally{for(const g of L)g.removeFromParent()}
+  finally{seuls=false;for(const g of L)g.removeFromParent()}
   finScene();
  }
 
@@ -103614,7 +103616,7 @@ const chapitreDevenir=o=>{
  function* maison(){
   const M='maman',mot=(k,g,m,q={})=>say(M,'mere_'+k,{geste:g,humeur:m,cam:false,garde:true,...q});P().heure='nuit';etape('maison');R.suivreMoi();yield* R.aller('foyer',4.85,.6,N);scene(un(M,{x:4.85,z:-1.6,dir:S,geste:'assis',humeur:'calme'}));joue('hero','assis','bas');
   cut([7.9,2.2,3],[4.9,1,-.5],34);glide([7,1.75,2.1],[4.88,1.06,-.42],32,420);yield* fade(0,44);yield* wait(80);yield* mot(1,'assis_parle','doux');yield* wait(40);yield* mot(2,'assis_parle','calme');const i=yield* choix('mere_a','mere_b');flag('confie_mere',i+1);
-  joue('hero',i?'assis':'assis_parle','bas');yield* wait(30);yield* mot(i?'3b':'3a','assis',i?'doux':'calme');if(i){yield* wait(90);R.shoot('hero',null,'gros');yield* say('hero','mere_3c',{geste:'assis_parle',humeur:'bas',cam:false,garde:true,lent:true})}
+  joue('hero',i?'assis':'assis_parle','bas');yield* wait(30);yield* mot(i?'3b':'3a','assis',i?'doux':'calme');if(i){yield* wait(90);cut([5.7,1.45,-.75],[4.8,1.12,.6],34);yield* say('hero','mere_3c',{geste:'assis_parle',humeur:'bas',cam:false,garde:true,lent:true})}
   cut([3.2,1.6,1.7],[4.86,1.18,-1.5],31);glide([3.5,1.55,1.1],[4.86,1.2,-1.5],27,620);yield* wait(40);
   yield* mot('q1','assis_parle','doux');yield* mot('q2','assis_parle','content');yield* mot('q3','assis_parle','content');yield* mot('q4','assis_parle','rire');joue(M,'assis','content');R.shoot('hero',null,'gros');joue('hero','assis','content');yield* wait(56);cut([3.6,1.52,.7],[4.86,1.22,-1.5],24);yield* wait(40);
   yield* mot('q5','assis','doux',{lent:true});yield* wait(20);yield* mot('q6','assis','joie',{lent:true});yield* wait(70);const j=yield* choix('mere_c','mere_d');cut([7,1.75,2.1],[4.88,1.06,-.42],32);yield* mot(j?'4d':'4c','assis_parle',j?'doux':'rire');joue('hero','assis','joie');yield* wait(60);yield* fade(1,50);Partie.lier(P(),M,12);finScene();yield* nuitee();
@@ -103650,7 +103652,7 @@ const chapitreDevenir=o=>{
   buts:{maison:['foyer',4.85,.6],annonce:['academie',0,121]},
   suite:p=>p.etape==='annonce'?['ren','mei']:null,
   declencheurs:[zone('friche',-3.4,3.4,-7,-3.4,p=>p.etape==='centre',()=>dossiers()),zone('academie',-9,9,113,127,p=>p.etape==='annonce',()=>annonce())],
-  desert:id=>id==='friche',
+  desert:id=>id==='friche'||seuls,
   peuple(id,p,add,L){if(id==='friche'&&p.etape==='centre')L.push(...petits())}
  };
 };
