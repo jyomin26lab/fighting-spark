@@ -74,7 +74,7 @@ L’anglais est américain, court et oral. Les différences britanniques (Footba
 | Lotus de Venus | Venus's Lotus | `story.pin_venus` | Le pin de son défi |
 | Fresque vivante | Living Paint | `moves.alessia.element` | Le Spark d'Alessia |
 | Fresque vivante | Living Fresco | `move.living_fresco` | Son spécial bas : le mur d'où sort un bras |
-| Le Chef-d'œuvre | The Masterpiece | `move.masterpiece` | Son ultime |
+| Le Chef-d’œuvre | The Masterpiece | `move.masterpiece` | Son ultime |
 | Crystal Bloom | Crystal Bloom | `super.crystal_bloom` | Super de Venus au volley et au tennis |
 | Affresco Volante | Affresco Volante | `super.affresco_volante` | Super d'Alessia au volley et au tennis ; italien, « fresque volante », identique dans les deux langues |
 | Projet Chimera | Project Chimera | `sport.chimera` | |
