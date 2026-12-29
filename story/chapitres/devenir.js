@@ -5,7 +5,7 @@ const chapitreDevenir=o=>{
  const R=recit,{un,gens,COACHS}=distribution,eleve=(n,q)=>({look:distribution.eleve(n),...q}),{wait,fade,cut,glide,say,choix,va,place,joue,tourne}=R,{scene,finScene,flag,H,P,etape,escorte,nuitee,zone}=o,{PI,sin,cos,min,floor}=Math,S=-PI/2,N=PI/2,E=0,O=PI,A='null1',B='null2',C='ohm';
  const dit=(id,k,g,m,q)=>say(id,'dev_'+k,{geste:g,humeur:m,...q}),adulte=()=>o.adulte();
  const petits=()=>[un('leo',{x:-3.8,z:-10.7,dir:S,geste:'assis',humeur:'content'}),eleve(31,{id:'jeune1',nom:'eleve',x:-6.2,z:-10.7,dir:S,geste:'assis',humeur:'bas'}),eleve(47,{id:'jeune2',nom:'eleve',x:-8.6,z:-10.7,dir:S,geste:'assis',humeur:'fatigue'})];
- const masques=(a={},b={},c={})=>[un(A,{x:0,z:-5,dir:N,geste:'bras_croises',humeur:'calme',...a}),un(B,{x:-2.3,z:-4.4,dir:N,humeur:'calme',...b}),un(C,{x:2.1,z:-4.4,dir:N,geste:'tablette',humeur:'content',...c})];
+ const masques=(a={},b={},c={})=>[un(A,{x:0,z:-5,dir:N,geste:'dos',humeur:'calme',...a}),un(B,{x:-2.3,z:-4.4,dir:N,humeur:'calme',...b}),un(C,{x:2.1,z:-4.4,dir:N,geste:'tablette',humeur:'content',...c})];
 
  // ── Derrière la vitre.
  function* dossiers(){
@@ -15,7 +15,7 @@ const chapitreDevenir=o=>{
   cut([4.6,1.8,-8.6],[6.3,2.2,-13.8],46);glide([6.1,2.3,-10.8],[6.6,2.45,-13.8],32,190);yield* wait(150);yield* dit('mei','5','attente','surprise',{cam:false});yield* dit('mei','6','attente','inquiet',{cam:false,lent:true});R.shoot('hero',null,'gros');joue('hero','recule','inquiet');yield* wait(56);
   cut([-1.4,2,-7.9],[-6,1,-11],44);tourne('mei','leo');tourne('ren','leo');yield* dit('leo','7','assis_parle','joie',{cam:false});yield* dit('jeune1','8','assis_parle','bas',{cam:false});yield* dit('jeune2','9','assis','fatigue',{cam:false,lent:true});yield* wait(30);
   sound('hist',0,.8,'porte');yield* fade(1,5);scene(...petits(),...masques(),un('mei',{x:1.7,z:-9.2,dir:S}),un('ren',{x:-1.6,z:-9.2,dir:S}));place('hero',.1,-9.4,S);cut([1.5,1.75,-11.8],[0,1.35,-6],46);yield* fade(0,6);
-  yield* dit(A,'10','bras_croises','calme',{cam:false});yield* dit(A,'11','explique','calme',{plan:'epaule'});const i=yield* choix('dev_a','dev_b');flag('null_question',i+1);
+  yield* dit(A,'10','dos','calme',{cam:false});yield* dit(A,'11','explique','calme',{plan:'epaule'});const i=yield* choix('dev_a','dev_b');flag('null_question',i+1);
   if(i){yield* dit(A,'12b','attente','calme',{plan:'gros',lent:true});yield* dit(A,'13','incline','calme')}else yield* dit(A,'12a','explique','calme');
   yield* dit(B,'14','porte','calme');joue('ren','poings','decide');yield* dit('ren','15','poings','decide',{a:B});yield* dit(B,'16','garde','calme',{a:'hero'});yield* combats();
  }
@@ -73,11 +73,11 @@ const chapitreDevenir=o=>{
  const tableau=moi=>t=>{c=ctx;box(0,0,1600,900,'#1c2440');box(120,60,1360,780,'#8a5a34',12);box(142,82,1316,736,'#24382c',6);outlined(R.txt('annonce_titre'),800,146,46,'#ffd24a','center',1200);noms().forEach((n,i)=>{const x=i%2?840:210,y=250+floor(i/2)*92;if(n===moi)box(x-24,y-38,590,76,'rgba(255,210,74,.16)',8);menus.mot(n,x,y,42,n===moi?'#ffe48a':'#e8f0e4','left',540)})};
  const noms=()=>[R.txt('nom_kai'),R.txt('nom_mei'),R.txt('nom_saki'),R.txt('nom_isao'),R.txt('nom_ren'),R.txt('nom_nino'),R.txt('nom_naoki'),R.txt('nom_solene'),R.txt('nom_basile'),P().nom];
  function* annonce(){
-  R.suivreMoi();const z=121,K='kai',F=[[-5,z+3.4],[-3.6,z+4.4],[4.4,z+3.6],[5.8,z+2.6],[-6.4,z+1.8],[3,z+4.8]];yield* fade(1,12);scene(un('aoki',{x:0,z:z-4.4,dir:S}),un('ren',{x:1.5,z:z+.6,dir:N}),un('mei',{x:-1.5,z:z+.7,dir:N}),un('naoki',{x:2.9,z:z-.2,dir:N+.3,geste:'etire'}),un('leo',{x:-2.9,z:z-.2,dir:N-.3}),un(K,{x:-6.6,z:z-3.6,dir:E,geste:'bras_croises'}),...F.map(([x,y],i)=>eleve(60+i*5,{id:'foule'+i,nom:'eleve',x,z:y,dir:N})));place('hero',0,z,N);
+  R.suivreMoi();const z=121,K='kai',F=[[-5,z+3.4],[-3.6,z+4.4],[4.4,z+3.6],[5.8,z+2.6],[-6.4,z+1.8],[3,z+4.8]];yield* fade(1,12);scene(un('aoki',{x:0,z:z-4.4,dir:S}),un('ren',{x:1.5,z:z+.6,dir:N}),un('mei',{x:-1.5,z:z+.7,dir:N}),un('naoki',{x:2.9,z:z-.2,dir:N+.3,geste:'etire'}),un('leo',{x:-2.9,z:z-.2,dir:N-.3}),un(K,{x:-6.6,z:z-3.6,dir:E,geste:'dos'}),...F.map(([x,y],i)=>eleve(60+i*5,{id:'foule'+i,nom:'eleve',x,z:y,dir:N})));place('hero',0,z,N);
   cut([7.4,3,z+7],[-.6,1.2,z-1.6],44);glide([5.6,2.4,z+5.4],[-.4,1.3,z-2],42,200);yield* fade(0,20);yield* dit('aoki','40','attente','calme',{cam:false});yield* dit('aoki','41','montre','content',{plan:'gros'});sound('hist',0,1,'bravo');for(let i=0;i<6;i++)joue('foule'+i,'enthousiaste','joie');yield* dit('ren','42','enthousiaste','joie');yield* dit('naoki','43','montre_objet','content');
   R.decor=tableau(P().nom);yield* wait(150);R.decor=null;
   // Lui aussi lisait. Il s'est arrêté à la même ligne.
-  place(K,-2.1,z-3.4,E);cut([1.3,1.7,z-1.2],[-2,1.45,z-3.4],36);tourne(K,{x:3,z:z-6});joue(K,'attente','surprise');yield* wait(70);tourne(K,'hero');tourne('hero',K);yield* dit(K,'44','bras_croises','decide',{cam:false,lent:true});yield* wait(24);va(K,[[-6,z-10],[-9,z-24]],{wait:false}).next();joue('hero','joie','joie');yield* wait(80);
+  place(K,-2.1,z-3.4,E);cut([1.3,1.7,z-1.2],[-2,1.45,z-3.4],36);tourne(K,{x:3,z:z-6});joue(K,'attente','surprise');yield* wait(70);tourne(K,'hero');tourne('hero',K);yield* dit(K,'44','dos','decide',{cam:false,lent:true});yield* wait(24);va(K,[[-6,z-10],[-9,z-24]],{wait:false}).next();joue('hero','joie','joie');yield* wait(80);
   flag('acte1_fini',true);etape('libre');yield* combat.gains({xp:120,jetons:8},true);yield* fade(1,40);finScene();yield* appel();yield* R.aller('academie',0,z,S);P().heure='matin';escorte();o.musique(null);yield* fade(0,40);
  }
 

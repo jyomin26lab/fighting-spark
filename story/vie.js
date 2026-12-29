@@ -24,7 +24,7 @@ const vie=(()=>{
     // L'un attend, l'autre traverse pour le rejoindre ; ils repartent ensemble.
     const k=max(0,1-1.15/d),x=q.x+(p.x-q.x)*k,z=q.z+(p.z-q.z)*k;if(chaussee(L,x,z)||chaussee(L,p.x,p.z)||!libre(L,q.x,q.z,x,z))continue;const dure=5+5*de(2),fin=t+dure+d*k/q.pace;
     if(passe)commence(p,{quoi:'pause',geste:'salut',ensuite:de(3)>.5?'ecoute':'rit',fin:fin+tp-t,avec:q},tp);commence(q,{quoi:'va',x,z,puis:'pause',geste:passe?'parle':'ecoute',dure,avec:p},t);return}
-   if(!p.move&&EXOS.has(p.geste)&&d>2&&d<14&&de(4)>.4){commence(q,{quoi:'pause',geste:'bras_croises',fin:t+6+5*de(5),dir:cap(p.x-q.x,p.z-q.z)},t);return}
+   if(!p.move&&EXOS.has(p.geste)&&d>2&&d<14&&de(4)>.4){commence(q,{quoi:'pause',geste:'dos',fin:t+6+5*de(5),dir:cap(p.x-q.x,p.z-q.z)},t);return}
   }
   const va=(x,z,o)=>libre(L,q.x,q.z,x,z)&&(commence(q,{quoi:'va',x,z,...o},t),true);
   for(const s of L.spots)if(s.porte&&s.vers&&hikari.all[L.id]){const d=hypot(s.x-q.x,s.z-q.z);if(d<15&&de(6)>.5){const k=max(0,1-.9/d);if(va(q.x+(s.x-q.x)*k,q.z+(s.z-q.z)*k,{puis:'dedans',dure:8+9*de(7)}))return}}

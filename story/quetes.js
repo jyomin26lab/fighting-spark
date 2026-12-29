@@ -80,9 +80,9 @@ const quetes=(()=>{
   yield* jouer(h,[r.gagne?'tanaka_gagne assis_parle rire':'tanaka_perd assis_parle content']);if(!r.gagne)return 'encore';yield* jouer(h,['tanaka_fin assis_parle doux']);yield* conclut('champion')()};
  // Goro : se battre ou écouter, les deux finissent par des excuses.
  const goro=()=>function*(h){
-  yield* jouer(h,['goro_1 bras_croises plisse']);const i=yield* R.choix('goro_a','goro_b','goro_c');if(i===2)return 'encore';
+  yield* jouer(h,['goro_1 dos plisse']);const i=yield* R.choix('goro_a','goro_b','goro_c');if(i===2)return 'encore';
   if(i===0){yield* jouer(h,['goro_duel poings decide']);const r=yield* duel(h,{style:3,niveau:.6,arene:'cour',xp:30});if(r.abandon)return 'encore';yield* jouer(h,[r.gagne?'goro_gagne nuque fatigue':'goro_perd recule surprise'])}else yield* jouer(h,['goro_2 recule surprise']);
-  yield* jouer(h,['goro_3 bras_croises triste','goro_4 montre inquiet','goro_5 nuque inquiet']);flag('q_pousse',2)};
+  yield* jouer(h,['goro_3 dos triste','goro_4 montre inquiet','goro_5 nuque inquiet']);flag('q_pousse',2)};
  const volley=function*(h,xp){return yield* duel(h,{style:7,niveau:.55,arene:'volley',minutes:4,regles:{sport:true,target:3,two:0,size:2},xp})};
  const takumiMatch=()=>function*(h){
   if(!(yield* oui('takumi_pret',h))){yield* jouer(h,['takumi_non assis_parle calme']);return 'encore'}

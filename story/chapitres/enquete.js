@@ -19,7 +19,7 @@ const chapitreEnquete=o=>{
  // ── Trois traces.
  const trace=function*(k){flag(k,true);story.garder();if(TRACES.every(q=>flag(q)))yield* carnet()};
  const saki=function*(){
-  yield* dit('saki','20','bras_croises','calme');yield* dit('saki','21','pense','inquiet');const i=yield* choix('enq_d','enq_e');yield* dit('saki',i?'22e':'22d',i?'main_visage':'montre_objet',i?'bas':'calme',{plan:'gros'});yield* dit('saki','23','montre_objet','plisse');yield* dit('ren','24','incline','surprise');yield* dit('mei','25','tablette','inquiet',{plan:'gros'});yield* trace('ind_saki');
+  yield* dit('saki','20','dos','calme');yield* dit('saki','21','pense','inquiet');const i=yield* choix('enq_d','enq_e');yield* dit('saki',i?'22e':'22d',i?'main_visage':'montre_objet',i?'bas':'calme',{plan:'gros'});yield* dit('saki','23','montre_objet','plisse');yield* dit('ren','24','incline','surprise');yield* dit('mei','25','tablette','inquiet',{plan:'gros'});yield* trace('ind_saki');
  };
  const docteur=function*(){
   yield* dit('kanda','30','nuque','content');yield* dit('mei','31','montre_objet','calme',{a:'kanda'});joue('kanda','attente','surprise');yield* wait(56);yield* dit('kanda','32','recule','inquiet',{plan:'gros'});joue('kanda','ajuste','calme');yield* wait(20);const i=yield* choix('enq_f','enq_g');yield* dit('kanda',i?'33g':'33f',i?'hausse':'nuque',i?'content':'bas');yield* dit('kanda','34','main_visage','bas');yield* dit('mei','35','pense','plisse',{a:'hero'});yield* trace('ind_kanda');
@@ -76,7 +76,7 @@ const chapitreEnquete=o=>{
   suite:p=>p.etape==='enquete'||p.etape==='centre'?['ren','mei']:null,
   declencheurs:[zone('scolaire',33,46,88,108,p=>p.etape==='piste'&&!fuite&&!jeux.actif&&!p.drapeaux.filature_piste,function*(){R.rendre();suivre()}),zone('scolaire',80,96,-12,4,p=>p.etape==='piste'&&!jeux.actif&&p.drapeaux.filature_piste,()=>porte())],
   peuple(id,p,add,L){const e=p.etape,d=p.drapeaux;
-   if(e==='enquete'&&id==='academie'&&!d.ind_saki)add('saki',{x:-52,z:106,dir:E,geste:'bras_croises',veut:'agir',parler:saki});
+   if(e==='enquete'&&id==='academie'&&!d.ind_saki)add('saki',{x:-52,z:106,dir:E,geste:'dos',veut:'agir',parler:saki});
    if(e==='enquete'&&id==='centre'&&!d.ind_stand)L.push({id:'balayeur',nom:'balayeur',coul:'#c8e0ff',timbre:.8,look:passant(88,{adulte:true}),x:46,z:55,dir:S,geste:'balaie',veut:'agir',parler:pelouse});
    if(e==='piste'&&id==='scolaire'){if(!fuite&&!d.filature_piste)add(V,{x:44,z:98.6,dir:E,geste:'telephone'});if(fuite)add('null1',{x:52,z:8,dir:N})}},
   bloque:(ici,vers,e)=>e==='piste'&&ici==='scolaire'?o.pense('avant_piste'):e==='centre'?o.pense('avant_centre'):null
