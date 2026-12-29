@@ -100328,7 +100328,7 @@ const acte1=(()=>{
 
  // Une nuit passe : la maison sous les étoiles, puis le matin. n : combien de jours. La santé revient, comme après un vrai sommeil.
  function* nuitee(n=1){
-  P().heure='nuit';R.suivreMoi();yield* R.aller('residentiel',-62,118,S);H().visible=false;R.peupler();cut([-52,5.6,124],[-62,3,103],42);glide([-56,9,130],[-62,5.4,102],42,230,{e:k=>k});yield* fade(0,40);yield* wait(170);yield* fade(1,40);Partie.demain(P(),'matin',n);Regles.reposer(P(),'maison');H().visible=true;
+  P().heure='nuit';R.suivreMoi();yield* R.aller('residentiel',-62,118,S);H().visible=false;R.peupler();cut([-52,5.6,124],[-62,3,103],42);glide([-55.6,6.9,123],[-62,4.2,102],42,230,{e:k=>k});yield* fade(0,40);yield* wait(170);yield* fade(1,40);Partie.demain(P(),'matin',n);Regles.reposer(P(),'maison');H().visible=true;
  }
 
  // ── Compagnons, selon le moment.
