@@ -563,6 +563,13 @@ Images générées : elles entrent par `assets/atelier.py`, qui les range avec 1
 - Ce qui pend est une toile (`story/toile.js`) habillée par `peint.patron`, avec les coupes d'`etoffes`. Contrôle : `node tests/etoffes.cjs`.
 - Docteur Kanda : `story/modeles/kanda.js`. Le gant, le cadran et le brassard sont à sa droite, les fioles et la sacoche à sa gauche. Avec sa tablette, il porte la sacoche sur la hanche : devant, elle la traverserait.
 
+### Fiona (`story/modeles/fiona.js`, identifiant interne `mei`)
+
+- Un pixel de planche vaut `U`. Le béret est un disque penché (`HAUT`, `COTE`, `FACE`, `BORD`) ; les cheveux s'arrêtent sous son bord (`sousBeret`), sinon ils le percent.
+- Le pantalon plissé : bassin et cuisses rigides, puis une cloche de tissu par jambe, du genou à la cheville, cousue sur un repère jumeau du mollet (`apres`). `jambe` ferme le haut de la cloche, visible quand elle est assise.
+- Le sac à dos fait partie du buste ; seule l'étoile du porte-clés se balance. La main gauche se ferme quand elle est près de la bretelle (`PRISE`), place que lui donnent ses gestes `attente@mei` et `parle@mei`.
+- `traits.douceur` (`peint.js`) retire de la sévérité à tous ses regards.
+
 ## Venus Perera
 
 - Combattante n° 9 de `roster`. CHIMÈRE-09 passe au n° 10 : écris `BOSS`, jamais un chiffre.
