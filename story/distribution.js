@@ -8,7 +8,7 @@ const distribution=(()=>{
  const gens={
   kanda:{coul:'#5ae0d0',timbre:.86,look:{...A,modele:'kanda'}},
   maman:{coul:'#ff9a7a',timbre:1.1,look:{...A,corps:'fin',tete:0,peau:1,coiffure:'chignon',cheveux:2,yeux:0,iris:2,cils:1,haut:'tablier',bas:'pantalon',chaussures:'sandales',teintes:{haut:'#f0b03a',accent:'#fff4e0',bas:'#5a6a9c',chaussures:'#c87a4a'}}},
-  ren:{coul:'#ffb02a',timbre:1.28,athleteId:0,look:{age:13,corps:'elance',tete:1,peau:4,coiffure:'afro',cheveux:0,yeux:4,iris:0,sourcils:2,taille:3,haut:'ren',bas:'short',chaussures:'montantes',accessoire:'bandeau',teintes:{haut:'#ff9a1f',accent:'#26346a',bas:'#26346a',chaussures:'#ffffff'}}},
+  ren:{coul:'#ffb02a',timbre:1.28,athleteId:0,look:{modele:'ren',age:13,corps:'elance',tete:1,peau:4,coiffure:'afro',cheveux:0,yeux:4,iris:0,sourcils:2,taille:3,haut:'ren',bas:'short',chaussures:'montantes',accessoire:'bandeau',teintes:{haut:'#ff9a1f',accent:'#26346a',bas:'#26346a',chaussures:'#ffffff'}}},
   mei:{coul:'#b8a0ff',timbre:1.36,athleteId:1,look:{modele:'fiona',age:12,corps:'fin',tete:3,peau:0,coiffure:'carre',cheveux:0,yeux:2,iris:6,cils:1,sourcils:0,taille:1,haut:'mei',bas:'pantalon',chaussures:'sandales',accessoire:'barrettes',teintes:{haut:'#eef0ff',accent:'#6a4ac8',bas:'#eef0ff',chaussures:'#6a4ac8'}}},
   kai:{coul:'#8ab4ff',timbre:1.02,athleteId:5,look:{age:14,corps:'moyen',modele:'kai'}},
   // Rencontres de la route.
