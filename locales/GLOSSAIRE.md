@@ -105,7 +105,7 @@ L’anglais est américain, court et oral. Les différences britanniques (Footba
 | Hibou des énigmes | Riddle Owl | `story.pin_hibou` | Toutes les devinettes |
 | Chapiteau | Big Top | `story.pin_festival` | Le tournoi du festival, gagné ou perdu |
 | Trente-troisième main | Thirty-Third Hand | `story.pin_fresque` | La fresque du festival |
-| les Spark Olympiques, les Jeux | the Spark Olympics, the Games | | Tous les quatre ans ; jamais « JO » |
+| les Spark Olympiques, les Jeux | the Spark Olympics, the Games | | Tous les ans ; jamais « JO » |
 | Festival des Passions | Festival of Passions | `story.zone_festival` | |
 | « Chaque être humain possède une passion qui le définit. » | “Every human being has one passion that defines them.” | | La grande phrase de l’acte, toujours mot pour mot |
 | Spark Roll | Spark Roll | `options.roll` | Jamais traduit ; le dé à vingt faces de l’Histoire |

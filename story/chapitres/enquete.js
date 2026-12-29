@@ -1,19 +1,19 @@
 'use strict';
-// HISTOIRE, ACTE 1, CHAPITRE 9 : SOUS LA SURFACE. Léo n'est pas en classe. On prévient d'abord une grande personne ; ensuite, on pose des questions.
+// HISTOIRE, ACTE 1, CHAPITRE 9 : SOUS LA SURFACE. On se réveille à l'infirmerie, et Léo n'est plus là. On prévient d'abord une grande personne ; ensuite, on pose des questions.
 // Trois traces dans l'ordre qu'on veut, un carnet, une filature qu'on peut rater, et une vieille porte qui n'est pas fermée à clé.
 const chapitreEnquete=o=>{
  const R=recit,{un,passant,COACHS}=distribution,{wait,fade,cut,glide,say,choix,va,place,joue,tourne}=R,{scene,finScene,flag,H,P,etape,escorte,zone}=o,{PI,sin,cos,min}=Math,S=-PI/2,N=PI/2,E=0,O=PI,V='visiteur';
  const dit=(id,k,g,m,q)=>say(id,'enq_'+k,{geste:g,humeur:m,...q}),TRACES=['ind_saki','ind_stand','ind_kanda'],adulte=()=>flag('adulte')===2?COACHS[(flag('coach')||P().style+1)-1]:'aoki';
 
- // ── Le matin. Une place vide.
+ // ── Le matin, à l'infirmerie.
  function* matin(){
-  P().heure='journee';etape('enquete');yield* R.aller('academie',0,119.4,S);R.suivreMoi();const z=121;scene(un('naoki',{x:.8,z:z+.6,dir:N}),un('ren',{x:2.4,z:z-1,dir:S+.6}),un('mei',{x:-1.7,z:z-.8,dir:-.6,geste:'tablette'}));place('hero',.4,z-1.6,S);cut([-3.6,2,z-5.2],[.3,1.15,z-.3],41);yield* fade(0,22);
-  yield* dit('naoki','1','essouffle','inquiet',{cam:false});yield* dit('naoki','2','explique','plisse',{cam:false});yield* dit('ren','3','nuque','inquiet');yield* dit('mei','4','attente','inquiet',{plan:'gros'});yield* wait(24);
+  const I='infirmier';P().heure='journee';yield* R.aller('ecole',16.1,-5.78,S);etape('enquete');R.suivreMoi();scene({id:I,nom:I,look:passant(101,{adulte:true,haut:'blouse',teintes:{haut:'#f4fbff',accent:'#e8402a'}}),x:15,z:-5.2,dir:.45,geste:'tablette'},un('ren',{x:15.6,z:-3.3,dir:N}),un('mei',{x:14.3,z:-3.6,dir:N-.5,geste:'tablette'}));place('hero',16.1,-5.78,S,{haut:.02});joue('hero','assis','fatigue');cut([18,2,-1.3],[15.6,1.22,-5.6],37);R.veil.c='#eafcff';yield* fade(0,60,'#eafcff');yield* wait(40);
+  yield* dit(I,'1','tablette','calme',{cam:false});yield* dit(I,'2','incline','doux',{plan:'gros'});R.who(I).visible=false;yield* wait(20);cut([16.7,1.6,-6.1],[14.9,1.3,-3.5],42);yield* dit('ren','3','nuque','triste',{cam:false});yield* dit('ren','3a','hausse','bas',{cam:false});yield* dit('ren','3b','enthousiaste','inquiet',{a:'mei',cam:false});joue('mei','attente','inquiet');yield* wait(40);cut([15.9,1.5,-5.3],[14.3,1.3,-3.6],32);yield* dit('mei','4','attente','bas',{cam:false,a:'ren'});yield* wait(24);
   let i=yield* choix('enq_a','enq_b','enq_c');if(i===2){yield* dit('mei','5','recule','decide',{plan:'gros'});i=0}flag('adulte',i+1);const A=adulte();
   yield* fade(1,10);yield* R.aller('ecole',0,-2.4,N);scene(un(A,{x:0,z:-5,dir:S}),un('naoki',{x:1.6,z:-2.6,dir:N}),un('ren',{x:2.9,z:-1.7,dir:N}),un('mei',{x:-1.6,z:-2.4,dir:N}));cut([-4.6,2.2,.8],[.2,1.45,-3.6],44);yield* fade(0,14);
-  yield* dit('mei','6','explique','inquiet',{cam:false,a:A});yield* dit(A,'7','ecoute','calme',{cam:false,garde:true});yield* wait(30);yield* dit(A,'8','incline','calme',{plan:'epaule'});yield* dit('ren','9','recule','surprise',{a:A});yield* dit(A,'10','telephone','calme');yield* dit(A,'11','montre','ferme');Partie.lier(P(),A,5);
+  yield* dit('mei','6','explique','inquiet',{cam:false,a:A});yield* dit(A,'7','ecoute','calme',{cam:false,garde:true});yield* wait(30);yield* dit(A,'8','incline','calme',{plan:'epaule'});yield* dit('ren','9','recule','surprise',{a:A});joue(A,'telephone','plisse');yield* wait(40);yield* dit(A,'9b','telephone','plisse');yield* dit('naoki','9c','attente','bas',{a:A});yield* dit(A,'10','attente','calme');yield* dit(A,'11','montre','ferme');Partie.lier(P(),A,5);
   yield* fade(1,10);yield* R.aller('academie',0,96,S);scene(un('naoki',{x:1.4,z:98,dir:N}),un('ren',{x:-2.4,z:97.6,dir:N+.4}),un('mei',{x:-1,z:98.2,dir:N,geste:'tablette'}));cut([3.6,1.9,92.6],[-.2,1.2,97.2],41);yield* fade(0,14);
-  yield* dit('mei','12','tablette','decide',{cam:false});yield* dit('ren','13','enthousiaste','content',{cam:false});yield* dit('naoki','14','etire','calme',{cam:false});yield* va('naoki',[[6,112],[4,140]],{run:true,wait:false});yield* wait(40);yield* o.finFondu(escorte);
+  yield* dit('mei','12','tablette','decide',{cam:false});yield* dit('ren','13','nuque','bas',{cam:false});yield* dit('naoki','14','etire','calme',{cam:false});yield* va('naoki',[[6,112],[4,140]],{run:true,wait:false});yield* wait(40);yield* o.finFondu(escorte);
  }
 
  // ── Trois traces.

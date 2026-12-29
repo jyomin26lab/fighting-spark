@@ -3,7 +3,8 @@
 // On ne le sauve pas. On court avec lui, et on regarde les autres s'apercevoir qu'il courait déjà.
 const chapitreNaoki=o=>{
  const R=recit,{un,passant,eleve}=distribution,{wait,fade,cut,glide,say,choix,va,place,joue,tourne,regarde}=R,{scene,finScene,flag,H,P,etape,escorte,nuitee}=o,{PI,sin,cos,min,floor}=Math,S=-PI/2,N=PI/2,E=0,O=PI,Q='naoki';
- const dit=(id,k,g,m,q)=>say(id,'nao_'+k,{geste:g,humeur:m,...q}),lien=n=>{Partie.nouer(P(),Q,n);Partie.lier(P(),Q,6)};
+ // Il ne donne son nom qu'à la table du club (nao_21).
+ const dit=(id,k,g,m,q)=>say(id,'nao_'+k,{geste:g,humeur:m,nom:id===Q&&!(parseInt(k)>20)?'nom_voix':undefined,...q}),lien=n=>{Partie.nouer(P(),Q,n);Partie.lier(P(),Q,6)};
  const MER=[[-36,117.6],[-4,115],[-2.4,140],[-2,157.4],[-36,163.6],[-84,165.6]];
 
  // ── L'aube. Sa ligne passe devant la porte.
@@ -50,11 +51,27 @@ const chapitreNaoki=o=>{
  function* lendemain(){P().heure='fincours';etape('lettre');yield* R.aller('academie',0,96,S);escorte();yield* fade(0,24)}
  const lettre=function*(){
   R.suivreMoi();yield* fade(1,10);const z=121;scene(un(Q,{x:.8,z:z+.4,dir:N,geste:'montre_objet'}),un('ren',{x:2.4,z:z-1,dir:S+.6}),un('mei',{x:-1.7,z:z-.8,dir:-.6}));place('hero',.4,z-1.6,S);cut([-3.4,1.8,z-5],[.3,1.15,z-.4],40);yield* fade(0,12);
-  yield* dit(Q,'50','montre_objet','content',{cam:false});yield* dit(Q,'51','montre_objet','doux',{plan:'gros',lent:true});yield* dit('ren','52','enthousiaste','joie');yield* dit('mei','53','pense','plisse');yield* dit(Q,'54','montre_objet','calme');yield* dit('mei','55','ecoute','inquiet',{a:Q});yield* dit(Q,'56','hausse','calme',{a:'mei'});yield* wait(24);yield* dit('mei','57','attente','inquiet',{a:'hero'});const i=yield* choix('nao_k','nao_l');yield* dit(Q,i?'58l':'58k','attente',i?'bas':'timide',{plan:'gros'});
+  yield* dit(Q,'50','montre_objet','content',{cam:false});yield* dit(Q,'51','montre_objet','doux',{plan:'gros',lent:true});yield* dit('ren','52','enthousiaste','joie');yield* dit('mei','52b','pense','plisse',{a:'ren'});yield* dit('mei','53','pense','plisse');yield* dit(Q,'54','montre_objet','calme');yield* dit('mei','55','ecoute','inquiet',{a:Q});yield* dit(Q,'56','hausse','calme',{a:'mei'});yield* wait(24);yield* dit('mei','57','attente','inquiet',{a:'hero'});const i=yield* choix('nao_k','nao_l');yield* dit(Q,i?'58l':'58k','attente',i?'bas':'timide',{plan:'gros'});
   // Léo en a reçu une aussi. Il a déjà son carnet, son plan et un faux nom.
   yield* fade(1,6);scene(un('leo',{x:-3.6,z:z+3.2,dir:N+.4,geste:'enthousiaste'}),un(Q,{x:.8,z:z+.4,dir:O}),un('ren',{x:2.4,z:z-1,dir:O}),un('mei',{x:-1.7,z:z-.8,dir:S}));cut([1.6,1.7,z-4.2],[-2.2,1.05,z+1.8],40);yield* fade(0,8);yield* dit('leo','60','enthousiaste','joie',{cam:false});yield* dit('mei','61','recule','inquiet',{a:'leo'});yield* dit('leo','62','explique','content',{a:'mei'});yield* dit('leo','63','montre_objet','decide');const j=yield* choix('nao_m','nao_n');yield* dit('leo',j?'64n':'64m',j?'pense':'salut',j?'plisse':'joie');yield* va('leo',[[-6,z+12],[-5,z+30]],{run:true,wait:false});yield* wait(60);yield* dit('ren','65','rit','content',{a:'mei'});joue('mei','attente','inquiet');yield* wait(50);
-  yield* dit(Q,'66','montre_objet','bas',{a:'hero'});flag('promesse_leo',j+1);flag('lettre_vue',i+1);lien(3);yield* fade(1,26);finScene();yield* nuitee();yield* o.enquete();
+  // Kaï passait. Il a entendu.
+  const K='kai';yield* fade(1,8);scene(un(K,{x:3.4,z:z+1.5,dir:O}),un(Q,{x:.8,z:z+.4,dir:E,geste:'montre_objet'}),un('ren',{x:2.4,z:z-1,dir:S}),un('mei',{x:-1.7,z:z-.8,dir:-.6}));cut([-2.4,1.8,z-3.8],[2,1.2,z+.7],42);yield* fade(0,10);yield* dit(K,'70','dos','calme',{cam:false,a:Q});yield* dit(Q,'71','attente','surprise',{a:K});yield* dit(K,'72','dos','calme',{plan:'gros',a:Q});yield* dit(Q,'73','montre_objet','bas',{a:K});yield* wait(24);yield* dit(K,'74','attente','calme',{plan:'gros',a:Q});yield* dit('ren','75','recule','surprise',{a:K});yield* dit(K,'76','incline','calme',{a:'ren'});regarde(K,null);va(K,[[5,z+8],[4,z+30]],{wait:false}).next();yield* wait(60);yield* dit('mei','77','attente','content',{a:'ren'});yield* dit('ren','78','timide','joie',{plan:'gros'});
+  yield* dit(Q,'66','montre_objet','bas',{a:'hero'});flag('promesse_leo',j+1);flag('lettre_vue',i+1);lien(3);yield* fade(1,26);finScene();yield* ruelle();yield* o.enquete();
  };
+ // ── Sept heures. On devait regarder de loin.
+ function* ruelle(){
+  const A='null1',B='null2',X=88,h=H(),nuit=(id,k,g,m,q)=>say(id,'nuit_'+k,{geste:g,humeur:m,cam:false,...q}),groupe=()=>cut([X+2.6,1.9,-12.6],[X-.1,1.35,-18],40);P().heure='soir';R.suivreMoi();yield* R.aller('scolaire',X-2.7,-4.4,N);scene(un('ren',{x:X-1.6,z:-5.4,dir:N}),un('mei',{x:X+1.8,z:-5.2,dir:N}),un('leo',{x:X,z:-16,dir:N}),un(A,{x:X+.9,z:-18.4,dir:S,geste:'dos',humeur:'calme',outil:'scanner'}),un(B,{x:X-1.3,z:-18.8,dir:S,geste:'tablette',humeur:'calme'}));
+  cut([X+.3,2.3,.4],[X,1.4,-17],38);glide([X+.2,2.1,-2.4],[X,1.4,-17],32,240);yield* fade(0,40);yield* wait(110);cut([X-.2,1.7,-8.6],[X-1.9,1.4,-5],36);yield* nuit('ren','1','incline','plisse',{a:'mei'});
+  groupe();yield* nuit('leo','2','recule','inquiet',{a:A});yield* nuit(A,'3','dos','doux',{a:'leo'});yield* nuit('leo','4','tend','inquiet',{a:B});yield* nuit(B,'5','tablette','calme',{a:'leo'});cut([X+.1,1.5,-19.4],[X,1.05,-16],36);yield* nuit('leo','6','timide','peur',{a:A});cut([X+1.7,1.6,-15.4],[X+.85,1.7,-18.4],30);yield* nuit(A,'7','incline','doux',{a:'leo',lent:true});cut([X+.1,1.5,-18.8],[X,1.05,-16],26);yield* wait(40);yield* nuit('leo','8','recule','peur',{a:A,lent:true});
+  // Ren n'a jamais su regarder de loin.
+  cut([X-.3,2,-21],[X-.2,1.2,-11],44);va('mei',[X+1.8,-9.8],{run:true,wait:false}).next();va('hero',[X+.5,-10.6],{run:true,wait:false}).next();yield* va('ren',[X-1,-11.6],{run:true});yield* nuit('ren','9','poings','colere',{a:B});groupe();yield* nuit(A,'10','dos','doux',{a:'hero'});place(B,X-1.5,-14.8,S);joue(B,'garde','calme');yield* wait(30);cut([X+.8,1.7,-15],[X+.4,1.25,-10.4],42);yield* nuit('mei','11','recule','inquiet',{a:'ren'});
+  yield* va('hero',[X,-12.4],{});joue('hero','garde','decide');joue('ren','recule','surprise');cut([X+1.3,1.6,-15.6],[X,1.25,-12.4],36);yield* wait(30);
+  // Le geste part. Toutes les couleurs aussi.
+  let u=0;o.fx(t=>{u=min(1,u+.006);vfx.film(t,(q,s,M)=>{for(let i=0;i<9;i++){const a=t*1.6+i*PI*2/9,r=(.7+.4*sin(t*2+i))*u;q(M.STAR,h.x+r*cos(a),1.15+.7*sin(a*2+i)*u,h.z+r*sin(a),.2*u,.2*u,i,0,{rot:t*3+i})}q(M.GLOW,h.x,1.15,h.z,3*u,3*u,floor(t*5)%9,0,{alpha:.5})})});sound('hist',0,.9,'spark');const lueur=function*(n){for(let i=0;i<n&&!R.skip;i++){h.teinte=cine.nues[floor(i/6)%9];h.eclat=.6*u;yield}};
+  try{yield* lueur(60);joue('hero','recule','surprise');yield* lueur(40);place(B,X-.4,-18.6,S);joue(A,'scanne','surprise');cut([X+1.6,1.6,-14.8],[X+.4,1.65,-18.4],34);sound('hist',0,.8,'bip');yield* wait(30);yield* nuit(B,'12','incline','plisse',{a:A});yield* nuit(A,'13','scanne','surprise',{a:'hero',lent:true});
+   cut([X+.5,1.5,-13],[X+1.8,1.35,-9.8],32);joue('mei','attente','surprise');yield* lueur(50);sound('hist',0,1,'choc');vibrate(0,40,500);yield* fade(1,5,'#fff')}finally{h.eclat=0;o.fx(null)}
+  yield* fade(1,1);yield* wait(110);finScene();Partie.demain(P(),'matin',1);Regles.reposer(P(),'infirmerie');
+ }
  function chef(){return {id:'solene',nom:'solene',coul:'#ffc0d8',timbre:1.14,look:passant(44,{adulte:false,age:14,coiffure:'queue',haut:'teddy',bas:'short',chaussures:'course',teintes:{haut:'#26346a',accent:'#ff8a2a',bas:'#26346a',chaussures:'#ffffff'}})}}
  function sprinteur(){return {id:'basile',nom:'basile',coul:'#8ae0ff',timbre:1.02,look:passant(61,{adulte:false,age:14,corps:'elance',haut:'debardeur',bas:'short',chaussures:'course',accessoire:'bandeau',teintes:{haut:'#3a8ae0',accent:'#ffffff',bas:'#26346a',chaussures:'#ffd23a'}})}}
  return {

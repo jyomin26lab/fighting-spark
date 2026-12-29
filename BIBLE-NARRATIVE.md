@@ -190,7 +190,7 @@ Elle est bonne. C’est ce qui les rend intéressants : ils ont raison sur l’i
 
 **Fiona Shirakawa** (`mei` dans le code et les sauvegardes, son ancien prénom), 12 ans, judo (famille), couleurs (elle). Veut comprendre pourquoi deux Sparks de la même discipline ne se ressemblent pas. Tient un carnet. Se tait quand elle a peur. *Phrases courtes, exactes, drôles sans prévenir.* **Objectif propre** : finir son carnet et le montrer à un vrai chercheur. **Elle sait** que la page du protagoniste ne tient pas en une couleur. **Elle ne le dit à personne.**
 
-**Kaï Tendo**, 14 ans, bajiquan. Mille frappes avant l’aube depuis ses sept ans ; quatre années sans la moindre étincelle, pendant lesquelles son père n’a rien dit. Compte tout. Mange du riz.
+**Kaï Tendo**, 14 ans, bajiquan. Mille frappes avant l’aube depuis ses sept ans ; quatre années sans la moindre étincelle, pendant lesquelles son père n’a rien dit. Compte tout. Son père lui prépare ses bentos tous les matins, et ils n’en parlent pas.
 - *Peur de décevoir, besoin de contrôle, fierté sèche, humour involontaire.*
 - Il aime vraiment sa discipline. Il ne sait plus si c’est son idée.
 - **Le cœur de la rivalité** : le protagoniste a une liberté que Kaï n’a jamais eue ; Kaï a une vocation que le protagoniste envie. Chacun regarde l’autre en pensant : « lui, au moins ».
@@ -360,12 +360,16 @@ Le premier duel contre Kaï quitte le pont pour le gymnase : au pont, il y a mai
 
 **Les incidents du festival** (cinq, tous pris pour des accidents) : l’appareil de mesure en panne, la fiche de Saki effacée, le visiteur qui photographie, un résultat inversé au tableau, le stand scientifique vidé. Fiona en compte deux de trop.
 
+**La ruelle** (fin du chapitre 8, le soir de `lettre`, sans étape à elle) : Léo est allé au rendez-vous du Programme Horizon. Ses amis regardaient de loin. Les masqués n’ont pas salué, donc pas de champ. Le protagoniste veut l’aider : tout son Spark part d’un coup, dans toutes les couleurs, et c’est le noir. Douze heures plus tard, l’infirmerie. Le chapitre 9 commence là. La ruelle est le dos de l’ancien centre : on y revient en suivant le visiteur.
+
+**La jetée** (chapitre 10, après le sauvetage) : trois amis, quatre bols. Fiona montre la page qu’elle avait cachée le matin de l’enquête.
+
 **Qui sait quoi, à la fin de l’acte**
 
 | | Le sait | Ne le sait pas |
 | --- | --- | --- |
 | Protagoniste | Des masqués ont son dossier. Il a eu plusieurs couleurs ce soir-là. | Pourquoi. Qu’un mot existe pour ça. |
-| Ren | Pareil, et que « c’était trop beau ». | Ce que note Fiona. |
+| Ren | Pareil, et que « c’était trop beau ». Fiona lui a montré la page de la ruelle ; il a promis de ne pas la raconter. | Ce que ça veut dire. |
 | Fiona | Que ce n’était pas la première fois. | Ce que ça veut dire. |
 | Kaï | Que l’autre a refait un geste de Lin sans l’avoir appris. | L’enquête : on ne la lui a pas racontée. |
 | Mère | Qu’il doute, qu’il s’est battu pour aider quelqu’un. | Le test, les couleurs. |
@@ -381,7 +385,7 @@ Le premier duel contre Kaï quitte le pont pour le gymnase : au pont, il y a mai
 
 **Manquait** : jours, album, cérémonie, galerie, choix du coach, cours, bataille de nourriture, vrai duel du gymnase, festival et tournoi, Naoki, enquête, centre désaffecté, combat à plusieurs disciplines, scène finale avec la mère, passage vers l’acte 2, présence des Jeux dans les rues.
 
-**Retiré** : l’écran « Fin de l’acte 1 / Merci d’avoir joué à la démo » et la coupure avant le premier coup dans la ruelle. CHIMÈRE-09 n’apparaissait déjà plus dans l’histoire.
+**Retiré** : l’écran « Fin de l’acte 1 / Merci d’avoir joué à la démo » ; la ruelle et sa coupure au noir, retirées un temps, sont revenues à la fin du chapitre 8. CHIMÈRE-09 n’apparaissait déjà plus dans l’histoire.
 
 **Anciennes parties** : une partie commencée avant la refonte garde tout. Avant `journee`, elle continue où elle était. Arrivée plus loin, elle reprend au matin du troisième jour (`cours`), libre d’explorer, et découvre la suite.
 
