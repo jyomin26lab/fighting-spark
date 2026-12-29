@@ -5,7 +5,7 @@ const guidage=(()=>{
  const {PI,sin,cos,atan2,hypot,min,max,abs}=Math,P=()=>recit.P,flag=(k,v)=>recit.flag(k,v),txt=(k,o)=>recit.txt(k,o),OR='#ffd23a',FEU='#ff6a3a',SUIVI='#5ad0ff',NUIT='rgba(16,11,30,.82)';
 
  // ── Par où passer. Chaque pièce donne sur une autre ; les quartiers se suivent dans l'ordre de la carte.
- const DONNE={chambre:'palier',palier:'foyer',foyer:'residentiel',labo_accueil:'residentiel',labo:'labo_accueil',labo_bureau:'labo_accueil',labo_recherche:'labo_accueil',essai:'labo',boutique:'centre',cafe:'centre',librairie:'centre',superette:'centre',ecole:'academie',etage:'ecole',toit:'etage',gymnase:'academie',dojo:'academie'};
+ const DONNE={chambre:'palier',palier:'foyer',foyer:'residentiel',labo_accueil:'residentiel',labo:'labo_accueil',labo_bureau:'labo_accueil',labo_recherche:'labo_accueil',essai:'labo',boutique:'centre',cafe:'centre',librairie:'centre',superette:'centre',ecole:'academie',etage:'ecole',toit:'etage',galerie:'ecole',gymnase:'academie',dojo:'academie',friche:'scolaire',festival:'centre'};
  const Z=menus.ORDRE,voisins=l=>[DONNE[l],...Object.keys(DONNE).filter(k=>DONNE[k]===l),...(Z.includes(l)?[Z[Z.indexOf(l)-1],Z[Z.indexOf(l)+1]]:[])].filter(Boolean);
  // Le lieu où passer d'abord pour aller de a à b.
  function pas1(a,b){const d={[b]:null},file=[b];for(const l of file){if(l===a)return d[a];for(const v of voisins(l))if(!(v in d)){d[v]=l;file.push(v)}}return null}

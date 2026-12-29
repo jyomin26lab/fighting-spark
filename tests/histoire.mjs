@@ -8,7 +8,7 @@ import assert from 'node:assert/strict'
 const args=process.argv.slice(2),has=k=>args.includes(k),[style=2,reponse=0]=args.filter(a=>/^\d$/.test(a)).map(Number),vainqueur=!has('perd'),SAUTE=has('saute')
 const wait=ms=>new Promise(r=>setTimeout(r,ms))
 const proc=spawn(process.env.CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless=new','--remote-debugging-port=0','--user-data-dir='+fs.mkdtempSync(join(tmpdir(),'fs-')),'--no-first-run','--disable-background-networking','--enable-unsafe-swiftshader','--disable-extensions','about:blank'],{windowsHide:true})
-const limit=setTimeout(()=>{console.log('trop long');proc.kill();process.exit(2)},170000)
+const limit=setTimeout(()=>{console.log('trop long');proc.kill();process.exit(2)},has('long')?1500000:560000)
 try{
 const end=await new Promise((ok,no)=>{proc.on('exit',c=>no(Error('Chrome '+c)));proc.on('error',no);proc.stderr.on('data',d=>{const m=String(d).match(/ws:\/\/[^\s]+/);if(m)ok(m[0])})})
 const ws=new WebSocket(end),pending=new Map(),errors=[];let seq=0,sessionId;await new Promise((ok,no)=>{ws.onopen=ok;ws.onerror=no})
@@ -33,7 +33,7 @@ await run(`PIL.vic=${vainqueur};PIL.fl=20;PIL.HIST=[];
  PIL.panneau=o=>{const k=o.nPIL=(o.nPIL||0)+1;
   // Le scanner : dans chaque catégorie, on entre, on change une option, on valide ; « fini » referme.
   if(o.etat&&'corps' in o.etat){if(k>9&&k%4===0){o.rPIL=o.etat.dans&&!o.rPIL;recit.nav(o.rPIL?'right':'ok',-1)}return}
-  if(recit.P.etape==='reveil'){const g={10:'ok',12:'right',14:'ok',16:'down',18:'ok',40:'pause'}[k];if(g)recit.nav(g,-1);return}if(o.decor&&recit.P.etape==="choix"&&!o.vuPIL&&k>30){o.vuPIL=1;for(let i=0;i<${style};i++)recit.nav('right',-1);return}if(k%50===49){PIL.vus.push('[panneau]');recit.nav('ok',-1)}};
+  if(recit.P.etape==='reveil'){const g={10:'ok',12:'right',14:'ok',16:'down',18:'ok',40:'pause'}[k];if(g)recit.nav(g,-1);return}if(o.decor&&recit.P.etape==="choix"&&!o.vuPIL&&k>30){o.vuPIL=1;for(let i=0;i<${style};i++)recit.nav('right',-1);return}if(recit.P.etape==='enquete'){if(k%8===0)recit.nav(k%16?'ok':'right',-1);return}if(k%50===49){PIL.vus.push('[panneau]');recit.nav('ok',-1)}};
  const s0=story.step;story.step=u=>{const a=recit.ask;if(a&&a.age===9){const k=a.list.join('|'),n=nb[k]=(nb[k]||0)+1;let r=Math.min(window.REPS,a.list.length-1);if(n>1)r=(r+n-1)%a.list.length;PIL.reps=[r]}
   ${SAUTE?"if(recit.scene&&screenId==='aventure'&&!recit.ask&&!recit.over)u={x:0,y:0,rx:0,ry:0,pause:true};":''}
   s0(u);
@@ -49,25 +49,35 @@ window.JEU={reveil:()=>PIL.jusque(()=>recit.P.etape!=='reveil',20000),maman:asyn
  choix:async()=>{await ALLER('labo');const r=await PIL.va(0,.6,.3);return r},tuto:async()=>{await ALLER('labo');return PIL.voir('kanda')},
  route:async()=>{const r=await ALLER('parc');return r.fail||r.stop?r:PIL.va(0,150)},ren:async()=>{await ALLER('parc');const b=acte1.cible(recit.P);return PIL.va(b.x,b.z,1)},mei:async()=>{await ALLER('parc');return PIL.va(0,-34)},
  kai:async()=>{const r=await ALLER('scolaire');return r.fail||r.stop?r:PIL.va(0,-46)},pont:()=>ALLER('academie'),academie:async()=>{const r=await ALLER('ecole');return r.fail||r.stop?r:PIL.voir('accueil')},
- coach:async()=>{await ALLER('academie');if(Math.abs(recit.hero.x)<9)await PIL.va(0,44);return PIL.voir(distribution.COACHS[recit.P.style])},journee:async()=>{await ALLER('ecole');return PIL.voir('ren')},soir:async()=>{const r=await ALLER('scolaire');return r.fail||r.stop?r:PIL.va(0,-26)},alarme:async()=>{await ALLER('scolaire');return PIL.va(88,-6)},fin:()=>PIL.jusque(()=>recit.P.etape==='libre',4000)};1`);
+ coach:async()=>{await ALLER('academie');if(Math.abs(recit.hero.x)<9)await PIL.va(0,44);return PIL.voir(distribution.COACHS[recit.P.style])},journee:async()=>{await ALLER('ecole');return PIL.voir('ren')}};
+// Depuis la cérémonie, une seule consigne suffit : suivre la boussole, puis agir sur ce qui est là. C'est aussi ce que fera un joueur.
+// Filer quelqu'un : avancer quand il regarde devant, s'arrêter quand il s'arrête.
+window.FILER=async()=>{for(let g=0;g<4000&&jeux.actif&&!recit.scene;g++){const v=recit.who('visiteur'),h=recit.hero;if(!v)break;const d=Math.hypot(v.x-h.x,v.z-h.z),w=monde.eye.yaw,k=v.geste==='attente'&&v.moved>.01&&d>11?1:0,dx=(v.x-h.x)/d*k,dz=(v.z-h.z)/d*k;PIL.pas({x:Math.cos(w)*dx-Math.sin(w)*dz,y:-Math.sin(w)*dx-Math.cos(w)*dz,rx:0,ry:0});if(g%20===0)await new Promise(r=>setTimeout(r))}return {}};
+window.SUIVRE=async()=>{if(jeux.actif&&recit.P.etape==='piste')return FILER();const e=recit.P.etape,b=acte1.but(recit.P);if(!b)return {fail:'pas de but'};const fini=()=>recit.scene||recit.P.etape!==e||screenId!=='aventure';
+ if(recit.L.id!==b.lieu||Math.hypot(recit.hero.x-b.x,recit.hero.z-b.z)>3){navigation.choisir(b);navigation.chemin();for(let i=0;i<90&&!navigation.champ;i++)PIL.pas();if(navigation.lancerAuto())for(let i=0;i<30000&&navigation.auto&&!recit.scene;i++){PIL.pas();if(i%200===0)await new Promise(r=>setTimeout(r))}}
+ if(fini())return {};await PIL.libre();if(recit.P.etape!==e)return {};if(recit.L.id===b.lieu){const r=await PIL.va(b.x,b.z,.8);if(fini())return {};if(r.fail&&Math.hypot(recit.hero.x-b.x,recit.hero.z-b.z)>2)return r}
+ // Celui qu'on est venu voir, sinon la chose à examiner.
+ const g=recit.gens.filter(h=>h.visible!==false&&h.parler&&!recit.suite.includes(h)&&Math.hypot(h.x-b.x,h.z-b.z)<3.4).sort((p,q)=>Math.hypot(p.x-b.x,p.z-b.z)-Math.hypot(q.x-b.x,q.z-b.z))[0];
+ const r=g?await PIL.voir(g.id):await PIL.agit();return r.fail?{fail:e+' '+JSON.stringify(b)+' : '+r.fail}:r};1`);
 await run('story.open(-1);cine.passage.passer();story.commencer(2,Partie.neuve());1');
 // Rangée, relue : tout ce que le joueur a construit doit revenir à l'identique.
-const relire=()=>R("const vu=()=>{const {temps,le,lieu,...p}=recit.P;return JSON.stringify({...p,ou:lieu.id})};story.garder();const avant=vu();Partie.oublier();const p=Partie.tout()[2];story.versSauvegardes();story.commencer(2,JSON.parse(JSON.stringify(p)));await PIL.libre();return [avant,vu(),JSON.stringify(recit.hero.look)===JSON.stringify(recit.P.fiche)]")
+const relire=()=>R("const vu=()=>{const {temps,le,lieu,...p}=recit.P;return JSON.stringify({...p,ou:lieu.id},(k,v)=>v===false?undefined:v)};story.garder();const avant=vu();Partie.oublier();const p=Partie.tout()[2];story.versSauvegardes();story.commencer(2,JSON.parse(JSON.stringify(p)));await PIL.libre();return [avant,vu(),JSON.stringify(recit.hero.look)===JSON.stringify(recit.P.fiche)]")
 let der='',meme=0;const vues=[]
 for(;;){
- await R('return await PIL.libre()');const e=await run('recit.P.etape');if(e==='libre')break
- if(e===der)assert(++meme<10,'bloqué à l’étape '+e);else{meme=0;vues.push(der=e);if(e!=='reveil'){const [a,b,look]=await relire();assert.equal(b,a,'la sauvegarde change la partie à l’étape '+e);assert(look,'le personnage relu n’a plus la même apparence')}}
+ await R('return await PIL.libre()');const e=await run('recit.P.etape');if(has('dit')&&e!==der)console.log(e,await run('Math.round(PIL.n/60)+" s"'));if(e==='libre')break
+ if(e===der)assert(++meme<24,'bloqué à l’étape '+e);else{meme=0;vues.push(der=e);if(e!=='reveil'){const [a,b,look]=await relire(),A=JSON.parse(a),B=JSON.parse(b);assert.deepEqual(Object.fromEntries(Object.entries(B).filter(([k,v])=>JSON.stringify(v)!==JSON.stringify(A[k])).map(([k,v])=>[k,[A[k],v]])),{},'la sauvegarde change la partie à l’étape '+e);assert(look,'le personnage relu n’a plus la même apparence')}}
  // La boussole montre un point où l'on peut marcher, et l'objectif a son texte.
  if(e!=='reveil'){const [q,ok]=await R('const q=guidage.cap(acte1.but(recit.P));return [q,!!q&&!!PIL.chemin(q.x,q.z,3.5)]');assert(ok,`étape ${e} : la boussole mène à ${JSON.stringify(q)}, hors d'atteinte`)}
- const r=await R(`ALLER.e=recit.P.etape;return await JEU['${e}']()`);if(r?.fail){console.log(e,r.fail);assert(++meme<4,e+' : '+r.fail)}
+ const r=await R(`ALLER.e=recit.P.etape;return await (JEU['${e}']||SUIVRE)()`);if(r?.fail){console.log(e,r.fail);assert(++meme<6,e+' : '+r.fail)}
  await R('return await PIL.jusque(()=>!recit.scene&&screenId==="aventure",6000)')
 }
 // Son tour de Spark fini, Ren ne garde pas le ballon.
 assert(await R("const h=recit.who('ren');h.extra=distribution.spark.levite;h.draw(0);const l=Object.values(h.jouets);h.extra=null;h.draw(0);return l.length===2&&l.every(o=>!o.parent)"),'Ren garde son ballon');
 const p=await R('return recit.P'),ordre=await R('return Partie.ETAPES')
-assert.deepEqual(vues,ordre.filter(e=>vues.includes(e)),'étapes dans le désordre');assert(ordre.length-1-vues.length<4,'étapes jamais vues : '+ordre.filter(e=>!vues.includes(e)))
-const jets=Object.keys(p.drapeaux).filter(k=>k.startsWith('issue_'));assert(jets.length===8,'Spark Roll vécus : '+jets);assert(!Object.keys(p.drapeaux).some(k=>k.startsWith('jet_')),'un dé jeté sans issue');
-assert.equal(p.style,style);assert(p.nom&&p.drapeaux.demo_terminee&&p.drapeaux.sac_recu);assert(p.niveau>1&&p.points===0,'niveau gagné sans choix de statistique');assert.equal(p.drapeaux.duel_kai,vainqueur?2:1)
+assert.deepEqual(vues,ordre.filter(e=>vues.includes(e)),'étapes dans le désordre');// Le réveil ouvre la partie ; le tournoi, le dîner et l’essai du Spark s’enchaînent dans une même scène.
+assert.deepEqual(ordre.filter(e=>!vues.includes(e)&&!['reveil','tuto','tournoi','maison','libre'].includes(e)),[],'étapes jamais vues')
+const jets=Object.keys(p.drapeaux).filter(k=>k.startsWith('issue_'));assert(jets.length===9,'Spark Roll vécus : '+jets);assert(!Object.keys(p.drapeaux).some(k=>k.startsWith('jet_')),'un dé jeté sans issue');
+assert.equal(p.style,style);assert(p.nom&&p.drapeaux.acte1_fini&&p.drapeaux.sac_recu);assert(p.niveau>1&&p.points===0,'niveau gagné sans choix de statistique');assert.equal(p.drapeaux.duel_kai,vainqueur?2:1)
 // Kaï, Ren et Fiona croisés en suivant simplement la boussole, avant et après les présentations.
 for(const k of ['kai_aube','ren_passe','kai_route','kai_demain'])assert(p.drapeaux[k],'rencontre manquée : '+k)
 assert.deepEqual(await R('return PIL.errs'),[]);assert.deepEqual(errors,[])

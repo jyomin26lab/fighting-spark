@@ -6,9 +6,9 @@ const RUN=.135,SPRINT=.185,combats=[],dits=[];let P,mur=()=>false,gagne=true,amp
 const sol={slide:()=>false,ground:()=>0};
 const recit={get P(){return P},L:sol,gens:[],hero:null,flag:(k,v)=>v===undefined?P.drapeaux[k]:P.drapeaux[k]=v,set ample(v){ample=v},pas(){},place(id,x,z){Object.assign(recit.gens.find(h=>h.id===id),{x,z})},
  say:function*(q,k){dits.push(k)},wait:function*(){},va:function*(){},joue(){},tourne(){},shoot(){},lancer(f,h){B.lache();for(const _ of f(h));}};
-const {locales,Partie,Regles,B,population}=new Function('navigation','recit','vie','combat','monde','sound','vibrate','cine','distribution','THREE','hikari','localStorage','wardrobe','habitants','clamp',
+const {locales,Partie,Regles,B,population}=new Function('acte1','navigation','recit','vie','combat','monde','sound','vibrate','cine','distribution','THREE','hikari','localStorage','wardrobe','habitants','clamp',
  read('langue.js')+`;const cfg={lang:'fr',voice:''},soundBank=new Set();${['locales/fr.js','locales/en.js','locales/en-GB.js','story/regles.js','story/sauvegarde.js','story/population.js','story/bagarreurs.js'].map(read).join('\n')}
- return {locales,Partie,Regles,B:bagarreurs,population}`)({auto:null},recit,{libre:(L,x,z,X,Z)=>!mur(x,z,X,Z)},{duel:function*(o){combats.push(o);return {gagne}}},{eye:{},poussiere(){},noise:()=>0,shade:c=>c},()=>{},()=>{},{nues:Array(10).fill('#fff')},{spark:{aura(){}},passant:(s,o)=>o},{Color:class{getHex(){return 0}}},{matiere:()=>'herbe'},{},{TOPS:[],PALETTES:[],fresh:()=>({voix:0}),clean:f=>f},{},(v,a,b)=>Math.min(b,Math.max(a,v)));
+ return {locales,Partie,Regles,B:bagarreurs,population}`)({grave:p=>['piste','centre','maison'].includes(p.etape)},{auto:null},recit,{libre:(L,x,z,X,Z)=>!mur(x,z,X,Z)},{duel:function*(o){combats.push(o);return {gagne}}},{eye:{},poussiere(){},noise:()=>0,shade:c=>c},()=>{},()=>{},{nues:Array(10).fill('#fff')},{spark:{aura(){}},passant:(s,o)=>o},{Color:class{getHex(){return 0}}},{matiere:()=>'herbe'},{},{TOPS:[],PALETTES:[],fresh:()=>({voix:0}),clean:f=>f},{},(v,a,b)=>Math.min(b,Math.max(a,v)));
 
 // 1. Chacun a un nom, quatre répliques dans les deux langues, un geste, une arène et une discipline qui existent.
 const gestes=new Set([...read('story/gestes.js').matchAll(/^ {2}([a-z_]+):t=>/gm)].map(m=>m[1])),arenes=read('story/combat.js').match(/ARENES=\{(.*?)\}/)[1];
@@ -17,7 +17,7 @@ for(const [id,g] of Object.entries(B.GENS)){assert(gestes.has(g[4]),id+' : geste
 
 // 2. Personne avant la route ni pendant la fin de l'acte.
 const partie=etape=>P=Object.assign(Partie.neuve(),{nom:'Akira',style:2,etape});
-for(const e of ['reveil','soir','alarme','fin'])assert.equal(B.dans('residentiel',partie(e)).length,0,e);
+for(const e of ['reveil','incidents','enquete','centre'])assert.equal(B.dans('residentiel',partie(e)).length,0,e);
 assert(B.dans('residentiel',partie('libre')).length>1);
 
 // 3. La poursuite, seul face à Rocco : le joueur part droit devant à la vitesse donnée.

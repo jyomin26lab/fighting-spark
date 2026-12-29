@@ -19,7 +19,7 @@ assert(debut&&cles('fr').length>200);assert.deepEqual(cles('fr'),cles('en'));
 // Le secret du joueur et le nom de l'ennemi n'apparaissent pas dans l'Acte 1.
 for(const l of ['fr','en'])assert(!/divergent|\bnull\b/i.test(bloc(l)),l+' : un secret est écrit');
 // Rien d'écrit pour rien : chaque réplique est dite quelque part (les clés construites, « aube_ » + 1, comptent par leur début).
-{const code=['story/acte1.js','story/compagnons.js','story/paroles.js'].map(read).join('\n');for(const k of cles('fr')){const debut=k.replace(/_[^_]+$/,'_');assert(code.includes(k)||code.includes("'"+debut+"'")||code.includes("'"+k.replace(/\d+$/,'')+"'")||/^avec_/.test(k),'jamais dite : '+k)}}
+{const code=['story/acte1.js','story/compagnons.js','story/paroles.js',...fs.readdirSync(__dirname+'/../story/chapitres').map(f=>'story/chapitres/'+f)].map(read).join('\n');for(const k of cles('fr')){const debut=k.replace(/_[^_]+$/,'_');assert(code.includes(k)||code.includes("'"+debut+"'")||code.includes("'"+k.replace(/\d+$/,'')+"'")||/^avec_/.test(k),'jamais dite : '+k)}}
 
 // 2. Bavarder : seulement avec quelqu'un, une fois, repris à la même réplique après une interruption, jamais pendant une poursuite.
 const marcher=n=>{for(let i=0;i<n;i++)compagnons.pas(H)};
@@ -29,11 +29,11 @@ while(compagnons.enCours.i<2)marcher(1);marcher(20);compagnons.lache();marcher(1
 marcher(6000);assert(P.drapeaux.bav_carnet&&P.drapeaux.bav_page);assert.equal(compagnons.enCours,null,'un bavardage revient');
 gens.mei.x=40;partie('kai');marcher(1000);assert.equal(compagnons.enCours,null,'Fiona parle de trop loin');gens.mei.x=-1;
 // Selon le duel, l'un ou l'autre ; l'étape change en route, la conversation s'arrête.
-for(const [d,oui,non] of [[2,'gagne','perdu'],[1,'perdu','gagne']]){partie('pont',{duel_kai:d});compagnons.quitter();marcher(9000);assert(P.drapeaux['bav_'+oui]&&!P.drapeaux['bav_'+non])}
+for(const [d,oui,non] of [[2,'gagne','perdu'],[1,'perdu','gagne']]){partie('soir',{duel_kai:d});compagnons.quitter();marcher(9000);assert(P.drapeaux['bav_'+oui]&&!P.drapeaux['bav_'+non])}
 partie('academie');compagnons.quitter();marcher(200);assert(compagnons.enCours);P.etape='coach';marcher(2);assert.equal(compagnons.enCours,null);
 
 // 3. Kaï : quelque part à ces moments-là, nulle part quand l'histoire l'occupe ; ses comptes tombent juste, duel du pont compris.
-for(const e of ['labo','choix','tuto','coach','journee','libre'])assert(compagnons.ou(partie(e)),e+' : Kaï introuvable');for(const e of ['route','kai','pont','soir','alarme'])assert(!compagnons.ou(partie(e)),e);
+for(const e of ['labo','choix','tuto','coach','journee','libre'])assert(compagnons.ou(partie(e)),e+' : Kaï introuvable');for(const e of ['route','kai','pont','soir','incidents','enquete'])assert(!compagnons.ou(partie(e)),e);
 assert.notEqual(compagnons.ou(partie('libre',{},'matin'))[0],compagnons.ou(partie('libre',{},'soir'))[0]);
 partie('libre',{duel_kai:2,revanche_g:1,revanche_p:3});assert.deepEqual(compagnons.score(),{a:2,b:3});
 {const q=Partie.lire(JSON.parse(JSON.stringify(P)));assert.deepEqual(q.drapeaux,P.drapeaux)}

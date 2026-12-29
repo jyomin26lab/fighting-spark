@@ -22,7 +22,7 @@ window.PIL=(()=>{
  // Marche vers un point ; s'arrête si une scène démarre. Rend la durée en secondes.
  async function va(x,z,r=1.2,o={}){await libre();const n0=n,L=recit.L;let l=chemin(x,z,r);if(!l){return {fail:'aucun chemin vers '+x+','+z+' depuis '+JSON.stringify(etat())}}let k=0,coince=0,ox=0,oz=0,t=performance.now();const h=recit.hero;
   if(o.fin)l.push(o.fin);
-  for(let i=0;i<o.max||i<9000;i++){if(window.W1?.due){await new Promise(r=>setTimeout(r,8));i--;continue}if(recit.scene||recit.L!==L||screenId!=='aventure')return {s:(n-n0)/60,stop:'scene'};while(k<l.length-1&&Math.hypot(l[k][0]-h.x,l[k][1]-h.z)<(hikari.all[L.id]?1.1:.6))k++;const dx=l[k][0]-h.x,dz=l[k][1]-h.z,d=Math.hypot(dx,dz)||1e-3;if(k===l.length-1&&d<.5)break;const w=monde.eye.yaw,X=(Math.cos(w)*dx-Math.sin(w)*dz)/d,Y=(-Math.sin(w)*dx-Math.cos(w)*dz)/d;pas({x:X,y:Y,rx:0,ry:0,special:o.sprint});
+  for(let i=0;i<o.max||i<9000;i++){if(window.W1?.due){await new Promise(r=>setTimeout(r,8));i--;continue}if(recit.scene||recit.L!==L||screenId!=='aventure')return {s:(n-n0)/60,stop:'scene'};while(k<l.length-1&&Math.hypot(l[k][0]-h.x,l[k][1]-h.z)<(hikari.all[L.id]?1.1:.6))k++;const dx=l[k][0]-h.x,dz=l[k][1]-h.z,d=Math.hypot(dx,dz)||1e-3;if(k===l.length-1&&(d<.5||!o.fin&&Math.hypot(h.x-x,h.z-z)<r))break;const w=monde.eye.yaw,X=(Math.cos(w)*dx-Math.sin(w)*dz)/d,Y=(-Math.sin(w)*dx-Math.cos(w)*dz)/d;pas({x:X,y:Y,rx:0,ry:0,special:o.sprint});
    if(i%60===59){if(Math.hypot(h.x-ox,h.z-oz)<.6){if(++coince>3)return {fail:'coincé '+JSON.stringify(etat())+' vers '+l[k]};l=chemin(x,z,r)||l;k=0}else coince=0;ox=h.x;oz=h.z}if(performance.now()-t>40){await dodo();t=performance.now()}}
   return {s:(n-n0)/60}}
  // Agit avec ce qui est visé.

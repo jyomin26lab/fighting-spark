@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const assert=require('node:assert/strict');
 const text=['langue.js','sounds-data.js','voix/fr-data.js','voix/en-data.js','music-data.js','ouverture-son.js','sound.js'].map(f=>fs.readFileSync(__dirname+'/../'+f,'utf8')).join('\n');
 globalThis.ko={S:{volume:1}};globalThis.arcade={on:false,final:false,heat:.3};
-globalThis.story={on:false,theme:null};globalThis.recit={L:null,hero:null,P:{heure:'matin'}};globalThis.monde={eye:{yaw:0}};
+globalThis.story={on:false,theme:null};globalThis.recit={L:null,hero:null,P:{heure:'matin'}};globalThis.Partie={sombre:p=>p.heure==='soir'};globalThis.monde={eye:{yaw:0}};
 const env=new Function('document','window','cfg','game',`
  const BOSS=10,navigator={language:'fr-FR'},save=()=>{};let screenId='home',intro=0,tape={paused:false};
  ${text}
@@ -127,7 +127,7 @@ for(const key of [...cues,...'tread conjure coreopen corehit rupture breach assi
 for(const key of 'prisme rayon toupie parfum bris brume palette touche poudrier lotus eclos couronne houppe retouche'.split(' ')){const b=ctx.sources.length;assert(voices(key,9,1).length,key);for(const v of ctx.sources.slice(b))used.add(names.get(v.buffer));ctx.advance(3)}
 {const rates=[1,0,2,3,4].map(pigment=>{const b=ctx.sources.length;api.sound('pigment',9,1,'',{pigment});ctx.advance(3);return ctx.sources[b].playbackRate.value});assert(rates.every((r,i)=>!i||r>rates[i-1]),'hauteur des pigments')}
 // Mode Histoire : chaque son demandé par ses fichiers existe.
-{const fs=require('node:fs'),dir=__dirname+'/../story/',code=fs.readdirSync(dir).filter(f=>f.endsWith('.js')).map(f=>fs.readFileSync(dir+f,'utf8')).join('\n'),keys=new Set([...code.matchAll(/sound\('hist',0,[^,]+,'(\w+)'\)|'(de_\w+)'/g)].map(m=>m[1]||m[2]));assert(keys.size>4);
+{const fs=require('node:fs'),dir=__dirname+'/../story/',code=fs.readdirSync(dir,{recursive:true}).filter(f=>f.endsWith('.js')).map(f=>fs.readFileSync(dir+f,'utf8')).join('\n'),keys=new Set([...code.matchAll(/sound\('hist',0,[^,]+,'(\w+)'\)|'(de_\w+)'/g)].map(m=>m[1]||m[2]));assert(keys.size>4);
  for(const [type,key] of [...[...keys].map(k=>['hist',k]),...['bois','dalle','carrelage','metal','sable','herbe','terre'].map(k=>['foulee',k]),['syllabe','']]){const b=ctx.sources.length;api.sound(type,/^de_/.test(key)?1:0,.8,key);const l=ctx.sources.slice(b);assert(l.length,type+' '+key);for(const v of l)used.add(names.get(v.buffer));ctx.advance(3)}
  // Le dé a deux prises de frappe, l'une grave, l'autre aiguë.
  for(const ton of [.8,1.2]){const b=ctx.sources.length;api.sound('hist',ton,.8,'de_frappe');for(const v of ctx.sources.slice(b))used.add(names.get(v.buffer));ctx.advance(3)}}
