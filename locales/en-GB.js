@@ -82,7 +82,7 @@ locales['en-GB']={
  'story.v_theo_3':'Mum says my Spark is more useful.',
  'story.v_theo_7':'Now I get calls from all over the neighbourhood! Next week I\'m trying gloves.',
  'story.v_wifi_4':'My dad tried to restart the router. He restarted the whole neighbourhood.',
- 'story.v_armand_1':'Good morning! I\'ve been walking to work for twenty years. My neighbour flies, and he shows up with his hair all over the place.',
+ 'story.v_armand_1':'Good morning! I walk to work every day. My neighbour flies, and he shows up with his hair all over the place.',
  'story.v_joggeur_2':'Nobody\'s ever kept up with me through all seven neighbourhoods! Here, this is for you. Runners have to stick together.',
  'story.v_grandpere_1':'In my day, if you broke a window playing football, you got yelled at.',
  'story.dv_prenom_indice':'Your mum shouts it down the street when dinner\'s ready.',
@@ -178,7 +178,6 @@ locales['en-GB']={
  'story.v_takumi_3':'The coach put me in yesterday! Four minutes! And I scored! My mum filmed it, want to see?',
  'story.v_y4_1':'I was there the day of your test! Well, I was in the neighbourhood. Okay, I was at home, but I have a window.',
  'story.v_y4_2':'I saw a huge light! My mum says it was our fridge. But our fridge is usually behind me.',
- 'story.v_dk0_2':'Aya nodded at me! I\'m calling my mum tonight.',
  'story.v_hl1_2':'2A is the Way, 2C is the Stadium. They told me 2B got handed over to the football club to store the balls...',
  'story.v_musicienne_2':'When I play, coloured ribbons come out. The purple ones are when I\'m a little sad. You mostly see those on Mondays.',
  'story.q_ballon_oui':'Awesome, thanks! We need someone fast who can climb. My mum won\'t let me go on roofs.',
@@ -196,6 +195,11 @@ locales['en-GB']={
  'story.salle_2':'It\'s not for football, it\'s for us! The badminton club practices in the hallway. In the hallway, can you believe it?',
  'story.v_maud_2':'I won the neighbourhood tournament on Saturday! In the final I beat Axel Renaud. Yes, the tennis player from TV!',
  'story.fa_club':'You pick things up everywhere, don\'t you? And they just let you? We had to fill in three forms to plant one flag!',
+ 'story.v_voisin_3':'My wife says I\'ve got too much imagination. But I\'m the best sleeper in the neighbourhood, it\'s my Spark! And I haven\'t slept in a week.',
+ 'story.fresque_2':'I\'m Alessia, and I paint walls! Look at this one, it\'s been grey for thirty years. Poor thing, it was waiting for me!',
+ 'story.fresque_2b':'You already know my wall at school! Well, this one\'s been grey for thirty years. Poor thing, it was waiting for me!',
+ 'story.photo_portail':'Mrs. Moreau\'s gate, all green. And me, same colour.',
+ 'story.v_ba1_3':'I shoot a hundred baskets every morning. My neighbour counts them too, but from his bed. He\'d love it if I started later.',
  // Fin du mode Histoire
  'story.mission_10_0':'Make your Colour Ball bounce',
 };
