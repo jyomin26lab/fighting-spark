@@ -1,6 +1,6 @@
 // Refaire un geste chez un coach : garder la direction appuyée ne compte pas une faute, se tromper en compte une, et l'appui qui ferme le dialogue ne saute pas la démonstration.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
-const U={x:0,y:0},corps={face(){}},recit={hero:corps,P:{temps:7},who:()=>corps,joue(){}},T={recit,monde:{shot:{p:{x:0,z:0}}},story:{entree:U},sound(){},THREE:{Vector3:class{}}};
+const U={x:0,y:0},corps={face(){}},recit={hero:corps,P:{temps:7},who:()=>corps,joue(){}},T={recit,monde:{shot:{p:{x:0,z:0}}},story:{entree:U},sound(){},sac:{manier:()=>()=>{}},THREE:{Vector3:class{}}};
 vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../story/jeux.js'),'utf8')+';globalThis.jeux=jeux',T);
 const DIR={up:[0,1],down:[0,-1],left:[-1,0],right:[1,0]},pousser=d=>{[U.x,U.y]=d?DIR[d]:[0,0]};
 const ouvrir=()=>{let r;const p=T.jeux.mimer({qui:'nael'});p.close=v=>r=v;return {p,get r(){return r},avance(n){for(let i=0;i<n&&r===undefined;i++)p.step()},attend(){for(let i=0;i<3000&&!p.attendu;i++)p.step();assert(p.attendu)}}};

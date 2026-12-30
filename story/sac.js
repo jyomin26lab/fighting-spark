@@ -114,6 +114,25 @@ const sac=(()=>{
   (h.suivent??=[]).push(suit);
   return ()=>{h.suivent=h.suivent.filter(f=>f!==suit);for(const f of ote)f();for(const x of objets){x.removeFromParent();x.traverse(q=>q.geometry?.dispose())}};
  }
+ // Refaire un geste d'Ewan ou d'Alessia : le club ou le pinceau dans les mains de qui le répète, dans le sens que demande la pose (c, gestes.js).
+ // Rend de quoi le ranger. Du bout au poing, puis la longueur gardée : le pinceau du dos est trop long pour se lire.
+ const MANCHES={ewan:[p=>p.club,1.06,1],alessia:[p=>p.veste.getObjectByName('alessia-pinceau'),1.15,.5]};
+ function manier(qui){
+  if(!MANCHES[qui])return ()=>{};
+  const [source,L,long]=MANCHES[qui],coach=recit.who(qui),modele=source(coach.body().parts),dos=qui==='alessia',ote=[];
+  for(const h of dos?[recit.hero,coach]:[recit.hero]){
+   const p=h.body().parts,corps=p.main1.parent,o=modele.clone();o.visible=true;o.scale.set(1.15,long,1.15);corps.add(o);
+   for(const s of [1,-1]){const m=p['main'+s],g=m.geometry;m.geometry=refermer(g,s,.075);ote.push(()=>{m.geometry.dispose();m.geometry=g})}
+   const suit=()=>{
+    ay.set(.1,0,0).applyQuaternion(p['main-1'].quaternion).add(p['main-1'].position);ax.set(h.v[20],h.v[21],h.v[22]).normalize();
+    // La tête de l'outil s'arrête au sol.
+    const bas=(.1-corps.position.y-ay.y)/L;if(ax.y<bas){ax.y=0;ax.setLength(Math.sqrt(1-bas*bas));ax.y=bas}
+    o.position.copy(ay).addScaledVector(ax,L);o.rotation.set(Math.asin(max(-1,min(1,-ax.z))),0,Math.atan2(ax.x,-ax.y),'ZXY')};
+   (h.suivent??=[]).push(suit);ote.push(()=>{h.suivent=h.suivent.filter(f=>f!==suit);o.removeFromParent()});
+  }
+  if(dos){modele.visible=false;ote.push(()=>{modele.visible=true})}
+  return ()=>{for(const f of ote)f()};
+ }
  // Un objet gagné, présenté puis rangé : dans la main levée, ou dans les deux s'il est large.
  const lever=function*(id,n=54){
   annoncer(id);const h=recit.hero;
@@ -256,5 +275,5 @@ const sac=(()=>{
     mot(txt('jetons',{n:p.objets.jetons||0}),x+W-30,y+34,27,'#ffd23a','right');const q=rayon[i],Y=y+H-104;outlined(txt('item_'+q),x+32,Y,38,paper,'left',W-70);menus.texte(txt('item_effet_'+q),x+32,Y+42,W-60,23,'#cfc4e8');c.restore();directions([backHelp],84)}};
   return pan;
  }
- return {objet,epingle,accrocher,decouvrir,trouvailles,ramasser,prendre,lever,annoncer,gagnes,quitter,recevoir,menu,etal,tenir,PLATS,photo,dessine,CACHES,CATS,GLYPHES,FORMES,METAL,PLACES,image,reste,cle};
+ return {objet,epingle,accrocher,decouvrir,trouvailles,ramasser,prendre,lever,annoncer,gagnes,quitter,recevoir,menu,etal,tenir,manier,PLATS,photo,dessine,CACHES,CATS,GLYPHES,FORMES,METAL,PLACES,image,reste,cle};
 })();

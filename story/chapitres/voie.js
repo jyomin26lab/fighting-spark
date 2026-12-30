@@ -22,7 +22,7 @@ const chapitreVoie=o=>{
  // Refaire son geste, tous deux face à la caméra. Réussi presque sans erreur, le coach s'arrête : ce n'est pas normal. Personne ne dit ce que c'est.
  function* essayer(i,id){
   const dit=(k,g,m,q)=>say(id,'voie_'+id+'_'+k,{geste:g,humeur:m,...q}),h=H(),c=R.who(id),d=Math.hypot(h.x-c.x,h.z-c.z)||1,mx=(h.x+c.x)/2,mz=(h.z+c.z)/2,u=(h.x-c.x)/d,w=(h.z-c.z)/d;yield* dit('d','explique','calme');
-  const r=4.6+2.6*(c.K||c.size||1);cut([mx-w*r,h.y+2,mz+u*r],[mx,h.y+1.6,mz],42);for(const g of R.suite)g.visible=false;for(const q of ['hero',id])joue(q,'attente','decide');
+  const r=4.6+2.6*(c.K||c.size||1);cut([mx-w*r,h.y+2,mz+u*r],[mx,h.y+1.85,mz],44);for(const g of R.suite)g.visible=false;for(const q of ['hero',id])joue(q,'attente','decide');
   const f=yield* R.ouvrir(jeux.mimer({qui:id,vite:[50,60,46,60,48,54,50,52,64,56,50][i]}));joue('hero','attente','content');joue(id,'attente');tourne('hero',id);tourne(id,'hero');for(const g of R.suite)g.visible=true;const bien=f<2;
   if(bien){joue(id,'attente','surprise');R.shoot(id,h,'gros');yield* wait(54);yield* dit('c','pense','surprise',{plan:'gros'});flag('aisance',(flag('aisance')||0)+1);flag('tech_'+i,true);Partie.nouer(P(),id,2);if(!flag('essai_'+i))yield* combat.gains({xp:18,maitrise:[i,20]},true)}else yield* dit('r','rit','rire');
   flag('essai_'+i,Math.max(flag('essai_'+i)||0,bien?2:1));Partie.lier(P(),id,bien?4:3);

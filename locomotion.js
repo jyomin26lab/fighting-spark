@@ -129,7 +129,7 @@ const locomotion=(()=>{
   return {x,y,lean,yaw,turnHead:PI/2+tour*.12,headTilt:G.tete+lean*.3-(o.regard||0),hands,feet:pieds,toe:orteils,contacts,phases,genoux,bassin,lateral:-.03*P.lateral*min(1,v/5)*cos(TAU*(u-D/2)),M};
  }
  // La même pose, au format des gestes de l'histoire (voir gestes.js).
- const vecteur=q=>[q.x,q.y,q.lean,q.yaw,q.turnHead,q.headTilt,...q.hands[0],...q.hands[1],...q.feet[0],...q.feet[1],...q.toe,.1,-1,.06];
+ const vecteur=q=>[q.x,q.y,q.lean,q.yaw,q.turnHead,q.headTilt,...q.hands[0],...q.hands[1],...q.feet[0],...q.feet[1],...q.toe,.1,-1,.06,0,0,0];
 
  // ── LE MENEUR. Suit un corps à soixante pas par seconde : sa phase avance de la distance vraiment parcourue, ses pieds restent où ils se posent, son poids réagit.
  class Allure{

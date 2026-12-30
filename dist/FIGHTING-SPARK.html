@@ -60843,7 +60843,7 @@ const locomotion=(()=>{
   return {x,y,lean,yaw,turnHead:PI/2+tour*.12,headTilt:G.tete+lean*.3-(o.regard||0),hands,feet:pieds,toe:orteils,contacts,phases,genoux,bassin,lateral:-.03*P.lateral*min(1,v/5)*cos(TAU*(u-D/2)),M};
  }
  // La même pose, au format des gestes de l'histoire (voir gestes.js).
- const vecteur=q=>[q.x,q.y,q.lean,q.yaw,q.turnHead,q.headTilt,...q.hands[0],...q.hands[1],...q.feet[0],...q.feet[1],...q.toe,.1,-1,.06];
+ const vecteur=q=>[q.x,q.y,q.lean,q.yaw,q.turnHead,q.headTilt,...q.hands[0],...q.hands[1],...q.feet[0],...q.feet[1],...q.toe,.1,-1,.06,0,0,0];
 
  // ── LE MENEUR. Suit un corps à soixante pas par seconde : sa phase avance de la distance vraiment parcourue, ses pieds restent où ils se posent, son poids réagit.
  class Allure{
@@ -62635,7 +62635,7 @@ const chargePoses=[
       const rest=(a==='idle'||poster||win), weight=power?.28:.137;
       let y=(judo||lin?1.039:rugby?1.074:1.101)+idle,x=shift,lean=(lin?.078:rugby?.288:.188), yaw=.94;
       let turnHead=1.026, headTilt=.023,roll=0;
-      let tour=0,libre=null,eveil=0,hipTurn=p.play?.bassin||0,rolling=run||!!p.play?.roule,handAngle=null,toeLift=[0,0],ouvert=false,tranche=0,ballHand=1,club=V(.1,-1,.06),joint=p.play?.joint||0,sling=false,pin=false,sink=0;
+      let tour=0,libre=null,eveil=0,hipTurn=p.play?.bassin||0,rolling=run||!!p.play?.roule,handAngle=null,toeLift=[0,0],ouvert=false,tranche=0,ballHand=1,club=V(.1,-1,.06),joint=p.play?.joint||0,sling=false,pin=false,sink=0,cote=0;
       let feet=[
         V(judo?.471:.391,.119,-.211),
         V(judo?-.457:-.394,.119,.211)
@@ -63359,7 +63359,7 @@ const chargePoses=[
       // Attitude dirigée par une cinématique (`stand`, cinematiques.js) : elle remplace les cibles. legs à 0 garde le bassin et les pieds de l'animation.
       if(p.play){
         const {v}=p.play,souffle=rolling?0:idle,part=(i,dy)=>V(v[i],v[i+1]+dy,v[i+2]);
-        [,,lean,yaw,turnHead,headTilt]=v;hands=[part(6,souffle),part(9,souffle)];club.copy(part(20,0)).normalize();handAngle=null;
+        [,,lean,yaw,turnHead,headTilt]=v;cote=v[23]||0;joint=v[24]||joint;hands=[part(6,souffle),part(9,souffle)];club.copy(part(20,0)).normalize();handAngle=null;
         if(p.legs!==0){x=v[0];y=v[1]+souffle;roll=0;feet=[part(12,0),part(15,0)];toeLift=[v[18],v[19]]}
         // Hors énumération : une copie de la partie (duel.js, deepCopy) emporterait sinon toute la scène 3D avec les mains.
         Object.defineProperty(p,'fingers',{value:sides.map(l=>l.fingers),configurable:true});
@@ -63410,14 +63410,14 @@ const chargePoses=[
       const strike=m&&p.act&&!p.act.charging&&!p.play?.vise?saturate(hit):0;
       const hips0=V(x,y-1.152,0),hips=V(x,(y+M.cog)*mix(1,legK,max(0,cos(roll)))-1.152,0);
       // La posture propre à l'athlète penche tout le haut du corps, bras compris (lean0 : buste tel que la pose l'a écrit).
-      trunk.rotation.set(0,yaw,-lean,'ZXY');
+      trunk.rotation.set(cote,yaw,-lean,'ZXY');
       const lean0=trunk.quaternion.clone();
       lean+=M.lean;
       trunk.position.copy(hips);
-      trunk.rotation.set(0,yaw,-lean,'ZXY');
+      trunk.rotation.set(cote,yaw,-lean,'ZXY');
       const posture=trunk.quaternion.clone().multiply(lean0.clone().invert());
       head.position.set(0,.62*M.torso+.207*M.neck+.223*M.head-.123,.027).applyQuaternion(trunk.quaternion).add(hips);
-      head.rotation.set(.028,turnHead,headTilt-lean*.351,'ZXY');
+      head.rotation.set(.028+cote*.35,turnHead,headTilt-lean*.351,'ZXY');
       // Une main ne traverse pas le buste : une cible à l'intérieur ressort par la face la plus proche (devant, dos ou côté).
       const unturn=trunk.quaternion.clone().invert(),box=trunk.userData.corps||trunk.geometry.boundingBox||(trunk.geometry.computeBoundingBox(),trunk.geometry.boundingBox);
       const outside=w=>{
@@ -63542,6 +63542,8 @@ const chargePoses=[
           muay&&(a==='jab3'&&!i||a==='up'&&i)?V(-.697+hit*2.1,-.913+hit*1.37,s*.31):
           // Coudes tournants : les deux coudes écartés sur les côtés du buste, à hauteur d'épaule (fiche d'Arun).
           muay&&a==='air'?V(-s,.15,0).applyQuaternion(trunk.quaternion):
+          // Un coup de coude sur le côté, demandé par la pose (story/gestes.js).
+          i&&p.play?.v?.[25]?V(0,.25,1):
           // Ewan au repos : le coude haut, écarté vers l'arrière.
           i&&flegme?V(-.9,-.4,.2):
           // Le coude pointe à l'opposé de l'avant du bras (repère du buste) : jamais plié à l'envers. S'il devait entrer
@@ -95599,8 +95601,8 @@ const arcade=(()=>{
 // n'importe quel corps. Repère du gabarit : +x devant, y depuis le sol, z vers sa droite ; main et pied 0 à gauche, 1 à droite.
 const gestes=(()=>{
  const {sin,cos,PI,max,min,abs}=Math,TAU=PI*2,mix=(a,b,k)=>a+(b-a)*k,wave=(t,n=1,o=0)=>sin(TAU*(t/n+o)),up=x=>max(0,x),ease=k=>k*k*(3-2*k);
- // h bassin [x,y] ; b buste [penché, torsion] ; r regard [tourné, incliné] ; m0 m1 mains ; p0 p1 pieds ; o orteils.
- const pose=({h=[0,1.2],b=[.02,0],r=[0,0],m0=[.06,.95,-.41],m1=[.06,.95,.41],p0=[.02,.119,-.15],p1=[.02,.119,.15],o=[0,0],c=[.1,-1,.06]})=>[...h,b[0],1.5708+b[1],1.5708+b[1]*.4+r[0],r[1],...m0,...m1,...p0,...p1,...o,...c];
+ // h bassin [x,y] ; b buste [penché, torsion] ; r regard [tourné, incliné] ; m0 m1 mains ; p0 p1 pieds ; o orteils ; c direction du club ou du pinceau ; k buste penché sur le côté (vers z) ; j les deux mains sur le manche ; e coude droit poussé sur le côté.
+ const pose=({h=[0,1.2],b=[.02,0],r=[0,0],m0=[.06,.95,-.41],m1=[.06,.95,.41],p0=[.02,.119,-.15],p1=[.02,.119,.15],o=[0,0],c=[.1,-1,.06],k=0,j=0,e=0})=>[...h,b[0],1.5708+b[1],1.5708+b[1]*.4+r[0],r[1],...m0,...m1,...p0,...p1,...o,...c,k,j,e];
  const br=t=>.012*wave(t,2.6); // respiration
  // Un pas : appui qui recule au rythme du sol, puis retour levé. u 0 à 1 ; A demi-foulée ; H hauteur du pied.
  const step=(u,A,H,on=.6)=>{u=((u%1)+1)%1;if(u<on)return [A*(1-2*u/on),.119,0];const k=(u-on)/(1-on);return [-A+2*A*ease(k),.119+H*sin(PI*k),mix(-.7,.35,k)*sin(PI*k)]};
@@ -95695,11 +95697,6 @@ const gestes=(()=>{
   resiste:t=>pose({h:[.12,1.02],b:[.1+.12*wave(t,.5),.4*wave(t,.42)],r:[.4*wave(t,.6),0],m0:[-.3,1.3+.08*wave(t,.3),-.42],m1:[-.3,1.3+.08*wave(t,.35),.42],p0:[.3,.119,-.16],p1:[-.05,.119+.1*up(wave(t,.4)),.2]}),
   dos:t=>pose({h:[0,1.2],b:[0,0],r:[.1*wave(t,6),0],m0:[-.24,1.12,-.08],m1:[-.24,1.12,.08],p0:[.04,.119,-.2],p1:[-.02,.119,.2]}),
   couche:t=>pose({h:[0,1.21],b:[0,0],r:[0,.05],m0:[.12,1.1,-.28],m1:[.05,.95,.42]}),
-  // Les quatre gestes à refaire (jeux.mimer), faits pour être lus de face : le corps part du côté de la flèche, rien ne vient vers la caméra. Gauche et droite sont celles de l'image.
-  haut:t=>pose({h:[0,1.22],b:[-.04,0],r:[0,-.12],m0:[.04,2.3+.02*wave(t,1.3),-.78],m1:[.04,2.3+.02*wave(t,1.3),.78],p0:[.02,.119,-.2],p1:[.02,.119,.2]}),
-  bas:t=>pose({h:[-.12,.62+.01*wave(t,1.3)],b:[.34,0],r:[0,-.14],m0:[.3,.3,-.52],m1:[.3,.3,.52],p0:[.06,.119,-.42],p1:[.06,.119,.42]}),
-  gauche:t=>pose({h:[0,.98],b:[.04,-.3],r:[-.5,0],m0:[.13,1.2,-.36],m1:[.06,1.62+.02*wave(t,1.3),1.05],p0:[0,.119,-.62],p1:[.04,.119,.5]}),
-  droite:t=>miroir(G.gauche(t)),
   tele:t=>pose({h:[-.18,.62],b:[.2,.0],r:[0,-.05],m0:[.34,1.06,-.12],m1:[.34,1.06,.12],p0:[.36,.119,-.15],p1:[.36,.119,.15]}),
   // Ses propres mains, vues de ses propres yeux.
   paumes:t=>pose({h:[0,1.2],b:[.04,0],r:[.1*wave(t,5),.2],m0:[.6,1.6+.02*wave(t,1.4),-.2],m1:[.6,1.57+.02*wave(t,1.5),.21]}),
@@ -95745,8 +95742,39 @@ const gestes=(()=>{
   'attente@kai':t=>pose({h:[-.03,1.19],b:[-.05,.08+.03*wave(t,8)],r:[.12*wave(t,10),.05],m0:[.06,1.05+br(t),-.3],m1:[.06,1.05+br(t),.3],p0:[.1,.119,-.17],p1:[-.05,.119,.16]}),
   'parle@kai':t=>pose({h:[-.02,1.19],b:[-.02,.1*wave(t,5)],r:[.06*wave(t,4),.02],m0:[.06,1.05,-.3],m1:[.34+.03*wave(t,2),1.2+.06*wave(t,1.9),.3],p0:[.1,.119,-.17],p1:[-.05,.119,.16]})
  });
+ // ── LES GESTES À REFAIRE. (jeux.mimer) Quatre par coach, d'après la planche d'Alexandre : haut, bas, gauche, droite, faits pour être lus de face. Gauche (z positif) et droite sont celles de l'image.
+ // Le joueur prend la pose du coach : le geste s'appelle « haut@nael » pour les deux.
+ {
+  const pieds=(z,x=0)=>({p0:[x,.119,-z],p1:[x,.119,z]}),mains=(x,y,z)=>({m0:[x,y,-z],m1:[x,y,z]});
+  const POSES={
+   nael:[{h:[0,1.28],...mains(.06,2.62,.13),p0:[0,.2,-.1],p1:[0,.2,.1],o:[-.6,-.6]},{h:[-.1,.5],b:[.5,.1],k:.16,m0:[.1,.58,-.82],m1:[.4,.17,.36],...pieds(.6)},
+    {h:[0,.72],b:[.06,-.6],k:.1,m0:[.32,1.02,.9],m1:[.1,1.27,1.1],...pieds(.66)},{h:[0,.68],b:[.06,.6],k:-.1,m0:[.1,1.23,-1.1],m1:[.32,.98,-.9],...pieds(.68)}],
+   aya:[{h:[0,1.2],...mains(0,2.35,.74),...pieds(.1)},{h:[-.05,.42],b:[.35,0],k:.1,m0:[.4,.56,-.34],m1:[.42,.17,.3],p0:[.3,.119,-.32],p1:[-.4,.16,.24],o:[0,-.9]},
+    {h:[0,.7],b:[.06,-.5],m0:[.42,.95,-.08],m1:[.1,1.27,1.1],p0:[0,.119,-.66],p1:[0,.119,.76]},{h:[0,.72],b:[.05,.1],k:.32,m0:[.2,1.02,-.6],m1:[.4,.95,.14],p0:[.06,.119,-1.1],p1:[0,.119,.24]}],
+   teo:[{h:[0,1.2],...mains(0,2.36,.62),p0:[0,.119,-.05],p1:[.36,.74,.2],o:[0,-.3]},{h:[-.1,.42],b:[.55,0],k:.06,m0:[.1,.92,-.95],m1:[.42,.17,.05],...pieds(.42)},
+    {h:[0,1.12],b:[-.02,-.2],k:-.26,m0:[.2,1.6,-.66],m1:[.36,1.35,.2],p0:[0,.119,-.1],p1:[.15,1.32,1.05]},{h:[0,.66],b:[.12,.5],k:-.22,m0:[.12,1.02,-1.1],m1:[.42,.88,.02],p0:[0,.119,-.7],p1:[0,.119,.72]}],
+   malo:[{h:[0,1.18],...mains(.1,2.5,.2),...pieds(.32)},{h:[-.12,.46],b:[.65,0],r:[0,-.15],...mains(.45,.2,.42),...pieds(.56)},
+    {h:[0,.78],b:[.05,-.2],k:.06,m0:[.45,.86,-.36],m1:[.24,1.5,.82],...pieds(.6)},{h:[0,.74],b:[.1,.6],k:-.16,m0:[.2,1.08,-1.05],m1:[.42,.86,-.72],...pieds(.64)}],
+   yara:[{h:[0,1.2],...mains(0,2.35,.72),p0:[0,.119,-.04],p1:[.32,.7,.22],o:[0,-.3]},{h:[-.06,.36],b:[.45,0],m0:[.36,.42,-.42],m1:[.42,.17,.02],p0:[.05,.119,-.32],p1:[.05,.119,.32]},
+    {h:[0,1.15],b:[-.02,-.1],k:-.34,m0:[.1,1,-.66],m1:[.26,1.72,.68],p0:[0,.119,-.06],p1:[.1,1.5,1.05]},{h:[0,.5],b:[.2,.3],k:-.24,m0:[.1,.98,-1.08],m1:[.12,.34,.8],p0:[.05,.119,-.95],p1:[0,.119,.5]}],
+   lin:[{h:[0,1.19],m0:[.14,1.2,-.42],m1:[.02,2.75,.4],...pieds(.26)},{h:[-.04,.52],b:[.14,0],...mains(.34,.6,.56),...pieds(.66)},
+    {h:[0,.66],b:[.05,-.35],k:.38,m0:[.3,.8,-.6],m1:[.36,1.2,.42],...pieds(.7),e:1},{h:[0,.68],b:[.05,.35],m0:[.12,1.24,-1.12],m1:[.42,.92,.2],...pieds(.68)}],
+   arun:[{h:[0,1.2],...mains(.05,2.5,.36),p0:[0,.119,-.04],p1:[.36,.86,.2],o:[0,-.3]},{h:[-.2,.36],b:[.6,0],r:[0,-.1],...mains(.45,.17,.09),p0:[-.4,.16,-.24],p1:[.16,.119,.36],o:[-.9,0]},
+    {h:[0,1.15],b:[-.02,-.2],k:-.3,m0:[.1,1.05,-.6],m1:[.3,1.75,.55],p0:[0,.119,-.06],p1:[.14,1.5,1]},{h:[0,.7],b:[.05,.4],m0:[.12,1.24,-1.12],m1:[.3,.86,.46],...pieds(.68)}],
+   mako:[{h:[0,1.28],...mains(.02,2.9,.06),p0:[0,.2,-.06],p1:[0,.2,.06],o:[-.6,-.6]},{h:[-.2,.5],b:[.8,0],r:[0,-.35],...mains(.42,.17,.09),...pieds(.22,.08)},
+    {h:[0,.5],b:[.45,-.2],k:.14,m0:[.42,.17,-.2],m1:[.1,.92,1.1],...pieds(.64)},{h:[0,.82],b:[.1,.5],k:-.14,m0:[.3,.76,-.98],m1:[.36,.78,-.86],p0:[0,.119,-.62],p1:[0,.119,.62]}],
+   ewan:[{h:[0,1.2],...mains(.1,2.75,.08),...pieds(.16),c:[0,1,0],j:1},{h:[-.1,.36],b:[.5,0],m0:[.46,.2,.14],m1:[.46,.2,.3],...pieds(.36),c:[0,0,-1],j:1},
+    {h:[0,.76],b:[.08,-.2],m0:[.42,.9,.02],m1:[.42,.9,.2],...pieds(.58),c:[0,.1,1],j:1},{h:[0,.68],b:[.05,.4],k:-.08,m0:[.16,1.15,-.9],m1:[.42,.92,.06],p0:[0,.119,-.66],p1:[0,.119,.8],c:[0,.02,-1]}],
+   venus:[{h:[0,1.2],m0:[.12,1.22,-.42],m1:[.02,2.7,.38],...pieds(.18)},{h:[-.06,.36],b:[.2,0],...mains(.3,.4,.9),...pieds(.2)},
+    {h:[0,.66],b:[.04,-.2],k:.05,m0:[.14,.84,-.8],m1:[.14,1.22,1.05],...pieds(.64)},{h:[0,1.12],b:[0,.15],k:.1,m0:[.08,1.62,-1.06],m1:[.12,1.18,.42],p0:[0,.119,-.44],p1:[0,.119,.24]}],
+   alessia:[{h:[0,1.12],...mains(.1,2.75,.08),...pieds(.44),c:[0,1,0],j:1},{h:[-.1,.4],b:[.3,0],m0:[.62,.86,0],m1:[.6,1.03,.02],...pieds(.48),c:[0,-1,0],j:1},
+    {h:[0,.66],b:[.06,-.3],m0:[.42,.98,.34],m1:[.42,.98,.06],p0:[0,.119,-.8],p1:[0,.119,.6],c:[0,0,1],j:1},{h:[0,.66],b:[.06,.3],m0:[.42,.98,-.34],m1:[.42,.98,-.06],p0:[0,.119,-.6],p1:[0,.119,.8],c:[0,0,-1],j:1}]
+  };
+  for(const id in POSES)['haut','bas','gauche','droite'].forEach((d,k)=>{const v=pose(POSES[id][k]);G[d+'@'+id]=()=>v.slice()});
+ }
+
  // L'autre bras, pour ne pas refaire deux fois la même phrase.
- const miroir=v=>{const w=v.slice();w[3]=PI-v[3];w[4]=PI-v[4];for(let i=0;i<2;i++){const a=6+6*i,b=9+6*i;for(let j=0;j<3;j++){const s=j===2?-1:1;w[a+j]=s*v[b+j];w[b+j]=s*v[a+j]}}w[18]=v[19];w[19]=v[18];return w};
+ const miroir=v=>{const w=v.slice();w[3]=PI-v[3];w[4]=PI-v[4];for(let i=0;i<2;i++){const a=6+6*i,b=9+6*i;for(let j=0;j<3;j++){const s=j===2?-1:1;w[a+j]=s*v[b+j];w[b+j]=s*v[a+j]}}w[18]=v[19];w[19]=v[18];w[23]=-v[23];return w};
  const SYMETRIQUES=new Set(['parle','explique','nuque','pense','timide','hausse','ecoute','main_visage','rit']);
 
  // ── LE RÉVEIL. Il se tourne sous la couette ; le montage le retrouve assis au bord du lit : les poses clés posent le poids quelque part (dos, mains, hanches, talons).
@@ -100543,6 +100571,25 @@ const sac=(()=>{
   (h.suivent??=[]).push(suit);
   return ()=>{h.suivent=h.suivent.filter(f=>f!==suit);for(const f of ote)f();for(const x of objets){x.removeFromParent();x.traverse(q=>q.geometry?.dispose())}};
  }
+ // Refaire un geste d'Ewan ou d'Alessia : le club ou le pinceau dans les mains de qui le répète, dans le sens que demande la pose (c, gestes.js).
+ // Rend de quoi le ranger. Du bout au poing, puis la longueur gardée : le pinceau du dos est trop long pour se lire.
+ const MANCHES={ewan:[p=>p.club,1.06,1],alessia:[p=>p.veste.getObjectByName('alessia-pinceau'),1.15,.5]};
+ function manier(qui){
+  if(!MANCHES[qui])return ()=>{};
+  const [source,L,long]=MANCHES[qui],coach=recit.who(qui),modele=source(coach.body().parts),dos=qui==='alessia',ote=[];
+  for(const h of dos?[recit.hero,coach]:[recit.hero]){
+   const p=h.body().parts,corps=p.main1.parent,o=modele.clone();o.visible=true;o.scale.set(1.15,long,1.15);corps.add(o);
+   for(const s of [1,-1]){const m=p['main'+s],g=m.geometry;m.geometry=refermer(g,s,.075);ote.push(()=>{m.geometry.dispose();m.geometry=g})}
+   const suit=()=>{
+    ay.set(.1,0,0).applyQuaternion(p['main-1'].quaternion).add(p['main-1'].position);ax.set(h.v[20],h.v[21],h.v[22]).normalize();
+    // La tête de l'outil s'arrête au sol.
+    const bas=(.1-corps.position.y-ay.y)/L;if(ax.y<bas){ax.y=0;ax.setLength(Math.sqrt(1-bas*bas));ax.y=bas}
+    o.position.copy(ay).addScaledVector(ax,L);o.rotation.set(Math.asin(max(-1,min(1,-ax.z))),0,Math.atan2(ax.x,-ax.y),'ZXY')};
+   (h.suivent??=[]).push(suit);ote.push(()=>{h.suivent=h.suivent.filter(f=>f!==suit);o.removeFromParent()});
+  }
+  if(dos){modele.visible=false;ote.push(()=>{modele.visible=true})}
+  return ()=>{for(const f of ote)f()};
+ }
  // Un objet gagné, présenté puis rangé : dans la main levée, ou dans les deux s'il est large.
  const lever=function*(id,n=54){
   annoncer(id);const h=recit.hero;
@@ -100685,7 +100732,7 @@ const sac=(()=>{
     mot(txt('jetons',{n:p.objets.jetons||0}),x+W-30,y+34,27,'#ffd23a','right');const q=rayon[i],Y=y+H-104;outlined(txt('item_'+q),x+32,Y,38,paper,'left',W-70);menus.texte(txt('item_effet_'+q),x+32,Y+42,W-60,23,'#cfc4e8');c.restore();directions([backHelp],84)}};
   return pan;
  }
- return {objet,epingle,accrocher,decouvrir,trouvailles,ramasser,prendre,lever,annoncer,gagnes,quitter,recevoir,menu,etal,tenir,PLATS,photo,dessine,CACHES,CATS,GLYPHES,FORMES,METAL,PLACES,image,reste,cle};
+ return {objet,epingle,accrocher,decouvrir,trouvailles,ramasser,prendre,lever,annoncer,gagnes,quitter,recevoir,menu,etal,tenir,manier,PLATS,photo,dessine,CACHES,CATS,GLYPHES,FORMES,METAL,PLACES,image,reste,cle};
 })();
 
 </script><script>
@@ -103749,8 +103796,9 @@ const jeux=(()=>{
  // ── Refaire un geste. Le modèle montre, le joueur répond avec les quatre directions : chaque geste part du côté de sa flèche, les deux corps face à la caméra. suites : longueurs. Rend le nombre d'erreurs.
  function mimer({qui,suites=[3,4,5],vite=54}){
   // tenu : la direction encore appuyée. Garder la pose ne la rejoue pas (la répétition des menus compterait une faute).
-  const gestes={up:'haut',down:'bas',left:'gauche',right:'droite'},D=Object.keys(gestes);let tenu=null,tour=0,l=[],i=0,n=-24,phase='apprend',fautes=0,rate=0,allume=null,seed=R.P.temps|0;const hasard=()=>D[(seed=(seed*1103515245+12345)&0x7fffffff)>>8&3],nouvelle=()=>{l=[];while(l.length<suites[tour]){const d=hasard();if(d!==l.at(-1))l.push(d)}i=0;n=0;phase='montre'};
+  const gestes=Object.fromEntries(['up','down','left','right'].map((d,k)=>[d,['haut','bas','gauche','droite'][k]+'@'+qui])),D=Object.keys(gestes);let tenu=null,tour=0,l=[],i=0,n=-24,phase='apprend',fautes=0,rate=0,allume=null,seed=R.P.temps|0;const hasard=()=>D[(seed=(seed*1103515245+12345)&0x7fffffff)>>8&3],nouvelle=()=>{l=[];while(l.length<suites[tour]){const d=hasard();if(d!==l.at(-1))l.push(d)}i=0;n=0;phase='montre'};
   const oeil=monde.shot.p;for(const h of [H(),R.who(qui)]){h.face(oeil.x,oeil.z);h.lx=h.lz=null}
+  const ranger=sac.manier(qui),fini=()=>{ranger();pan.close(fautes)};
   const pan={plein:true,get attendu(){return phase==='joue'?l[i]:null},
    nav(cmd){if(phase==='apprend'&&cmd==='ok'){if(n>50)n=1e4;return}if(!gestes[cmd]||cmd===tenu)return;tenu=cmd;if(phase!=='joue')return;
     R.joue('hero',gestes[cmd]);allume={cmd,n:16};if(cmd===l[i]){sound('hist',0,.5,'spark');if(++i===l.length){phase='bien';n=0}}else{fautes++;rate=1;phase='non';n=0;sound('juggle',0,1,'rate')}},
@@ -103758,11 +103806,11 @@ const jeux=(()=>{
     n++;const u=story.entree;if(!u||hypot(u.x,u.y)<.3)tenu=null;if(allume&&--allume.n<=0)allume=null;const h=R.who(qui);
     if(phase==='apprend'){const k=floor(n/50);if(k>=4){R.joue('hero','attente');nouvelle();return}if(n%50===1){R.joue(qui,gestes[D[k]]);R.joue('hero',gestes[D[k]]);allume={cmd:D[k],n:44}}}
     else if(phase==='montre'){const k=floor((n-20)/vite);if(k>=l.length){R.joue(qui,'attente');phase='joue';n=0}else if(n>=20&&(n-20)%vite===0){R.joue(qui,gestes[l[k]]);sound('syllabe',0,h?.timbre||1)}else if(n>20&&(n-20)%vite===vite-7)R.joue(qui,'attente')}
-    else if(phase==='bien'&&n>34){R.joue('hero','attente');if(++tour>=suites.length){pan.close(fautes);return}nouvelle()}
-    else if(phase==='non'&&n>40){R.joue('hero','attente');if(fautes>=4){pan.close(fautes);return}i=0;n=0;phase='montre'}},
+    else if(phase==='bien'&&n>34){R.joue('hero','attente');if(++tour>=suites.length){fini();return}nouvelle()}
+    else if(phase==='non'&&n>40){R.joue('hero','attente');if(fautes>=4){fini();return}i=0;n=0;phase='montre'}},
    draw(){
-    const apprend=phase==='apprend',q=apprend||phase==='montre'?R.who(qui):H();if(!q)return;const [X,Y]=ecran(q.x,q.y+3.4*(q.K||q.size||1),q.z);
-    if(apprend&&allume)chevron(X,max(90,Y-30),allume.cmd,44,'#ffd24a');
+    // Entre les deux, à hauteur des mains levées du coach : la flèche ne les couvre jamais.
+    if(phase==='apprend'&&allume){const h=H(),q=R.who(qui),[X,Y]=ecran((q.x+h.x)/2,q.y+3*(q.K||q.size||1),(q.z+h.z)/2);chevron(X,max(90,Y),allume.cmd,44,'#ffd24a')}
     if(phase!=='apprend'&&phase!=='montre'){for(const d of D){const [a,b]={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[d];chevron(800+a*62,790+b*48,d,allume?.cmd===d?34:26,allume?.cmd===d?(phase==='non'?'#ff6a5a':'#ffd24a'):'#fdf6e6')}for(let k=0;k<l.length;k++)disk(800+(k-(l.length-1)/2)*30,690,8,k<i?'#ffd24a':'rgba(255,255,255,.3)')}
     for(const d of D){const [a,b]={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[d];zones.push({x:800+a*62-40,y:790+b*48-34,w:80,h:68,cmd:d})}}};
   return pan;
@@ -103961,7 +104009,7 @@ const chapitreVoie=o=>{
  // Refaire son geste, tous deux face à la caméra. Réussi presque sans erreur, le coach s'arrête : ce n'est pas normal. Personne ne dit ce que c'est.
  function* essayer(i,id){
   const dit=(k,g,m,q)=>say(id,'voie_'+id+'_'+k,{geste:g,humeur:m,...q}),h=H(),c=R.who(id),d=Math.hypot(h.x-c.x,h.z-c.z)||1,mx=(h.x+c.x)/2,mz=(h.z+c.z)/2,u=(h.x-c.x)/d,w=(h.z-c.z)/d;yield* dit('d','explique','calme');
-  const r=4.6+2.6*(c.K||c.size||1);cut([mx-w*r,h.y+2,mz+u*r],[mx,h.y+1.6,mz],42);for(const g of R.suite)g.visible=false;for(const q of ['hero',id])joue(q,'attente','decide');
+  const r=4.6+2.6*(c.K||c.size||1);cut([mx-w*r,h.y+2,mz+u*r],[mx,h.y+1.85,mz],44);for(const g of R.suite)g.visible=false;for(const q of ['hero',id])joue(q,'attente','decide');
   const f=yield* R.ouvrir(jeux.mimer({qui:id,vite:[50,60,46,60,48,54,50,52,64,56,50][i]}));joue('hero','attente','content');joue(id,'attente');tourne('hero',id);tourne(id,'hero');for(const g of R.suite)g.visible=true;const bien=f<2;
   if(bien){joue(id,'attente','surprise');R.shoot(id,h,'gros');yield* wait(54);yield* dit('c','pense','surprise',{plan:'gros'});flag('aisance',(flag('aisance')||0)+1);flag('tech_'+i,true);Partie.nouer(P(),id,2);if(!flag('essai_'+i))yield* combat.gains({xp:18,maitrise:[i,20]},true)}else yield* dit('r','rit','rire');
   flag('essai_'+i,Math.max(flag('essai_'+i)||0,bien?2:1));Partie.lier(P(),id,bien?4:3);
@@ -104320,7 +104368,7 @@ const chapitreFestival=o=>{
   const A='alessia',a=(k,g,m,q)=>say(A,'fresque_'+k,{geste:g,humeur:m,...q});if(flag('fresque_finie')){yield* a('fin','hanches','content');return}
   if(!flag('alessia_vue')){yield* a('1','montre_haut','joie');yield* a(Partie.lien(P(),'alessia')?'2b':'2','rit','rire');yield* dit('mei','mei_mur','pense','calme');flag('alessia_vue',true)}
   yield* a('3','explique','content',{plan:'gros'});const k=yield* choix('fresque_a','fresque_b','fresque_c','fresque_d');joue(A,'attente','surprise');yield* wait(30);yield* a('4'+'abcd'[k],k===3?'pense':'enthousiaste',k===3?'doux':'joie');yield* a('5','donne','decide');yield* fade(1,10);
-  scene(un(A,{x:-41.6,z:-2.2,dir:E}),un('ren',{x:-42,z:4.6,dir:O,geste:'peint'}),un('mei',{x:-42,z:3,dir:O,geste:'peint'}),...[-6,-4.4,5.9].map((z,i)=>({...gens('peintre'+i,20+i*3,{nom:'eleve'}),x:-42,z,dir:O,geste:'peint'})));place('hero',-41.6,.2,E);cut([-35.6,2.1,-1],[-42,1.5,-1],40);yield* fade(0,10);yield* R.ouvrir(jeux.mimer({qui:A}));
+  scene(un(A,{x:-41.6,z:-2.2,dir:E}),un('ren',{x:-42,z:4.6,dir:O,geste:'peint'}),un('mei',{x:-42,z:3,dir:O,geste:'peint'}),...[-6,-4.4,5.9].map((z,i)=>({...gens('peintre'+i,20+i*3,{nom:'eleve'}),x:-42,z,dir:O,geste:'peint'})));place('hero',-41.6,.2,E);cut([-35.6,2.1,-1],[-42,1.7,-1],48);yield* fade(0,10);yield* R.ouvrir(jeux.mimer({qui:A}));
   joue('ren','peint','surprise');cut([-39.4,1.6,6],[-42,1.35,4],36);yield* dit('ren','main','peint','surprise',{cam:false,a:'mei'});yield* dit('mei','main2','peint','joie',{cam:false,a:'ren'});yield* a('6','rit','rire',{cam:false});yield* fade(1,24);flag('fresque',k+1);flag('fresque_finie',true);place('hero',-37,.6,O);place(A,-37.2,-1.2,O);place('ren',-36.8,2.2,O);place('mei',-36.9,3.6,O);for(const q of ['hero',A,'ren','mei'])joue(q,'attente','surprise');cut([-31,2.4,.4],[-44,2.4,.2],34);yield* fade(0,40);glide([-27.6,2.6,.6],[-44,2.3,.2],44,200);sound('hist',0,.6,'spark');yield* wait(200);
   yield* a('7','hanches','doux',{cam:false,lent:true});yield* dit('mei','celadon','montre','content',{cam:false,a:A});yield* a('8','ecoute','surprise',{cam:false});yield* a('9','rit','rire',{cam:false});yield* jeux.photo('fresque');yield* combat.gains({xp:30},true);yield* sac.recevoir('fresque');yield* o.finFondu(escorte);
  };
