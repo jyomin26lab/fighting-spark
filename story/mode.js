@@ -22,6 +22,9 @@ const story=(()=>{
   nav(cmd,d){if(screenId==='histoire'){if(cine.passage.on){if(cmd==='ok'||cmd==='back')cine.passage.passer()}else menus.sauvegardes.nav(cmd,d)}else recit.nav(cmd,d)},
   // Smash ou spécial tenu : sprint.
   step(u){entree=u;if(screenId==='histoire'){if(!cine.passage.pas())menus.sauvegardes.step();return}if(u)u.sprint=u.heavy||u.special;recit.step(u)},
+  // Glisser la souris ou un doigt sur l'image tourne la caméra, en promenade seulement.
+  get promene(){return screenId==='aventure'&&!!recit.L&&!recit.scene&&!recit.over},
+  tourner(dx,dy){if(this.promene)monde.tourner(recit.L,recit.hero,-.004*dx,.003*dy)},
   draw(t){if(screenId==='histoire'){if(cine.passage.on)cine.passage.draw(t);else menus.sauvegardes.draw(t)}else recit.draw(t)},
   hover(z){if(screenId==='histoire')menus.sauvegardes.hover?.(z);else recit.hover(z)},
   // Combat : mêmes règles que le reste du jeu, préparées par combat.js.

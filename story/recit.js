@@ -16,11 +16,12 @@ const recit=(()=>{
   if(L?.id==='foyer'&&id==='residentiel')velo.rentrer();
   if(L){L.root.visible=false;for(const h of gens)h.hide()}
   if(hikari.all[id]){while(!hikari.avancer(id,1e9,x,z));hikari.menage(id)}
-  L=monde.here=monde.open(id);const big=L.def.morceaux.length>1;
+  // D'un quartier à l'autre, la caméra tournée par le joueur garde son cap. Un intérieur a son propre cadre.
+  const cap=L?.def.vaste&&eye.orbit?eye.yaw-eye.cote:null;L=monde.here=monde.open(id);if(!L.def.vaste||cap==null)eye.orbit=0;else{const a=cap-(monde.vueAt(L,x,z).yaw||0);eye.orbit=atan2(sin(a),cos(a))}if(!L.def.vaste)eye.tilt=0;const big=L.def.morceaux.length>1;
   if(L.def.vaste);else if(big){for(const m of L.def.morceaux)if(hypot(m.x-x,m.z-z)-m.r<46)L.build(m)}else L.load(0,0,0,true);
   Object.assign(hero,{x,z,dir,turn:dir,path:null,moved:0,net:true,visible:true,geste:'attente',humeur:'calme',couche:false,mime:null,oeilMi:null,haut:0,lx:null,lz:null,trace:[[x,z]],driven:true});hero.y=L.ground(x,z,9);
   seuil=L.spots.find(s=>s.vers&&hypot(s.x-x,s.z-z)<s.r)||null;P.lieu={id,x,z,dir};peupler();
-  suite.forEach((h,i)=>{Object.assign(h,{x,z,at:null,rang:i+1,suit:hero,path:null})});monde.shot=null;eye.orbit=0;monde.suivre(L,hero,true);
+  suite.forEach((h,i)=>{Object.assign(h,{x,z,at:null,rang:i+1,suit:hero,path:null})});monde.shot=null;monde.suivre(L,hero,true);
  }
  // Les gens présents ici, à ce moment de l'histoire. Un habitant déjà connu garde son corps : le modèle n'est fabriqué qu'une fois.
  function peupler(){
@@ -176,7 +177,7 @@ const recit=(()=>{
  // Le joueur marche : stick à fond ou clavier, il court ; à moitié ou bouclier tenu, il marche.
  function bouger(u){
   u=encas.pas(navigation.conduire(u));
-  const X=u?.x||0,Y=u?.y||0,m=min(1,hypot(X,Y)),w=eye.yaw;eye.orbit=mix(eye.orbit,(u?.rx||0)*-.7,.08);if(abs(eye.orbit)<.004)eye.orbit=0;
+  const X=u?.x||0,Y=u?.y||0,m=min(1,hypot(X,Y)),rx=u?.rx||0,ry=u?.ry||0;if(rx||ry)monde.tourner(L,hero,-.05*rx*abs(rx),-.03*ry*abs(ry));const w=eye.yaw;
   if(!velo.rouler(u,X,Y,m,w)){hero.driven=true;const px=hero.x,pz=hero.z,top=m<.12||veil.k>.5?0:m<.72||u.guard?WALK*max(.55,min(1,m/.6)):(L.def.interieur?RUN*.74:u.sprint?SPRINT:RUN)*Regles.allure(P);
   hero.elan=(hero.elan||0)+(top-(hero.elan||0))*(top?.16:.3);if(hero.elan<.004)hero.elan=0;
   if(top){const dx=cos(w)*X-sin(w)*Y,dz=-sin(w)*X-cos(w)*Y;hero.dir=atan2(-dz,dx)}
@@ -247,7 +248,7 @@ const recit=(()=>{
  // devant : quand un écran le montre de près (profil, sac, niveau), personne ne passe entre l'objectif et lui.
  function mondeVu(t){
   const D=L.def.heures[P.heure]||L.def.heures.matin,free=monde.shot,F=free?.p||hero;
-  clearWorld();L.root.visible=true;monde.cadre(flou);monde.percer(L,hero,!free&&!L.def.interieur);if(L.def.vaste)hikari.fondre(L,free||veil.k>.9);const cx=lens.position.x,cz=lens.position.z;
+  clearWorld();L.root.visible=true;monde.cadre(flou);monde.percer(L,hero,!free&&(!L.def.interieur||!!eye.orbit));if(L.def.vaste)hikari.fondre(L,free||veil.k>.9);const cx=lens.position.x,cz=lens.position.z;
   for(const a of L.anims){const d=hypot(a.x-cx,a.z-cz);a.o.visible=!a.o.userData.range&&d<a.far+(free?20:8);if(a.o.visible)a.fn(a.o,t)}
   const sky=monde.ciel(...(L.def.interieur&&free&&free.k>.5&&act.ambiance==='veille'?NUIT:D.ciel));sky.visible=true;sky.position.set(cx,0,cz);if(L.def.horizon)hikari.horizon(L.id,P.heure).position.set(cx,(L.def.base||0)-1,cz);
   monde.dehors.value.setRGB(...DEHORS[P.heure]||[1,1,1]);monde.uPas.value.set(hero.x,hero.y,hero.z);monde.vole(t);hero.draw(t);let made=0;const devant=over&&free&&!over.plein?hypot(hero.x-cx,hero.z-cz)+1.6:0;for(const h of gens){const loin=hypot(h.x-cx,h.z-cz),seen=loin>devant&&loin<(h.loin||44)*(free?1.9:1);if(!seen){h.hide();continue}if(!h.rig){if(made++&&veil.k<1)continue}
