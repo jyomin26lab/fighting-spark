@@ -7,7 +7,7 @@ const interieurs=(()=>{
  const dedans=(light,def)=>{const o=light==='labo'?0x0d1a24:0x231712,nuit=['dedans_'+light,{haut:o,bas:o,sol:o,n:0}];return {pas:light==='labo'?'carrelage':'bois',...def,interieur:1,heures:{aube:{light,ciel:nuit},matin:{light,ciel:nuit},...Object.fromEntries(['soir','nuit'].map(h=>[h,{light:light==='foyer'?'foyer_soir':light,ciel:nuit}]))}}};
  // Sol et trois murs. trous : [x0,x1] passages dans le mur du fond ; cote : passages [z0,z1] des murs latéraux {o,e}.
  function salle(k,x0,z0,x1,z1,h,{sol=[0xd8a468,0xcc965a,0xe0b078],mur=0xf4e8d2,bas=0xb88050,lattes=1,trous=[],o,e,plinthe=.9,carreaux,papier}={}){
-  const b=k.b,W=x1-x0,D=z1-z0;b.interieur=true;
+  const b=k.b,W=x1-x0,D=z1-z0;b.interieur=true;k.lieu.murs=[x0,z0,x1,h];
   if(carreaux)b.en('carreau',()=>{const nx=round(W/carreaux),nz=round(D/carreaux);for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)b.rect(x0+W*i/nx,z0+D*j/nz,x0+W*(i+1)/nx,z0+D*(j+1)/nz,0,sol[(i+j)%2])});
   else{const n=round(D/.42);for(let j=0;j<n;j++){let x=x0;let i=0;while(x<x1){const w=min(x1-x,2.2+2*noise(j*3.1+i*7.7)),Z=z0+D*j/n;b.rect(x,Z,x+w-.03,Z+D/n-.03,0,sol[floor(noise(i*5+j*2.3)*sol.length)]);x+=w;i++}}b.rect(x0,z0,x1,z1,-.012,shade(sol[0],.6))}
   // Au bord ouvert, le sol se perd dans l'ombre ; au-dessus de la corniche, les murs aussi : la pièce n'est plus une boîte posée dans le noir.

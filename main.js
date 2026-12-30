@@ -277,17 +277,23 @@ function pointer(e){
  const [x,y]=pointAt(e);
  return zones.find(z=>x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<z.y+z.h);
 }
+// Caméra de l'Histoire à la souris ou au doigt : la prise en cours. Un glissé n'est pas un clic.
+let prise=null;
 front.onpointermove=e=>{
  if(screenId==='setup'){setup.pointer('move',...pointAt(e),e);return}
- const z=pointer(e);front.style.cursor=z?'pointer':'default';
+ if(prise&&e.buttons){
+  if(e.pointerId!==prise.id)return;const [x,y]=pointAt(e);prise.loin||=Math.hypot(x-prise.x0,y-prise.y0)>10;
+  if(prise.loin)story.tourner(x-prise.x,y-prise.y);prise.x=x;prise.y=y;return}
+ const z=pointer(e);front.style.cursor=z?'pointer':story.promene?'grab':'default';
  if(e.buttons)arcade.drag(...pointAt(e));
  if(z&&z.i!=null&&screenId!=='select'&&!capture&&!arcade.busy)cursor=z.i;
  if(z&&story.handles(screenId))story.hover(z);
 };
-front.onpointerup=front.onpointercancel=e=>{if(screenId==='setup')setup.pointer('up',...pointAt(e),e)};
-front.onpointerdown=e=>{if(screenId==='setup'){if(!e.button)setup.pointer('down',...pointAt(e),e)}else if(screenId==='loading'&&!e.button)loading.click();else if(!e.button&&arcade.drag(...pointAt(e),true))front.setPointerCapture(e.pointerId)};
+front.onpointerup=front.onpointercancel=e=>{if(prise?.id===e.pointerId)prise.tenue=false;if(screenId==='setup')setup.pointer('up',...pointAt(e),e)};
+front.onpointerdown=e=>{if(screenId==='setup'){if(!e.button)setup.pointer('down',...pointAt(e),e)}else if(screenId==='loading'&&!e.button)loading.click();else if(story.promene){if(!e.button&&!prise?.tenue){const [x,y]=pointAt(e);prise={id:e.pointerId,x,y,x0:x,y0:y,tenue:true};front.setPointerCapture(e.pointerId)}}else if(!e.button&&arcade.drag(...pointAt(e),true))front.setPointerCapture(e.pointerId)};
 front.onclick=e=>{
  audioOn();if(screenId==='boot'){boot.press();return}if(screenId==='intro'){opening.press();return}if(screenId==='setup'){setup.pointer('click',...pointAt(e),e);return}
+ if(prise?.loin){prise=null;return}
  const z=pointer(e);if(!z||capture)return;
  if(story.handles(screenId)){story.hover(z);if(recit.over?.clic?.(z))return}
  if(z.i!=null&&!z.cmd){
