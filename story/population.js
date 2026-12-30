@@ -35,6 +35,13 @@ const population=(()=>{
   lueur(h,t){const o=jouet(h,'lueur',b=>b.lum(()=>{b.blob(0,0,0,.1,.1,.1,0xffe88a,2,0);for(let i=0;i<6;i++){const a=i*TAU/6;b.tri([.14*cos(a),.14*sin(a),0],[.22*cos(a+.1),.22*sin(a+.1),0],[.22*cos(a-.1),.22*sin(a-.1),0],0xffd23a)}}));o.position.set(.45,1.25+.05*sin(t*2),.1);o.rotation.x=t;o.scale.setScalar(.8+.25*sin(t*2.6))},
   champignons(h){jouet(h,'champis',b=>{for(let i=0;i<9;i++){const a=i*1.1+.4,r=.75+.35*noise(i),s=.7+.7*noise(i+4),x=r*cos(a),z=r*sin(a);b.cyl(x,0,z,.05*s,.04*s,.16*s,6,0xf6ecd8);b.blob(x,.19*s,z,.13*s,.08*s,.13*s,[0xe8402a,0xc88a4a,0xf0c23a][i%3],i,.05)}})},
   cactus(h){jouet(h,'cactus',b=>{b.cyl(.62,0,-.3,.12,.16,.2,7,0xc8623a);b.cyl(.62,.18,-.3,.1,.09,.34,8,0x4a9a4a);b.bar([.7,.3,-.3],[.82,.42,-.3],.07,0x4a9a4a);if(q('pousse')===99)b.blob(.62,.55,-.3,.06,.05,.06,0xff7ab8,2,.1)})},
+  // Swann : une aiguille et trois fils qui tournent autour de ses mains. À la démonstration, deux cents fils et une barre de trois cents kilos.
+  fils(h,t){for(let i=0;i<3;i++){const o=jouet(h,'fil'+i,b=>b.lum(()=>{for(let j=0;j<14;j++){const a=j*.32,c=(j+1)*.32,r=.34+.05*i;b.bar([r*cos(a),.05*sin(a*3),r*sin(a)],[r*cos(c),.05*sin(c*3),r*sin(c)],.012,[0xff6ab0,0x5ad0ff,0xffd23a][i])}}));o.position.set(.42,1.25+.16*i,0);o.rotation.set(.3*sin(t+i),t*(1.4+.4*i),.2*cos(t*1.3+i))}
+   const B=jouet(h,'barre',b=>{b.cyl(0,0,0,.05,.05,.01,6,0xb8c0cc);b.bar([0,0,-1.5],[0,0,1.5],.05,0xb8c0cc);for(const s of [-1,1])for(let i=0;i<3;i++)b.at(0,0,s*(1+.17*i),0,()=>b.blob(0,0,0,.44-.05*i,.44-.05*i,.08,[0x26304a,0xe8402a,0x26304a][i],i,0))}),L=jouet(h,'trame',b=>b.lum(()=>{for(let i=0;i<26;i++){const u=(i-12.5)/12.5;b.bar([.5,1.35,.22*Math.sign(u)],[2.4,2.05+.06*sin(i*2.4),u*.95],.011,[0xff6ab0,0x5ad0ff,0xffd23a,0xffffff][i%4])}}));
+   B.visible=!!h.barre;L.visible=h.barre>1;const v=h.leve=(h.leve||0)+((L.visible?1:0)-(h.leve||0))*.05;B.position.set(2.4,.45+1.6*v+.02*sin(t*3)*v,0);L.scale.set(1,.55+.45*v,1)},
+  // Maud : une grue de papier qui bat des ailes au-dessus de sa main.
+  grue(h,t){const o=jouet(h,'grue',b=>{b.tri([-.2,0,0],[.12,.02,.05],[.12,.02,-.05],0xfffaf0);b.tri([.1,0,.02],[.1,0,-.02],[.3,.2,0],0xfffaf0);b.tri([.3,.2,0],[.27,.15,.01],[.38,.15,0],0xff2fa6);b.tri([-.16,0,.02],[-.16,0,-.02],[-.4,.14,0],0xfffaf0)}),A=jouet(h,'ailes',b=>{for(const s of [-1,1]){b.tri([.09,0,s*.03],[-.12,0,s*.03],[-.03,.06,s*.42],0xf4ecff);b.tri([-.12,0,s*.03],[.09,0,s*.03],[-.03,.06,s*.42],0x1fd8cf)}});
+   o.position.set(.62+.12*sin(t*.9),1.95+.1*sin(t*1.7),.1);o.rotation.y=A.rotation.y=.6*sin(t*.5);A.position.copy(o.position);A.scale.y=1+4*sin(t*9)},
   biscuits(h){jouet(h,'stand',b=>{b.box(.95,0,0,.6,.86,1.5,0x3a8a5a);b.box(.95,.86,0,.7,.05,1.6,0xfff4e0);for(let i=0;i<9;i++)b.cyl(.82+.13*(i%3),.91,-.3+.16*floor(i/3),.06,.06,.03,7,0xc88a4a);b.bar([.9,.91,.55],[.98,1.6,.55],.03,0xb8c0cc);b.bar([.98,1.6,.55],[.98,1.6,.4],.05,0x8a94a8)})},
   spectacle(h,t){spark.etincelles(h,t);for(let i=0;i<5;i++){const o=jouet(h,'carton'+i,b=>b.etoile(0,0,0,.13,[0xffd23a,0xff8a5a,0x8ad0ff][i%3],.03)),a=t*.9+i*TAU/5;o.position.set(.95*cos(a),1.5+.35*sin(t*1.6+i*2),.95*sin(a));o.rotation.y=-a}}
  };
@@ -82,6 +89,8 @@ const population=(()=>{
    ['ottoline',55.54,-4.82,S,'assis','fin chignon c4 p0 cils uniforme jupe bottines rondes #6a4a9a #ffd23a #3a2a5a #20242e',{jour:1}],
    ['yann',-9.1,-6.8,-.4,'assis','moyen court c2 p4 blouse pantalon course #f4fbff #e8402a #26346a #ffffff',{nuit:1}],
    ['brune',4.5,72,S,'dos','costaud queue c1 p3 cils uniforme pantalon bottines casquette #26346a #c8d8ff #1e2438 #14161e',{nuit:1}],
+   ['maud',18.6,11.4,S,'montre_objet','17 elance long c0 p1 cils chemise jupe basses rondes #f4ecff #1fd8cf #5a22b8 #ffffff',{geste:'recoit',extra:objets.grue,jour:1}],
+   ['ludivine',26.4,10.6,S,'telephone','moyen boucle c4 p2 cils chemise pantalon bottines lunettes #e8dcc8 #3a6ad8 #26304a #3a2a20',{outil:'telephone'}],
    ['couple_a',10.4,10,S,'montre','elance long c5 p0 cils tee short sandales casquette #ff9a5a #ffffff #e8d8b0 #8a5a3a',{jour:1}],
    ['couple_b',12,10.4,S,'telephone','rond court c4 p0 barbe chemise bermuda sandales lunettes #4ab4a0 #fff0c0 #c8b890 #6a4a3a',{outil:'telephone',jour:1}]],
   plage:p=>[
@@ -112,6 +121,9 @@ const population=(()=>{
    ['nour',52,-107,O,'telephone','13 elance queue c0 p3 cils capuche jogging basses casque #26304a #ffe88a #26304a #ffffff',{extra:objets.lampe,jour:1,...(q('prodige')===99?{x:45.2,z:-103.4,dir:S,geste:'incline'}:{})}],
    ['temoin_van',146,122,S,'montre','rond court c7 p0 barbe chemise pantalon basses casquette #a88a5a #fff4e0 #4a4a4a #3a2a20',{geste:'pense',nuit:1}],
    ['titouan',-31,152,S,'assis_sol','15 moyen carre c3 p1 raye bermuda basses casquette #4a4a6a #ff8a5a #c8a870 #ffffff',{}],
+   ['axel',109,49,S,'swing','18 elance meche c5 p1 sport short course bandeau #ffffff #1256e8 #1256e8 #3fe4ff',{jour:1,humeur:'joie'}],
+   ['honore',q('grandsperes')===99?24:-22,q('grandsperes')===99?58:56,S,'explique','moyen court c8 p1 barbe chemise pantalon basses echarpe #fffaf0 #9c1426 #5a5a6a #3a2a20',{geste:'hanches',jour:1,humeur:'calme'}],
+   ['raymond',26.2,58,S,'garde','costaud rase c8 p5 barbe teddy pantalon montantes bonnet #1c1720 #f07a12 #4a4a3a #3a2a20',{geste:'dos',jour:1,humeur:'calme'}],
    ['finaliste',-120,-66,E,'etire','14 elance court c5 p2 debardeur short course bandeau #ffffff #e8402a #e8402a #ffe04a',{jour:1}]],
   scolaire:p=>[
    ['six',18.4,-41.6,E,'balance','14 elance court c0 p5 basket short montantes bandeau #6a4ae8 #ffd23a #6a4ae8 #ffffff',{jour:1}],
@@ -133,14 +145,31 @@ const population=(()=>{
    ['fan',-30,84,E,'enthousiaste','13 rond couettes c11 p1 y4 cils tee jupe montantes bandeau #ff6ab0 #ffe04a #7a4ae8 #ffffff',{jour:1}],
    ['club',98,-116,S,'salut','14 fin court c5 p0 chemise bermuda basses visiere #8ae08a #ffffff #f0e8d0 #ffffff',{extra:objets.biscuits,jour:1}],
    ['prof_sport',-108,-94,S,'dos','costaud queue c7 p2 cils sport jogging course visiere #e8402a #ffffff #26304a #ffffff',{jour:1}],
-   ['jardinier',42,-62,O,'hanches','moyen court c7 p4 barbe tablier pantalon bottines casquette #6a8a3a #fff0c8 #5a4a3a #3a2a20',{outil:'arrosoir',geste:'arrose'}]]
+   ['jardinier',42,-62,O,'hanches','moyen court c7 p4 barbe tablier pantalon bottines casquette #6a8a3a #fff0c8 #5a4a3a #3a2a20',{outil:'arrosoir',geste:'arrose'}],
+   // Les délégués, un par famille, sous leurs drapeaux.
+   ['del_voie',-119.4,31.4,S,'dos','16 elance chignon c0 p1 kimono pantalon sandales #fffaf0 #9c1426 #9c1426 #3a2a20',{jour:1,humeur:'calme'}],
+   ['del_ring',151,-29.4,S,'hanches','16 costaud court c2 p4 debardeur short montantes bandeau #1c1720 #f07a12 #1c1720 #ffffff',{jour:1,humeur:'joie'}],
+   ['del_stade',-101,-90.4,S,'attente','15 elance queue c4 p1 cils technique jupe course visiere #1256e8 #3fe4ff #ffffff #ffffff',{geste:'swing',jour:1,humeur:'calme'}],
+   ['del_atelier',80,34,S,'montre','15 fin carre c12 p5 cils surchemise pantalon bottines lunettes #5a22b8 #ff2fa6 #26203a #1fd8cf',{geste:'telephone',outil:'telephone',jour:1,humeur:'content'}],
+   // Le ring et le jeune couturier. Le père de Cassius n'est là que le jour où il faut lui parler.
+   ['swann',137.4,-19.6,S,'tape','13 fin meche c6 p1 cils surchemise pantalon basses rondes #fff4e0 #ff2fa6 #5a22b8 #ffffff',{extra:objets.fils,jour:1}],
+   ['cassius',160.6,-29.6,S,'garde','16 costaud rase c0 p6 debardeur short montantes #f07a12 #1c1720 #1c1720 #ffffff',{jour:1,humeur:'decide'}],
+   ['dylan',163,-28.8,O,'rit','15 moyen epis c11 p1 debardeur jogging montantes casquette #1c1720 #f07a12 #4a4a5a #ffffff',{jour:1,humeur:'content'}],
+   ['marceau',158.4,-28,E,'dos','costaud court c7 p6 barbe chemise pantalon bottines #3a2a30 #f07a12 #26202e #1e1a22',{jour:1,humeur:'calme',si:()=>q('pere')>1}],
+   // Le club du jeudi.
+   ['romy',-70,-53.6,S,'enthousiaste','14 rond couettes c10 p2 cils teddy jupe montantes #9c1426 #ff2fa6 #26203a #ffffff',{jour:1,humeur:'joie'}],
+   ['ousmane',-72.4,-52.6,.3,'pense','14 elance afro c0 p6 capuche jogging basses casque #1256e8 #1fd8cf #2a2a3a #ffffff',{jour:1,humeur:'calme'}],
+   ['judith',-67.4,-52.4,O,'katas','13 fin queue c3 p0 cils kimono pantalon sandales echarpe #fffaf0 #5a22b8 #fffaf0 #3a2a20',{jour:1,humeur:'calme'}]]
  };
  // Le portail repeint de Mme Moreau, et l'enfant repeint avec.
  const PHOTO=b=>{b.box(0,-.2,0,.5,.4,.04,0xa8662f);b.box(0,-.17,.022,.44,.34,.01,0xbfe0f0);b.box(0,-.17,.03,.44,.1,.01,0x8ac05a);for(let i=0;i<7;i++)b.box(-.17+i*.045,-.13,.036,.03,.2,.01,0x3aa04a);b.box(-.04,-.02,.04,.3,.02,.01,0x2a8a3a);b.blob(.14,-.03,.05,.035,.04,.015,0x5ac85a,2,0);b.box(.14,-.15,.045,.06,.09,.012,0x4ab84a);b.box(.18,-.1,.05,.012,.08,.012,0xc8a060)};
+ const FILET=b=>{for(const s of [-1,1]){b.cyl(0,0,s*1.9,.16,.12,.06,8,0x4a4a5a);b.box(0,.06,s*1.9,.06,1.5,.06,0xf4f4f4)}for(let i=0;i<7;i++)b.box(0,1+.08*i,0,.015,.015,3.8,0xffffff);for(let i=0;i<20;i++)b.box(0,1,-1.85+i*.195,.012,.5,.012,0xe0e4ee);b.box(0,1.5,0,.03,.06,3.8,0x1256e8);for(const [x,z] of [[.7,.4],[-.5,-1.1],[1,1.2]]){b.cyl(x,0,z,.035,.09,.16,8,0xffffff);b.blob(x,.02,z,.045,.04,.045,0xff2fa6,1,0)}};
  const DECOR={
   chambre:()=>q('cadeau')===99?[chose('photo_portail',1.05,-3.9,PHOTO,()=>{},{haut:1.6})]:[],
   residentiel:()=>q('ballon')<2?[chose('ballon_toit',26.4,106.7,BALLON,()=>{},{haut:2.95})]:[],
   route:()=>[chose('toit_envole',-10.8,233.2,TOIT)],
+  // La salle du deuxième étage, une fois partagée : un filet, et des volants dans les pots de peinture.
+  etage:()=>q('salle')===99?[chose('filet',-1,-5.6,FILET)]:[],
   parc:()=>[q('dessin')>1?CHEVAL(-12,31):CHEVAL(74,-72),chose('fourgon',160,132,FOURGON,()=>{},{loin:120})]
  };
  // Quelques anciens ont maintenant une tête à eux.

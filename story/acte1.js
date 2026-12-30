@@ -472,7 +472,7 @@ const acte1=(()=>{
   if(id==='transit'){R.lancer(function*(){const g=yield* R.ouvrir(cartes.panneau());if(g)yield* EP.transit(g)});return}
   if(id==='serre'){R.lancer(pense('serre_fermee'));return}
   if(id==='barrette'){R.lancer(function*(){joue('hero','genou','surprise');yield* wait(24);P().objets.barrette=1;sound('upgrade');joue('hero','joie','joie');yield* wait(50)});return}
-  if(s.lire)R.lancer(function*(){const h=H();if(s.lire==='affiche_disparu')flag('indice_affiche',true);cut([h.x+1.6,h.y+1.9,h.z+3],[s.x,h.y+1.3,s.z],36);yield* say('hero',s.lire,{cam:false,geste:'pense'});if(s.lire==='affiche_disparu')yield* say('hero','affiche_disparu2',{cam:false,geste:'pense',humeur:'inquiet'})});
+  if(s.lire)R.lancer(function*(){const h=H();if(s.lire==='affiche_disparu')flag('indice_affiche',true);cut([h.x+1.6,h.y+1.9,h.z+3],[s.x,h.y+1.3,s.z],36);yield* say('hero',s.lire==='foyer_tele'&&P().jour%4?'foyer_tele_'+(P().jour%4+1):s.lire,{cam:false,geste:'pense'});if(s.lire==='affiche_disparu')yield* say('hero','affiche_disparu2',{cam:false,geste:'pense',humeur:'inquiet'})});
  }
  const spotVisible=s=>!!s.agir||!(s.id==='portillon'&&flag('raccourci_foret'))&&!(s.id==='barrette'&&(flag('barrette')!==1||P().objets.barrette))&&!(s.id==='lit'&&!P().drapeaux.sac_recu)&&(!!s.lire||['lit','armoire','miroir','portillon','clairiere','sanctuaire','serre','barrette',...(voyage(P())?['transit']:[]),...Object.keys(INDICES)].includes(s.id));
 

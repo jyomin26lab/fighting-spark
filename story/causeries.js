@@ -5,6 +5,7 @@
 // Une voix est une liste de blocs [condition, …répliques]. Le premier bloc jamais entendu dont la condition est vraie est joué, une seule fois.
 //   condition : mots séparés par des espaces, tous vrais ; « ! » nie. Voir TESTS, plus « q:quête=étape » et n'importe quel drapeau (« drapeau », « drapeau=2 »).
 //   suite     : on enchaîne sur le bloc suivant qui convient.   encore : phrases de fond, une par visite, quand le reste a été dit.
+//   urgent    : l'étape d'une quête, jouée avant tout le reste. Pour ajouter une étape à une voix déjà publiée.
 //   réplique  : « clé geste humeur », « quelqu'un>clé geste humeur », ou une fonction ; si elle rend 'encore', le bloc sera rejoué.
 // Les blocs entendus sont comptés par leur rang : n'en ajouter qu'à la fin d'une voix déjà publiée.
 const causeries=(()=>{
@@ -17,7 +18,7 @@ const causeries=(()=>{
   // Les quatre familles : la case du joueur ; la même que celui qui parle ; combien de familles lui ont appris quelque chose. Ce qu'il a fait pour l'une d'elles se lit dans « fam_voie>1 ».
   famille:v=>familles.du(P())===v,notres:(v,k)=>familles.du(P())===familles.fiche(k)?.famille,melange:v=>familles.apprises(P()).length>=+v,chats:v=>Object.keys(P().drapeaux).filter(k=>k.startsWith('n_chat_')).length>=+v,croise:v=>quetes.croise(P())>=+v};
  const juge=(mot,k)=>{const [,nom,arg,op,val]=/^(\w+)(?::(\w+))?(?:([=<>])(\d+))?$/.exec(mot);if(TESTS[nom])return TESTS[nom](arg,k);const v=+(nom==='q'?flag('q_'+arg):flag(nom))||0;return !op?v>0:op==='<'?v<+val:op==='>'?v>+val:+val?v===+val:v<=0};
- const mots=c=>c.split(' ').filter(m=>m&&m!=='suite'&&m!=='encore'),a=(c,m)=>c.split(' ').includes(m),vrai=(c,k)=>mots(c).every(m=>m[0]==='!'?!juge(m.slice(1),k):juge(m,k));
+ const mots=c=>c.split(' ').filter(m=>m&&m!=='suite'&&m!=='encore'&&m!=='urgent'),a=(c,m)=>c.split(' ').includes(m),vrai=(c,k)=>mots(c).every(m=>m[0]==='!'?!juge(m.slice(1),k):juge(m,k));
 
  // Assis, on reste assis : seuls les bras parlent. Une bête n'a pas de réplique : on raconte ce qu'elle fait.
  const jouer=function*(h,l){for(const s of l){if(typeof s==='function'){if((yield* s(h))==='encore')return 'encore';continue}
@@ -25,7 +26,7 @@ const causeries=(()=>{
   const siege=R.who(qui)?.siege;yield* R.say(qui,k,{geste:siege?(/^(assis|lit)$/.test(siege)?'assis_parle':siege):geste||'parle',humeur})}};
  const parler=(k,blocs,origine)=>function*(h){
   const n=min(99,(flag('n_'+k)||0)+1);flag('n_'+k,n);if(blocs.some(([c])=>c.includes('croise:')))flag('ou_'+k+'_'+R.L.id,true);if(n===1&&!h.bete)Partie.lier(P(),k,2);let dit=false;
-  for(const [i,[c,...l]] of blocs.entries()){if(a(c,'encore')||(flag('d_'+k)||0)&1<<i||!vrai(c,k))continue;
+  for(const [i,[c,...l]] of [...blocs.entries()].sort((p,q)=>a(q[1][0],'urgent')-a(p[1][0],'urgent'))){if(a(c,'encore')||(flag('d_'+k)||0)&1<<i||!vrai(c,k))continue;
    if((yield* jouer(h,l))!=='encore')flag('d_'+k,(flag('d_'+k)||0)|1<<i);dit=true;if(!a(c,'suite'))return}
   if(dit)return;if(origine){yield* origine(h);return}
   const fond=blocs.filter(([c])=>a(c,'encore')&&vrai(c,k)).flatMap(b=>b.slice(1)),vus=blocs.filter(([c],i)=>(flag('d_'+k)||0)&1<<i&&vrai(c,k)).flatMap(b=>b.slice(1)).filter(s=>typeof s==='string');

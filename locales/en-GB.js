@@ -189,6 +189,13 @@ locales['en-GB']={
  'story.imp_apres_1':'Hi, Mum! ...Sorry, it\'s meant nicely! The whole hall says hello that way now.',
  'story.v_grandpere_4':'You know, we used to play football on this square back then. The fountain was the goal. I took a lot of baths.',
  'story.cer_t1':'And now, the Stadium! Football, basketball, rugby, swimming... You already know this bunch from TV.',
+ 'story.v_del_stade_2':'You\'re with the Stadium too! So listen up: if you want time on the field, book it before the football club does.',
+ 'story.v_del_stade_3':'Everybody thinks we\'re rich at the Stadium. Football is, sure! At badminton, we\'ve got eight rackets for twelve people.',
+ 'story.v_del_stade_7':'Here, it\'s the Stadium patch! I set one aside for you, because the football club always takes the whole box.',
+ 'story.v_del_atelier_10':'The Studio only ever made one podium at the Spark Olympics. It was fifteen years ago, and my mum still has the picture on the fridge.',
+ 'story.salle_2':'It\'s not for football, it\'s for us! The badminton club practices in the hallway. In the hallway, can you believe it?',
+ 'story.v_maud_2':'I won the neighbourhood tournament on Saturday! In the final I beat Axel Renaud. Yes, the tennis player from TV!',
+ 'story.fa_club':'You pick things up everywhere, don\'t you? And they just let you? We had to fill in three forms to plant one flag!',
  // Fin du mode Histoire
  'story.mission_10_0':'Make your Colour Ball bounce',
 };
