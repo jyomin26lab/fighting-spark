@@ -92,14 +92,7 @@ function printed(){
 // Logo du jeu, dessiné une fois puis réutilisé. x, y : centre ; s : taille d'un point du dessin d'origine.
 const logoSpot={x:424,y:282,s:.55};let logoArt=null;
 function drawLogo(x,y,s){
- if(!logoArt){
-  logoArt=document.createElement('canvas');logoArt.width=1708;logoArt.height=921;const g=logoArt.getContext('2d'),D=logoShapes;g.lineJoin='round';
-  const trace=loops=>{const p=new Path2D();for(const L of loops){for(let i=0;i<L.length;i+=2)p.lineTo(L[i],L[i+1]);p.closePath()}return p};
-  const faces=D.letters.map(([,...loops])=>trace(loops)),fill=(p,color)=>{g.fillStyle=color;g.fill(p,'evenodd')};
-  fill(trace([D.star]),'#e40208');g.strokeStyle='#ff4f97';g.lineWidth=5;
-  for(let k=22;k>=0;k--){g.save();g.translate(D.side[0]*k/22,D.side[1]*k/22);for(const p of faces){fill(p,'#ff4f97');g.stroke(p)}g.restore()}
-  for(const p of faces)fill(p,'#ffffff');fill(trace([D.spark]),'#00ffff');
- }
+ logoArt??=paintLogo();
  c.drawImage(logoArt,x-854*s,y-505*s,1708*s,921*s);
 }
 // ACCUEIL. Il prolonge le dernier plan du film : le logo glisse à sa place, puis les lignes arrivent

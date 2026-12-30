@@ -56,4 +56,10 @@ for(const fps of [30,120,144])assert.equal(play(fps),play(60),fps+' i/s');
 }
 // Tous les fichiers partagent le même espace de noms : deux fonctions homonymes s'écrasent en silence (volley et tennis ne se lançaient plus).
 {const seen=new Map();for(const [,f] of fs.readFileSync(__dirname+'/../index.html','utf8').matchAll(/src="([^"/]+\.js)"/g))for(const [,name] of fs.readFileSync(__dirname+'/../'+f,'utf8').matchAll(/^(?:async )?function (\w+)/gm)){assert(!seen.has(name),name+' : '+seen.get(name)+' et '+f);seen.set(name,f)}assert(seen.size>100)}
+// Barre du premier lancement : chaque fichier lourd passe par lourd() avec son vrai poids, et la somme fait une barre pleine.
+{const page=fs.readFileSync(__dirname+'/../index.html','utf8'),mo=f=>fs.statSync(__dirname+'/../'+f).size/1e6,heavy=[...page.matchAll(/lourd\((\d+),'([^']+)'\)/g)];
+ for(const [,n,f] of heavy)assert(Math.abs(n-mo(f))<=Math.max(.6,mo(f)*.15),f+' pèse '+mo(f).toFixed(1)+' Mo, pas '+n);
+ for(const [,f] of page.matchAll(/src="([^"']+\.js)"/g))assert(mo(f)<1||f.startsWith('vendor/'),f+' est lourd : à passer par lourd() dans index.html');
+ assert.equal(heavy.reduce((s,[,n])=>s+ +n,0),+page.match(/POIDS=(\d+)/)[1]);
+}
 console.log('Jongle et chargement OK • 12 objets, 4 fréquences, étapes en panne et bloquées');
