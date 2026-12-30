@@ -21,7 +21,8 @@ const recit=(()=>{
   if(L.def.vaste);else if(big){for(const m of L.def.morceaux)if(hypot(m.x-x,m.z-z)-m.r<46)L.build(m)}else L.load(0,0,0,true);
   Object.assign(hero,{x,z,dir,turn:dir,path:null,moved:0,net:true,visible:true,geste:'attente',humeur:'calme',couche:false,mime:null,oeilMi:null,haut:0,lx:null,lz:null,trace:[[x,z]],driven:true});hero.y=L.ground(x,z,9);
   seuil=L.spots.find(s=>s.vers&&hypot(s.x-x,s.z-z)<s.r)||null;P.lieu={id,x,z,dir};peupler();
-  suite.forEach((h,i)=>{Object.assign(h,{x,z,at:null,rang:i+1,suit:hero,path:null})});monde.shot=null;monde.suivre(L,hero,true);
+  // Les compagnons arrivent à ses côtés, là où follow() les garde ensuite, jamais dans son corps.
+  suite.forEach((h,i)=>{const s=(i%2?-1:1)*(L.def.interieur?.6:1.15),o={x:x+sin(dir)*s,z:z+cos(dir)*s,y:hero.y};L.slide(o,.3,x,z);Object.assign(h,{x:o.x,z:o.z,dir,turn:dir,at:0,bx:x,bz:z,cote:1,rang:i+1,suit:hero,path:null})});monde.shot=null;monde.suivre(L,hero,true);
  }
  // Les gens présents ici, à ce moment de l'histoire. Un habitant déjà connu garde son corps : le modèle n'est fabriqué qu'une fois.
  function peupler(){
@@ -65,19 +66,20 @@ const recit=(()=>{
  function head(h){let v=heads.get(h);if(!v){v=new V();heads.set(h,v)}const o=h.rig&&(h.rig.face??=h.rig.root.getObjectByName('visage'));if(o&&h.rig.root.visible&&!h.couche)v.setFromMatrixPosition(o.matrixWorld);
   // Juste après un déplacement d'un coup, le corps dessiné est encore à l'ancienne place.
   if(!o||!h.rig.root.visible||h.couche||hypot(v.x-h.x,v.z-h.z)>1.3||abs(v.y-h.y-1.95*(h.K||h.size))>1.6)v.set(h.x,h.y+1.95*(h.K||h.size),h.z);return v}
- function clear(p,l,skipFolk){const n=ceil(p.distanceTo(l)/.4);for(let i=0;i<n;i++){const k=i/n;if(L.inside(mix(p.x,l.x,k),mix(p.y,l.y,k),mix(p.z,l.z,k)))return false}
-  for(const h of [hero,...gens]){if(skipFolk.includes(h)||!h.visible)continue;const dx=l.x-p.x,dz=l.z-p.z,d2=dx*dx+dz*dz||1,k=max(0,min(.9,((h.x-p.x)*dx+(h.z-p.z)*dz)/d2));if(hypot(p.x+dx*k-h.x,p.z+dz*k-h.z)<.5)return false}return true}
+ // Ce qui gêne un plan : un mur, un corps devant le visage, ou une tête collée à l'objectif, qui remplit l'écran même un peu de côté.
+ function gene(p,l,skipFolk){const n=ceil(p.distanceTo(l)/.4);let g=0;for(let i=0;i<n;i++){const k=i/n;if(L.inside(mix(p.x,l.x,k),mix(p.y,l.y,k),mix(p.z,l.z,k)))return 40}
+  for(const h of [hero,...gens]){if(skipFolk.includes(h)||!h.visible)continue;const dx=l.x-p.x,dz=l.z-p.z,d2=dx*dx+dz*dz||1,k=max(0,min(.9,((h.x-p.x)*dx+(h.z-p.z)*dz)/d2));const e=hypot(p.x-h.x,p.z-h.z),pres=e<1&&dx*(h.x-p.x)+dz*(h.z-p.z)>.75*e*Math.sqrt(d2);if(pres||hypot(p.x+dx*k-h.x,p.z+dz*k-h.z)<.5)g+=pres?30:20}return g}
  const ceil=Math.ceil;let side=1,plan=0;
  function cadrer(a,b,kind){
   const A=head(a),lone=!b||b===a,B=lone?new V(A.x+cos(a.turn)*1.5,A.y,A.z-sin(a.turn)*1.5):head(b),d=max(.8,hypot(A.x-B.x,A.z-B.z)),ux=(A.x-B.x)/d,uz=(A.z-B.z)/d;let best=null,low=1e9;
-  const kinds=kind?[kind]:lone?['gros']:['epaule','gros','deux'];
+  const tous=['epaule','gros','deux'],kinds=kind?[kind,...tous.filter(q=>q!==kind)]:lone?['gros','deux']:tous;
   for(const s of [side,-side])for(const [i,q] of kinds.entries())for(const tight of [1,.72]){
    let p,l,f;
    if(q==='epaule'){const r=1.8*tight,e=.95+.8*max(0,2.2-d)+.2*max(0,A.y-B.y);p=[B.x-ux*r+uz*s*e,max(B.y+.16,A.y-.1),B.z-uz*r-ux*s*e];l=[A.x-uz*s*.26,A.y-.2,A.z+ux*s*.26];f=33}
    else if(q==='gros'){const r=2.8*tight;p=[A.x-ux*r*.88+uz*s*r*.48,A.y+.02,A.z-uz*r*.88-ux*s*r*.48];l=[A.x-ux*.3,A.y-(tight<1?-.04:.15),A.z-uz*.3];f=33}
    else{const mx=(A.x+B.x)/2,mz=(A.z+B.z)/2,r=(d*.95+2.5)*tight;p=[mx+uz*s*r,(A.y+B.y)/2+.1,mz-ux*s*r];l=[mx,max(A.y,B.y)-.36,mz];f=34}
-   const pv=new V(...p),lv=new V(...l);let cost=i*(plan%3===0?-.4:.35)+(s===side?0:.5)+(tight<1?.6:0);
-   if(!clear(pv,lv,q==='epaule'?[a,b]:[a,...(q==='deux'?[b]:[])]))cost+=20;
+   const pv=new V(...p),lv=new V(...l);let cost=i*(kind||lone?6:plan%3===0?-.4:.35)+(s===side?0:.5)+(tight<1?.6:0);
+   cost+=gene(pv,lv,q==='epaule'?[a,b]:[a,...(q==='deux'?[b]:[])]);
    // Dedans, le quatrième mur manque : on évite de regarder vers lui.
    if(L.def.interieur&&l[2]>p[2])cost+=9*(l[2]-p[2])/d;
    if(cost<low){low=cost;best={p,l,f,s,q}}
@@ -94,6 +96,10 @@ const recit=(()=>{
 
  // La tête ne tourne pas dans le dos : quand l'autre est de côté ou derrière, tout le corps se tourne, sauf assis, couché ou en marche.
  const virer=(h,b)=>{const a=atan2(-(b.z-h.z),b.x-h.x)-h.dir;if(!h.path&&!h.mime&&!h.couche&&!/^(assis|dort|tele|lit)/.test(h.geste)&&cos(a)<.45)h.face(b.x,b.z)};
+ // Un geste bref du protagoniste (sa réponse, sa surprise) ne reste pas figé : il se termine avec la réplique suivante.
+ const BREFS=new Set(['joie','salut','montre','montre_haut','hausse','rit','enthousiaste','incline','nuque','recule','parle','explique','main_visage']);
+ // Le bras tendu est celui du côté opposé à l'objectif : l'autre passerait devant la poitrine.
+ const bras=h=>{const p=(rail?.b||monde.shot)?.p||lens.position;h.autre=(p.x-h.x)*sin(h.dir)+(p.z-h.z)*cos(h.dir)>0};
  // ── Parole. say('ren','ren_ballon',{humeur,geste,a:'mei',plan:'deux',cam:false})
  const say=function*(id,key,o={}){
   const h=id&&who(id),mot=txt(key,o.mots),nom=id==='hero'?P.nom:id?txt(o.nom||'nom_'+(h?.nom||id)):'';log.push([nom,mot]);if(log.length>60)log.shift();
@@ -101,6 +107,7 @@ const recit=(()=>{
   if(skip)return;
   const b=o.a?who(o.a):h===hero?null:hero;
   if(h&&o.cam!==false&&L){const fort=FORTES.has(o.humeur);if(o.plan||!tenir(h,b,fort))shoot(h,b,o.plan||(fort?'gros':undefined))}if(h&&b&&h!==b){if(o.regard!==false){regarde(h.id,b);virer(h,b);virer(b,h)}if(b.lx==null||b===hero)regarde(b.id,h)}
+  if(h?.geste==='montre')bras(h);
   const chars=[...mot],took=yield* voix(id,key);dial={h,nom,chars,n:0,age:0,coul:o.coul||h?.coul||(id==='hero'?'#ff6a3a':'#5ad0e8'),bruit:!took,pitch:h?.timbre||1,sous:o.sous};press.ok=false;
   const pace=o.lent?.22:.62;
   while(!skip){
@@ -109,7 +116,9 @@ const recit=(()=>{
    else{dial.fin=(dial.fin||0)+1;if(press.ok||(opts.auto||o.auto)&&dial.fin>max(50,chars.length*1.7+(took||0)*60)){press.ok=false;break}}
    yield;
   }
-  dial=null;if(took)doublage.hush();if(h&&o.tenir!==true&&o.geste&&!o.garde)h.geste=h.siege||'attente';
+  dial=null;if(took)doublage.hush();if(h!==hero&&BREFS.has(hero.geste))hero.geste='attente';
+  // Qui parle assis reste assis.
+  if(h&&o.tenir!==true&&o.geste&&!o.garde)h.geste=h.siege||(/^assis/.test(o.geste)?o.geste.replace('_parle',''):'attente');
  };
  // Doublage : si une prise existe pour cette réplique, elle remplace le murmure des syllabes. Rend sa durée.
  const voix=function*(id,key){const take=typeof doublage!=='undefined'&&id&&doublage.line(id,key);if(!take)return 0;for(let i=0;i<30&&!take.buffer&&!skip;i++)yield;return doublage.tell(take)};
@@ -121,10 +130,12 @@ const recit=(()=>{
  const nommer=(big,small,n=230)=>{titre={big:txt(big),small:small&&txt(small),t:0,n}};
  // ── Une conversation interrompt ce que quelqu'un faisait ; quand le joueur s'en va, il y revient, là où il en était.
  const POSE=/^(assis|lit$|dort|tele)/;
+ // Collé à quelqu'un, le protagoniste recule d'un pas avant de parler : plus près, les têtes se touchent.
+ const ecart=function*(h){for(let i=0;i<30;i++){const dx=hero.x-h.x,dz=hero.z-h.z,d=hypot(dx,dz);if(d>=1.15||d<.01)break;const x=hero.x,z=hero.z;hero.x+=dx/d*.04;hero.z+=dz/d*.04;L.slide(hero,.32,x,z);hero.mene=true;hero.moved=.04;yield}hero.mene=false;hero.moved=0};
  const causer=function*(q){
   const h=q.foule&&!q.bete?incarner(q):q,av=h.reprise?.av||{geste:h.geste,humeur:h.humeur,dir:h.dir,path:h.path,leg:h.leg,rest:h.rest,arret:h.arret,x:h.x,z:h.z};h.reprise=null;
   if(h.bete){h.fige=h.vuT;yield* h.parler(h);h.lache=true;return}
-  h.path=null;h.siege=POSE.test(av.geste)?av.geste.replace('_parle',''):null;if(!h.siege)h.geste='attente';yield* h.parler(h);h.siege=null;
+  h.path=null;yield* ecart(h);h.siege=POSE.test(av.geste)?av.geste.replace('_parle',''):null;if(!h.siege)h.geste='attente';yield* h.parler(h);h.siege=null;
   // Ce qui vient d'être dit fait venir ou partir quelqu'un.
   if(api.neuf){api.neuf=false;peupler()}
   if(h.path||hypot(h.x-av.x,h.z-av.z)>1.5||!gens.includes(h))return;h.reprise={av,n:50};
@@ -254,7 +265,7 @@ const recit=(()=>{
   monde.dehors.value.setRGB(...DEHORS[P.heure]||[1,1,1]);monde.uPas.value.set(hero.x,hero.y,hero.z);monde.vole(t);hero.draw(t);let made=0;const devant=over&&free&&!over.plein?hypot(hero.x-cx,hero.z-cz)+1.6:0;for(const h of gens){const loin=hypot(h.x-cx,h.z-cz),seen=loin>devant&&loin<(h.loin||44)*(free?1.9:1);if(!seen){h.hide();continue}if(!h.rig){if(made++&&veil.k<1)continue}
    // Au loin, quelqu'un d'immobile se repose un dessin sur trois : l'œil ne le voit pas, le téléphone si.
    h.draw(t,free||loin<22||h.moved>.012||(frames+(h.seed*9|0))%3===0||h.net)}
-  for(const f of foule){if(f.corps){if(f.o)f.o.visible=false;continue}const seen=hypot(f.x-cx,f.z-cz)<(f.loin||62)*(free?2:1);if(!seen){if(f.o)f.o.visible=false;continue}if(!f.o&&!monde.cuit(f)&&made++&&veil.k<1)continue;
+  for(const f of foule){if(f.corps){if(f.o)f.o.visible=false;continue}const loin=hypot(f.x-cx,f.z-cz),seen=loin<(f.loin||62)*(free?2:1)&&!(scene&&free&&loin<2.2);if(!seen){if(f.o)f.o.visible=false;continue}if(!f.o&&!monde.cuit(f)&&made++&&veil.k<1)continue;
    // Arrêté pour parler, il repart de là : son temps à lui a pris du retard.
    if(f.lache){f.retard=t-f.fige;f.fige=null;f.lache=false}f.vuT=f.fige??t-(f.retard||0);f.draw(f.vuT)}
   const on=free&&free.k>.5?free.l:hero,dedans=L.def.interieur;lens.userData.focus={x:on.x,y:on===hero?hero.y:L.ground(on.x,on.z,on.y),z:on.z-(dedans?2:4),w:dedans?12:free&&free.k>.5?(free.w||16):24};

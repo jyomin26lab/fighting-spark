@@ -42,6 +42,12 @@ for(const k of ['kanda','mei','kai','ren','null1','null2','maman','vera']){
  for(const n of noms)for(let i=0;i<40;i++){pose(rig,i*.2,gestes.G[n+'@kanda']?n+'@kanda':n);tete.set(0,.06,0).applyMatrix4(rig.parts.visage.matrixWorld);
   for(const s of [-1,1]){p.setFromMatrixPosition(rig.parts['avant-bras'+s].matrixWorld);assert(p.z*s>.06,n+' : le coude '+s+' croise la poitrine ('+p.z.toFixed(2)+' à '+(i*.2).toFixed(1)+' s)');
    const d=p.setFromMatrixPosition(rig.parts['main'+s].matrixWorld).distanceTo(tete);assert(d>.2,n+' : le poignet '+s+' est dans la tête ('+d.toFixed(2)+')')}}}
+// Tous les gestes de l'histoire, des deux côtés : la paume s'arrête aux cheveux, elle n'entre jamais dans la tête.
+{const p=new V(),e=new V(),corps={hero:W.fresh(),...Object.fromEntries(['ren','mei','kai','maman','aoki','kanda','ito'].map(k=>[k,gens[k].look]))};
+ for(const [k,look] of Object.entries(corps)){const rig=W.person(look);for(const n of Object.keys(gestes.G).filter(n=>!n.includes('@')))for(const m of gestes.SYMETRIQUES.has(n)?[0,1]:[0])for(let i=0;i<8;i++){
+  let v=(gestes.G[n+'@'+k]||gestes.G[n])(i*.5);if(m)v=gestes.miroir(v);rig.pose({id:rig.id,i:0,anim:'idle',ground:true,face:1,play:{v,droit:true},ball:{},now:0},i*.5);rig.root.updateMatrixWorld(true);
+  let tete;rig.root.traverse(o=>{if(o.userData.crane)tete=o});const {c,r}=tete.userData.crane;
+  for(const s of [-1,1]){p.setFromMatrixPosition(rig.parts['main'+s].matrixWorld);e.setFromMatrixPosition(rig.parts['avant-bras'+s].matrixWorld);const d=tete.worldToLocal(p.addScaledVector(e.sub(p).normalize(),-.1)).sub(c).divide(r).length();assert(d>.9,k+', '+n+' : la main '+s+' entre dans la tête ('+d.toFixed(2)+')')}}}}
 // 4. Aya, en duel : manches, jambes, basques, ceinture et rubans se calment debout, traînent à la course, ne s'étirent pas et retombent.
 require('../venus/gestes.js');require('../venus/modele.js');require('../nael/modele.js');require('../aya/modele.js');global.feel=new Function(read('moves.js')+';return feel')();
 {const cree=()=>{const rig=makeAthlete(1,false),p={id:1,i:0,anim:'idle',ground:true,face:1,ball:{},x:0,vx:0,now:0,stateT:0,meter:0,hp:0,stun:0},toiles=[];rig.root.traverse(o=>{if(o.name==='accessoire-toile')toiles.push(o)});assert.equal(toiles.length,9);
