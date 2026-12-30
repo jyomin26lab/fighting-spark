@@ -6,8 +6,8 @@ const doublage=(()=>{
  const takes=new Map(),raw=new Map(),last=new Map(),seats=[{end:0,rank:0},{end:0,rank:0}];
  let quiet=0,sub=null,turn=0,filmed=false,close=0;
  const clock=()=>performance.now()/1000,chance=k=>Math.random()<k;
- // Où prendre une prise : langue d'origine si le joueur l'a choisie, sinon ou à défaut le doublage, puis les cris sans langue.
- function source(name){for(const l of [castLanguage(),voiceLanguage(),'en','fr','cris'])if(voiceTakes[l]?.[name])return [l+'/'+name,voiceTakes[l][name]];return null}
+ // Où prendre une prise : langue d'origine si le joueur l'a choisie, sinon ou à défaut le doublage, puis les cris sans langue. Un combattant qui a son interprète français (Malo) garde ses propres cris en français.
+ function source(name){const sien=name.startsWith('cri_')&&voiceLanguage()==='fr'&&voiceCast[name.split('_')[1]]?.frenchVoice;for(const l of [castLanguage(),sien?'vo':voiceLanguage(),'en','fr','cris'])if(voiceTakes[l]?.[name])return [l+'/'+name,voiceTakes[l][name]];return null}
  function load(name){
   const from=source(name);if(!from)return null;
   let take=takes.get(from[0]);

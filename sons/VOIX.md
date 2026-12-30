@@ -11,7 +11,7 @@ Chaque combattant a deux interprètes : sa voix d’origine, qui parle la langue
 | Naël | Brooklyn, New York | Anglais américain | Carter | Détendu, provocateur, l’énergie du basket de rue |
 | Aya | Kyoto | Japonais poli, « おおきに » pour seule touche locale | Honoka | Douce et maîtrisée ; cris courts, précis |
 | Téo | Buenos Aires | Espagnol rioplatense, vos | Agus | Un peu arrogant ; célèbre comme au stade |
-| Malo | Toulouse | Français du Sud-Ouest (« boudu », « té », « hé ») | Remy | Grave, chaleureux ; le rire vient facilement |
+| Malo | Toulouse | Français du Sud-Ouest (« boudu », « té », « hé ») | Bass, aussi pour le doublage français | Très grave, sérieux ; la chaleur est en dessous |
 | Yara | Salvador de Bahia | Portugais du Brésil (« oxe », « vixe ») | Raquel | Solaire, malicieuse, en rythme |
 | Lin | Cangzhou, Hebei | Mandarin | Haoran | Posé, autoritaire ; quatre caractères suffisent |
 | Arun | Bangkok | Thaï | Dara | Grave, calme ; explose sur les coups puissants |
@@ -21,7 +21,7 @@ Chaque combattant a deux interprètes : sa voix d’origine, qui parle la langue
 | Alessia | Florence | Italien | Francesca | Chaleureuse, sûre d’elle, l’œil de l’artiste ; la même interprète double le français et l’anglais |
 | Chimère-09 | Inconnue | Celle du doublage | Les neuf voix | Chuchote dans les langues de ceux qu’elle a absorbés |
 
-Limites connues : la bibliothèque ElevenLabs n’a ni voix de Toulouse ni voix de Bahia. Remy a l’accent méridional, Raquel un brésilien plus neutre ; leurs tournures portent la région.
+Limites connues : la bibliothèque ElevenLabs n’a ni voix de Toulouse ni voix de Bahia. Bass a un français sans accent marqué, Raquel un brésilien plus neutre ; leurs tournures portent la région.
 
 Une version d’origine n’est pas une traduction : même intention, même longueur, dans les mots qu’un natif choisirait. Deux expressions locales au plus dans une phrase.
 
@@ -32,7 +32,7 @@ Une version d’origine n’est pas une traduction : même intention, même long
 | Naël | Décontracté, sûr de lui, charmeur | Souple, un sourire dans la voix | Phrases courtes, argot de terrain léger |
 | Aya | Calme, précise, déterminée | Posé, silences tenus | Aucune contraction inutile, jamais d’exclamation |
 | Téo | Joueur, spectaculaire, provocateur | Vif, rebondit à la fin | Taquin, contractions partout |
-| Malo | Puissant, chaleureux, direct | Grave, simple | Mots courts, sincère même quand il casse un mur |
+| Malo | Puissant, chaleureux, direct | Très grave, sérieux, simple | Mots courts, sincère même quand il casse un mur |
 | Yara | Expressive, libre | Chantant, en rythme | Phrases qui balancent, parfois sans verbe |
 | Lin | Maîtrisé, sobre, intimidant | Froid, presque à voix basse | Le moins de mots possible |
 | Arun | Intense, honorable | Grave, le respect avant la menace | Verbes d’action, phrases en deux temps |
