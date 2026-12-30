@@ -29,7 +29,7 @@ for(const [k,v] of Object.entries(en)){
 }
 
 // 3. Le code n'emploie que des clés connues, et aucune clé n'est orpheline (les clés composées comptent par leur début).
-const page=read('index.html'),scripts=[...page.matchAll(/src="([^"]+\.js)"/g)].map(m=>m[1]),studio=fs.existsSync(path.join(root,'studio'))?fs.readdirSync(path.join(root,'studio')).filter(f=>f.endsWith('.js')).map(f=>'studio/'+f):[];
+const page=read('index.html'),scripts=[...page.matchAll(/(?:src="|lourd\(\d+,')([^"']+\.js)/g)].map(m=>m[1]),studio=fs.existsSync(path.join(root,'studio'))?fs.readdirSync(path.join(root,'studio')).filter(f=>f.endsWith('.js')).map(f=>'studio/'+f):[];
 const files=[...new Set([...scripts,...studio])].filter(f=>!/^(vendor|locales|voix)\/|-data\.js$/.test(f)),code=files.map(f=>[f,read(f)]);
 const known=new Set(Object.keys(fr).flatMap(k=>[k,k.replace(/\.(one|other)$/,'')])),groups=new Set([...known].map(k=>k.split('.')[0])),used=new Set(),starts=new Set();
 for(const [f,s] of code)for(const [i,line] of s.split('\n').entries())for(const m of line.matchAll(/(['"`])([a-z_]+\.[a-z0-9_.]*?)(?:\1|\$\{|\|)/gi)){

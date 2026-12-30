@@ -101,6 +101,8 @@ Les panneaux de réglage ouverts par une adresse (`#feel`, `#ko`, `#lighting`, `
 
 ## Lancement
 
+index.html montre d'abord le logo et une barre pendant que la page charge (`attente`), avant tout le reste du jeu. Tout fichier de plus d'un mégaoctet y passe par `lourd(poids en Mo, fichier)`, qui le demande à son tour : la barre avance quand il est arrivé, jamais avant. Un nouveau fichier lourd s'ajoute de la même façon, et `POIDS` est la somme ; tests/chargement.cjs vérifie les deux. Un fichier manquant ou coupé arrête tout et propose de recharger ; ses deux textes sont dans index.html, car les langues ne sont pas encore là.
+
 demarrage.js (`boot`) précède le film : message de développement, manette 3D et schéma, puis l’étoile de la manette devient l’étincelle du film (`ember`, ui.js), au centre exact de l’image, là où naît le Spark.
 
 - **DEVELOPMENT_BUILD**, en haut du fichier, est le seul interrupteur du message. `cfg.guide` retire la manette, `cfg.opening` le film ; les trois sont indépendants.

@@ -22,3 +22,13 @@ const logoShapes={
  star:[434,124,549,225,579,246,613,264,656,279,699,288,741,292,804,292,864,284,971,264,1043,246,1129,218,1217,182,1295,145,1377,102,1480,43,1307,163,1240,215,1262,247,1330,330,1400,360,1330,480,1200,600,1164,657,1195,707,1318,858,1234,782,1171,736,1145,721,1100,700,1062,687,1032,680,960,672,881,677,828,686,697,716,593,753,467,808,401,841,320,887,414,821,476,772,500,640,395,540,410,430,520,340,563,305,542,267,525,240,491,194],
  spark:[419,318,349,332.8,322,345.4,308,359.7,298,375,280,425,283.1,396,285,373,283,359.3,278.7,352,270,345.7,255,342.4,191,345,255,330.4,272,323.5,285,315.3,297.5,303,307.4,288,330.5,236,322.8,271,321.6,291,323.6,304,329,312.1,337,317.2,351,320.3]
 };
+// Logo peint une fois, à la taille du dessin d’origine.
+function paintLogo(){
+ const art=document.createElement('canvas');art.width=1708;art.height=921;const g=art.getContext('2d'),D=logoShapes;g.lineJoin='round';
+ const trace=loops=>{const p=new Path2D();for(const L of loops){for(let i=0;i<L.length;i+=2)p.lineTo(L[i],L[i+1]);p.closePath()}return p};
+ const faces=D.letters.map(([,...loops])=>trace(loops)),fill=(p,color)=>{g.fillStyle=color;g.fill(p,'evenodd')};
+ fill(trace([D.star]),'#e40208');g.strokeStyle='#ff4f97';g.lineWidth=5;
+ for(let k=22;k>=0;k--){g.save();g.translate(D.side[0]*k/22,D.side[1]*k/22);for(const p of faces){fill(p,'#ff4f97');g.stroke(p)}g.restore()}
+ for(const p of faces)fill(p,'#ffffff');fill(trace([D.spark]),'#00ffff');
+ return art;
+}
