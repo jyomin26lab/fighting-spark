@@ -188,7 +188,7 @@ Elle est bonne. C’est ce qui les rend intéressants : ils ont raison sur l’i
 
 **Ren Okafor**, 13 ans, basket. Rêve des Spark Olympiques depuis qu’il a vu une finale assis sur les épaules de sa mère. Beaucoup d’élan, un vrai doute : il rit avant que les autres ne le fassent. L’an dernier, il a raté l’examen et cassé la fenêtre du jury. *Parle vite, exagère, mange.* **Objectif propre** : gagner un seul match officiel. **Il sait** ce qu’il voit. **Il ne sait pas** ce que Fiona a noté.
 
-**Fiona Shirakawa** (`mei` dans le code et les sauvegardes, son ancien prénom), 12 ans, judo (famille), couleurs (elle). Veut comprendre pourquoi deux Sparks de la même discipline ne se ressemblent pas. Tient un carnet. Se tait quand elle a peur. *Phrases courtes, exactes, drôles sans prévenir.* **Objectif propre** : finir son carnet et le montrer à un vrai chercheur. **Elle sait** que la page du protagoniste ne tient pas en une couleur. **Elle ne le dit à personne.**
+**Fiona Shirakawa** (`mei` dans le code et les sauvegardes, son ancien prénom), 12 ans, judo (famille), couleurs (elle). Veut comprendre pourquoi deux Sparks de la même discipline ne se ressemblent pas. Tient un carnet. Se tait quand elle a peur. *Parle comme avec des copains : « T’as remarqué ça ? »* **Objectif propre** : finir son carnet et le montrer à un vrai chercheur. **Elle sait** que la page du protagoniste ne tient pas en une couleur. **Elle ne le dit à personne.**
 
 **Kaï Tendo**, 14 ans, bajiquan. Mille frappes avant l’aube depuis ses sept ans ; quatre années sans la moindre étincelle, pendant lesquelles son père n’a rien dit. Compte tout. Son père lui prépare ses bentos tous les matins, et ils n’en parlent pas.
 - *Peur de décevoir, besoin de contrôle, fierté sèche, humour involontaire.*

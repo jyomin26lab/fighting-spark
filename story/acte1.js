@@ -23,11 +23,11 @@ const acte1=(()=>{
    // Un plan du montage dure le temps de ses répliques. Entre deux souvenirs, une coupe franche ; le blanc est réservé au Spark.
    vig=function*(nom,blanc,...l){if(blanc)yield* fade(1,8,'#fff');film(montage.plan(nom));if(blanc)yield* fade(0,14,'#fff');else yield* wait(22);for(const [i,[k,o]] of l.entries()){if(i)montage.etat.phase=i;yield* dit(k,null,null,{regard:false,...o})}};
   tourne(K,H());regarde(K,H());joue(K,'recule','surprise');glide([5.4,1.76,5.9],[6.7,1.74,2.3],34,60);yield* wait(26);
-  yield* dit(1,'recule','surprise');yield* dit(2,'nuque','rire');yield* dit(3,'enthousiaste','joie');
+  yield* dit(1,'recule','surprise');yield* dit(2,'nuque','rire');yield* dit(3,'enthousiaste','joie');yield* dit('3b','explique','content');
   // L'étincelle naît entre ses mains.
   joue(K,'donne','content');let e=0;const h=R.who(K);fx=t=>{e=min(1,e+.02);const x=h.x+.62*cos(h.turn),z=h.z-.62*sin(h.turn);vfx.film(t,(q,s,M)=>{q(M.GLOW,x,1.42,z,1.3*e,1.3*e,1,0);q(M.STAR,x,1.42,z+.05,(.5+.1*sin(t*9))*e,(.5+.1*sin(t*9))*e,7,0,{rot:t});for(let i=0;i<5;i++)q(M.SHARD,x+.3*cos(t*3+i*1.3),1.42+.3*sin(t*2+i*2),z,.06,.09,i,0,{rot:t+i})})};sound('hist',0,.7,'spark');glide([5.9,1.72,5.3],[6.8,1.7,2.3],34,120);yield* wait(60);
-  yield* vig('terre',1,[4]);yield* vig('stade',0,[5]);yield* vig('dojo',0,[6]);yield* vig('atelier',0,[7],[8,{lent:true}]);
-  yield* vig('rues',1,[9],[10]);yield* vig('spark',1,[11,{lent:true}]);yield* vig('stade',1,[25],[26],[27]);yield* vig('academie',1,[12],[13]);
+  yield* vig('terre',1,[4]);yield* vig('stade',0,[5]);yield* vig('dojo',0,[6]);yield* vig('atelier',0,[7],[8]);
+  yield* vig('spark',1,[9],[10],[11,{lent:true}]);yield* vig('rues',1,[28],[29],[31],[30]);yield* vig('stade',1,[25],[26],[27]);yield* vig('academie',1,[12]);
   yield* fade(1,16,'#fff');R.decor=null;fx=null;cut([5.4,1.78,5.7],[6.7,1.76,2.3],34);joue(K,'pense','calme');yield* fade(0,24,'#fff');yield* wait(44);
   yield* dit(14,'rit','rire');yield* dit(15,'explique','content');
  }
