@@ -2,7 +2,7 @@
 // HISTOIRE, LES QUÊTES ET LES DEVINETTES. Une quête tient en une ligne de QUETES : qui la donne, où aller à chaque étape, ce qu'on y gagne. Ses répliques sont dans paroles.js, ses textes dans locales/ (story.quete_…, story.q_…).
 // Le drapeau « q_<quête> » dit où l'on en est : -1 connue mais refusée, 1, 2, 3… en cours, 99 terminée.
 const quetes=(()=>{
- const R=recit,P=()=>R.P,flag=R.flag,{max,min,round,PI}=Math,N=PI/2,E=0,O=PI,{don,gagner,propose,avance,conclut,devine,jouer}=causeries;
+ const R=recit,P=()=>R.P,flag=R.flag,{max,min,round,PI}=Math,N=PI/2,S=-PI/2,E=0,O=PI,{don,gagner,propose,avance,conclut,devine,jouer}=causeries;
  const ZONES=['residentiel','centre','plage','route','parc','scolaire','academie'],compte=(p,l)=>l.filter(k=>p.drapeaux[k]).length;
  // pas : l'étape montrée dans le journal, quand le drapeau seul ne suffit pas. ou : [zone, personne] ou [zone, x, z] par étape ; la case 0 est celui qui donne la quête.
  const reste=(...l)=>p=>{const q=l.find(([f])=>!(p.drapeaux[f]>1||p.drapeaux[f]===true));return q?q.slice(1):null};
@@ -114,8 +114,14 @@ const quetes=(()=>{
  const emiRentre=()=>function*(){
   yield* R.fade(1,30);flag('q_disparue',3);const m=vivants('scolaire',P()).find(h=>h.id==='satomi');R.peupler();if(m)R.place('hero',m.x,m.z+1.7,Math.PI/2);R.hero.trace=[[R.hero.x,R.hero.z]];for(const a of R.suite)Object.assign(a,{x:R.hero.x,z:R.hero.z,at:null});R.rendre();monde.shot=null;monde.suivre(R.L,R.hero,true);yield* R.wait(30);yield* R.fade(0,30)};
 
- // ── Les quatre familles. Quelqu'un rejoint quelqu'un : un fondu, et ils sont là.
- const rejoint=function*(l,cam){yield* R.fade(1,16);for(const [id,x,z,dir] of l)R.place(id,x,z,dir);if(cam)R.cut(...cam);yield* R.fade(0,16)};
+ // ── Les quatre familles. Quelqu'un rejoint quelqu'un : un fondu, et ils sont là. Les amis se rangent derrière le héros.
+ const rejoint=function*(l,cam){yield* R.fade(1,16);for(const [id,x,z,dir] of l)R.place(id,x,z,dir);
+  const {x,z,dir}=R.hero,c=Math.cos(dir),s=Math.sin(dir);R.hero.trace=[[x,z]];R.suite.forEach((a,i)=>{const k=i%2?1:-1;R.place(a.id,x-c*.6+s*k*1.1,z+s*.6+c*k*1.1,dir);a.at=null});if(cam)R.cut(...cam);yield* R.fade(0,16)};
+ // Deux personnes qui se parlent : g à gauche, d à droite, le héros et ses amis derrière, qui regardent. La caméra reste devant et va de l'un à l'autre.
+ const LARGE=(x,y,z)=>[[x-.95,y+1.95,z+5.8],[x-.95,y+1.4,z],36];
+ const reunis=(g,d,{x,y,z})=>rejoint([[d,x,z,O],[g,x-1.9,z,E],['hero',x-.95,z-2,S]],LARGE(x,y,z));
+ const enFace=function*(g,d,l){const {x,y,z}=R.who(d);for(const [i,s] of l.entries()){const [t,geste,humeur]=s.split(' '),[qui,k]=t.split('>'),e=qui===g?-1:1,X=x-.95+e*.95;
+  R.cut(...i%4?[[X-e*1.4,y+1.8,z+3.4],[X-e*.3,y+1.6,z],34]:LARGE(x,y,z));yield* R.say(qui,k,{geste,humeur,a:qui===g?d:g,cam:false})}};
  // Un délégué : quelques passes amicales, puis l'écusson quand la famille le connaît bien.
  const DELEGUES={voie:[5,.9,'cour'],ring:[6,.9,'ring'],stade:[0,.85,'cour'],atelier:[9,.85,'cour']};
  const defiDelegue=f=>function*(h){
@@ -125,28 +131,28 @@ const quetes=(()=>{
  const barre=()=>function*(h){
   yield* jouer(h,['couture_1 hausse rire','dylan>couture_2 rit rire']);if(yield* R.choix('couture_a','couture_b')){
    yield* jouer(h,['couture_3 poings joie']);const r=yield* duel(h,{style:6,niveau:.8,arene:'ring',xp:30});if(r.abandon)return 'encore';yield* jouer(h,[r.gagne?'couture_gagne rit content':'couture_perd explique content'])}else yield* jouer(h,['couture_4 hausse content']);
-  const s=R.who('swann'),{x,z}=s;s.barre=1;yield* rejoint([['swann',x,z,E],['cassius',x+4.4,z+1.2,O],['dylan',x+4.8,z-1,O],['hero',x+.3,z+2.4,-.6]],[[x+1.6,2.1,z+7],[x+2.2,1.5,z],42]);
+  const s=R.who('swann'),{x,z}=s;s.barre=1;yield* rejoint([['swann',x,z,E],['cassius',x+4.4,z+1.2,O],['dylan',x+4.8,z-1,O],['hero',x-1.6,z+1.2,-.2]],[[x+1.6,2.1,z+7],[x+2.2,1.5,z],42]);
   // La barre tient toute la largeur : la caméra reste où on l'a posée.
-  const large=[[x+1.6,2.1,z+7],[x+2.2,1.5,z],42],lui=[[x+1.5,1.7,z+2.9],[x+.1,1.12,z],32],eux=[[x+2.7,1.85,z+4.6],[x+4.3,1.5,z-.1],34],dit=(id,k,geste,humeur,plan)=>{if(plan)R.cut(...plan);return R.say(id,'couture_'+k,{geste,humeur,cam:false})};
+  const large=[[x+1.6,2.1,z+7],[x+2.2,1.5,z],42],lui=[[x+1.5,1.7,z+2.9],[x+.1,1.12,z],32],eux=[[x+2.7,1.85,z+4.6],[x+4.3,1.5,z-.1],34],dit=(id,k,geste,humeur,plan)=>{if(plan)R.cut(...plan);return R.say(id,'couture_'+k,{geste,humeur,a:id==='swann'?'cassius':'swann',cam:false})};
   yield* dit('swann',5,'montre','content');R.joue('swann','ouvre','decide');sound('hist',0,.8,'spark');s.barre=2;R.glide([x+.4,1.7,z+6.2],[x+2.2,1.9,z],40,130);yield* R.wait(60);R.joue('dylan','recule','surprise');R.joue('cassius','recule','surprise');yield* R.wait(80);
   yield* dit('dylan',6,'recule','surprise',eux);R.place('cassius',x+3.3,z+.2,O);R.joue('cassius','tire','effort');R.cut(...large);sound('hist',0,.5,'elan');yield* R.wait(70);yield* dit('cassius',7,'tire','effort');yield* dit('swann',8,'explique','malin',lui);yield* dit('dylan',9,'nuque','triste',eux);
-  s.barre=1;R.joue('cassius','pense','plisse');R.cut(...large);yield* R.wait(50);yield* dit('cassius',10,'pense','calme',eux);yield* dit('swann',11,'attente','surprise',lui);yield* dit('cassius',12,'nuque','inquiet',eux);yield* dit('dylan',13,'recule','surprise');s.barre=0;yield* dit('swann',14,'donne','joie',lui);yield* conclut('couture')()};
+  s.barre=1;R.joue('cassius','pense','plisse');R.cut(...large);yield* R.wait(50);yield* dit('cassius',10,'pense','calme',eux);yield* dit('swann',11,'attente','surprise',lui);yield* dit('cassius',12,'nuque','inquiet',eux);yield* dit('dylan',13,'recule','surprise');s.barre=0;yield* jouer(R.who('swann'),['couture_14 donne joie']);yield* conclut('couture')()};
  // Le peignoir : ce que Cassius n'arrive pas à dire, son père le voit dans les points.
  const peignoir=()=>function*(h){
-  const {x,z}=h;yield* rejoint([['cassius',x,z,O],['marceau',x-1.9,z+.2,E],['hero',x-.7,z+2.3,N]],[[x-.8,2,z+6.2],[x-.95,1.55,z],36]);
-  yield* jouer(h,['pere_3 donne inquiet','marceau>pere_4 recoit surprise','marceau>pere_5 pense calme','pere_6 recule surprise','marceau>pere_7 parle doux','pere_8 timide inquiet']);
-  if(yield* R.choix('pere_b','pere_a')){R.joue('marceau','endosse','calme');yield* R.wait(70);yield* jouer(h,['marceau>pere_rb1 hanches surprise','pere_rb2 nuque inquiet'])}else yield* jouer(h,['marceau>pere_ra1 ecoute surprise','pere_ra2 nuque inquiet']);
-  yield* jouer(h,['marceau>pere_9 tend doux','pere_10 enthousiaste joie']);yield* conclut('pere')()};
+  yield* reunis('marceau','cassius',h);
+  yield* enFace('marceau','cassius',['cassius>pere_3 donne inquiet','marceau>pere_4 recoit surprise','marceau>pere_5 pense calme','cassius>pere_6 recule surprise','marceau>pere_7 parle doux','cassius>pere_8 timide inquiet']);
+  if(yield* R.choix('pere_b','pere_a')){R.joue('marceau','endosse','calme');yield* R.wait(70);yield* enFace('marceau','cassius',['marceau>pere_rb1 hanches surprise','cassius>pere_rb2 nuque inquiet'])}else yield* enFace('marceau','cassius',['marceau>pere_ra1 ecoute surprise','cassius>pere_ra2 nuque inquiet']);
+  yield* enFace('marceau','cassius',['marceau>pere_9 tend doux']);yield* jouer(h,['pere_10 enthousiaste joie']);yield* conclut('pere')()};
  // La salle : deux clubs à l'étroit, et un planning que personne n'avait regardé.
  const partage=()=>function*(h){
   yield* jouer(h,['salle_5 ecoute surprise']);const i=yield* R.choix('salle_a','salle_b');yield* jouer(h,[i?'salle_rb enthousiaste joie':'salle_ra rit joie']);
-  const {x,z}=h;yield* rejoint([['del_atelier',x,z,O],['del_stade',x-1.9,z+.1,E],['hero',x-.8,z+2.3,N]],[[x-.9,2,z+6],[x-.95,1.45,z],34]);
-  yield* jouer(h,['del_stade>salle_6 parle content','salle_7 rit malin','del_stade>salle_8 rit rire','salle_9 donne joie']);yield* conclut('salle')()};
+  yield* reunis('del_stade','del_atelier',h);
+  yield* enFace('del_stade','del_atelier',['del_stade>salle_6 parle content','del_atelier>salle_7 rit malin','del_stade>salle_8 rit rire']);yield* jouer(h,['salle_9 donne joie']);yield* conclut('salle')()};
  // Les deux grands-pères, enfin face à face, comme tous les matins.
  const grandsperes=()=>function*(h){
-  yield* jouer(h,['gp_5 recule surprise','gp_6 parle doux','gp_7 enthousiaste malin']);const a=R.who('honore'),{x,z}=h;
-  yield* rejoint([['honore',x-2.1,z,E],['raymond',x,z,O],['hero',x-1,z+2.4,N]],[[x-1,2.1,z+6.4],[x-1.05,1.6,z],34]);
-  yield* jouer(h,['gp_8 poings decide','honore>gp_9 montre decide','gp_10 nuque malin','honore>gp_11 explique fier']);const i=yield* R.choix('gp_a','gp_b','gp_c');
+  yield* jouer(h,['gp_5 recule surprise','gp_6 parle doux','gp_7 enthousiaste malin']);
+  yield* reunis('honore','raymond',h);
+  yield* enFace('honore','raymond',['raymond>gp_8 poings decide','honore>gp_9 montre decide','raymond>gp_10 nuque malin','honore>gp_11 explique fier']);const i=yield* R.choix('gp_a','gp_b','gp_c');
   yield* jouer(h,[['gp_ra recule colere'],['honore>gp_rb recule colere'],['gp_rc hausse surprise','honore>gp_rc2 rit rire']][i]);yield* conclut('grandsperes')()};
  // Le règlement du club : à l'article deux, tout le monde a compris.
  const club=()=>function*(h){

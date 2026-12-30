@@ -162,7 +162,7 @@ const sac=(()=>{
  const mesure=p=>{const m=R.mods(p,0,false);return [R.pvMax(p),m.damage*100,100/m.taken,m.speed*100,m.air*100,m.meter*100].map(Math.round)};
  const avec=(id,place)=>{const p=JSON.parse(JSON.stringify(P()));if(p.epingles.includes(id))R.retirer(p,id);else if(!R.equiper(p,id,place??undefined))R.equiper(p,id,0);return mesure(p)};
  function menu(cat0=0,retour){
-  let k=cat0,i=0,dans=false,age=0,page=0,place=-1,mange=null,essai=null,rafale=0;const h=recit.hero,dir=h.dir,w=monde.eye.yaw,lieu=recit.L,cam={p:null,l:null,f:34};
+  let k=cat0,i=0,dans=false,age=0,page=0,place=-1,mange=null,essai=null,rafale=0,haut=0;const h=recit.hero,dir=h.dir,w=monde.eye.yaw,lieu=recit.L,cam={p:null,l:null,f:34};
   h.moved=0;h.elan=0;h.allure=null;h.lx=h.lz=null;
   const id=()=>CATS[k],ouverts=()=>R.emplacements(P().niveau);
   const liste=()=>{const p=P();switch(id()){
@@ -218,7 +218,10 @@ const sac=(()=>{
        if(n==='palette')wardrobe.PALETTES[m].forEach((r,a)=>box(X+4+a*17,Y+18,17,40,r));else{const im=creation.photo(p.fiche,n,m);if(im)c.drawImage(im,X,Y-1,78,78)}
        zones.push({x:X-6,y:Y,w:90,h:78,case:j,valeur:m,cmd:'ok'})});menus.mot(menus.nomHabit(n,v),x+W-24,Y+38,25,on?'#fff':'#cfc4e8','right',250)});
     else{const n=large(),C=n===8?96:146,H=n===8?94:140;if(!l.length){star(x+W/2-10,400,26,'rgba(255,255,255,.16)')}
-     l.forEach((o,j)=>{const X=x+(j%n)*C,Y=214+floor(j/n)*H,on=dans&&j===i,s=C-16;cadre(X,Y,s,H-14,on);const cx=X+s/2,cy=Y+(H-14)/2;
+     // La grille s'arrête au-dessus de la légende : elle défile rangée par rangée avec la case choisie.
+     const vues=floor(490/H),reste=ceil(l.length/n)-vues,ici=floor(i/n);haut=max(0,min(reste,ici<haut?ici:max(haut,ici-vues+1)));
+     for(const [a,Y,cmd] of [[haut>0,204,'up'],[haut<reste,214+vues*H-2,'down']])if(a){const X=x+W/2-10,d=cmd==='up'?-7:7;poly([X-13,Y,X+13,Y,X,Y+d],'#ffd23a');zones.push({x:X-40,y:Y-14,w:80,h:28,cmd})}
+     l.forEach((o,j)=>{const rang=floor(j/n)-haut;if(rang<0||rang>=vues)return;const X=x+(j%n)*C,Y=214+rang*H,on=dans&&j===i,s=C-16;cadre(X,Y,s,H-14,on);const cx=X+s/2,cy=Y+(H-14)/2;
       if(o.startsWith('pose:')){const m=+o.slice(5),ok=!m||p.garde['pose_'+m];if(ok)c.drawImage(portrait(m),X,Y,s,H-14);else star(cx,cy,14,'rgba(255,255,255,.14)');if(p.pose===m)star(X+s-10,Y+12,9,'#ffd23a')}
       else if(R.PINS[o]&&(id()==='pins'||id()==='collection')){dessine(o,cx,cy,n===8?66:98,!!p.pins[o]);if(id()==='pins'&&p.epingles.includes(o))star(X+s-12,Y+16,12,'#ffd23a')}
       else{c.drawImage(photo(o),cx-62,cy-66,124,124);const m=p.objets[o];if(id()!=='cles'||o==='jetons')outlined('×'+m,X+s-4,Y+H-34,30,paper,'right');if(p.effets[o])star(X+16,Y+16,11,'#ffd23a',t);if((R.OBJETS[o])&&!R.utile(p,o)){c.globalAlpha*=.45;cadre(X,Y,s,H-14,false);c.globalAlpha=e*f}}
