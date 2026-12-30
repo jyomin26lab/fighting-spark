@@ -188,6 +188,7 @@ locales['en-GB']={
  'story.fete_nino_p':'I won! Mum, I won! ...You were really tough. Could you tell my mum that?',
  'story.imp_apres_1':'Hi, Mum! ...Sorry, it\'s meant nicely! The whole hall says hello that way now.',
  'story.v_grandpere_4':'You know, we used to play football on this square back then. The fountain was the goal. I took a lot of baths.',
+ 'story.cer_t1':'And now, the Stadium! Football, basketball, rugby, swimming... You already know this bunch from TV.',
  // Fin du mode Histoire
  'story.mission_10_0':'Make your Colour Ball bounce',
 };
