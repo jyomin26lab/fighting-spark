@@ -62,9 +62,7 @@ const distribution=(()=>{
  const balle=(b,c=0xf0802a,r=.2)=>{b.blob(0,0,0,r,r,r,c,3,.03);for(const [a,e] of [[[r,0,0],[0,r,0]],[[0,r,0],[-r,0,0]],[[-r,0,0],[0,-r,0]],[[0,-r,0],[r,0,0]]])b.bar(a,e,.03,0x3a2018)};
  const spark={
   // Ballon qui flotte au-dessus de la main levée ; pour tout autre geste il attend à la hanche, jamais devant le visage.
-  levite(h,t){const o=jouet(h,'balle',b=>balle(b)),e=jouet(h,'eclair',b=>eclair(b,3,0x9ad8ff,.34)),but=h.geste==='levite'?1:0,k=h.leve=mix(h.leve??but,but,.12);o.position.set(mix(.1,.62,k),mix(1.1,2.1,k)+(.05+.09*k)*sin(t*3.5),mix(.8,.12,k));o.rotation.set(t*2,t*3,0);e.position.copy(o.position);e.rotation.y=floor(t*9)*1.3;e.visible=noise(floor(t*9))>.3},
-  // Le petit carnet de Fiona, dans sa main gauche quand elle note.
-  carnet(h){const o=jouet(h,'carnet',b=>{b.box(0,0,0,.24,.03,.32,0x6a4ac8);b.box(0,.03,0,.21,.02,.29,0xfff6e0)});o.visible=h.geste==='tablette';if(o.visible)h.rig.root.worldToLocal(o.position.copy(h.point('main-1'))).add({x:.06,y:.05,z:.06})},
+  levite(h,t){const o=jouet(h,'balle',b=>balle(b)),e=jouet(h,'eclair',b=>eclair(b,3,0x9ad8ff,.34)),but=h.geste==='levite'?1:0,k=h.leve=mix(h.leve??but,but,.12);o.position.set(mix(.1,.48,k),mix(1.1,1.86,k)+(.05+.06*k)*sin(t*3.5),mix(.8,.66,k));o.rotation.set(t*2,t*3,0);e.position.copy(o.position);e.rotation.y=floor(t*9)*1.3;e.visible=noise(floor(t*9))>.3},
   dribble(h,t){const o=jouet(h,'balle',b=>balle(b)),u=(t/.55)%1;o.position.set(.5,.22+.95*abs(cos(PI*u)),.36)},
   etincelles(h,t){for(let i=0;i<2;i++){const e=jouet(h,'e'+i,b=>eclair(b,i*9+1,[0xffe04a,0xff9ad8][i],.3));e.position.set(.5,1.35+.1*sin(t*3),i?.16:-.16);e.rotation.set(floor(t*11+i)*2.1,0,floor(t*7)*1.1);e.scale.setScalar(.6+.7*noise(floor(t*11)+i*4))}},
   // Le peintre : des oiseaux sortent de la toile.

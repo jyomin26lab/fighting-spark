@@ -754,6 +754,12 @@ const chargePoses=[
     }
     if(fresque)stick=part('club',(L,O,R)=>R(0x6b2f1c,[0,.6,0],[0,CLUB+QUEUE,0],.034,.034,6)); // la pièce peinte vient d'alessia/modele.js
     // Le manche passe au creux du poing, pas au poignet.
+    // La tête et ses cheveux, sans les mèches qui dépassent ni ce qui tombe sous le menton : un œuf, l'épaisseur d'une paume en plus.
+    const volume=g=>{
+      const q=g.attributes.position,bas=-.235*M.head,l=[[],[],[]];for(let i=0;i<q.count;i++)if(q.getY(i)>bas*.45)l.forEach((a,k)=>a.push(q.getComponent(i,k)));
+      const [lo,hi]=[.04,.96].map(k=>V(...l.map(a=>a.sort((x,y)=>x-y)[Math.floor(k*(a.length-1))])));lo.y=bas;
+      return {c:lo.clone().add(hi).multiplyScalar(.5),r:hi.sub(lo).multiplyScalar(.5).addScalar(.045)};
+    };
     const poing=(p,main)=>p.set(.1,0,0).applyQuaternion(main.quaternion).add(main.position);
     // Le corps que le club doit contourner, en capsules : pièce, axe dans son repère, rayon.
     const corps=[[trunk,[0,.05,.01],[0,.5,.02],.24],[trunk,[0,.6,0],[0,.8,0],.2],[head,[0,-.08,.03],[0,.05,.02],.19],[head,[-.2,.02,-.06],[.04,.12,-.03],.22],
@@ -1736,6 +1742,8 @@ const chargePoses=[
       // croiseraient à travers la poitrine, chaque main reprend donc son côté. Pas pour un objet tenu, le club, ni une main posée au sol.
       const crossed=!(holds&&!foot)&&!manche&&!(muay&&(win||ult))&&min(hands[0].y,hands[1].y)>.6&&local(hands[0].clone().setY(hands[0].y-1.152)).x<-.1&&local(hands[1].clone().setY(hands[1].y-1.152)).x>.1;
       const tendre=(w,from,L)=>{const d=w.clone().sub(from),n=d.length();if(n<L)w.addScaledVector(d,min(.28,L-n)/n);if(p.ground&&!roll)w.y=max(w.y,.165-1.152)};
+      const tete=p.play?.droit&&(head.userData.crane??=volume(head.geometry));
+      const crane=w=>w.sub(head.position).applyQuaternion(head.quaternion.clone().invert()).sub(tete.c).divide(tete.r);
       const grip=V();let decale=0;
       for(let i=0;i<2;i++){
         const s=i?1:-1, limb=sides[i], {L1,L2,K1,K2,armK,legK}=own[i];
@@ -1794,7 +1802,7 @@ const chargePoses=[
         for(const turn of [0,.5,-.5,1,-1,1.6,-1.6]){
           const t=kneeTo.clone().applyAxisAngle(legAxis,turn),y=bendAt(hip,toe,t,K1,K2).y;
           // Couché ou en culbute, ce repère tourne avec le corps : le sol n'y est plus en bas, et c'est le corps qui se pose.
-          if(y>-1.152+.24||sink||a==='tumble'||double){best=t;break}
+          if(y>-1.152+(p.play?.droit?.13:.24)||sink||a==='tumble'||double){best=t;break}
           if(y>high){high=y;best=t}
         }
         kneeTo.copy(best);
@@ -1834,12 +1842,10 @@ const chargePoses=[
             wrist.lerp(hold.addScaledVector(hold.clone().sub(shoulder).normalize(),-.07),joint);reach(wrist,shoulder,fold(L1,L2),1.03*(L1+L2));devant();
           }
         }
-        const elbow=lin&&i&&a==='special'?V(-.697+hit*2.088,-.983,mix(-1.5,.45,hit)):
+        const coude=()=>lin&&i&&a==='special'?V(-.697+hit*2.088,-.983,mix(-1.5,.45,hit)):
           muay&&(a==='jab3'&&!i||a==='up'&&i)?V(-.697+hit*2.1,-.913+hit*1.37,s*.31):
           // Coudes tournants : les deux coudes écartés sur les côtés du buste, à hauteur d'épaule (fiche d'Arun).
           muay&&a==='air'?V(-s,.15,0).applyQuaternion(trunk.quaternion):
-          // Un coup de coude sur le côté, demandé par la pose (story/gestes.js).
-          i&&p.play?.v?.[25]?V(0,.25,1):
           // Ewan au repos : le coude haut, écarté vers l'arrière.
           i&&flegme?V(-.9,-.4,.2):
           // Le coude pointe à l'opposé de l'avant du bras (repère du buste) : jamais plié à l'envers. S'il devait entrer
@@ -1855,9 +1861,21 @@ const chargePoses=[
               return perp.length()>.34&&perp.normalize().dot(V(0,0,1).applyQuaternion(turnLimb.setFromUnitVectors(DOWN,u)))<-.85?1:0};
             const cost=t=>{const e=bendAt(shoulder,wrist,t,L1,L2);return 3*inside(e)+depth(shoulder,e,.3)+depth(e,wrist,0)+20*inverted(e)};
             let best=tries[0],low=cost(best);for(const t of tries.slice(1)){if(!low)break;const c=cost(t);if(c<low){best=t;low=c}}
-            return best;
+            // Un coude poussé sur le côté, demandé par la pose (story/gestes.js).
+            return best.lerp(V(0,.25,s),saturate(s*(p.play?.v?.[25]||0)));
           })();
-        chain(limb.upper,limb.lower,shoulder,wrist,elbow,L1,L2);
+        // Un habitant de l'histoire a une grosse tête et des bras courts : la main s'arrête aux cheveux, et deux mains jointes se touchent
+        // au milieu au lieu de se traverser. Une main que la pose envoie franchement de l'autre côté y va.
+        let pole=coude();
+        if(p.play?.droit)for(let n=0;n<5;n++){
+          const e=bendAt(shoulder,wrist,pole,L1,L2),main=wrist.clone().sub(e).normalize(),z=hands[i].z*s,libre=z<.05?.05-12*(.05-z):.05,perce=libre-(wrist.z+main.z*.17)*s;
+          let sort=null,fond=1;for(const k of [-.2,-.1,0,.1,.2]){const q=crane(wrist.clone().addScaledVector(main,k)),d=q.length();if(d<fond){fond=d;sort=q}}
+          if(perce<.004&&!sort)break;
+          if(perce>0)wrist.z+=s*perce;
+          if(sort)wrist.add(sort.multiplyScalar(1/fond-1).multiply(tete.r).applyQuaternion(head.quaternion));
+          reach(wrist,shoulder,fold(L1,L2),1.03*(L1+L2));pole=coude();
+        }
+        chain(limb.upper,limb.lower,shoulder,wrist,pole,L1,L2);
         limb.shoe.position.copy(toe);
         const toeAngle=mix(rolling||toe.y>-.975?toeLift[i]:0,i?rotation-TAU:rotation,support);
         limb.shoe.rotation.set(0,i?ouvert&&!fresque?muay?-1.9:-2.75:-.34:ouvert&&muay?-.5:ouvert&&fresque?2.8:.169,toeAngle,'ZXY');

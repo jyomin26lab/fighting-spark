@@ -243,9 +243,18 @@ const monde=(()=>{
   }
   get size(){return this.taille??(this.look?.adulte?1:.8+.024*((this.look?.age??12)-11))}
   // Ce que son Spark fait bouger autour de lui : en changer, ou l'arrêter, retire les objets du précédent.
+  // Un geste, et parfois ce qu'on y tient : « donne:biscuits ».
+  get geste(){return this._geste}
+  set geste(g){[this._geste,this.tient]=(g||'attente').split(':')}
+  // L'objet qu'un geste demande vient dans les mains et repart avec lui. Un outil accroché pour de bon (outil) passe avant ; la tablette laisse la main droite libre.
+  prise(){
+   const n=this.moved>.012&&!(this.tient in dress)||this.mime||this.libre||this.bras?null:this.arret&&this.path?this.arret:this.geste,cle=n+'@'+this.id,id=(n===this.geste&&this.tient)||(cle in MAINS?MAINS[cle]:MAINS[n])||null;
+   if(id===this.pris)return;this.rend?.();this.rend=null;this.pris=id;
+   if(id&&this.outil!==id&&(!this.outil||this.outil==='tablette'))this.rend=dress[id]?dress[id](this):sac.tenir(this,id,/mange|croque|baguettes|tient/.test(n));
+  }
   get extra(){return this._extra}
   set extra(f){if(f===this._extra)return;this._extra=f;for(const o of Object.values(this.jouets||{}))o.removeFromParent();this.jouets=null}
-  body(){if(!this.rig){this.rig=this.athlete!=null&&!this.look?makeAthlete(this.athlete):wardrobe.person(this.look);this.rig.root.visible=false;world.add(this.rig.root);this.K=this.size;this.long=(this.rig.morph.thigh+this.rig.morph.calf)/2*this.rig.morph.height*this.K;this.p={id:this.rig.id,i:0,anim:'idle',ground:true,face:1,play:{},ball:{},now:0};if(this.sac){dress.sac(this);if(this.partie)sac.accrocher(this)}if(this.outil)dress[this.outil]?.(this)}return this.rig}
+  body(){if(!this.rig){this.rend?.();this.rend=this.pris=null;this.rig=this.athlete!=null&&!this.look?makeAthlete(this.athlete):wardrobe.person(this.look);this.rig.root.visible=false;world.add(this.rig.root);this.K=this.size;this.long=(this.rig.morph.thigh+this.rig.morph.calf)/2*this.rig.morph.height*this.K;this.p={id:this.rig.id,i:0,anim:'idle',ground:true,face:1,play:{},ball:{},now:0};if(this.sac){dress.sac(this);if(this.partie)sac.accrocher(this)}if(this.outil)dress[this.outil]?.(this)}return this.rig}
   // Avance vers un point ; vrai quand il y est.
   toward(x,z,speed=WALK){const dx=x-this.x,dz=z-this.z,d=hypot(dx,dz);if(d<speed*1.2){this.x=x;this.z=z;this.speed=0;return true}this.dir=atan2(-dz,dx);this.x+=dx/d*speed;this.z+=dz/d*speed;this.speed=speed;return false}
   face(x,z){this.dir=atan2(-(z-this.z),x-this.x)}
@@ -281,11 +290,11 @@ const monde=(()=>{
   }
   // Le geste demandé, à la manière de celui qui le fait ; un geste symétrique change de bras d'une phrase à l'autre.
   // Debout, une tablette ne suit pas les gestes de la main gauche : elle reste devant le ventre, jamais dans la tête ni dans la cuisse.
-  joue(t){const n=this.arret&&this.path?this.arret:this.geste,v=(gestes.G[n+'@'+this.id]||gestes.G[n])(t+this.seed);if(this.outil==='tablette'&&v[1]>1)v.splice(6,3,.4,1.25,-.26);return this.autre&&!this.outil&&gestes.SYMETRIQUES.has(n)?gestes.miroir(v):v}
+  joue(t){const n=this.arret&&this.path?this.arret:this.geste,v=(gestes.G[n+'@'+this.id]||gestes.G[n])(t+this.seed);if(this.outil==='tablette'&&(!this.pris||this.pris==='tablette')&&v[1]>1)v.splice(6,3,.4,1.25,-.26);return this.autre&&!this.outil&&gestes.SYMETRIQUES.has(n)?gestes.miroir(v):v}
   // Clignements : irréguliers, parfois doubles. 1 : paupière à mi-course, 2 : fermée.
   cligne(t){const q=t*.4+this.seed,i=floor(q),u=(q-i)/.4,a=.3+1.7*noise(i*1.7+this.seed);let d=abs(u-a);if(noise(i*3.1+this.seed)>.74)d=min(d,abs(u-a-.27));return d<.045?2:d<.085?1:0}
   draw(t,near=true){
-   const r=this.body();if(!r.root.parent)world.add(r.root);r.root.visible=this.visible;if(!this.visible)return;
+   const r=this.body();if(!r.root.parent)world.add(r.root);r.root.visible=this.visible;if(!this.visible)return;if(near)this.prise();
    // L'allure conduite pas à pas (step) ; sans elle, ou déplacé par une mise en page, la foulée se lit dans u.
    const K=this.K,suit=this.allure,A=suit&&hypot(suit.x-this.x,suit.z-this.z)<.5?suit:null,seul=!A&&!this.roule&&this.moved>.012,dt=min(.1,max(0,t-(this.vu??t)));this.vu=t;
    const g=seul?this.furtif?gestes.G.furtif(this.u):locomotion.vecteur(locomotion.poser(this.u,this.moved*60/this.long,this.foulee)):this.mime?this.mime(t):this.joue(t);
@@ -325,22 +334,33 @@ const monde=(()=>{
   hide(){if(this.rig){this.rig.root.visible=false;this.rig.root.removeFromParent()}}
   point(name){this.body().root.updateMatrixWorld(true);return new T.Vector3().setFromMatrixPosition(this.rig.parts[name].matrixWorld)}
  }
- // Accessoires accrochés à une pièce du corps.
- const attach=(h,part,make,pos=[0,0,0],rot=[0,0,0])=>{const b=new Moule(),o=new T.Group();b.dessous=true;make(b);b.mesh(o);o.position.set(...pos);o.rotation.set(...rot);h.rig.parts[part].add(o);return o};
+ // Accessoires accrochés à une pièce du corps. Rend de quoi les retirer.
+ const MAINS={tablette:'tablette','tablette@mei':'carnet',telephone:'telephone',balaie:'balai',peint:'pinceau','peint@ito':'craie','peint@accueil':'craie','peint@alessia':null,'scanne@chimiste':null,scanne:'scanner',arrose:'arrosoir',assis_mange:'cuillere',lit:'livre',montre_objet:'lettre',mange:'sandwich',boit:'isotonique'};
+ const pose=(h,part,make,pos=[0,0,0],rot=[0,0,0])=>{const b=new Moule(),o=new T.Group();b.dessous=true;make(b);b.mesh(o);o.position.set(...pos);o.rotation.set(...rot);h.rig.parts[part].add(o);return o},attach=(...a)=>{const o=pose(...a);return ()=>o.removeFromParent()};
  const dress={
+  rien:()=>()=>{},
   sac:h=>h.rig.pack=h.rig.sac(h.sac),
   // Tenue par le bord, dans la main gauche : inclinée vers le visage quand on la lit, le long de la jambe quand le bras retombe.
   tablette:h=>{const b=new Moule(),o=new T.Group(),v=new T.Vector3();b.dessous=true;b.box(0,-.016,0,.3,.032,.44,0x2a3040);b.box(0,-.018,0,.33,.022,.47,0xe8843a);b.lum(()=>{b.box(0,.017,0,.25,.003,.37,0x1c6a78);for(let i=0;i<5;i++)b.box(-.08+i*.04,.0195,-.04+.03*(i%3),.014,.003,.16+.05*(i%2),i%2?0x7af0ff:0xb8fff4)});b.mesh(o);o.name='tablette';h.rig.root.add(o);
-   (h.suivent??=[]).push((h)=>{const r=h.rig;r.root.updateMatrixWorld(true);r.root.worldToLocal(v.setFromMatrixPosition(r.parts['main-1'].matrixWorld));const k=max(0,min(1,(v.y-1.05)/.22));o.position.set(v.x+.03*k,v.y+.05*k-.2*(1-k),v.z+.2*k+.0);o.rotation.set(0,0,mix(1.45,.95,k),'YZX')})},
+   const suit=h=>{const r=h.rig;o.visible=!h.pris||h.pris==='tablette';r.root.updateMatrixWorld(true);r.root.worldToLocal(v.setFromMatrixPosition(r.parts['main-1'].matrixWorld));const k=max(0,min(1,(v.y-1.05)/.22));o.position.set(v.x+.03*k,v.y+.05*k-.2*(1-k),v.z+.2*k+.0);o.rotation.set(0,0,mix(1.45,.95,k),'YZX')};(h.suivent??=[]).push(suit);return ()=>{h.suivent=h.suivent.filter(f=>f!==suit);o.removeFromParent()}},
+  // Le petit carnet de Fiona, posé sur sa main gauche, et le crayon dans la droite.
+  carnet:h=>{const l=[pose(h,'main-1',b=>{b.box(.12,.03,.02,.24,.03,.32,0x6a4ac8);b.box(.12,.06,.02,.21,.02,.29,0xfff6e0)},[0,0,0],[0,0,.35]),dress.mine(h)];return ()=>l.forEach(o=>o.removeFromParent())},
   arrosoir:h=>attach(h,'main1',b=>{b.cyl(.16,-.24,0,.11,.11,.2,8,0x3a9ad0);b.bar([.26,-.16,0],[.46,.0,0],.05,0x3a9ad0)}),
   pinceau:h=>attach(h,'main1',b=>{b.bar([.05,0,0],[.36,.12,0],.03,0x9a6a3a);b.lum(()=>b.bar([.34,.11,0],[.42,.14,0],.06,0xff6ab0))}),
-  crayon:h=>attach(h,'main1',b=>{b.bar([.02,-.02,0],[.3,.1,0],.025,0xc89a4a);b.bar([.3,.1,0],[.35,.12,0],.018,0x1e1c2a)}),
+  mine:h=>pose(h,'main1',b=>{b.bar([.02,-.02,0],[.3,.1,0],.025,0xc89a4a);b.bar([.3,.1,0],[.35,.12,0],.018,0x1e1c2a)}),
+  crayon:h=>{const o=dress.mine(h);return ()=>o.removeFromParent()},
+  craie:h=>attach(h,'main1',b=>b.bar([.1,0,0],[.24,.04,0],.03,0xfffaf0)),
+  eponge:h=>attach(h,'main1',b=>b.box(.12,-.05,0,.2,.07,.14,0xffd23a)),
+  cuillere:h=>attach(h,'main1',b=>{b.bar([.04,0,0],[.24,.06,0],.018,0xc8d0dc);b.blob(.28,.07,0,.045,.018,.035,0xc8d0dc,2,0)}),
+  temoin:h=>attach(h,'main1',b=>{b.bar([0,-.03,-.13],[.22,-.03,.13],.05,0xffd23a);b.bar([.08,-.03,-.04],[.14,-.03,.04],.054,0xe8402a)}),
+  cable:h=>attach(h,'main1',b=>{b.box(.12,-.05,0,.12,.09,.09,0xf4f0e8);b.bar([.18,0,0],[.7,-.5,0],.03,0x20242e);b.bar([.7,-.5,0],[1.5,-1.05,0],.03,0x20242e)}),
+  canne:h=>attach(h,'main1',b=>{b.bar([0,-.02,0],[.7,.7,0],.03,0x9a6a3a);b.bar([.7,.7,0],[.74,-.2,0],.008,0xffffff)}),
   balai:h=>attach(h,'main1',b=>{b.bar([.05,.5,0],[.05,-.85,0],.04,0x9a6a3a);b.box(.05,-1.02,0,.3,.2,.1,0xe0c060,{tx:.5})}),
   livre:h=>attach(h,'main1',b=>{b.box(.12,.02,-.13,.2,.05,.3,h.teinteLivre||0xc84a3a);b.box(.12,.05,-.13,.18,.03,.27,0xfff6e0)},[0,0,0],[0,0,.4]),
   telephone:h=>attach(h,'main1',b=>{b.box(.08,-.02,0,.05,.2,.1,0x20242e)}),
-  scanner:h=>h.scan=attach(h,'main1',b=>{b.box(.14,-.03,0,.2,.12,.16,0x2a2a36);b.bar([.24,.05,0],[.3,.18,0],.03,0x4a4a5a);b.lum(()=>{b.box(.14,.092,0,.15,.006,.12,0xb04aff)})}),
+  scanner:h=>{const o=h.scan=pose(h,'main1',b=>{b.box(.14,-.03,0,.2,.12,.16,0x2a2a36);b.bar([.24,.05,0],[.3,.18,0],.03,0x4a4a5a);b.lum(()=>{b.box(.14,.092,0,.15,.006,.12,0xb04aff)})});return ()=>o.removeFromParent()},
   manette:h=>attach(h,'main1',b=>b.box(.12,.02,-.13,.12,.05,.26,0x30344a)),
-  sacpostal:h=>h.rig.pack=attach(h,'veste',b=>{b.box(.32,-.12,.02,.14,.34,.36,0x8a5a34);b.bar([.3,.2,.1],[-.2,.62,.12],.05,0x6a4226,.03)})
+  sacpostal:h=>h.rig.pack=pose(h,'veste',b=>{b.box(.32,-.12,.02,.14,.34,.36,0x8a5a34);b.bar([.3,.2,.1],[-.2,.62,.12],.05,0x6a4226,.03)})
  };
  // ── Poussière : quelques éclats à facettes au départ, au freinage, au demi-tour. Jamais de traînée permanente.
  const TONS={herbe:[0x7cb34a,0x5f9a3c],terre:[0xc8a070,0xa9825a],sable:[0xf4e0ae,0xe2c88e],dalle:[0xe8dcc4,0xd2c4aa],bois:[0xead8b8,0xd8c29a],carrelage:[0xeef2f4,0xdfe6ea]};

@@ -62519,6 +62519,12 @@ const chargePoses=[
     }
     if(fresque)stick=part('club',(L,O,R)=>R(0x6b2f1c,[0,.6,0],[0,CLUB+QUEUE,0],.034,.034,6)); // la pièce peinte vient d'alessia/modele.js
     // Le manche passe au creux du poing, pas au poignet.
+    // La tête et ses cheveux, sans les mèches qui dépassent ni ce qui tombe sous le menton : un œuf, l'épaisseur d'une paume en plus.
+    const volume=g=>{
+      const q=g.attributes.position,bas=-.235*M.head,l=[[],[],[]];for(let i=0;i<q.count;i++)if(q.getY(i)>bas*.45)l.forEach((a,k)=>a.push(q.getComponent(i,k)));
+      const [lo,hi]=[.04,.96].map(k=>V(...l.map(a=>a.sort((x,y)=>x-y)[Math.floor(k*(a.length-1))])));lo.y=bas;
+      return {c:lo.clone().add(hi).multiplyScalar(.5),r:hi.sub(lo).multiplyScalar(.5).addScalar(.045)};
+    };
     const poing=(p,main)=>p.set(.1,0,0).applyQuaternion(main.quaternion).add(main.position);
     // Le corps que le club doit contourner, en capsules : pièce, axe dans son repère, rayon.
     const corps=[[trunk,[0,.05,.01],[0,.5,.02],.24],[trunk,[0,.6,0],[0,.8,0],.2],[head,[0,-.08,.03],[0,.05,.02],.19],[head,[-.2,.02,-.06],[.04,.12,-.03],.22],
@@ -63501,6 +63507,8 @@ const chargePoses=[
       // croiseraient à travers la poitrine, chaque main reprend donc son côté. Pas pour un objet tenu, le club, ni une main posée au sol.
       const crossed=!(holds&&!foot)&&!manche&&!(muay&&(win||ult))&&min(hands[0].y,hands[1].y)>.6&&local(hands[0].clone().setY(hands[0].y-1.152)).x<-.1&&local(hands[1].clone().setY(hands[1].y-1.152)).x>.1;
       const tendre=(w,from,L)=>{const d=w.clone().sub(from),n=d.length();if(n<L)w.addScaledVector(d,min(.28,L-n)/n);if(p.ground&&!roll)w.y=max(w.y,.165-1.152)};
+      const tete=p.play?.droit&&(head.userData.crane??=volume(head.geometry));
+      const crane=w=>w.sub(head.position).applyQuaternion(head.quaternion.clone().invert()).sub(tete.c).divide(tete.r);
       const grip=V();let decale=0;
       for(let i=0;i<2;i++){
         const s=i?1:-1, limb=sides[i], {L1,L2,K1,K2,armK,legK}=own[i];
@@ -63559,7 +63567,7 @@ const chargePoses=[
         for(const turn of [0,.5,-.5,1,-1,1.6,-1.6]){
           const t=kneeTo.clone().applyAxisAngle(legAxis,turn),y=bendAt(hip,toe,t,K1,K2).y;
           // Couché ou en culbute, ce repère tourne avec le corps : le sol n'y est plus en bas, et c'est le corps qui se pose.
-          if(y>-1.152+.24||sink||a==='tumble'||double){best=t;break}
+          if(y>-1.152+(p.play?.droit?.13:.24)||sink||a==='tumble'||double){best=t;break}
           if(y>high){high=y;best=t}
         }
         kneeTo.copy(best);
@@ -63599,12 +63607,10 @@ const chargePoses=[
             wrist.lerp(hold.addScaledVector(hold.clone().sub(shoulder).normalize(),-.07),joint);reach(wrist,shoulder,fold(L1,L2),1.03*(L1+L2));devant();
           }
         }
-        const elbow=lin&&i&&a==='special'?V(-.697+hit*2.088,-.983,mix(-1.5,.45,hit)):
+        const coude=()=>lin&&i&&a==='special'?V(-.697+hit*2.088,-.983,mix(-1.5,.45,hit)):
           muay&&(a==='jab3'&&!i||a==='up'&&i)?V(-.697+hit*2.1,-.913+hit*1.37,s*.31):
           // Coudes tournants : les deux coudes écartés sur les côtés du buste, à hauteur d'épaule (fiche d'Arun).
           muay&&a==='air'?V(-s,.15,0).applyQuaternion(trunk.quaternion):
-          // Un coup de coude sur le côté, demandé par la pose (story/gestes.js).
-          i&&p.play?.v?.[25]?V(0,.25,1):
           // Ewan au repos : le coude haut, écarté vers l'arrière.
           i&&flegme?V(-.9,-.4,.2):
           // Le coude pointe à l'opposé de l'avant du bras (repère du buste) : jamais plié à l'envers. S'il devait entrer
@@ -63620,9 +63626,21 @@ const chargePoses=[
               return perp.length()>.34&&perp.normalize().dot(V(0,0,1).applyQuaternion(turnLimb.setFromUnitVectors(DOWN,u)))<-.85?1:0};
             const cost=t=>{const e=bendAt(shoulder,wrist,t,L1,L2);return 3*inside(e)+depth(shoulder,e,.3)+depth(e,wrist,0)+20*inverted(e)};
             let best=tries[0],low=cost(best);for(const t of tries.slice(1)){if(!low)break;const c=cost(t);if(c<low){best=t;low=c}}
-            return best;
+            // Un coude poussé sur le côté, demandé par la pose (story/gestes.js).
+            return best.lerp(V(0,.25,s),saturate(s*(p.play?.v?.[25]||0)));
           })();
-        chain(limb.upper,limb.lower,shoulder,wrist,elbow,L1,L2);
+        // Un habitant de l'histoire a une grosse tête et des bras courts : la main s'arrête aux cheveux, et deux mains jointes se touchent
+        // au milieu au lieu de se traverser. Une main que la pose envoie franchement de l'autre côté y va.
+        let pole=coude();
+        if(p.play?.droit)for(let n=0;n<5;n++){
+          const e=bendAt(shoulder,wrist,pole,L1,L2),main=wrist.clone().sub(e).normalize(),z=hands[i].z*s,libre=z<.05?.05-12*(.05-z):.05,perce=libre-(wrist.z+main.z*.17)*s;
+          let sort=null,fond=1;for(const k of [-.2,-.1,0,.1,.2]){const q=crane(wrist.clone().addScaledVector(main,k)),d=q.length();if(d<fond){fond=d;sort=q}}
+          if(perce<.004&&!sort)break;
+          if(perce>0)wrist.z+=s*perce;
+          if(sort)wrist.add(sort.multiplyScalar(1/fond-1).multiply(tete.r).applyQuaternion(head.quaternion));
+          reach(wrist,shoulder,fold(L1,L2),1.03*(L1+L2));pole=coude();
+        }
+        chain(limb.upper,limb.lower,shoulder,wrist,pole,L1,L2);
         limb.shoe.position.copy(toe);
         const toeAngle=mix(rolling||toe.y>-.975?toeLift[i]:0,i?rotation-TAU:rotation,support);
         limb.shoe.rotation.set(0,i?ouvert&&!fresque?muay?-1.9:-2.75:-.34:ouvert&&muay?-.5:ouvert&&fresque?2.8:.169,toeAngle,'ZXY');
@@ -95642,7 +95660,7 @@ const arcade=(()=>{
 // n'importe quel corps. Repère du gabarit : +x devant, y depuis le sol, z vers sa droite ; main et pied 0 à gauche, 1 à droite.
 const gestes=(()=>{
  const {sin,cos,PI,max,min,abs}=Math,TAU=PI*2,mix=(a,b,k)=>a+(b-a)*k,wave=(t,n=1,o=0)=>sin(TAU*(t/n+o)),up=x=>max(0,x),ease=k=>k*k*(3-2*k);
- // h bassin [x,y] ; b buste [penché, torsion] ; r regard [tourné, incliné] ; m0 m1 mains ; p0 p1 pieds ; o orteils ; c direction du club ou du pinceau ; k buste penché sur le côté (vers z) ; j les deux mains sur le manche ; e coude droit poussé sur le côté.
+ // h bassin [x,y] ; b buste [penché, torsion] ; r regard [tourné, incliné] ; m0 m1 mains ; p0 p1 pieds ; o orteils ; c direction du club ou du pinceau ; k buste penché sur le côté (vers z) ; j les deux mains sur le manche ; e coude poussé sur le côté : 1 le droit, -1 le gauche.
  const pose=({h=[0,1.2],b=[.02,0],r=[0,0],m0=[.06,.95,-.41],m1=[.06,.95,.41],p0=[.02,.119,-.15],p1=[.02,.119,.15],o=[0,0],c=[.1,-1,.06],k=0,j=0,e=0})=>[...h,b[0],1.5708+b[1],1.5708+b[1]*.4+r[0],r[1],...m0,...m1,...p0,...p1,...o,...c,k,j,e];
  const br=t=>.012*wave(t,2.6); // respiration
  // Un pas : appui qui recule au rythme du sol, puis retour levé. u 0 à 1 ; A demi-foulée ; H hauteur du pied.
@@ -95659,25 +95677,26 @@ const gestes=(()=>{
   attente:t=>pose({h:[.012*wave(t,5.2),1.2],b:[.02,.05*wave(t,7)],r:[.12*wave(t,9.3)*wave(t,3.7),.02],m0:[.07,.95+br(t),-.41],m1:[.07,.95+br(t),.41]}),
   parle:t=>pose({h:[.015*wave(t,3),1.2],b:[.05,.08*wave(t,4.3)],r:[.05*wave(t,2.9),.05*wave(t,1.7)],m0:[.38+.06*wave(t,1.6),1.32+.09*wave(t,1.25),-.3],m1:[.16,1.02+.03*wave(t,2.1),.4]}),
   explique:t=>pose({h:[.02*wave(t,2.4),1.2],b:[.06,.12*wave(t,2.6)],r:[.08*wave(t,3.1),.04*wave(t,1.3)],m0:[.42+.07*wave(t,1.4),1.42+.12*wave(t,1.1),-.34-.08*wave(t,1.7)],m1:[.42+.07*wave(t,1.5,.4),1.4+.12*wave(t,1.2,.35),.34+.08*wave(t,1.6)]}),
-  enthousiaste:t=>pose({h:[0,1.18+.05*abs(wave(t,.9))],b:[-.02,.1*wave(t,1.8)],r:[0,-.06],m0:[.34,1.72+.12*wave(t,.9),-.42],m1:[.34,1.72+.12*wave(t,.9,.25),.42]}),
-  salut:t=>pose({h:[0,1.2],b:[0,.1],r:[-.06,.05*wave(t,.9)],m1:[.2,2.12,.52+.2*wave(t,.52)]}),
-  etire:t=>pose({h:[0,1.21+.02*wave(t,2)],b:[-.18,.08*wave(t,2.4)],r:[0,-.22],m0:[-.04,2.3,-.5+.03*wave(t,1.7)],m1:[-.02,2.34,.46+.03*wave(t,1.7)]}),
+  enthousiaste:t=>pose({h:[0,1.18+.05*abs(wave(t,.9))],b:[-.02,.1*wave(t,1.8)],r:[0,-.06],m0:[.34,1.68+.12*wave(t,.9),-.6],m1:[.34,1.68+.12*wave(t,.9,.25),.6]}),
+  salut:t=>pose({h:[0,1.2],b:[0,.1],r:[-.06,.05*wave(t,.9)],m1:[.2,2.2,.8+.14*wave(t,.52)]}),
+  etire:t=>pose({h:[0,1.21+.02*wave(t,2)],b:[-.18,.08*wave(t,2.4)],r:[0,-.22],m0:[-.04,2.46,-.64+.03*wave(t,1.7)],m1:[-.02,2.5,.6+.03*wave(t,1.7)]}),
   hanches:t=>pose({h:[.02,1.2],b:[-.02,.04*wave(t,5)],r:[.05*wave(t,4),0],m0:[.13,1.27,-.33],m1:[.13,1.27,.33],p0:[.04,.119,-.22],p1:[-.02,.119,.22]}),
-  pense:t=>pose({h:[0,1.2],b:[.05,.1],r:[.12*wave(t,6),.1],m0:[.3,1.36,.08],m1:[.26,1.72+br(t),.05]}),
-  timide:t=>pose({h:[0,1.19],b:[.12,.1*wave(t,2.2)],r:[.22,.2],m0:[.28,1.1,-.06+.02*wave(t,.7)],m1:[.28,1.08,.06],p0:[.04,.119,-.1],p1:[.0,.119,.1],o:[0,0]}),
+  // Une main au menton, l'autre sur la hanche : jamais les deux avant-bras l'un sur l'autre.
+  pense:t=>pose({h:[0,1.2],b:[.05,.1],r:[.12*wave(t,6),.1],m0:[.13,1.27,-.33],m1:[.36,1.62+br(t),.14]}),
+  timide:t=>pose({h:[0,1.19],b:[.12,.1*wave(t,2.2)],r:[.22,.2],m0:[.3,1.1,-.13+.02*wave(t,.7)],m1:[.3,1.08,.13],p0:[.04,.119,-.1],p1:[.0,.119,.1],o:[0,0]}),
   // Deux plateaux que l'on soupèse, l'un après l'autre.
   balance:t=>{const s=wave(t,.9);return pose({h:[0,1.18+.015*abs(s)],b:[.02,.12*s],r:[.05*s,-.04],m0:[.5,1.36+.2*s,-.4],m1:[.5,1.36-.2*s,.4]})},
   // Contre un mur : l'épaule d'abord, trois pas dans le vide, un temps d'arrêt pour réfléchir.
   mur:t=>{const u=t%4.4,k=ease(min(1,u/.3))*(1-ease(max(0,min(1,(u-3)/.5)))),p=t*5.2,a=sin(p);return pose({h:[.14*k,1.2-.1*k+.015*a*k],b:[.42*k,.12*a*k],r:[.1*k,.12*k],m0:[.24+.24*k,1.05+.42*k,-.3],m1:[.2+.28*k,1.05+.44*k,.3],p0:[.02-.3*a*k,.119+.16*up(sin(p+1.57))*k,-.13],p1:[.02+.3*a*k,.119+.16*up(-sin(p+1.57))*k,.13]})},
   hausse:t=>pose({h:[0,1.18],b:[-.04,0],r:[.1,.06],m0:[.3,1.36,-.58],m1:[.3,1.36,.58]}),
   rit:t=>pose({h:[-.02,1.18+.02*abs(wave(t,.32))],b:[-.12+.05*wave(t,.32),0],r:[0,-.12],m0:[.24,1.32,-.08],m1:[.12,1,.42]}),
-  nuque:t=>pose({h:[0,1.2],b:[-.05,-.1],r:[.12,.06],m1:[-.1,1.98+.03*wave(t,.6),.24],m0:[.08,.95,-.41]}),
-  joie:t=>{const j=up(wave(t,.7));return pose({h:[0,1.16+.2*j],b:[-.06,0],r:[0,-.14],m0:[.12,2.3,-.42],m1:[.12,2.3,.42],p0:[.05,.119+.2*j,-.18],p1:[-.05,.119+.24*j,.18],o:[-.5*j,-.5*j]})},
-  montre:t=>pose({h:[.03,1.2],b:[.04,-.25],r:[0,0],m1:[.84,1.72+.02*wave(t,1.2),.16],p0:[.12,.119,-.16],p1:[-.12,.119,.16]}),
-  montre_haut:t=>pose({h:[0,1.2],b:[-.1,-.2],r:[0,-.24],m1:[.55,2.2+.03*wave(t,1.1),.2]}),
-  recule:t=>pose({h:[-.12,1.13],b:[-.12,.2],r:[0,.04],m0:[.42,1.52+.03*wave(t,.3),-.26],m1:[.38,1.5+.03*wave(t,.3,.3),.3],p0:[.12,.119,-.16],p1:[-.36,.119,.18]}),
-  ecoute:t=>pose({h:[.02,1.19],b:[.1,.35],r:[.5,.06],m0:[.12,1.95,-.34],m1:[.08,.96,.4]}),
-  incline:t=>pose({h:[-.1,1.18],b:[.62,0],r:[0,.3],m0:[.3,.98,-.2],m1:[.3,.98,.2]}),
+  nuque:t=>pose({h:[0,1.2],b:[-.05,-.1],r:[.12,.06],m1:[-.12,2.2+.03*wave(t,.6),.5],m0:[.08,.95,-.41],e:1}),
+  joie:t=>{const j=up(wave(t,.7));return pose({h:[0,1.16+.2*j],b:[-.06,0],r:[0,-.14],m0:[.05,2.4,-.78],m1:[.05,2.4,.78],p0:[.05,.119+.2*j,-.18],p1:[-.05,.119+.24*j,.18],o:[-.5*j,-.5*j]})},
+  montre:t=>pose({h:[.03,1.2],b:[.04,-.25],r:[0,0],m1:[.8,1.72+.02*wave(t,1.2),.32],p0:[.12,.119,-.16],p1:[-.12,.119,.16]}),
+  montre_haut:t=>pose({h:[0,1.2],b:[-.1,-.2],r:[0,-.24],m1:[.5,2.26+.03*wave(t,1.1),.46]}),
+  recule:t=>pose({h:[-.12,1.13],b:[-.12,.2],r:[0,.04],m0:[.42,1.6+.03*wave(t,.3),-.44],m1:[.38,1.58+.03*wave(t,.3,.3),.48],p0:[.12,.119,-.16],p1:[-.36,.119,.18]}),
+  ecoute:t=>pose({h:[.02,1.19],b:[.1,-.12],r:[-.38,.06],m0:[.06,1.98,-.52],m1:[.08,.96,.4],e:-1}),
+  incline:t=>pose({h:[-.1,1.18],b:[.62,0],r:[0,.3],m0:[.24,.98,-.3],m1:[.24,.98,.3]}),
   tend:t=>pose({h:[.04,1.19],b:[.12,-.15],r:[0,.05],m1:[.72,1.36+.01*wave(t,1.3),.12],p0:[.18,.119,-.14],p1:[-.12,.119,.15]}),
   donne:t=>pose({h:[.04,1.19],b:[.12,0],r:[0,.12],m0:[.62,1.34,-.13],m1:[.62,1.34,.13],p0:[.12,.119,-.14],p1:[-.06,.119,.15]}),
   // La main gauche porte la tablette (monde.js la fait suivre), l'index droit touche vraiment l'écran.
@@ -95687,20 +95706,31 @@ const gestes=(()=>{
   porte_sac:t=>pose({h:[0,1.2],b:[.02,.03*wave(t,4)],r:[0,.06],m0:[.42,1.2+br(t),-.18],m1:[.42,1.2+br(t),.18]}),
   recoit:t=>pose({h:[.05,1.19],b:[.1,0],r:[0,.02],m0:[.56,1.24+br(t),-.17],m1:[.56,1.24+br(t),.17],p0:[.14,.119,-.15],p1:[-.08,.119,.15]}),
   endosse:t=>pose({h:[0,1.18+.03*wave(t,.6)],b:[.1,.25*wave(t,.9)],r:[.1,.1],m0:[.16,1.42+.04*wave(t,.6),-.3],m1:[.16,1.42+.04*wave(t,.6,.5),.3]}),
-  telephone:t=>pose({h:[.02*wave(t,3),1.2],b:[.05,.1*wave(t,4)],r:[.12*wave(t,5),.08],m1:[.12,1.93,.24],m0:[.3+.08*wave(t,1.3),1.25+.08*wave(t,.9),-.32]}),
+  telephone:t=>pose({h:[.02*wave(t,3),1.2],b:[.05,.1*wave(t,4)],r:[.12*wave(t,5),.08],m1:[.1,1.97,.42],m0:[.3+.08*wave(t,1.3),1.25+.08*wave(t,.9),-.32]}),
   assis:t=>pose({h:[-.18,.62],b:[.04,.03*wave(t,5)],r:[.1*wave(t,7),.03],m0:[.24,.86,-.2],m1:[.24,.86,.2],p0:[.36,.119,-.15],p1:[.36,.119,.15]}),
   assis_mange:t=>{const k=ease(up(wave(t,1.1)));return pose({h:[-.18,.62],b:[.14+.05*k,0],r:[0,.16-.08*k],m0:[.46,.92,-.15],m1:[.46-.2*k,.98+.36*k,.12-.05*k],p0:[.3,.119,-.15],p1:[.3,.119,.15]})},
-  assis_paume:t=>pose({h:[-.18,.62],b:[.14,0],r:[0,.24+.02*wave(t,4)],m0:[.24,.86,-.2],m1:[.54,1.12+.01*wave(t,3),.04],p0:[.36,.119,-.15],p1:[.36,.119,.15]}),
-  assis_parle:t=>pose({h:[-.18,.62],b:[.08+.03*wave(t,1.7),.1*wave(t,2.3)],r:[.14*wave(t,2.1),.03],m0:[.46+.08*wave(t,1.3),1.12+.16*wave(t,1.3),-.34],m1:[.44+.08*wave(t,1.6,.4),1.05+.14*wave(t,1.6,.4),.36],p0:[.36,.119,-.15],p1:[.36,.119,.15]}),
+  assis_paume:t=>pose({h:[-.18,.62],b:[.14,0],r:[0,.24+.02*wave(t,4)],m0:[.24,.86,-.2],m1:[.46,1.14+.01*wave(t,3),.1],p0:[.36,.119,-.15],p1:[.36,.119,.15]}),
+  assis_parle:t=>pose({h:[-.18,.62],b:[.08+.03*wave(t,1.7),.1*wave(t,2.3)],r:[.14*wave(t,2.1),.03],m0:[.46+.08*wave(t,1.3),1.08+.12*wave(t,1.3),-.46],m1:[.44+.08*wave(t,1.6,.4),1.02+.12*wave(t,1.6,.4),.46],p0:[.36,.119,-.15],p1:[.36,.119,.15]}),
+  // Le repas dans les mains (sac.tenir) : la boîte à gauche, les baguettes à droite. bol : on parle, elle attend ; offre : on tend la boîte à son voisin de droite.
+  assis_bol:t=>pose({h:[-.18,.62],b:[.06,.05*wave(t,4)],r:[.1*wave(t,5.1),.04],m0:[.3,.86+br(t),-.2],m1:[.3,.96+.03*wave(t,1.7),.3],p0:[.36,.119,-.15],p1:[.36,.119,.15]}),
+  assis_baguettes:t=>{const k=ease(up(wave(t,.95)));return pose({h:[-.18,.62],b:[.07+.03*k,.02],r:[-.04,.16-.1*k],m0:[.3,.88+br(t),-.2],m1:[.24+.08*k,1.12+.16*k,.26+.24*k],p0:[.36,.119,-.15],p1:[.36,.119,.15]})},
+  assis_leve:t=>pose({h:[-.18,.64],b:[-.02,.06*wave(t,.7)],r:[.03*wave(t,.7),-.1],m0:[.24,.86,-.2],m1:[.26,1.72+.05*wave(t,.5),.42],p0:[.36,.119,-.15],p1:[.36,.119,.15]}),
+  // À genoux, une main au sol, l'autre qui frotte en rond.
+  frotte:t=>pose({h:[-.12,.62],b:[.72,.06*wave(t,.8)],r:[0,.1],m0:[.5,.16,-.26],m1:[.66+.09*cos(t*7.8),.17,.16+.11*sin(t*7.8)],p0:[-.42,.16,-.14],p1:[-.42,.16,.14],o:[-.9,-.9]}),
+  assis_offre:t=>pose({h:[-.18,.62],b:[.1,-.4],r:[-.25,.02],m0:[.5,.95+.015*wave(t,1.5),.2],m1:[.2,.9,.34],p0:[.36,.119,-.15],p1:[.36,.119,.15]}),
   assis_sol:t=>pose({h:[-.05,.3],b:[.06,.04*wave(t,4)],r:[.1*wave(t,6),0],m0:[.32,.55,-.3],m1:[.32,.55,.3],p0:[.42,.14,.12],p1:[.42,.14,-.12]}),
+  sol_tient:t=>pose({h:[-.05,.3],b:[.06,.04*wave(t,4)],r:[.1*wave(t,6),0],m0:[.32,.55,-.3],m1:[.36,.74+.02*wave(t,2),.26],p0:[.42,.14,.12],p1:[.42,.14,-.12]}),
+  sol_lit:t=>pose({h:[-.05,.3],b:[.1,.03*wave(t,4)],r:[0,.3],m0:[.36,.8+br(t),-.14],m1:[.36,.8+br(t),.14],p0:[.42,.14,.12],p1:[.42,.14,-.12]}),
+  sol_baguettes:t=>{const k=ease(up(wave(t,.95)));return pose({h:[-.05,.3],b:[.07+.03*k,.02],r:[-.02,.14-.08*k],m0:[.34,.66+br(t),-.2],m1:[.3+.06*k,.86+.14*k,.26+.2*k],p0:[.42,.14,.12],p1:[.42,.14,-.12]})},
+  sol_croque:t=>{const k=ease(up(wave(t,.95)));return pose({h:[-.05,.3],b:[.06+.04*k,.02],r:[.02,.1-.05*k],m0:[.32,.55,-.3],m1:[.36,.72+.31*k,.24-.06*k],p0:[.42,.14,.12],p1:[.42,.14,-.12]})},
   lit:t=>pose({h:[-.18,.62],b:[.16,.02],r:[.02*wave(t,5),.38],m0:[.34,1.12,-.13],m1:[.34,1.12,.13],p0:[.36,.119,-.15],p1:[.36,.119,.15]}),
-  genou:t=>pose({h:[-.05,.68],b:[.22,.05],r:[0,.3],m0:[.42,.52+.03*wave(t,.8),-.12],m1:[.4,.5+.03*wave(t,.8,.5),.14],p0:[.34,.119,-.14],p1:[-.34,.16,.14],o:[0,-.9]}),
+  genou:t=>pose({h:[-.02,.68],b:[.22,.05],r:[0,.3],m0:[.42,.52+.03*wave(t,.8),-.12],m1:[.4,.5+.03*wave(t,.8,.5),.14],p0:[.34,.119,-.14],p1:[-.56,.16,.14],o:[0,-.9]}),
   poings:t=>pose({h:[.02,1.13],b:[.16,.06],r:[0,.05],m0:[.14,.99+br(t),-.4],m1:[.14,.99+br(t),.4],p0:[.14,.119,-.2],p1:[-.14,.119,.2]}),
   garde:t=>pose({h:[0,1.06+.02*wave(t,1.1)],b:[.14,-.5],r:[.2,.02],m0:[.52,1.62+.02*wave(t,1.1),-.12],m1:[.3,1.46+.02*wave(t,1.1),.22],p0:[.34,.119,-.18],p1:[-.34,.119,.2]}),
-  victoire:t=>pose({h:[0,1.2],b:[-.06,.1],r:[-.05,-.1],m1:[.14,2.4+.04*wave(t,.6),.3],m0:[.13,1.27,-.33],p0:[.06,.119,-.2],p1:[-.04,.119,.2]}),
+  victoire:t=>pose({h:[0,1.2],b:[-.06,.1],r:[-.05,-.1],m1:[.08,2.48+.03*wave(t,.6),.56],m0:[.13,1.27,-.33],p0:[.06,.119,-.2],p1:[-.04,.119,.2]}),
   applaudit:t=>{const d=.05+.2*abs(wave(t,.56));return pose({h:[0,1.2],b:[.03,.04*wave(t,3)],r:[0,-.04],m0:[.5,1.5,-d],m1:[.5,1.5,d]})},
   triste:t=>pose({h:[-.02,1.18],b:[.16,0],r:[.05*wave(t,6),.3],m0:[.12,.93,-.36],m1:[.12,.93,.36]}),
-  essouffle:t=>pose({h:[-.12,1.03],b:[.6+.05*wave(t,.8),0],r:[0,.05],m0:[.26,.72,-.2],m1:[.26,.72,.2],p0:[.1,.119,-.18],p1:[-.06,.119,.18]}),
+  essouffle:t=>pose({h:[-.12,1.03],b:[.6+.05*wave(t,.8),0],r:[0,.05],m0:[.28,.78,-.27],m1:[.28,.78,.27],p0:[.1,.119,-.18],p1:[-.06,.119,.18]}),
   dort:t=>pose({h:[0,1.2],b:[.0,0],r:[.18,.08+.01*wave(t,3)],m0:[.12,1.18,-.16],m1:[.12,1.06,.2]}),
   // Manger, boire, montrer ce qu'on a en main : la droite monte à la bouche, la mâchoire suit, le buste accompagne.
   mange:t=>{const k=ease(up(wave(t,.95)));return pose({h:[0,1.2],b:[.03+.03*k,.04],r:[.02,.1-.05*k],m0:[.2,1.12+br(t),-.24],m1:[.3-.05*k,1.5+.33*k,.12-.06*k]})},
@@ -95715,22 +95745,22 @@ const gestes=(()=>{
   montre_objet:t=>pose({h:[0,1.2],b:[.02,.03*wave(t,3)],r:[0,.2],m0:[.4,1.36+.03*wave(t,1.9),-.13],m1:[.4,1.38+.03*wave(t,1.9),.13]}),
   // À bout de forces : le souffle court, un genou qui cède, puis les deux.
   epuise:t=>pose({h:[-.02+.02*wave(t,1.3),1.1+.02*wave(t,.9)],b:[.34+.04*wave(t,.9),.06*wave(t,1.6)],r:[.05*wave(t,2.1),.34],m0:[.2,.94+.02*wave(t,.9),-.2],m1:[.14,.86,.34],p0:[.1,.119,-.17],p1:[-.1,.119,.18]}),
-  genoux:t=>pose({h:[-.12,.56],b:[.46+.03*wave(t,.9),0],r:[0,.42],m0:[.34,.5+.02*wave(t,.9),-.2],m1:[.34,.5+.02*wave(t,.9,.1),.2],p0:[-.52,.16,-.13],p1:[-.52,.16,.13],o:[-.9,-.9]}),
+  genoux:t=>pose({h:[-.05,.66],b:[.46+.03*wave(t,.9),0],r:[0,.42],m0:[.34,.5+.02*wave(t,.9),-.2],m1:[.34,.5+.02*wave(t,.9,.1),.2],p0:[-.5,.16,-.13],p1:[-.5,.16,.13],o:[-.9,-.9]}),
   porte:t=>pose({h:[0,1.18],b:[-.12,.04*wave(t,2)],r:[0,-.02],m0:[.42,1.24,-.3],m1:[.42,1.24,.3],p0:[.1,.119,-.2],p1:[-.06,.119,.2]}),
   // Vie de la ville : boucles régulières, faites pour être observées.
   jongle:t=>pose({h:[0,1.2],b:[.02,.05*wave(t,.8)],r:[0,-.12],m0:[.38,1.32+.18*wave(t,.8),-.24],m1:[.38,1.32+.18*wave(t,.8,.5),.24]}),
-  levite:t=>pose({h:[0,1.19],b:[-.02,0],r:[0,-.16],m0:[.1,.97,-.41],m1:[.52,1.62+.05*wave(t,1.8),.12]}),
+  levite:t=>pose({h:[0,1.19],b:[-.02,0],r:[0,-.16],m0:[.1,.97,-.41],m1:[.46,1.34+.05*wave(t,1.8),.66]}),
   peint:t=>pose({h:[0,1.2],b:[.05,.12*wave(t,2.2)],r:[.05*wave(t,2.2),0],m0:[.3,1.24,-.26],m1:[.66,1.6+.17*wave(t,1.1),.05+.17*wave(t,2.2)]}),
   jardine:t=>pose({h:[-.06,.72],b:[.4,.06*wave(t,1.6)],r:[0,.2],m0:[.54,.46+.05*wave(t,.9),-.2],m1:[.56,.46+.05*wave(t,.9,.5),.2],p0:[.32,.119,-.18],p1:[-.34,.16,.18],o:[0,-.9]}),
   arrose:t=>pose({h:[0,1.16],b:[.2,.2*wave(t,3)],r:[0,.2],m0:[.5,1.1,-.1],m1:[.56,1.14,.14]}),
-  danse:t=>{const a=TAU*t/3.2,s=sin(a),c=cos(a),k=up(sin(a*2));return pose({h:[.1*c,1.17+.04*c],b:[.12*s,.7*s],r:[.3*c,-.1],m0:[.4*c,1.9+.4*s,-.6],m1:[-.4*c,1.9-.4*s,.6],p0:[.12*s,.119,-.14],p1:[-.1+.6*k,.119+.62*k,.2+.26*k],o:[0,-.4*k]})},
+  danse:t=>{const a=TAU*t/3.2,s=sin(a),c=cos(a),k=up(sin(a*2));return pose({h:[.1*c,1.17+.04*c],b:[.12*s,.7*s],r:[.3*c,-.1],m0:[.36*c,1.9+.4*s,-.82],m1:[-.36*c,1.9-.4*s,.82],p0:[.12*s,.119,-.14],p1:[-.1+.6*k,.119+.62*k,.2+.26*k],o:[0,-.4*k]})},
   katas:t=>{const u=t%3.2/3.2,a=ease(up(sin(TAU*u))),b=ease(up(-sin(TAU*u)));return pose({h:[.12*(a-b),1.02],b:[.1,-.6*a+.6*b],r:[.2*a-.2*b,0],m0:[mix(.24,.95,a),mix(1.25,1.6,a),-.16],m1:[mix(.24,.95,b),mix(1.25,1.6,b),.16],p0:[.32,.119,-.24],p1:[-.34,.119,.24]})},
   tir:t=>{const u=t%2.6/2.6,k=u<.35?-ease(u/.35):u<.5?mix(-1,1,(u-.35)/.15):mix(1,0,ease((u-.5)/.5));return pose({h:[.04,1.16],b:[-.05+.12*k,.3*k],r:[0,.1],m0:[-.1*k,1.4,-.62],m1:[.1*k,1.15,.6],p0:[.02,.119,-.16],p1:[.75*k,.16+.35*abs(k),.12],o:[0,-.3*k]})},
   dribble:t=>pose({h:[0,1.02+.03*wave(t,.55)],b:[.2,-.2],r:[.1,.02],m0:[.36,1.3,-.38],m1:[.42,1.02+.14*wave(t,.55),.32],p0:[.26,.119,-.22],p1:[-.24,.119,.22]}),
   nage:t=>pose({h:[0,1.1],b:[.9,.4*wave(t,1.1)],r:[0,-.3],m0:[.6*wave(t,1.1),1.4+.7*wave(t,1.1,.25),-.3],m1:[-.6*wave(t,1.1),1.4-.7*wave(t,1.1,.25),.3],p0:[-.5,.35+.1*wave(t,.4),-.1],p1:[-.5,.35-.1*wave(t,.4),.1]}),
   swing:t=>{const u=t%3/3,k=u<.45?-ease(u/.45):u<.6?mix(-1,1,(u-.45)/.15):mix(1,0,ease((u-.6)/.4));return pose({h:[0,1.12],b:[.18,1.1*k],r:[.2,.16],m0:[.45*cos(k*1.3),1.05+.7*abs(k),.9*k*.8-.05],m1:[.42*cos(k*1.3),1.08+.7*abs(k),.9*k*.8+.05],p0:[.0,.119,-.24],p1:[0,.119,.24]})},
   pompe:t=>pose({h:[0,.9+.16*wave(t,1.1)],b:[.1,0],r:[0,0],m0:[.5,1.4,-.2],m1:[.5,1.4,.2],p0:[.05,.119,-.22],p1:[-.05,.119,.22]}),
-  ouvre:t=>pose({h:[0,1.2],b:[-.02,0],r:[0,-.05],m0:[.4,1.9+.25*wave(t,2.4),-.3],m1:[.4,1.9+.25*wave(t,2.4),.3]}),
+  ouvre:t=>pose({h:[0,1.2],b:[-.02,0],r:[0,-.05],m0:[.44,1.9+.25*wave(t,2.4),-.5],m1:[.44,1.9+.25*wave(t,2.4),.5]}),
   balaie:t=>pose({h:[.02,1.17],b:[.14,.3*wave(t,1.3)],r:[0,.15],m0:[.36,1.32,-.05+.12*wave(t,1.3)],m1:[.44,1.02,.12+.2*wave(t,1.3)]}),
   velo:t=>{const a=TAU*t/.9;return pose({h:[-.1,1.02],b:[.42,0],r:[0,-.12],m0:[.62,1.2,-.24],m1:[.62,1.2,.24],p0:[.12+.17*cos(a),.36+.17*sin(a),-.12],p1:[.12-.17*cos(a),.36-.17*sin(a),.12]})},
   scanne:t=>pose({h:[0,1.18],b:[.06,.1],r:[0,.12],m0:[.1,.96,-.41],m1:[.56,1.45+.02*wave(t,.4),.08+.06*wave(t,1.7)]}),
@@ -95743,7 +95773,7 @@ const gestes=(()=>{
   paumes:t=>pose({h:[0,1.2],b:[.04,0],r:[.1*wave(t,5),.2],m0:[.6,1.6+.02*wave(t,1.4),-.2],m1:[.6,1.57+.02*wave(t,1.5),.21]}),
   ajuste:t=>pose({h:[0,1.2],b:[.12,0],r:[0,.05],m0:[.7,1.62+.02*wave(t,.9),-.24],m1:[.7,1.64+.02*wave(t,.8),.24]}),
   tape:t=>pose({h:[0,1.18],b:[.14,.1],r:[0,.2],m1:[.52,1.3+.14*Math.abs(wave(t,.42)),.06],m0:[.4,1.12,-.12]}),
-  main_visage:t=>pose({h:[0,1.18],b:[.16,0],r:[.1,.3],m1:[.24,1.86,.06]})
+  main_visage:t=>pose({h:[0,1.18],b:[.16,0],r:[0,.3],m1:[.44,2.14,.34],e:1})
  };
  // Une même intention, le corps de chacun : ce que l'on fait de ses mains quand on n'y pense pas. Clé : geste@personne.
  Object.assign(G,{
@@ -95758,9 +95788,9 @@ const gestes=(()=>{
   'pense@kanda':t=>pose({h:[-.02,1.2],b:[-.03,.12],r:[.2*wave(t,7),-.1],m0:[.24,1.32,.12],m1:[.36,1.7+.02*wave(t,.6),.1]}),
   'main_visage@kanda':t=>pose({h:[0,1.18],b:[.16,0],r:[.1,.3],m1:[.42,1.78,.2]}),
   // À genoux, il lève sa tablette devant lui et cherche au sol de l'autre main.
-  'genou@kanda':t=>pose({h:[-.05,.68],b:[.22,.05],r:[0,.3],m0:[.42,1.16,-.26],m1:[.42,.5+.03*wave(t,.8,.5),.2],p0:[.34,.119,-.14],p1:[-.34,.16,.14],o:[0,-.9]}),
+  'genou@kanda':t=>pose({h:[-.02,.68],b:[.22,.05],r:[0,.3],m0:[.42,1.16,-.26],m1:[.56,.46+.05*wave(t,.8,.5),.34],p0:[.34,.119,-.14],p1:[-.56,.16,.14],o:[0,-.9]}),
   'telephone@kanda':t=>pose({h:[.02*wave(t,3),1.2],b:[.05,.1*wave(t,4)],r:[.12*wave(t,5),.08],m1:[.14,1.95,.4],m0:[.3+.08*wave(t,1.3),1.25+.08*wave(t,.9),-.32]}),
-  'nuque@kanda':t=>pose({h:[0,1.2],b:[-.05,-.1],r:[.12,.06],m1:[-.2,1.94+.03*wave(t,.6),.24],m0:[.08,.95,-.41]}),
+  'nuque@kanda':t=>pose({h:[0,1.2],b:[-.05,-.1],r:[.12,.06],m1:[-.2,1.94+.03*wave(t,.6),.3],m0:[.08,.95,-.41],e:1}),
   'ouvre@kanda':t=>pose({h:[0,1.2],b:[-.02,0],r:[0,-.05],m0:[.42,1.72+.14*wave(t,2.4),-.5],m1:[.42,1.72+.14*wave(t,2.4),.5]}),
   'tape@kanda':t=>pose({h:[0,1.18],b:[.14,.1],r:[0,.2],m1:[.52,1.5+.12*abs(wave(t,.42)),.3],m0:[.4,1.12,-.12]}),
   'ajuste@kanda':t=>pose({h:[0,1.2],b:[.12,0],r:[0,.12],m0:[.62,1.32+.02*wave(t,.9),-.22],m1:[.6,1.36+.03*wave(t,.8),.3]}),
@@ -95768,15 +95798,15 @@ const gestes=(()=>{
   // La gauche tient la tablette : il tend l'oreille droite.
   'ecoute@kanda':t=>pose({h:[.02,1.19],b:[.1,-.35],r:[-.5,.06],m0:[.08,.96,-.4],m1:[-.05,1.93,.5]}),
   // Maman : les mains se rejoignent sur le tablier, elle se penche pour être à ta hauteur.
-  'attente@maman':t=>pose({h:[.012*wave(t,5),1.2],b:[.04,.05*wave(t,6.4)],r:[.06*wave(t,7.7),.03],m0:[.27,1.13+br(t),-.05],m1:[.28,1.15+br(t),.04]}),
-  'parle@maman':t=>pose({h:[.01*wave(t,3.4),1.19],b:[.1,.05*wave(t,4.1)],r:[.05*wave(t,3.2),.03*wave(t,1.8)],m0:[.25,1.14,-.06],m1:[.42+.05*wave(t,1.7),1.24+.08*wave(t,1.4),.2]}),
+  'attente@maman':t=>pose({h:[.012*wave(t,5),1.2],b:[.04,.05*wave(t,6.4)],r:[.06*wave(t,7.7),.03],m0:[.27,1.1+br(t),-.13],m1:[.27,1.12+br(t),.13]}),
+  'parle@maman':t=>pose({h:[.01*wave(t,3.4),1.19],b:[.1,.05*wave(t,4.1)],r:[.05*wave(t,3.2),.03*wave(t,1.8)],m0:[.25,1.14,-.14],m1:[.42+.05*wave(t,1.7),1.24+.08*wave(t,1.4),.2]}),
   'explique@maman':t=>pose({h:[-.04,1.15],b:[.24,.05*wave(t,3)],r:[.04*wave(t,2.6),-.02],m0:[.13,1.2,-.33],m1:[.42+.03*wave(t,.9),1.52+.07*wave(t,.9),.14]}),
-  'enthousiaste@maman':t=>pose({h:[0,1.19+.035*abs(wave(t,.8))],b:[.04,.07*wave(t,1.6)],r:[.08*wave(t,1.6),-.03],m0:[.28,1.6+.03*wave(t,.8),-.04],m1:[.28,1.62+.03*wave(t,.8),.05]}),
-  'rit@maman':t=>pose({h:[-.02,1.18+.02*abs(wave(t,.34))],b:[-.06+.04*wave(t,.34),.1],r:[.1,.06],m0:[.27,1.2,.1],m1:[.23,1.87,.05]}),
+  'enthousiaste@maman':t=>pose({h:[0,1.19+.035*abs(wave(t,.8))],b:[.04,.07*wave(t,1.6)],r:[.08*wave(t,1.6),-.03],m0:[.3,1.55+.03*wave(t,.8),-.13],m1:[.3,1.57+.03*wave(t,.8),.13]}),
+  'rit@maman':t=>pose({h:[-.02,1.18+.02*abs(wave(t,.34))],b:[-.06+.04*wave(t,.34),.1],r:[.1,.06],m0:[.25,1.2,-.14],m1:[.36,1.84,.1]}),
   // Ren ne tient pas en place ; Fiona tient la bretelle de son sac ; Kai garde les siennes dans ses poches.
   'attente@ren':t=>pose({h:[.05*wave(t,1.5),1.17+.02*abs(wave(t,.75))],b:[.05,.12*wave(t,1.5)],r:[.12*wave(t,4),-.02],m0:[.16,1.06+.05*wave(t,.75),-.37],m1:[.16,1.06+.05*wave(t,.75,.5),.37],p0:[.06,.119+.03*up(wave(t,1.5)),-.19],p1:[-.04,.119+.03*up(-wave(t,1.5)),.19]}),
   'parle@ren':t=>pose({h:[.03*wave(t,1.4),1.17],b:[.06,.16*wave(t,1.7)],r:[.06*wave(t,2),-.03],m0:[.13,1.27,-.33],m1:[.3+.1*wave(t,1.2),1.55+.1*wave(t,.8),.1+.18*wave(t,1.2)],p0:[.06,.119,-.2],p1:[-.05,.119,.2]}),
-  'enthousiaste@ren':t=>{const j=up(wave(t,.6));return pose({h:[.03,1.12+.12*j],b:[.05,.2],r:[-.1,-.08],m0:[.16,1.3,-.36],m1:[.26,1.7+.55*j,.3],p0:[.14,.119+.1*j,-.18],p1:[-.12,.119+.1*j,.18],o:[-.3*j,-.3*j]})},
+  'enthousiaste@ren':t=>{const j=up(wave(t,.6));return pose({h:[.03,1.12+.12*j],b:[.05,.2],r:[-.1,-.08],m0:[.16,1.3,-.36],m1:[.34-.04*j,1.5+.68*j,.4+.32*j],p0:[.14,.119+.1*j,-.18],p1:[-.12,.119+.1*j,.18],o:[-.3*j,-.3*j]})},
   'attente@mei':t=>pose({h:[0,1.2],b:[.01,.06*wave(t,6)],r:[.14*wave(t,8),.03],m0:[.15,1.49+br(t),-.38],m1:[.07,.98+br(t),.36],p0:[.04,.119,-.17],p1:[-.02,.119,.17]}),
   'parle@mei':t=>pose({h:[0,1.2],b:[.05,.05*wave(t,4)],r:[.07*wave(t,3.4),.04*wave(t,2.1)],m0:[.15,1.49,-.38],m1:[.3,1.36+.05*wave(t,1.3),.56+.06*wave(t,2.2)],p0:[.04,.119,-.17],p1:[-.02,.119,.17]}),
   'enthousiaste@mei':t=>pose({h:[0,1.19+.03*abs(wave(t,.7))],b:[.03,0],r:[0,-.06],m0:[.34,1.52,-.06-.09*up(wave(t,.35))],m1:[.34,1.52,.06+.09*up(wave(t,.35))],p0:[.04,.119,-.17],p1:[-.02,.119,.17]}),
@@ -95815,8 +95845,8 @@ const gestes=(()=>{
  }
 
  // L'autre bras, pour ne pas refaire deux fois la même phrase.
- const miroir=v=>{const w=v.slice();w[3]=PI-v[3];w[4]=PI-v[4];for(let i=0;i<2;i++){const a=6+6*i,b=9+6*i;for(let j=0;j<3;j++){const s=j===2?-1:1;w[a+j]=s*v[b+j];w[b+j]=s*v[a+j]}}w[18]=v[19];w[19]=v[18];w[23]=-v[23];return w};
- const SYMETRIQUES=new Set(['parle','explique','nuque','pense','timide','hausse','ecoute','main_visage','rit']);
+ const miroir=v=>{const w=v.slice();w[3]=PI-v[3];w[4]=PI-v[4];for(let i=0;i<2;i++){const a=6+6*i,b=9+6*i;for(let j=0;j<3;j++){const s=j===2?-1:1;w[a+j]=s*v[b+j];w[b+j]=s*v[a+j]}}w[18]=v[19];w[19]=v[18];w[23]=-v[23];w[25]=-v[25];return w};
+ const SYMETRIQUES=new Set(['parle','explique','nuque','pense','timide','hausse','ecoute','main_visage','rit','montre']);
 
  // ── LE RÉVEIL. Il se tourne sous la couette ; le montage le retrouve assis au bord du lit : les poses clés posent le poids quelque part (dos, mains, hanches, talons).
  // Couché, le bassin est l'origine et le matelas le sol : le moteur pose le corps dessus, quelle que soit sa carrure.
@@ -96370,9 +96400,18 @@ const monde=(()=>{
   }
   get size(){return this.taille??(this.look?.adulte?1:.8+.024*((this.look?.age??12)-11))}
   // Ce que son Spark fait bouger autour de lui : en changer, ou l'arrêter, retire les objets du précédent.
+  // Un geste, et parfois ce qu'on y tient : « donne:biscuits ».
+  get geste(){return this._geste}
+  set geste(g){[this._geste,this.tient]=(g||'attente').split(':')}
+  // L'objet qu'un geste demande vient dans les mains et repart avec lui. Un outil accroché pour de bon (outil) passe avant ; la tablette laisse la main droite libre.
+  prise(){
+   const n=this.moved>.012&&!(this.tient in dress)||this.mime||this.libre||this.bras?null:this.arret&&this.path?this.arret:this.geste,cle=n+'@'+this.id,id=(n===this.geste&&this.tient)||(cle in MAINS?MAINS[cle]:MAINS[n])||null;
+   if(id===this.pris)return;this.rend?.();this.rend=null;this.pris=id;
+   if(id&&this.outil!==id&&(!this.outil||this.outil==='tablette'))this.rend=dress[id]?dress[id](this):sac.tenir(this,id,/mange|croque|baguettes|tient/.test(n));
+  }
   get extra(){return this._extra}
   set extra(f){if(f===this._extra)return;this._extra=f;for(const o of Object.values(this.jouets||{}))o.removeFromParent();this.jouets=null}
-  body(){if(!this.rig){this.rig=this.athlete!=null&&!this.look?makeAthlete(this.athlete):wardrobe.person(this.look);this.rig.root.visible=false;world.add(this.rig.root);this.K=this.size;this.long=(this.rig.morph.thigh+this.rig.morph.calf)/2*this.rig.morph.height*this.K;this.p={id:this.rig.id,i:0,anim:'idle',ground:true,face:1,play:{},ball:{},now:0};if(this.sac){dress.sac(this);if(this.partie)sac.accrocher(this)}if(this.outil)dress[this.outil]?.(this)}return this.rig}
+  body(){if(!this.rig){this.rend?.();this.rend=this.pris=null;this.rig=this.athlete!=null&&!this.look?makeAthlete(this.athlete):wardrobe.person(this.look);this.rig.root.visible=false;world.add(this.rig.root);this.K=this.size;this.long=(this.rig.morph.thigh+this.rig.morph.calf)/2*this.rig.morph.height*this.K;this.p={id:this.rig.id,i:0,anim:'idle',ground:true,face:1,play:{},ball:{},now:0};if(this.sac){dress.sac(this);if(this.partie)sac.accrocher(this)}if(this.outil)dress[this.outil]?.(this)}return this.rig}
   // Avance vers un point ; vrai quand il y est.
   toward(x,z,speed=WALK){const dx=x-this.x,dz=z-this.z,d=hypot(dx,dz);if(d<speed*1.2){this.x=x;this.z=z;this.speed=0;return true}this.dir=atan2(-dz,dx);this.x+=dx/d*speed;this.z+=dz/d*speed;this.speed=speed;return false}
   face(x,z){this.dir=atan2(-(z-this.z),x-this.x)}
@@ -96408,11 +96447,11 @@ const monde=(()=>{
   }
   // Le geste demandé, à la manière de celui qui le fait ; un geste symétrique change de bras d'une phrase à l'autre.
   // Debout, une tablette ne suit pas les gestes de la main gauche : elle reste devant le ventre, jamais dans la tête ni dans la cuisse.
-  joue(t){const n=this.arret&&this.path?this.arret:this.geste,v=(gestes.G[n+'@'+this.id]||gestes.G[n])(t+this.seed);if(this.outil==='tablette'&&v[1]>1)v.splice(6,3,.4,1.25,-.26);return this.autre&&!this.outil&&gestes.SYMETRIQUES.has(n)?gestes.miroir(v):v}
+  joue(t){const n=this.arret&&this.path?this.arret:this.geste,v=(gestes.G[n+'@'+this.id]||gestes.G[n])(t+this.seed);if(this.outil==='tablette'&&(!this.pris||this.pris==='tablette')&&v[1]>1)v.splice(6,3,.4,1.25,-.26);return this.autre&&!this.outil&&gestes.SYMETRIQUES.has(n)?gestes.miroir(v):v}
   // Clignements : irréguliers, parfois doubles. 1 : paupière à mi-course, 2 : fermée.
   cligne(t){const q=t*.4+this.seed,i=floor(q),u=(q-i)/.4,a=.3+1.7*noise(i*1.7+this.seed);let d=abs(u-a);if(noise(i*3.1+this.seed)>.74)d=min(d,abs(u-a-.27));return d<.045?2:d<.085?1:0}
   draw(t,near=true){
-   const r=this.body();if(!r.root.parent)world.add(r.root);r.root.visible=this.visible;if(!this.visible)return;
+   const r=this.body();if(!r.root.parent)world.add(r.root);r.root.visible=this.visible;if(!this.visible)return;if(near)this.prise();
    // L'allure conduite pas à pas (step) ; sans elle, ou déplacé par une mise en page, la foulée se lit dans u.
    const K=this.K,suit=this.allure,A=suit&&hypot(suit.x-this.x,suit.z-this.z)<.5?suit:null,seul=!A&&!this.roule&&this.moved>.012,dt=min(.1,max(0,t-(this.vu??t)));this.vu=t;
    const g=seul?this.furtif?gestes.G.furtif(this.u):locomotion.vecteur(locomotion.poser(this.u,this.moved*60/this.long,this.foulee)):this.mime?this.mime(t):this.joue(t);
@@ -96452,22 +96491,33 @@ const monde=(()=>{
   hide(){if(this.rig){this.rig.root.visible=false;this.rig.root.removeFromParent()}}
   point(name){this.body().root.updateMatrixWorld(true);return new T.Vector3().setFromMatrixPosition(this.rig.parts[name].matrixWorld)}
  }
- // Accessoires accrochés à une pièce du corps.
- const attach=(h,part,make,pos=[0,0,0],rot=[0,0,0])=>{const b=new Moule(),o=new T.Group();b.dessous=true;make(b);b.mesh(o);o.position.set(...pos);o.rotation.set(...rot);h.rig.parts[part].add(o);return o};
+ // Accessoires accrochés à une pièce du corps. Rend de quoi les retirer.
+ const MAINS={tablette:'tablette','tablette@mei':'carnet',telephone:'telephone',balaie:'balai',peint:'pinceau','peint@ito':'craie','peint@accueil':'craie','peint@alessia':null,'scanne@chimiste':null,scanne:'scanner',arrose:'arrosoir',assis_mange:'cuillere',lit:'livre',montre_objet:'lettre',mange:'sandwich',boit:'isotonique'};
+ const pose=(h,part,make,pos=[0,0,0],rot=[0,0,0])=>{const b=new Moule(),o=new T.Group();b.dessous=true;make(b);b.mesh(o);o.position.set(...pos);o.rotation.set(...rot);h.rig.parts[part].add(o);return o},attach=(...a)=>{const o=pose(...a);return ()=>o.removeFromParent()};
  const dress={
+  rien:()=>()=>{},
   sac:h=>h.rig.pack=h.rig.sac(h.sac),
   // Tenue par le bord, dans la main gauche : inclinée vers le visage quand on la lit, le long de la jambe quand le bras retombe.
   tablette:h=>{const b=new Moule(),o=new T.Group(),v=new T.Vector3();b.dessous=true;b.box(0,-.016,0,.3,.032,.44,0x2a3040);b.box(0,-.018,0,.33,.022,.47,0xe8843a);b.lum(()=>{b.box(0,.017,0,.25,.003,.37,0x1c6a78);for(let i=0;i<5;i++)b.box(-.08+i*.04,.0195,-.04+.03*(i%3),.014,.003,.16+.05*(i%2),i%2?0x7af0ff:0xb8fff4)});b.mesh(o);o.name='tablette';h.rig.root.add(o);
-   (h.suivent??=[]).push((h)=>{const r=h.rig;r.root.updateMatrixWorld(true);r.root.worldToLocal(v.setFromMatrixPosition(r.parts['main-1'].matrixWorld));const k=max(0,min(1,(v.y-1.05)/.22));o.position.set(v.x+.03*k,v.y+.05*k-.2*(1-k),v.z+.2*k+.0);o.rotation.set(0,0,mix(1.45,.95,k),'YZX')})},
+   const suit=h=>{const r=h.rig;o.visible=!h.pris||h.pris==='tablette';r.root.updateMatrixWorld(true);r.root.worldToLocal(v.setFromMatrixPosition(r.parts['main-1'].matrixWorld));const k=max(0,min(1,(v.y-1.05)/.22));o.position.set(v.x+.03*k,v.y+.05*k-.2*(1-k),v.z+.2*k+.0);o.rotation.set(0,0,mix(1.45,.95,k),'YZX')};(h.suivent??=[]).push(suit);return ()=>{h.suivent=h.suivent.filter(f=>f!==suit);o.removeFromParent()}},
+  // Le petit carnet de Fiona, posé sur sa main gauche, et le crayon dans la droite.
+  carnet:h=>{const l=[pose(h,'main-1',b=>{b.box(.12,.03,.02,.24,.03,.32,0x6a4ac8);b.box(.12,.06,.02,.21,.02,.29,0xfff6e0)},[0,0,0],[0,0,.35]),dress.mine(h)];return ()=>l.forEach(o=>o.removeFromParent())},
   arrosoir:h=>attach(h,'main1',b=>{b.cyl(.16,-.24,0,.11,.11,.2,8,0x3a9ad0);b.bar([.26,-.16,0],[.46,.0,0],.05,0x3a9ad0)}),
   pinceau:h=>attach(h,'main1',b=>{b.bar([.05,0,0],[.36,.12,0],.03,0x9a6a3a);b.lum(()=>b.bar([.34,.11,0],[.42,.14,0],.06,0xff6ab0))}),
-  crayon:h=>attach(h,'main1',b=>{b.bar([.02,-.02,0],[.3,.1,0],.025,0xc89a4a);b.bar([.3,.1,0],[.35,.12,0],.018,0x1e1c2a)}),
+  mine:h=>pose(h,'main1',b=>{b.bar([.02,-.02,0],[.3,.1,0],.025,0xc89a4a);b.bar([.3,.1,0],[.35,.12,0],.018,0x1e1c2a)}),
+  crayon:h=>{const o=dress.mine(h);return ()=>o.removeFromParent()},
+  craie:h=>attach(h,'main1',b=>b.bar([.1,0,0],[.24,.04,0],.03,0xfffaf0)),
+  eponge:h=>attach(h,'main1',b=>b.box(.12,-.05,0,.2,.07,.14,0xffd23a)),
+  cuillere:h=>attach(h,'main1',b=>{b.bar([.04,0,0],[.24,.06,0],.018,0xc8d0dc);b.blob(.28,.07,0,.045,.018,.035,0xc8d0dc,2,0)}),
+  temoin:h=>attach(h,'main1',b=>{b.bar([0,-.03,-.13],[.22,-.03,.13],.05,0xffd23a);b.bar([.08,-.03,-.04],[.14,-.03,.04],.054,0xe8402a)}),
+  cable:h=>attach(h,'main1',b=>{b.box(.12,-.05,0,.12,.09,.09,0xf4f0e8);b.bar([.18,0,0],[.7,-.5,0],.03,0x20242e);b.bar([.7,-.5,0],[1.5,-1.05,0],.03,0x20242e)}),
+  canne:h=>attach(h,'main1',b=>{b.bar([0,-.02,0],[.7,.7,0],.03,0x9a6a3a);b.bar([.7,.7,0],[.74,-.2,0],.008,0xffffff)}),
   balai:h=>attach(h,'main1',b=>{b.bar([.05,.5,0],[.05,-.85,0],.04,0x9a6a3a);b.box(.05,-1.02,0,.3,.2,.1,0xe0c060,{tx:.5})}),
   livre:h=>attach(h,'main1',b=>{b.box(.12,.02,-.13,.2,.05,.3,h.teinteLivre||0xc84a3a);b.box(.12,.05,-.13,.18,.03,.27,0xfff6e0)},[0,0,0],[0,0,.4]),
   telephone:h=>attach(h,'main1',b=>{b.box(.08,-.02,0,.05,.2,.1,0x20242e)}),
-  scanner:h=>h.scan=attach(h,'main1',b=>{b.box(.14,-.03,0,.2,.12,.16,0x2a2a36);b.bar([.24,.05,0],[.3,.18,0],.03,0x4a4a5a);b.lum(()=>{b.box(.14,.092,0,.15,.006,.12,0xb04aff)})}),
+  scanner:h=>{const o=h.scan=pose(h,'main1',b=>{b.box(.14,-.03,0,.2,.12,.16,0x2a2a36);b.bar([.24,.05,0],[.3,.18,0],.03,0x4a4a5a);b.lum(()=>{b.box(.14,.092,0,.15,.006,.12,0xb04aff)})});return ()=>o.removeFromParent()},
   manette:h=>attach(h,'main1',b=>b.box(.12,.02,-.13,.12,.05,.26,0x30344a)),
-  sacpostal:h=>h.rig.pack=attach(h,'veste',b=>{b.box(.32,-.12,.02,.14,.34,.36,0x8a5a34);b.bar([.3,.2,.1],[-.2,.62,.12],.05,0x6a4226,.03)})
+  sacpostal:h=>h.rig.pack=pose(h,'veste',b=>{b.box(.32,-.12,.02,.14,.34,.36,0x8a5a34);b.bar([.3,.2,.1],[-.2,.62,.12],.05,0x6a4226,.03)})
  };
  // ── Poussière : quelques éclats à facettes au départ, au freinage, au demi-tour. Jamais de traînée permanente.
  const TONS={herbe:[0x7cb34a,0x5f9a3c],terre:[0xc8a070,0xa9825a],sable:[0xf4e0ae,0xe2c88e],dalle:[0xe8dcc4,0xd2c4aa],bois:[0xead8b8,0xd8c29a],carrelage:[0xeef2f4,0xdfe6ea]};
@@ -98909,7 +98959,9 @@ const friche=(()=>{
   // La table des dossiers ; une étiquette par enfant.
   b.box(5.2,.74,-10.6,4.4,.08,1.3,0xe4e8f0);for(const s of [-1,1])b.box(5.2+s*2,0,-10.6,.1,.74,1.1,0x8a92a4);k.solid(5.2,-10.6,4.4,1.3,.9,0,{clear:1});for(let i=0;i<9;i++)b.at(3.5+(i%5)*.8,.82,-10.9+floor(i/5)*.6,.1*sin(i*3),()=>{b.box(0,0,0,.5,.05+.02*(i%3),.4,[0xe8d49a,0xd8dce8][i%2]);b.box(.12,.06+.02*(i%3),-.1,.16,.02,.08,0xd8433a)});
   k.live(5.2,0,-10.3,q=>{q.box(0,.86,0,.62,.05,.46,0x2a2440);q.box(0,.91,0,.5,.01,.36,0xf4f0ff)},o=>{o.visible=!drapeau('dossier_parti')});
-  k.live(9.6,0,-10,q=>{q.cyl(0,0,0,.6,.5,.4,10,0x3a3450);q.cyl(0,.4,0,.34,.28,1.2,10,0x4a4468);q.lum(()=>{q.blob(0,1.86,0,.32,.36,.32,V,1,0);for(let i=0;i<3;i++)q.ring?.(0,0,.5+i*.02,.56+i*.02,.5+i*.36,V,14)})},(o,t)=>{o.visible=!drapeau('brouilleur_hs');o.scale.y=1+.01*sin(t*22)});k.solid(9.6,-10,1.2,1.2,1.6,0,{clear:1});
+  k.live(9.6,0,-10,q=>{q.cyl(0,0,0,.6,.5,.4,10,0x3a3450);q.cyl(0,.4,0,.34,.28,1.2,10,0x4a4468)},o=>{const w=drapeau('brouilleur_hs')?1:0;o.rotation.z+=(-1.73*w-o.rotation.z)*.14;o.position.y=-.35*o.rotation.z});
+  // La lumière s'éteint quand il tombe en panne ; le pied, lui, bascule et reste là.
+  k.live(9.6,0,-10,q=>q.lum(()=>{q.blob(0,1.86,0,.32,.36,.32,V,1,0);for(let i=0;i<3;i++)q.ring?.(0,0,.5+i*.02,.56+i*.02,.5+i*.36,V,14)}),(o,t)=>{o.visible=!drapeau('brouilleur_hs');o.scale.y=1+.01*sin(t*22)});k.solid(9.6,-10,1.2,1.2,1.6,0,{clear:1});
   // Leur signe, peint par-dessus l'ancien : l'étincelle du Groupe, en dessous, se voit encore.
   b.at(-5.6,3.6,-13.9,0,()=>{for(let i=0;i<4;i++)b.etoile(0,0,.02,1.5,0x7a8496,.02)});signe(b,-5.6,3.6,-13.82,1.15);fissure(b,-5.6,3.6,-13.76,1.15);
   // L'affiche, dans une pile encore ficelée.
@@ -99278,9 +99330,7 @@ const distribution=(()=>{
  const balle=(b,c=0xf0802a,r=.2)=>{b.blob(0,0,0,r,r,r,c,3,.03);for(const [a,e] of [[[r,0,0],[0,r,0]],[[0,r,0],[-r,0,0]],[[-r,0,0],[0,-r,0]],[[0,-r,0],[r,0,0]]])b.bar(a,e,.03,0x3a2018)};
  const spark={
   // Ballon qui flotte au-dessus de la main levée ; pour tout autre geste il attend à la hanche, jamais devant le visage.
-  levite(h,t){const o=jouet(h,'balle',b=>balle(b)),e=jouet(h,'eclair',b=>eclair(b,3,0x9ad8ff,.34)),but=h.geste==='levite'?1:0,k=h.leve=mix(h.leve??but,but,.12);o.position.set(mix(.1,.62,k),mix(1.1,2.1,k)+(.05+.09*k)*sin(t*3.5),mix(.8,.12,k));o.rotation.set(t*2,t*3,0);e.position.copy(o.position);e.rotation.y=floor(t*9)*1.3;e.visible=noise(floor(t*9))>.3},
-  // Le petit carnet de Fiona, dans sa main gauche quand elle note.
-  carnet(h){const o=jouet(h,'carnet',b=>{b.box(0,0,0,.24,.03,.32,0x6a4ac8);b.box(0,.03,0,.21,.02,.29,0xfff6e0)});o.visible=h.geste==='tablette';if(o.visible)h.rig.root.worldToLocal(o.position.copy(h.point('main-1'))).add({x:.06,y:.05,z:.06})},
+  levite(h,t){const o=jouet(h,'balle',b=>balle(b)),e=jouet(h,'eclair',b=>eclair(b,3,0x9ad8ff,.34)),but=h.geste==='levite'?1:0,k=h.leve=mix(h.leve??but,but,.12);o.position.set(mix(.1,.48,k),mix(1.1,1.86,k)+(.05+.06*k)*sin(t*3.5),mix(.8,.66,k));o.rotation.set(t*2,t*3,0);e.position.copy(o.position);e.rotation.y=floor(t*9)*1.3;e.visible=noise(floor(t*9))>.3},
   dribble(h,t){const o=jouet(h,'balle',b=>balle(b)),u=(t/.55)%1;o.position.set(.5,.22+.95*abs(cos(PI*u)),.36)},
   etincelles(h,t){for(let i=0;i<2;i++){const e=jouet(h,'e'+i,b=>eclair(b,i*9+1,[0xffe04a,0xff9ad8][i],.3));e.position.set(.5,1.35+.1*sin(t*3),i?.16:-.16);e.rotation.set(floor(t*11+i)*2.1,0,floor(t*7)*1.1);e.scale.setScalar(.6+.7*noise(floor(t*11)+i*4))}},
   // Le peintre : des oiseaux sortent de la toile.
@@ -99525,14 +99575,15 @@ const recit=(()=>{
   if(L.def.vaste);else if(big){for(const m of L.def.morceaux)if(hypot(m.x-x,m.z-z)-m.r<46)L.build(m)}else L.load(0,0,0,true);
   Object.assign(hero,{x,z,dir,turn:dir,path:null,moved:0,net:true,visible:true,geste:'attente',humeur:'calme',couche:false,mime:null,oeilMi:null,haut:0,lx:null,lz:null,trace:[[x,z]],driven:true});hero.y=L.ground(x,z,9);
   seuil=L.spots.find(s=>s.vers&&hypot(s.x-x,s.z-z)<s.r)||null;P.lieu={id,x,z,dir};peupler();
-  suite.forEach((h,i)=>{Object.assign(h,{x,z,at:null,rang:i+1,suit:hero,path:null})});monde.shot=null;monde.suivre(L,hero,true);
+  // Les compagnons arrivent à ses côtés, là où follow() les garde ensuite, jamais dans son corps.
+  suite.forEach((h,i)=>{const s=(i%2?-1:1)*(L.def.interieur?.6:1.15),o={x:x+sin(dir)*s,z:z+cos(dir)*s,y:hero.y};L.slide(o,.3,x,z);Object.assign(h,{x:o.x,z:o.z,dir,turn:dir,at:0,bx:x,bz:z,cote:1,rang:i+1,suit:hero,path:null})});monde.shot=null;monde.suivre(L,hero,true);
  }
  // Les gens présents ici, à ce moment de l'histoire. Un habitant déjà connu garde son corps : le modèle n'est fabriqué qu'une fois.
  function peupler(){
   const list=act.peuple(L.id,P),keep=new Set();foule.forEach(f=>{if(f.o)f.o.visible=false});const old=foule;foule=[];
   const next=list.filter(s=>!s.foule).map(s=>{
    let h=every.get(s.id);const stay=h&&gens.includes(h)&&h.lieu===L;if(!h){h=new Habitant({...s});every.set(s.id,h)}
-   if(!stay||s.force)Object.assign(h,{haut:0,couche:false,path:null,rest:0,leg:0,lx:null,suit:null,eclat:0,visible:true,geste:'attente',humeur:'calme',arret:null,furtif:false,pace:0,parler:null,libre:null,extra:s.extra},s,{turn:s.dir??h.turn,net:true});else Object.assign(h,{parler:s.parler,veut:s.veut});
+   if(!stay||s.force)Object.assign(h,{haut:0,couche:false,path:null,rest:0,leg:0,lx:null,suit:null,eclat:0,visible:true,geste:'attente',humeur:'calme',siege:null,arret:null,furtif:false,pace:0,parler:null,libre:null,extra:s.extra},s,{turn:s.dir??h.turn,net:true});else Object.assign(h,{parler:s.parler,veut:s.veut});
    h.lieu=L;if(s.y==null)h.y=L.ground(h.x,h.z,s.sur??1.5);keep.add(h);return h});
   for(const h of gens){if(!keep.has(h)&&!suite.includes(h))h.hide();if(!scene)h.reprise=null}
   gens=[...next,...suite.filter(h=>!keep.has(h))];
@@ -99569,19 +99620,20 @@ const recit=(()=>{
  function head(h){let v=heads.get(h);if(!v){v=new V();heads.set(h,v)}const o=h.rig&&(h.rig.face??=h.rig.root.getObjectByName('visage'));if(o&&h.rig.root.visible&&!h.couche)v.setFromMatrixPosition(o.matrixWorld);
   // Juste après un déplacement d'un coup, le corps dessiné est encore à l'ancienne place.
   if(!o||!h.rig.root.visible||h.couche||hypot(v.x-h.x,v.z-h.z)>1.3||abs(v.y-h.y-1.95*(h.K||h.size))>1.6)v.set(h.x,h.y+1.95*(h.K||h.size),h.z);return v}
- function clear(p,l,skipFolk){const n=ceil(p.distanceTo(l)/.4);for(let i=0;i<n;i++){const k=i/n;if(L.inside(mix(p.x,l.x,k),mix(p.y,l.y,k),mix(p.z,l.z,k)))return false}
-  for(const h of [hero,...gens]){if(skipFolk.includes(h)||!h.visible)continue;const dx=l.x-p.x,dz=l.z-p.z,d2=dx*dx+dz*dz||1,k=max(0,min(.9,((h.x-p.x)*dx+(h.z-p.z)*dz)/d2));if(hypot(p.x+dx*k-h.x,p.z+dz*k-h.z)<.5)return false}return true}
+ // Ce qui gêne un plan : un mur, un corps devant le visage, ou une tête collée à l'objectif, qui remplit l'écran même un peu de côté.
+ function gene(p,l,skipFolk){const n=ceil(p.distanceTo(l)/.4);let g=0;for(let i=0;i<n;i++){const k=i/n;if(L.inside(mix(p.x,l.x,k),mix(p.y,l.y,k),mix(p.z,l.z,k)))return 40}
+  for(const h of [hero,...gens]){if(skipFolk.includes(h)||!h.visible)continue;const dx=l.x-p.x,dz=l.z-p.z,d2=dx*dx+dz*dz||1,k=max(0,min(.9,((h.x-p.x)*dx+(h.z-p.z)*dz)/d2));const e=hypot(p.x-h.x,p.z-h.z),pres=e<1&&dx*(h.x-p.x)+dz*(h.z-p.z)>.75*e*Math.sqrt(d2);if(pres||hypot(p.x+dx*k-h.x,p.z+dz*k-h.z)<.5)g+=pres?30:20}return g}
  const ceil=Math.ceil;let side=1,plan=0;
  function cadrer(a,b,kind){
   const A=head(a),lone=!b||b===a,B=lone?new V(A.x+cos(a.turn)*1.5,A.y,A.z-sin(a.turn)*1.5):head(b),d=max(.8,hypot(A.x-B.x,A.z-B.z)),ux=(A.x-B.x)/d,uz=(A.z-B.z)/d;let best=null,low=1e9;
-  const kinds=kind?[kind]:lone?['gros']:['epaule','gros','deux'];
+  const tous=['epaule','gros','deux'],kinds=kind?[kind,...tous.filter(q=>q!==kind)]:lone?['gros','deux']:tous;
   for(const s of [side,-side])for(const [i,q] of kinds.entries())for(const tight of [1,.72]){
    let p,l,f;
    if(q==='epaule'){const r=1.8*tight,e=.95+.8*max(0,2.2-d)+.2*max(0,A.y-B.y);p=[B.x-ux*r+uz*s*e,max(B.y+.16,A.y-.1),B.z-uz*r-ux*s*e];l=[A.x-uz*s*.26,A.y-.2,A.z+ux*s*.26];f=33}
    else if(q==='gros'){const r=2.8*tight;p=[A.x-ux*r*.88+uz*s*r*.48,A.y+.02,A.z-uz*r*.88-ux*s*r*.48];l=[A.x-ux*.3,A.y-(tight<1?-.04:.15),A.z-uz*.3];f=33}
    else{const mx=(A.x+B.x)/2,mz=(A.z+B.z)/2,r=(d*.95+2.5)*tight;p=[mx+uz*s*r,(A.y+B.y)/2+.1,mz-ux*s*r];l=[mx,max(A.y,B.y)-.36,mz];f=34}
-   const pv=new V(...p),lv=new V(...l);let cost=i*(plan%3===0?-.4:.35)+(s===side?0:.5)+(tight<1?.6:0);
-   if(!clear(pv,lv,q==='epaule'?[a,b]:[a,...(q==='deux'?[b]:[])]))cost+=20;
+   const pv=new V(...p),lv=new V(...l);let cost=i*(kind||lone?6:plan%3===0?-.4:.35)+(s===side?0:.5)+(tight<1?.6:0);
+   cost+=gene(pv,lv,q==='epaule'?[a,b]:[a,...(q==='deux'?[b]:[])]);
    // Dedans, le quatrième mur manque : on évite de regarder vers lui.
    if(L.def.interieur&&l[2]>p[2])cost+=9*(l[2]-p[2])/d;
    if(cost<low){low=cost;best={p,l,f,s,q}}
@@ -99598,6 +99650,10 @@ const recit=(()=>{
 
  // La tête ne tourne pas dans le dos : quand l'autre est de côté ou derrière, tout le corps se tourne, sauf assis, couché ou en marche.
  const virer=(h,b)=>{const a=atan2(-(b.z-h.z),b.x-h.x)-h.dir;if(!h.path&&!h.mime&&!h.couche&&!/^(assis|dort|tele|lit)/.test(h.geste)&&cos(a)<.45)h.face(b.x,b.z)};
+ // Un geste bref du protagoniste (sa réponse, sa surprise) ne reste pas figé : il se termine avec la réplique suivante.
+ const BREFS=new Set(['joie','salut','montre','montre_haut','hausse','rit','enthousiaste','incline','nuque','recule','parle','explique','main_visage']);
+ // Le bras tendu est celui du côté opposé à l'objectif : l'autre passerait devant la poitrine.
+ const bras=h=>{const p=(rail?.b||monde.shot)?.p||lens.position;h.autre=(p.x-h.x)*sin(h.dir)+(p.z-h.z)*cos(h.dir)>0};
  // ── Parole. say('ren','ren_ballon',{humeur,geste,a:'mei',plan:'deux',cam:false})
  const say=function*(id,key,o={}){
   const h=id&&who(id),mot=txt(key,o.mots),nom=id==='hero'?P.nom:id?txt(o.nom||'nom_'+(h?.nom||id)):'';log.push([nom,mot]);if(log.length>60)log.shift();
@@ -99605,6 +99661,7 @@ const recit=(()=>{
   if(skip)return;
   const b=o.a?who(o.a):h===hero?null:hero;
   if(h&&o.cam!==false&&L){const fort=FORTES.has(o.humeur);if(o.plan||!tenir(h,b,fort))shoot(h,b,o.plan||(fort?'gros':undefined))}if(h&&b&&h!==b){if(o.regard!==false){regarde(h.id,b);virer(h,b);virer(b,h)}if(b.lx==null||b===hero)regarde(b.id,h)}
+  if(h?.geste==='montre')bras(h);
   const chars=[...mot],took=yield* voix(id,key);dial={h,nom,chars,n:0,age:0,coul:o.coul||h?.coul||(id==='hero'?'#ff6a3a':'#5ad0e8'),bruit:!took,pitch:h?.timbre||1,sous:o.sous};press.ok=false;
   const pace=o.lent?.22:.62;
   while(!skip){
@@ -99613,7 +99670,9 @@ const recit=(()=>{
    else{dial.fin=(dial.fin||0)+1;if(press.ok||(opts.auto||o.auto)&&dial.fin>max(50,chars.length*1.7+(took||0)*60)){press.ok=false;break}}
    yield;
   }
-  dial=null;if(took)doublage.hush();if(h&&o.tenir!==true&&o.geste&&!o.garde)h.geste=h.siege||'attente';
+  dial=null;if(took)doublage.hush();if(h!==hero&&BREFS.has(hero.geste))hero.geste='attente';
+  // Qui parle assis reste assis.
+  if(h&&o.tenir!==true&&o.geste&&!o.garde)h.geste=h.siege||(/^assis/.test(o.geste)?o.geste.replace('_parle',''):'attente');
  };
  // Doublage : si une prise existe pour cette réplique, elle remplace le murmure des syllabes. Rend sa durée.
  const voix=function*(id,key){const take=typeof doublage!=='undefined'&&id&&doublage.line(id,key);if(!take)return 0;for(let i=0;i<30&&!take.buffer&&!skip;i++)yield;return doublage.tell(take)};
@@ -99625,10 +99684,12 @@ const recit=(()=>{
  const nommer=(big,small,n=230)=>{titre={big:txt(big),small:small&&txt(small),t:0,n}};
  // ── Une conversation interrompt ce que quelqu'un faisait ; quand le joueur s'en va, il y revient, là où il en était.
  const POSE=/^(assis|lit$|dort|tele)/;
+ // Collé à quelqu'un, le protagoniste recule d'un pas avant de parler : plus près, les têtes se touchent.
+ const ecart=function*(h){for(let i=0;i<30;i++){const dx=hero.x-h.x,dz=hero.z-h.z,d=hypot(dx,dz);if(d>=1.15||d<.01)break;const x=hero.x,z=hero.z;hero.x+=dx/d*.04;hero.z+=dz/d*.04;L.slide(hero,.32,x,z);hero.mene=true;hero.moved=.04;yield}hero.mene=false;hero.moved=0};
  const causer=function*(q){
   const h=q.foule&&!q.bete?incarner(q):q,av=h.reprise?.av||{geste:h.geste,humeur:h.humeur,dir:h.dir,path:h.path,leg:h.leg,rest:h.rest,arret:h.arret,x:h.x,z:h.z};h.reprise=null;
   if(h.bete){h.fige=h.vuT;yield* h.parler(h);h.lache=true;return}
-  h.path=null;h.siege=POSE.test(av.geste)?av.geste.replace('_parle',''):null;if(!h.siege)h.geste='attente';yield* h.parler(h);h.siege=null;
+  h.path=null;yield* ecart(h);h.siege=POSE.test(av.geste)?av.geste.replace('_parle',''):null;if(!h.siege)h.geste='attente';yield* h.parler(h);h.siege=null;
   // Ce qui vient d'être dit fait venir ou partir quelqu'un.
   if(api.neuf){api.neuf=false;peupler()}
   if(h.path||hypot(h.x-av.x,h.z-av.z)>1.5||!gens.includes(h))return;h.reprise={av,n:50};
@@ -99758,7 +99819,7 @@ const recit=(()=>{
   monde.dehors.value.setRGB(...DEHORS[P.heure]||[1,1,1]);monde.uPas.value.set(hero.x,hero.y,hero.z);monde.vole(t);hero.draw(t);let made=0;const devant=over&&free&&!over.plein?hypot(hero.x-cx,hero.z-cz)+1.6:0;for(const h of gens){const loin=hypot(h.x-cx,h.z-cz),seen=loin>devant&&loin<(h.loin||44)*(free?1.9:1);if(!seen){h.hide();continue}if(!h.rig){if(made++&&veil.k<1)continue}
    // Au loin, quelqu'un d'immobile se repose un dessin sur trois : l'œil ne le voit pas, le téléphone si.
    h.draw(t,free||loin<22||h.moved>.012||(frames+(h.seed*9|0))%3===0||h.net)}
-  for(const f of foule){if(f.corps){if(f.o)f.o.visible=false;continue}const seen=hypot(f.x-cx,f.z-cz)<(f.loin||62)*(free?2:1);if(!seen){if(f.o)f.o.visible=false;continue}if(!f.o&&!monde.cuit(f)&&made++&&veil.k<1)continue;
+  for(const f of foule){if(f.corps){if(f.o)f.o.visible=false;continue}const loin=hypot(f.x-cx,f.z-cz),seen=loin<(f.loin||62)*(free?2:1)&&!(scene&&free&&loin<2.2);if(!seen){if(f.o)f.o.visible=false;continue}if(!f.o&&!monde.cuit(f)&&made++&&veil.k<1)continue;
    // Arrêté pour parler, il repart de là : son temps à lui a pris du retard.
    if(f.lache){f.retard=t-f.fige;f.fige=null;f.lache=false}f.vuT=f.fige??t-(f.retard||0);f.draw(f.vuT)}
   const on=free&&free.k>.5?free.l:hero,dedans=L.def.interieur;lens.userData.focus={x:on.x,y:on===hero?hero.y:L.ground(on.x,on.z,on.y),z:on.z-(dedans?2:4),w:dedans?12:free&&free.k>.5?(free.w||16):24};
@@ -100510,6 +100571,8 @@ const sac=(()=>{
   onigiri:b=>{prisme(b,[[-.17,.03],[-.13,0],[.13,0],[.17,.03],[.045,.27],[0,.29],[-.045,.27]],-.06,.06,RIZ);b.box(0,-.004,0,.13,.13,.135,ALGUE)},
   sandwich:b=>{const t=k=>[[-.17*k,0],[.17*k,0],[-.17*k,.3*k]];for(const [z,h,c,k] of [[-.075,.04,PAIN,1],[-.034,.016,0x7cc84e,1.06],[-.018,.02,0xf04a3a,.98],[.002,.016,0xffd23a,1.05],[.018,.02,0xf4a0a0,1],[.038,.04,PAIN,1]])prisme(b,t(k),z,z+h,c,c===PAIN?MIE:c)},
   bento:(b,servi)=>{b.box(0,0,0,.42,.12,.3,0xc8283a,{tx:1.04,tz:1.04});b.box(0,.1,0,.38,.03,.26,0x2a1c24);b.box(-.1,.11,0,.17,.05,.24,RIZ);b.blob(-.1,.17,0,.028,.02,.028,0xe8392c,1,0);for(const z of [-.07,.02])b.blob(.06,.14,z,.05,.035,.045,PAIN,2,.1);b.box(.14,.11,-.05,.07,.045,.1,0xffd84a);b.blob(.13,.14,.07,.05,.04,.045,0x5cb84a,4,.2);if(!servi){b.bar([-.22,.16,.17],[.22,.17,.19],.016,BOIS);b.bar([-.22,.16,.2],[.22,.17,.21],.016,BOIS)}},
+  // Le même, couvercle fermé.
+  boite:b=>{b.box(0,0,0,.42,.12,.3,0xc8283a,{tx:1.04,tz:1.04});b.box(0,.12,0,.45,.05,.33,0x2a1c24,{tx:.95,tz:.95});b.box(0,.05,0,.05,.125,.345,0xfdf8ea)},
   repas:(b,servi)=>{b.cyl(0,0,0,.1,.2,.13,12,0x2a6fb8);b.cyl(0,.128,0,.185,.185,.012,12,0xf0c070);b.blob(-.06,.15,.02,.09,.04,.08,RIZ,2,.1);b.blob(.08,.155,-.03,.07,.04,.06,0xb8603a,3,.12);b.blob(.05,.16,.08,.045,.035,.04,0xffffff,1,.03);b.blob(.05,.185,.08,.02,.014,.02,0xffb02a,1,0);b.blob(-.05,.16,-.09,.05,.035,.035,0x62bc4c,5,.2);if(!servi){b.bar([.12,.13,.12],[.3,.3,.2],.014,BOIS);b.bar([.15,.13,.09],[.33,.29,.17],.014,BOIS)}},
   plat:(b,servi)=>FORMES.repas(b,servi),
   isotonique:b=>{b.cyl(0,0,0,.075,.08,.2,10,0x38b8f0);b.cyl(0,.2,0,.08,.035,.06,10,0x38b8f0);b.cyl(0,.07,0,.082,.083,.09,10,0xfdf8ea,{open:1});b.at(0,.115,.083,0,()=>b.etoile(0,0,0,.04,0xff6a3a,.008));b.cyl(0,.26,0,.04,.04,.05,8,0xff6a3a)},
@@ -100520,6 +100583,22 @@ const sac=(()=>{
   jetons:b=>{for(let i=0;i<3;i++)b.cyl((i-1)*.02,i*.04,0,.13,.13,.034,12,i%2?0xffb02a:0xffd23a);b.at(.02,.13,0,0,()=>b.cyl(0,-.01,0,.06,.06,.012,8,0xff6a3a))},
   dossier:b=>{b.at(0,.02,0,0,()=>{b.box(0,0,0,.26,.32,.03,0xf0b050);b.box(.0,.02,.018,.21,.27,.012,0xfffbea);b.box(0,.24,.026,.21,.04,.006,0x2a4a9a);for(let i=0;i<4;i++)b.box(-.02,.06+i*.04,.026,.13,.012,.004,0x9aa4b8)})},
   carte:b=>{b.at(0,.05,0,0,()=>{b.box(0,0,0,.36,.22,.016,0xfdf6e6);b.box(0,.17,.002,.36,.05,.016,0xf08a2a);b.box(-.1,.03,.003,.1,.12,.016,0x3aa8c8);b.at(.09,.09,.012,0,()=>b.etoile(0,0,0,.05,0xff6a3a,.01))})},
+  // Ce que les scènes mettent dans les mains. Une page penche vers celui qui la lit : l'écrit est de son côté (z négatif), et se lit à l'endroit sur ses deux faces.
+  page:(b,w,h,papier,dessin)=>b.at(0,.0,0,0,()=>{const p=(x,y,d=0)=>[x,y*h,-.05+.17*y-d];b.quad(p(w/2,0),p(-w/2,0),p(-w/2,1),p(w/2,1),papier);b.quad(p(-w/2,0),p(w/2,0),p(w/2,1),p(-w/2,1),papier);dessin?.((x0,x1,y0,y1,c)=>{for(const s of [1,-1]){const d=-.006*s;b.quad(p(s*x1,y1,d),p(s*x0,y1,d),p(s*x0,y0,d),p(s*x1,y0,d),c)}})}),
+  lettre:b=>FORMES.page(b,.26,.34,0xfdf8ea,r=>{for(let i=0;i<5;i++)r(-.09,i%2?.09:.05,.72-i*.12,.76-i*.12,0x8a94a8);r(.03,.08,.06,.16,0xd8433a)}),
+  photo:b=>FORMES.page(b,.32,.26,0xffffff,r=>{r(-.135,.135,.2,.92,0x7ac8f0);r(-.135,.135,.2,.34,0x8ac86a);for(const [x,c] of [[-.08,0x6a2ac8],[0,0xf4ead8],[.08,0xff9a2a]]){r(x-.03,x+.03,.3,.56,c);r(x-.022,x+.022,.56,.74,0xb87850)}}),
+  dossard:b=>FORMES.page(b,.34,.3,0xffffff,r=>{r(-.17,.17,.86,1,0x2a8ad8);for(const x of [-.07,.07]){r(x-.045,x+.045,.62,.7,0x26304a);r(x+.02,x+.045,.16,.66,0x26304a)}}),
+  livre:b=>{for(const s of [-1,1]){const q=(x,z,y=0)=>[s*x,.06+.12*x+y,z*.9];for(const [y,w,c] of [[0,.2,0xc84a3a],[.02,.18,0xfff6e0]]){const l=[q(0,-.13,y),q(w,-.13,y),q(w,.13,y),q(0,.13,y)];b.quad(...l,c);b.quad(...[...l].reverse(),c)}}},
+  calepin:b=>{b.box(0,0,0,.2,.27,.04,0x3a9a6a);b.box(.0,.02,-.004,.21,.23,.03,0xfff6e0);b.box(0,.12,.022,.12,.06,.006,0xfff6e0)},
+  biscuits:b=>{b.box(0,0,0,.2,.3,.1,0xf0a040);b.box(0,.06,0,.205,.12,.105,0xfff4d8);b.at(0,.12,.055,0,()=>b.blob(0,0,0,.05,.05,.012,0xb8703a,2,.05));b.cyl(.05,.29,0,.045,.045,.05,9,0xd89a4e)},
+  guide:b=>{b.cyl(0,0,0,.13,.13,.05,12,0xe8843a);b.cyl(0,.05,0,.105,.105,.012,12,0xfdf8ea);b.box(0,.062,.03,.03,.012,.12,0xe8402a);b.box(0,.062,-.05,.03,.012,.08,0x2a3040)},
+  ballon:b=>b.at(0,.2,0,0,()=>distribution.balle(b,0xffa03a,.24)),
+  bouchon:b=>{b.at(0,.08,0,0,()=>{b.blob(0,0,0,.08,.08,.018,0x1c1a28,2,0);b.blob(0,0,-.014,.05,.05,.012,0x5a5a70,2,0)})},
+  coupe:b=>{b.box(0,0,0,.2,.06,.2,0x5a2e22);b.cyl(0,.06,0,.07,.03,.1,10,0xffc83e);b.cyl(0,.16,0,.05,.16,.2,10,0xffc83e);for(const s of [-1,1]){b.bar([s*.13,.32,0],[s*.23,.3,0],.03,0xffc83e);b.bar([s*.23,.3,0],[s*.1,.2,0],.03,0xffc83e)}b.at(0,.27,.14,0,()=>b.etoile(0,0,0,.06,0xffffff,.02))},
+  appareil:b=>{b.box(0,0,0,.24,.17,.09,0x2a2a36);b.box(0,.17,0,.09,.04,.07,0x2a2a36);b.box(0,.1,0,.245,.03,.095,0xe8843a);b.bar([0,.08,.04],[0,.08,.13],.11,0x4a4a5a)},
+  carton:b=>{b.box(0,-.05,0,.46,.26,.32,0xb8844c);for(let i=0;i<5;i++)b.box(-.15+i*.075,.1,0,.03,.2,.26,i%2?0xfdf8ea:0xf0b050)},
+  etoile:b=>b.at(0,.09,0,0,()=>b.etoile(0,0,0,.1,0xffd23a,.03)),
+  beignet:b=>{for(let i=0;i<9;i++){const a=i*PI*2/9;b.blob(.09*cos(a),.14+.09*sin(a),0,.05,.05,.045,i%2?0xe8a860:0xd8944a,i,.05)}},
   barrette:b=>{b.bar([-.15,.05,0],[.15,.05,0],.035,0xf0a0c0);b.at(.06,.09,.02,0,()=>b.etoile(0,0,0,.09,0xffd23a,.03))}
  };
  const objet=(id,k=1,servi)=>{const g=new T.Group(),b=new Moule();FORMES[id](b,servi);b.mesh(g);g.scale.setScalar(k);return g};
@@ -100590,7 +100669,7 @@ const sac=(()=>{
  const refermer=(g,s,r)=>{const q=g.clone(),p=q.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),w=-s*p.getZ(i);if(x>.1){const a=(x-.1)/r;p.setX(i,.1+(r-w)*sin(a));p.setZ(i,-s*(r-(r-w)*cos(a)))}}q.computeVertexNormals();return q};
  // Rend de quoi reposer l'objet. mange : il va à la bouche ; sinon, il se montre.
  function tenir(h,id,mange){
-  h.body();const p=h.rig.parts,deux=!mange&&!DROITS.includes(id)&&!['pomme','onigiri','sandwich'].includes(id),plat=mange&&PLATS.includes(id),droit=DROITS.includes(id),o=objet(id,deux||plat?1:.9,plat),corps=p.main1.parent,r=droit?.075:deux||plat?.3:.15,ote=[];
+  h.body();const p=h.rig.parts,deux=!mange&&!DROITS.includes(id)&&!['pomme','onigiri','sandwich','beignet'].includes(id),plat=mange&&PLATS.includes(id),droit=DROITS.includes(id),o=objet(id,deux||plat?1:.9,plat),corps=p.main1.parent,r=droit?.075:deux||plat?.3:.15,ote=[];
   const ferme=(s,r)=>{const m=p['main'+s],g=m.geometry;m.geometry=refermer(g,s,r);ote.push(()=>{m.geometry.dispose();m.geometry=g})};
   if(!plat)ferme(1,r);if(deux||plat)ferme(-1,r);corps.add(o);const objets=[o];let bag=null;
   if(plat){ferme(1,.07);const b=new Moule();b.bar([-.1,.0,-.012],[.27,0,-.006],.014,BOIS);b.bar([-.1,.02,.012],[.27,.006,.006],.014,BOIS);b.blob(.27,0,0,.035,.03,.035,RIZ,2,.1);bag=new T.Group();b.mesh(bag);corps.add(bag);objets.push(bag)}
@@ -101527,7 +101606,7 @@ const vie=(()=>{
  function regards(h){for(const g of recit.gens){if(g.suit||g.path||g.couche||g.humeur==='dort')continue;const x=h.x-g.x,z=h.z-g.z,d=hypot(x,z),voit=d<3.6&&d>.3&&(x*cos(g.turn)-z*sin(g.turn))/d>-.1;if(voit&&(g.lx==null||g.guette)){g.guette=true;g.lx=h.x;g.lz=h.z;g.ly=h.y+1.75*(h.K||1)}else if(g.guette&&!voit)oublie(g)}}
  const oublie=g=>{g.guette=false;g.lx=g.lz=null},lache=()=>{for(const g of recit.gens)if(g.guette)oublie(g)};
  // Un compagnon garde ses distances avec tout le monde, le joueur compris.
- function ecart(h,L){for(const q of [recit.hero,...recit.gens])if(q&&q!==h&&q.visible&&!q.passe&&abs(q.y-h.y)<1){const dx=h.x-q.x,dz=h.z-q.z,d=hypot(dx,dz),D=.78;if(d>=D)continue;const k=(D-d)*.35,ux=d>.02?dx/d:cos(h.rang*2),uz=d>.02?dz/d:sin(h.rang*2),o={x:h.x+ux*k,z:h.z+uz*k,y:h.y};L.slide(o,.3,h.x,h.z);if(abs(L.ground(o.x,o.z,h.y+.4)-h.y)<.5){h.x=o.x;h.z=o.z}}}
+ function ecart(h,L){for(const q of [recit.hero,...recit.gens])if(q&&q!==h&&q.visible&&!q.passe&&abs(q.y-h.y)<1){const dx=h.x-q.x,dz=h.z-q.z,d=hypot(dx,dz),D=q===recit.hero||q.suit?.78:1.15;if(d>=D)continue;const k=(D-d)*.35,ux=d>.02?dx/d:cos(h.rang*2),uz=d>.02?dz/d:sin(h.rang*2),o={x:h.x+ux*k,z:h.z+uz*k,y:h.y};L.slide(o,.3,h.x,h.z);if(abs(L.ground(o.x,o.z,h.y+.4)-h.y)<.5){h.x=o.x;h.z=o.z}}}
  return {marche,regards,lache,ecart,libre};
 })();
 
@@ -103275,7 +103354,7 @@ const repos=(()=>{
   // Les fruits qu'il jongle attendent la fin du service.
   const jeu=q.extra;q.extra=null;
   yield* say(q.id,'cuisinier_sert',{geste:'enthousiaste',humeur:'joie'});joue(q.id,'donne','joie');const bol=sac.objet('repas',.8),h=H();
-  try{pose(bol,h.x+(q.x-h.x)*.42,1.02,-9.42);yield* wait(30);joue('hero','mange','content');yield* wait(34);yield* remonter(null,50)}finally{ote(bol)}
+  try{pose(bol,h.x+(q.x-h.x)*.42,1.02,-9.42);yield* wait(30);joue('hero','mange:cuillere','content');yield* wait(34);yield* remonter(null,50)}finally{ote(bol)}
   const n=(flag('plateaux')||0)+1;flag('plateaux',n);joue('hero','joie','joie');yield* wait(26);if(n>=3&&!P().pins.gourmand){yield* say(q.id,'cuisinier_pin',{geste:'rit',humeur:'rire'});yield* sac.recevoir('gourmand')}
   joue(q.id,'jongle','rire');q.extra=jeu;
  }
@@ -103710,7 +103789,7 @@ const epreuves=o=>{
    joue(M,'telephone','calme');yield* wait(30);
    if(n===CRITIQUE){
     // Si discret qu'on le prend pour un collègue.
-    h.furtif=true;yield* va('hero',[-133,-40.4],{pace:.06});h.furtif=false;tourne('hero',M);joue('hero','ecoute','calme');cut(at(-136.2,-45.2,1.6),at(-132.4,-41,1.25),36);yield* say(M,'fil_4',{cam:false,geste:'telephone',humeur:'calme',garde:true,regard:false});tourne(M,'hero');joue(M,'tend','calme');yield* say(M,'fil_6',{cam:false,geste:'tend',humeur:'calme'});tourne(M,{x:-126,z:-46});joue(M,'telephone');joue('hero','tablette','surprise');h.extra=plan;
+    h.furtif=true;yield* va('hero',[-133,-40.4],{pace:.06});h.furtif=false;tourne('hero',M);joue('hero','ecoute','calme');cut(at(-136.2,-45.2,1.6),at(-132.4,-41,1.25),36);yield* say(M,'fil_4',{cam:false,geste:'telephone',humeur:'calme',garde:true,regard:false});tourne(M,'hero');joue(M,'tend','calme');yield* say(M,'fil_6',{cam:false,geste:'tend',humeur:'calme'});tourne(M,{x:-126,z:-46});joue(M,'telephone');joue('hero','tablette:rien','surprise');h.extra=plan;
     cut(at(-132.5,-42.8,2.15),at(-133,-40.5,1.15),40);yield* wait(104);h.extra=avant;tourne(M,'hero');joue(M,'prend','calme');joue('hero','tend','timide');cut(at(-136.2,-45.2,1.6),at(-132.4,-41,1.25),36);yield* wait(24);yield* say(M,'fil_6b',{cam:false,geste:'incline',humeur:'calme'});va(M,[-134,-58],{pace:.07,wait:false}).next();yield* wait(40);joue('hero','hausse','surprise');yield* wait(56);yield* fade(1,16);return}
    yield* say(M,n===PRESQUE?'fil_3':'fil_4',{cam:false,geste:'telephone',humeur:'calme',garde:true,regard:false});
    if(n===PRESQUE){tourne(M,'hero');joue(M,'attente','plisse');sound('hist',0,.5,'feuilles');yield* wait(34);va(M,[-132,-60],{run:true,wait:false}).next();joue('hero','recule','surprise');yield* wait(64);yield* fade(1,14);return}
@@ -103911,20 +103990,20 @@ const chapitreRentree=o=>{
   const A='aoki',Y='yara',dit=(id,k,geste,humeur,q={})=>say(id,'cer_'+k,{geste,humeur,...q}),places={hero:gradin(5,0),ren:gradin(5.52,0),mei:gradin(4.48,0)};
   yield* fade(1,20);R.suivreMoi();scene(un(A,{x:0,z:-65.4,y:.3,dir:N,geste:'attente'}),un('ren',{...places.ren}),un('mei',{...places.mei}),...RANG.map(id=>un(id,{...aSaPlace(id),geste:'dos'})),bavard(1),bavard(2),...FIGURANTS(),...public_());
   const assis=()=>{for(const [id,g] of Object.entries(places)){place(id,g.x,g.z,g.dir,{y:g.y,haut:0});joue(id,'assis','content')}};assis();
-  cut([0,9,-40],[0,1.6,-72],48);glide([5.6,3.2,-56.6],[0,1.8,-70],46,230);yield* wait(4);yield* fade(0,30);sound('hist',0,.5,'murmure');yield* wait(150);
+  cut([0,9,-40],[0,1.6,-72],48);glide([0,3.6,-55.8],[0,1.8,-70],46,230);yield* wait(4);yield* fade(0,30);sound('hist',0,.5,'murmure');yield* wait(150);
   cut([2.4,2.3,-69.4],[0,1.75,-65.4],34);yield* dit(A,1,'attente','calme',{cam:false});cut([-1.5,2.1,-68.6],[0,1.85,-65.4],28);yield* dit(A,2,'parle','calme',{cam:false,lent:true});yield* dit(A,3,'montre','content',{cam:false});
   yield* wait(20);cut([3.4,2.5,-70],[0,1.7,-65.4],36);yield* dit(A,4,'explique','calme',{cam:false});sound('hist',0,.9,'murmure');cut([.4,1.9,-71.6],[.2,1.45,-77],36);joue('ren','assis_parle','surprise');yield* dit('ren',5,'assis_parle','surprise',{cam:false,a:'mei'});joue('ren','assis');yield* dit('mei',6,'assis_parle','calme',{cam:false,a:'ren'});joue('mei','assis');
   cut([2.4,2.3,-69.4],[0,1.75,-65.4],34);yield* dit(A,7,'incline','calme',{cam:false});cut([1.6,1.8,-73],[1,1.4,-77],32);yield* dit('ren',8,'assis_parle','inquiet',{cam:false,a:'mei'});joue('ren','assis');cut([-1.5,2.1,-68.6],[0,1.85,-65.4],28);yield* dit(A,9,'dos','content',{cam:false});sound('hist',0,.7,'bravo');place(A,-1.6,-65.4,N,{y:.3});cut([-.4,1.5,-70.4],[0,3.1,-56],50);glide([.4,1.7,-69.8],[0,3.3,-56],50,200);yield* dit(A,10,'explique','content',{cam:false});
   yield* demonstrations(A,dit,assis);
   // Une règle : Ren l'explique à tout le monde, et l'oublie devant tout le monde.
-  place(A,0,-62.4,N,{y:.3});cut([-1.5,2.1,-67.6],[0,1.85,-62.4],30);yield* dit(A,'s1','explique','calme',{cam:false});cut([.4,1.9,-71.6],[.2,1.45,-77],36);joue('ren','assis_parle','joie');yield* dit('ren','s2','assis_parle','joie',{cam:false,a:A});
+  place(A,0,-62.4,N,{y:.3});cut([-1.5,2.1,-67.6],[0,1.85,-62.4],30);yield* dit(A,'s1','explique','calme',{cam:false});cut([.4,1.9,-71.6],[.2,1.45,-77],36);joue('ren','assis_parle','joie');yield* dit('ren','s2','assis_leve','joie',{cam:false,a:A});
   yield* fade(1,12);place('arun',2.3,-64,O,{y:.3});place('ren',-2.3,-64,E,{y:.3});joue('arun','attente','calme');joue('ren','levite','joie');R.who('ren').extra=distribution.spark.levite;cut([.2,2.1,-71.4],[.1,1.45,-63.4],40);yield* fade(0,12);joue('arun','incline','calme');yield* wait(30);joue('ren','tir','decide');yield* wait(12);
   joue(A,'tend','ferme');joue('ren','recule','surprise');yield* dit(A,'s3','tend','ferme',{cam:false});yield* dit(A,'s4','attente','calme',{cam:false});cut([.2,1.9,-66.8],[-2.2,1.6,-64],32);yield* dit('ren','s5','nuque','timide',{cam:false,a:A});cut([.2,2.1,-71.4],[.1,1.45,-63.4],40);yield* dit(A,'s6','explique','calme',{cam:false});
   // Ils se saluent : le champ s'ouvre entre eux, et le ballon s'y écrase sans toucher personne.
   joue('ren','incline','calme');joue('arun','incline','calme');yield* wait(44);let ouvert=0,vol=0;sound('hist',0,.8,'spark');o.fx(t=>vfx.film(t,(q,s,M)=>{ouvert=Math.min(1,ouvert+.04);q(M.RING,0,1.5,-64,6.6*ouvert,6.6*ouvert,6,.2,{alpha:.55});q(M.CIRCLE,0,1.5,-64,6.4*ouvert,6.4*ouvert,0,(t*.12)%1,{alpha:.3});if(!vol)return;vol=Math.min(1,vol+.02);if(vol<.35)q(M.ORB,-1.8+9*vol,1.7,-64,.6,.6,0,0);else if(vol<1){const u=(vol-.35)/.65;q(M.BURST,1.4,1.7,-64,3*u,3*u,0,u)}}));
   joue('arun','garde','calme');joue('ren','levite','content');yield* dit(A,'s7','incline','content',{cam:false});R.who('ren').extra=null;joue('ren','tir','decide');yield* wait(12);vol=.01;yield* wait(18);sound('hist',0,.8,'choc');yield* wait(50);sound('hist',0,.7,'bravo');yield* fade(1,10);o.fx(null);assis();ranger('arun');yield* fade(0,8);
   // Il faut quelqu'un.
-  place(Y,0,-64.6,N,{y:.3});cut([1.8,1.9,-69.8],[0,1.5,-64.6],36);joue(Y,'danse','joie');yield* wait(40);yield* dit(Y,11,'enthousiaste','joie',{cam:false});cut([.4,1.9,-71.6],[0,1.45,-77],36);const cache=yield* choix('cer_a','cer_b');let n=3;
+  place(Y,0,-64.6,N,{y:.3});cut([1.9,2,-71],[0,1.9,-64.6],36);joue(Y,'danse','joie');yield* wait(40);yield* dit(Y,11,'enthousiaste','joie',{cam:false});cut([.4,1.9,-71.6],[0,1.45,-77],36);const cache=yield* choix('cer_a','cer_b');let n=3;
   if(cache){joue('hero','main_visage','timide');yield* wait(30);yield* dit(Y,'12',"montre",'joie');yield* fade(1,12);place('ren',1.6,-64.6,O,{y:.3});tourne('ren',Y);joue('ren','timide','surprise');tourne(Y,'ren');cut([.8,1.9,-70.6],[.8,1.4,-64.6],38);yield* fade(0,12);yield* dit('ren','12r','hausse','inquiet',{cam:false});for(const g of ['danse','levite','danse','essouffle']){joue(Y,'danse','joie');joue('ren',g,g==='essouffle'?'fatigue':'surprise');yield* wait(44)}yield* dit(Y,'13c','rit','rire',{cam:false});sound('hist',0,.9,'bravo')}
   else{yield* fade(1,12);place('hero',-1.7,-64.6,N,{y:.3});joue('hero','attente','timide');place(Y,1.5,-64.6,N,{y:.3});cut([0,2,-71],[0,1.45,-64.6],38);yield* fade(0,12);yield* dit(Y,'12b','explique','joie',{cam:false});cut([0,2,-71],[0,1.45,-64.6],38);const f=yield* R.ouvrir(jeux.mimer({qui:Y,suites:[3,4]}));n=f<2?1:2;
    joue('hero',n<2?'victoire':'nuque',n<2?'joie':'timide');sound('hist',0,1,'bravo');yield* wait(30);yield* dit(Y,n<2?'13a':'13b',n<2?'pense':'rit',n<2?'surprise':'rire',{cam:false});if(n<2){flag('aisance',(flag('aisance')||0)+1);cut([1.2,1.8,-73.2],[-1,1.4,-77],32);joue('mei','assis_parle','surprise');yield* wait(60)}Partie.lier(P(),Y,4)}
@@ -103987,8 +104066,8 @@ const chapitreRentree=o=>{
   const K='kai',dit=(id,k,geste,humeur,q={})=>say(id,'gal_'+k,{geste,humeur,...q}),e=(n,q)=>({id:'gal_e'+n,look:eleve(40+n),nom:'eleve',coul:'#d8e4ff',timbre:1.2+.1*n,...q});R.suivreMoi();
   scene(un(K,{x:0,z:-4.3,dir:N,geste:'dos',humeur:'calme'}),e(1,{x:-1.7,z:-3.6,dir:.5}),e(2,{x:1.6,z:-3.4,dir:PI-.5}),un('ren',{x:3.2,z:1.4,dir:N}),un('mei',{x:-2.4,z:1.6,dir:N}));
   va('hero',[.8,.2],{wait:false}).next();cut([0,1.1,2.6],[0,3.1,-6.2],50);glide([.6,1.5,.4],[0,2.9,-6.2],40,210);nommer('gal_nom');yield* wait(150);cut([2.6,1.7,-1.4],[-.2,1.45,-4],36);
-  yield* dit('gal_e1',1,'montre','surprise',{cam:false,a:K});yield* dit('gal_e2',2,'pense','calme',{cam:false,a:'gal_e1'});cut([-1.2,1.75,-6],[0,1.5,-4.1],32);joue(K,'dos','plisse');yield* dit('gal_e1',3,'enthousiaste','joie',{cam:false,a:K});yield* wait(30);
-  tourne(K,'gal_e1');yield* dit(K,4,'dos','plisse',{cam:false,a:'gal_e1'});yield* dit('gal_e2',5,'joie','joie',{a:K});joue(K,'attente','plisse');yield* wait(60);for(const [q,x] of [['gal_e1',-2],['gal_e2',2]])va(q,[[x,1.6],[x*.4,4.2]],{wait:false}).next();yield* dit('gal_e1',7,'parle','content',{a:'gal_e2'});R.who('gal_e1').visible=R.who('gal_e2').visible=false;
+  yield* dit('gal_e1',1,'montre','surprise',{cam:false,a:K});yield* dit('gal_e2',2,'pense','calme',{cam:false,a:'gal_e1'});cut([.6,1.8,-6.05],[-.5,1.6,-4],48);joue(K,'dos','plisse');yield* dit('gal_e1',3,'enthousiaste','joie',{cam:false,a:K});yield* wait(30);
+  tourne(K,'gal_e1');cut([-1.9,1.8,-5.9],[-.5,1.55,-4],42);yield* dit(K,4,'dos','plisse',{cam:false,a:'gal_e1'});yield* dit('gal_e2',5,'joie','joie',{a:K});joue(K,'attente','plisse');yield* wait(60);for(const [q,x] of [['gal_e1',-2],['gal_e2',2]])va(q,[[x,1.6],[x*.4,4.2]],{wait:false}).next();yield* dit('gal_e1',7,'parle','content',{a:'gal_e2'});R.who('gal_e1').visible=R.who('gal_e2').visible=false;
   // Ren et Fiona le rejoignent : la fenêtre de l'an dernier.
   tourne(K,'hero');yield* va('ren',[1.9,-1.9],{});va('mei',[-1.9,-1.6],{wait:false}).next();tourne('ren',K);cut([3.9,1.65,-5.3],[.75,1.3,-2.9],40);
   yield* say(K,'hall_1',{cam:false,geste:'dos',humeur:'plisse',a:'ren'});yield* say('ren','hall_2',{cam:false,geste:'timide',humeur:'inquiet',a:K});yield* say(K,'hall_3',{cam:false,geste:'attente',humeur:'calme',a:'ren'});yield* wait(24);yield* say(K,'hall_4',{cam:false,geste:'incline',humeur:'calme',a:'ren'});yield* wait(30);tourne('hero',K);tourne(K,'hero');
@@ -104011,10 +104090,10 @@ const chapitreRentree=o=>{
  }
  // Deuxième jour : la cour, les pavillons, dix portes ouvertes.
  function* matin(){
-  yield* R.aller('academie',0,96,N);H().visible=false;scene(un('ren',{x:1.8,z:93.6,dir:O}),un('mei',{x:-1.8,z:93.6,dir:E}),un('accueil',{x:0,z:90.4,dir:S,geste:'tablette'}),un('naoki',{x:0,z:92.1,dir:N}));cut([0,34,128],[0,2,10],50);glide([0,20,118],[0,3,40],48,230);yield* fade(0,30);yield* wait(170);H().visible=true;place('hero',0,94,N);cut([3.6,1.9,97.4],[0,1.35,92],38);
+  yield* R.aller('academie',0,96,N);H().visible=false;scene(un('ren',{x:1.8,z:93.6,dir:O}),un('mei',{x:-1.8,z:93.6,dir:E}),un('accueil',{x:0,z:90.4,dir:S,geste:'tablette'}),un('naoki',{x:0,z:92.1,dir:N}));cut([0,34,128],[0,2,10],50);glide([0,20,118],[0,3,40],48,230);yield* fade(0,30);yield* wait(170);H().visible=true;place('hero',0,94,N);cut([2.5,1.95,98],[.2,1.35,92],36);
   // Un garçon, de dos. On ne sait pas encore qui c'est.
-  const X={nom:'nom_voix',cam:false},A='accueil';cut([3.5,1.8,91.6],[0,1.35,91.2],38);yield* say(A,'ins_1',{cam:false,geste:'tablette',humeur:'calme',a:'naoki'});yield* say('naoki','ins_2',{...X,geste:'attente',humeur:'calme',a:A});yield* say(A,'ins_3',{cam:false,geste:'hausse',humeur:'triste',a:'naoki'});yield* say('naoki','ins_4',{...X,geste:'incline',humeur:'calme',a:A});
-  regarde('naoki',null);va('naoki',[[-4,88],[-22,74]],{run:true,wait:false}).next();yield* wait(50);yield* say('mei','ins_5',{geste:'tablette',humeur:'calme',a:'ren'});R.who('naoki').visible=false;cut([3.6,1.9,97.4],[0,1.35,92],38);
+  const X={nom:'nom_voix',cam:false},A='accueil';cut([3.5,1.8,91.6],[0,1.35,91.2],38);yield* say(A,'ins_1',{cam:false,geste:'tablette',humeur:'calme',a:'naoki'});yield* say('naoki','ins_2',{...X,geste:'montre_objet',humeur:'calme',a:A});yield* say(A,'ins_3',{cam:false,geste:'hausse',humeur:'triste',a:'naoki'});yield* say('naoki','ins_4',{...X,geste:'incline',humeur:'calme',a:A});
+  regarde('naoki',null);va('naoki',[[-4,88],[-22,74]],{run:true,wait:false}).next();yield* wait(50);yield* say('mei','ins_5',{geste:'tablette',humeur:'calme',a:'ren'});R.who('naoki').visible=false;cut([2.5,1.95,98],[.2,1.35,92],36);
   yield* say('accueil','voie_1',{cam:false,geste:'tablette',humeur:'content'});yield* say('accueil','voie_2',{cam:false,geste:'montre',humeur:'content'});yield* say('ren','voie_3',{geste:'enthousiaste',humeur:'joie'});yield* say('mei','voie_4',{geste:'parle',humeur:'calme'});yield* say('ren','voie_5',{geste:'hausse',humeur:'rire',a:'mei'});yield* finFondu(()=>R.suivreMoi());
  }
  return {
@@ -104224,9 +104303,9 @@ const chapitreJournee=o=>{
  // Il a suffi d'un flan. Ren voulait vérifier une théorie.
  function* cantine(){
   const T1='bat_a',T2='bat_b',dit=(id,k,g,m,q={})=>say(id,'bat_'+k,{geste:g,humeur:m,...q}),L=R.L;let tomate=null;yield* fade(1,14);
-  const lanceurs=[[22.2,-1.2],[24.3,-4.7],[25.2,-1],[30.6,-1.1],[29.8,-4.7],[34,-4.6]].map(([x,z],i)=>eleve('bat_t'+i,54+i*3,{x,z,dir:N,geste:'mange'}));
+  const lanceurs=[[22.2,-1.2],[22.4,-6.4],[25.2,-1],[30.6,-1.1],[29.8,-4.7],[34,-4.6]].map(([x,z],i)=>eleve('bat_t'+i,54+i*3,{x,z,dir:N,geste:'mange'}));
   scene(eleve(T1,41,{x:26.9,z:-2.1,dir:N,geste:'assis_parle'}),eleve(T2,47,{x:32.4,z:-2.1,dir:N,geste:'assis_mange'}),un('ren',{x:28,z:-3.88,dir:S,geste:'assis'}),un('mei',{x:29.15,z:-3.88,dir:S,geste:'assis_mange'}),...lanceurs);place('hero',28.05,-2.1,N);joue('hero','assis_mange','content');
-  cut([24.6,1.7,-.3],[28.2,1.05,-3.1],38);yield* fade(0,14);yield* wait(30);yield* dit(T1,1,'assis_parle','fier',{cam:false,a:'ren'});joue('ren','assis','surprise');yield* wait(26);yield* dit('ren',2,'assis_parle','joie',{cam:false,a:T1});yield* dit('mei',3,'assis_parle','calme',{a:'ren'});
+  cut([24.8,1.8,-4.6],[27.8,1.05,-2.8],38);yield* fade(0,14);yield* wait(30);yield* dit(T1,1,'assis_parle','fier',{cam:false,a:'ren'});joue('ren','assis','surprise');yield* wait(26);yield* dit('ren',2,'assis_parle','joie',{cam:false,a:T1});yield* dit('mei',3,'assis_parle','calme',{a:'ren'});
   // La cuillère, le flan, le silence.
   const flan=plat(2);L.root.add(flan);try{cut([29.7,1.75,-1.5],[28,1.1,-3.7],32);flan.position.set(28,1.02,-3.35);joue('ren','assis_mange','decide');yield* wait(46);sound('juggle',0,1);cut([34.2,2,-4.7],[30.4,1.6,-2.7],48);for(let i=0;i<54;i++){const u=i/54;flan.position.set(28+4.4*u,1.05+2.3*sin(PI*u)+.3*u,-3.35+1.25*u);flan.rotation.x=i*.14;yield}sound('hist',0,.8,'plat');flan.position.set(32.4,1.52,-2.1);flan.rotation.set(0,0,.1);
    cut([31.2,1.5,-4.4],[32.4,1.25,-2.1],32);joue(T2,'assis','ferme');yield* wait(80);yield* dit(T2,4,'assis_parle','calme',{cam:false,lent:true});yield* wait(24);joue('ren','assis','timide')}finally{flan.removeFromParent()}
@@ -104241,7 +104320,7 @@ const chapitreJournee=o=>{
    tomate=plat(0);L.root.add(tomate);cut([28.4,2.3,-5.3],[26.6,1.8,-1.4],42);glide([22.8,2.1,-4.6],[21,1.85,-1.3],36,150,{e:k=>k});for(let i=0;i<150&&!R.skip;i++){const u=i/150;tomate.position.set(30-9.5*u,1.4+.9*sin(PI*u)+.55*u,-1.3);tomate.rotation.z=i*.06;yield}
    sound('hist',0,1,'plat');tomate.position.set(20.52,1.95,-1.3);tomate.scale.set(.5,1,1.1);cut([22.4,2,-1.7],[20.2,1.9,-1.3],28);joue(I,'attente','ferme');yield* wait(110);cut([27.9,1.5,-1.7],[30.4,1.2,-1.3],32);yield* wait(46);yield* dit('mei',7,'tir','inquiet',{cam:false,lent:true});cut([22.4,2,-1.7],[20.2,1.9,-1.3],28);joue(I,'main_visage','ferme');yield* wait(60);tomate.removeFromParent();tomate=null;yield* dit(I,8,'main_visage','calme',{cam:false,lent:true});yield* wait(20);yield* dit(I,9,'montre','calme',{cam:false})}finally{tomate?.removeFromParent()}
   // Les éponges.
-  yield* fade(1,20);scene(un('ren',{x:25,z:-1.3,dir:S,geste:'balaie'}),un('mei',{x:31,z:-1.4,dir:O,geste:'balaie'}),un('kai',{x:36,z:1.5,dir:O,geste:'attente'}));place('hero',28,-1.2,S);joue('hero','balaie','content');cut([25.6,2.7,-6],[28.2,1,-.6],46);yield* fade(0,20);yield* wait(70);va('kai',[[28.6,1.5],[19.4,1.5]],{pace:.06,wait:false}).next();yield* wait(120);joue('kai','attente');R.who('kai').path=null;tourne('kai','hero');yield* say('kai','bat_10',{geste:'montre',humeur:'calme',cam:false});va('kai',[18.8,1.5],{wait:false}).next();yield* say('ren','bat_11',{geste:'essouffle',humeur:'rire',a:'mei',cam:false});sound('hist',0,.9,'cloche');yield* wait(40);
+  yield* fade(1,20);scene(un('ren',{x:25,z:-1.3,dir:S,geste:'frotte:eponge'}),un('mei',{x:31,z:-1.4,dir:O,geste:'balaie'}),un('kai',{x:36,z:1.5,dir:O,geste:'attente'}));place('hero',28,-1.2,S);joue('hero','frotte:eponge','content');cut([25.6,2.7,-6],[28.2,1,-.6],46);yield* fade(0,20);yield* wait(70);va('kai',[[28.6,1.5],[19.4,1.5]],{pace:.06,wait:false}).next();yield* wait(120);joue('kai','attente');R.who('kai').path=null;tourne('kai','hero');yield* say('kai','bat_10',{geste:'montre',humeur:'calme',cam:false});va('kai',[18.8,1.5],{wait:false}).next();yield* say('ren','bat_11',{geste:'essouffle',humeur:'rire',a:'mei',cam:false});sound('hist',0,.9,'cloche');yield* wait(40);
   yield* fade(1,20);finScene();P().heure='apresmidi';etape('cours');for(const id of ['ren','mei'])Partie.lier(P(),id,3);place('hero',14.6,.8,O);R.peupler();R.rendre();monde.shot=null;monde.suivre(R.L,H(),true);yield* fade(0,18);
  }
 
@@ -104254,17 +104333,17 @@ const chapitreJournee=o=>{
   yield* dit(I,3,'parle','calme',{cam:false});cut([-14.8,1.5,-8.6],[-14.9,1.1,-6.1],34);yield* dit('cl3',4,'assis_parle','calme',{cam:false,a:I});tableau();joue(I,'attente','surprise');yield* wait(60);yield* dit(I,5,'pense','bas',{cam:false});cut([-14.4,1.5,-6.7],[-13.1,1.15,-4.3],30);yield* dit('mei','5b','assis_parle','calme',{cam:false,a:I});joue('mei','assis');tableau();yield* dit(I,'5c','attente','calme',{cam:false});cut([-14.4,1.5,-6.7],[-13.1,1.15,-4.3],30);yield* dit('mei','5d','assis_parle','plisse',{cam:false,a:I});joue('mei','assis');tableau();joue(I,'attente','surprise');yield* wait(50);yield* dit(I,'5e','pense','bas',{cam:false});cut([-16.5,1.5,-4.8],[-18,1.1,-2.3],36);
   if(!(yield* choix('cours_d','cours_e'))){joue('hero','assis_parle','calme');yield* wait(40);joue('hero','assis','calme');tableau();joue(I,'attente','surprise');yield* wait(50);yield* dit(I,6,'parle','calme',{cam:false,lent:true});flag('question_deux',true);cut([-14.4,1.5,-6.7],[-13.1,1.15,-4.3],30);regarde('mei','hero');joue('mei','lit','surprise');yield* wait(80);regarde('mei',null)}else{regarde('hero',{x:-24,z:-3});yield* wait(70);regarde('hero',null)}
   // « Psst. »
-  tableau();yield* dit(I,7,'explique','calme',{cam:false});tourne(I,{x:-16.4,z:-12});joue(I,'peint');cut([-18.5,1.45,-5.2],[-20.5,1.05,-4.2],40);joue('ren','assis_parle','joie');yield* say('ren','cours_8',{cam:false,geste:'assis_parle',humeur:'joie'});joue('ren','assis','joie');
+  tableau();yield* dit(I,7,'explique','calme',{cam:false});tourne(I,{x:-16.4,z:-12});joue(I,'peint');cut([-18.5,1.45,-5.2],[-20.5,1.05,-4.2],40);joue('ren','lit:lettre','joie');yield* say('ren','cours_8',{cam:false,geste:'lit:lettre',humeur:'joie'});joue('ren','assis','joie');
   cut([-17.4,2.05,-.5],[-17.1,1.15,-8],64);H().sansTete=true;const papier=new T.Group(),b=new Moule();b.cyl(-22.6,0,-9.8,.3,.24,.62,9,0x4a7ab0);b.cyl(-22.6,.62,-9.8,.32,.32,.05,9,0x35608c);b.mesh(papier);R.L.root.add(papier);let n;
   const J=['ren','mei',null];try{n=yield* R.ouvrir(jeux.viser({tirs:6,temps:1100,col:'#fffaf0',cibles:[t=>[-20.6+.35*sin(t*.03),1.75,-4.3,.36],t=>[-13.1,1.7+.2*sin(t*.045),-4.3,.36],t=>[-22.6,.95,-9.8,.4]],tir:q=>{if(J[q])joue(J[q],'recoit','joie')}}))}finally{papier.removeFromParent();H().sansTete=false}flag('cible_cours',n);
-  if(n>=2){cut([-18.5,1.45,-5.2],[-20.5,1.05,-4.2],40);yield* dit('ren','9a','assis_parle','joie',{cam:false})}else{tourne(I,'hero');tableau();joue(I,'lit','plisse');yield* wait(50);yield* dit(I,'9b','lit','calme',{cam:false});salle();joue('ren','assis','timide');yield* wait(40);tableau();yield* dit(I,'9c','hausse','content',{cam:false})}
+  if(n>=2){cut([-18.5,1.45,-5.2],[-20.5,1.05,-4.2],40);yield* dit('ren','9a','assis_parle','joie',{cam:false})}else{tourne(I,'hero');tableau();joue(I,'montre_objet','plisse');yield* wait(50);yield* dit(I,'9b','montre_objet','calme',{cam:false});salle();joue('ren','assis','timide');yield* wait(40);tableau();yield* dit(I,'9c','hausse','content',{cam:false})}
   sound('hist',0,.9,'cloche');yield* fade(1,24);finScene();etape('match');yield* R.aller('ecole',-10,.6,E);yield* fade(0,18);
  }
 
  // ── VOLLEY OU TENNIS. Ils ne sont pas d'accord. C'est au joueur de trancher.
  const TERRAIN=[46,92];
  function* sport(){
-  const dit=(id,k,g,m,q)=>say(id,'match_'+k,{geste:g,humeur:m,...q});yield* dit('ren',1,'enthousiaste','joie',{a:'mei'});yield* dit('mei',2,'hausse','calme',{a:'ren'});tourne('ren','hero');tourne('mei','hero');const k=yield* choix('match_a','match_b'),qui=k?'mei':'ren',autre=k?'ren':'mei';
+  const dit=(id,k,g,m,q)=>say(id,'match_'+k,{geste:g,humeur:m,...q});yield* va('hero',[TERRAIN[0]+1.1,TERRAIN[1]+2],{});yield* dit('ren',1,'enthousiaste','joie',{a:'mei'});yield* dit('mei',2,'hausse','calme',{a:'ren'});tourne('ren','hero');tourne('mei','hero');const k=yield* choix('match_a','match_b'),qui=k?'mei':'ren',autre=k?'ren':'mei';
   const r=yield* combat.duel({qui,look:R.who(qui).look,nom:'story.nom_'+qui,style:k?1:0,arene:k?'tennis':'volley',niveau:.55,regles:{sport:true,target:3,two:0,size:2},minutes:4,xp:50,jetons:2,garde:['accessoire_'+(k?8:7)],objets:['gain_accessoire']});if(r.abandon)return;
   flag('match_ecole',r.gagne?2:1);flag('sport_joue',true);Partie.lier(P(),qui,6);yield* dit(qui,(k?'m':'r')+(r.gagne?'g':'p'),r.gagne?'essouffle':'joie',r.gagne?'rire':'joie');yield* dit(autre,k?'r3':'m3','rit','rire',{a:qui});yield* dit('ren',4,'enthousiaste','joie');
   yield* fade(1,24);P().heure='fincours';etape('ville');yield* hikari.arriver('centre',0,104);yield* R.aller('centre',0,104,N);escorte();R.rendre();monde.shot=null;monde.suivre(R.L,H(),true);yield* fade(0,20);
@@ -104277,12 +104356,12 @@ const chapitreJournee=o=>{
   // Il court tous les jours à la même heure. Un coup de vent, un pardon, plus personne.
   const n=un('naoki',{x:h.x+16,z:h.z+5,dir:O});scene(un('ren',{x:h.x+1.4,z:h.z+.6,dir:E}),un('mei',{x:h.x-1.4,z:h.z+.7,dir:E}),n);cut([h.x-6,1.8,h.z+4.6],[h.x+2,1.2,h.z+2.6],42);va('naoki',[[h.x+2.4,h.z+2],[h.x-16,h.z+3]],{pace:.14,wait:false}).next();yield* wait(62);joue('ren','recule','surprise');yield* say('naoki','ville_5',{nom:'nom_voix',cam:false,geste:'course',humeur:'calme',regard:false,garde:true});yield* wait(60);yield* dit('ren',6,'nuque','surprise',{a:'mei'});yield* dit('mei',7,'parle','calme',{a:'ren'});
   // La cabine à photos.
-  yield* dit('mei','a1','montre_objet','inquiet',{a:'ren'});yield* dit('ren','a2','incline','calme',{a:'mei'});yield* dit('mei','a3','attente','bas',{a:'ren'});yield* wait(30);yield* dit('mei',8,'montre','content');yield* fade(1,14);scene(un('ren',{x:h.x+.95,z:h.z,dir:S}),un('mei',{x:h.x-.95,z:h.z+.06,dir:S}));place('hero',h.x,h.z+.12,S);cut([h.x,1.45,h.z+3.4],[h.x,1.12,h.z],36);yield* fade(0,14);const p=yield* choix('ville_p1','ville_p2','ville_p3');for(const [q,g,m] of [[['hero','victoire','joie'],['ren','joie','joie'],['mei','salut','content']],[['hero','hanches','fier'],['ren','hanches','fier'],['mei','hanches','fier']],[['hero','levite','rire'],['ren','recule','surprise'],['mei','rit','rire']]][p])joue(q,g,m);
-  yield* wait(44);yield* jeux.photo('copains');yield* wait(40);const der=(P().album||[]).findLast(q=>q.id==='copains');if(der)yield* R.ouvrir(jeux.montrer(der));yield* dit('ren',9,'rit','rire');yield* dit('mei','9b','timide','doux');for(const id of ['ren','mei'])Partie.lier(P(),id,8);flag('photo_copains',p+1);yield* finFondu(escorte);
+  yield* dit('mei','a1','montre_objet','inquiet',{a:'ren'});yield* dit('ren','a2','incline','calme',{a:'mei'});yield* dit('mei','a3','attente','bas',{a:'ren'});yield* wait(30);yield* dit('mei',8,'montre','content');yield* fade(1,14);scene(un('ren',{x:h.x+.95,z:h.z,dir:S}),un('mei',{x:h.x-.95,z:h.z+.06,dir:S}));place('hero',h.x,h.z+.12,S);cut([h.x,1.5,h.z+3.9],[h.x,1.3,h.z],38);yield* fade(0,14);const p=yield* choix('ville_p1','ville_p2','ville_p3');for(const [q,g,m] of [[['hero','victoire','joie'],['ren','joie','joie'],['mei','salut','content']],[['hero','hanches','fier'],['ren','hanches','fier'],['mei','hanches','fier']],[['hero','levite','rire'],['ren','recule','surprise'],['mei','rit','rire']]][p])joue(q,g,m);
+  yield* wait(44);yield* jeux.photo('copains');yield* wait(40);const der=(P().album||[]).findLast(q=>q.id==='copains');if(der)yield* R.ouvrir(jeux.montrer(der));joue('hero','attente');yield* dit('ren',9,'rit','rire');yield* dit('mei','9b','timide','doux');for(const id of ['ren','mei'])Partie.lier(P(),id,8);flag('photo_copains',p+1);yield* finFondu(escorte);
  }
  // Elle regarde la photo plus longtemps que prévu.
  function* rentrer(){
-  const M='maman';R.suivreMoi();scene(un(M,{x:H().x+1.9,z:H().z-1.2,dir:S}));tourne(M,'hero');tourne('hero',M);yield* say(M,'soir3_1',{geste:'enthousiaste',humeur:'joie'});joue('hero','donne','content');yield* wait(26);joue(M,'lit','joie');yield* wait(60);yield* say(M,'soir3_2',{geste:'lit',humeur:'rire'});joue(M,'lit','doux');yield* wait(80);yield* say(M,'soir3_3',{geste:'lit',humeur:'doux',lent:true});yield* fade(1,30);finScene();yield* nuitee();yield* o.jour4();
+  const M='maman';R.suivreMoi();scene(un(M,{x:H().x+1.9,z:H().z-1.2,dir:S}));tourne(M,'hero');tourne('hero',M);yield* say(M,'soir3_1',{geste:'enthousiaste',humeur:'joie'});joue('hero','donne:photo','content');yield* wait(26);joue('hero','attente','content');joue(M,'montre_objet:photo','joie');yield* wait(60);yield* say(M,'soir3_2',{geste:'montre_objet:photo',humeur:'rire'});joue(M,'montre_objet:photo','doux');yield* wait(80);yield* say(M,'soir3_3',{geste:'montre_objet:photo',humeur:'doux',lent:true});yield* fade(1,30);finScene();yield* nuitee();yield* o.jour4();
  }
 
  return {
@@ -104349,7 +104428,7 @@ const chapitreGymnase=o=>{
   yield* fade(1,30);finScene();yield* nuitee(2);yield* o.festival();
  }
  return {jour4,buts:{gymnase:['gymnase',-3,1.6],soir:['foyer',2,-1]},declencheurs:[zone('gymnase',-9,4,-3,5.4,p=>p.etape==='gymnase',gymnase),zone('foyer',-3,8,-3.4,4,p=>p.etape==='soir',rentrer)],
-  peuple(id,p,add){if(id==='academie'&&p.etape==='gymnase'){add('ren',{x:3,z:112,dir:N,geste:'jongle',parler:function*(){yield* say('ren','gym_ren',{geste:'hausse',humeur:'content'})}});add('mei',{x:-2.6,z:113,dir:N,geste:'lit',parler:function*(){yield* say('mei','gym_mei',{geste:'parle',humeur:'calme'})}})}},
+  peuple(id,p,add){if(id==='academie'&&p.etape==='gymnase'){add('ren',{x:3,z:112,dir:N,geste:'jongle',parler:function*(){yield* say('ren','gym_ren',{geste:'hausse',humeur:'content'})}});add('mei',{x:-2.6,z:113,dir:N,geste:'montre_objet:livre',parler:function*(){yield* say('mei','gym_mei',{geste:'parle',humeur:'calme'})}})}},
   desert:id=>id==='gymnase'&&P().etape==='gymnase',
   bloque:(ici,vers,e)=>ici==='academie'&&vers==='scolaire'&&e==='gymnase'?o.pense('avant_gym'):null};
 };
@@ -104369,7 +104448,7 @@ const chapitreFestival=o=>{
  // ── Les stands.
  // Le « Plat des Passions » : on goûte sans savoir. Ren a déjà goûté les trois.
  const plat=function*(){
-  yield* dit('marchand','plat_1','explique','content');const i=yield* choix('fete_plat_a','fete_plat_b','fete_plat_c');joue('marchand','donne','content');yield* wait(26);joue('hero','mange','surprise');yield* wait(70);joue('hero',['main_visage','rit','boit'][i],['surprise','joie','content'][i]);sound('hist',0,.7,i?'bravo':'souffle');yield* dit('marchand','plat_2'+'abc'[i],i?'rit':'recule',i?'rire':'surprise');if(!flag('fete_plat')){flag('fete_plat',i+1);Regles.donner(P(),'plat');R.shoot('hero',null,'gros');yield* sac.lever('plat')}joue('hero','attente','content');
+  yield* dit('marchand','plat_1','explique','content');const i=yield* choix('fete_plat_a','fete_plat_b','fete_plat_c');joue('marchand','donne:plat','content');yield* wait(26);joue('marchand','attente','content');joue('hero','mange:plat','surprise');yield* wait(70);joue('hero',['main_visage','rit','mange:plat'][i],['surprise','joie','content'][i]);sound('hist',0,.7,i?'bravo':'souffle');yield* dit('marchand','plat_2'+'abc'[i],i?'rit':'recule',i?'rire':'surprise');if(!flag('fete_plat')){flag('fete_plat',i+1);Regles.donner(P(),'plat');R.shoot('hero',null,'gros');yield* sac.lever('plat')}joue('hero','attente','content');
  };
  // Le tir : des boîtes qui passent sur trois étagères. Le patron a l'air de souhaiter qu'on échoue.
  const TIR=(x,y,z)=>[24+x*cos(.6)-z*sin(.6),y,28+x*sin(.6)+z*cos(.6)];
@@ -104380,11 +104459,11 @@ const chapitreFestival=o=>{
  };
  // La pêche aux pin's : la petite fille n'en a jamais remonté un. Le joueur a deux mains de plus.
  const peche=function*(){
-  yield* dit('pecheuse','peche_1','genou','plisse');const i=yield* choix('fete_peche_a','fete_peche_b');joue('hero','genou','decide');yield* wait(60);sound('hist',0,.7,'souffle');joue('hero','joie','joie');joue('pecheuse','joie','joie');yield* dit('pecheuse',i?'peche_2b':'peche_2a','enthousiaste','joie');if(!flag('fete_peche')){flag('fete_peche',i+1);yield* combat.gains({xp:12,jetons:i?1:3},true)}
+  yield* dit('pecheuse','peche_1','genou','plisse');const i=yield* choix('fete_peche_a','fete_peche_b');joue('hero','genou:canne','decide');yield* wait(60);sound('hist',0,.7,'souffle');joue('hero','joie','joie');joue('pecheuse','joie','joie');yield* dit('pecheuse',i?'peche_2b':'peche_2a','enthousiaste','joie');if(!flag('fete_peche')){flag('fete_peche',i+1);yield* combat.gains({xp:12,jetons:i?1:3},true)}
  };
  // La cabine. La même pose, un autre jour ; l'album s'épaissit.
  const cabine=function*(){
-  yield* dit('photographe','photo_1','montre','joie');if(yield* choix('fete_photo_a','fete_non'))return;yield* fade(1,10);const [x,z]=[-19.6,27.8];scene(un('ren',{x:x+.95,z:z-.4,dir:S+.5}),un('mei',{x:x-.95,z:z+.5,dir:S+.5}));place('hero',x,z,S+.5);cut([x+1.7,1.4,z+3.1],[x,1.2,z],38);yield* fade(0,10);for(const [q,g,m] of [['hero','victoire','joie'],['ren','levite','rire'],['mei','dos','content']])joue(q,g,m);yield* wait(40);yield* jeux.photo('festival');yield* wait(36);const der=P().album.findLast(q=>q.id==='festival');if(der)yield* R.ouvrir(jeux.montrer(der));yield* dit('mei','photo_2','rit','joie');flag('photo_festival',true);yield* o.finFondu(escorte);
+  yield* dit('photographe','photo_1','montre','joie');if(yield* choix('fete_photo_a','fete_non'))return;yield* fade(1,10);const [x,z]=[-19.6,27.8];scene(un('ren',{x:x+.95,z:z-.4,dir:S+.5}),un('mei',{x:x-.95,z:z+.5,dir:S+.5}));place('hero',x,z,S+.5);cut([x+1.7,1.4,z+3.1],[x,1.2,z],38);yield* fade(0,10);for(const [q,g,m] of [['hero','victoire','joie'],['ren','levite','rire'],['mei','dos','content']])joue(q,g,m);yield* wait(40);yield* jeux.photo('festival');yield* wait(36);const der=P().album.findLast(q=>q.id==='festival');if(der)yield* R.ouvrir(jeux.montrer(der));joue('hero','attente');yield* dit('mei','photo_2','rit','joie');flag('photo_festival',true);yield* o.finFondu(escorte);
  };
  // La machine du docteur. Elle marchait très bien, avant.
  const machine=function*(){
@@ -104408,7 +104487,7 @@ const chapitreFestival=o=>{
  const fresque=function*(){
   const A='alessia',a=(k,g,m,q)=>say(A,'fresque_'+k,{geste:g,humeur:m,...q});if(flag('fresque_finie')){yield* a('fin','hanches','content');return}
   if(!flag('alessia_vue')){yield* a('1','montre_haut','joie');yield* a(Partie.lien(P(),'alessia')?'2b':'2','rit','rire');yield* dit('mei','mei_mur','pense','calme');flag('alessia_vue',true)}
-  yield* a('3','explique','content',{plan:'gros'});const k=yield* choix('fresque_a','fresque_b','fresque_c','fresque_d');joue(A,'attente','surprise');yield* wait(30);yield* a('4'+'abcd'[k],k===3?'pense':'enthousiaste',k===3?'doux':'joie');yield* a('5','donne','decide');yield* fade(1,10);
+  yield* a('3','explique','content',{plan:'gros'});const k=yield* choix('fresque_a','fresque_b','fresque_c','fresque_d');joue(A,'attente','surprise');yield* wait(30);yield* a('4'+'abcd'[k],k===3?'pense':'enthousiaste',k===3?'doux':'joie');yield* a('5','donne:pinceau','decide');yield* fade(1,10);
   scene(un(A,{x:-41.6,z:-2.2,dir:E}),un('ren',{x:-42,z:4.6,dir:O,geste:'peint'}),un('mei',{x:-42,z:3,dir:O,geste:'peint'}),...[-6,-4.4,5.9].map((z,i)=>({...gens('peintre'+i,20+i*3,{nom:'eleve'}),x:-42,z,dir:O,geste:'peint'})));place('hero',-41.6,.2,E);cut([-35.6,2.1,-1],[-42,1.7,-1],48);yield* fade(0,10);yield* R.ouvrir(jeux.mimer({qui:A}));
   joue('ren','peint','surprise');cut([-39.4,1.6,6],[-42,1.35,4],36);yield* dit('ren','main','peint','surprise',{cam:false,a:'mei'});yield* dit('mei','main2','peint','joie',{cam:false,a:'ren'});yield* a('6','rit','rire',{cam:false});yield* fade(1,24);flag('fresque',k+1);flag('fresque_finie',true);place('hero',-37,.6,O);place(A,-37.2,-1.2,O);place('ren',-36.8,2.2,O);place('mei',-36.9,3.6,O);for(const q of ['hero',A,'ren','mei'])joue(q,'attente','surprise');cut([-31,2.4,.4],[-44,2.4,.2],34);yield* fade(0,40);glide([-27.6,2.6,.6],[-44,2.3,.2],44,200);sound('hist',0,.6,'spark');yield* wait(200);
   yield* a('7','hanches','doux',{cam:false,lent:true});yield* dit('mei','celadon','montre','content',{cam:false,a:A});yield* a('8','ecoute','surprise',{cam:false});yield* a('9','rit','rire',{cam:false});yield* jeux.photo('fresque');yield* combat.gains({xp:30},true);yield* sac.recevoir('fresque');yield* o.finFondu(escorte);
@@ -104444,7 +104523,7 @@ const chapitreFestival=o=>{
     const r=yield* manche('saki',.8,'dojo');if(r.abandon){finScene();return}flag('trn_s',r.gagne?2:1);yield* dit('saki',r.gagne?'saki_g':'saki_p','incline',r.gagne?'content':'calme');
    }else flag('trn_s',1);
    // Le résultat à l'envers : la craie dit une chose, tout le monde en a vu une autre.
-   yield* fade(1,10);scene(un('accueil',{x:15.2,z:-9.4,dir:N,geste:'attente'}),un('ren',{x:12.6,z:-6.2,dir:N}),un('mei',{x:18,z:-6,dir:N+.5}));place('hero',13.4,-5,N);cut([15.2,2.3,-2],[16,1.9,-11],42);yield* fade(0,10);yield* dit('ren','envers_1','recule','surprise',{cam:false});yield* dit('accueil','envers_2','pense','surprise',{cam:false});yield* wait(20);yield* dit('accueil','envers_3','peint','calme',{cam:false});flag('resultat_inverse',true);yield* tableau();
+   yield* fade(1,10);scene(un('accueil',{x:15.2,z:-9.4,dir:N,geste:'attente'}),un('ren',{x:12.6,z:-6.2,dir:N}),un('mei',{x:18,z:-6,dir:N+.5}));place('hero',13.4,-5,N);cut([15.2,2.3,-2],[16,1.9,-11],42);yield* fade(0,10);yield* wait(30);cut([13.6,1.75,-8.6],[12.8,1.5,-5.9],36);yield* dit('ren','envers_1','recule','surprise',{cam:false});cut([15.2,2.3,-2],[16,1.9,-11],42);yield* dit('accueil','envers_2','pense','surprise',{cam:false});yield* wait(20);yield* dit('accueil','envers_3','peint','calme',{cam:false});flag('resultat_inverse',true);yield* tableau();
   }
   let f;if(flag('trn_s')===2){
    yield* dit('ren','fin_1','etire','decide');yield* dit('ren','fin_2','poings','joie',{plan:'gros'});const r=yield* manche('ren',1.05,'basket');if(r.abandon){finScene();return}f=r.gagne?4:3;flag('tournoi',f);if(f===4)familles.estimer(P(),familles.du(P()));yield* dit('ren',r.gagne?'ren_g1':'ren_p1',r.gagne?'essouffle':'joie',r.gagne?'rire':'joie');yield* dit('ren',r.gagne?'ren_g2':'ren_p2',r.gagne?'tend':'nuque',r.gagne?'content':'surprise',{plan:'gros'});Partie.lier(P(),'ren',10);
@@ -104454,15 +104533,15 @@ const chapitreFestival=o=>{
   }
   yield* fade(1,12);yield* tableau();
   // La coupe.
-  const champ=f===4?'hero':'ren';scene(un('aoki',{x:1.2,z:-35,y:1.16,dir:S}),un('ren',{x:champ==='ren'?-.6:-3,z:-35,y:1.16,dir:S}),un('mei',{x:-4.4,z:-35.2,y:1.16,dir:S}),...public_(9).map((q,i)=>({...q,x:-6+i*1.5,z:-24-(i%2),y:0,dir:N,geste:'joie'})));place('hero',champ==='hero'?-.6:-1.9,-35,S,{y:1.16});cut([1,3,-26.6],[-1,2.05,-35],36);yield* fade(0,16);sound('hist',0,1,'bravo');joue('aoki','donne','content');yield* wait(40);joue(champ,'victoire','joie');yield* dit('aoki','coupe_1','parle','calme',{cam:false});yield* dit('aoki',f===4?'coupe_2a':'coupe_2b','incline','content',{cam:false});if(f>=3)yield* combat.gains({xp:f===4?70:45,jetons:f===4?12:6,garde:f===4?['haut_10']:[],objets:f===4?['gain_tenue']:[]},true);yield* sac.recevoir('festival');
-  yield* wait(30);sound('hist',0,.8,'brouille');R.veil.k=.35;R.veil.to=0;R.veil.by=.02;for(const q of ['hero','ren','mei','aoki'])joue(q,'recule','surprise');yield* wait(36);yield* dit('mei','cri','ecoute','surprise',{cam:false});yield* soir();
+  const champ=f===4?'hero':'ren';scene(un('aoki',{x:1.2,z:-35,y:1.16,dir:S}),un('ren',{x:champ==='ren'?-.6:-3,z:-35,y:1.16,dir:S}),un('mei',{x:-4.4,z:-35.2,y:1.16,dir:S}),...public_(9).map((q,i)=>({...q,x:-6+i*1.5,z:-24-(i%2),y:0,dir:N,geste:'joie'})));place('hero',champ==='hero'?-.6:-1.9,-35,S,{y:1.16});cut([1,3,-26.6],[-1,2.05,-35],36);yield* fade(0,16);sound('hist',0,1,'bravo');joue('aoki','donne:coupe','content');yield* wait(40);joue('aoki','attente','content');joue(champ,'presente:coupe','joie');{const h=R.who(champ);place(champ,h.x,h.z,S,{y:1.16});cut([h.x-.5,2.9,-31.4],[h.x-.05,2.85,-35],27)}yield* wait(70);cut([1,3,-26.6],[-1,2.05,-35],36);yield* dit('aoki','coupe_1','parle','calme',{cam:false});yield* dit('aoki',f===4?'coupe_2a':'coupe_2b','incline','content',{cam:false});if(f>=3)yield* combat.gains({xp:f===4?70:45,jetons:f===4?12:6,garde:f===4?['haut_10']:[],objets:f===4?['gain_tenue']:[]},true);yield* sac.recevoir('festival');joue(champ,'presente:coupe','joie');
+  yield* wait(30);sound('hist',0,.8,'brouille');R.veil.k=.35;R.veil.to=0;R.veil.by=.02;for(const q of ['hero','ren','mei','aoki'])joue(q,q===champ?'porte:coupe':'recule','surprise');yield* wait(36);yield* dit('mei','cri','ecoute','surprise',{cam:false});yield* soir();
  }
  // Samedi. Troisième rang. Trois ans pour un centimètre.
  function* demonstrationKai(){
   const K='kai',G='genji',c=5;yield* fade(1,14);scene(un(K,{x:0,z:-35.4,y:1.16,dir:S,geste:'attente'}),un(G,{x:2,z:-23.4,dir:N,geste:'dos'}),un('lin',{x:-9.6,z:-31,dir:.4,geste:'dos'}),un('ren',{x:-3.6,z:-22,dir:N}),un('mei',{x:-5.2,z:-22,dir:N}),...[...Array(15)].map((_,i)=>gens('rang'+i,70+i*3,{nom:'passant',x:-5+(i%5)*2.4+(i>9?1.2:0),z:-27.8+floor(i/5)*2.2,dir:N,geste:'attente',foule:true})).filter(q=>Math.hypot(q.x-2,q.z+23.4)>1.3&&!(q.x>-2&&q.x<2.6&&q.z<-23.5)));place('hero',-2,-22,N);
-  cut([-6,2.4,-18.4],[0,2,-34],42);yield* fade(0,18);yield* dit('ren','kai_1','ecoute','surprise',{cam:false,a:'mei'});cut([2.6,2.9,-30.6],[0,2.4,-35.4],32);joue(K,'incline','calme');yield* wait(70);joue(K,'katas','decide');for(let i=0;i<3;i++){yield* wait(34);sound('hist',0,.6,'choc')}
+  cut([-6,2.4,-18.4],[0,2,-34],42);yield* fade(0,18);yield* dit('ren','kai_1','ecoute','surprise',{cam:false,a:'mei'});cut([2.6,3,-30.2],[0,2.6,-35.4],32);joue(K,'incline','calme');yield* wait(70);joue(K,'katas','decide');for(let i=0;i<3;i++){yield* wait(34);sound('hist',0,.6,'choc')}
   const h=R.who(K);joue(K,'garde','decide');h.teinte=cine.nues[c];yield* wait(40);let t0=null;sound('hist',0,1,'choc');joue(K,'poings');o.fx(t=>{t0??=t;const a=t-t0;vfx.film(t,(q,s,M)=>{q(M.RING,h.x,1.3,h.z,7*min(1,a*4),7*min(1,a*4),c,min(.98,a*1.3));q(M.GLOW,h.x,2.3,h.z+.6,2.6,2.6,c,min(.98,a))})});for(let i=0;i<12;i++){h.z+=.1;yield}yield* wait(50);o.fx(null);
-  cut([2.1,2.75,-30.6],[0,2.55,-34.2],27);joue(K,'attente','bas');yield* wait(70);sound('hist',0,1,'bravo');cut([-.4,2,-28],[2,1.75,-23.4],32);for(let i=0;i<15;i++)if(R.who('rang'+i))joue('rang'+i,'enthousiaste','joie');yield* wait(90);joue(G,'hausse','calme');yield* wait(40);
+  cut([2.1,3,-30.4],[0,3,-34.2],27);joue(K,'attente','bas');yield* wait(70);sound('hist',0,1,'bravo');cut([-.4,2.1,-28],[2,2,-23.4],33);for(let i=0;i<15;i++)if(R.who('rang'+i))joue('rang'+i,'enthousiaste','joie');yield* wait(90);joue(G,'hausse','calme');yield* wait(40);
   // Il se lève, il passe. Trois mots, les premiers depuis quatre ans.
   yield* fade(1,12);place(K,-8.6,-24,S,{y:0});place(G,-8.2,-21.4,N);place('hero',-5.4,-19.6,O);place('ren',-4,-18.6,O);place('mei',-3.6,-17.8,O);h.y=0;h.teinte=null;cut([-2.9,2,-22.7],[-8.5,1.62,-22.7],40);yield* fade(0,12);joue(K,'attente','calme');yield* wait(40);yield* say(G,'fete_kai_2',{cam:false,geste:'attente',humeur:'calme',lent:true});yield* wait(20);yield* va(G,[[-13,-18],[-22,-12]],{wait:false,pace:.05});yield* wait(110);tourne(K,'hero');yield* say(K,'fete_kai_3',{geste:'attente',humeur:'surprise',plan:'gros',lent:true});const i=yield* choix('fete_kai_a','fete_kai_b');yield* say(K,i?'fete_kai_4b':'fete_kai_4a',{geste:i?'attente':'hausse',humeur:i?'bas':'plisse'});Partie.lier(P(),K,i?5:4);flag('demo_kai',i+1);yield* fade(1,12);
  }
@@ -104474,13 +104553,13 @@ const chapitreFestival=o=>{
  }
  // Fiona compte. Elle arrive à cinq. Personne n'a envie d'arriver à cinq un soir de fête.
  const cinq=function*(){
-  if(flag('compte_mei'))return;R.suivreMoi();const h=H();yield* fade(1,10);place('hero',0,-15,S);scene(un('ren',{x:1.7,z:-15.6,dir:O,geste:'mange'}),un('mei',{x:-1.7,z:-15.4,dir:E,geste:'tablette'}));yield* fade(0,10);yield* dit('mei','c_1','tablette','inquiet');yield* dit('ren','c_2','mange','content',{a:'mei'});yield* dit('mei','c_3','tablette','calme',{a:'ren'});yield* dit('mei','c_4','ecoute','inquiet',{plan:'gros'});const i=yield* choix('fete_c_a','fete_c_b');yield* dit(i?'ren':'mei',i?'c_5b':'c_5a',i?'enthousiaste':'incline',i?'joie':'content');flag('compte_mei',i+1);Partie.lier(P(),i?'ren':'mei',5);yield* wait(20);sound('hist',0,.5,'choc');yield* feux();
+  if(flag('compte_mei'))return;R.suivreMoi();const h=H();yield* fade(1,10);place('hero',0,-15,S);scene(un('ren',{x:1.7,z:-15.6,dir:O,geste:'mange:beignet'}),un('mei',{x:-1.7,z:-15.4,dir:E,geste:'tablette'}));yield* fade(0,10);yield* dit('mei','c_1','tablette','inquiet');yield* dit('ren','c_2','mange:beignet','content',{a:'mei'});yield* dit('mei','c_3','tablette','calme',{a:'ren'});yield* dit('mei','c_4','ecoute','inquiet',{plan:'gros'});const i=yield* choix('fete_c_a','fete_c_b');yield* dit(i?'ren':'mei',i?'c_5b':'c_5a',i?'enthousiaste':'incline',i?'joie':'content');flag('compte_mei',i+1);Partie.lier(P(),i?'ren':'mei',5);yield* wait(20);sound('hist',0,.5,'choc');yield* feux();
  };
  // Le bouquet final. On le regarde assis dans l'herbe, avec des gens qu'on ne connaissait pas lundi.
  function* feux(){
   yield* fade(1,14);const L=[['hero',0],['ren',1.5],['mei',-1.5],['kai',6.4]];scene(un('ren',{x:-22.6,z:8,dir:N}),un('mei',{x:-25.4,z:8,dir:N}),un('kai',{x:-17.6,z:9.4,dir:N}),un('venus',{x:-30,z:6,dir:N}),un('alessia',{x:-31.6,z:6.2,dir:N}),...[0,1,2,3,4,5].map(i=>gens('herbe'+i,110+i*3,{nom:'passant',x:-35+i*4.4,z:3.4+(i%2),dir:N,geste:'assis_sol',foule:true})));place('hero',-24,8,N);for(const [id] of L)joue(id,'assis_sol','content');joue('kai','dos','calme');for(const id of ['venus','alessia'])joue(id,'montre_haut','joie');cut([-24,2.6,17],[-24,6.4,-10],54);
   let t0=null,n=-1;o.fx(t=>{t0??=t;const a=t-t0,k=floor(a/.85);if(k!==n&&a<12){n=k;sound('hist',0,.45,'choc')}vfx.film(t,(q,s,M)=>{for(let j=0;j<5;j++){const i=k-j,b=a-i*.85;if(i<0||i>13||b>2.6)continue;const X=-24+26*(monde.noise(i*3.1)-.5),Y=14+8*monde.noise(i*5.7),Z=-26,c=i%9,e=min(1,b*2.6);if(b<.3)q(M.STREAK,X,Y*b/.3,Z,.4,3,c,.2);else{q(M.BURST,X,Y,Z,27*e,27*e,c,min(.98,(b-.3)/2.2));for(let m=0;m<12;m++){const w=m*PI/6,r=1+11*e*(1-Math.exp(-(b-.3)*2.4));q(M.GLOW,X+r*cos(w),Y+r*sin(w)-1.6*(b-.3)**2,Z,1.6,1.6,(c+m%2)%9,min(.98,(b-.3)/2.2))}}}})});
-  yield* fade(0,24);yield* wait(260);cut([-21.6,1.5,4.6],[-24,1,8],34);yield* dit('ren','f_1','assis_sol','joie',{garde:true,cam:false});yield* wait(30);yield* dit('mei','f_2','assis_sol','content',{garde:true,cam:false});yield* wait(40);regarde('hero','kai');cut([-20.6,1.7,6],[-17.6,1.5,9.4],34);yield* wait(80);regarde('hero',null);cut([-24,3.2,19],[-24,7,-10],52);yield* wait(170);yield* fade(1,50);o.fx(null);finScene();peindre(0);yield* nuitee();yield* o.naoki();
+  yield* fade(0,24);yield* wait(260);cut([-21.6,1.5,4.6],[-24,1,8],34);yield* dit('ren','f_1','assis_sol','joie',{garde:true,cam:false});yield* wait(30);yield* dit('mei','f_2','sol_lit:carnet','content',{garde:true,cam:false});yield* wait(40);regarde('hero','kai');cut([-20.6,1.7,6],[-17.6,1.5,9.4],34);yield* wait(80);regarde('hero',null);cut([-24,3.2,19],[-24,7,-10],52);yield* wait(170);yield* fade(1,50);o.fx(null);finScene();peindre(0);yield* nuitee();yield* o.naoki();
  }
 
  const FOULE=[[-6.4,45,E,'mange'],[-5.4,46.4,O,'parle'],[6.2,43.4,E,'attente'],[6,37,E,'explique'],[-6.6,33.6,O,'mange'],[-18.4,43,E,'assis_paume'],[17.4,41,O,'rit'],[18.8,42.6,S,'mange'],[4,28,S,'salut'],[-3,22,N,'telephone'],[2.6,14,O,'rit'],[1.2,14.2,E,'explique'],[-14,18,O,'montre'],[20.6,31.8,-1,'enthousiaste'],[43,28.6,S,'joie'],[45,29,S,'montre_haut'],[-39,-5,O,'peint'],[-39.6,7.6,O,'peint'],[-4,-23,N,'danse'],[-9.4,-24,N,'joie'],[2,-20,N,'enthousiaste'],[33,-1,N,'attente'],[35,-.6,N,'enthousiaste'],
@@ -104492,11 +104571,11 @@ const chapitreFestival=o=>{
   declencheurs:[zone('festival',-14,14,-28,-6,p=>p.etape==='incidents'&&!p.drapeaux.compte_mei,()=>cinq())],
   peuple(id,p,add,L){
    if(id!=='festival')return;const e=p.etape,nuit=Partie.sombre(p),d=p.drapeaux;
-   L.push({...gens('marchand',12,{nom:'marchand',adulte:true}),x:-7.2,z:47,dir:E,geste:'attente',veut:'agir',parler:plat},{...gens('tireur',15,{adulte:true}),x:21.4,z:30.6,dir:S,geste:'hanches',veut:'agir',parler:tir},{...gens('pecheuse',16,{nom:'fillette',adulte:false}),x:34.2,z:18.6,dir:E,geste:'genou',veut:'agir',parler:peche},{...gens('photographe',21,{nom:'photographe',adulte:true}),x:-16.4,z:29.6,dir:O,geste:'montre_objet',veut:'agir',parler:cabine},
-    ...FOULE.map(([x,z,dir,geste],i)=>gens('fete'+i,130+i*7,{nom:'passant',x,z,dir,geste,foule:true})));
+   L.push({...gens('marchand',12,{nom:'marchand',adulte:true}),x:-7.2,z:47,dir:E,geste:'attente',veut:'agir',parler:plat},{...gens('tireur',15,{adulte:true}),x:21.4,z:30.6,dir:S,geste:'hanches',veut:'agir',parler:tir},{...gens('pecheuse',16,{nom:'fillette',adulte:false}),x:34.2,z:18.6,dir:E,geste:'genou',veut:'agir',parler:peche},{...gens('photographe',21,{nom:'photographe',adulte:true}),x:-16.4,z:29.6,dir:O,geste:'montre_objet:appareil',veut:'agir',parler:cabine},
+    ...FOULE.map(([x,z,dir,geste],i)=>gens('fete'+i,130+i*7,{nom:'passant',x,z,dir,geste,foule:!['mange','telephone','peint'].includes(geste)})));
    add('alessia',{x:-40.4,z:-1.4,dir:E,geste:'peint',veut:'agir',parler:fresque});add('venus',{x:-31.2,z:-17.6,dir:.3,geste:'hanches',veut:'agir',parler:venus});add('kanda',{x:-33,z:20,dir:E,geste:d.stand_vide?'main_visage':'ajuste',veut:'agir',parler:machine});
    if(e!=='incidents')for(const [q,[x,z,dir,geste]] of Object.entries(LIEUX))add(q,{x,z,dir,geste,...(q==='teo'?{extra:distribution.spark.ballonpied}:q==='nael'?{extra:distribution.spark.dribble}:{}),veut:'parler',parler:moment(q)});
-   if(e==='festival'||e==='tournoi'){add('accueil',{x:15.2,z:-9.4,dir:S,geste:'tablette',veut:'agir',parler:inscrire});if(!d.visiteur_vu)add('visiteur',{x:-9,z:4,dir:E,geste:'telephone',parler:visiteur})}
+   if(e==='festival'||e==='tournoi'){add('accueil',{x:15.2,z:-9.4,dir:S,geste:'tablette',veut:'agir',parler:inscrire});if(!d.visiteur_vu)add('visiteur',{x:-9,z:4,dir:E,geste:'montre_objet:appareil',parler:visiteur})}
   },
   interdit:(id,p)=>id==='centre'&&R.L.id==='festival'&&['tournoi','incidents'].includes(p.etape)?o.pense('fete_reste'):null
  };
@@ -104514,8 +104593,8 @@ const chapitreNaoki=o=>{
 
  // ── L'aube. Sa ligne passe devant la porte.
  function* aube(){
-  P().heure='aube';etape('naoki');yield* R.aller('residentiel',-61,117.6,E);R.suivreMoi();scene(un(Q,{x:-96,z:120.4,dir:E,geste:'attente'}));tourne('hero',{x:-61,z:124});joue('hero','etire','fatigue');cut([-52.6,1.7,123.6],[-62,1.15,118.6],38);glide([-54,1.6,123],[-62,1.15,118.8],36,170);yield* fade(0,34);yield* va(Q,[[-72,119.8],[-63.4,118.4]],{run:true,wait:false});yield* wait(150);joue('hero','recule','surprise');
-  tourne(Q,'hero');tourne('hero',Q);yield* dit(Q,'1','essouffle','plisse');yield* dit(Q,'2','attente','calme',{plan:'gros'});const i=yield* choix('nao_a','nao_b');yield* dit(Q,i?'3b':'3a',i?'hausse':'nuque',i?'plisse':'content');yield* dit(Q,'4','etire','decide');finScene();courir();
+  P().heure='aube';etape('naoki');yield* R.aller('residentiel',-61,117.6,E);R.suivreMoi();scene(un(Q,{x:-96,z:120.4,dir:E,geste:'attente'}));tourne('hero',{x:-61,z:124});joue('hero','etire','fatigue');cut([-52.6,1.7,123.6],[-62,1.15,118.6],38);glide([-54,1.6,123],[-62,1.15,118.8],36,170);yield* fade(0,34);yield* va(Q,[[-72,119.8],[-63.4,118.4]],{run:true,wait:false});yield* wait(150);joue('hero','recule','surprise');yield* R.until(()=>!R.who(Q).path,240);
+  tourne(Q,'hero');tourne('hero',Q);yield* dit(Q,'1','essouffle','plisse',{plan:'gros'});yield* dit(Q,'2','attente','calme',{plan:'gros'});const i=yield* choix('nao_a','nao_b');yield* dit(Q,i?'3b':'3a',i?'hausse':'nuque',i?'plisse':'content');yield* dit(Q,'4','etire','decide');finScene();courir();
  }
  // On le suit jusqu'à la mer. Il ne ralentit pas par gentillesse ; c'est sa façon d'être poli.
  function courir(){R.peupler();const h=R.who(Q)||null;if(!h){R.lancer(plage,'perdu');return}h.x=-58;h.z=118.6;jeux.lancer('course',{qui:Q,chemin:MER,but:[...MER.at(-1),5],v:.166,fin:plage})}
@@ -104538,17 +104617,17 @@ const chapitreNaoki=o=>{
  let depart=false;
  // Le deuxième relais n'est pas le nôtre. On l'a dans les jambes, on le regarde.
  function* relais(r){
-  const mieux=r==='gagne';depart=false;flag('relais',mieux?2:1);yield* fade(1,8);scene(un(Q,{x:-61.6,z:-21.6,dir:O,geste:'tend',humeur:'decide'}),{...sprinteur(),x:mieux?-55:-66,z:-24,dir:O},{...chef(),x:-87,z:-86.4,dir:E},un('ren',{x:-84,z:-80.4,dir:.6}),un('mei',{x:-86.4,z:-79.6,dir:.6}));place('hero',-59.6,-21.6,O);joue('hero','essouffle','decide');cut([-60.4,1.6,-17],[-60.8,1.1,-21.8],36);yield* fade(0,8);yield* dit(Q,mieux?'30a':'30b','tend','decide',{cam:false});
+  const mieux=r==='gagne';depart=false;flag('relais',mieux?2:1);yield* fade(1,8);scene(un(Q,{x:-61.6,z:-21.6,dir:O,geste:'tend',humeur:'decide'}),{...sprinteur(),x:mieux?-55:-66,z:-24,dir:O},{...chef(),x:-87,z:-86.4,dir:E},un('ren',{x:-84,z:-80.4,dir:.6}),un('mei',{x:-86.4,z:-79.6,dir:.6}));place('hero',-60.1,-21.6,O);joue('hero','tend:temoin','decide');cut([-60.4,1.6,-17],[-60.8,1.1,-21.8],36);yield* fade(0,8);yield* dit(Q,mieux?'30a':'30b','tend','decide',{cam:false});joue('hero','essouffle','decide');joue(Q,'tend:temoin','decide');yield* wait(24);joue(Q,'attente:temoin','decide');
   const B=R.who('basile'),A=R.who(Q);o.fx(t=>vfx.film(t,(q,s,M)=>{if(B.moved<.01)return;for(let i=0;i<7;i++)q(M.STREAK,B.x-cos(B.dir)*(.5+i*.36),.7+.7*monde.noise(i+floor(t*20)),B.z+sin(B.dir)*(.5+i*.36),1.3,.16,3,.2,{seed:i});q(M.GLOW,B.x,1.1,B.z,2.2,2.2,3,0,{alpha:.5})}));
   // Trois plans : l'écart, le virage, la ligne. Il ne brille pas. On n'entend que ses pas.
   const file=function*(a,b,n,v,w){place(Q,...a);place('basile',...b);yield* va(Q,[v],{run:true,wait:false});yield* va('basile',[w],{run:true,wait:false});A.pace*=1.12;yield* wait(n)};
   cut([-58,1.2,-36],[-63.4,1.2,-30],46);yield* file([-62.4,-24,N],[mieux?-62:-63.4,mieux?-20:-29,N],70,[-63.4,-46],[-64.6,-46]);
   cut([-67.6,.7,-56],[-63,1.3,-48],44);glide([-66.8,.8,-59],[-63,1.3,-50],44,90);yield* file([-62.6,-45,N],[-64.2,-47.4,N],80,[-61.6,-66],[-63.8,-64]);joue('ren','enthousiaste','surprise');
-  cut([-92,1.5,-80.6],[-74,1.2,-83.4],34);sound('hist',0,.9,'bravo');yield* file([-64,-83.4,O],[-63.4,-84.8,O],96,[-86,-82.4],[-85,-85]);joue(Q,'genoux','fatigue');joue('basile','couche','fatigue');yield* wait(50);
+  cut([-92,1.5,-80.6],[-74,1.2,-83.4],34);sound('hist',0,.9,'bravo');yield* file([-64,-83.4,O],[-63.4,-84.8,O],96,[-86,-82.4],[-85,-85]);joue(Q,'genoux:temoin','fatigue');joue('basile','couche','fatigue');yield* wait(50);
   o.fx(null);yield* fade(1,10);scene(un(Q,{x:T[0]+1.4,z:T[1],dir:O,geste:'essouffle'}),{...chef(),x:T[0]-1.7,z:T[1],dir:E},{...sprinteur(),x:T[0]+.4,z:T[1]-2.3,dir:S,geste:'assis_sol',humeur:'fatigue'},un('ren',{x:T[0]+2.8,z:T[1]+2.2,dir:O,geste:'joie'}),un('mei',{x:T[0]+3.4,z:T[1]-1.7,dir:O}));place('hero',T[0]+2.2,T[1]+1,O);cut([T[0]+1.4,2,T[1]+6],[T[0]+.5,1.15,T[1]],43);yield* fade(0,14);
   yield* dit('solene','31','attente','surprise',{cam:false});yield* dit('ren','32','enthousiaste','joie',{cam:false});yield* dit('basile','33','assis_sol','fatigue',{garde:true,cam:false});yield* dit('solene','34','tablette','bas',{cam:false});yield* wait(20);const G=T[0]-1.6;
   yield* fade(1,8);scene(un(Q,{x:T[0]+1.4,z:T[1],dir:O}),{...chef(),x:T[0]-1.7,z:T[1],dir:E},un('aoki',{x:G+.6,z:T[1]-2.6,dir:S}),un('ren',{x:T[0]+2.8,z:T[1]+2.2,dir:O}),un('mei',{x:T[0]+3.4,z:T[1]-1.7,dir:O}));cut([T[0]+2.6,1.9,T[1]+4.6],[T[0]-.8,1.35,T[1]-1],40);yield* fade(0,8);tourne('solene','aoki');yield* dit('aoki','35','attente','calme',{cam:false});yield* dit('solene','36','pense','surprise',{cam:false});yield* dit('aoki','37','incline','calme',{cam:false,lent:true});tourne('solene',Q);yield* wait(40);sound('hist',0,.9,'choc');
-  yield* dit('solene','38','tablette','content',{cam:false});yield* dit(Q,'39','attente','content',{plan:'gros'});yield* dit(Q,'40','montre_objet','surprise',{a:'hero'});const j=yield* choix('nao_i','nao_j');yield* dit(Q,j?'41j':'41i',j?'montre_objet':'nuque','content',{plan:'gros'});flag('naoki_club',j+1);lien(2);yield* combat.gains({xp:45},true);
+  yield* dit('solene','38','tablette','content',{cam:false});yield* dit(Q,'39','attente','content',{plan:'gros'});yield* dit(Q,'40','montre_objet:dossard','surprise',{a:'hero'});joue(Q,'montre_objet:dossard');const j=yield* choix('nao_i','nao_j');yield* dit(Q,j?'41j':'41i','montre_objet:dossard','content',{plan:'gros'});flag('naoki_club',j+1);lien(2);yield* combat.gains({xp:45},true);
   yield* fade(1,24);finScene();yield* nuitee();yield* lendemain();
  }
 
@@ -104558,22 +104637,22 @@ const chapitreNaoki=o=>{
   R.suivreMoi();yield* fade(1,10);const z=121;scene(un(Q,{x:.8,z:z+.4,dir:N,geste:'montre_objet'}),un('ren',{x:2.4,z:z-1,dir:S+.6}),un('mei',{x:-1.7,z:z-.8,dir:-.6}));place('hero',.4,z-1.6,S);cut([-3.4,1.8,z-5],[.3,1.15,z-.4],40);yield* fade(0,12);
   yield* dit(Q,'50','montre_objet','content',{cam:false});yield* dit(Q,'51','montre_objet','doux',{plan:'gros',lent:true});yield* dit('ren','52','enthousiaste','joie');yield* dit('mei','52b','pense','plisse',{a:'ren'});yield* dit('mei','53','pense','plisse');yield* dit(Q,'54','montre_objet','calme');yield* dit('mei','55','ecoute','inquiet',{a:Q});yield* dit(Q,'56','hausse','calme',{a:'mei'});yield* wait(24);yield* dit('mei','57','attente','inquiet',{a:'hero'});const i=yield* choix('nao_k','nao_l');yield* dit(Q,i?'58l':'58k','attente',i?'bas':'timide',{plan:'gros'});
   // Léo en a reçu une aussi. Il a déjà son carnet, son plan et un faux nom.
-  yield* fade(1,6);scene(un('leo',{x:-3.6,z:z+3.2,dir:N+.4,geste:'enthousiaste'}),un(Q,{x:.8,z:z+.4,dir:O}),un('ren',{x:2.4,z:z-1,dir:O}),un('mei',{x:-1.7,z:z-.8,dir:S}));cut([1.6,1.7,z-4.2],[-2.2,1.05,z+1.8],40);yield* fade(0,8);yield* dit('leo','60','enthousiaste','joie',{cam:false});yield* dit('mei','61','recule','inquiet',{a:'leo'});yield* dit('leo','62','explique','content',{a:'mei'});yield* dit('leo','63','montre_objet','decide');const j=yield* choix('nao_m','nao_n');yield* dit('leo',j?'64n':'64m',j?'pense':'salut',j?'plisse':'joie');yield* va('leo',[[-6,z+12],[-5,z+30]],{run:true,wait:false});yield* wait(60);yield* dit('ren','65','rit','content',{a:'mei'});joue('mei','attente','inquiet');yield* wait(50);
+  yield* fade(1,6);scene(un('leo',{x:-3.6,z:z+3.2,dir:N+.4,geste:'enthousiaste'}),un(Q,{x:.8,z:z+.4,dir:O}),un('ren',{x:2.4,z:z-1,dir:O}),un('mei',{x:-1.7,z:z-.8,dir:S}));cut([1.6,1.7,z-4.2],[-2.2,1.05,z+1.8],40);yield* fade(0,8);yield* dit('leo','60','montre_objet:lettre','joie',{plan:'gros'});yield* dit('mei','61','recule','inquiet',{a:'leo'});yield* dit('leo','62','explique','content',{a:'mei'});yield* dit('leo','63','montre_objet:calepin','decide');const j=yield* choix('nao_m','nao_n');yield* dit('leo',j?'64n':'64m',j?'pense':'salut',j?'plisse':'joie');yield* va('leo',[[-6,z+12],[-5,z+30]],{run:true,wait:false});yield* wait(60);yield* dit('ren','65','rit','content',{a:'mei'});joue('mei','attente','inquiet');yield* wait(50);
   // Kaï passait. Il a entendu.
   const K='kai';yield* fade(1,8);scene(un(K,{x:3.4,z:z+1.5,dir:O}),un(Q,{x:.8,z:z+.4,dir:E,geste:'montre_objet'}),un('ren',{x:2.4,z:z-1,dir:S}),un('mei',{x:-1.7,z:z-.8,dir:-.6}));cut([-2.4,1.8,z-3.8],[2,1.2,z+.7],42);yield* fade(0,10);yield* dit(K,'70','dos','calme',{cam:false,a:Q});yield* dit(Q,'71','attente','surprise',{a:K});yield* dit(K,'72','dos','calme',{plan:'gros',a:Q});yield* dit(Q,'73','montre_objet','bas',{a:K});yield* wait(24);yield* dit(K,'74','attente','calme',{plan:'gros',a:Q});yield* dit('ren','75','recule','surprise',{a:K});yield* dit(K,'76','incline','calme',{a:'ren'});regarde(K,null);va(K,[[5,z+8],[4,z+30]],{wait:false}).next();yield* wait(60);yield* dit('mei','77','attente','content',{a:'ren'});yield* dit('ren','78','timide','joie',{plan:'gros'});
   yield* dit(Q,'66','montre_objet','bas',{a:'hero'});flag('promesse_leo',j+1);flag('lettre_vue',i+1);lien(3);yield* fade(1,26);finScene();yield* ruelle();yield* o.enquete();
  };
  // ── Sept heures. On devait regarder de loin.
  function* ruelle(){
-  const A='null1',B='null2',X=88,h=H(),nuit=(id,k,g,m,q)=>say(id,'nuit_'+k,{geste:g,humeur:m,cam:false,...q}),groupe=()=>cut([X+2.6,1.9,-12.6],[X-.1,1.35,-18],40);P().heure='soir';R.suivreMoi();yield* R.aller('scolaire',X-2.7,-4.4,N);scene(un('ren',{x:X-1.6,z:-5.4,dir:N}),un('mei',{x:X+1.8,z:-5.2,dir:N}),un('leo',{x:X,z:-16,dir:N}),un(A,{x:X+.9,z:-18.4,dir:S,geste:'dos',humeur:'calme',outil:'scanner'}),un(B,{x:X-1.3,z:-18.8,dir:S,geste:'tablette',humeur:'calme'}));
+  const A='null1',B='null2',X=88,h=H(),nuit=(id,k,g,m,q)=>say(id,'nuit_'+k,{geste:g,humeur:m,cam:false,...q}),groupe=()=>cut([X+2.6,1.9,-12.6],[X-.1,1.35,-18],40);P().heure='soir';R.suivreMoi();yield* R.aller('scolaire',X-2.7,-4.4,N);scene(un('ren',{x:X-1.6,z:-5.4,dir:N}),un('mei',{x:X+1.8,z:-5.2,dir:N}),un('leo',{x:X,z:-16,dir:N}),un(A,{x:X+.9,z:-18.4,dir:S,geste:'dos',humeur:'calme',outil:'scanner'}),un(B,{x:X-1.3,z:-18.8,dir:S,geste:'montre_objet:calepin',humeur:'calme'}));
   cut([X+.3,2.3,.4],[X,1.4,-17],38);glide([X+.2,2.1,-2.4],[X,1.4,-17],32,240);yield* fade(0,40);yield* wait(110);cut([X-.2,1.7,-8.6],[X-1.9,1.4,-5],36);yield* nuit('ren','1','incline','plisse',{a:'mei'});
-  groupe();yield* nuit('leo','2','recule','inquiet',{a:A});yield* nuit(A,'3','dos','doux',{a:'leo'});yield* nuit('leo','4','tend','inquiet',{a:B});yield* nuit(B,'5','tablette','calme',{a:'leo'});cut([X+.1,1.5,-19.4],[X,1.05,-16],36);yield* nuit('leo','6','timide','peur',{a:A});cut([X+1.7,1.6,-15.4],[X+.85,1.7,-18.4],30);yield* nuit(A,'7','incline','doux',{a:'leo',lent:true});cut([X+.1,1.5,-18.8],[X,1.05,-16],26);yield* wait(40);yield* nuit('leo','8','recule','peur',{a:A,lent:true});
+  groupe();yield* nuit('leo','2','recule','inquiet',{a:A});yield* nuit(A,'3','dos','doux',{a:'leo'});yield* nuit('leo','4','tend','inquiet',{a:B});yield* nuit(B,'5','montre_objet:calepin','calme',{a:'leo'});cut([X+.1,1.5,-19.4],[X,1.05,-16],36);yield* nuit('leo','6','timide','peur',{a:A});cut([X+1.7,1.6,-15.4],[X+.85,1.7,-18.4],30);yield* nuit(A,'7','incline','doux',{a:'leo',lent:true});cut([X+.1,1.5,-18.8],[X,1.05,-16],26);yield* wait(40);yield* nuit('leo','8','recule','peur',{a:A,lent:true});
   // Ren n'a jamais su regarder de loin.
-  cut([X-.3,2,-21],[X-.2,1.2,-11],44);va('mei',[X+1.8,-9.8],{run:true,wait:false}).next();va('hero',[X+.5,-10.6],{run:true,wait:false}).next();yield* va('ren',[X-1,-11.6],{run:true});yield* nuit('ren','9','poings','colere',{a:B});groupe();yield* nuit(A,'10','dos','doux',{a:'hero'});place(B,X-1.5,-14.8,S);joue(B,'garde','calme');yield* wait(30);cut([X+.8,1.7,-15],[X+.4,1.25,-10.4],42);yield* nuit('mei','11','recule','inquiet',{a:'ren'});
+  cut([X-.3,2,-21],[X-.2,1.2,-11],44);va('mei',[X+1.8,-9.8],{run:true,wait:false}).next();va('hero',[X+.5,-10.6],{run:true,wait:false}).next();yield* va('ren',[X-1.7,-11.2],{run:true});yield* nuit('ren','9','poings','colere',{a:B});groupe();yield* nuit(A,'10','dos','doux',{a:'hero'});place(B,X-1.5,-14.8,S);joue(B,'garde','calme');yield* wait(30);cut([X+.8,1.7,-15],[X+.4,1.25,-10.4],42);yield* nuit('mei','11','recule','inquiet',{a:'ren'});
   yield* va('hero',[X,-12.4],{});joue('hero','garde','decide');joue('ren','recule','surprise');cut([X+1.3,1.6,-15.6],[X,1.25,-12.4],36);yield* wait(30);
   // Le geste part. Toutes les couleurs aussi.
   let u=0;o.fx(t=>{u=min(1,u+.006);vfx.film(t,(q,s,M)=>{for(let i=0;i<9;i++){const a=t*1.6+i*PI*2/9,r=(.7+.4*sin(t*2+i))*u;q(M.STAR,h.x+r*cos(a),1.15+.7*sin(a*2+i)*u,h.z+r*sin(a),.2*u,.2*u,i,0,{rot:t*3+i})}q(M.GLOW,h.x,1.15,h.z,3*u,3*u,floor(t*5)%9,0,{alpha:.5})})});sound('hist',0,.9,'spark');const lueur=function*(n){for(let i=0;i<n&&!R.skip;i++){h.teinte=cine.nues[floor(i/6)%9];h.eclat=.6*u;yield}};
-  try{yield* lueur(60);joue('hero','recule','surprise');yield* lueur(40);place(B,X-.4,-18.6,S);joue(A,'scanne','surprise');cut([X+1.6,1.6,-14.8],[X+.4,1.65,-18.4],34);sound('hist',0,.8,'bip');yield* wait(30);yield* nuit(B,'12','incline','plisse',{a:A});yield* nuit(A,'13','scanne','surprise',{a:'hero',lent:true});
+  try{yield* lueur(60);joue('hero','recule','surprise');yield* lueur(40);place(B,X-.9,-18.7,S);joue(A,'scanne','surprise');cut([X+1.6,1.6,-14.8],[X+.4,1.65,-18.4],34);sound('hist',0,.8,'bip');yield* wait(30);yield* nuit(B,'12','incline','plisse',{a:A});yield* nuit(A,'13','scanne','surprise',{a:'hero',lent:true});
    cut([X+.5,1.5,-13],[X+1.8,1.35,-9.8],32);joue('mei','attente','surprise');yield* lueur(50);sound('hist',0,1,'choc');vibrate(0,40,500);yield* fade(1,5,'#fff')}finally{h.eclat=0;o.fx(null)}
   yield* fade(1,1);yield* wait(110);finScene();Partie.demain(P(),'matin',1);Regles.reposer(P(),'infirmerie');
  }
@@ -104602,7 +104681,7 @@ const chapitreEnquete=o=>{
  // ── Le matin, à l'infirmerie.
  function* matin(){
   const I='infirmier';P().heure='journee';yield* R.aller('ecole',16.1,-5.78,S);etape('enquete');R.suivreMoi();scene({id:I,nom:I,look:passant(101,{adulte:true,haut:'blouse',teintes:{haut:'#f4fbff',accent:'#e8402a'}}),x:15,z:-5.2,dir:.45,geste:'tablette'},un('ren',{x:15.6,z:-3.3,dir:N}),un('mei',{x:14.3,z:-3.6,dir:N-.5,geste:'tablette'}));place('hero',16.1,-5.78,S,{haut:.02});joue('hero','assis','fatigue');cut([18,2,-1.3],[15.6,1.22,-5.6],37);R.veil.c='#eafcff';yield* fade(0,60,'#eafcff');yield* wait(40);
-  yield* dit(I,'1','tablette','calme',{cam:false});yield* dit(I,'2','incline','doux',{plan:'gros'});R.who(I).visible=false;yield* wait(20);cut([16.7,1.6,-6.1],[14.9,1.3,-3.5],42);yield* dit('ren','3','nuque','triste',{cam:false});yield* dit('ren','3a','hausse','bas',{cam:false});yield* dit('ren','3b','enthousiaste','inquiet',{a:'mei',cam:false});joue('mei','attente','inquiet');yield* wait(40);cut([15.9,1.5,-5.3],[14.3,1.3,-3.6],32);yield* dit('mei','4','attente','bas',{cam:false,a:'ren'});yield* wait(24);
+  yield* dit(I,'1','tablette','calme',{cam:false});cut([17.3,1.7,-3.9],[15,1.7,-5.3],36);yield* dit(I,'2','ecoute','doux',{cam:false});R.who(I).visible=false;cut([16.7,1.6,-6.1],[14.9,1.3,-3.5],42);yield* dit('ren','3','nuque','triste',{cam:false});yield* dit('ren','3a','hausse','bas',{cam:false});yield* dit('ren','3b','enthousiaste','inquiet',{a:'mei',cam:false});joue('mei','attente','inquiet');yield* wait(40);cut([15.9,1.5,-5.3],[14.3,1.3,-3.6],32);yield* dit('mei','4','attente','bas',{cam:false,a:'ren'});yield* wait(24);
   let i=yield* choix('enq_a','enq_b','enq_c');if(i===2){yield* dit('mei','5','recule','decide',{plan:'gros'});i=0}flag('adulte',i+1);const A=adulte();
   yield* fade(1,10);yield* R.aller('ecole',0,-2.4,N);scene(un(A,{x:0,z:-5,dir:S}),un('naoki',{x:1.6,z:-2.6,dir:N}),un('ren',{x:2.9,z:-1.7,dir:N}),un('mei',{x:-1.6,z:-2.4,dir:N}));cut([-4.6,2.2,.8],[.2,1.45,-3.6],44);yield* fade(0,14);
   yield* dit('mei','6','explique','inquiet',{cam:false,a:A});yield* dit(A,'7','ecoute','calme',{cam:false,garde:true});yield* wait(30);yield* dit(A,'8','incline','calme',{plan:'epaule'});yield* dit('ren','9','recule','surprise',{a:A});joue(A,'telephone','plisse');yield* wait(40);yield* dit(A,'9b','telephone','plisse');yield* dit('naoki','9c','attente','bas',{a:A});yield* dit(A,'10','attente','calme');yield* dit(A,'11','montre','ferme');Partie.lier(P(),A,5);
@@ -104616,15 +104695,15 @@ const chapitreEnquete=o=>{
   yield* dit('saki','20','dos','calme');yield* dit('saki','21','pense','inquiet');const i=yield* choix('enq_d','enq_e');yield* dit('saki',i?'22e':'22d',i?'main_visage':'montre_objet',i?'bas':'calme',{plan:'gros'});yield* dit('saki','23','montre_objet','plisse');yield* dit('ren','24','incline','surprise');yield* dit('mei','25','tablette','inquiet',{plan:'gros'});yield* trace('ind_saki');
  };
  const docteur=function*(){
-  yield* dit('kanda','30','nuque','content');yield* dit('mei','31','montre_objet','calme',{a:'kanda'});joue('kanda','attente','surprise');yield* wait(56);yield* dit('kanda','32','recule','inquiet',{plan:'gros'});joue('kanda','ajuste','calme');yield* wait(20);const i=yield* choix('enq_f','enq_g');yield* dit('kanda',i?'33g':'33f',i?'hausse':'nuque',i?'content':'bas');yield* dit('kanda','34','main_visage','bas');yield* dit('mei','35','pense','plisse',{a:'hero'});yield* trace('ind_kanda');
+  yield* dit('kanda','30','nuque','content');yield* dit('mei','31','montre_objet','calme',{a:'kanda',plan:'gros'});joue('kanda','attente','surprise');yield* wait(56);yield* dit('kanda','32','recule','inquiet',{plan:'gros'});joue('kanda','ajuste','calme');yield* wait(20);const i=yield* choix('enq_f','enq_g');yield* dit('kanda',i?'33g':'33f',i?'hausse':'nuque',i?'content':'bas');yield* dit('kanda','34','main_visage','bas');yield* dit('mei','35','pense','plisse',{a:'hero',plan:'gros'});yield* trace('ind_kanda');
  };
  // La pelouse du festival. Il n'en reste qu'un ballon, un homme qui balaie, et ce que tout le monde a piétiné.
  const LIEU={id:'pelouse',choix:[{cle:'sentir',stat:'intuition',diff:11},{cle:'refaire',stat:'creativite',diff:12},{cle:'demander'}],effets(p,r){if(r.gagne)Partie.lier(p,'mei',4)}};
  const pelouse=function*(h){
   yield* dit('balayeur','40','balaie','calme');const r=yield* sparkroll.jouer(LIEU,{x:H().x,z:H().z,angle:N}),n=r.niveau;
-  if(n===De.SUR){yield* dit('balayeur','41','pense','calme')}
-  else if(n<=De.ECHEC){joue('hero','genou','decide');yield* wait(60);joue('hero',n===De.DESASTRE?'recule':'montre_objet',n===De.DESASTRE?'surprise':'content');sound('hist',0,.8,n===De.DESASTRE?'choc':'souffle');yield* wait(40);yield* dit('ren',n===De.DESASTRE?'42a':'42b',n===De.DESASTRE?'rit':'joie',n===De.DESASTRE?'rire':'joie');yield* dit('balayeur','43','donne','content')}
-  else{joue('hero','pense','calme');R.shoot('hero',null,'gros');yield* wait(56);if(H().rig)joue('hero','genou','decide');yield* wait(44);joue('hero','montre_objet','surprise');yield* dit('mei',n>=De.EXPLOIT?'44b':'44a','incline','surprise')}
+  if(n===De.SUR){yield* dit('balayeur','41','donne:bouchon','calme')}
+  else if(n<=De.ECHEC){joue('hero','genou','decide');yield* wait(60);joue('hero',n===De.DESASTRE?'recule':'montre_objet:sandwich',n===De.DESASTRE?'surprise':'content');sound('hist',0,.8,n===De.DESASTRE?'choc':'souffle');yield* wait(40);yield* dit('ren',n===De.DESASTRE?'42a':'42b',n===De.DESASTRE?'rit':'joie',n===De.DESASTRE?'rire':'joie');yield* dit('balayeur','43','donne:bouchon','content')}
+  else{joue('hero','pense','calme');R.shoot('hero',null,'gros');yield* wait(56);if(H().rig)joue('hero','genou','decide');yield* wait(44);tourne('hero','mei');joue('hero','montre_objet:bouchon','surprise');yield* wait(45);R.shoot('hero','mei','gros');yield* wait(50);yield* dit('mei',n>=De.EXPLOIT?'44b':'44a','incline','surprise')}
   yield* dit('mei','45','tablette','plisse',{plan:'gros'});yield* trace('ind_stand');
  };
 
@@ -104690,8 +104769,8 @@ const chapitreDevenir=o=>{
  // ── Derrière la vitre.
  function* dossiers(){
   R.suivreMoi();yield* fade(1,10);if(flag('climax')){scene(...petits(),...masques(),un('mei',{x:1.7,z:-9.2,dir:S}),un('ren',{x:-1.6,z:-9.2,dir:S}));place('hero',.1,-9.4,S);cut([1.5,1.75,-11.8],[0,1.35,-6],46);yield* fade(0,12);yield* combats();return}
-  scene(...petits(),un('mei',{x:4.6,z:-9.5,dir:N,geste:'incline'}),un('ren',{x:6.2,z:-9.4,dir:N}));place('hero',3.1,-9.4,N);cut([1.2,2.4,-9],[5,1.1,-10],50);yield* fade(0,16);
-  yield* dit('mei','1','incline','plisse',{cam:false});yield* dit('ren','2','hausse','inquiet',{cam:false});yield* dit('mei','3','montre_objet','inquiet',{cam:false});yield* dit('ren','4','recule','surprise',{cam:false});
+  scene(...petits(),un('mei',{x:4.6,z:-9.5,dir:N,geste:'incline'}),un('ren',{x:6.2,z:-9.4,dir:N}));place('hero',3.1,-9.4,N);cut([2.2,2.3,-12.9],[4.7,1.35,-9.4],50);yield* fade(0,16);
+  yield* dit('mei','1','incline','plisse',{cam:false});yield* dit('ren','2','hausse','inquiet',{cam:false});yield* dit('mei','3','montre_objet:dossier','inquiet',{cam:false});yield* dit('ren','4','montre_objet:dossier','surprise',{cam:false});
   cut([4.6,1.8,-8.6],[6.3,2.2,-13.8],46);glide([6.1,2.3,-10.8],[6.6,2.45,-13.8],32,190);yield* wait(150);yield* dit('mei','5','attente','surprise',{cam:false});yield* dit('mei','6','attente','inquiet',{cam:false,lent:true});R.shoot('hero',null,'gros');joue('hero','recule','inquiet');yield* wait(56);
   cut([-1.4,2,-7.9],[-6,1,-11],44);tourne('mei','leo');tourne('ren','leo');yield* dit('leo','7','assis_parle','joie',{cam:false});yield* dit('jeune1','8','assis_parle','bas',{cam:false});yield* dit('jeune2','9','assis','fatigue',{cam:false,lent:true});yield* wait(30);
   sound('hist',0,.8,'porte');yield* fade(1,5);scene(...petits(),...masques(),un('mei',{x:1.7,z:-9.2,dir:S}),un('ren',{x:-1.6,z:-9.2,dir:S}));place('hero',.1,-9.4,S);cut([1.5,1.75,-11.8],[0,1.35,-6],46);yield* fade(0,6);
@@ -104699,22 +104778,22 @@ const chapitreDevenir=o=>{
   if(i){yield* dit(A,'12b','attente','calme',{plan:'gros',lent:true});yield* dit(A,'13','incline','calme')}else yield* dit(A,'12a','explique','calme');
   // Chaque geste appris chez un autre coach a été vu (apprendre.js).
   if(flag('eux_vus')>1)yield* say(A,'dev_13b',{geste:'montre',humeur:'calme',mots:{n:flag('eux_vus')}});
-  yield* dit(B,'14','porte','calme');joue('ren','poings','decide');yield* dit('ren','15','poings','decide',{a:B});yield* dit(B,'16','incline','calme',{a:'hero'});yield* combats();
+  yield* dit(B,'14','porte:carton','calme');joue('ren','poings','decide');yield* dit('ren','15','poings','decide',{a:B,plan:'gros'});yield* dit(B,'16','incline','calme',{a:'hero'});yield* combats();
  }
  const duel=(id,style,q)=>combat.duel({qui:id,look:gens[id].look,nom:'story.nom_'+id,style,arene:'dojo',recit:true,vies:1,xp:80,jetons:3,...q}),autres=n=>n===P().style||n>8;
 
  function* combats(){
   // Un : Basalte. Il range avant, il range après. climax : le nombre de combats déjà faits, pour reprendre au bon endroit après avoir quitté.
-  const fait=flag('climax')||0;if(!fait){const r1=yield* duel(B,3,{niveau:1});if(r1.abandon)return;etapes(1);yield* reprendre();yield* dit(B,r1.gagne?'17a':'17b',r1.gagne?'incline':'tend',r1.gagne?'surprise':'calme')}
+  const fait=flag('climax')||0;if(!fait){const r1=yield* duel(B,3,{niveau:1});if(r1.abandon)return;etapes(1);yield* reprendre();cut([-1.1,2,-7.3],[-2.3,1.8,-4.4],44);yield* dit(B,r1.gagne?'17a':'17b',r1.gagne?'incline':'tend',r1.gagne?'surprise':'calme',{cam:false})}
   const h=H(),g=o.voie().GESTES;let n=(flag('deuxieme')||0)-1;if(fait<2){
   // Ohm allume son appareil. Le geste qu'on fait depuis des semaines ne répond plus.
-  yield* dit(C,'18','enthousiaste','joie');yield* dit(A,'19','attente','plisse',{a:C});yield* dit(C,'20','tablette','rire');brouille(true);sound('hist',0,1,'brouille');vibrate(0,20,400);cut([5.4,2.2,-7],[9.2,1.4,-10.2],44);yield* wait(70);R.shoot('hero',null,'epaule');
+  yield* dit(C,'18','enthousiaste','joie',{plan:'gros'});yield* dit(A,'19','attente','plisse',{a:C,plan:'gros'});yield* dit(C,'20','tablette','rire',{plan:'gros'});brouille(true);sound('hist',0,1,'brouille');vibrate(0,20,400);cut([5.4,2.2,-7],[9.2,1.4,-10.2],44);yield* wait(70);R.shoot('hero',null,'epaule');
   joue('hero',g[P().style].left,'decide');for(let n=0;n<70&&!R.skip;n++){h.teinte=cine.nues[P().style];h.eclat=n<34?.02*n:n%7<3?.5:0;if(n===36){sound('fizzle');joue('hero','recule','surprise')}yield}h.eclat=0;
-  yield* dit(C,'21','enthousiaste','joie');yield* dit('ren','22','montre_objet','inquiet');yield* dit('mei','23','poings','decide',{plan:'gros'});
+  yield* dit(C,'21','enthousiaste','joie',{plan:'gros'});yield* dit('ren','22','montre_objet:ballon','inquiet');yield* dit('mei','23','poings','decide',{plan:'gros'});
   // Un geste qu'on a regardé, refait, raté peut-être : il est resté quelque part.
   const L=[...new Set([...Array(9).keys()].sort((a,b)=>souvenir(b)-souvenir(a)))].filter(n=>!autres(n)).slice(0,4),k=yield* choix(...L.map(n=>'='+tr(fighters[n].sport)));n=L[k];flag('deuxieme',n+1);
   tourne('hero',C);R.shoot('hero',null,'epaule');joue('hero',g[n].down,'decide');yield* wait(30);joue('hero',g[n].left,'decide');sound('hist',0,.9,'spark');for(let i=0;i<64&&!R.skip;i++){h.teinte=cine.nues[n];h.eclat=.7*sin(min(1,i/40)*PI/2);yield}joue('mei','attente','surprise');yield* wait(20);h.eclat=0;
-  const r2=yield* duel(C,P().style===4||n===4?0:4,{niveau:.9,vies:2,xp:100,accord:{autre:n,cuirasse:3}});if(r2.abandon){brouille(false);return}etapes(2);yield* reprendre();if(r2.gagne)yield* dit(C,'24a','main_visage','surprise');else{joue('ren','tire','decide');yield* dit('ren','24b','tire','content')}
+  const r2=yield* duel(C,P().style===4||n===4?0:4,{niveau:.9,vies:2,xp:100,accord:{autre:n,cuirasse:3}});if(r2.abandon){brouille(false);return}etapes(2);yield* reprendre();if(r2.gagne)yield* dit(C,'24a','main_visage','surprise');else{joue('ren','tire:cable','decide');yield* dit('ren','24b','tire:cable','content')}
   flag('brouilleur_hs',true);brouille(false);sound('hist',0,1,'choc');vibrate(0,30,200);cut([5.4,2.2,-7],[9.2,1.2,-10.2],44);yield* wait(60);
   }
   // Les deux gestes reviennent en même temps. Et le reste avec.
@@ -104733,7 +104812,7 @@ const chapitreDevenir=o=>{
  function* secours(){
   sound('hist',0,1,'porte');yield* dit('naoki','29','essouffle','decide',{cam:false,plan:null});joue(B,'ecoute','calme');yield* say(A,'ruelle_7',{geste:'telephone',humeur:'calme',plan:'gros'});yield* say(A,'ruelle_8',{geste:'telephone',humeur:'calme',plan:'gros',lent:true});
   // Ils s'en vont par le fond, sans courir. Basalte remet la dernière chaise en place.
-  yield* fade(1,6);flag('dossier_parti',true);scene(...petits(),un(A,{x:8,z:-12.2,dir:E}),un(C,{x:6.6,z:-11.9,dir:E,geste:'porte_sac'}),un(B,{x:8.2,z:3.2,dir:S,geste:'incline'}),un('mei',{x:1.6,z:-9.2,dir:E}),un('ren',{x:-1.4,z:-9,dir:E}));place('hero',.2,-9.4,E);cut([5.6,1.8,-.2],[8.6,.9,4],42);yield* fade(0,6);yield* wait(70);
+  yield* fade(1,6);flag('dossier_parti',true);scene(...petits(),un(A,{x:8,z:-12.2,dir:E}),un(C,{x:6.6,z:-11.9,dir:E,geste:'porte_sac:carton'}),un(B,{x:8.2,z:3.2,dir:S,geste:'incline'}),un('mei',{x:1.6,z:-9.2,dir:E}),un('ren',{x:-1.4,z:-9,dir:E}));place('hero',.2,-9.4,E);cut([5.2,2.3,-1],[8.4,1.35,3.6],44);yield* fade(0,6);yield* wait(70);
   cut([2.2,2,-7.9],[8,1.1,-12],42);yield* va(A,[12,-12.6],{wait:false});yield* va(C,[12,-12.2],{run:true,wait:false});yield* wait(80);
   const a=adulte(),G=COACHS.includes(a)?'aoki':COACHS[P().style===3?1:3];yield* fade(1,12);scene(un(a,{x:-.6,z:-1.6,dir:N}),un(G,{x:4.2,z:-3.6,dir:O}),un('naoki',{x:1.5,z:-1,dir:N,geste:'essouffle'}),un('leo',{x:-3,z:-4.2,dir:E,geste:'enthousiaste'}),eleve(31,{id:'jeune1',nom:'eleve',x:-4.4,z:-3.4,dir:E}),eleve(47,{id:'jeune2',nom:'eleve',x:-4.6,z:-2,dir:E}),un('ren',{x:1.8,z:-4.6,dir:S}),un('mei',{x:-1.2,z:-5.2,dir:S}));place('hero',.4,-4.8,S);cut([5.8,3.1,3.4],[-.6,1.1,-3],44);yield* fade(0,16);
   yield* dit(a,'30','attente','inquiet',{cam:false});yield* dit('leo','31','enthousiaste','joie');yield* dit(a,'32','incline','surprise',{a:'naoki'});yield* dit('naoki','33','essouffle','content',{plan:'gros'});yield* dit('jeune2','34','timide','bas');yield* dit(a,'35','incline','doux',{a:'jeune2'});yield* wait(20);
@@ -104744,10 +104823,10 @@ const chapitreDevenir=o=>{
  let seuls=false;
  function* bols(){
   seuls=true;
-  const X=40,Z=92,ici=(id,k,m,q)=>dit(id,k,'assis_sol',m,{cam:false,garde:true,...q}),L=[];P().heure='nuit';R.suivreMoi();yield* R.aller('plage',X,Z,S);scene(un('ren',{x:X+1,z:Z,dir:S,geste:'assis_sol',humeur:'content'}),un('mei',{x:X-1,z:Z,dir:S,geste:'assis_sol',humeur:'calme'}));joue('hero','assis_sol','fatigue');
-  for(const x of [-1.45,-.45,.5,1.5]){const g=sac.objet('repas');g.position.set(X+x,H().y,Z+.25);R.L.root.add(g);L.push(g)}
+  const X=40,Z=92,ici=(id,k,m,q)=>dit(id,k,id==='ren'?'sol_lit:repas':'sol_lit:calepin',m,{cam:false,garde:true,...q}),L=[];P().heure='nuit';R.suivreMoi();yield* R.aller('plage',X,Z,S);scene(un('ren',{x:X+1,z:Z,dir:S,geste:'sol_baguettes:repas',humeur:'content'}),un('mei',{x:X-1,z:Z,dir:S,geste:'assis_sol',humeur:'calme'}));joue('hero','sol_baguettes:repas','fatigue');
+  for(const x of [-1.45,1.5]){const g=sac.objet('repas');g.position.set(X+x,H().y,Z+.25);R.L.root.add(g);L.push(g)}
   const large=()=>cut([X+5.4,3.5,Z+5.6],[X-.1,2.3,Z-.2],36),fiona=()=>cut([X+.8,2.7,Z+2.8],[X-.9,2.1,Z],32),ren=()=>cut([X-.8,2.7,Z+2.8],[X+.9,2.1,Z],32);
-  try{large();glide([X+4.2,3.2,Z+4.8],[X-.1,2.2,Z-.2],34,400);yield* fade(0,40);yield* wait(60);yield* ici('ren','50','joie');yield* wait(70);fiona();yield* ici('mei','51','bas');regarde('ren','mei');regarde('hero','mei');yield* wait(30);ren();yield* ici('ren','52','surprise');fiona();yield* ici('mei','53','calme',{lent:true});ren();yield* ici('ren','54','surprise');fiona();yield* ici('mei','55','inquiet');
+  try{large();glide([X+4.2,3.2,Z+4.8],[X-.1,2.2,Z-.2],34,400);yield* fade(0,40);yield* wait(60);yield* ici('ren','50','joie');joue('ren','sol_baguettes:repas','joie');yield* wait(70);fiona();joue('hero','sol_lit:repas','calme');joue('ren','sol_lit:repas','content');yield* ici('mei','51','bas');regarde('ren','mei');regarde('hero','mei');yield* wait(30);ren();yield* ici('ren','52','surprise');fiona();yield* ici('mei','53','calme',{lent:true});ren();yield* ici('ren','54','surprise');fiona();yield* ici('mei','55','inquiet');
    const i=yield* choix('dev_e','dev_f');fiona();yield* ici('mei',i?'56f':'56e','bas');yield* wait(30);ren();yield* ici('ren','57','calme');fiona();yield* ici('mei','58','calme');ren();yield* wait(30);yield* ici('ren','59','doux');regarde('ren',null);regarde('mei',null);regarde('hero',null);cut([X-.1,3.4,Z-6],[X,2.4,Z+9],48);glide([X-.1,4,Z-8],[X,2.6,Z+9],46,220,{e:k=>k});yield* wait(150);yield* fade(1,40)}
   finally{seuls=false;for(const g of L)g.removeFromParent()}
   finScene();
@@ -104759,7 +104838,7 @@ const chapitreDevenir=o=>{
   cut([7.9,2.2,3],[4.9,1,-.5],34);glide([7,1.75,2.1],[4.88,1.06,-.42],32,420);yield* fade(0,44);yield* wait(80);yield* mot(1,'assis_parle','doux');yield* wait(40);yield* mot(2,'assis_parle','calme');const i=yield* choix('mere_a','mere_b');flag('confie_mere',i+1);
   joue('hero',i?'assis':'assis_parle','bas');yield* wait(30);yield* mot(i?'3b':'3a','assis',i?'doux':'calme');if(i){yield* wait(90);cut([5.7,1.45,-.75],[4.8,1.12,.6],34);yield* say('hero','mere_3c',{geste:'assis_parle',humeur:'bas',cam:false,garde:true,lent:true})}
   cut([3.2,1.6,1.7],[4.86,1.18,-1.5],31);glide([3.5,1.55,1.1],[4.86,1.2,-1.5],27,620);yield* wait(40);
-  yield* mot('q1','assis_parle','doux');yield* mot('q2','assis_parle','content');yield* mot('q3','assis_parle','content');yield* mot('q4','assis_parle','rire');joue(M,'assis','content');R.shoot('hero',null,'gros');joue('hero','assis','content');yield* wait(56);cut([3.6,1.52,.7],[4.86,1.22,-1.5],24);yield* wait(40);
+  yield* mot('q1','assis_parle','doux');yield* mot('q2','assis_parle','content');yield* mot('q3','assis_parle','content');yield* mot('q4','assis_parle','rire');joue(M,'assis','content');R.shoot('hero',null,'gros');joue('hero','assis','content');yield* wait(56);cut([3.6,1.52,.7],[4.86,1.36,-1.5],26);yield* wait(40);
   yield* mot('q5','assis','doux',{lent:true});yield* wait(20);yield* mot('q6','assis','joie',{lent:true});yield* wait(70);const j=yield* choix('mere_c','mere_d');cut([7,1.75,2.1],[4.88,1.06,-.42],32);yield* mot(j?'4d':'4c','assis_parle',j?'doux':'rire');joue('hero','assis','joie');yield* wait(60);yield* fade(1,50);Partie.lier(P(),M,12);finScene();yield* nuitee();
   P().heure='matin';etape('annonce');yield* R.aller('academie',0,166,N);escorte();yield* fade(0,30);
  }
@@ -104769,7 +104848,7 @@ const chapitreDevenir=o=>{
  const noms=()=>[R.txt('nom_kai'),R.txt('nom_mei'),R.txt('nom_saki'),R.txt('nom_isao'),R.txt('nom_ren'),R.txt('nom_nino'),R.txt('nom_naoki'),R.txt('nom_solene'),R.txt('nom_basile'),P().nom];
  function* annonce(){
   R.suivreMoi();const z=121,K='kai',F=[[-5,z+3.4],[-3.6,z+4.4],[4.4,z+3.6],[5.8,z+2.6],[-6.4,z+1.8],[3,z+4.8]];yield* fade(1,12);scene(un('aoki',{x:0,z:z-4.4,dir:S}),un('ren',{x:1.5,z:z+.6,dir:N}),un('mei',{x:-1.5,z:z+.7,dir:N}),un('naoki',{x:2.9,z:z-.2,dir:N+.3,geste:'etire'}),un('leo',{x:-2.9,z:z-.2,dir:N-.3}),un(K,{x:-6.6,z:z-3.6,dir:E,geste:'dos'}),...F.map(([x,y],i)=>eleve(60+i*5,{id:'foule'+i,nom:'eleve',x,z:y,dir:N})));place('hero',0,z,N);
-  cut([7.4,3,z+7],[-.6,1.2,z-1.6],44);glide([5.6,2.4,z+5.4],[-.4,1.3,z-2],42,200);yield* fade(0,20);yield* dit('aoki','40','attente','calme',{cam:false});yield* dit('aoki','41','montre','content',{plan:'gros'});sound('hist',0,1,'bravo');for(let i=0;i<6;i++)joue('foule'+i,'enthousiaste','joie');yield* dit('ren','42','enthousiaste','joie');yield* dit('naoki','43','montre_objet','content');
+  cut([7.4,3,z+7],[-.6,1.2,z-1.6],44);glide([5.6,2.4,z+5.4],[-.4,1.3,z-2],42,200);yield* fade(0,20);yield* dit('aoki','40','attente','calme',{cam:false});yield* dit('aoki','41','montre','content',{plan:'gros'});sound('hist',0,1,'bravo');for(let i=0;i<6;i++)joue('foule'+i,'enthousiaste','joie');yield* dit('ren','42','enthousiaste','joie');yield* dit('naoki','43','montre','content');
   R.decor=tableau(P().nom);yield* wait(150);R.decor=null;
   // Lui aussi lisait. Il s'est arrêté à la même ligne.
   place(K,-2.1,z-3.4,E);cut([1.3,1.7,z-1.2],[-2,1.45,z-3.4],36);tourne(K,{x:3,z:z-6});joue(K,'attente','surprise');yield* wait(70);tourne(K,'hero');tourne('hero',K);yield* dit(K,'44','dos','decide',{cam:false,lent:true});yield* wait(24);va(K,[[-6,z-10],[-9,z-24]],{wait:false}).next();joue('hero','joie','joie');yield* wait(80);
@@ -104899,7 +104978,7 @@ const acte1=(()=>{
  // La télévision du petit-déjeuner. L'homme qu'on y voit n'a pas encore de nom pour le joueur ; il aura un portrait le jour même.
  function* interview(){
   if(yield* choix('tele_oui','tele_non')){yield* say('maman','tele_file',{geste:'rit',humeur:'rire'});return}
-  const dit=(qui,k,o={})=>say(null,'tele_'+k,{cam:false,nom:'nom_'+qui,coul:qui==='genji'?distribution.gens.genji.coul:'#ffd8a0',...o});yield* va('hero',[-3.6,-1.7],{});H().face(-5,-3.9);regarde('hero',{x:-5,z:-3.9,y:1.3});joue('hero','mange','content');cut([-3.1,1.75,-.4],[-5,1.35,-3.9],34);glide([-3.9,1.6,-1.5],[-5,1.35,-3.9],30,420);
+  const dit=(qui,k,o={})=>say(null,'tele_'+k,{cam:false,nom:'nom_'+qui,coul:qui==='genji'?distribution.gens.genji.coul:'#ffd8a0',...o});yield* va('hero',[-4.1,-1.7],{});H().face(-5,-3.9);regarde('hero',{x:-5,z:-3.9,y:1.3});joue('hero','mange','content');cut([-2.3,1.9,-.9],[-5,1.35,-3.9],34);glide([-2.9,1.7,-1.9],[-5,1.35,-3.9],30,420);
   yield* dit('presentatrice',1);yield* dit('genji',2,{lent:true});joue('hero',null,'surprise');yield* dit('presentatrice',3);yield* dit('genji',4);yield* dit('presentatrice',5);yield* dit('genji',6);joue('hero','rit','rire');yield* dit('presentatrice',7);flag('interview',true);regarde('hero',null);joue('hero','attente','content');yield* va('hero',[-1.2,-1.9],{});tourne('hero','maman');
  }
  // Le sac attendait sur le plan de travail. Elle va le chercher, le porte à deux mains, le tend ; il passe d'une paire de mains à l'autre.
@@ -104917,10 +104996,10 @@ const acte1=(()=>{
  function* etoileDuFoyer(){
   const M=R.who('maman'),h=H();const recus=['pomme','onigiri','repas'].filter(k=>!P().objets[k]);for(const k of recus)Regles.donner(P(),k);if(!Regles.obtenir(P(),'foyer'))return;
   const a=h.dir,c1=cos(a),s1=-sin(a),K=h.K||.82;joue('hero','attente','content');regarde('hero',null);h.dir=a;yield* va(M.id,[[h.x+1.1*s1-.3*c1,h.z-1.1*c1-.3*s1],[h.x-1.02*c1,h.z-1.02*s1]],{pace:.05});M.dir=a;regarde(M.id,{x:h.x,z:h.z,y:h.y+1.2});
-  cut([h.x-.9*c1+3.3*s1,h.y+1.7,h.z-.9*s1-3.3*c1],[h.x-.5*c1,h.y+1.35,h.z-.5*s1],33);joue(M.id,'ajuste','content');joue('hero',null,'surprise');yield* wait(58);
+  cut([h.x-.9*c1-3.3*s1,h.y+1.8,h.z-.9*s1+3.3*c1],[h.x-.5*c1,h.y+1.5,h.z-.5*s1],40);joue(M.id,'donne:etoile','content');joue('hero',null,'surprise');yield* wait(58);
   Regles.equiper(P(),'foyer');sac.accrocher(h);sound('upgrade');cut([h.x-1.7*c1+1.1*s1,h.y+1.6*K,h.z-1.7*s1-1.1*c1],[h.x-.2*c1,h.y+1.35*K,h.z-.2*s1],27);M.visible=false;for(let i=0;i<30&&!R.skip;i++){const o=h.broches?.children[0];if(o)o.scale.setScalar(.105*(1+.9*sin(i/30*PI)*(1-i/30)));yield}joue(M.id,'attente','joie');joue('hero',null,'joie');
   M.visible=false;if(!R.skip)yield* R.ouvrir(sac.decouvrir('foyer'));M.visible=true;
-  yield* va(M.id,[[h.x-.3*c1+1.1*s1,h.z-.3*s1-1.1*c1],[h.x+1.1*c1,h.z+1.1*s1]],{pace:.05});tourne(M.id,'hero');regarde(M.id,'hero');regarde('hero',M.id);R.shoot(M.id,h,'deux');joue(M.id,'donne','content');yield* wait(26);joue(M.id,'attente','joie');sac.annoncer(...recus.filter(k=>k!=='repas'));yield* sac.lever('repas',70);
+  yield* va(M.id,[[h.x-.3*c1+1.1*s1,h.z-.3*s1-1.1*c1],[h.x+1.1*c1,h.z+1.1*s1]],{pace:.05});tourne(M.id,'hero');regarde(M.id,'hero');regarde('hero',M.id);R.shoot(M.id,h,'deux');joue(M.id,'donne:repas','content');yield* wait(26);joue(M.id,'attente','joie');sac.annoncer(...recus.filter(k=>k!=='repas'));yield* sac.lever('repas',70);
  }
  // Premier pas dehors : la zone se dévoile, puis le regard glisse jusqu'au dôme du laboratoire.
  function* dehors(s){
@@ -104949,9 +105028,9 @@ const acte1=(()=>{
  }
  // En sortant du laboratoire : quelqu'un regarde les mains du protagoniste, et note.
  function* meiCarnet(){
-  const h=H(),M='mei';place('hero',-104,-20.5,S);scene(un('mei',{x:-99.6,z:-12.4,dir:2,geste:'attente',extra:distribution.spark.carnet}));
-  h.teinte=cine.nues[P().style];joue('hero','paumes','content');cut([-102.6,1.7,-16.6],[-104,1.35,-20.5],34);yield* fade(0,16);for(let i=0;i<70&&!R.skip;i++){h.eclat=.42*min(1,i/24);if(i===6)sound('hist',0,.5,'spark');yield}
-  joue(M,'tablette','calme');regarde(M,'hero');const y=R.who(M).y;cut([-98,y+1.9,-9.2],[-101.4,y+1,-15.6],36);yield* wait(64);cut([-101.4,y+1.5,-15.4],[-99.6,y+1.12,-12.4],31);yield* say(M,'mei_carnet',{...INCONNU,cam:false,geste:'tablette',humeur:'surprise',garde:true});h.eclat=0;
+  const h=H(),M='mei';place('hero',-104,-20.5,S);scene(un('mei',{x:-100.7,z:-11.4,dir:2,geste:'attente'}));
+  h.teinte=cine.nues[P().style];joue('hero','paumes','content');cut([-102.3,1.75,-15.7],[-104,1.3,-20.5],34);yield* fade(0,16);for(let i=0;i<70&&!R.skip;i++){h.eclat=.42*min(1,i/24);if(i===6)sound('hist',0,.5,'spark');yield}
+  joue(M,'tablette','calme');regarde(M,'hero');const y=R.who(M).y;cut([-98.7,y+2.2,-6.6],[-102.4,y+1.05,-15.6],36);yield* wait(64);cut([-102.2,y+1.6,-14.9],[-100.7,y+1.2,-11.4],31);yield* say(M,'mei_carnet',{...INCONNU,cam:false,geste:'tablette',humeur:'surprise',garde:true});h.eclat=0;
   joue(M,'attente','content');regarde(M,null);va(M,[-86,-3],{wait:false}).next();yield* wait(34);joue('hero','hausse','surprise');regarde('hero',M);R.shoot('hero',null,'gros');yield* wait(60);finScene();
  }
  // Quelqu'un coupe la route du protagoniste en courant.
@@ -104980,7 +105059,7 @@ const acte1=(()=>{
   // Les yeux du protagoniste : posés dans sa tête, tournés comme lui, un peu plus haut ou plus bas. Ses mains et ses manches restent dans le champ.
   const oeil=(d,y,o=0)=>{const a=face+o,x=h.x+.12*cos(face),z=h.z-.12*sin(face),Y=h.y+2.06*h.size;return [[x,Y,z],[x+d*cos(a),Y+y,z-d*sin(a)],62]};
   cut([-3.4,2.1,4],[-.2,1.4,-1],40);h.turn=h.dir=face;joue('hero','attente','timide');yield* until(()=>!R.who(K).path,300);regarde(K,'hero');h.lx=h.lz=null;
-  glide([-2.4,1.9,.8],[.8,1.5,-1.4],46,70);yield* wait(66);glide(...oeil(2,-.2),50);yield* wait(48);h.sansTete=true;joue('hero','paumes','calme');yield* wait(8);glide(...oeil(1,-.62),44);yield* wait(80);
+  glide([-2.4,1.9,.8],[.8,1.5,-1.4],46,70);yield* wait(66);yield* fade(1,9);h.sansTete=true;joue('hero','paumes','calme');cut(...oeil(2,-.2));yield* fade(0,16);yield* wait(24);glide(...oeil(1,-.62),44);yield* wait(80);
   // Le docteur approche son appareil du visage.
   glide(...oeil(2,.16),40);yield* wait(24);yield* va(K,[h.x+1.3*cos(face),h.z-1.3*sin(face)],{pace:.035});tourne(K,'hero');regarde(K,'hero');joue(K,'ajuste','calme');yield* wait(74);sound('menu');yield* wait(30);
   // Lumières basses, vitre holographique.
@@ -105003,7 +105082,7 @@ const acte1=(()=>{
   joue(K,'tape','surprise');yield* wait(40);sound('menu');
   yield* say(K,'apres_1',{cam:false,geste:'tape',humeur:'surprise',regard:false});yield* say(K,'apres_2',{cam:false,geste:'tend',humeur:'inquiet'});yield* EP.apresMachine(n=>say(K,'mach_'+n,{cam:false,geste:n>3&&n<7?'enthousiaste':'hausse',humeur:n>3&&n<7?'joie':'rire'}));yield* say(K,'apres_3',{cam:false,geste:'pense',humeur:'inquiet',regard:false});
   glide(...oeil(2,-.42,-.3),70);yield* va(K,[2.3,.5],{pace:.05});tourne(K,{x:3,z:-1.4});joue(K,'genou','calme');yield* wait(50);yield* say(K,'apres_4',{cam:false,geste:'genou',humeur:'calme',regard:false});
-  joue(K,'attente');yield* va(K,[h.x+1.9*cos(face),h.z-1.9*sin(face)],{pace:.05});tourne(K,'hero');regarde(K,'hero');glide(...oeil(2,-.08),50);yield* say(K,'apres_5',{cam:false,geste:'donne',humeur:'content'});yield* say(K,'apres_6',{cam:false,geste:'tablette',humeur:'content'});yield* say(K,'apres_7',{cam:false,geste:'ecoute',humeur:'content'});
+  joue(K,'attente');yield* va(K,[h.x+1.9*cos(face),h.z-1.9*sin(face)],{pace:.05});tourne(K,'hero');regarde(K,'hero');glide(...oeil(2,-.08),50);yield* say(K,'apres_5',{cam:false,geste:'donne:biscuits',humeur:'content'});yield* say(K,'apres_6',{cam:false,geste:'tablette',humeur:'content'});yield* say(K,'apres_7',{cam:false,geste:'ecoute',humeur:'content'});
  }
  function* laboTest(){
   yield* test();vu('test');musiqueDe=null;flag('indice_test',true);
@@ -105012,7 +105091,7 @@ const acte1=(()=>{
   yield* fade(1,8,'#fff');R.decor=null;fx=t=>cine.ecran(t);cine.dalle.mode='veille';const h=H(),K='kanda',sport=tr(fighters[n].sport);h.sansTete=false;h.visible=true;place('hero',0,1.3,S);place(K,1.5,2.6,O);tourne(K,'hero');tourne('hero',K);h.turn=h.dir;regarde('hero',K);joue('hero','poings','decide');h.teinte=cine.nues[n];h.eclat=.5;R.shoot('hero',K,'gros');yield* fade(0,24,'#fff');
   for(let i=0;i<40&&!R.skip;i++){h.eclat=.5*(1-i/40);yield}h.eclat=0;joue('hero','attente','content');const D={mots:{sport}};
   yield* say(K,'choix_1',{...D,geste:'ecoute',humeur:'content'});yield* say(K,'choix_2',{geste:'incline',humeur:'doux'});yield* say(K,'choix_3',{geste:'tablette',humeur:'content'});yield* say(K,'choix_4',{geste:'joie',humeur:'joie'});yield* say(K,'choix_5',{geste:'enthousiaste',humeur:'joie'});
-  yield* va(K,[h.x+1.25*cos(h.dir),h.z-1.25*sin(h.dir)],{pace:.05});tourne(K,'hero');joue(K,'donne','content');joue('hero','tend','content');yield* wait(30);P().objets.carte=1;sound('upgrade');yield* carteSpark();etape('tuto');
+  yield* va(K,[h.x+1.25*cos(h.dir),h.z-1.25*sin(h.dir)],{pace:.05});tourne(K,'hero');joue(K,'donne:carte','content');joue('hero','tend','content');yield* wait(30);P().objets.carte=1;sound('upgrade');yield* carteSpark();etape('tuto');
   yield* say(K,'tuto_1',{geste:'enthousiaste',humeur:'joie'});yield* entrainement();
  }
  // La carte d'identification : le personnage lui-même, son prénom, sa discipline.
@@ -105036,7 +105115,7 @@ const acte1=(()=>{
   scene({...un('kanda',{x:3.4,z:-5.2,dir:0,geste:'attente',outil:'tablette'})});tourne(K,'hero');tourne('hero',K);
   yield* say(K,i===2?'tuto_4c':'tuto_4',{geste:'joie',humeur:'joie'});if(i<2)yield* say(K,'tuto_5',{geste:'pense',humeur:'content'});joue(K,'tablette','surprise');yield* wait(70);joue(K,'tablette','calme');
   yield* say(K,'tuto_6',{geste:'rit',humeur:'rire'});yield* say(K,'tuto_7',{geste:'montre',humeur:'content'});yield* say(K,'tuto_8',{geste:'enthousiaste',humeur:'joie'});
-  Partie.lier(P(),K,10);yield* sac.recevoir('kanda');yield* say(K,'guide_1',{geste:'donne',humeur:'joie'});joue('hero','recoit','surprise');flag('guide_recu',true);yield* wait(30);yield* say(K,'guide_2',{geste:'nuque',humeur:'rire'});finScene();P().heure='matin';etape('route');
+  Partie.lier(P(),K,10);yield* sac.recevoir('kanda');yield* say(K,'guide_1',{geste:'donne:guide',humeur:'joie'});joue(K,'attente','joie');joue('hero','recoit:guide','surprise');flag('guide_recu',true);yield* wait(30);yield* say(K,'guide_2',{geste:'nuque',humeur:'rire'});finScene();P().heure='matin';etape('route');
  }
  // Resté seul, le docteur relit la machine.
  function* seul(){
@@ -105057,8 +105136,8 @@ const acte1=(()=>{
  function* renBalle(){
   const i=balle.i;if(i<BONDS.length-1){bond(i+1);joue('hero','recule','surprise');yield* wait(18);if(i===2)yield* say('ren','ren_3',{cam:false,geste:'essouffle',humeur:'rire'});yield* voirBalle();return}
   // Un dernier bond, par-dessus la clôture du stade ; puis, attrapé.
-  yield* EP.raccourci();const h=H();balle.pris=true;joue('hero','porte','joie');sound('upgrade');h.teinte=cine.nues[P().style];h.eclat=.4;yield* wait(30);h.eclat=0;scene(un('ren',{x:h.x+7,z:h.z+3,dir:O,geste:'essouffle'}));yield* va('ren',[h.x+1.5,h.z+.5],{run:true});tourne('ren','hero');tourne('hero','ren');
-  yield* say('ren','ren_4',{geste:'essouffle',humeur:'joie'});joue('hero','donne','content');balle=null;R.who('ren').extra=distribution.spark.levite;yield* say('ren','ren_5',{geste:'levite',humeur:'timide'});yield* say('ren','ren_6',{geste:'essouffle',humeur:'rire'});
+  yield* EP.raccourci();const h=H();balle.pris=true;joue('hero','porte:ballon','joie');sound('upgrade');h.teinte=cine.nues[P().style];h.eclat=.4;yield* wait(30);h.eclat=0;scene(un('ren',{x:h.x+7,z:h.z+3,dir:O,geste:'essouffle'}));yield* va('ren',[h.x+2,h.z+.6],{run:true});tourne('ren','hero');tourne('hero','ren');
+  yield* say('ren','ren_4',{geste:'essouffle',humeur:'joie'});joue('hero','donne:ballon','content');yield* wait(30);joue('hero','attente','content');balle=null;R.who('ren').extra=distribution.spark.levite;yield* say('ren','ren_5',{geste:'levite',humeur:'timide'});yield* say('ren','ren_6',{geste:'essouffle',humeur:'rire'});
   yield* say('ren','ren_7',{geste:'montre',humeur:'surprise'});const r=yield* choix('ren_a','ren_b');joue('hero',r?'timide':'salut','joie');yield* say('ren',r?'ren_8b':'ren_8a',{geste:'enthousiaste',humeur:'joie'});yield* say('ren','ren_9',{geste:'joie',humeur:'rire'});yield* say('ren','ren_10',{geste:'pense',humeur:'decide'});const reve=yield* choix('ren_c','ren_d');flag('reve_ren',reve+1);if(reve)joue('hero','rit','rire');yield* say('ren',reve?'ren_11b':'ren_11a',{geste:reve?'rit':'timide',humeur:reve?'rire':'surprise'});yield* say('ren','ren_12',{geste:'nuque',humeur:'timide'});
   R.who('ren').extra=null;Partie.lier(P(),'ren',18);flag('ren_rencontre',true);etape('mei');finScene();yield* combat.gains({xp:40,jetons:2},true);yield* sac.recevoir('ren');escorte();
  }
@@ -105084,7 +105163,7 @@ const acte1=(()=>{
  // ── 8. KAÏ, au pied du pont.
  function* kai(){
   const K='kai',h=H();R.suivreMoi();const [r,m]=['ren','mei'].map(R.who);scene(un('ren',{x:r.x,z:r.z,dir:N}),un('mei',{x:m.x,z:m.z,dir:N}),un('kai',{x:0,z:-57.4,dir:S,geste:'dos'}));
-  cut([5,1.4,-46],[0,1.5,-57.4],38);glide([3.4,1.7,-49],[0,1.6,-57.4],34,130);va('ren',[2.4,-49.4],{wait:false}).next();va('mei',[-2.6,-49.6],{wait:false}).next();yield* va('hero',[0,-52.2],{});tourne('hero',K);yield* wait(20);
+  cut([5,1.4,-46],[0,1.5,-57.4],38);glide([3.4,1.7,-49],[0,1.6,-57.4],34,130);va('ren',[2.4,-49.4],{run:true,wait:false}).next();va('mei',[-2.6,-49.6],{run:true,wait:false}).next();yield* va('hero',[0,-52.2],{});tourne('hero',K);yield* until(()=>!R.who('ren').path&&!R.who('mei').path,300);yield* wait(20);
   yield* say('mei','kai_0a',{geste:'incline',humeur:'calme',a:K,plan:'gros'});yield* say(K,'kai_0b',{geste:'dos',humeur:'plisse',a:'mei',plan:'gros'});tourne('ren','mei');yield* say('ren','kai_0c',{geste:'montre',humeur:'surprise',a:'mei'});yield* say('mei','kai_0d',{geste:'parle',humeur:'calme',a:'ren'});tourne('ren',K);tourne('mei',K);
   yield* say(K,flag('kai_aube')?'kai_1b':'kai_1',{geste:'dos',humeur:'calme'});yield* say(K,'kai_2',{geste:'ecoute',humeur:'calme'});joue('hero','garde','decide');yield* wait(24);yield* say(K,'kai_3',{geste:'hausse',humeur:'calme'});
   yield* say('ren','kai_4',{geste:'montre',humeur:'colere',a:K});yield* say(K,'kai_4b',{geste:'dos',humeur:'decide',a:'ren'});yield* say('ren','kai_4c',{geste:'recule',humeur:'triste',a:K});yield* say(K,'kai_5',{geste:'incline',humeur:'calme',a:'ren'});yield* say(K,'kai_6',{geste:'garde',humeur:'decide',garde:true});yield* EP.defi();
@@ -105112,7 +105191,7 @@ const acte1=(()=>{
 
  // ── 10. PREMIÈRE JOURNÉE.
  function* rentree(){
-  const A='accueil',c=distribution.COACHS[P().style];tourne(A,'hero');yield* say(A,'rentree_1',{geste:'incline',humeur:'content'});yield* say(A,'rentree_2',{geste:'tablette',humeur:'content'});delete P().objets.dossier;yield* say(A,'rentree_3',{geste:'montre',humeur:'content',mots:{coach:tr(fighters[P().style].name),sport:tr(fighters[P().style].sport)}});
+  const A='accueil',c=distribution.COACHS[P().style];tourne(A,'hero');yield* say(A,'rentree_1',{geste:'incline',humeur:'content'});joue('hero','donne:dossier','content');yield* wait(40);joue('hero','attente','content');yield* say(A,'rentree_2',{geste:'tablette',humeur:'content'});delete P().objets.dossier;yield* say(A,'rentree_3',{geste:'montre',humeur:'content',mots:{coach:tr(fighters[P().style].name),sport:tr(fighters[P().style].sport)}});
   if(R.suite.length){R.suivreMoi();place('hero',2.4,-1.2,O);place('ren',.1,-.7,E);place('mei',0,-2,E);cut([3.5,1.75,.5],[.2,1.32,-1.4],35);yield* say('ren','rentree_4',{cam:false,geste:'salut',humeur:'joie'});yield* say('mei','rentree_5',{cam:false,geste:'incline',humeur:'content'});yield* EP.impression();finScene()}
   P().repos='infirmerie';P().heure='journee';yield* sac.recevoir('seicho');yield* fade(1,16);R.suivreMoi();etape('ceremonie');R.peupler();
   // Le chemin, montré plutôt qu'expliqué : l'amphithéâtre est derrière.
@@ -105134,17 +105213,22 @@ const acte1=(()=>{
  const auBanc=q=>cut(...({a:[[-1.5,1.55,8.15],[-3.45,1.3,6.7]],b:[[-4.4,1.55,8.15],[-2.45,1.3,6.7]],g:[[-3.5,1.35,8.1],[-5.2,.85,7.4]],d:[[-2.9,1.35,8.1],[-1.1,.85,7.4]]})[q],36);
  // Le toit, à quatre : Kaï sur son banc, face à la ville, et trois personnes qu'il n'a pas invitées.
  function* toitEnsemble(){
-  const K='kai',h=H(),duel=flag('course_kai')===2,dit=(id,k,geste,humeur,o={})=>say(id,'toit_'+k,{geste,humeur,...o});
-  yield* fade(1,20);yield* R.aller('toit',-4.4,1.4,S);scene(un('kai',{x:-3.4,z:6.72,dir:S,geste:'assis_mange'}),un('ren',{x:-2.4,z:.6,dir:S}),un('mei',{x:-5.8,z:.4,dir:S}));cut([3.4,2.6,1],[-3.6,1,6.4],40);glide([1.6,2.1,2.2],[-3.6,1.1,6.2],38,230);yield* fade(0,18);
-  va('mei',[-3,4.2],{wait:false}).next();va('hero',[-4.7,4.3],{wait:false}).next();yield* va('ren',[-1.9,5.3],{});yield* until(()=>!R.who('mei').path&&!h.path,200);tourne('ren',K);cut([-7.1,1.8,7.6],[-3.9,1.2,5.5],42);yield* dit('ren',1,'enthousiaste','joie',{a:K,cam:false});joue(K,'assis','calme');yield* dit(K,2,'assis_parle','calme',{a:'ren',cam:false});joue(K,'assis');
-  yield* dit('ren',3,'montre','joie',{a:K,cam:false});yield* dit(K,4,'assis_parle','calme',{a:'ren',cam:false});joue(K,'assis');yield* dit('mei',5,'montre','calme',{a:K});auBanc('a');yield* dit(K,6,'assis','plisse',{a:'mei',cam:false,garde:true});yield* wait(30);
-  // Assis, enfin.
-  yield* fade(1,12);joue(K,'assis','calme');place('ren',-2.5,6.72,S);joue('ren','assis','content');place('mei',-5.2,7.4,.3);joue('mei','assis_sol','content');place('hero',-1.1,7.4,2.5);joue('hero','assis_sol','content');cut([-6.6,1.5,3.4],[-3,.9,9],42);glide([-5.6,1.8,2.6],[-3,.9,9],42,300);yield* fade(0,12);yield* wait(70);
-  const plan=id=>auBanc({kai:'a',ren:'b',mei:'g',hero:'d'}[id]),assis=function*(id,k,humeur){plan(id);yield* dit(id,k,id==='mei'?'assis_sol':'assis_parle',humeur,{cam:false,regard:false});joue(id,id==='mei'?'assis_sol':'assis')};
-  regarde('ren',K);regarde('mei',K);regarde('hero',K);regarde(K,'ren');yield* assis('ren',7,'content');yield* assis(K,8,'plisse');yield* assis('ren',9,'surprise');yield* assis(K,10,'calme');yield* assis('ren',11,'decide');yield* assis(K,12,'ferme');yield* assis('mei',13,'content');regarde(K,'mei');yield* assis(K,14,'plisse');
-  regarde(K,'hero');plan('hero');if(yield* choix('toit_a','toit_b')){yield* assis(K,duel?'15b':'15c','calme');yield* assis('ren','16b','surprise')}else{yield* assis(K,'15a','calme');yield* assis('mei','16a','calme')}
-  plan(K);joue(K,'assis_mange','calme');yield* wait(110);yield* assis(K,17,'calme');regarde('ren',K);yield* assis('ren',18,'joie');yield* assis(K,19,'plisse');regarde('mei','ren');regarde('ren','mei');yield* assis('mei',20,'content');cut([-6.2,2.2,2.2],[-3,1.1,9],44);glide([-7.4,3.4,-.6],[-3,1.4,12],44,200);joue('ren','assis','rire');yield* wait(130);
-  flag('toit_ensemble',true);for(const id of ['ren','mei',K])Partie.lier(P(),id,4);yield* fade(1,24);finScene();yield* R.aller('ecole',28,-.6,S);yield* fade(0,18);
+  const K='kai',h=H(),duel=flag('course_kai')===2,dit=(id,k,geste,humeur,o={})=>say(id,'toit_'+k,{geste,humeur,...o}),mains=[],boite=sac.objet('boite');
+  yield* fade(1,20);yield* R.aller('toit',-4.4,1.4,S);scene(un('kai',{x:-3.4,z:6.72,dir:S,geste:'assis',humeur:'calme'}),un('ren',{x:-2.4,z:.6,dir:S}),un('mei',{x:-5.8,z:.4,dir:S}));boite.position.set(-4.02,.5,6.66);R.L.root.add(boite);cut([3.4,2.6,1],[-3.6,1,6.4],40);glide([1.6,2.1,2.2],[-3.6,1.1,6.2],38,230);yield* fade(0,18);
+  try{
+  va('mei',[-3,4.2],{wait:false}).next();va('hero',[-4.7,4.3],{wait:false}).next();yield* va('ren',[-1.9,5.3],{});yield* until(()=>!R.who('mei').path&&!h.path,200);tourne('ren',K);cut([-7.1,1.8,7.6],[-3.9,1.2,5.5],42);yield* dit('ren',1,'enthousiaste','joie',{a:K,cam:false});yield* dit(K,2,'assis_parle','calme',{a:'ren',cam:false});
+  yield* dit('ren',3,'montre','joie',{a:K,cam:false});yield* dit(K,4,'assis_parle','calme',{a:'ren',cam:false});yield* dit('mei',5,'montre','calme',{a:K});auBanc('a');yield* dit(K,6,'assis','plisse',{a:'mei',cam:false,garde:true});yield* wait(30);
+  // Assis, enfin, et chacun son repas dans les mains.
+  yield* fade(1,12);boite.removeFromParent();const pose={kai:'assis_bol',ren:'assis_bol',mei:'sol_tient',hero:'sol_tient'},mange={kai:'assis_baguettes',ren:'assis_baguettes',mei:'sol_croque',hero:'sol_croque'},repas={kai:'bento',ren:'bento',mei:'onigiri',hero:'sandwich'};
+  place('ren',-2.5,6.72,S);place('mei',-5.2,7.4,.3);place('hero',-1.1,7.4,2.5);for(const id in repas){mains.push(sac.tenir(R.who(id),repas[id],true));joue(id,mange[id],id===K?'calme':'content')}
+  cut([-6.6,1.5,3.4],[-3,.9,9],42);glide([-5.6,1.8,2.6],[-3,.9,9],42,300);yield* fade(0,12);yield* wait(70);
+  // Celui qui parle repose sa bouchée ; les autres mangent.
+  const plan=id=>auBanc({kai:'a',ren:'b',mei:'g',hero:'d'}[id]),assis=function*(id,k,humeur,geste=pose[id]){plan(id);yield* dit(id,k,geste,humeur,{cam:false,regard:false,garde:true});joue(id,mange[id])};
+  regarde('ren',K);regarde('mei',K);regarde('hero',K);regarde(K,'ren');joue(K,pose[K]);yield* assis('ren',7,'content');yield* assis(K,8,'plisse');yield* assis('ren',9,'surprise');yield* assis(K,10,'calme');yield* assis('ren',11,'decide','assis_offre');joue('ren','assis_offre');yield* assis(K,12,'ferme');yield* assis('mei',13,'content');joue('ren',mange.ren);regarde(K,'mei');yield* assis(K,14,'plisse');
+  regarde(K,'hero');joue('hero',pose.hero);plan('hero');if(yield* choix('toit_a','toit_b')){yield* assis(K,duel?'15b':'15c','calme');yield* assis('ren','16b','surprise')}else{yield* assis(K,'15a','calme');yield* assis('mei','16a','calme')}
+  plan(K);joue(K,mange[K],'calme');joue('hero',mange.hero);yield* wait(110);yield* assis(K,17,'calme');regarde('ren',K);yield* assis('ren',18,'joie');yield* assis(K,19,'plisse');regarde('mei','ren');regarde('ren','mei');yield* assis('mei',20,'content');cut([-6.2,2.2,2.2],[-3,1.1,9],44);glide([-7.4,3.4,-.6],[-3,1.4,12],44,200);joue('ren',mange.ren,'rire');yield* wait(130);
+  flag('toit_ensemble',true);for(const id of ['ren','mei',K])Partie.lier(P(),id,4);yield* fade(1,24)}finally{boite.removeFromParent();for(const f of mains)f()}
+  finScene();yield* R.aller('ecole',28,-.6,S);yield* fade(0,18);
  }
  // Seul avec lui. Il ne le dira qu'une fois.
  function* kaiConfie(h){
@@ -105171,7 +105255,7 @@ const acte1=(()=>{
   const r=[['hero',0],['ren',1.7],['mei',-1.7]];R.suivreMoi();scene(un('ren',{x:1.7,z:130,dir:S}),un('mei',{x:-1.7,z:130,dir:S}));for(const [q,x] of r){place(q,x,130,S);va(q,[x,174],{pace:.045,wait:false}).next()}
   // La caméra marche avec eux.
   const suit=(p,l,f)=>{const z=H().z,n=max(1,floor((174-z)/.045));cut([p[0],p[1],z+p[2]],[l[0],l[1],z+l[2]],f);glide([p[0],p[1],174+p[2]],[l[0],l[1],174+l[2]],f,n,{e:k=>k})};
-  cut([16,8,156],[0,7,92],46);glide([4,2.6,149],[0,2,132],40,210);yield* fade(0,50);yield* wait(170);
+  cut([1.5,8,162],[0,7,92],46);glide([4,2.6,149],[0,2,132],40,210);yield* fade(0,50);yield* wait(170);
   suit([.7,1.6,5],[0,1.25,0],38);
   yield* say('ren','soir_1',{cam:false,geste:'joie',humeur:'joie'});suit([-3.7,1.55,3],[-.7,1.3,0],35);yield* say('mei','soir_2',{cam:false,geste:'ecoute',humeur:'content',a:'ren'});suit([-3.4,1.5,3.2],[.9,1.4,0],33);joue('ren','pense','surprise');yield* wait(50);yield* say('ren','soir_3',{cam:false,geste:'hausse',humeur:'rire',a:'mei'});joue('hero','rit','rire');joue('mei','rit','rire');yield* wait(40);
   for(const [q] of r)R.who(q).path=null;yield* kaiPortail();yield* finFondu(escorte);
@@ -105212,7 +105296,7 @@ const acte1=(()=>{
   if(id==='ecole'&&e==='journee'){add('ren',{x:28,z:-3.88,dir:S,geste:'assis',humeur:'joie',portee:3.1,parler:cafeteria});add('mei',{x:29.15,z:-3.88,dir:S,geste:'assis',humeur:'content',portee:3.1,parler:cafeteria})}
   if(id==='ecole'&&['coach','journee'].includes(e))L.push(...EP.duHall());
   const k=compagnons.ou(p);if(k?.[0]===id)add('kai',{x:k[1],z:k[2],dir:k[3],geste:k[4],...(k[4]==='assis'?{portee:2.9}:{}),parler:({labo:p.drapeaux.kai_aube?encore:kaiAube,choix:encore,tuto:encore,journee:kaiConfie,libre:compagnons.revanche})[e]||function*(){yield* say('kai',EP.replique()?'kai_cour_c':p.drapeaux.duel_kai===2?'kai_cour_a':'kai_cour_b',{geste:'dos',humeur:'calme'})}});
-  if(id==='academie'&&e==='coach'){add('ren',{x:-24,z:80,dir:E,extra:distribution.spark.levite,path:[[-24,80],[-6,72,'essouffle',60],[-10,88]],pace:.12,parler:function*(){yield* say('ren','cour_ren',{geste:'levite',humeur:'surprise'})}});add('mei',{x:-29,z:66,dir:S,geste:'tablette',extra:distribution.spark.carnet,parler:function*(){yield* say('mei','cour_mei',{geste:'parle',humeur:'content'})}})}
+  if(id==='academie'&&e==='coach'){add('ren',{x:-24,z:80,dir:E,extra:distribution.spark.levite,path:[[-24,80],[-6,72,'essouffle',60],[-10,88]],pace:.12,parler:function*(){yield* say('ren','cour_ren',{geste:'levite',humeur:'surprise'})}});add('mei',{x:-29,z:66,dir:S,geste:'tablette',parler:function*(){yield* say('mei','cour_mei',{geste:'parle',humeur:'content'})}})}
   for(const c of CH)c.peuple?.(id,p,add,L);
   return causeries.animer(L);
  }

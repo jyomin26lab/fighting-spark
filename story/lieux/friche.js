@@ -30,7 +30,9 @@ const friche=(()=>{
   // La table des dossiers ; une étiquette par enfant.
   b.box(5.2,.74,-10.6,4.4,.08,1.3,0xe4e8f0);for(const s of [-1,1])b.box(5.2+s*2,0,-10.6,.1,.74,1.1,0x8a92a4);k.solid(5.2,-10.6,4.4,1.3,.9,0,{clear:1});for(let i=0;i<9;i++)b.at(3.5+(i%5)*.8,.82,-10.9+floor(i/5)*.6,.1*sin(i*3),()=>{b.box(0,0,0,.5,.05+.02*(i%3),.4,[0xe8d49a,0xd8dce8][i%2]);b.box(.12,.06+.02*(i%3),-.1,.16,.02,.08,0xd8433a)});
   k.live(5.2,0,-10.3,q=>{q.box(0,.86,0,.62,.05,.46,0x2a2440);q.box(0,.91,0,.5,.01,.36,0xf4f0ff)},o=>{o.visible=!drapeau('dossier_parti')});
-  k.live(9.6,0,-10,q=>{q.cyl(0,0,0,.6,.5,.4,10,0x3a3450);q.cyl(0,.4,0,.34,.28,1.2,10,0x4a4468);q.lum(()=>{q.blob(0,1.86,0,.32,.36,.32,V,1,0);for(let i=0;i<3;i++)q.ring?.(0,0,.5+i*.02,.56+i*.02,.5+i*.36,V,14)})},(o,t)=>{o.visible=!drapeau('brouilleur_hs');o.scale.y=1+.01*sin(t*22)});k.solid(9.6,-10,1.2,1.2,1.6,0,{clear:1});
+  k.live(9.6,0,-10,q=>{q.cyl(0,0,0,.6,.5,.4,10,0x3a3450);q.cyl(0,.4,0,.34,.28,1.2,10,0x4a4468)},o=>{const w=drapeau('brouilleur_hs')?1:0;o.rotation.z+=(-1.73*w-o.rotation.z)*.14;o.position.y=-.35*o.rotation.z});
+  // La lumière s'éteint quand il tombe en panne ; le pied, lui, bascule et reste là.
+  k.live(9.6,0,-10,q=>q.lum(()=>{q.blob(0,1.86,0,.32,.36,.32,V,1,0);for(let i=0;i<3;i++)q.ring?.(0,0,.5+i*.02,.56+i*.02,.5+i*.36,V,14)}),(o,t)=>{o.visible=!drapeau('brouilleur_hs');o.scale.y=1+.01*sin(t*22)});k.solid(9.6,-10,1.2,1.2,1.6,0,{clear:1});
   // Leur signe, peint par-dessus l'ancien : l'étincelle du Groupe, en dessous, se voit encore.
   b.at(-5.6,3.6,-13.9,0,()=>{for(let i=0;i<4;i++)b.etoile(0,0,.02,1.5,0x7a8496,.02)});signe(b,-5.6,3.6,-13.82,1.15);fissure(b,-5.6,3.6,-13.76,1.15);
   // L'affiche, dans une pile encore ficelée.

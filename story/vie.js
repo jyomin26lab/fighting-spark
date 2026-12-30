@@ -69,6 +69,6 @@ const vie=(()=>{
  function regards(h){for(const g of recit.gens){if(g.suit||g.path||g.couche||g.humeur==='dort')continue;const x=h.x-g.x,z=h.z-g.z,d=hypot(x,z),voit=d<3.6&&d>.3&&(x*cos(g.turn)-z*sin(g.turn))/d>-.1;if(voit&&(g.lx==null||g.guette)){g.guette=true;g.lx=h.x;g.lz=h.z;g.ly=h.y+1.75*(h.K||1)}else if(g.guette&&!voit)oublie(g)}}
  const oublie=g=>{g.guette=false;g.lx=g.lz=null},lache=()=>{for(const g of recit.gens)if(g.guette)oublie(g)};
  // Un compagnon garde ses distances avec tout le monde, le joueur compris.
- function ecart(h,L){for(const q of [recit.hero,...recit.gens])if(q&&q!==h&&q.visible&&!q.passe&&abs(q.y-h.y)<1){const dx=h.x-q.x,dz=h.z-q.z,d=hypot(dx,dz),D=.78;if(d>=D)continue;const k=(D-d)*.35,ux=d>.02?dx/d:cos(h.rang*2),uz=d>.02?dz/d:sin(h.rang*2),o={x:h.x+ux*k,z:h.z+uz*k,y:h.y};L.slide(o,.3,h.x,h.z);if(abs(L.ground(o.x,o.z,h.y+.4)-h.y)<.5){h.x=o.x;h.z=o.z}}}
+ function ecart(h,L){for(const q of [recit.hero,...recit.gens])if(q&&q!==h&&q.visible&&!q.passe&&abs(q.y-h.y)<1){const dx=h.x-q.x,dz=h.z-q.z,d=hypot(dx,dz),D=q===recit.hero||q.suit?.78:1.15;if(d>=D)continue;const k=(D-d)*.35,ux=d>.02?dx/d:cos(h.rang*2),uz=d>.02?dz/d:sin(h.rang*2),o={x:h.x+ux*k,z:h.z+uz*k,y:h.y};L.slide(o,.3,h.x,h.z);if(abs(L.ground(o.x,o.z,h.y+.4)-h.y)<.5){h.x=o.x;h.z=o.z}}}
  return {marche,regards,lache,ecart,libre};
 })();
