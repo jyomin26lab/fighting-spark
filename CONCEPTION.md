@@ -338,7 +338,7 @@ L’ordinateur appuie sur les mêmes boutons que le joueur. Il ne lit jamais ses
 
 - `sauvegarde.js` (`Partie`) : la partie, des données seules. `lire()` contrôle chaque champ d’un stockage ou d’un fichier importé. Un champ nouveau s’ajoute dans `neuve()` et `lire()` avec sa valeur de départ. `V` ne monte que si une ancienne partie doit être convertie.
 - `acte1.js` : l’acte, une machine à états. `ETAPES` donne l’ordre ; chaque scène est une fonction génératrice, reprise à chaque pas. Les drapeaux et l’étape sont posés à la fin d’une scène, même passée. L’Acte 2 ajoute ses étapes avant « libre » et son propre fichier.
-- `chapitres/` : un fichier par chapitre ou par paire (`rentree`, `voie`, `journee`, `gymnase`, `festival`, `naoki`, `enquete`, `devenir`), branché dans `CH` (acte1.js) avec ses buts, ses gens et ses déclencheurs. L’histoire elle-même, les personnages et les cinq actes sont dans `BIBLE-NARRATIVE.md`.
+- `chapitres/` : un fichier par chapitre ou par paire (`rentree` et sa cérémonie des quatre familles, `voie`, `journee`, `gymnase`, `festival`, `naoki`, `enquete`, `devenir`), branché dans `CH` (acte1.js) avec ses buts, ses gens et ses déclencheurs. L’histoire elle-même, les personnages et les cinq actes sont dans `BIBLE-NARRATIVE.md`.
 - `jeux.js` : les gestes courts des scènes (course, filature, mimer, viser, carnet, tableau, photo). Chacun rend un résultat, aucun n’a d’écran de défaite.
 - **Calendrier** — `P.jour`, `P.heure` (`aube` à `nuit`) et `P.album`. Le temps n’avance qu’avec `Partie.demain()` ou une scène ; rien ne se périme. L’heure change la lumière, les gens, les commerces et les répliques.
 - **Liens avec les coachs** — `Partie.nouer(p,id,n)` : 1 rencontre, 2 apprentissage, 3 moment partagé, 4 confidence, 5 (actes 3 et 4). La confidence demande de revenir un autre jour (`Partie.confie`) et donne le pin’s. À la fin des cours, ils se retrouvent entre eux (`DUOS`, habitants.js).
@@ -383,10 +383,13 @@ Des données, pas du moteur. Ajouter quelqu’un ne touche aucun fichier de code
 | `population.js` | Une ligne par personne : place, direction, activité, silhouette en quelques mots, jour ou soir. Les accessoires et les décors de quête. |
 | `paroles.js` | Une voix par personne : des blocs `[condition, …répliques]`. |
 | `quetes.js` | Une ligne par quête (qui, où à chaque étape, gain) et par devinette, plus les moments écrits pour une seule quête. |
+| `familles.js` | La famille, la discipline, les liens et l’avis de chacun (`FICHES`), le compte discret `fam_*`, les drapeaux et les emblèmes. |
 | `causeries.js` | Le choix du bloc, les mots des conditions (`TESTS`), donner, proposer, conclure. |
 | `locales/`, `sons/VOIX.md` | Les textes et la fiche de voix. |
 
 - Un bloc se joue une fois. Quand tout a été dit, les phrases `encore` tournent. Les blocs entendus sont comptés par leur rang : **une voix publiée ne s’allonge que par la fin**.
+- Un bloc qui commence par `urgent` passe avant tout ce que la personne avait à dire : l’étape d’une quête en cours, jamais un simple bavardage. Dans `QUETES`, `apres` nomme la quête à finir avant.
+- **Les quatre familles** — Une étiquette de société, jamais une règle : `combat/` et les statistiques ne lisent pas `familles.js`. Le compte `fam_*` ne baisse pas et ne s’affiche pas ; on l’entend dans les saluts (`famille:`, `melange:`), le défi et l’écusson des délégués. Ajouter quelqu’un : une ligne dans `FICHES`, et sa réplique d’avis. Ce que chaque famille raconte est dans `BIBLE-NARRATIVE.md`, § 5 bis.
 - Une récompense passe par un drapeau posé avant le don. Un refus laisse la quête au journal, une erreur à une devinette ne coûte rien, la deuxième donne un indice.
 - Quelqu’un qui ne tient rien reste un figurant (un seul dessin) et ne reçoit un vrai corps que le temps de parler. Il reprend ensuite son activité.
 - Personne ne sait ce qu’il ne peut pas savoir. Une rumeur se dit comme une rumeur. Les traces du groupe masqué restent rares ; NULL n’est pas nommé.

@@ -82,6 +82,13 @@ L’anglais est américain, court et oral. Les différences britanniques (Footba
 | Laboratoire Omega | Omega Laboratory | `stage.laboratory` | |
 | Le Divergent | The Divergent | | Jamais écrit dans l’Acte 1 : c’est le secret du joueur |
 | L'étincelle qui ne devait pas exister | The Spark That Shouldn't Exist | `story.titre_1` | Titre de l’Acte 1 |
+| la Voie (les Martiaux) | the Way (Martial Artists) | | Les quatre familles : le surnom d’abord, le nom officiel à la télé et sur les affiches |
+| le Ring (les Pugilistes) | the Ring (Combat Athletes) | | |
+| le Stade (les Athlètes) | the Stadium (Athletes) | | |
+| l’Atelier (les Créatifs) | the Studio (Creatives) | | Rien à voir avec SPARK STUDIO : toujours « the » |
+| une famille | a family | | Jamais « class » ni « house » |
+| un Héritier | an Heir | | Les enfants de champions, dans les quatre familles |
+| « Quatre familles. Quatre cases. Une seule prison. » | “Four families. Four boxes. One prison.” | | Sans signature dans l’Acte 1 |
 | l'Éveil | the Awakening | | L’événement du premier Spark, il y a trente ans ; ne jamais le nommer autrement |
 | HISTOIRE | STORY MODE | `story.titre` | |
 | Quartier résidentiel | Residential District | `story.zone_residentiel` | |

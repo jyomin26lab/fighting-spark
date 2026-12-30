@@ -100,8 +100,52 @@ Les idées ci-dessous se montrent par une personne, un objet ou une affiche, de 
 - **École.** Un cours de maîtrise par semaine. Les manuels commencent par la grande phrase.
 - **Assurances.** Contrat « Débordement », option « Vitres ». Ren est connu du service.
 - **Célébrités et marques.** SPARK LEAGUE, VOLT, PULSE. Les champions vendent des chaussures ; les chaussures ne donnent pas le Spark.
+- **Quatre familles.** Tout le monde range les gens dans la Voie, le Ring, le Stade ou l’Atelier. Voir § 5 bis.
 - **Prestige inégal.** Football, basket et boxe remplissent les stades et reçoivent l’argent. Le golf est jugé « pas vraiment un sport », le maquillage « pas une discipline », la capoeira « une danse ». **[P]** pour les budgets, **[C]** pour le mépris.
 - **Adultes.** Certains ont éteint leur Spark : pas le temps, pas le niveau, pas l’envie. La mère du protagoniste jouait du violoncelle ; l’étui est dans l’entrée, on n’en parle qu’à l’acte 2.
+
+## 5 bis. Les quatre familles
+
+**[P]** Une habitude de la société, née en trente ans, partout : à l’école, dans les tournois, à la télévision, à table. Personne ne l’a votée.
+
+| Famille | Nom officiel | Couleur, emblème | Ce qu’on y met | Ce qu’on y transmet | Ce qui y coince |
+| --- | --- | --- | --- | --- | --- |
+| **La Voie** | Martiaux | rouge profond, ivoire, or ; un cercle à l’encre traversé d’une étoile | judo, bajiquan, karaté, capoeira | la patience, le respect, un maître | prestige ancien ; les plus vieux méprisent ce qui est né après l’Éveil, les plus jeunes veulent ouvrir les portes |
+| **Le Ring** | Pugilistes | orange, noir, blanc ; deux poings et une onde | boxe, muay-thaï, lutte | le courage, le face-à-face, le repas d’après | on les prend pour des brutes ; blessures, pression, peur de perdre |
+| **Le Stade** | Athlètes | bleu électrique, cyan ; une étoile lancée | football, basket, rugby, natation, golf, tennis | l’équipe, le spectacle | l’argent va au football ; le badminton s’entraîne dans un couloir |
+| **L’Atelier** | Créatifs | violet, magenta, turquoise ; un éclat de peinture en étoile | peinture, maquillage, couture, musique, origami | l’invention, l’entraide | peu de moyens ; doit prouver qu’il est sérieux avant de montrer ce qu’il sait faire |
+
+En anglais : **the Way, the Ring, the Stadium, the Studio**.
+
+**D’où ça vient [P].** Les arts martiaux et les sports de combat ont écrit les premières règles des duels (ans 2 à 5). Les sportifs sont arrivés ensuite et ont rempli les gradins. Les artistes et les artisans sont venus en dernier, et on leur a longtemps dit que ce n’était pas sérieux.
+
+**Ce que les gens en croient [C].** « On naît d’une famille. » « L’Atelier, c’est joli. » « Le Ring, c’est des brutes. » « La Voie, c’est poussiéreux. » « Au Stade, ils sont tous riches. » Tout le monde a tort au moins une fois devant le joueur.
+
+**Ce que c’est vraiment.** **[P]** Une case sur un formulaire, pratique pour organiser les tournois : le vieux champion du quartier historique le dit tout haut. **[V]** Le Spark n’en sait rien. Ces cases sont la grande phrase (§ 1) appliquée à toute la société : elles tomberont avec elle, à l’acte 5.
+
+**Règles pour écrire et pour coder**
+- **Aucune famille n’est le bien ou le mal.** Chacune a ses injustices, ses gens drôles, ses gens blessés.
+- **Aucun effet en combat.** Aucune famille n’est plus forte. Les statistiques d’un combattant ne regardent jamais sa famille.
+- Une phrase sur une famille est l’**opinion de celui qui parle**. Le narrateur n’en a pas.
+- Une injustice se **voit** (deux chaises, un filet dans un couloir, une page douze) avant de se dire.
+- Pas de punition : être aimé par la Voie ne fâche jamais l’Atelier.
+
+**Ceux qui ne tiennent pas dans une case.** Yara (Voie sur le papier, « je leur réponds oui »), Arun (le muay-thaï, Ring ou Voie ?), Ousmane (champion de jeux vidéo, mis au Stade), Judith (karaté et danse), la danseuse qui passe au Stade les jours de championnat, M. Loïc (danseur devenu jardinier, à qui personne n’a demandé la famille des fleurs).
+
+**Les quatre lieux de Seichō.** Le pavillon de la Voie (dojo, jardin ratissé, deux drapeaux), le Ring (ring dehors, sacs, bruit), le Stade (terrains, écran payé par un sponsor), l’Atelier (une ancienne réserve sous les toits, repeinte par ceux qui l’occupent, et la fresque d’Alessia dehors).
+
+**La réputation du joueur.** Un compte discret par famille (`fam_voie`, `fam_ring`, `fam_stade`, `fam_atelier`), jamais affiché, qui ne baisse jamais. Il change les saluts, les invitations, le défi d’un délégué et l’écusson qu’il donne. Qui appartient à quoi : `story/familles.js`.
+
+**Leurs histoires à l’acte 1** (quêtes facultatives)
+
+| Quête | Qui | Ce qu’on y comprend |
+| --- | --- | --- |
+| Swann et la barre (`couture`) | Swann, Cassius, Dylan | Un fil peut tenir trois cents kilos. On s’excuse mieux après avoir regardé. |
+| Le nom de mon père (`pere`) | Cassius, M. Marceau | Le grand-père cousait déjà, en cachette. Le silence s’hérite aussi. |
+| La salle (`salle`) | Noémie, Clémence, Mme Durand | Deux clubs pauvres se disputaient la même pièce. Le problème était au-dessus d’eux. |
+| Les grands-pères (`grandsperes`) | Honoré, Raymond | Vingt ans de dispute, donc vingt ans d’amitié. |
+| La cinquième famille (`cinquieme`) | Romy, Ousmane, Judith, Lila, M. Loïc | Refuser les cases en fabrique vite une cinquième. Ils gardent les gâteaux et jettent le règlement. |
+| La une (`une`) | Maud, Axel, Ludivine, Inès | Le battu fait la une, la gagnante est en page douze. Le battu est le premier à trouver ça bête. |
 
 ## 6. Les Spark Olympiques
 
@@ -117,6 +161,8 @@ Le règlement, en bref :
 6. **Trois familles d’épreuves** : technique (un geste imposé), maîtrise (tenir, doser, éteindre), affrontement (duels). Un tiers des points chacune : on ne gagne pas en cognant seulement.
 7. **Phase finale** : les huit meilleures disciplines.
 
+**Le terrain des quatre familles.** Chaque année, les journaux comptent les qualifiés par famille. Le Stade garde l’argent, la Voie conteste le nouveau règlement, l’Atelier fête trois qualifiés après sept ans d’attente. On l’apprend par la télé du foyer, une journaliste pressée ou un supporter, jamais par un discours. Aux actes 3 et 4, une question restera sans case : **quelle famille le protagoniste représente-t-il ?**
+
 Deux circuits en parallèle :
 - **Circuit junior** (11–15 ans, par académie) : celui du protagoniste, de Ren, de Kaï.
 - **Circuit professionnel** : celui des coachs.
@@ -127,8 +173,10 @@ Deux circuits en parallèle :
 
 ## 7. Héritiers, Dormants, Divergents
 
-**Les Héritiers [P].** Enfants de champions ou élèves de grandes lignées. Attentes énormes, meilleurs professeurs, peu de dimanches. Il y en a d’arrogants, de généreux, et qui aimeraient tout arrêter. Personne ne se présente comme « Héritier » : ce sont les autres qui le disent.
-- **Kaï Tendo**, bajiquan.
+**Les Héritiers [P].** Enfants de champions ou élèves de grandes lignées. Attentes énormes, meilleurs professeurs, peu de dimanches. Il y en a d’arrogants, de généreux, et qui aimeraient tout arrêter. Personne ne se présente comme « Héritier » : ce sont les autres qui le disent. On en trouve dans les quatre familles : c’est un nom, pas une discipline.
+- **Kaï Tendo**, bajiquan, la Voie. L’Héritier qui aime sa discipline et ne sait plus si c’est son idée.
+- **Cassius Marceau**, 16 ans, boxe, le Ring. L’Héritier qui en aime une autre : il coud la nuit, à la lampe de poche. *(Acte 1.)*
+- **Aya Shirakawa**, judo, la Voie. L’Héritière adulte : sept générations au mur, et une prise au crayon dans un tiroir.
 - **Isaure de Vire**, 15 ans, escrime, capitaine de l’académie Hautecime. Drôle, brillante, fait relire ses lettres de fans. *(Acte 2.)*
 - **Ruy Montenegro**, 14 ans, football, ne supporte plus le football et n’ose le dire à personne. *(Acte 2.)*
 
@@ -157,6 +205,8 @@ Elle est bonne. C’est ce qui les rend intéressants : ils ont raison sur l’i
 - **Ce qu’ils ne disent pas [S]** : un transfert prend avant de donner. Les donneurs se réveillent sans plus rien aimer pendant des semaines.
 - **Méthodes** : vol de données, tests truqués, compétitions sabotées, arbitres achetés, recrutement de jeunes découragés, enlèvements, expériences.
 - **Deux courants [S]** : ceux qui veulent *partager* et ceux qui veulent *posséder*.
+- **Ce qu’ils disent** : « Quatre familles. Quatre cases. Une seule prison. » L’injustice qu’ils montrent est réelle. À l’acte 1, la phrase arrive par morceaux, sans signature : « Quatre cases » sous une peinture encore humide (le chat de la ruelle), la phrase entière sur un mur déjà nettoyé (la danseuse de la place), un papier glissé sous le banc de Romy. Personne ne dit qui l’écrit.
+- **Qui les écoute [S]** : des champions oubliés, des sportifs lâchés par un sponsor, des Héritiers partis de chez eux, des Créatifs qu’on n’a pas pris au sérieux, des Dormants, quelques chercheurs. **Critiquer les familles ne fait de personne un suspect** : Romy, Yara, Noémie et le vieux champion disent la même chose, et eux partagent une salle, un banc ou un gâteau.
 - **Signe** : une étincelle coupée par une fissure. Il vient d’un pendentif que Norden portait déjà sur la photo du bureau de Kanda.
 
 | Personnage | Rôle | Son rapport à l’idée | Acte 1 |
@@ -178,6 +228,7 @@ Elle est bonne. C’est ce qui les rend intéressants : ils ont raison sur l’i
 - **Sa chambre est sa biographie** : une guitare et trois accords, un ciel pas fini sur le chevalet, un télescope, des livres commencés. Il n’est pas paresseux ; il a aimé tout ça pour de vrai.
 - **Ce qui le travaille** : tout le monde a *une* chose. Lui en a eu douze. Il appelle ça « n’avoir rien ».
 - **Son don visible** : il apprend un geste en le regardant. Il en est gêné, pas fier.
+- **Sa famille** : celle de la discipline cochée à l’inscription. C’est une ligne sur sa carte, rien de plus. Quand il apprend ailleurs, on est curieux, admiratif, jaloux ou méfiant ; les professeurs ne sont pas d’accord entre eux. À la cérémonie, l’étoile de son sac passe devant les quatre drapeaux et ne s’arrête devant aucun. Fiona le remarque, Ren en fait une blague de cantine, **personne n’a d’explication**.
 - **[V]** Il est ce que tout le monde pourrait être si on ne lui avait pas demandé de choisir.
 - **Son père** : absent, pas mort, pas mystérieux. Travaille sur un bateau, écrit peu. Sujet de l’acte 2.
 - Il parle peu. Ses choix sont courts, souvent drôles, jamais cruels.
@@ -218,6 +269,23 @@ Elle est bonne. C’est ce qui les rend intéressants : ils ont raison sur l’i
 
 **Mme Hoshi**, à l’accueil. Sait tout, dit la moitié.
 
+**Les délégués de Seichō** (la porte d’entrée de chaque famille)
+- **Shion**, 16 ans, kendo, la Voie. Très poli, plus drôle qu’il ne le croit. Voudrait ouvrir la porte du dojo comme le fait son maître de quatre-vingts ans.
+- **Maxence**, 16 ans, lutte, le Ring. Crie, nourrit tout le monde, a offert des gants de boxe à Shion, qui lui a offert un bol.
+- **Clémence**, 15 ans, badminton, le Stade. Huit raquettes pour douze. En a assez qu’on la croie riche.
+- **Noémie**, 15 ans, photographie, l’Atelier. Fait trois choses à la fois, s’excuse vite. Sa mère était sur le seul podium de l’Atelier, il y a quinze ans.
+
+**Autour d’eux**
+- **Swann**, 13 ans, couture. Son Spark fait du fil. Gentil, pas naïf : il sait très bien ce que veut dire « la mercerie ».
+- **Cassius Marceau**, 16 ans, boxe. Le premier à rire de la couture parce qu’il coud. **Il le cache** à son père, à Dylan, à tout le Ring.
+- **Dylan**, 15 ans, boxe. Suit Cassius, dont les blagues lui servent d’avis. S’excuse en premier.
+- **M. Marceau**, son père, ancien champion. Parle peu. **Il sait** que son propre père cousait la nuit et ne le lui a jamais dit.
+- **Honoré** et **Raymond**, judo et boxe, ne sont d’accord sur rien depuis vingt ans et ne manqueraient un matin pour rien au monde.
+- **Romy** (théâtre et karaté), **Ousmane** (jeux vidéo), **Judith** (karaté et danse), 13 et 14 ans. La cinquième famille, devenue un goûter du jeudi.
+- **Maud Perrin**, 17 ans, origami. A battu un champion et s’est retrouvée en page douze. Plie quand elle est gênée.
+- **Axel Renaud**, 18 ans, tennis, célèbre, bon perdant. N’aime pas les céréales qu’il vend.
+- **Ludivine**, journaliste à *Hikari Matin*. Écrit de bons titres que son chef remplace.
+
 ## 12. Les coachs
 
 Chacun suit cinq étapes de lien : **1** première rencontre, **2** apprentissage, **3** confiance, **4** histoire personnelle, **5** héritage. L’acte 1 ouvre les quatre premières ; la cinquième appartient aux actes 3 et 4. On avance par des moments partagés, jamais par le nombre de combats :
@@ -231,6 +299,7 @@ Chacun suit cinq étapes de lien : **1** première rencontre, **2** apprentissag
 | 5 | Actes 3 et 4 | Sa tenue, son héritage |
 
 ### Naël Carter — basket — « la célébrité »
+- **Famille** : le Stade. Vend très bien ce que le Stade vend bien.
 - **Enfance** : Brooklyn, un panier sans filet entre deux immeubles. Cinq enfants, une grand-mère arbitre.
 - **Passion** : un soir de panne de courant, il joue au bruit. **Premier Spark** : le ballon qui revient tout seul, dans le noir.
 - **En public** : facile, souriant, une phrase pour chaque caméra. **En privé** : répète ses blagues avant les interviews.
@@ -240,6 +309,7 @@ Chacun suit cinq étapes de lien : **1** première rencontre, **2** apprentissag
 - **Évolution** : rejouer pour rien. **Actes** : 1 le terrain vide ; 3 un sponsor truque un match ; 4 il rate exprès un tir célèbre et rit pour de vrai.
 
 ### Aya Shirakawa — judo — « la tradition et la liberté »
+- **Famille** : la Voie, Héritière. Respecte ses habitudes, n’a pas toujours osé les bousculer.
 - **Enfance** : Kyoto, le dojo familial, sept générations de noms au mur. Tante éloignée de Fiona.
 - **Passion** : non pas gagner, mais rattraper son petit frère qui tombait. **Premier Spark** : une chute sans bruit.
 - **En public** : calme, exacte. **En privé** : invente des prises interdites par le manuel et les note au crayon.
@@ -249,6 +319,7 @@ Chacun suit cinq étapes de lien : **1** première rencontre, **2** apprentissag
 - **Évolution** : signer sa prise. **Actes** : 1 la prise au crayon ; 2 sa famille ; 4 elle la montre au monde.
 
 ### Téo Ferreyra — football — « le prodige »
+- **Famille** : le Stade. A ri du rouge à lèvres de Venus ; en est à sa troisième revanche et le dit en face.
 - **Enfance** : Buenos Aires, une rue en pente, donc de bons dribbles. Père chauffeur de bus.
 - **Passion** : marquer contre les grands. **Premier Spark** : une balle qui tourne au coin de la rue.
 - **En public** : blagues, jongles, soleil. **En privé** : lit les statistiques des plus jeunes la nuit.
@@ -258,6 +329,7 @@ Chacun suit cinq étapes de lien : **1** première rencontre, **2** apprentissag
 - **Évolution** : devenir passeur. **Actes** : 1 il perd le compte ; 2 Ruy ; 4 la passe décisive.
 
 ### Malo Castan — rugby — « protéger »
+- **Famille** : le Stade. Brode : si on se moque de l’Atelier devant lui, il sort son mouchoir.
 - **Enfance** : Toulouse, une ferme, quatre petites sœurs. **Passion** : porter. **Premier Spark** : il retient une charrette.
 - **En public** : montagne à peu de mots. **En privé** : brode, très bien, et n’en parle pas.
 - **Qualités** : fiable. **Défauts** : décide à la place des autres. **Peur** : arriver trop tard. Un coéquipier blessé, il y a six ans.
@@ -266,6 +338,7 @@ Chacun suit cinq étapes de lien : **1** première rencontre, **2** apprentissag
 - **Évolution** : laisser quelqu’un le protéger. **Actes** : 1 il arrive à temps ; 3 il n’arrive pas ; 4 on arrive pour lui.
 
 ### Yara dos Santos — capoeira — « garder le plaisir »
+- **Famille** : la Voie sur le papier. « Voie, Stade ou Atelier ? Je leur réponds oui ! »
 - **Enfance** : Salvador de Bahia, la roda du dimanche. Mère percussionniste. **Passion** : la musique d’abord. **Premier Spark** : le sable qui danse avec elle.
 - **En public** : solaire. **En privé** : a cessé de danser quand personne ne regarde.
 - **Qualités** : met les gens à l’aise. **Défauts** : change de sujet. **Peur** : que ce soit devenu un métier.
@@ -274,14 +347,16 @@ Chacun suit cinq étapes de lien : **1** première rencontre, **2** apprentissag
 - **Évolution** : danser seule. **Actes** : 1 une roda sans public ; 3 elle refuse une publicité ; 4 elle fait danser un stade.
 
 ### Lin Zhao — bajiquan — « la perfection »
+- **Famille** : la Voie. Trouve que le Stade aime trop le spectacle.
 - **Enfance** : Cangzhou, un grand-père maître, un seul enchaînement pendant trois ans. **Premier Spark** : une dalle fendue, à neuf ans.
 - **En public** : silence. **En privé** : recommence sa vaisselle si une assiette n’est pas droite.
 - **Qualités** : rigueur, honnêteté. **Défauts** : n’a jamais félicité quelqu’un sans ajouter « mais ». **Peur** : l’à-peu-près.
-- **Ambition** : un geste parfait, un seul. **Aux Jeux** : deuxième derrière Genji Tendo, autrefois. Elle a entraîné Kaï deux ans.
+- **Ambition** : un geste parfait, un seul. **Aux Jeux** : deuxième derrière Genji Tendo, autrefois. Il a entraîné Kaï deux ans.
 - **Liens** : Aya ; un vieux respect abîmé avec Genji.
-- **Évolution** : aimer un geste raté. **Actes** : 1 elle a gardé la dalle ; 2 Kaï ; 4 le « bien » sans « mais ».
+- **Évolution** : aimer un geste raté. **Actes** : 1 il a gardé la dalle ; 2 Kaï ; 4 le « bien » sans « mais ».
 
 ### Arun Srisai — muay-thaï — « la colère »
+- **Famille** : le Ring, et un peu la Voie. S’entraîne avec Aya tous les jeudis.
 - **Enfance** : Bangkok, combats pour payer le loyer à onze ans. **Premier Spark** : les bras d’esprit, un jour de rage. Quelqu’un a été blessé.
 - **En public** : cérémonieux. **En privé** : compte jusqu’à huit avant de répondre.
 - **Qualités** : droiture. **Défauts** : se punit. **Peur** : lui-même.
@@ -290,6 +365,7 @@ Chacun suit cinq étapes de lien : **1** première rencontre, **2** apprentissag
 - **Évolution** : se pardonner. **Actes** : 1 il refuse un combat ; 3 NULL lui offre d’oublier sa colère ; 4 il s’en sert pour protéger.
 
 ### Mako Taylor — natation — « l’anxiété »
+- **Famille** : le Stade.
 - **Enfance** : Sydney, trois frères surfeurs. **Passion** : sous l’eau, on n’entend plus personne. **Premier Spark** : une vague dans un évier.
 - **En public** : moqueuse, sûre d’elle. **En privé** : vomit avant chaque finale et arrive toujours les cheveux mouillés pour qu’on ne voie rien.
 - **Qualités** : courage réel. **Défauts** : ment quand on lui demande si ça va. **Peur** : le départ, pas l’eau.
@@ -298,6 +374,7 @@ Chacun suit cinq étapes de lien : **1** première rencontre, **2** apprentissag
 - **Évolution** : le dire. **Actes** : 1 elle l’avoue à moitié ; 3 elle abandonne une course ; 4 elle tremble et part quand même.
 
 ### Ewan MacRae — golf — « après avoir tout gagné »
+- **Famille** : le Stade. Le golf y passe pour un sport de jardinier ; ça l’arrange.
 - **Enfance** : St Andrews, un père gardien du parcours. **Premier Spark** : une balle qui attend le vent.
 - **En public** : poli, lointain. **En privé** : ses trophées servent de pots de fleurs.
 - **Qualités** : calme, ironie tendre. **Défauts** : s’ennuie, et cela se voit. **Peur** : que ce soit fini.
@@ -306,6 +383,7 @@ Chacun suit cinq étapes de lien : **1** première rencontre, **2** apprentissag
 - **Évolution** : planter au lieu de gagner. **Actes** : 1 un dix-neuvième trou absurde ; 3 il démissionne de la Fédération ; 4 il porte le sac de quelqu’un d’autre.
 
 ### Venus Perera — maquillage — « le regard des autres »
+- **Famille** : l’Atelier. Première année où le maquillage est accepté : on lui demande de « faire ses preuves ».
 - **Enfance** : Colombo, le salon de sa tante. Une tache de naissance qu’on lui apprenait à couvrir. **Premier Spark** : un lotus de poudre qui s’ouvre.
 - **En public** : aplomb, élégance. **En privé** : ne sort jamais sans maquillage, et s’en veut.
 - **Qualités** : voit les gens. **Défauts** : juge vite, s’excuse mal. **Peur** : le miroir du matin.
@@ -314,7 +392,8 @@ Chacun suit cinq étapes de lien : **1** première rencontre, **2** apprentissag
 - **Évolution** : se montrer. **Actes** : 1 l’atelier du festival ; 3 une campagne cruelle ; 4 l’entrée sans fard.
 
 ### Alessia Moretti — fresque — « l’art au-delà du score »
-Elle tient dans l’histoire la place prévue pour Elio. Elle n’est pas encore jouable : ici, une artiste invitée.
+- **Famille** : l’Atelier. « Pas de peinture sur le terrain » : elle négocie.
+Elle tient dans l’histoire la place prévue pour Elio. Onzième combattante et onzième coach, son mur est en plein air, à l’ouest de l’académie.
 - **Enfance** : une cité portuaire italienne, des murs gris, une voisine qui lui donne ses fonds de pots. **Premier Spark** : un poisson peint qui change de mur.
 - **En public** : grande voix, grands gestes. **En privé** : efface la nuit ce qu’elle a peint le jour.
 - **Qualités** : fait peindre ceux qui « ne savent pas ». **Défauts** : ne finit pas, ou jamais. **Peur** : que ça ne serve à rien.
@@ -322,19 +401,21 @@ Elle tient dans l’histoire la place prévue pour Elio. Elle n’est pas encore
 - **Liens** : Venus ; Fiona, qui lui apprend le nom d’une couleur.
 - **Évolution** : laisser un mur fini. **Actes** : 1 la fresque collective du festival, qui reste au centre-ville ; 4 la vasque.
 
+**D’une famille à l’autre** : Lin et Naël (deux secondes de trop, ou deux secondes de plaisir), Aya et Arun (trois saluts contre un sac de frappe), Téo et Venus (la revanche), Malo et Alessia (le modèle qui n’ose pas respirer), Yara et tout le monde.
+
 **Ce qu’ils vivent sans nous** : les cartes du jeudi (Naël, Téo, Ewan arbitre), le thé d’Aya et Lin, le toit réparé par Malo, Mako qui apprend à flotter à Arun, Venus et Yara qui rient trop fort pendant les cérémonies.
 
 ## 13. Les cinq actes
 
 **Acte 1 — L’étincelle qui ne devait pas exister.** Le quotidien, l’amitié, l’académie, l’annonce des Jeux, les premières anomalies. *Révélé* : des gens masqués enlèvent des jeunes et possèdent des dossiers. *Suggéré* : le protagoniste a plusieurs couleurs. *Tu* : pourquoi.
 
-**Acte 2 — Le poids des Héritiers.** Interacadémiques, Hautecime et Port-Vermeil. La famille Tendo, Isaure, Ruy, le violoncelle de la mère. Les premiers tests volés. *Révélé* : le nom NULL. *Bascule* : Kaï refuse une place obtenue par son nom.
+**Acte 2 — Le poids des Héritiers.** Interacadémiques, Hautecime et Port-Vermeil. La famille Tendo, Isaure, Ruy, le violoncelle de la mère. Les premiers tests volés. *Révélé* : le nom NULL. *Bascule* : Kaï refuse une place obtenue par son nom. *Familles* : à Hautecime, presque tout le monde est de la Voie ; Isaure se demande qui paie les bourses des autres.
 
-**Acte 3 — Le prix du talent.** Sélections nationales. Classements truqués, disciplines dressées les unes contre les autres. Un coach perd gros. Vesper parle. *Révélé* : le transfert existe et ce qu’il coûte. *Bascule* : la victoire de Genji.
+**Acte 3 — Le prix du talent.** Sélections nationales. Classements truqués, disciplines dressées les unes contre les autres. Un coach perd gros. Vesper parle. *Révélé* : le transfert existe et ce qu’il coûte. *Bascule* : la victoire de Genji. *Familles* : les classements truqués servent à les monter les unes contre les autres. La Fédération demande au protagoniste d’en choisir une.
 
-**Acte 4 — Les Spark Olympiques.** Le tournoi, les arcs des coachs, l’opération de NULL pendant la finale. *Révélé* : Norden. *Bascule* : le protagoniste s’allume de plusieurs couleurs devant le monde entier.
+**Acte 4 — Les Spark Olympiques.** Le tournoi, les arcs des coachs, l’opération de NULL pendant la finale. *Révélé* : Norden. *Familles* : le jour de la vasque, il n’a pas de rang où se mettre ; des gens des quatre rangs se poussent. *Bascule* : le protagoniste s’allume de plusieurs couleurs devant le monde entier.
 
-**Acte 5 — Ce qui nous rend humains.** La grande phrase tombe. CHIMÈRE-09. Naoki, Cyprien et les Dormants. *Révélé* : ce que sont les Divergents, et qu’ils ne sont pas rares. *Fin* : on retire la phrase du mur de Seichō ; personne ne sait quoi mettre à la place, et on laisse le mur vide un moment.
+**Acte 5 — Ce qui nous rend humains.** La grande phrase tombe. CHIMÈRE-09. Naoki, Cyprien et les Dormants. *Révélé* : ce que sont les Divergents, et qu’ils ne sont pas rares. *Fin* : on garde les quatre drapeaux, plus personne ne coche de case, et on retire la phrase du mur de Seichō ; personne ne sait quoi mettre à la place, et on laisse le mur vide un moment.
 
 **Conflits à venir, posés dès l’acte 1** : le dixième emplacement vide des trophées, le registre volé, l’étui dans l’entrée, la dalle de Lin, la prise au crayon d’Aya, le pendentif.
 
@@ -357,6 +438,8 @@ Onze jours. Le temps n’avance qu’aux moments importants, jamais tout seul : 
 | 10+ | Exploration libre | `libre` | au choix |
 
 Le premier duel contre Kaï quitte le pont pour le gymnase : au pont, il y a maintenant la course pour arriver à l’heure. Sa présentation et la joute verbale ont lieu devant le portrait de son père.
+
+**La cérémonie** (chapitre 3) : la directrice présente les quatre familles dans l’amphithéâtre. La Voie bouge comme une seule personne, le Ring s’affronte, le Stade fait lever la salle avant d’avoir commencé, l’Atelier est accueilli par des bavardages et repeint les gradins. Puis les drapeaux, et l’étoile du sac qui hésite.
 
 **Les incidents du festival** (cinq, tous pris pour des accidents) : l’appareil de mesure en panne, la fiche de Saki effacée, le visiteur qui photographie, un résultat inversé au tableau, le stand scientifique vidé. Fiona en compte deux de trop.
 
@@ -391,10 +474,16 @@ Le premier duel contre Kaï quitte le pont pour le gymnase : au pont, il y a mai
 
 ## 16. Écrire une réplique
 
-- Courte. Une idée. Si elle explique, on la coupe.
-- Une réaction du corps vaut mieux qu’un adjectif.
-- On a le droit de mentir, de se tromper, de se taire, de changer d’avis.
-- Une blague peut suivre une peur ; elle ne l’annule pas.
+Le ton validé par Alexandre le 30 décembre 2026 : **on parle comme on parle**.
+
+- Chaleureux, direct, simple. Les phrases s’enchaînent ; on s’adresse au joueur, on lui demande son avis, on s’excuse d’avoir trop parlé.
+- Environ 150 signes au plus par boîte.
+- On évite les effets d’écriture : maximes, phrases à chute, « ce n’est pas X, c’est Y », trois exemples d’affilée, sous-entendus que personne ne comprend.
+- **Des blagues crédibles**, qui pourraient arriver à de vraies personnes. Rien d’absurde. Quand on enlève une blague, on la remplace par quelque chose qui sert l’histoire.
+- Si on cache les noms, on doit savoir qui parle.
+- On ne sait pas si le joueur est une fille ou un garçon : aucun accord au masculin quand on lui parle ou qu’on parle de lui.
+- Une réaction du corps vaut mieux qu’un adjectif. On a le droit de mentir, de se tromper, de se taire, de changer d’avis.
+- Une scène grave reste grave.
 - Personne ne sait ce qu’il n’a pas vu. Vérifier le tableau du § 14.
 - Un échec du joueur mérite une scène au moins aussi bonne que sa réussite.
 - Français et anglais américain ensemble. L’anglais n’est pas une traduction : c’est la même blague, racontée par quelqu’un d’autre.

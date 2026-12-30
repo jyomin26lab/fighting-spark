@@ -191,6 +191,20 @@ Une ligne par habitant, ou par duo quand l’un répond à l’autre. L’humour
 | Côme (Cosmo), Solal | Footballeurs, parlent en courant | Appels de balle |
 | Elouan | Fait visiter, voix de guide | Guide touristique |
 | Virgile (Virgil), Hedwige, Tancrède (Tancred) | Coureurs de piste : persuadé de gagner, amusée, dernier et fier | Essoufflés, chacun son débit |
+| **Les quatre familles** | | |
+| Shion, délégué de la Voie | 16 ans, très poli, drôle sans le chercher | Phrases entières, presque aucune contraction |
+| Maxence, délégué du Ring | 16 ans, parle comme on appelle quelqu’un de l’autre côté de la rue | Fort et tendre |
+| Clémence (Clemence), déléguée du Stade | 15 ans, franche, un peu lasse qu’on la croie riche | Dry, puis un vrai sourire |
+| Noémie (Naomi), déléguée de l’Atelier | 15 ans, trois idées par phrase, s’excuse vite | Rapide, se coupe elle-même |
+| Swann | 13 ans, doux et précis, s’anime dès qu’on parle de fil | Léger, jamais plaintif |
+| Cassius | 16 ans, frime devant les autres, voix plus basse quand il dit la vérité | Deux voix : la bande, puis seul |
+| Dylan | 15 ans, suit la blague, puis la regrette | Traînant, puis gêné |
+| M. Marceau (Mr. Marceau) | Ancien champion, lent, cherche ses mots avec son fils | Grave, une émotion retenue |
+| Honoré (Honore) et Raymond | Vieux amis qui se disputent : l’un solennel, l’autre bourru | Bickering, jamais méchant |
+| Romy, Ousmane, Judith | 13 et 14 ans : elle s’emballe, il répond à plat, elle hésite puis ose | Trois débits bien différents |
+| Maud | 17 ans, timide, rit d’elle-même | Doux, s’essouffle quand elle est heureuse |
+| Axel | 18 ans, star bon perdant, grand rire | Easygoing, généreux |
+| Ludivine | Journaliste, marche en parlant | Débit de radio |
 
 Les coachs gardent leur voix et leur fiche ci-dessus ; à l’académie, ils parlent plus bas qu’en combat.
 
