@@ -427,6 +427,7 @@ Le joueur choisit à tout moment entre regarder autour de lui, être guidé, ou 
 - **Le guide n’agit jamais** : ni porte ouverte, ni dialogue, ni combat à la place du joueur. Le moindre geste du joueur arrête la course.
 - **Pas de voyage immédiat** vers l’inconnu, ni pendant une étape grave (`acte1`, `guidage.grave`).
 - **Une scène de rue ne retient personne.** Elle commence loin, se comprend sans s’arrêter et se termine seule. Une à la fois, plus d’une minute de calme entre deux. En ajouter une : une entrée dans `LISTE` et ses textes.
+- **Caméra tournée par le joueur** — `monde.tourner` est la seule entrée (stick droit dans `recit.bouger`, souris et doigt par `story.tourner`). Elle ajoute `eye.orbit` et `eye.tilt` au cadre du lieu ; à zéro, le cadre d’origine ne change pas. Dehors, un mur derrière l’objectif la rapproche. Dedans, elle reste sous le plafond et entre les murs donnés par `salle()` (`lieu.murs`). Un décor se regarde donc de tous les côtés. Contrôle : `node tests/navigation.mjs cas caméra`.
 - **Aucun mouvement de caméra obligatoire.** Une pression l’abrège, l’option « Caméra qui accompagne » l’enlève.
 - **Après tout changement de décor, de rue ou de collision** : `node chemins.mjs <lieu>`, et `node cartes.mjs <quartier>` si son allure change. Un mur oublié ferait courir le héros dedans.
 - `#navigation` (développement) dessine le sol praticable, le chemin, les raccourcis fermés et les endroits où la course a buté.

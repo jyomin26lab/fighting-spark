@@ -95226,7 +95226,7 @@ const matieres=(()=>{
 // HISTOIRE, LE MOTEUR DU MONDE. Un lieu est maçonné par morceaux (une seule géométrie par morceau), ses objets répétés sont des instances, et tout
 // ce qui arrête un corps est une boîte tournée ou un cylindre rangé dans une grille. Rien ici ne connaît l'intrigue : voir story/recit.js.
 const monde=(()=>{
- const T=THREE,{sin,cos,PI,max,min,abs,floor,ceil,round,hypot,atan2,sqrt}=Math,TAU=PI*2,mix=(a,b,k)=>a+(b-a)*k,ease=k=>k*k*(3-2*k);
+ const T=THREE,{sin,cos,PI,max,min,abs,floor,ceil,round,hypot,atan2,sqrt,acos,tan}=Math,TAU=PI*2,mix=(a,b,k)=>a+(b-a)*k,ease=k=>k*k*(3-2*k);
  const noise=n=>{const v=sin(n*127.1+311.7)*43758.5453;return v-floor(v)};
  // Le vent et la houle suivent l'horloge du monde ; chacun s'arrête à part dans le diagnostic du rendu.
  const uT={value:0},souffle=()=>({arret:false,get value(){return this.arret?0:uT.value}}),vent=souffle(),houle=souffle();
@@ -95609,28 +95609,40 @@ const monde=(()=>{
 
  // ── Caméra trois-quarts. Elle suit de loin, change de réglage selon l'endroit, et se rapproche ou monte quand un mur cache le joueur.
  const lens=new T.PerspectiveCamera(40,16/9,.2,520),V=T.Vector3;
- const eye={x:0,y:0,z:0,dist:11,pitch:.42,yaw:0,fov:42,k:0,orbit:0,cote:0,elan:0,av:[0,0]};let shot=null;
+ const eye={x:0,y:0,z:0,dist:11,pitch:.42,yaw:0,fov:42,k:0,orbit:0,tilt:0,cote:0,elan:0,av:[0,0]};let shot=null;
  function vueAt(L,x,z){for(const v of L.def.vues||[])if(x>=v.x0&&x<=v.x1&&z>=v.z0&&z<=v.z1)return {...L.def.cam,...v};return L.def.cam}
  function blocked(L,x,y,z,d,p,w){const cp=cos(p),n=ceil(d/.7);for(let i=2;i<=n;i++){const k=i/n*d;if(L.inside(x+sin(w)*cp*k,y+sin(p)*k,z+cos(w)*cp*k))return k}return 0}
+ // Le joueur tourne la caméra : tout le tour, et du ras du sol, le regard levé, jusque presque à la verticale. Elle reste où il la laisse.
+ const BAS=-.12,HAUT=1.25,RAS=.1,PRES=3.4;
+ function tourner(L,h,dx,dy){
+  const p=vueAt(L,h.x,h.z).pitch,o=eye.orbit,t=eye.tilt;eye.orbit=atan2(sin(o+dx),cos(o+dx));eye.tilt=max((L.def.interieur?RAS:BAS)-p,min(HAUT-p,t+dy));
+  eye.yaw+=eye.orbit-o;eye.pitch+=eye.tilt-t;
+ }
  function suivre(L,h,snap){
   eye.sol=L.def.terrain||L.def.sol;
   const v=vueAt(L,h.x,h.z),k=snap?1:.07,hx=h.x+(v.dx||0),hy=h.y+(v.haut??1.15),hz=h.z+(v.dz||0);
   // Dehors, elle se tourne un peu du côté où l'on va et prend du champ quand on sprinte : on voit venir la rue au lieu de la longer à l'aveugle. Réglage « Caméra qui accompagne ».
   const suit=L.def.vaste&&cfg.camera&&!v.fixe,marche=h.moved>.03,vite=suit&&marche?min(1,h.moved/SPRINT):0;if(snap)eye.cote=eye.elan=0;
-  eye.cote+=((suit&&marche?-.5*cos(h.turn)*min(1,h.moved/RUN):suit?eye.cote:0)-eye.cote)*.022;eye.elan+=((vite>.85?velo.etat?2:1:0)-eye.elan)*.03;
-  const yaw=(v.yaw||0)+eye.cote+eye.orbit;let d=v.dist*(1+.3*(eye.recul||0)+.14*eye.elan),p=v.pitch; // recul : on prend du champ pour voir qui arrive
-  if(blocked(L,h.x,h.y+1.1,h.z,d,p,yaw)){let ok=false;for(const q of [.18,.36,.54,.72])if(p+q<1.35&&!blocked(L,h.x,h.y+1.1,h.z,d*.95,p+q,yaw)){p+=q;d*=.95;ok=true;break}if(!ok){p=min(1.3,p+.3);d=max(3.6,(blocked(L,h.x,h.y+1.1,h.z,d,p,yaw)||d)-.8)}}
-  if(v.x0f!=null){eye.x+=0}
+  const cap=h.turn-(v.yaw||0)-eye.orbit;eye.cote+=((suit&&marche?-.5*cos(cap)*min(1,h.moved/RUN):suit?eye.cote:0)-eye.cote)*.022;eye.elan+=((vite>.85?velo.etat?2:1:0)-eye.elan)*.03;
+  const yaw=(v.yaw||0)+eye.cote+eye.orbit;let d=v.dist*(1+.3*(eye.recul||0)+.14*eye.elan),p=v.pitch+eye.tilt; // recul : on prend du champ pour voir qui arrive
+  // Un mur derrière l'objectif : tournée par le joueur, la caméra garde son angle et se rapproche ; sinon, ou le dos au mur, elle passe au-dessus.
+  const mur=blocked(L,h.x,h.y+1.1,h.z,d,p,yaw);if(mur>PRES&&(eye.orbit||eye.tilt))d=min(d,mur-.6);
+  else if(mur){let ok=false;for(const q of [.18,.36,.54,.72])if(p+q<1.35&&!blocked(L,h.x,h.y+1.1,h.z,d*.95,p+q,yaw)){p+=q;d*=.95;ok=true;break}if(!ok){p=min(1.3,p+.3);d=max(3.6,(blocked(L,h.x,h.y+1.1,h.z,d,p,yaw)||d)-.8)}}
   // Le regard devance le pas, davantage vers le bas de l'écran, où l'on voit le moins loin.
-  const lead=snap?0:suit?1.1+1.5*vite:1.1,bas=suit&&sin(h.turn)<0?1.25:.6,X=v.fixe?v.fixe[0]:max(v.bx0??-1e9,min(v.bx1??1e9,hx+cos(h.turn)*lead*(h.moved>.05?1:0))),Z=v.fixe?v.fixe[1]:max(v.bz0??-1e9,min(v.bz1??1e9,hz-sin(h.turn)*lead*bas*(h.moved>.05?1:0)));
-  eye.x+=(X-eye.x)*(snap?1:.12);eye.y+=(hy-eye.y)*(snap?1:.12);eye.z+=(Z-eye.z)*(snap?1:.12);eye.dist+=(d-eye.dist)*k;eye.pitch+=(p-eye.pitch)*k;eye.yaw+=atan2(sin(yaw-eye.yaw),cos(yaw-eye.yaw))*k;eye.fov+=(v.fov-eye.fov)*k;
+  const lead=snap?0:suit?1.1+1.5*vite:1.1,bas=suit&&sin(cap)<0?1.25:.6,vaX=hx+cos(h.turn)*lead*(h.moved>.05?1:0),vaZ=hz-sin(h.turn)*lead*bas*(h.moved>.05?1:0);
+  // Le cadre d'une pièce est réglé pour sa vue de face : plus la caméra tourne, plus elle le quitte pour suivre le joueur.
+  const tour=min(1,abs(eye.orbit)/.6),X=v.fixe?v.fixe[0]:mix(max(v.bx0??-1e9,min(v.bx1??1e9,vaX)),vaX,tour),Z=v.fixe?v.fixe[1]:mix(max(v.bz0??-1e9,min(v.bz1??1e9,vaZ)),vaZ,tour);
+  // Dedans, tournée, elle descend sous les poutres et reste entre les murs : elle se rapproche, puis monte. Seul le quatrième, à claire-voie, se traverse.
+  if(L.murs){const [x0,z0,x1,H]=L.murs;d=mix(d,min(d,max(PRES,(H-1.4)/sin(p))),tour);const s=sin(yaw),c=cos(yaw),a=max(.3,min(s>.01?(x1-.3-X)/s:s<-.01?(x0+.3-X)/s:1e9,c<-.01?(z0+.3-Z)/c:1e9));if(d*cos(p)>a){d=max(PRES,a/cos(p));p=max(p,min(1.35,acos(min(1,a/d))))}}
+  eye.x+=(X-eye.x)*(snap?1:.12);eye.y+=(hy-eye.y)*(snap?1:.12);eye.z+=(Z-eye.z)*(snap?1:.12);eye.dist+=(d-eye.dist)*(d<eye.dist&&(mur||L.murs)?max(k,.2):k);eye.pitch+=(p-eye.pitch)*k;eye.yaw+=atan2(sin(yaw-eye.yaw),cos(yaw-eye.yaw))*k;eye.fov+=(v.fov-eye.fov)*k;
  }
  // Cadre du moment : celui du récit (shot : {p,l,f}) fondu avec celui de l'exploration.
  const at=new V(),to=new V();
  function cadre(shake=0){
-  const cp=cos(eye.pitch);at.set(eye.x+sin(eye.yaw)*cp*eye.dist,eye.y+sin(eye.pitch)*eye.dist,eye.z+cos(eye.yaw)*cp*eye.dist);to.set(eye.x,eye.y,eye.z);let fov=eye.fov;
+  const p=max(RAS,eye.pitch),cp=cos(p);at.set(eye.x+sin(eye.yaw)*cp*eye.dist,eye.y+sin(p)*eye.dist,eye.z+cos(eye.yaw)*cp*eye.dist);to.set(eye.x,eye.y,eye.z);let fov=eye.fov;
   // Dans une pente, la caméra monte ce qu'il faut pour que le terrain ne passe jamais devant le personnage.
   if(eye.sol)for(const q of [.3,.5,.75,1])at.y=max(at.y,to.y+(eye.sol(mix(to.x,at.x,q),mix(to.z,at.z,q))+.7-to.y)/q);
+  to.y+=eye.dist*tan(p-eye.pitch); // au ras du sol, c'est le regard qui se lève
   if(shot){const k=ease(min(1,max(0,shot.k)));at.lerp(shot.p,k);to.lerp(shot.l,k);fov=mix(fov,shot.f,k)}
   if(shake){at.x+=shake*(noise(uT.value*60)-.5);at.y+=shake*(noise(uT.value*61+4)-.5)}
   lens.position.copy(at);lens.lookAt(to);if(shot?.roll)lens.rotateZ(shot.roll*min(1,shot.k));lens.fov=fov;lens.near=pres(at.distanceTo(to));lens.updateProjectionMatrix();lens.updateMatrixWorld();
@@ -95661,7 +95673,7 @@ const monde=(()=>{
   if(soleil){const [a,h,c]=soleil;b.at(350*cos(a),h,350*sin(a),-a-PI/2,()=>{b.disc?.call;const q=[...Array(18)].map((_,i)=>[17*cos(i/18*TAU),17*sin(i/18*TAU)]);for(let i=0;i<18;i++){const e=q[i],f=q[(i+1)%18];b.tri([0,0,0],[e[0],e[1],0],[f[0],f[1],0],c);b.tri([0,0,0],[f[0],f[1],0],[e[0],e[1],0],c)}})}
   const m=new T.Mesh(b.geo(),basic);m.renderOrder=-4;g.add(m);g.visible=false;world.add(g);return domes[key]=g;
  }
- return {T,Moule,Kit,instances,Habitant,Figurant,figure,poussiere,vole,uPas,dehors,cuit:f=>baked.has(f.key||JSON.stringify([f.look,f.geste,f.id])),props,prop,lieu,places,connu,open,lens,eye,cadre,pres,percer,suivre,vueAt,ciel,emprunte,venir,partir,SURFACE_LAYERS,vent,houle,attach,dress,shade,noise,mix,ease,uT,pierre,terre,lueur,feuille,papier,peinture,vitre,eau,coupe,fiche,WALK,RUN,SPRINT,
+ return {T,Moule,Kit,instances,Habitant,Figurant,figure,poussiere,vole,uPas,dehors,cuit:f=>baked.has(f.key||JSON.stringify([f.look,f.geste,f.id])),props,prop,lieu,places,connu,open,lens,eye,cadre,tourner,pres,percer,suivre,vueAt,ciel,emprunte,venir,partir,SURFACE_LAYERS,vent,houle,attach,dress,shade,noise,mix,ease,uT,pierre,terre,lueur,feuille,papier,peinture,vitre,eau,coupe,fiche,WALK,RUN,SPRINT,
   get here(){return here},set here(v){here=v},get shot(){return shot},set shot(v){shot=v}};
 })();
 
@@ -97279,7 +97291,7 @@ const interieurs=(()=>{
  const dedans=(light,def)=>{const o=light==='labo'?0x0d1a24:0x231712,nuit=['dedans_'+light,{haut:o,bas:o,sol:o,n:0}];return {pas:light==='labo'?'carrelage':'bois',...def,interieur:1,heures:{aube:{light,ciel:nuit},matin:{light,ciel:nuit},...Object.fromEntries(['soir','nuit'].map(h=>[h,{light:light==='foyer'?'foyer_soir':light,ciel:nuit}]))}}};
  // Sol et trois murs. trous : [x0,x1] passages dans le mur du fond ; cote : passages [z0,z1] des murs latéraux {o,e}.
  function salle(k,x0,z0,x1,z1,h,{sol=[0xd8a468,0xcc965a,0xe0b078],mur=0xf4e8d2,bas=0xb88050,lattes=1,trous=[],o,e,plinthe=.9,carreaux,papier}={}){
-  const b=k.b,W=x1-x0,D=z1-z0;b.interieur=true;
+  const b=k.b,W=x1-x0,D=z1-z0;b.interieur=true;k.lieu.murs=[x0,z0,x1,h];
   if(carreaux)b.en('carreau',()=>{const nx=round(W/carreaux),nz=round(D/carreaux);for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)b.rect(x0+W*i/nx,z0+D*j/nz,x0+W*(i+1)/nx,z0+D*(j+1)/nz,0,sol[(i+j)%2])});
   else{const n=round(D/.42);for(let j=0;j<n;j++){let x=x0;let i=0;while(x<x1){const w=min(x1-x,2.2+2*noise(j*3.1+i*7.7)),Z=z0+D*j/n;b.rect(x,Z,x+w-.03,Z+D/n-.03,0,sol[floor(noise(i*5+j*2.3)*sol.length)]);x+=w;i++}}b.rect(x0,z0,x1,z1,-.012,shade(sol[0],.6))}
   // Au bord ouvert, le sol se perd dans l'ombre ; au-dessus de la corniche, les murs aussi : la pièce n'est plus une boîte posée dans le noir.
@@ -98530,11 +98542,12 @@ const recit=(()=>{
   if(L?.id==='foyer'&&id==='residentiel')velo.rentrer();
   if(L){L.root.visible=false;for(const h of gens)h.hide()}
   if(hikari.all[id]){while(!hikari.avancer(id,1e9,x,z));hikari.menage(id)}
-  L=monde.here=monde.open(id);const big=L.def.morceaux.length>1;
+  // D'un quartier à l'autre, la caméra tournée par le joueur garde son cap. Un intérieur a son propre cadre.
+  const cap=L?.def.vaste&&eye.orbit?eye.yaw-eye.cote:null;L=monde.here=monde.open(id);if(!L.def.vaste||cap==null)eye.orbit=0;else{const a=cap-(monde.vueAt(L,x,z).yaw||0);eye.orbit=atan2(sin(a),cos(a))}if(!L.def.vaste)eye.tilt=0;const big=L.def.morceaux.length>1;
   if(L.def.vaste);else if(big){for(const m of L.def.morceaux)if(hypot(m.x-x,m.z-z)-m.r<46)L.build(m)}else L.load(0,0,0,true);
   Object.assign(hero,{x,z,dir,turn:dir,path:null,moved:0,net:true,visible:true,geste:'attente',humeur:'calme',couche:false,mime:null,oeilMi:null,haut:0,lx:null,lz:null,trace:[[x,z]],driven:true});hero.y=L.ground(x,z,9);
   seuil=L.spots.find(s=>s.vers&&hypot(s.x-x,s.z-z)<s.r)||null;P.lieu={id,x,z,dir};peupler();
-  suite.forEach((h,i)=>{Object.assign(h,{x,z,at:null,rang:i+1,suit:hero,path:null})});monde.shot=null;eye.orbit=0;monde.suivre(L,hero,true);
+  suite.forEach((h,i)=>{Object.assign(h,{x,z,at:null,rang:i+1,suit:hero,path:null})});monde.shot=null;monde.suivre(L,hero,true);
  }
  // Les gens présents ici, à ce moment de l'histoire. Un habitant déjà connu garde son corps : le modèle n'est fabriqué qu'une fois.
  function peupler(){
@@ -98690,7 +98703,7 @@ const recit=(()=>{
  // Le joueur marche : stick à fond ou clavier, il court ; à moitié ou bouclier tenu, il marche.
  function bouger(u){
   u=encas.pas(navigation.conduire(u));
-  const X=u?.x||0,Y=u?.y||0,m=min(1,hypot(X,Y)),w=eye.yaw;eye.orbit=mix(eye.orbit,(u?.rx||0)*-.7,.08);if(abs(eye.orbit)<.004)eye.orbit=0;
+  const X=u?.x||0,Y=u?.y||0,m=min(1,hypot(X,Y)),rx=u?.rx||0,ry=u?.ry||0;if(rx||ry)monde.tourner(L,hero,-.05*rx*abs(rx),-.03*ry*abs(ry));const w=eye.yaw;
   if(!velo.rouler(u,X,Y,m,w)){hero.driven=true;const px=hero.x,pz=hero.z,top=m<.12||veil.k>.5?0:m<.72||u.guard?WALK*max(.55,min(1,m/.6)):(L.def.interieur?RUN*.74:u.sprint?SPRINT:RUN)*Regles.allure(P);
   hero.elan=(hero.elan||0)+(top-(hero.elan||0))*(top?.16:.3);if(hero.elan<.004)hero.elan=0;
   if(top){const dx=cos(w)*X-sin(w)*Y,dz=-sin(w)*X-cos(w)*Y;hero.dir=atan2(-dz,dx)}
@@ -98761,7 +98774,7 @@ const recit=(()=>{
  // devant : quand un écran le montre de près (profil, sac, niveau), personne ne passe entre l'objectif et lui.
  function mondeVu(t){
   const D=L.def.heures[P.heure]||L.def.heures.matin,free=monde.shot,F=free?.p||hero;
-  clearWorld();L.root.visible=true;monde.cadre(flou);monde.percer(L,hero,!free&&!L.def.interieur);if(L.def.vaste)hikari.fondre(L,free||veil.k>.9);const cx=lens.position.x,cz=lens.position.z;
+  clearWorld();L.root.visible=true;monde.cadre(flou);monde.percer(L,hero,!free&&(!L.def.interieur||!!eye.orbit));if(L.def.vaste)hikari.fondre(L,free||veil.k>.9);const cx=lens.position.x,cz=lens.position.z;
   for(const a of L.anims){const d=hypot(a.x-cx,a.z-cz);a.o.visible=!a.o.userData.range&&d<a.far+(free?20:8);if(a.o.visible)a.fn(a.o,t)}
   const sky=monde.ciel(...(L.def.interieur&&free&&free.k>.5&&act.ambiance==='veille'?NUIT:D.ciel));sky.visible=true;sky.position.set(cx,0,cz);if(L.def.horizon)hikari.horizon(L.id,P.heure).position.set(cx,(L.def.base||0)-1,cz);
   monde.dehors.value.setRGB(...DEHORS[P.heure]||[1,1,1]);monde.uPas.value.set(hero.x,hero.y,hero.z);monde.vole(t);hero.draw(t);let made=0;const devant=over&&free&&!over.plein?hypot(hero.x-cx,hero.z-cz)+1.6:0;for(const h of gens){const loin=hypot(h.x-cx,h.z-cz),seen=loin>devant&&loin<(h.loin||44)*(free?1.9:1);if(!seen){h.hide();continue}if(!h.rig){if(made++&&veil.k<1)continue}
@@ -104705,6 +104718,9 @@ const story=(()=>{
   nav(cmd,d){if(screenId==='histoire'){if(cine.passage.on){if(cmd==='ok'||cmd==='back')cine.passage.passer()}else menus.sauvegardes.nav(cmd,d)}else recit.nav(cmd,d)},
   // Smash ou spécial tenu : sprint.
   step(u){entree=u;if(screenId==='histoire'){if(!cine.passage.pas())menus.sauvegardes.step();return}if(u)u.sprint=u.heavy||u.special;recit.step(u)},
+  // Glisser la souris ou un doigt sur l'image tourne la caméra, en promenade seulement.
+  get promene(){return screenId==='aventure'&&!!recit.L&&!recit.scene&&!recit.over},
+  tourner(dx,dy){if(this.promene)monde.tourner(recit.L,recit.hero,-.004*dx,.003*dy)},
   draw(t){if(screenId==='histoire'){if(cine.passage.on)cine.passage.draw(t);else menus.sauvegardes.draw(t)}else recit.draw(t)},
   hover(z){if(screenId==='histoire')menus.sauvegardes.hover?.(z);else recit.hover(z)},
   // Combat : mêmes règles que le reste du jeu, préparées par combat.js.
@@ -104998,17 +105014,23 @@ function pointer(e){
  const [x,y]=pointAt(e);
  return zones.find(z=>x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<z.y+z.h);
 }
+// Caméra de l'Histoire à la souris ou au doigt : la prise en cours. Un glissé n'est pas un clic.
+let prise=null;
 front.onpointermove=e=>{
  if(screenId==='setup'){setup.pointer('move',...pointAt(e),e);return}
- const z=pointer(e);front.style.cursor=z?'pointer':'default';
+ if(prise&&e.buttons){
+  if(e.pointerId!==prise.id)return;const [x,y]=pointAt(e);prise.loin||=Math.hypot(x-prise.x0,y-prise.y0)>10;
+  if(prise.loin)story.tourner(x-prise.x,y-prise.y);prise.x=x;prise.y=y;return}
+ const z=pointer(e);front.style.cursor=z?'pointer':story.promene?'grab':'default';
  if(e.buttons)arcade.drag(...pointAt(e));
  if(z&&z.i!=null&&screenId!=='select'&&!capture&&!arcade.busy)cursor=z.i;
  if(z&&story.handles(screenId))story.hover(z);
 };
-front.onpointerup=front.onpointercancel=e=>{if(screenId==='setup')setup.pointer('up',...pointAt(e),e)};
-front.onpointerdown=e=>{if(screenId==='setup'){if(!e.button)setup.pointer('down',...pointAt(e),e)}else if(screenId==='loading'&&!e.button)loading.click();else if(!e.button&&arcade.drag(...pointAt(e),true))front.setPointerCapture(e.pointerId)};
+front.onpointerup=front.onpointercancel=e=>{if(prise?.id===e.pointerId)prise.tenue=false;if(screenId==='setup')setup.pointer('up',...pointAt(e),e)};
+front.onpointerdown=e=>{if(screenId==='setup'){if(!e.button)setup.pointer('down',...pointAt(e),e)}else if(screenId==='loading'&&!e.button)loading.click();else if(story.promene){if(!e.button&&!prise?.tenue){const [x,y]=pointAt(e);prise={id:e.pointerId,x,y,x0:x,y0:y,tenue:true};front.setPointerCapture(e.pointerId)}}else if(!e.button&&arcade.drag(...pointAt(e),true))front.setPointerCapture(e.pointerId)};
 front.onclick=e=>{
  audioOn();if(screenId==='boot'){boot.press();return}if(screenId==='intro'){opening.press();return}if(screenId==='setup'){setup.pointer('click',...pointAt(e),e);return}
+ if(prise?.loin){prise=null;return}
  const z=pointer(e);if(!z||capture)return;
  if(story.handles(screenId)){story.hover(z);if(recit.over?.clic?.(z))return}
  if(z.i!=null&&!z.cmd){
