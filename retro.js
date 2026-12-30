@@ -93,13 +93,15 @@ const retro=(()=>{
   '5a2a14','8a4a2a','c07a4f','f0b48a','ffe0c2','7a1010','d02a1a','ff6a2a','ffb42a','ffe66a','0e3a5a','1e6ab0','4ab0f0','9ee6ff','145a32','2fa45a','8ee07a','ffffff']
   .map(h=>new T.Color('#'+h));
  const quantize=new T.ShaderMaterial({vertexShader:vert,uniforms:{tScene:{value:lowTarget.texture},uRes:{value:new T.Vector2()},uDepth:{value:1},uDither:{value:0},uPal:{value:palette},
-   tDepth:{value:lowTarget.depthTexture},tBloom:{value:bloomTargets[0].texture},uGrade:{value:0},uTone:{value:0},uExpo:{value:1},uBloom:{value:0},uLook:{value:new T.Vector4()},uAO:{value:0},uSteps:{value:4},uBlur:{value:0},uWarp:{value:[0,1,2].map(()=>new T.Vector4())},uCam:{value:new T.Vector4()}},
+   tDepth:{value:lowTarget.depthTexture},tBloom:{value:bloomTargets[0].texture},uGrade:{value:0},uTone:{value:0},uExpo:{value:1},uBloom:{value:0},uLook:{value:new T.Vector4()},uAO:{value:0},uSteps:{value:4},uBlur:{value:0},uNet:{value:new T.Vector2()},uWarp:{value:[0,1,2].map(()=>new T.Vector4())},uCam:{value:new T.Vector4()}},
   fragmentShader:`precision highp float;varying vec2 vUv;uniform sampler2D tScene;uniform vec2 uRes;uniform int uDepth;uniform float uDither;uniform vec3 uPal[32];
-   uniform sampler2D tDepth,tBloom;uniform float uGrade,uExpo,uBloom,uAO,uBlur;uniform int uTone,uSteps;uniform vec4 uLook,uCam,uWarp[3];
+   uniform sampler2D tDepth,tBloom;uniform float uGrade,uExpo,uBloom,uAO,uBlur;uniform int uTone,uSteps;uniform vec2 uNet;uniform vec4 uLook,uCam,uWarp[3];
    #include <tonemapping_pars_fragment>
    // Neutre : rien ne bouge sous .8, puis les hautes lumières se tassent en douceur sans virer au gris.
    vec3 soft(vec3 c){float p=max(c.r,max(c.g,c.b));if(p<.8)return c;float q=1.-.04/(p-.6);c*=q/p;return mix(c,vec3(q),1.-1./(.15*(p-q)+1.));}
    float depthAt(vec2 u){float d=texture2D(tDepth,u).x;return uCam.z>.5?uCam.x*uCam.y/(uCam.y-d*(uCam.y-uCam.x)):mix(uCam.x,uCam.y,d);}
+   // Mise au point d'une scène : uNet.x la distance nette, uNet.y la force. Rend le rayon du flou, en part de la hauteur.
+   float trouble(float z){return min(.014,uNet.y*.014*abs(1.-uNet.x/z));}
    float b2(vec2 a){a=floor(a);return fract(dot(a,vec2(.5,a.y*.75)));}
    float bayer(vec2 a){return b2(.5*a)*.25+b2(a);}
    void main(){
@@ -109,8 +111,11 @@ const retro=(()=>{
     if(uGrade>.5){
      float z=depthAt(vUv);
      if(uBlur>0.&&z>45.)for(int i=1;i<=12;i++){float a=float(i)*2.4;vec2 u=vUv+vec2(cos(a),sin(a))*sqrt(float(i)/12.)*uBlur*8./uRes;c+=depthAt(u)>45.?texture2D(tScene,u):c/float(i);if(i==12)c/=13.;}
+     // Un point net ne se laisse pas recouvrir par le flou derrière lui ; un premier plan flou, lui, déborde sur ce qui est net.
+     float net=0.;
+     if(uNet.y>0.){net=trouble(z);float n=1.;for(int i=1;i<=28;i++){float a=float(i)*2.4,r=.014*sqrt(float(i)/28.);vec2 u=vUv+vec2(cos(a)*uRes.y/uRes.x,sin(a))*r;float q=depthAt(u),t=trouble(q);if(q>z)t=min(t,net*2.);c+=mix(c/n,texture2D(tScene,u),smoothstep(r-.001,r+.001,t));n++;}c/=n;}
      // Occlusion : un point plus enfoncé que la moyenne de deux voisins opposés est dans un creux. Le fond, trop loin, ne compte pas.
-     if(uAO>0.&&z<uCam.y*.9){
+     if(uAO>0.&&net<.002&&z<uCam.y*.9){
       float o=0.,lim=uCam.z>.5?.34:.9,high=uCam.z>.5?uCam.w*z:uCam.w;
       for(int i=0;i<8;i++){if(i>=uSteps)break;float a=float(i)*3.1416/float(uSteps),r=(.1+.32*fract(float(i)*.618))/high;vec2 v=vec2(cos(a)*uRes.y/uRes.x,sin(a))*r;float p=z-depthAt(vUv+v),q=z-depthAt(vUv-v);if(abs(p)<lim&&abs(q)<lim)o+=clamp((p+q)*3.-.03,0.,1.);}
       c.rgb*=1.-min(.75,uAO*o/float(uSteps)*1.6)*(1.-smoothstep(37.,40.,uCam.z>.5?0.:z))*(1.-smoothstep(.8,1.3,max(c.r,max(c.g,c.b))));
@@ -228,6 +233,7 @@ const retro=(()=>{
   if(sc){renderer.getScissor(box);const kx=w/surface.width,ky=h/surface.height;lowTarget.scissor.set(box.x*kx,box.y*ky,box.z*kx,box.w*ky);lowTarget.scissorTest=true;renderer.setRenderTarget(lowTarget)}
   renderer.render(scene,camera);
   const persp=!camera.isOrthographicCamera;quantize.uniforms.uCam.value.set(camera.near,camera.far,persp?1:0,persp?2*Math.tan(camera.fov*Math.PI/360):camera.top-camera.bottom);
+  const net=camera.userData.net;quantize.uniforms.uNet.value.set(net?.d||0,net?.force||0);
   lowTarget.scissorTest=false;renderer.setRenderTarget(null);grid.value.set(0,0);
  }
  function end(t){

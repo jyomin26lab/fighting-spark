@@ -44,8 +44,12 @@ const recit=(()=>{
  const cut=(p,l,f=34,roll=0)=>{libreCam=false;rail=null;monde.shot={p:new V(...p),l:new V(...l),f,k:1,roll}};
  // Mouvement de caméra qui continue pendant que la scène avance.
  const glide=(p,l,f=34,n=90,o={})=>{const s=monde.shot,a=s&&s.k>=1?{p:s.p.clone(),l:s.l.clone(),f:s.f,roll:s.roll||0}:{p:lens.position.clone(),l:new V(eye.x,eye.y,eye.z),f:lens.fov,roll:0};
-  libreCam=false;monde.shot={p:a.p.clone(),l:a.l.clone(),f:a.f,k:1,roll:a.roll};rail={a,b:{p:new V(...p),l:new V(...l),f,roll:o.roll||0},i:0,n,e:o.e||ease};if(skip)turnRail(n)};
+  libreCam=false;monde.shot={p:a.p.clone(),l:a.l.clone(),f:a.f,k:1,roll:a.roll,net:s?.net};rail={a,b:{p:new V(...p),l:new V(...l),f,roll:o.roll||0},i:0,n,e:o.e||ease};if(skip)turnRail(n)};
  function turnRail(by=1){if(!rail||!monde.shot)return;const r=rail,s=monde.shot;r.i=min(r.n,r.i+by);const k=r.e(r.i/r.n);s.p.lerpVectors(r.a.p,r.b.p,k);s.l.lerpVectors(r.a.l,r.b.l,k);s.f=mix(r.a.f,r.b.f,k);s.roll=mix(r.a.roll,r.b.roll,k);if(r.i>=r.n)rail=null}
+ // Mise au point sur quelqu'un ou sur un point, le reste du plan s'adoucit. Dans le même plan, elle glisse de l'un à l'autre ; après une coupe, elle est déjà faite.
+ const net=(q,force=1)=>{const h=typeof q==='string'?who(q):null,p=h?null:new V(...q);monde.shot.net={v:h?()=>head(h):()=>p,force,d:monde.shot.net?.d}};
+ const axe=new V(),vise=new V();
+ function accommoder(){const s=monde.shot,n=s?.net;if(!n)return;const d=max(.3,vise.copy(n.v()).sub(s.p).dot(axe.copy(s.l).sub(s.p).normalize()));n.d=n.d==null?d:mix(n.d,d,.08)}
  const rendre=()=>{libreCam=true;rail=null};
  const act2=(id,geste,humeur)=>{const h=who(id);if(!h)return;if(geste)h.geste=geste;if(humeur)h.humeur=humeur};
  const regarde=(id,o)=>{const h=who(id),q=typeof o==='string'?who(o):o;if(!h)return;if(!q){h.lx=h.lz=null;return}h.lx=q.x;h.lz=q.z;h.ly=yeux(q)};
@@ -165,7 +169,7 @@ const recit=(()=>{
    if(!ask&&!over&&!histo&&!serre){hold=u?.pause?hold+1:max(0,hold-3);if(hold>=42){hold=0;skip=true;veil.k=1;veil.c='#000'}}
    if(!histo){let r,n=0;do r=scene.next();while(skip&&!r.done&&++n<4000);if(r.done)finir()}
   }else bouger(u);
-  press.ok=press.back=false;turnRail();
+  press.ok=press.back=false;turnRail();accommoder();
   // Entre deux plans, l'objectif revient doucement à celui de l'exploration.
   if(libreCam&&monde.shot){monde.shot.k-=1/26;if(monde.shot.k<=0)monde.shot=null}
   if(!L)return;if(!scene)for(const h of [...gens])if(h.reprise)reprendre(h);
@@ -316,7 +320,7 @@ const recit=(()=>{
  // Souris et doigt : une réponse survolée devient la réponse choisie.
  const hover=z=>{if(z?.reponse!=null&&ask)ask.i=z.reponse;else over?.hover?.(z)};
 
- const api={step,nav,draw,hover,wait,until,fade,cut,glide,rendre,joue:act2,regarde,tourne,va,place,say,choix,ouvrir,nommer,lancer,passer,aller,decouvrir,regarder,entrer,peupler,suivreMoi,who,flag,txt,pas,head,shoot,garder,log,opts,police,lignes,outXY,icone,mondeVu,
+ const api={step,nav,draw,hover,wait,until,fade,cut,glide,net,rendre,joue:act2,regarde,tourne,va,place,say,choix,ouvrir,nommer,lancer,passer,aller,decouvrir,regarder,entrer,peupler,suivreMoi,who,flag,txt,pas,head,shoot,garder,log,opts,police,lignes,outXY,icone,mondeVu,
   get hero(){return hero},set hero(h){hero=h},get P(){return P},set P(p){P=p},get L(){return L},get gens(){return gens},get foule(){return foule},get suite(){return suite},get scene(){return scene},get bandes(){return bars.h/54},set ample(v){bars.ample=v},get over(){return over},set over(v){over=v},get skip(){return skip},get dial(){return dial},get ask(){return ask},
   get decor(){return decor},set decor(f){decor=f},get acte(){return act},set acte(a){act=a},veil,set flou(v){flou=v},get cible(){return cible},get titre(){return titre},neuf:false,
   // Vide la scène : retour au menu principal.

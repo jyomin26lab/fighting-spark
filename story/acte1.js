@@ -1,7 +1,7 @@
 'use strict';
 // HISTOIRE, ACTE 1. Le scénario, dans l'ordre où on le vit : ici la première matinée, puis ce qui relie tout ; les chapitres suivants sont dans story/chapitres/. Chaque scène fait avancer P.etape (voir Partie.ETAPES) ; une scène passée change la partie de la même façon qu'une scène vue.
 const acte1=(()=>{
- const R=recit,{un}=distribution,{wait,until,fade,cut,glide,say,choix,va,place,joue,tourne,regarde,nommer}=R,{PI,sin,cos,min,max,abs,hypot,floor}=Math,S=-PI/2,N=PI/2,E=0,O=PI;
+ const R=recit,{un}=distribution,{wait,until,fade,cut,glide,net,say,choix,va,place,joue,tourne,regarde,nommer}=R,{PI,sin,cos,min,max,abs,hypot,floor}=Math,S=-PI/2,N=PI/2,E=0,O=PI;
  const P=()=>R.P,flag=R.flag,etape=e=>{P().etape=e},est=e=>P().etape===e,apres=e=>Partie.apres(P(),e),H=()=>R.hero,moi=()=>({nom:P().nom});
  // Distribution d'une scène : remplace un moment les habitants du lieu. fx : ce que la scène ajoute à l'image.
  let roles=null,fx=null,musiqueDe=null,ambiance=null,balle=null;
@@ -332,21 +332,38 @@ const acte1=(()=>{
  // Les plans du banc, pris côté grillage : de l'autre côté, on ne verrait que des dos. a, b : les deux places ; g, d : par terre.
  const auBanc=q=>cut(...({a:[[-1.5,1.55,8.15],[-3.45,1.3,6.7]],b:[[-4.4,1.55,8.15],[-2.45,1.3,6.7]],g:[[-3.5,1.35,8.1],[-5.2,.85,7.4]],d:[[-2.9,1.35,8.1],[-1.1,.85,7.4]]})[q],36);
  // Le toit, à quatre : Kaï sur son banc, face à la ville, et trois personnes qu'il n'a pas invitées.
+ // Mise en scène : on le découvre seul, de dos, devant la ville ; tant qu'il se ferme, on le regarde à travers le grillage ; à table, l'objectif passe de son côté ;
+ // la fin reprend le mouvement du début à l'envers, et ils sont quatre. Les visages se filment tous depuis le grillage : Fiona reste à gauche, le héros à droite.
+ const TOIT={
+  dos:[[-3.4,1.7,2.4],[-3.4,1.25,9],36],haut:[[-3.4,5.4,-6],[-3.4,1.2,11],40],
+  grille:[[-2.2,1.5,10.4],[-2.6,1.42,6.7],26],grille2:[[-2.4,1.5,9.9],[-2.75,1.4,6.7],24],
+  ren1:[[-4.1,1.2,8.15],[-2.2,1.62,5.3],33],ferme:[[-4.3,1.45,10.4],[-3.75,1.38,6.7],19],bento:[[-5,.98,8.1],[-3.5,.98,5.4],36],tait:[[-2.7,1.5,10.2],[-3.3,1.38,6.7],21],tait2:[[-2.85,1.48,9.5],[-3.35,1.42,6.7],18],
+  table:[[-4.3,1.3,11.8],[-3.5,.88,6.9],33],table2:[[-2.5,1.3,11.8],[-2.9,.88,6.9],33],
+  ren:[[-4.9,1.5,7.95],[-2.75,1.28,6.75],30],kai:[[-1,1.5,7.95],[-3.1,1.28,6.75],30],genji:[[-4.1,1.45,7.8],[-2.55,1.36,6.75],24],
+  aveu:[[-3.2,1.46,9.3],[-3.3,1.34,6.7],25],aveu2:[[-3.25,1.46,8.95],[-3.35,1.36,6.7],23],
+  deux:[[-3,1.4,9.6],[-2.95,1.16,6.7],30],mei:[[-2.4,.95,8.25],[-5.1,.9,7.35],23],lue:[[-6.7,1.5,8.15],[-3.7,1.2,6.8],26],
+  hero:[[-4,1.05,8.2],[-1.1,.95,7.8],25],ciel:[[-4.1,.8,9],[-3,1.5,6.7],30],ciel2:[[-3.95,.85,8.7],[-3.05,1.5,6.7],28]};
  function* toitEnsemble(){
-  const K='kai',h=H(),duel=flag('course_kai')===2,dit=(id,k,geste,humeur,o={})=>say(id,'toit_'+k,{geste,humeur,...o}),mains=[],boite=sac.objet('boite');
-  yield* fade(1,20);yield* R.aller('toit',-4.4,1.4,S);scene(un('kai',{x:-3.4,z:6.72,dir:S,geste:'assis',humeur:'calme'}),un('ren',{x:-2.4,z:.6,dir:S}),un('mei',{x:-5.8,z:.4,dir:S}));boite.position.set(-4.02,.5,6.66);R.L.root.add(boite);cut([3.4,2.6,1],[-3.6,1,6.4],40);glide([1.6,2.1,2.2],[-3.6,1.1,6.2],38,230);yield* fade(0,18);
+  const K='kai',h=H(),duel=flag('course_kai')===2,dit=(id,k,geste,humeur,o={})=>say(id,'toit_'+k,{geste,humeur,cam:false,...o}),mains=[],boite=sac.objet('boite');
+  // Un plan : son cadre, la personne nette, et parfois le lent mouvement qui le prolonge.
+  const plan=(n,q,vers,duree=300,e)=>{cut(...TOIT[n]);net(q);if(vers)glide(...TOIT[vers],duree,e&&{e})};
+  yield* fade(1,20);yield* R.aller('toit',-4.4,-7.4,S);scene(un('kai',{x:-3.4,z:6.72,dir:S,geste:'assis',humeur:'calme'}),un('ren',{x:-2.4,z:-7.6,dir:S}),un('mei',{x:-5.8,z:-7.6,dir:S}));boite.position.set(-4.02,.5,6.66);R.L.root.add(boite);cut(...TOIT.haut);glide(...TOIT.dos,230);yield* fade(0,18);
   try{
-  va('mei',[-3,4.2],{wait:false}).next();va('hero',[-4.7,4.3],{wait:false}).next();yield* va('ren',[-1.9,5.3],{});yield* until(()=>!R.who('mei').path&&!h.path,200);tourne('ren',K);cut([-7.1,1.8,7.6],[-3.9,1.2,5.5],42);yield* dit('ren',1,'enthousiaste','joie',{a:K,cam:false});yield* dit(K,2,'assis_parle','calme',{a:'ren',cam:false});
-  yield* dit('ren',3,'montre','joie',{a:K,cam:false});yield* dit(K,4,'assis_parle','calme',{a:'ren',cam:false});yield* dit('mei',5,'montre','calme',{a:K});auBanc('a');yield* dit(K,6,'assis','plisse',{a:'mei',cam:false,garde:true});yield* wait(30);
+  yield* wait(190);place('hero',-4.9,1.2,S);place('ren',-1.6,1.8,S);place('mei',-3,.6,S);plan('grille',K,'grille2',420);
+  va('mei',[-3,4.2],{wait:false}).next();va('hero',[-4.7,4.3],{wait:false}).next();yield* va('ren',[-1.9,5.3],{});yield* until(()=>!R.who('mei').path&&!h.path,200);tourne('ren',K);net('ren');yield* dit('ren',1,'enthousiaste','joie',{a:K});net(K);yield* dit(K,2,'assis_parle','calme',{a:'ren',regard:false});
+  plan('ren1','ren');yield* dit('ren',3,'montre','joie',{a:K});plan('ferme',K);yield* dit(K,4,'assis_parle','calme',{a:'ren',regard:false});plan('bento',[-4.02,.7,6.66]);yield* wait(34);net('mei');yield* dit('mei',5,'montre','calme',{a:K});
+  plan('tait',K,'tait2',170);yield* dit(K,6,'assis','plisse',{a:'mei',garde:true});yield* wait(30);
   // Assis, enfin, et chacun son repas dans les mains.
   yield* fade(1,12);boite.removeFromParent();const pose={kai:'assis_bol',ren:'assis_bol',mei:'sol_tient',hero:'sol_tient'},mange={kai:'assis_baguettes',ren:'assis_baguettes',mei:'sol_croque',hero:'sol_croque'},repas={kai:'bento',ren:'bento',mei:'onigiri',hero:'sandwich'};
   place('ren',-2.5,6.72,S);place('mei',-5.2,7.4,.3);place('hero',-1.1,7.4,2.5);for(const id in repas){mains.push(sac.tenir(R.who(id),repas[id],true));joue(id,mange[id],id===K?'calme':'content')}
-  cut([-6.6,1.5,3.4],[-3,.9,9],42);glide([-5.6,1.8,2.6],[-3,.9,9],42,300);yield* fade(0,12);yield* wait(70);
+  plan('table',K,'table2',260,k=>k);yield* fade(0,12);yield* wait(130);
   // Celui qui parle repose sa bouchée ; les autres mangent.
-  const plan=id=>auBanc({kai:'a',ren:'b',mei:'g',hero:'d'}[id]),assis=function*(id,k,humeur,geste=pose[id]){plan(id);yield* dit(id,k,geste,humeur,{cam:false,regard:false,garde:true});joue(id,mange[id])};
-  regarde('ren',K);regarde('mei',K);regarde('hero',K);regarde(K,'ren');joue(K,pose[K]);yield* assis('ren',7,'content');yield* assis(K,8,'plisse');yield* assis('ren',9,'surprise');yield* assis(K,10,'calme');yield* assis('ren',11,'decide','assis_offre');joue('ren','assis_offre');yield* assis(K,12,'ferme');yield* assis('mei',13,'content');joue('ren',mange.ren);regarde(K,'mei');yield* assis(K,14,'plisse');
-  regarde(K,'hero');joue('hero',pose.hero);plan('hero');if(yield* choix('toit_a','toit_b')){yield* assis(K,duel?'15b':'15c','calme');yield* assis('ren','16b','surprise')}else{yield* assis(K,'15a','calme');yield* assis('mei','16a','calme')}
-  plan(K);joue(K,mange[K],'calme');joue('hero',mange.hero);yield* wait(110);yield* assis(K,17,'calme');regarde('ren',K);yield* assis('ren',18,'joie');yield* assis(K,19,'plisse');regarde('mei','ren');regarde('ren','mei');yield* assis('mei',20,'content');cut([-6.2,2.2,2.2],[-3,1.1,9],44);glide([-7.4,3.4,-.6],[-3,1.4,12],44,200);joue('ren',mange.ren,'rire');yield* wait(130);
+  const assis=function*(id,k,humeur,geste=pose[id]){yield* dit(id,k,geste,humeur,{regard:false,garde:true});joue(id,mange[id])};
+  regarde('ren',K);regarde('mei',K);regarde('hero',K);regarde(K,'ren');joue(K,pose[K]);plan('ren','ren');yield* assis('ren',7,'content');plan('kai',K);yield* assis(K,8,'plisse');plan('ren','ren','genji',22);yield* assis('ren',9,'surprise');plan('aveu',K,'aveu2',300);yield* assis(K,10,'calme');
+  plan('deux','ren');yield* assis('ren',11,'decide','assis_offre');joue('ren','assis_offre');net(K);yield* assis(K,12,'ferme');plan('mei','mei');yield* assis('mei',13,'content');joue('ren',mange.ren);regarde(K,'mei');plan('lue',K);yield* assis(K,14,'plisse');
+  regarde(K,'hero');joue('hero',pose.hero);plan('hero','hero');if(yield* choix('toit_a','toit_b')){plan('kai',K);yield* assis(K,duel?'15b':'15c','calme');plan('ren','ren');yield* assis('ren','16b','surprise')}else{plan('kai',K);yield* assis(K,'15a','calme');plan('mei','mei');yield* assis('mei','16a','calme')}
+  plan('ciel',K,'ciel2',340);joue(K,mange[K],'calme');joue('hero',mange.hero);yield* wait(110);yield* assis(K,17,'calme');regarde('ren',K);plan('ren','ren','genji',22);yield* assis('ren',18,'joie');plan('deux',K);yield* assis(K,19,'plisse');regarde('mei','ren');regarde('ren','mei');plan('mei','mei');yield* assis('mei',20,'content');
+  joue('ren',mange.ren,'rire');cut(...TOIT.dos);glide(...TOIT.haut,280);yield* wait(230);
   flag('toit_ensemble',true);for(const id of ['ren','mei',K])Partie.lier(P(),id,4);yield* fade(1,24)}finally{boite.removeFromParent();for(const f of mains)f()}
   finScene();yield* R.aller('ecole',28,-.6,S);yield* fade(0,18);
  }

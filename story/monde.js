@@ -441,7 +441,7 @@ const monde=(()=>{
   to.y+=eye.dist*tan(p-eye.pitch); // au ras du sol, c'est le regard qui se lève
   if(shot){const k=ease(min(1,max(0,shot.k)));at.lerp(shot.p,k);to.lerp(shot.l,k);fov=mix(fov,shot.f,k)}
   if(shake){at.x+=shake*(noise(uT.value*60)-.5);at.y+=shake*(noise(uT.value*61+4)-.5)}
-  lens.position.copy(at);lens.lookAt(to);if(shot?.roll)lens.rotateZ(shot.roll*min(1,shot.k));lens.fov=fov;lens.near=pres(at.distanceTo(to));lens.updateProjectionMatrix();lens.updateMatrixWorld();
+  lens.userData.net=shot?.net;lens.position.copy(at);lens.lookAt(to);if(shot?.roll)lens.rotateZ(shot.roll*min(1,shot.k));lens.fov=fov;lens.near=pres(at.distanceTo(to));lens.updateProjectionMatrix();lens.updateMatrixWorld();
  }
  // Plan de coupe avant : la précision de la profondeur en dépend presque seule (far, à 520, n'en coûte pas un millième). Un gros plan le veut près, une vue large le veut loin.
  const pres=d=>max(.15,min(.7,d*.06));

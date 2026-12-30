@@ -7,7 +7,7 @@ const cine=(()=>{
  const plateaux=new Map();
  function plateau(name,make){if(!plateaux.has(name)){const root=new T.Group(),o={root,...make(root)};world.add(root);plateaux.set(name,o)}const p=plateaux.get(name);p.root.visible=true;return p}
  const bloc=(root,make,mat)=>{const g=new T.Group(),b=new Moule();make(b);b.mesh(g,mat);root.add(g);return g};
- function vue(p,l,f=36,roll=0){lens.fov=f;lens.position.set(...p);lens.lookAt(...l);if(roll)lens.rotateZ(roll);lens.near=monde.pres(hypot(p[0]-l[0],p[1]-l[1],p[2]-l[2]));lens.updateProjectionMatrix();lens.updateMatrixWorld();lens.userData.focus={x:l[0],y:l[1],z:l[2],w:12}}
+ function vue(p,l,f=36,roll=0){lens.userData.net=null;lens.fov=f;lens.position.set(...p);lens.lookAt(...l);if(roll)lens.rotateZ(roll);lens.near=monde.pres(hypot(p[0]-l[0],p[1]-l[1],p[2]-l[2]));lens.updateProjectionMatrix();lens.updateMatrixWorld();lens.userData.focus={x:l[0],y:l[1],z:l[2],w:12}}
  // Fond peint derrière la 3D : deux tons, une lueur, des étoiles.
  function fond(haut,bas,lueur,x=800,y=430,r=700,etoiles=0,t=0){if(cuire)return;const c0=c;c=bg;retro.backdrop=true;const g=c.createLinearGradient(0,0,0,900);g.addColorStop(0,haut);g.addColorStop(1,bas);box(0,0,1600,900,g);if(lueur){const q=c.createRadialGradient(x,y,10,x,y,r);q.addColorStop(0,lueur);q.addColorStop(1,lueur.slice(0,7)+'00');box(0,0,1600,900,q)}
   for(let i=0;i<etoiles;i++){c.globalAlpha=.4+.6*noise(i+floor(t*3+i*.3));box(1600*noise(i*3.1),900*noise(i*5.7),i%9?3:5,i%9?3:5,'#fff')}c.globalAlpha=1;c=c0}
