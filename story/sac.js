@@ -24,6 +24,22 @@ const sac=(()=>{
   jetons:b=>{for(let i=0;i<3;i++)b.cyl((i-1)*.02,i*.04,0,.13,.13,.034,12,i%2?0xffb02a:0xffd23a);b.at(.02,.13,0,0,()=>b.cyl(0,-.01,0,.06,.06,.012,8,0xff6a3a))},
   dossier:b=>{b.at(0,.02,0,0,()=>{b.box(0,0,0,.26,.32,.03,0xf0b050);b.box(.0,.02,.018,.21,.27,.012,0xfffbea);b.box(0,.24,.026,.21,.04,.006,0x2a4a9a);for(let i=0;i<4;i++)b.box(-.02,.06+i*.04,.026,.13,.012,.004,0x9aa4b8)})},
   carte:b=>{b.at(0,.05,0,0,()=>{b.box(0,0,0,.36,.22,.016,0xfdf6e6);b.box(0,.17,.002,.36,.05,.016,0xf08a2a);b.box(-.1,.03,.003,.1,.12,.016,0x3aa8c8);b.at(.09,.09,.012,0,()=>b.etoile(0,0,0,.05,0xff6a3a,.01))})},
+  // Ce que les scènes mettent dans les mains. Une page penche vers celui qui la lit : l'écrit est de son côté (z négatif), et se lit à l'endroit sur ses deux faces.
+  page:(b,w,h,papier,dessin)=>b.at(0,.0,0,0,()=>{const p=(x,y,d=0)=>[x,y*h,-.05+.17*y-d];b.quad(p(w/2,0),p(-w/2,0),p(-w/2,1),p(w/2,1),papier);b.quad(p(-w/2,0),p(w/2,0),p(w/2,1),p(-w/2,1),papier);dessin?.((x0,x1,y0,y1,c)=>{for(const s of [1,-1]){const d=-.006*s;b.quad(p(s*x1,y1,d),p(s*x0,y1,d),p(s*x0,y0,d),p(s*x1,y0,d),c)}})}),
+  lettre:b=>FORMES.page(b,.26,.34,0xfdf8ea,r=>{for(let i=0;i<5;i++)r(-.09,i%2?.09:.05,.72-i*.12,.76-i*.12,0x8a94a8);r(.03,.08,.06,.16,0xd8433a)}),
+  photo:b=>FORMES.page(b,.32,.26,0xffffff,r=>{r(-.135,.135,.2,.92,0x7ac8f0);r(-.135,.135,.2,.34,0x8ac86a);for(const [x,c] of [[-.08,0x6a2ac8],[0,0xf4ead8],[.08,0xff9a2a]]){r(x-.03,x+.03,.3,.56,c);r(x-.022,x+.022,.56,.74,0xb87850)}}),
+  dossard:b=>FORMES.page(b,.34,.3,0xffffff,r=>{r(-.17,.17,.86,1,0x2a8ad8);for(const x of [-.07,.07]){r(x-.045,x+.045,.62,.7,0x26304a);r(x+.02,x+.045,.16,.66,0x26304a)}}),
+  livre:b=>{for(const s of [-1,1]){const q=(x,z,y=0)=>[s*x,.06+.12*x+y,z*.9];for(const [y,w,c] of [[0,.2,0xc84a3a],[.02,.18,0xfff6e0]]){const l=[q(0,-.13,y),q(w,-.13,y),q(w,.13,y),q(0,.13,y)];b.quad(...l,c);b.quad(...[...l].reverse(),c)}}},
+  calepin:b=>{b.box(0,0,0,.2,.27,.04,0x3a9a6a);b.box(.0,.02,-.004,.21,.23,.03,0xfff6e0);b.box(0,.12,.022,.12,.06,.006,0xfff6e0)},
+  biscuits:b=>{b.box(0,0,0,.2,.3,.1,0xf0a040);b.box(0,.06,0,.205,.12,.105,0xfff4d8);b.at(0,.12,.055,0,()=>b.blob(0,0,0,.05,.05,.012,0xb8703a,2,.05));b.cyl(.05,.29,0,.045,.045,.05,9,0xd89a4e)},
+  guide:b=>{b.cyl(0,0,0,.13,.13,.05,12,0xe8843a);b.cyl(0,.05,0,.105,.105,.012,12,0xfdf8ea);b.box(0,.062,.03,.03,.012,.12,0xe8402a);b.box(0,.062,-.05,.03,.012,.08,0x2a3040)},
+  ballon:b=>b.at(0,.2,0,0,()=>distribution.balle(b,0xffa03a,.24)),
+  bouchon:b=>{b.at(0,.08,0,0,()=>{b.blob(0,0,0,.08,.08,.018,0x1c1a28,2,0);b.blob(0,0,-.014,.05,.05,.012,0x5a5a70,2,0)})},
+  coupe:b=>{b.box(0,0,0,.2,.06,.2,0x5a2e22);b.cyl(0,.06,0,.07,.03,.1,10,0xffc83e);b.cyl(0,.16,0,.05,.16,.2,10,0xffc83e);for(const s of [-1,1]){b.bar([s*.13,.32,0],[s*.23,.3,0],.03,0xffc83e);b.bar([s*.23,.3,0],[s*.1,.2,0],.03,0xffc83e)}b.at(0,.27,.14,0,()=>b.etoile(0,0,0,.06,0xffffff,.02))},
+  appareil:b=>{b.box(0,0,0,.24,.17,.09,0x2a2a36);b.box(0,.17,0,.09,.04,.07,0x2a2a36);b.box(0,.1,0,.245,.03,.095,0xe8843a);b.bar([0,.08,.04],[0,.08,.13],.11,0x4a4a5a)},
+  carton:b=>{b.box(0,-.05,0,.46,.26,.32,0xb8844c);for(let i=0;i<5;i++)b.box(-.15+i*.075,.1,0,.03,.2,.26,i%2?0xfdf8ea:0xf0b050)},
+  etoile:b=>b.at(0,.09,0,0,()=>b.etoile(0,0,0,.1,0xffd23a,.03)),
+  beignet:b=>{for(let i=0;i<9;i++){const a=i*PI*2/9;b.blob(.09*cos(a),.14+.09*sin(a),0,.05,.05,.045,i%2?0xe8a860:0xd8944a,i,.05)}},
   barrette:b=>{b.bar([-.15,.05,0],[.15,.05,0],.035,0xf0a0c0);b.at(.06,.09,.02,0,()=>b.etoile(0,0,0,.09,0xffd23a,.03))}
  };
  const objet=(id,k=1,servi)=>{const g=new T.Group(),b=new Moule();FORMES[id](b,servi);b.mesh(g);g.scale.setScalar(k);return g};
@@ -94,7 +110,7 @@ const sac=(()=>{
  const refermer=(g,s,r)=>{const q=g.clone(),p=q.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),w=-s*p.getZ(i);if(x>.1){const a=(x-.1)/r;p.setX(i,.1+(r-w)*sin(a));p.setZ(i,-s*(r-(r-w)*cos(a)))}}q.computeVertexNormals();return q};
  // Rend de quoi reposer l'objet. mange : il va à la bouche ; sinon, il se montre.
  function tenir(h,id,mange){
-  h.body();const p=h.rig.parts,deux=!mange&&!DROITS.includes(id)&&!['pomme','onigiri','sandwich'].includes(id),plat=mange&&PLATS.includes(id),droit=DROITS.includes(id),o=objet(id,deux||plat?1:.9,plat),corps=p.main1.parent,r=droit?.075:deux||plat?.3:.15,ote=[];
+  h.body();const p=h.rig.parts,deux=!mange&&!DROITS.includes(id)&&!['pomme','onigiri','sandwich','beignet'].includes(id),plat=mange&&PLATS.includes(id),droit=DROITS.includes(id),o=objet(id,deux||plat?1:.9,plat),corps=p.main1.parent,r=droit?.075:deux||plat?.3:.15,ote=[];
   const ferme=(s,r)=>{const m=p['main'+s],g=m.geometry;m.geometry=refermer(g,s,r);ote.push(()=>{m.geometry.dispose();m.geometry=g})};
   if(!plat)ferme(1,r);if(deux||plat)ferme(-1,r);corps.add(o);const objets=[o];let bag=null;
   if(plat){ferme(1,.07);const b=new Moule();b.bar([-.1,.0,-.012],[.27,0,-.006],.014,BOIS);b.bar([-.1,.02,.012],[.27,.006,.006],.014,BOIS);b.blob(.27,0,0,.035,.03,.035,RIZ,2,.1);bag=new T.Group();b.mesh(bag);corps.add(bag);objets.push(bag)}

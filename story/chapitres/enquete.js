@@ -22,15 +22,15 @@ const chapitreEnquete=o=>{
   yield* dit('saki','20','dos','calme');yield* dit('saki','21','pense','inquiet');const i=yield* choix('enq_d','enq_e');yield* dit('saki',i?'22e':'22d',i?'main_visage':'montre_objet',i?'bas':'calme',{plan:'gros'});yield* dit('saki','23','montre_objet','plisse');yield* dit('ren','24','incline','surprise');yield* dit('mei','25','tablette','inquiet',{plan:'gros'});yield* trace('ind_saki');
  };
  const docteur=function*(){
-  yield* dit('kanda','30','nuque','content');yield* dit('mei','31','montre_objet','calme',{a:'kanda'});joue('kanda','attente','surprise');yield* wait(56);yield* dit('kanda','32','recule','inquiet',{plan:'gros'});joue('kanda','ajuste','calme');yield* wait(20);const i=yield* choix('enq_f','enq_g');yield* dit('kanda',i?'33g':'33f',i?'hausse':'nuque',i?'content':'bas');yield* dit('kanda','34','main_visage','bas');yield* dit('mei','35','pense','plisse',{a:'hero'});yield* trace('ind_kanda');
+  yield* dit('kanda','30','nuque','content');yield* dit('mei','31','montre_objet','calme',{a:'kanda',plan:'gros'});joue('kanda','attente','surprise');yield* wait(56);yield* dit('kanda','32','recule','inquiet',{plan:'gros'});joue('kanda','ajuste','calme');yield* wait(20);const i=yield* choix('enq_f','enq_g');yield* dit('kanda',i?'33g':'33f',i?'hausse':'nuque',i?'content':'bas');yield* dit('kanda','34','main_visage','bas');yield* dit('mei','35','pense','plisse',{a:'hero',plan:'gros'});yield* trace('ind_kanda');
  };
  // La pelouse du festival. Il n'en reste qu'un ballon, un homme qui balaie, et ce que tout le monde a piétiné.
  const LIEU={id:'pelouse',choix:[{cle:'sentir',stat:'intuition',diff:11},{cle:'refaire',stat:'creativite',diff:12},{cle:'demander'}],effets(p,r){if(r.gagne)Partie.lier(p,'mei',4)}};
  const pelouse=function*(h){
   yield* dit('balayeur','40','balaie','calme');const r=yield* sparkroll.jouer(LIEU,{x:H().x,z:H().z,angle:N}),n=r.niveau;
-  if(n===De.SUR){yield* dit('balayeur','41','pense','calme')}
-  else if(n<=De.ECHEC){joue('hero','genou','decide');yield* wait(60);joue('hero',n===De.DESASTRE?'recule':'montre_objet',n===De.DESASTRE?'surprise':'content');sound('hist',0,.8,n===De.DESASTRE?'choc':'souffle');yield* wait(40);yield* dit('ren',n===De.DESASTRE?'42a':'42b',n===De.DESASTRE?'rit':'joie',n===De.DESASTRE?'rire':'joie');yield* dit('balayeur','43','donne','content')}
-  else{joue('hero','pense','calme');R.shoot('hero',null,'gros');yield* wait(56);if(H().rig)joue('hero','genou','decide');yield* wait(44);joue('hero','montre_objet','surprise');yield* dit('mei',n>=De.EXPLOIT?'44b':'44a','incline','surprise')}
+  if(n===De.SUR){yield* dit('balayeur','41','donne:bouchon','calme')}
+  else if(n<=De.ECHEC){joue('hero','genou','decide');yield* wait(60);joue('hero',n===De.DESASTRE?'recule':'montre_objet:sandwich',n===De.DESASTRE?'surprise':'content');sound('hist',0,.8,n===De.DESASTRE?'choc':'souffle');yield* wait(40);yield* dit('ren',n===De.DESASTRE?'42a':'42b',n===De.DESASTRE?'rit':'joie',n===De.DESASTRE?'rire':'joie');yield* dit('balayeur','43','donne:bouchon','content')}
+  else{joue('hero','pense','calme');R.shoot('hero',null,'gros');yield* wait(56);if(H().rig)joue('hero','genou','decide');yield* wait(44);tourne('hero','mei');joue('hero','montre_objet:bouchon','surprise');yield* wait(45);R.shoot('hero','mei','gros');yield* wait(50);yield* dit('mei',n>=De.EXPLOIT?'44b':'44a','incline','surprise')}
   yield* dit('mei','45','tablette','plisse',{plan:'gros'});yield* trace('ind_stand');
  };
 

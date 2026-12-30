@@ -23,6 +23,10 @@ for(const [id,blocs] of Object.entries(paroles.voix)){assert(blocs.length&&blocs
 // Les moments écrits dans quetes.js, avec leurs gestes et leurs mines.
 for(const [,k,g,h] of read('story/quetes.js').matchAll(/'(?:\w+>)?([a-z]\w*) (\w+) (\w+)'/g)){if(!gestes.has(g)&&!MINES.includes(h))continue;texte(k);assert(gestes.has(g),k+' : geste '+g);assert(MINES.includes(h),k+' : mine '+h)}
 for(const f of familles.LISTE)for(const k of [4,5,6])texte('v_del_'+f+'_'+k);
+// « geste:objet » : le geste et l'objet tenu existent. Une faute de frappe laisserait les mains vides.
+{const cles=(f,r)=>[...read(f).matchAll(r)].map(m=>m[1]),objets=new Set([...cles('story/sac.js',/^  (\w+):(?:b=>|\()/gm),...cles('story/monde.js',/^  (\w+):(?:h=>|\()/gm)]);let tenus=0;
+ for(const f of fs.readdirSync(__dirname+'/../story',{recursive:true}))if(f.endsWith('.js'))for(const [,g,o] of read('story/'+f).matchAll(/'([a-z_]+):([a-z_]+)'/g))if(gestes.has(g)||(objets.has(o)&&!['dv','apres'].includes(g))){tenus++;assert(gestes.has(g),f+' : geste '+g+':'+o);assert(objets.has(o),f+' : objet '+g+':'+o)}
+ assert(tenus>40)}
 
 // Les quatre familles : chacun a une case qui existe, un avis écrit, et des liens vers des gens connus.
 for(const [id,[f,discipline,o={}]] of Object.entries(familles.FICHES)){assert(familles.LISTE.includes(f)&&discipline,id+' : famille');for(const a of o.aussi||[])assert(familles.LISTE.includes(a),id+' : aussi '+a);if(o.avis)texte(o.avis);for(const l in o.liens||{})assert(familles.FICHES[l]||l==='hero',id+' : lien '+l)}

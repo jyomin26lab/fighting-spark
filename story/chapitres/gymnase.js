@@ -50,7 +50,7 @@ const chapitreGymnase=o=>{
   yield* fade(1,30);finScene();yield* nuitee(2);yield* o.festival();
  }
  return {jour4,buts:{gymnase:['gymnase',-3,1.6],soir:['foyer',2,-1]},declencheurs:[zone('gymnase',-9,4,-3,5.4,p=>p.etape==='gymnase',gymnase),zone('foyer',-3,8,-3.4,4,p=>p.etape==='soir',rentrer)],
-  peuple(id,p,add){if(id==='academie'&&p.etape==='gymnase'){add('ren',{x:3,z:112,dir:N,geste:'jongle',parler:function*(){yield* say('ren','gym_ren',{geste:'hausse',humeur:'content'})}});add('mei',{x:-2.6,z:113,dir:N,geste:'lit',parler:function*(){yield* say('mei','gym_mei',{geste:'parle',humeur:'calme'})}})}},
+  peuple(id,p,add){if(id==='academie'&&p.etape==='gymnase'){add('ren',{x:3,z:112,dir:N,geste:'jongle',parler:function*(){yield* say('ren','gym_ren',{geste:'hausse',humeur:'content'})}});add('mei',{x:-2.6,z:113,dir:N,geste:'montre_objet:livre',parler:function*(){yield* say('mei','gym_mei',{geste:'parle',humeur:'calme'})}})}},
   desert:id=>id==='gymnase'&&P().etape==='gymnase',
   bloque:(ici,vers,e)=>ici==='academie'&&vers==='scolaire'&&e==='gymnase'?o.pense('avant_gym'):null};
 };
