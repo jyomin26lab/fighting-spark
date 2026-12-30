@@ -78,7 +78,7 @@ const apprentissage=o=>{
   deux(i);joue(id,'attente','calme');h.teinte=cine.nues[P().style];joue('hero',G.down,'decide');yield* wait(26);joue('hero',G.left,'decide');sound('hist',0,.7,'spark');o.fx(V.lueur(h,i));
   for(let k=0;k<84&&!R.skip;k++){if(k===30)h.teinte=cine.nues[i];if(k===48){joue('hero',G.right);sound('hist',0,.6,'choc');vibrate(0,8,90)}h.eclat=.55*sin(k/84*PI);yield}h.eclat=0;o.fx(null);joue('hero','attente','joie');
   flag('geste_'+i+'_'+n,true);flag('gestej_'+i,P().jour);yield* eux(i);seul(false);
-  yield* dire(i,n===4?'maitre':'fin',TONS[i][1],{plan:'gros'});Partie.lier(P(),id,4);yield* combat.gains({xp:30,maitrise:[i,14]},true);
+  yield* dire(i,n===4?'maitre':'fin',TONS[i][1],{plan:'gros'});Partie.lier(P(),id,4);familles.estimer(P(),familles.STYLES[i]);yield* combat.gains({xp:30,maitrise:[i,14]},true);
   const S=P().speciaux,k=yield* choix('='+R.txt('app_mettre',{move:coup(S[n]??P().style,n)}),'app_garder');if(!k){S[n]=i;sound('upgrade')}story.garder();
  }
  function* demander(i){

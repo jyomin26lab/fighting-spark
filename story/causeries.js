@@ -13,7 +13,9 @@ const causeries=(()=>{
  const CALME=['cours','match','ville','festival','tournoi','lettre','annonce','libre'];
  const TESTS={avant:v=>!Partie.apres(P(),v),apres:v=>Partie.apres(P(),v),etape:v=>P().etape===v,calme:()=>CALME.includes(P().etape),soir:()=>Partie.sombre(P()),jour:v=>P().jour>=+v,niveau:v=>P().niveau>=+v,pv:v=>Regles.part(P())*100<+v,
   pins:v=>Object.keys(P().pins).length>=+v,pin:v=>P().epingles.includes(v),a:v=>!!P().pins[v],style:v=>P().style===+v,haut:v=>P().fiche.haut===wardrobe.TOPS.indexOf(v),court:()=>elan>420,
-  n:(v,k)=>(flag('n_'+k)||0)>=+v,dv:v=>flag('dv_'+v)!==2,devins:v=>quetes.resolues(P())>=+v,chats:v=>Object.keys(P().drapeaux).filter(k=>k.startsWith('n_chat_')).length>=+v,croise:v=>quetes.croise(P())>=+v};
+  n:(v,k)=>(flag('n_'+k)||0)>=+v,dv:v=>flag('dv_'+v)!==2,devins:v=>quetes.resolues(P())>=+v,
+  // Les quatre familles : la case du joueur ; la même que celui qui parle ; combien de familles lui ont appris quelque chose. Ce qu'il a fait pour l'une d'elles se lit dans « fam_voie>1 ».
+  famille:v=>familles.du(P())===v,notres:(v,k)=>familles.du(P())===familles.fiche(k)?.famille,melange:v=>familles.apprises(P()).length>=+v,chats:v=>Object.keys(P().drapeaux).filter(k=>k.startsWith('n_chat_')).length>=+v,croise:v=>quetes.croise(P())>=+v};
  const juge=(mot,k)=>{const [,nom,arg,op,val]=/^(\w+)(?::(\w+))?(?:([=<>])(\d+))?$/.exec(mot);if(TESTS[nom])return TESTS[nom](arg,k);const v=+(nom==='q'?flag('q_'+arg):flag(nom))||0;return !op?v>0:op==='<'?v<+val:op==='>'?v>+val:+val?v===+val:v<=0};
  const mots=c=>c.split(' ').filter(m=>m&&m!=='suite'&&m!=='encore'),a=(c,m)=>c.split(' ').includes(m),vrai=(c,k)=>mots(c).every(m=>m[0]==='!'?!juge(m.slice(1),k):juge(m,k));
 
@@ -38,7 +40,7 @@ const causeries=(()=>{
   if(i===1){yield* jouer(h,['q_'+id+'_plus explique']);continue}
   flag('q_'+id,i?-1:1);R.neuf=true;yield* jouer(h,['q_'+id+(i?'_non hausse':'_oui enthousiaste content')]);return i?'encore':undefined}};
  const avance=(id,n)=>function*(){flag('q_'+id,n);R.neuf=true};
- const conclut=id=>function*(){const q=quetes.QUETES[id];flag('q_'+id,99);R.neuf=true;Partie.lier(P(),q.qui,12);yield* gagner(q.gain);if(P().suivie===id)delete P().suivie};
+ const conclut=id=>function*(){const q=quetes.QUETES[id];flag('q_'+id,99);R.neuf=true;Partie.lier(P(),q.qui,12);for(const f of q.gain.fam||[familles.fiche(q.qui)?.famille])if(f)familles.estimer(P(),f);yield* gagner(q.gain);if(P().suivie===id)delete P().suivie};
  // Une devinette : la question reste affichée, on peut passer, se tromper ne coûte rien. À la deuxième erreur, un indice.
  const devine=id=>function*(h){
   const D=quetes.DEVINETTES[id],f='dv_'+id;if(flag(f)===2)return;

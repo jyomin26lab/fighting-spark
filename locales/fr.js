@@ -3292,6 +3292,7 @@ locales.fr={
  'story.superette_frigo':'Des boissons de toutes les couleurs. Il y en a une en promotion : « Spark goût pêche ».',
  'story.etage_piano':'Une touche s\'enfonce toute seule. Elle a l\'air contente.',
  'story.etage_fresque':'Des centaines de mains peintes, une par élève. Il reste une place, en bas à droite.',
+ 'story.etage_reserve':'Des cartons marqués « Stade, à garder ». Quelqu\'un leur a peint des ailes.',
  'story.etage_globes':'Quatre globes, quatre couleurs, une par famille. Quand tu t\'approches, ils s\'allument tous ensemble.',
  'story.toit_vue':'La mer, la ville, la route, le parc... J\'ai fait tout ce chemin.',
  'story.ecole_livres':'Un livre ouvert sur une page arrachée.',

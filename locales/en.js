@@ -3274,6 +3274,7 @@ locales.en={
  'story.superette_frigo':'Drinks in every color. One of them\'s on sale: "Spark, Peach Flavor."',
  'story.etage_piano':'A key presses itself down. It looks happy.',
  'story.etage_fresque':'Hundreds of painted hands, one per student. There\'s one spot left, at the bottom right.',
+ 'story.etage_reserve':'Boxes labeled "Stadium, keep." Someone painted wings on them.',
  'story.etage_globes':'Four globes, four colors, one for each family. When you come closer, they all light up at once.',
  'story.toit_vue':'The sea, the town, the road, the park... I came all that way.',
  'story.ecole_livres':'A book lying open at a torn-out page.',

@@ -37,7 +37,7 @@ const quetes=(()=>{
  const pas=(p,id)=>{const q=QUETES[id],v=p.drapeaux['q_'+id];return !q?1:v<0?0:v===99?0:max(v,q.pas?.(p)||0)};
  const journal=p=>{const l=[...Object.keys(ANCIENNES),'observer',...Object.keys(QUETES)].map(id=>({id,etat:etat(p,id)})).filter(q=>q.etat);return ['cours','connue','faite'].flatMap(e=>l.filter(q=>q.etat===e))};
  // Ce que quelqu'un a à proposer : une quête jamais acceptée, ou une rencontre que le journal ne connaît pas encore.
- const offre=(p,qui)=>Object.keys(QUETES).find(id=>QUETES[id].qui===qui&&!((p.drapeaux['q_'+id]||0)>0))||Object.keys(ANCIENNES).find(id=>ANCIENNES[id][3]===qui&&!etat(p,id));
+ const offre=(p,qui)=>Object.keys(QUETES).find(id=>QUETES[id].qui===qui&&(!QUETES[id].apres||p.drapeaux['q_'+QUETES[id].apres]===99)&&!((p.drapeaux['q_'+id]||0)>0))||Object.keys(ANCIENNES).find(id=>ANCIENNES[id][3]===qui&&!etat(p,id));
  const vivants=(zone,p)=>population.accueillir(zone,habitants.dans(zone,p),p);
  // Où aller maintenant : la personne elle-même, là où elle se trouve en plein jour si elle est rentrée chez elle.
  const cherche=(p,zone,x,z)=>{if(typeof x==='number')return {zone,x,z};for(const q of [p,{...p,etape:'libre',heure:'matin'}]){const h=vivants(zone,q).find(h=>h.id===x);if(h)return {zone,x:h.x,z:h.z,qui:h.nom||h.id}}return null};
