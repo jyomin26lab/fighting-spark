@@ -29,7 +29,9 @@ w.setLanguage('fr');w.setVoiceLanguage('vo');
 assert.equal(w.doublage.source('mot_aya_ultime1')[0],'vo/mot_aya_ultime1');delete w.voiceTakes.vo.mot_aya_ultime1;assert.equal(w.doublage.source('mot_aya_ultime1')[0],'fr/mot_aya_ultime1');
 delete w.voiceTakes.vo.cri_aya_ko1;assert.equal(w.doublage.source('cri_aya_ko1')[0],'cris/cri_aya_ko1');
 assert.equal(w.doublage.source('mot_chimere_ultime1')[0],'fr/mot_chimere_ultime1');assert.equal(w.doublage.source('rien'),null);
-w.setVoiceLanguage('en');assert.equal(w.doublage.source('mot_lin_ultime1')[0],'en/mot_lin_ultime1');w.setVoiceLanguage('vo');
+w.setVoiceLanguage('en');assert.equal(w.doublage.source('mot_lin_ultime1')[0],'en/mot_lin_ultime1');assert.equal(w.doublage.source('cri_malo_ko1')[0],'cris/cri_malo_ko1');
+// Malo a son interprète français : en français il garde ses propres cris, les autres non.
+w.setVoiceLanguage('fr');assert.equal(w.doublage.source('mot_malo_ultime1')[0],'fr/mot_malo_ultime1');assert.equal(w.doublage.source('cri_malo_ko1')[0],'vo/cri_malo_ko1');assert.equal(w.doublage.source('cri_teo_ko1')[0],'cris/cri_teo_ko1');w.setVoiceLanguage('vo');
 
 // En combat. Chacun sa langue, jamais deux fois la même prise de suite, et une petite plainte ne coupe pas un ultime.
 const g=duel(4,5);await w.doublage.prepare(g.ids);

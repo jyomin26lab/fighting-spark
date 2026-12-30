@@ -386,6 +386,12 @@ def fiche(name):
     return FICHES[name.split("_")[1]]
 
 
+# Qui double ce personnage : Malo a son interprète pour le français, les autres gardent la même voix dans les deux doublages.
+def doubleur(name, lang):
+    who = name.split("_")[1]
+    return FICHES[who]["frenchVoice"] if lang == "fr" and "frenchVoice" in FICHES.get(who, {}) and name[:4] != "voix" else LINES[name]["voix"]
+
+
 def dire(path, voice, lang, text, settings):
     fetch(path, f"text-to-speech/{voice}?output_format=mp3_44100_192", {"text": text, "model_id": "eleven_v4", "language_code": lang, **({"voice_settings": settings} if settings else {})})
 
@@ -507,8 +513,8 @@ def record(job):
                     os.remove(old)
             choir(name, lang)
         else:
-            dire(path, fiche(name)["voiceId"], fiche(name)["nativeLanguage"], text, fiche(name)["voiceSettings"]) if lang == "vo" else dire(path, LINES[name]["voix"], lang, text, None) if name[:4] in ("mot_", "rec_") else \
-            fetch(path, "text-to-speech/" + LINES[name]["voix"], {"text": text, "model_id": "eleven_v3", "language_code": lang, "voice_settings": {"stability": .5}} if text[0] == "[" else
+            dire(path, fiche(name)["voiceId"], fiche(name)["nativeLanguage"], text, fiche(name)["voiceSettings"]) if lang == "vo" else dire(path, doubleur(name, lang), lang, text, None) if name[:4] in ("mot_", "rec_") else \
+            fetch(path, "text-to-speech/" + doubleur(name, lang), {"text": text, "model_id": "eleven_v3", "language_code": lang, "voice_settings": {"stability": .5}} if text[0] == "[" else
                   {"text": text, "model_id": "eleven_multilingual_v2",
                    "voice_settings": {"stability": .3, "similarity_boost": .8, "style": .9, "use_speaker_boost": True}})
         done[lang] = text
@@ -566,7 +572,7 @@ def prepare(job):
     if name in LOOPS:
         start, end = 0, len(level)
     x = x[start:end]
-    if lang != "fr" and name in LINES and LINES[name].get("debuts"):
+    if name in LINES and LINES[name].get("debuts"):
         x = place(x, LINES[name]["debuts"])
     if name in HUMS:  # la fin fondue dans le début : la boucle ne s'entend pas
         n = RATE // 2

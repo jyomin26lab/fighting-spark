@@ -54,21 +54,24 @@ const jeux=(()=>{
   return pan;
  }
 
- // ── Refaire un geste. Le modèle montre, le joueur répond avec les quatre directions. gestes : {up,down,left,right} ; suites : longueurs. Rend le nombre d'erreurs.
- function mimer({qui,gestes,suites=[3,4,5],vite=44}){
-  const D=Object.keys(gestes);let tour=0,l=[],i=0,n=0,phase='apprend',fautes=0,rate=0,allume=null,seed=R.P.temps|0;const hasard=()=>D[(seed=(seed*1103515245+12345)&0x7fffffff)>>8&3],nouvelle=()=>{l=[];while(l.length<suites[tour]){const d=hasard();if(d!==l.at(-1))l.push(d)}i=0;n=0;phase='montre'};
+ // ── Refaire un geste. Le modèle montre, le joueur répond avec les quatre directions : chaque geste part du côté de sa flèche, les deux corps face à la caméra. suites : longueurs. Rend le nombre d'erreurs.
+ function mimer({qui,suites=[3,4,5],vite=54}){
+  // tenu : la direction encore appuyée. Garder la pose ne la rejoue pas (la répétition des menus compterait une faute).
+  const gestes=Object.fromEntries(['up','down','left','right'].map((d,k)=>[d,['haut','bas','gauche','droite'][k]+'@'+qui])),D=Object.keys(gestes);let tenu=null,tour=0,l=[],i=0,n=-24,phase='apprend',fautes=0,rate=0,allume=null,seed=R.P.temps|0;const hasard=()=>D[(seed=(seed*1103515245+12345)&0x7fffffff)>>8&3],nouvelle=()=>{l=[];while(l.length<suites[tour]){const d=hasard();if(d!==l.at(-1))l.push(d)}i=0;n=0;phase='montre'};
+  const oeil=monde.shot.p;for(const h of [H(),R.who(qui)]){h.face(oeil.x,oeil.z);h.lx=h.lz=null}
+  const ranger=sac.manier(qui),fini=()=>{ranger();pan.close(fautes)};
   const pan={plein:true,get attendu(){return phase==='joue'?l[i]:null},
-   nav(cmd){if(phase==='apprend'&&cmd==='ok'){n=1e4;return}if(phase!=='joue'||!gestes[cmd])return;
+   nav(cmd){if(phase==='apprend'&&cmd==='ok'){if(n>50)n=1e4;return}if(!gestes[cmd]||cmd===tenu)return;tenu=cmd;if(phase!=='joue')return;
     R.joue('hero',gestes[cmd]);allume={cmd,n:16};if(cmd===l[i]){sound('hist',0,.5,'spark');if(++i===l.length){phase='bien';n=0}}else{fautes++;rate=1;phase='non';n=0;sound('juggle',0,1,'rate')}},
    step(){
-    n++;if(allume&&--allume.n<=0)allume=null;const h=R.who(qui);
+    n++;const u=story.entree;if(!u||hypot(u.x,u.y)<.3)tenu=null;if(allume&&--allume.n<=0)allume=null;const h=R.who(qui);
     if(phase==='apprend'){const k=floor(n/50);if(k>=4){R.joue('hero','attente');nouvelle();return}if(n%50===1){R.joue(qui,gestes[D[k]]);R.joue('hero',gestes[D[k]]);allume={cmd:D[k],n:44}}}
     else if(phase==='montre'){const k=floor((n-20)/vite);if(k>=l.length){R.joue(qui,'attente');phase='joue';n=0}else if(n>=20&&(n-20)%vite===0){R.joue(qui,gestes[l[k]]);sound('syllabe',0,h?.timbre||1)}else if(n>20&&(n-20)%vite===vite-7)R.joue(qui,'attente')}
-    else if(phase==='bien'&&n>34){R.joue('hero','attente');if(++tour>=suites.length){pan.close(fautes);return}nouvelle()}
-    else if(phase==='non'&&n>40){R.joue('hero','attente');if(fautes>=4){pan.close(fautes);return}i=0;n=0;phase='montre'}},
+    else if(phase==='bien'&&n>34){R.joue('hero','attente');if(++tour>=suites.length){fini();return}nouvelle()}
+    else if(phase==='non'&&n>40){R.joue('hero','attente');if(fautes>=4){fini();return}i=0;n=0;phase='montre'}},
    draw(){
-    const apprend=phase==='apprend',q=apprend||phase==='montre'?R.who(qui):H();if(!q)return;const [X,Y]=ecran(q.x,q.y+2.6*(q.K||q.size||1),q.z);
-    if(apprend&&allume)chevron(X,max(90,Y-30),allume.cmd,44,'#ffd24a');
+    // Entre les deux, à hauteur des mains levées du coach : la flèche ne les couvre jamais.
+    if(phase==='apprend'&&allume){const h=H(),q=R.who(qui),[X,Y]=ecran((q.x+h.x)/2,q.y+3*(q.K||q.size||1),(q.z+h.z)/2);chevron(X,max(90,Y),allume.cmd,44,'#ffd24a')}
     if(phase!=='apprend'&&phase!=='montre'){for(const d of D){const [a,b]={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[d];chevron(800+a*62,790+b*48,d,allume?.cmd===d?34:26,allume?.cmd===d?(phase==='non'?'#ff6a5a':'#ffd24a'):'#fdf6e6')}for(let k=0;k<l.length;k++)disk(800+(k-(l.length-1)/2)*30,690,8,k<i?'#ffd24a':'rgba(255,255,255,.3)')}
     for(const d of D){const [a,b]={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[d];zones.push({x:800+a*62-40,y:790+b*48-34,w:80,h:68,cmd:d})}}};
   return pan;

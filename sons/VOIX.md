@@ -11,7 +11,7 @@ Chaque combattant a deux interprètes : sa voix d’origine, qui parle la langue
 | Naël | Brooklyn, New York | Anglais américain | Carter | Détendu, provocateur, l’énergie du basket de rue |
 | Aya | Kyoto | Japonais poli, « おおきに » pour seule touche locale | Honoka | Douce et maîtrisée ; cris courts, précis |
 | Téo | Buenos Aires | Espagnol rioplatense, vos | Agus | Un peu arrogant ; célèbre comme au stade |
-| Malo | Toulouse | Français du Sud-Ouest (« boudu », « té », « hé ») | Remy | Grave, chaleureux ; le rire vient facilement |
+| Malo | Toulouse | Français du Sud-Ouest (« boudu », « té », « hé ») | Bass, aussi pour le doublage français | Très grave, sérieux ; la chaleur est en dessous |
 | Yara | Salvador de Bahia | Portugais du Brésil (« oxe », « vixe ») | Raquel | Solaire, malicieuse, en rythme |
 | Lin | Cangzhou, Hebei | Mandarin | Haoran | Posé, autoritaire ; quatre caractères suffisent |
 | Arun | Bangkok | Thaï | Dara | Grave, calme ; explose sur les coups puissants |
@@ -21,7 +21,7 @@ Chaque combattant a deux interprètes : sa voix d’origine, qui parle la langue
 | Alessia | Florence | Italien | Francesca | Chaleureuse, sûre d’elle, l’œil de l’artiste ; la même interprète double le français et l’anglais |
 | Chimère-09 | Inconnue | Celle du doublage | Les neuf voix | Chuchote dans les langues de ceux qu’elle a absorbés |
 
-Limites connues : la bibliothèque ElevenLabs n’a ni voix de Toulouse ni voix de Bahia. Remy a l’accent méridional, Raquel un brésilien plus neutre ; leurs tournures portent la région.
+Limites connues : la bibliothèque ElevenLabs n’a ni voix de Toulouse ni voix de Bahia. Bass a un français sans accent marqué, Raquel un brésilien plus neutre ; leurs tournures portent la région.
 
 Une version d’origine n’est pas une traduction : même intention, même longueur, dans les mots qu’un natif choisirait. Deux expressions locales au plus dans une phrase.
 
@@ -32,7 +32,7 @@ Une version d’origine n’est pas une traduction : même intention, même long
 | Naël | Décontracté, sûr de lui, charmeur | Souple, un sourire dans la voix | Phrases courtes, argot de terrain léger |
 | Aya | Calme, précise, déterminée | Posé, silences tenus | Aucune contraction inutile, jamais d’exclamation |
 | Téo | Joueur, spectaculaire, provocateur | Vif, rebondit à la fin | Taquin, contractions partout |
-| Malo | Puissant, chaleureux, direct | Grave, simple | Mots courts, sincère même quand il casse un mur |
+| Malo | Puissant, chaleureux, direct | Très grave, sérieux, simple | Mots courts, sincère même quand il casse un mur |
 | Yara | Expressive, libre | Chantant, en rythme | Phrases qui balancent, parfois sans verbe |
 | Lin | Maîtrisé, sobre, intimidant | Froid, presque à voix basse | Le moins de mots possible |
 | Arun | Intense, honorable | Grave, le respect avant la menace | Verbes d’action, phrases en deux temps |
@@ -51,10 +51,10 @@ Aucune de ces voix n’est enregistrée, sauf celles des coachs. Ces fiches serv
 
 | Personnage | Caractère | Débit et ton | En anglais |
 |---|---|---|---|
-| Dr Sora Kanda, 45 ans | Bienveillant, passionné, un peu maladroit | S’emballe, se reprend, rit de lui-même | Phrases qui bifurquent, « well », « right, right » |
+| Dr Sora Kanda, 45 ans | Bienveillant, passionné, un peu maladroit ; explique tout simplement et avec plaisir | Chaleureux, s’emballe, rit de lui-même quand il a trop parlé | Phrases qui bifurquent, « well », « right, right » |
 | Maman | Enjouée, plus impatiente que son enfant | Rapide, tendre dessous | Chaleureuse, taquine, contractions |
 | Ren, 13 ans | Enthousiaste, bavard, maladroit. Parle davantage quand il a peur ; recalé l’an dernier, revenu quand même ; son ballon a ses humeurs | Vif, s’essouffle, finit trop haut ; l’aveu passe en vitesse, comme une blague | Familier, exclamations, jamais d’argot daté |
-| Fiona, 12 ans | Calme, observatrice, déterminée. Voit la couleur des gens et l’écrit au lieu de la dire ; drôle sans le chercher | Posé, une pause avant ce qui compte ; jamais ironique, elle constate | Phrases complètes, peu de contractions |
+| Fiona, 12 ans | Curieuse, attentive, taquine avec Ren. Voit la couleur des Sparks et remarque ce que les autres ratent (« T’as remarqué ça ? ») | Décontracté, comme avec des amis ; plus bas quand quelque chose l’inquiète | Familier, contractions, « you guys », jamais d’argot daté |
 | Kaï, 14 ans | Fier, discipliné, un peu arrogant. Compte tout ; a attendu quatre ans son étincelle ; dit « toi » jusqu’au soir où il prononce le prénom | Sec, bref, ne hausse jamais le ton ; sur le toit, plus bas encore, presque pour lui | Constats courts ; le respect s’entend, il ne se dit pas |
 | Mme Hoshi (accueil) | Efficace, souriante | Net, enchaîne les renseignements | Formules d’accueil simples |
 | Mme Aoki (Ms. Aoki), directrice, 60 ans | Ancienne arbitre. Discours très courts ; a déjà vu tous les tours | Grave, posée, une pause au lieu d’un point d’exclamation | Phrases de cinq mots |
@@ -191,6 +191,20 @@ Une ligne par habitant, ou par duo quand l’un répond à l’autre. L’humour
 | Côme (Cosmo), Solal | Footballeurs, parlent en courant | Appels de balle |
 | Elouan | Fait visiter, voix de guide | Guide touristique |
 | Virgile (Virgil), Hedwige, Tancrède (Tancred) | Coureurs de piste : persuadé de gagner, amusée, dernier et fier | Essoufflés, chacun son débit |
+| **Les quatre familles** | | |
+| Shion, délégué de la Voie | 16 ans, très poli, drôle sans le chercher | Phrases entières, presque aucune contraction |
+| Maxence, délégué du Ring | 16 ans, parle comme on appelle quelqu’un de l’autre côté de la rue | Fort et tendre |
+| Clémence (Clemence), déléguée du Stade | 15 ans, franche, un peu lasse qu’on la croie riche | Dry, puis un vrai sourire |
+| Noémie (Naomi), déléguée de l’Atelier | 15 ans, trois idées par phrase, s’excuse vite | Rapide, se coupe elle-même |
+| Swann | 13 ans, doux et précis, s’anime dès qu’on parle de fil | Léger, jamais plaintif |
+| Cassius | 16 ans, frime devant les autres, voix plus basse quand il dit la vérité | Deux voix : la bande, puis seul |
+| Dylan | 15 ans, suit la blague, puis la regrette | Traînant, puis gêné |
+| M. Marceau (Mr. Marceau) | Ancien champion, lent, cherche ses mots avec son fils | Grave, une émotion retenue |
+| Honoré (Honore) et Raymond | Vieux amis qui se disputent : l’un solennel, l’autre bourru | Bickering, jamais méchant |
+| Romy, Ousmane, Judith | 13 et 14 ans : elle s’emballe, il répond à plat, elle hésite puis ose | Trois débits bien différents |
+| Maud | 17 ans, timide, rit d’elle-même | Doux, s’essouffle quand elle est heureuse |
+| Axel | 18 ans, star bon perdant, grand rire | Easygoing, généreux |
+| Ludivine | Journaliste, marche en parlant | Débit de radio |
 
 Les coachs gardent leur voix et leur fiche ci-dessus ; à l’académie, ils parlent plus bas qu’en combat.
 

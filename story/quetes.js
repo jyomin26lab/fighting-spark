@@ -2,7 +2,7 @@
 // HISTOIRE, LES QUÊTES ET LES DEVINETTES. Une quête tient en une ligne de QUETES : qui la donne, où aller à chaque étape, ce qu'on y gagne. Ses répliques sont dans paroles.js, ses textes dans locales/ (story.quete_…, story.q_…).
 // Le drapeau « q_<quête> » dit où l'on en est : -1 connue mais refusée, 1, 2, 3… en cours, 99 terminée.
 const quetes=(()=>{
- const R=recit,P=()=>R.P,flag=R.flag,{max,min,round}=Math,{don,gagner,propose,avance,conclut,devine,jouer}=causeries;
+ const R=recit,P=()=>R.P,flag=R.flag,{max,min,round,PI}=Math,N=PI/2,S=-PI/2,E=0,O=PI,{don,gagner,propose,avance,conclut,devine,jouer}=causeries;
  const ZONES=['residentiel','centre','plage','route','parc','scolaire','academie'],compte=(p,l)=>l.filter(k=>p.drapeaux[k]).length;
  // pas : l'étape montrée dans le journal, quand le drapeau seul ne suffit pas. ou : [zone, personne] ou [zone, x, z] par étape ; la case 0 est celui qui donne la quête.
  const reste=(...l)=>p=>{const q=l.find(([f])=>!(p.drapeaux[f]>1||p.drapeaux[f]===true));return q?q.slice(1):null};
@@ -22,7 +22,14 @@ const quetes=(()=>{
   disparue:{qui:'satomi',ou:[['scolaire','satomi'],reste(['vu_gardien','scolaire','gardien'],['vu_cleo','scolaire','s1']),['scolaire','emi'],['scolaire','satomi']],gain:{xp:60,pin:'lanterne'}},
   journal:{qui:'ines',pas:p=>p.drapeaux.temoins>2?2:1,ou:[['scolaire','ines'],reste(['temoin_van','parc','temoin_van'],['temoin_soeur','centre','c3'],['temoin_frere','route','routier']),['scolaire','ines']],gain:{xp:45,sac:['barre']}},
   pousse:{qui:'hina',ou:[['academie','hina'],['academie','goro'],['academie','hina']],gain:{xp:45,jetons:2,pin:'pousse'}},
-  banc:{qui:'takumi',ou:[['academie','takumi'],['academie','takumi']],gain:{xp:40,pin:'banc'}}
+  banc:{qui:'takumi',ou:[['academie','takumi'],['academie','takumi']],gain:{xp:40,pin:'banc'}},
+  // Les quatre familles : celles et ceux que la case arrange mal.
+  couture:{qui:'swann',ou:[['academie','swann'],['academie','cassius']],gain:{xp:40,jetons:4,sac:['serviette'],fam:['atelier','ring']}},
+  pere:{qui:'cassius',apres:'couture',ou:[['academie','cassius'],['academie','swann'],['academie','cassius']],gain:{xp:50,jetons:4,fam:['ring','atelier']}},
+  salle:{qui:'del_atelier',ou:[['academie','del_atelier'],reste(['salle_stade','academie','del_stade'],['salle_prof','academie','prof_sport']),['academie','del_atelier']],gain:{xp:45,jetons:4,fam:['atelier','stade']}},
+  grandsperes:{qui:'honore',ou:[['parc','honore'],['parc','raymond'],['parc','honore'],['parc','raymond']],gain:{xp:45,sac:['onigiri','onigiri'],fam:['voie','ring']}},
+  cinquieme:{qui:'romy',ou:[['academie','romy'],reste(['cinq_lila','academie','lila'],['cinq_loic','academie','jardinier']),['academie','romy']],gain:{xp:45,sac:['barre','barre'],fam:['voie','stade','atelier']}},
+  une:{qui:'maud',ou:[['centre','maud'],reste(['une_axel','parc','axel'],['une_ludivine','centre','ludivine']),['scolaire','ines'],['centre','maud']],gain:{xp:50,jetons:5,fam:['atelier','stade']}}
  };
  // Celles d'avant : l'histoire les tient, le journal les montre. [drapeau qui les ouvre, faite quand, zone, personne ou point]
  const ok=v=>v===2,vrai=v=>!!v;
@@ -37,7 +44,7 @@ const quetes=(()=>{
  const pas=(p,id)=>{const q=QUETES[id],v=p.drapeaux['q_'+id];return !q?1:v<0?0:v===99?0:max(v,q.pas?.(p)||0)};
  const journal=p=>{const l=[...Object.keys(ANCIENNES),'observer',...Object.keys(QUETES)].map(id=>({id,etat:etat(p,id)})).filter(q=>q.etat);return ['cours','connue','faite'].flatMap(e=>l.filter(q=>q.etat===e))};
  // Ce que quelqu'un a à proposer : une quête jamais acceptée, ou une rencontre que le journal ne connaît pas encore.
- const offre=(p,qui)=>Object.keys(QUETES).find(id=>QUETES[id].qui===qui&&!((p.drapeaux['q_'+id]||0)>0))||Object.keys(ANCIENNES).find(id=>ANCIENNES[id][3]===qui&&!etat(p,id));
+ const offre=(p,qui)=>Object.keys(QUETES).find(id=>QUETES[id].qui===qui&&(!QUETES[id].apres||p.drapeaux['q_'+QUETES[id].apres]===99)&&!((p.drapeaux['q_'+id]||0)>0))||Object.keys(ANCIENNES).find(id=>ANCIENNES[id][3]===qui&&!etat(p,id));
  const vivants=(zone,p)=>population.accueillir(zone,habitants.dans(zone,p),p);
  // Où aller maintenant : la personne elle-même, là où elle se trouve en plein jour si elle est rentrée chez elle.
  const cherche=(p,zone,x,z)=>{if(typeof x==='number')return {zone,x,z};for(const q of [p,{...p,etape:'libre',heure:'matin'}]){const h=vivants(zone,q).find(h=>h.id===x);if(h)return {zone,x:h.x,z:h.z,qui:h.nom||h.id}}return null};
@@ -55,6 +62,8 @@ const quetes=(()=>{
  const temoin=k=>function*(){flag('temoin_'+k,true);total('temoins',['temoin_van','temoin_soeur','temoin_frere'])};
  const indice=k=>function*(){flag('indice_'+k,true);if(flag('indice_pia')&&flag('indice_nour'))flag('q_prodige',2)};
  const piste=k=>function*(){flag('vu_'+k,true);if(flag('vu_gardien')&&flag('vu_cleo')){flag('q_disparue',2);R.neuf=true}};
+ // Deux personnes à voir dans l'ordre qu'on veut : quand c'est fait, la quête avance.
+ const deux=(id,a,b)=>k=>function*(){flag(k,true);if(flag(a)&&flag(b))flag('q_'+id,2);R.neuf=true},salle=deux('salle','salle_stade','salle_prof'),cinq=deux('cinquieme','cinq_lila','cinq_loic'),une=deux('une','une_axel','une_ludivine');
  const pin=id=>function*(){yield* sac.recevoir(id)};
 
  // Livraison : le temps ne compte que quand on marche, et rien ne l'affiche. Une minute, trois adresses.
@@ -104,7 +113,55 @@ const quetes=(()=>{
  // Emi rentre : le chemin se fait dans le noir, et l'on arrive devant chez elle, à côté de sa mère.
  const emiRentre=()=>function*(){
   yield* R.fade(1,30);flag('q_disparue',3);const m=vivants('scolaire',P()).find(h=>h.id==='satomi');R.peupler();if(m)R.place('hero',m.x,m.z+1.7,Math.PI/2);R.hero.trace=[[R.hero.x,R.hero.z]];for(const a of R.suite)Object.assign(a,{x:R.hero.x,z:R.hero.z,at:null});R.rendre();monde.shot=null;monde.suivre(R.L,R.hero,true);yield* R.wait(30);yield* R.fade(0,30)};
+
+ // ── Les quatre familles. Quelqu'un rejoint quelqu'un : un fondu, et ils sont là. Les amis se rangent derrière le héros.
+ const rejoint=function*(l,cam){yield* R.fade(1,16);for(const [id,x,z,dir] of l)R.place(id,x,z,dir);
+  const {x,z,dir}=R.hero,c=Math.cos(dir),s=Math.sin(dir);R.hero.trace=[[x,z]];R.suite.forEach((a,i)=>{const k=i%2?1:-1;R.place(a.id,x-c*.6+s*k*1.1,z+s*.6+c*k*1.1,dir);a.at=null});if(cam)R.cut(...cam);yield* R.fade(0,16)};
+ // Deux personnes qui se parlent : g à gauche, d à droite, le héros et ses amis derrière, qui regardent. La caméra reste devant et va de l'un à l'autre.
+ const LARGE=(x,y,z)=>[[x-.95,y+1.95,z+5.8],[x-.95,y+1.4,z],36];
+ const reunis=(g,d,{x,y,z})=>rejoint([[d,x,z,O],[g,x-1.9,z,E],['hero',x-.95,z-2,S]],LARGE(x,y,z));
+ const enFace=function*(g,d,l){const {x,y,z}=R.who(d);for(const [i,s] of l.entries()){const [t,geste,humeur]=s.split(' '),[qui,k]=t.split('>'),e=qui===g?-1:1,X=x-.95+e*.95;
+  R.cut(...i%4?[[X-e*1.4,y+1.8,z+3.4],[X-e*.3,y+1.6,z],34]:LARGE(x,y,z));yield* R.say(qui,k,{geste,humeur,a:qui===g?d:g,cam:false})}};
+ // Un délégué : quelques passes amicales, puis l'écusson quand la famille le connaît bien.
+ const DELEGUES={voie:[5,.9,'cour'],ring:[6,.9,'ring'],stade:[0,.85,'cour'],atelier:[9,.85,'cour']};
+ const defiDelegue=f=>function*(h){
+  yield* jouer(h,['v_del_'+f+'_4 explique content']);if(yield* R.choix('duel_oui','duel_non'))return 'encore';
+  const [style,niveau,arene]=DELEGUES[f],r=yield* duel(h,{style,niveau,arene,xp:30});if(r.abandon)return 'encore';yield* jouer(h,['v_del_'+f+(r.gagne?'_5 rit joie':'_6 enthousiaste content')]);familles.estimer(P(),f)};
+ // Swann et Cassius : on convainc avec des mots ou sur le ring, et la barre s'élève.
+ const barre=()=>function*(h){
+  yield* jouer(h,['couture_1 hausse rire','dylan>couture_2 rit rire']);if(yield* R.choix('couture_a','couture_b')){
+   yield* jouer(h,['couture_3 poings joie']);const r=yield* duel(h,{style:6,niveau:.8,arene:'ring',xp:30});if(r.abandon)return 'encore';yield* jouer(h,[r.gagne?'couture_gagne rit content':'couture_perd explique content'])}else yield* jouer(h,['couture_4 hausse content']);
+  const s=R.who('swann'),{x,z}=s;s.barre=1;yield* rejoint([['swann',x,z,E],['cassius',x+4.4,z+1.2,O],['dylan',x+4.8,z-1,O],['hero',x-1.6,z+1.2,-.2]],[[x+1.6,2.1,z+7],[x+2.2,1.5,z],42]);
+  // La barre tient toute la largeur : la caméra reste où on l'a posée.
+  const large=[[x+1.6,2.1,z+7],[x+2.2,1.5,z],42],lui=[[x+1.5,1.7,z+2.9],[x+.1,1.12,z],32],eux=[[x+2.7,1.85,z+4.6],[x+4.3,1.5,z-.1],34],dit=(id,k,geste,humeur,plan)=>{if(plan)R.cut(...plan);return R.say(id,'couture_'+k,{geste,humeur,a:id==='swann'?'cassius':'swann',cam:false})};
+  yield* dit('swann',5,'montre','content');R.joue('swann','ouvre','decide');sound('hist',0,.8,'spark');s.barre=2;R.glide([x+.4,1.7,z+6.2],[x+2.2,1.9,z],40,130);yield* R.wait(60);R.joue('dylan','recule','surprise');R.joue('cassius','recule','surprise');yield* R.wait(80);
+  yield* dit('dylan',6,'recule','surprise',eux);R.place('cassius',x+3.3,z+.2,O);R.joue('cassius','tire','effort');R.cut(...large);sound('hist',0,.5,'elan');yield* R.wait(70);yield* dit('cassius',7,'tire','effort');yield* dit('swann',8,'explique','malin',lui);yield* dit('dylan',9,'nuque','triste',eux);
+  s.barre=1;R.joue('cassius','pense','plisse');R.cut(...large);yield* R.wait(50);yield* dit('cassius',10,'pense','calme',eux);yield* dit('swann',11,'attente','surprise',lui);yield* dit('cassius',12,'nuque','inquiet',eux);yield* dit('dylan',13,'recule','surprise');s.barre=0;yield* jouer(R.who('swann'),['couture_14 donne joie']);yield* conclut('couture')()};
+ // Le peignoir : ce que Cassius n'arrive pas à dire, son père le voit dans les points.
+ const peignoir=()=>function*(h){
+  yield* reunis('marceau','cassius',h);
+  yield* enFace('marceau','cassius',['cassius>pere_3 donne inquiet','marceau>pere_4 recoit surprise','marceau>pere_5 pense calme','cassius>pere_6 recule surprise','marceau>pere_7 parle doux','cassius>pere_8 timide inquiet']);
+  if(yield* R.choix('pere_b','pere_a')){R.joue('marceau','endosse','calme');yield* R.wait(70);yield* enFace('marceau','cassius',['marceau>pere_rb1 hanches surprise','cassius>pere_rb2 nuque inquiet'])}else yield* enFace('marceau','cassius',['marceau>pere_ra1 ecoute surprise','cassius>pere_ra2 nuque inquiet']);
+  yield* enFace('marceau','cassius',['marceau>pere_9 tend doux']);yield* jouer(h,['pere_10 enthousiaste joie']);yield* conclut('pere')()};
+ // La salle : deux clubs à l'étroit, et un planning que personne n'avait regardé.
+ const partage=()=>function*(h){
+  yield* jouer(h,['salle_5 ecoute surprise']);const i=yield* R.choix('salle_a','salle_b');yield* jouer(h,[i?'salle_rb enthousiaste joie':'salle_ra rit joie']);
+  yield* reunis('del_stade','del_atelier',h);
+  yield* enFace('del_stade','del_atelier',['del_stade>salle_6 parle content','del_atelier>salle_7 rit malin','del_stade>salle_8 rit rire']);yield* jouer(h,['salle_9 donne joie']);yield* conclut('salle')()};
+ // Les deux grands-pères, enfin face à face, comme tous les matins.
+ const grandsperes=()=>function*(h){
+  yield* jouer(h,['gp_5 recule surprise','gp_6 parle doux','gp_7 enthousiaste malin']);
+  yield* reunis('honore','raymond',h);
+  yield* enFace('honore','raymond',['raymond>gp_8 poings decide','honore>gp_9 montre decide','raymond>gp_10 nuque malin','honore>gp_11 explique fier']);const i=yield* R.choix('gp_a','gp_b','gp_c');
+  yield* jouer(h,[['gp_ra recule colere'],['honore>gp_rb recule colere'],['gp_rc hausse surprise','honore>gp_rc2 rit rire']][i]);yield* conclut('grandsperes')()};
+ // Le règlement du club : à l'article deux, tout le monde a compris.
+ const club=()=>function*(h){
+  yield* jouer(h,['cinq_1 explique fier','ousmane>cinq_2 pense calme','judith>cinq_3 timide inquiet','cinq_4 pense surprise','ousmane>cinq_5 hausse malin']);const i=yield* R.choix('cinq_a','cinq_b');
+  yield* jouer(h,[i?'cinq_rb main_visage rire':'cinq_ra joie joie','cinq_6 enthousiaste joie','judith>cinq_7 parle calme','ousmane>cinq_8 explique content']);yield* conclut('cinquieme')()};
+ const laUne=()=>function*(h){yield* jouer(h,['une_ines_1 enthousiaste joie','une_ines_2 donne content']);const i=yield* R.choix('une_a','une_b');flag('une_titre',i+1);yield* jouer(h,[i?'une_rb enthousiaste rire':'une_ra tablette fier']);flag('q_une',3);R.neuf=true};
+ const unePremiere=()=>function*(h){yield* jouer(h,['une_1 recule surprise',flag('une_titre')===2?'une_2b rit joie':'une_2a main_visage joie','une_3 rit rire']);yield* conclut('une')()};
  const gagneChats=()=>function*(){yield* gagner({xp:30,jetons:9,sac:['bento']})};
  return {QUETES,ANCIENNES,DEVINETTES,resolues,croise,offre,etat,pas,journal,lieu,cible,gain,
-  don,propose,avance,conclut,devine,sock,idee,temoin,indice,piste,pin,express,colis,expressReste,expressChrono,champion,tanakaFinale,goro,takumiMatch,takumiEncore,echange,zedVerite,inesArticle,polaMur,perduRoute,perduFin,emiRentre,gagneChats};
+  don,propose,avance,conclut,devine,sock,idee,temoin,indice,piste,pin,express,colis,expressReste,expressChrono,champion,tanakaFinale,goro,takumiMatch,takumiEncore,echange,zedVerite,inesArticle,polaMur,perduRoute,perduFin,emiRentre,gagneChats,
+  salle,cinq,une,defiDelegue,barre,peignoir,partage,grandsperes,club,laUne,unePremiere};
 })();

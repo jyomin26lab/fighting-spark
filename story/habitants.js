@@ -63,11 +63,15 @@ const habitants=(()=>{
   const id=COACHS[i],l=k=>dire(h,['conf_'+id+'_'+k+' '+CONFIDENCES[i][k-1]]);yield* l(1);if(yield* recit.choix('conf_reste','conf_va')){yield* dire(h,['coach_plus_tard hausse content']);return true}
   for(const k of [2,3,4,5])yield* l(k);Partie.nouer(recit.P,id,4);Partie.lier(recit.P,id,10);yield* sac.recevoir(id);return true;
  }
- // À la fin des cours, ils se retrouvent entre eux : le thé, les cartes, la piscine, le maquillage. On tombe dessus, on repart avec une phrase.
- const DUOS={lin:['aya',2.3,.5],teo:['nael',2.2,.4],ewan:['nael',.9,2.3],arun:['mako',-1.9,.5],yara:['venus',-1.8,.4]},SCENES={aya:['the',['aya','pense content'],['lin','dos calme']],nael:['cartes',['nael','montre plisse'],['teo','hanches malin'],['ewan','hausse malin']],mako:['flotte',['mako','rit rire'],['arun','incline fier']],venus:['fard',['venus','peint plisse'],['yara','danse rire']]};
- const reunis=P=>P.heure==='fincours'&&Partie.apres(P,'tournoi')&&causeries.CALME.includes(P.etape);
- const chez=(id,A)=>{const i=COACHS.indexOf(id),D=reunis(recit.P)&&DUOS[id];if(!D)return A[i];const [x,z]=A[COACHS.indexOf(D[0])];return [x+D[1],z+D[2],atan2(D[2],-D[1])]};
- const croiser=i=>function*(h){const hote=DUOS[COACHS[i]]?.[0]||COACHS[i],S=SCENES[hote],k='duo_'+S?.[0]+'_vu';if(!S||!reunis(recit.P)||flag(k)===recit.P.jour){yield* visite(i)(h);return}flag(k,recit.P.jour);yield* causeries.jouer(h,S.slice(1).map(([q,g],n)=>q+'>duo_'+S[0]+'_'+(n+1)+' '+g))};
+ // À la fin des cours, ils se retrouvent entre eux, deux soirées en alternance : les habitudes (le thé, les cartes, la piscine, le maquillage), puis les disputes d'une famille à l'autre. On tombe dessus, on repart avec une phrase.
+ // reunis : [chez qui, x, z] ; scenes : chez cet hôte, [nom, [qui, geste], …].
+ const SOIREES=[
+  {reunis:{lin:['aya',2.3,.5],teo:['nael',2.2,.4],ewan:['nael',.9,2.3],arun:['mako',-1.9,.5],yara:['venus',-1.8,.4]},scenes:{aya:['the',['aya','rit content'],['lin','dos calme']],nael:['cartes',['nael','montre plisse'],['teo','hanches malin'],['ewan','hausse malin']],mako:['flotte',['mako','rit rire'],['arun','incline fier']],venus:['fard',['venus','peint plisse'],['yara','danse rire']]}},
+  {reunis:{lin:['nael',2.2,.4],arun:['aya',2.3,.5],teo:['venus',-1.8,.4],malo:['alessia',2.4,.6],ewan:['yara',2.2,.6]},scenes:{nael:['beau',['lin','explique plisse'],['nael','hausse malin'],['lin','attente calme'],['nael','enthousiaste rire']],aya:['sac',['arun','incline calme'],['aya','ecoute malin'],['arun','salut content']],venus:['revanche',['teo','enthousiaste joie'],['venus','hanches content']],alessia:['modele',['alessia','rit rire'],['malo','hanches fier'],['alessia','montre joie'],['malo','attente decide']],yara:['cases',['yara','danse malin'],['ewan','hausse content'],['yara','enthousiaste joie']]}}
+ ];
+ const soiree=P=>P.heure==='fincours'&&Partie.apres(P,'match')&&causeries.CALME.includes(P.etape)?SOIREES[P.jour%2]:null;
+ const chez=(id,A)=>{const i=COACHS.indexOf(id),D=soiree(recit.P)?.reunis[id];if(!D)return A[i];const [x,z]=A[COACHS.indexOf(D[0])];return [x+D[1],z+D[2],atan2(D[2],-D[1])]};
+ const croiser=i=>function*(h){const Q=soiree(recit.P),S=Q?.scenes[Q.reunis[COACHS[i]]?.[0]||COACHS[i]],k='duo_'+S?.[0]+'_vu';if(!S||flag(k)===recit.P.jour){yield* visite(i)(h);return}flag(k,recit.P.jour);yield* causeries.jouer(h,S.slice(1).map(([q,g],n)=>q+'>duo_'+S[0]+'_'+(n+1)+' '+g))};
 
  // ── Zones. L'heure change qui est dehors : beaucoup de monde le matin, presque personne le soir.
  const tenue=(n,o)=>passant(n,o);

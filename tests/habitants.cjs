@@ -5,10 +5,10 @@ const fs=require('node:fs'),assert=require('node:assert/strict'),read=f=>fs.read
 const recus=[],dits=[];let reponses=[],P;
 const recit={get P(){return P},L:{id:'parc'},hero:{},flag:(k,v)=>v===undefined?P.drapeaux[k]:P.drapeaux[k]=v,who:()=>null,say:function*(q,k){dits.push(k)},choix:function*(){return reponses.shift()??0},joue(){},shoot(){}};
 const nom=n=>new Function('recit','combat','sac','sound','wardrobe','localStorage','clamp','monde','distribution','habitants','THREE',read('langue.js').replace(/^'use strict';/,'')+`;const cfg={lang:'fr',voice:''},soundBank=new Set();
- ${['locales/fr.js','locales/en.js','locales/en-GB.js','story/regles.js','story/sauvegarde.js','story/causeries.js','story/quetes.js','story/paroles.js','story/population.js'].map(read).join('\n').replace(/'use strict';/g,'')}
- return {locales,Partie,Regles,causeries,quetes,paroles,population}`)(recit,{gains:function*(g){recus.push(g)}},{recevoir:function*(id){recus.push(id)},lever:function*(id){recus.push(id)},accrocher(){}},()=>{},{TOPS:[],PALETTES:[],fresh:()=>({voix:0}),clean:f=>f},{},(v,a,b)=>Math.min(b,Math.max(a,v)),
- {noise:()=>0,shade:c=>c},{jouet(){},spark:{},eclair(){},passant:(s,o)=>({adulte:o.adulte,teintes:o.teintes||{}})},{dans:()=>[],bete:(id,x,z,a,b,o)=>({id,x,z,...o,bete:true})},{});
-const {locales,Partie,causeries,quetes,paroles,population}=nom(),neuve=(d={},o={})=>P=Object.assign(Partie.neuve(),{nom:'Akira',style:2,etape:'libre',heure:'matin'},o,{drapeaux:d});
+ ${['locales/fr.js','locales/en.js','locales/en-GB.js','story/regles.js','story/sauvegarde.js','story/familles.js','story/causeries.js','story/quetes.js','story/paroles.js','story/population.js'].map(read).join('\n').replace(/'use strict';/g,'')}
+ return {locales,Partie,Regles,familles,causeries,quetes,paroles,population}`)(recit,{gains:function*(g){recus.push(g)}},{recevoir:function*(id){recus.push(id)},lever:function*(id){recus.push(id)},accrocher(){}},()=>{},{TOPS:[],PALETTES:[],fresh:()=>({voix:0}),clean:f=>f},{},(v,a,b)=>Math.min(b,Math.max(a,v)),
+ {noise:()=>0,shade:c=>c},{COACHS:['nael','aya','teo','malo','yara','lin','arun','mako','ewan','venus','alessia'],jouet(){},spark:{},eclair(){},passant:(s,o)=>({adulte:o.adulte,teintes:o.teintes||{}})},{dans:()=>[],bete:(id,x,z,a,b,o)=>({id,x,z,...o,bete:true})},{});
+const {locales,Partie,familles,causeries,quetes,paroles,population}=nom(),neuve=(d={},o={})=>P=Object.assign(Partie.neuve(),{nom:'Akira',style:2,etape:'libre',heure:'matin'},o,{drapeaux:d});
 const tours=g=>{let r=g.next(),n=0;while(!r.done&&n++<999)r=g.next();return r.value};
 const texte=k=>['fr','en'].forEach(l=>assert(locales[l]['story.'+k],l+' : '+k));
 
@@ -19,6 +19,14 @@ for(const [id,blocs] of Object.entries(paroles.voix)){assert(blocs.length&&blocs
  for(const [c,...l] of blocs){neuve();causeries.vrai(c,id);
   for(const m of causeries.mots(c)){const k=m.replace('!','').split(':')[0];assert(/^\w+(:\w+)?([=<>]\d+)?$/.test(m.replace('!','')),id+' : condition '+m);if(m.includes(':'))assert(causeries.TESTS[k]||k==='q',id+' : condition '+m)}
   for(const s of l)if(typeof s==='string'){repliques++;const [k,g,h]=s.replace(/^\w+>/,'').split(' ');texte(k);if(g)assert(gestes.has(g),id+' : geste '+g);if(h)assert(MINES.includes(h),id+' : mine '+h)}}}
+
+// Les moments écrits dans quetes.js, avec leurs gestes et leurs mines.
+for(const [,k,g,h] of read('story/quetes.js').matchAll(/'(?:\w+>)?([a-z]\w*) (\w+) (\w+)'/g)){if(!gestes.has(g)&&!MINES.includes(h))continue;texte(k);assert(gestes.has(g),k+' : geste '+g);assert(MINES.includes(h),k+' : mine '+h)}
+for(const f of familles.LISTE)for(const k of [4,5,6])texte('v_del_'+f+'_'+k);
+
+// Les quatre familles : chacun a une case qui existe, un avis écrit, et des liens vers des gens connus.
+for(const [id,[f,discipline,o={}]] of Object.entries(familles.FICHES)){assert(familles.LISTE.includes(f)&&discipline,id+' : famille');for(const a of o.aussi||[])assert(familles.LISTE.includes(a),id+' : aussi '+a);if(o.avis)texte(o.avis);for(const l in o.liens||{})assert(familles.FICHES[l]||l==='hero',id+' : lien '+l)}
+{neuve();const p=P;p.style=6;assert.equal(familles.du(p),'ring');assert.deepEqual(familles.apprises(p),['ring']);p.drapeaux.geste_9_light=1;assert.deepEqual(familles.apprises(p),['ring','atelier']);for(let i=0;i<14;i++)familles.estimer(p,'voie');assert.equal(familles.estime(p,'voie'),9);assert(!familles.estime(p,'stade'))}
 
 // 2. Quêtes : un titre, un objectif par étape, quelqu'un au bout du chemin, et la fin ne paie qu'une fois.
 const gens=new Set([...read('story/habitants.js').matchAll(/(?:id:|un\(|fig\(|marcheur\(|chat\(|chien\()'(\w+)'/g)].map(m=>m[1]));const vus=new Set();
@@ -31,7 +39,7 @@ for(const [id,q] of Object.entries(quetes.QUETES)){texte('quete_'+id);for(let i=
 
 // Le « ! » : il est au-dessus de qui propose, tant qu'on n'a pas dit oui, et lui parler mène bien à la quête.
 {const cause=(q,r)=>{for(let k=0;k<12&&quetes.etat(P,q.id)!=='cours';k++){reponses=[r,r,r,r];tours(causeries.parler(q.qui,paroles.voix[q.qui])({id:q.qui}));if(r&&quetes.etat(P,q.id))return}};
- for(const [id,{qui}] of Object.entries(quetes.QUETES)){const q={id,qui};neuve();assert.equal(quetes.offre(P,qui),id);cause(q,2);assert.equal(quetes.etat(P,id),'connue',id+' : jamais proposée');assert.equal(quetes.offre(P,qui),id,id+' : refusée, le « ! » reste');
+ for(const [id,{qui}] of Object.entries(quetes.QUETES)){const q={id,qui},apres=quetes.QUETES[id].apres,neuf=()=>neuve(apres?{['q_'+apres]:99}:{});if(apres){neuve();assert.notEqual(quetes.offre(P,qui),id,id+' : proposée trop tôt')}neuf();assert.equal(quetes.offre(P,qui),id);cause(q,2);assert.equal(quetes.etat(P,id),'connue',id+' : jamais proposée');assert.equal(quetes.offre(P,qui),id,id+' : refusée, le « ! » reste');
   cause(q,0);assert.equal(quetes.etat(P,id),'cours',id+' : on ne peut plus dire oui');assert.notEqual(quetes.offre(P,qui),id,id+' : le « ! » reste après le oui')}
  neuve();assert.equal(quetes.offre(P,'nana'),'barrette');P.drapeaux.barrette=1;assert(!quetes.offre(P,'nana'));assert(!quetes.offre(P,'maman'))}
 

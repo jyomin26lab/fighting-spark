@@ -2050,6 +2050,47 @@
    }
   },
   {
+   "id": "emblemes",
+   "style": "imprime",
+   "refs": [],
+   "prompt": "Dessin vectoriel, pas une image générée : assets/emblemes.svg, exporté en 2048 × 2048. Les quatre emblèmes des familles : cercle calligraphique traversé par une étoile ; deux poings et leur onde de choc ; étoile lancée et ses lignes de vitesse ; éclat de peinture devenu étoile.",
+   "jeu": {
+    "type": "grille",
+    "famille": "emblème",
+    "emploi": "emblèmes des quatre familles : drapeaux, affiches, panneaux (dessin vectoriel assets/emblemes.svg)",
+    "c": 2,
+    "r": 2,
+    "h": 224,
+    "noms": [
+     "embleme-voie",
+     "embleme-ring",
+     "embleme-stade",
+     "embleme-atelier"
+    ]
+   }
+  },
+  {
+   "id": "pins-familles",
+   "style": "imprime",
+   "refs": [],
+   "prompt": "Dessin vectoriel, pas une image générée : assets/emblemes.svg, exporté en 2048 × 2048. Les quatre emblèmes des familles : cercle calligraphique traversé par une étoile ; deux poings et leur onde de choc ; étoile lancée et ses lignes de vitesse ; éclat de peinture devenu étoile.",
+   "jeu": {
+    "type": "grille",
+    "famille": "pin's",
+    "emploi": "écussons des quatre familles, sur le sac (dessin vectoriel assets/emblemes.svg)",
+    "c": 2,
+    "r": 2,
+    "h": 160,
+    "planche": "epingles",
+    "noms": [
+     "pin-voie",
+     "pin-ring",
+     "pin-stade",
+     "pin-atelier"
+    ]
+   }
+  },
+  {
    "id": "carte-region",
    "refs": [
     "hikari-atlas.jpg",

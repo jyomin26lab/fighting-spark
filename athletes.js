@@ -931,7 +931,7 @@ const chargePoses=[
       const rest=(a==='idle'||poster||win), weight=power?.28:.137;
       let y=(judo||lin?1.039:rugby?1.074:1.101)+idle,x=shift,lean=(lin?.078:rugby?.288:.188), yaw=.94;
       let turnHead=1.026, headTilt=.023,roll=0;
-      let tour=0,libre=null,eveil=0,hipTurn=p.play?.bassin||0,rolling=run||!!p.play?.roule,handAngle=null,toeLift=[0,0],ouvert=false,tranche=0,ballHand=1,club=V(.1,-1,.06),joint=p.play?.joint||0,sling=false,pin=false,sink=0;
+      let tour=0,libre=null,eveil=0,hipTurn=p.play?.bassin||0,rolling=run||!!p.play?.roule,handAngle=null,toeLift=[0,0],ouvert=false,tranche=0,ballHand=1,club=V(.1,-1,.06),joint=p.play?.joint||0,sling=false,pin=false,sink=0,cote=0;
       let feet=[
         V(judo?.471:.391,.119,-.211),
         V(judo?-.457:-.394,.119,.211)
@@ -1655,7 +1655,7 @@ const chargePoses=[
       // Attitude dirigée par une cinématique (`stand`, cinematiques.js) : elle remplace les cibles. legs à 0 garde le bassin et les pieds de l'animation.
       if(p.play){
         const {v}=p.play,souffle=rolling?0:idle,part=(i,dy)=>V(v[i],v[i+1]+dy,v[i+2]);
-        [,,lean,yaw,turnHead,headTilt]=v;hands=[part(6,souffle),part(9,souffle)];club.copy(part(20,0)).normalize();handAngle=null;
+        [,,lean,yaw,turnHead,headTilt]=v;cote=v[23]||0;joint=v[24]||joint;hands=[part(6,souffle),part(9,souffle)];club.copy(part(20,0)).normalize();handAngle=null;
         if(p.legs!==0){x=v[0];y=v[1]+souffle;roll=0;feet=[part(12,0),part(15,0)];toeLift=[v[18],v[19]]}
         // Hors énumération : une copie de la partie (duel.js, deepCopy) emporterait sinon toute la scène 3D avec les mains.
         Object.defineProperty(p,'fingers',{value:sides.map(l=>l.fingers),configurable:true});
@@ -1706,14 +1706,14 @@ const chargePoses=[
       const strike=m&&p.act&&!p.act.charging&&!p.play?.vise?saturate(hit):0;
       const hips0=V(x,y-1.152,0),hips=V(x,(y+M.cog)*mix(1,legK,max(0,cos(roll)))-1.152,0);
       // La posture propre à l'athlète penche tout le haut du corps, bras compris (lean0 : buste tel que la pose l'a écrit).
-      trunk.rotation.set(0,yaw,-lean,'ZXY');
+      trunk.rotation.set(cote,yaw,-lean,'ZXY');
       const lean0=trunk.quaternion.clone();
       lean+=M.lean;
       trunk.position.copy(hips);
-      trunk.rotation.set(0,yaw,-lean,'ZXY');
+      trunk.rotation.set(cote,yaw,-lean,'ZXY');
       const posture=trunk.quaternion.clone().multiply(lean0.clone().invert());
       head.position.set(0,.62*M.torso+.207*M.neck+.223*M.head-.123,.027).applyQuaternion(trunk.quaternion).add(hips);
-      head.rotation.set(.028,turnHead,headTilt-lean*.351,'ZXY');
+      head.rotation.set(.028+cote*.35,turnHead,headTilt-lean*.351,'ZXY');
       // Une main ne traverse pas le buste : une cible à l'intérieur ressort par la face la plus proche (devant, dos ou côté).
       const unturn=trunk.quaternion.clone().invert(),box=trunk.userData.corps||trunk.geometry.boundingBox||(trunk.geometry.computeBoundingBox(),trunk.geometry.boundingBox);
       const outside=w=>{
@@ -1838,6 +1838,8 @@ const chargePoses=[
           muay&&(a==='jab3'&&!i||a==='up'&&i)?V(-.697+hit*2.1,-.913+hit*1.37,s*.31):
           // Coudes tournants : les deux coudes écartés sur les côtés du buste, à hauteur d'épaule (fiche d'Arun).
           muay&&a==='air'?V(-s,.15,0).applyQuaternion(trunk.quaternion):
+          // Un coup de coude sur le côté, demandé par la pose (story/gestes.js).
+          i&&p.play?.v?.[25]?V(0,.25,1):
           // Ewan au repos : le coude haut, écarté vers l'arrière.
           i&&flegme?V(-.9,-.4,.2):
           // Le coude pointe à l'opposé de l'avant du bras (repère du buste) : jamais plié à l'envers. S'il devait entrer
